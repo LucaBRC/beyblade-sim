@@ -42,3 +42,5 @@ Regras do manifold (rodada 3, claude---(manifold)):
   são feitas uma vez no carregamento); `warm-start.ts` NORMAL_MINIMA (Math.cos uma vez no carregamento).
 Velocidade (Node 24, 02-10-2026): 2 beys em contato contínuo ~26 mil ticks/s (13× o tempo real);
 lançados no BB-10 ~50 mil ticks/s; 1 bey sozinho bem mais.
+<!-- claude---(perf-chao) -->
+Chão (`chao.ts`, `chao-grade.ts`): quem consulta o chão várias vezes por chamada (ex.: ponta plana do disco) deve usar `amostrarChao(chao, x, z, saida)` com um `AmostraChao` reaproveitado (`{ altura, nx, ny, nz }`), em vez de `altura` + `normal`: célula calculada uma vez e nada alocado (~2,5× mais rápido na grade, nos mesmos bits; teste `tests/sim/chao-bits.test.ts` contra a cópia congelada). Chão sem o método opcional `alturaENormal` cai em `altura` + `normal`.
