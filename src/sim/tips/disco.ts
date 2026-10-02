@@ -14,13 +14,19 @@ import type { TipModel } from './tipo.ts';
 import { eixo } from '../corpo.ts';
 import { GIRO_PURO } from '../contensou.ts';
 import { fundoDoDisco } from './disco-fundo.ts';
+import { amostrarChao } from '../chao.ts';
+import type { AmostraChao } from '../chao.ts';
+
+/** rascunho das consultas ao chão (altura e normal numa consulta só, sem alocar) */ // claude---(disco-chao)
+const AM: AmostraChao = { altura: 0, nx: 0, ny: 1, nz: 0 };
 
 export const disco: TipModel = {
   contato(c, chao) {
     const { raio: a, raioGiro, anguloTransicao } = c.spec.ponta;
     const u = eixo(c);
     const centro = sub(c.p, scale(u, c.spec.l));
-    const n = chao.normal(centro.x, centro.z);
+    amostrarChao(chao, centro.x, centro.z, AM); // claude---(disco-chao)
+    const n = v(AM.nx, AM.ny, AM.nz);
     const lateral = sub(n, scale(u, dot(n, u)));
     const s = len(lateral); // seno da inclinação do eixo em relação à normal
     const paraBorda = s > 1e-12 ? scale(lateral, -a / s) : scale(lateral, 0);
@@ -36,10 +42,15 @@ export const disco: TipModel = {
     const raio = sub(fundo, centro);
     const tangente = cross(u, raio);
     const tt = dot(tangente, tangente);
-    let normal = chao.normal(fundo.x, fundo.z);
+    amostrarChao(chao, fundo.x, fundo.z, AM); // claude---(disco-chao)
+    let normal = v(AM.nx, AM.ny, AM.nz);
     if (tt > 1e-24) {
       const semTangente = sub(normal, scale(tangente, dot(normal, tangente) / tt));
-      normal = scale(semTangente, 1 / len(semTangente));
+      // claude---(disco-chao) guarda: normal do chão (quase) toda na tangente do giro, a projeção fica sem direção
+      // (o quadrado do resto some e dava 0/0); aí vale a normal do chão crua. Só em chão degenerado: no BB-10 a
+      // parte removida é de poucos graus, |resto|² ≈ 1
+      const l2 = dot(semTangente, semTangente);
+      if (l2 > 1e-12) normal = scale(semTangente, 1 / Math.sqrt(l2));
     }
     // claude---(contensou) pressão uniforme; na borda, o contato equivalente tem a = raioGiro/(2/3)
     const raioContato = a * (1 - t) + (raioGiro / GIRO_PURO.uniforme) * t;

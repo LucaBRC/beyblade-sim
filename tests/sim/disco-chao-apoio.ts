@@ -115,3 +115,16 @@ export function referenciaDensa(chao: Chao, centro: Vec3, u: Vec3, a: number): n
   }
   return Math.max(face.d, borda.d);
 }
+
+// claude---(disco-chao) rodada 2: chãos esféricos analíticos (altura e normal em forma fechada)
+/** Tigela esférica de raio R (côncava, fundo na origem): h = R − √(R² − r²), normal para o centro da esfera. */
+export function tigela(R = 0.1): Chao {
+  const c = (x: number, z: number) => Math.sqrt(R * R - x * x - z * z);
+  return { altura: (x, z) => R - c(x, z), normal: (x, z) => v(-x / R, c(x, z) / R, -z / R) };
+}
+
+/** Domo esférico de raio R (convexo, topo na origem): h = √(R² − r²) − R, normal para fora. */
+export function domo(R = 0.1): Chao {
+  const c = (x: number, z: number) => Math.sqrt(R * R - x * x - z * z);
+  return { altura: (x, z) => c(x, z) - R, normal: (x, z) => v(x / R, c(x, z) / R, z / R) };
+}

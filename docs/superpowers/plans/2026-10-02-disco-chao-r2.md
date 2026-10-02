@@ -28,29 +28,29 @@ master: `alturaENormal` calcula a célula uma vez) e `tests/fidelidade/*.ts`.
 
 ## Passo 1: `amostrarChao` no lugar das closures (item 1)
 
-- [ ] Teste: os replays da linha de base continuam verdes **sem regerar** (prova de bits iguais; o contrato
+- [x] Teste: os replays da linha de base continuam verdes **sem regerar** (prova de bits iguais; o contrato
   `alturaENormal` ≡ `altura` + `normal` é do `tests/sim/chao-bits.test.ts`). Os testes do `disco-chao.test.ts`
   continuam verdes (≤ 1e-9 no plano e na rampa, ≤ 1e-6 m contra a referência densa).
-- [ ] Código: um `AmostraChao` do módulo em `disco-fundo.ts` (`prof`, candidato analítico, normal da bossa) e em
+- [x] Código: um `AmostraChao` do módulo em `disco-fundo.ts` (`prof`, candidato analítico, normal da bossa) e em
   `disco.ts` (normal no centro e no ponto tocado). Sem `Vec3` novo por consulta.
-- [ ] Micro-bench de `disco.contato` (6 742 poses de 2 duelos Pegasus × L-Drago), razões intercaladas antes × depois.
+- [x] Micro-bench de `disco.contato` (6 742 poses de 2 duelos Pegasus × L-Drago), razões intercaladas antes × depois.
 
 ## Passo 2: guarda da normal (item 3, `disco.ts:42`)
 
-- [ ] Teste que falha: chão sintético cuja normal é quase paralela à tangente do giro (n_y ≈ 1e-170, o quadrado
+- [x] Teste que falha: chão sintético cuja normal é quase paralela à tangente do giro (n_y ≈ 1e-170, o quadrado
   vira zero). Hoje sai NaN. Esperado: saída finita, normal unitária.
-- [ ] Código: se a normal sem a tangente tiver comprimento² abaixo de um limiar, fica a normal do chão sem
+- [x] Código: se a normal sem a tangente tiver comprimento² abaixo de um limiar, fica a normal do chão sem
   projeção (documentado no comentário).
 
 ## Passo 3: testes fora do plano e de giro puro (item 2)
 
-- [ ] Tigela esférica (côncava) e domo (convexo) analíticos, raio R: profundidade e ponto em forma fechada.
+- [x] Tigela esférica (côncava) e domo (convexo) analíticos, raio R: profundidade e ponto em forma fechada.
   Disco nivelado no fundo da tigela: o fundo é a borda inteira, d_máx − d_centro = sagita (R − √(R² − a²)) a
   menos da métrica; no domo, o fundo é o centro. Inclinado: profundidade contra a referência densa (≤ 1e-6 m).
   Não travar `t` como alvo.
-- [ ] Normal: unitária, perpendicular à tangente do giro no ponto (|n·(u × r)| ≤ 1e-12) e a menos de alguns graus da
+- [x] Normal: unitária, perpendicular à tangente do giro no ponto (|n·(u × r)| ≤ 1e-12) e a menos de alguns graus da
   normal do chão ali.
-- [ ] Giro puro: corpo só com ω ao longo do eixo; a velocidade do ponto de contato ao longo da normal é zero
+- [x] Giro puro: corpo só com ω ao longo do eixo; a velocidade do ponto de contato ao longo da normal é zero
   (≤ 1e-12 m/s por rad/s) no chão curvo, onde a normal crua do chão dá um valor da ordem de ω·a·(inclinação).
   Girar o corpo em torno do próprio eixo não muda o contato (bits iguais), no chão curvo também.
 

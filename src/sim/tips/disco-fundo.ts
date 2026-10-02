@@ -11,7 +11,8 @@
 //  - o candidato analítico de antes (a borda baixa pela normal do centro) entra sempre: no plano ele é o
 //    máximo exato, e o resultado sai igual ao do modelo de antes.
 
-import type { Chao } from '../chao.ts';
+import type { Chao, AmostraChao } from '../chao.ts';
+import { amostrarChao } from '../chao.ts';
 
 type Dir = readonly [number, number];
 
@@ -61,6 +62,8 @@ const FORCA = 5;
 const EMPATE = 1e-15;
 /** valores da borda amostrada (sem alocar por chamada; até 64 direções) */
 const BORDA = new Float64Array(64);
+/** rascunho das consultas ao chão: altura e normal numa consulta só, nos mesmos bits (sem alocar) */ // claude---(disco-chao)
+const AM: AmostraChao = { altura: 0, nx: 0, ny: 1, nz: 0 };
 
 export interface FundoDisco {
   /** ponto do disco mais fundo, mundo */
@@ -86,13 +89,15 @@ export function fundoDoDisco(chao: Chao, cx: number, cy: number, cz: number, ux:
   const e2x = uy * e1z - uz * e1y, e2y = uz * e1x - ux * e1z, e2z = ux * e1y - uy * e1x;
   const prof = (p: number, q: number): number => {
     const x = cx + p * e1x + q * e2x, y = cy + p * e1y + q * e2y, z = cz + p * e1z + q * e2z;
-    return (chao.altura(x, z) - y) * chao.normal(x, z).y;
+    amostrarChao(chao, x, z, AM); // claude---(disco-chao)
+    return (AM.altura - y) * AM.ny;
   };
 
   // candidato analítico primeiro; empate (até EMPATE) fica com ele: no plano, um ponto da borda a 1e-8 rad
   // dele pode passá-lo só por arredondamento, e a normal (sem a tangente do giro) mudaria na 9ª casa
   let mx = p0x, my = p0y, mz = p0z;
-  let melhor = (chao.altura(p0x, p0z) - p0y) * chao.normal(p0x, p0z).y;
+  amostrarChao(chao, p0x, p0z, AM); // claude---(disco-chao)
+  let melhor = (AM.altura - p0y) * AM.ny;
   let mp = 0, mq = 0, emPlano = false; // o melhor em coordenadas do disco (se não for o analítico)
   const aceitar = (p: number, q: number, d: number): void => { if (d > melhor + EMPATE) { melhor = d; mp = p; mq = q; emPlano = true; } };
 
@@ -155,8 +160,8 @@ export function fundoDoDisco(chao: Chao, cx: number, cy: number, cz: number, ux:
   // senão a curvatura do anel puxa a busca ao longo da crista até a borda, longe do máximo do meio da face
   let g1 = 1, g2 = 0;
   if (bossa > am.limiarBossa) {
-    const ns = chao.normal(cx + fp * e1x + fq * e2x, cz + fp * e1z + fq * e2z);
-    const n1 = ns.x * e1x + ns.y * e1y + ns.z * e1z, n2 = ns.x * e2x + ns.y * e2y + ns.z * e2z, g = n1 * n1 + n2 * n2;
+    amostrarChao(chao, cx + fp * e1x + fq * e2x, cz + fp * e1z + fq * e2z, AM); // claude---(disco-chao)
+    const n1 = AM.nx * e1x + AM.ny * e1y + AM.nz * e1z, n2 = AM.nx * e2x + AM.ny * e2y + AM.nz * e2z, g = n1 * n1 + n2 * n2;
     if (g > 1e-12) { const ig = 1 / Math.sqrt(g); g1 = n1 * ig; g2 = n2 * ig; }
   }
   let h = 0.25 * a;

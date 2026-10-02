@@ -26,3 +26,7 @@ perto do chão (BB-10 dado, ressalto e sem crista; física antiga e nova), 2626 
 O máximo de ~14 µm são 2 poses no ressalto com 1,2 mm de penetração: a borda passa por um platô ondulado pelas quinas da grade
 bilinear (1 mm) e acha um máximo local. 16 e não 8 direções: o mesmo erro nas poses reais, mas metade do arco entre amostras para
 não escolher o lobo errado quando a borda cruza a crista duas vezes. Custo: ~40 avaliações de altura + normal por chamada.
+Rodada 2: cada amostra é uma consulta só ao chão (`amostrarChao`: altura e normal juntas, nos mesmos bits, num rascunho do módulo,
+sem alocar); replays iguais bit a bit. Micro-bench de `disco.contato` em 6 742 poses de dois duelos (máquina carregada, medianas
+de 9 repetições intercaladas): antigo 0,33 µs, rodada 1 5,70 µs, rodada 2 4,13 µs. A normal sem a tangente do giro tem guarda:
+se quase toda a normal do chão estiver na tangente (|resto|² ≤ 1e-12, só em chão degenerado), vale a normal crua.
