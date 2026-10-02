@@ -1,6 +1,6 @@
 // claude---(fidelidade-giro)
 // Comportamentos de troca de giro: 2 (a borracha da L-Drago rouba giro) e 3 (giro igual × giro oposto).
-// Métricas e limites do plano 1B, fixados antes da calibração.
+// Métricas e limites do plano 1B, fixados antes da calibração (a do 2 trocada por decisão dele, 02-10-2026).
 import { describe, it, expect } from 'vitest';
 import { rodarDuelo } from '../../src/tools/bancada/duelo.ts';
 import type { BeySpec } from '../../src/sim/bey-spec.ts';
@@ -16,19 +16,22 @@ function sequencias(a: string | BeySpec, b: string | BeySpec, n: number): Sequen
 }
 
 describe('fidelidade: troca de giro', () => {
-  it('2. a L-Drago ganha giro em ≥ 20% dos choques com borracha; toda de metal, a fração cai pelo menos à metade', () => {
-    const ganhou = (q: Sequencia) => q.depois!.giro[1] > q.antes.giro[1];
+  // claude---(metrica-2) decisão dele (02-10-2026): a métrica antiga contava em quantos choques a L-Drago
+  // ganhava giro, e o sinal não reage ao atrito (21%, 33% e 24% com μ 0,05, 0,35 e 0,9). A nova mede o
+  // tamanho: o giro médio ganho por choque com borracha tem que ser positivo e ≥ 2× o do controle de metal.
+  it('2. a L-Drago ganha em média ≥ 2× mais giro por choque com borracha do que toda de metal', () => {
+    const ganho = (q: Sequencia) => q.depois!.giro[1] - q.antes.giro[1];
+    const media = (qs: Sequencia[]) => qs.reduce((s, q) => s + ganho(q), 0) / qs.length;
     const todas = sequencias(PEGASUS, LDRAGO, 50);
     const borracha = todas.filter((q) => q.materiais[1] === 'borracha');
     const controle = sequencias(PEGASUS, semBorracha(banc.spec(LDRAGO)), 50);
-    const f = borracha.filter(ganhou).length / borracha.length;
-    const fc = controle.filter(ganhou).length / controle.length;
+    const mb = media(borracha), mc = media(controle);
     const pares = new Map<string, number>();
     for (const q of todas) pares.set(q.materiais.join('×'), (pares.get(q.materiais.join('×')) ?? 0) + 1);
-    registrar(2, `com borracha: ganhou giro em ${(100 * f).toFixed(0)}% de ${borracha.length} (de ${todas.length} sequências: ` +
-      `${[...pares].map(([k, n]) => `${k} ${n}`).join(', ')}); toda de metal: ${(100 * fc).toFixed(0)}% de ${controle.length}`);
-    expect(f).toBeGreaterThanOrEqual(0.2);
-    expect(fc).toBeLessThanOrEqual(f / 2);
+    registrar(2, `com borracha: ganho médio ${mb.toFixed(2)} rad/s por choque em ${borracha.length} (de ${todas.length} sequências: ` +
+      `${[...pares].map(([k, n]) => `${k} ${n}`).join(', ')}); toda de metal: ${mc.toFixed(2)} rad/s em ${controle.length}`);
+    expect(mb).toBeGreaterThan(0);
+    expect(mb).toBeGreaterThanOrEqual(2 * Math.max(mc, 0));
   });
 
   it('3. giro igual: coice ≥ 1,3× o do giro oposto; giro oposto: um bey ganha giro em ≥ 1,3× mais choques', () => {
