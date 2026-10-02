@@ -2,10 +2,10 @@
 // Warm start: o casamento por proximidade no mundo (dentro do par, normal quase igual) e o encanamento
 // (num contato parado, todo ponto casa com o do passo anterior e começa do impulso final dele).
 import { describe, it, expect } from 'vitest';
-import { v, len, sub } from '../../src/core/vec3.ts';
+import { v, len, sub, scale } from '../../src/core/vec3.ts';
 import { criarChaoPlano } from '../../src/sim/chao.ts';
 import { criarCorpo } from '../../src/sim/corpo.ts';
-import { criarMundo, enfileirar, passo } from '../../src/sim/mundo.ts';
+import { criarMundo, enfileirar, passo, hashMundo } from '../../src/sim/mundo.ts';
 import { tabelaUniforme } from '../../src/sim/materiais.ts';
 import type { ContatoImpulso } from '../../src/sim/impulsos.ts';
 import { CONTATO_PADRAO } from '../../src/sim/manifold.ts';
@@ -40,17 +40,48 @@ describe('warm start: encanamento', () => {
       passo(m);
       const g = m.ultimoPasso!.coleta.grupos.find((x) => x.chave === 1);
       if (!g || !antes) continue;
+      // claude---(manifold) o impulso de partida que o laço recebeu (aquecimento), conferido contra o ponto
+      // antigo mais perto, achado aqui sem o casar
       const novos = m.ultimoPasso!.coleta.contatos.slice(g.inicio, g.fim);
-      const inicio = casar(novos, antes, m.contato);
+      const recebido = m.ultimoPasso!.aquecimento!.slice(g.inicio, g.fim);
       pontos += novos.length;
-      inicio.forEach((a, k) => {
-        if (!a) return;
+      novos.forEach((k, i) => {
+        const perto = antes.filter((x) => len(sub(x.ponto, k.ponto)) < m.contato.raioCasamento);
+        if (perto.length !== 1) return; // o caso simples: um antigo só por perto
+        const a = recebido[i];
+        expect(a).not.toBeNull();
         casados++;
-        const velho = antes.find((x) => len(sub(x.ponto, novos[k]!.ponto)) < m.contato.raioCasamento)!;
-        expect(a.jn).toBe(velho.jn * m.contato.fatorWarmStart);
+        expect(a!.jn).toBe(perto[0]!.jn * m.contato.fatorWarmStart);
+        expect(a!.jt).toEqual(scale(perto[0]!.jt, m.contato.fatorWarmStart));
       });
     }
     expect(pontos).toBeGreaterThan(50);
     expect(casados / pontos).toBeGreaterThan(0.99);
+  });
+});
+
+// claude---(manifold) rodada 3: com o warm start ligado, o cache é estado entre ticks e entra no hash
+describe('warm start: hash', () => {
+  const cena = (warmStart: boolean) => {
+    const m = criarMundo({ chao: criarChaoPlano(), beys: [specTeste({ ponta: { atrito: 0 } })], semente: 1, materiais: tabelaUniforme({ atrito: 0, restituicao: 0 }), contato: { warmStart } });
+    enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: lancamentoParado(100, (50 * Math.PI) / 180) });
+    for (let i = 0; i < 300; i++) passo(m);
+    return m;
+  };
+
+  it('ligado: o mesmo estado dos corpos com outro cache dá outro hash', () => {
+    const m = cena(true);
+    expect(m.cacheContatos.size).toBeGreaterThan(0);
+    const h = hashMundo(m);
+    m.cacheContatos = new Map();
+    expect(hashMundo(m)).not.toBe(h);
+  });
+
+  it('desligado: o cache não entra (fica vazio) e o hash é o de antes', () => {
+    const m = cena(false);
+    expect(m.cacheContatos.size).toBe(0);
+    const h = hashMundo(m);
+    m.cacheContatos = new Map([[1, []]]);
+    expect(hashMundo(m)).toBe(h);
   });
 });

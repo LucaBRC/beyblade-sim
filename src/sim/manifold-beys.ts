@@ -103,6 +103,23 @@ function maximosLocais(g: readonly (Amostra | null)[]): Amostra[] {
   return out;
 }
 
+/** Fator da normal na radial: profundidade na normal = (r − ρ) · fator (como em contato-beys.ts). */
+function fatorNormal(k: Amostra, a: Corpo, b: Corpo): { n: Vec3; radial: number } {
+  const A = k.ladoB ? a : b;
+  const n = normalNoPonto(A.spec, k.q.y + A.spec.l, k.phi);
+  return { n: v(n.x, n.y, n.z), radial: (n.x * k.q.x + n.z * k.q.z) / (k.rho || 1) };
+}
+
+/**
+ * A amostra com a profundidade na normal (a da janela e da ordem em `escolher`): numa quina a normal sai a
+ * até 60° da radial (contorno.ts, INCLINACAO_MAXIMA) e a radial dobraria a profundidade. O 1º ponto leva
+ * também a varrida na normal (alcance): ele é o primeiro pela varrida, e a janela o julga por ela.
+ */
+function naNormal(k: Amostra, a: Corpo, b: Corpo, primeiro: boolean): Amostra {
+  const { radial } = fatorNormal(k, a, b);
+  return { ...k, valor: k.valor * radial, ...(primeiro ? { alcance: k.varrida * radial } : {}) };
+}
+
 /**
  * O ponto como contato do par (normal de b para a), com as contas de contato-beys.ts, menos o ponto de
  * aplicação: a amostra está na superfície de P e a de A fica a `profundidade` dela ao longo da normal de A.
@@ -113,9 +130,8 @@ function maximosLocais(g: readonly (Amostra | null)[]): Amostra[] {
  */
 function contatoDe(k: Amostra, a: Corpo, b: Corpo, materiais: TabelaMateriais): PontoBeys {
   const A = k.ladoB ? a : b;
-  const n = normalNoPonto(A.spec, k.q.y + A.spec.l, k.phi);
-  const radial = (n.x * k.q.x + n.z * k.q.z) / (k.rho || 1);
-  const normalA = rotate(A.q, v(n.x, n.y, n.z));
+  const { n, radial } = fatorNormal(k, a, b);
+  const normalA = rotate(A.q, n);
   const profundidade = (raioNoAngulo(k.fa, k.phi) - k.rho) * radial;
   const mPen = materialNoAngulo(k.f, k.theta), mAlvo = materialNoAngulo(k.fa, k.phi);
   const normal = k.ladoB ? scale(normalA, -1) : normalA;
@@ -139,6 +155,9 @@ export function contatosEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais
   const deA = maisFundo(gA), deB = maisFundo(gB);
   if (!deA && !deB) return [];
   const primeiro = (deA !== null && (deB === null || deA.varrida >= deB.varrida) ? deA : deB) as Amostra;
-  const pontos = cfg.maxPontos > 1 ? escolher([primeiro], [...maximosLocais(gA), ...maximosLocais(gB)], cfg) : [primeiro];
+  // claude---(manifold) os máximos locais saem da radial (a grade inteira, sem normal por amostra); a janela e a
+  // ordem, da profundidade na normal (só dos poucos candidatos)
+  const candidatos = [...maximosLocais(gA), ...maximosLocais(gB)].map((k) => naNormal(k, a, b, false));
+  const pontos = cfg.maxPontos > 1 ? escolher([naNormal(primeiro, a, b, true)], candidatos, cfg) : [primeiro];
   return pontos.map((k) => contatoDe(k, a, b, materiais));
 }

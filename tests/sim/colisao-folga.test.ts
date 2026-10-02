@@ -2,7 +2,9 @@
 // Regressão do achado do oráculo MuJoCo (worktree oraculo-mujoco, cenário 3): no contato especulativo o
 // ponto ficava na superfície de um disco e o braço do outro incluía a folga do tick. A troca de giro saía
 // assimétrica em folga/R e, no caso que gruda, o Jt ficava 8% a 39% abaixo do analítico. Com o manifold
-// (ligado por padrão), o ponto vai para o meio da folga: os braços são iguais e não dependem dela.
+// (ligado por padrão), o ponto vai para o meio da folga: os dois braços ficam iguais (R + folga/2 cada; o
+// comprimento ainda depende da folga), e o atrito zera o escorregamento no mesmo ponto para os dois, então a
+// troca de giro fica simétrica e o Jt/Jn do caso que gruda não depende da folga.
 // Corpo do oráculo: o Storm Pegasus compilado (massa, I1, I3, l, raio da roda); faixa de 8 mm centrada
 // no centro de massa (choque central); cada um a 1 m/s contra o outro; e = 0,45, μ = 0,3.
 import { describe, it, expect } from 'vitest';

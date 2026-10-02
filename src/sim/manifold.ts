@@ -17,8 +17,9 @@ export interface ConfigContato {
   readonly separacaoAngular: number;
   /** m */
   readonly separacaoAltura: number;
-  /** ponto a mais de tanto abaixo do mais fundo não entra (m): um ponto especulativo longe, com a normal de uma
-   * quina (60°), levaria impulso de mentira; 0,5 mm cobre a borracha da L-Drago (0,2–0,4 mm do metal) */
+  /** ponto especulativo a mais de tanto abaixo do mais fundo não entra (m; profundidade na normal): longe, com a
+   * normal de uma quina (60°), levaria impulso de mentira; 0,5 mm cobre a borracha da L-Drago (0,2–0,4 mm do
+   * metal). Ponto que já penetra fica sempre (é contato de verdade: a parede a 0,6 mm e o piso a 0,05 mm) */
   readonly janelaProfundidade: number;
   /** fração do impulso guardado aplicada no começo (≤ 1) */
   readonly fatorWarmStart: number;
@@ -49,6 +50,8 @@ export interface Candidato {
   readonly ordem: number;
   readonly ang: number;
   readonly y: number;
+  /** só nos fixos (o ponto do CCD): a profundidade que conta na janela, a varrida (padrão: valor) */
+  readonly alcance?: number;
 }
 
 /** a ganha de b: mais fundo, ou empatado e antes na ordem */
@@ -63,15 +66,19 @@ function mesmoLobo(a: Candidato, b: Candidato, cfg: ConfigContato): boolean {
 
 /**
  * Até cfg.maxPontos candidatos, começando pelos já escolhidos (`fixos`, na ordem), depois do mais fundo
- * para o mais raso, pulando quem cai no lobo de um escolhido, até janelaProfundidade abaixo do mais fundo.
+ * para o mais raso, pulando quem cai no lobo de um escolhido. Fora da janela (especulativo a mais de
+ * janelaProfundidade abaixo do mais fundo) não entra, nem um fixo.
  */
 export function escolher<T extends Candidato>(fixos: readonly T[], candidatos: readonly T[], cfg: ConfigContato): T[] {
-  const escolhidos = fixos.slice(0, cfg.maxPontos);
   // ordem total estrita (valor, depois ordem), igual em qualquer motor de JS
   const ordem = [...candidatos].sort((a, b) => b.valor - a.valor || a.ordem - b.ordem);
   const piso = Math.max(...ordem.slice(0, 1).map((c) => c.valor), ...fixos.map((c) => c.valor)) - cfg.janelaProfundidade;
+  // claude---(manifold) o que penetra fica; o especulativo, só dentro da janela (o fixo, pela varrida: alcance ≥ valor)
+  const dentro = (p: number): boolean => p >= 0 || p >= piso;
+  const escolhidos = fixos.filter((c) => dentro(c.alcance ?? c.valor)).slice(0, cfg.maxPontos);
   for (const c of ordem) {
-    if (escolhidos.length >= cfg.maxPontos || c.valor < piso) break;
+    // na ordem decrescente, o primeiro fora da janela é especulativo e abaixo do piso: os seguintes também
+    if (escolhidos.length >= cfg.maxPontos || !dentro(c.valor)) break;
     if (escolhidos.some((e) => e === c || mesmoLobo(e, c, cfg))) continue;
     escolhidos.push(c);
   }

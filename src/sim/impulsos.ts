@@ -65,7 +65,8 @@ export interface Preparado { // claude---(manifold) exportado para os ganchos (b
   readonly m1: number;
   readonly m2: number;
   readonly mGiro: number;
-  readonly alvo: number;
+  /** velocidade-alvo na normal, m/s. claude---(manifold) mutável: o manifold limita o alvo dos pontos que separam (warm-start.ts) */
+  alvo: number;
   /** F̂ (1 sem Contensou) e o raio de giro do tick (a·M̂, ou o raioGiro do contato) */ // claude---(contensou)
   readonly fator: number;
   readonly raioGiro: number;

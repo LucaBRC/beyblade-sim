@@ -1,9 +1,13 @@
 // claude---(manifold)
 // Moagem: dois beys dentados apertados um contra o outro por 1 s. Medida, não portão. A hipótese era que o
-// warm start baixaria o desvio-padrão da penetração; medido em 32 cenas (dente 0,05 e 0,1 mm, F 0,2 e 0,5 N,
-// 150 e 400 rad/s, 4 fases; antes do merge do Contensou): um ponto 109,0 µm, manifold 102,9, manifold + warm start 107,5 (melhor em 14
-// de 32). O contato da moagem é intermitente (os dentes batem e soltam), então o impulso guardado de um tick
-// pouco diz do seguinte. O teste confere que a cena mói (impulso em boa parte dos ticks) e registra os números.
+// manifold e o warm start baixariam o desvio-padrão da penetração. Não baixam. Medido na rodada 3 (02-10-2026)
+// em 32 cenas (dente 0,05 e 0,1 mm, F 0,2 e 0,5 N, 150 e 400 rad/s, 4 fases): um ponto 96,6 µm, manifold 97,3
+// (melhor em 14 de 32), manifold + warm start 99,4 (14 de 32). Nas 4 cenas deste teste o manifold sai pior em
+// 2 (dente 0,1 mm, 400 rad/s: um ponto 101,7 µm de média, manifold 97,5). Por quê: o contato da moagem é
+// intermitente (os dentes batem e soltam), e o desvio vem das separações, não da convergência do laço; nas
+// cenas em que o manifold sai pior ele tem 10% menos ticks com impulso que o ponto único (nas melhores, 3% a
+// mais). A penetração do 1º ponto (o do CCD) dá o mesmo desvio que a máxima de todos (96,1 contra 97,5 µm),
+// então não é a medida que muda. O teste confere que a cena mói (impulso em boa parte dos ticks) e registra.
 import { describe, it, expect } from 'vitest';
 import { rodarMoagem } from './apoio-manifold.ts';
 

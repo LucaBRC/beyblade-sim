@@ -27,8 +27,9 @@ import { coletarContatos } from './contatos-passo.ts';
 import type { ContatosDoPasso } from './contatos-passo.ts';
 import { configContato } from './manifold.ts';
 import type { ConfigContato } from './manifold.ts';
-import { resolverManifold } from './warm-start.ts';
-import type { CacheContatos } from './warm-start.ts';
+import { resolverManifold, numerosDoCache, type CacheContatos } from './warm-start.ts';
+import type { Aquecimento } from './impulsos.ts';
+import { novoDiagnostico, type DiagnosticoBloco } from './bloco.ts';
 // claude---(fatos-contato)
 import { aplicarImpulsoDoComando, validarImpulso } from './comando-impulso.ts';
 import { fatosDeContato, validarFatosContato } from './fatos-contato.ts';
@@ -54,10 +55,12 @@ export interface Mundo {
   // claude---(manifold)
   /** manifold (ligado por padrão) e warm start (desligado por padrão) */
   readonly contato: ConfigContato;
-  /** impulsos do passo anterior por par, para o warm start (fora do hash: sai da história, como emContato) */
+  /** impulsos do passo anterior por par, para o warm start (com o warm start ligado, entra no hash) */
   cacheContatos: CacheContatos;
   /** contatos e impulsos do último passo (telemetria e testes; não entra no hash) */
-  ultimoPasso: { readonly coleta: ContatosDoPasso; readonly impulsos: readonly number[] } | null;
+  ultimoPasso: { readonly coleta: ContatosDoPasso; readonly impulsos: readonly number[]; readonly aquecimento?: readonly (Aquecimento | null)[] } | null;
+  /** contadores do bloco do manifold (singulares, sem solução, resíduo; fora do hash) */
+  readonly diagnostico: DiagnosticoBloco;
   readonly fatosContato?: FatosContato; // claude---(fatos-contato) ausente: sem o fato 'contato'
 }
 
@@ -78,7 +81,7 @@ export function criarMundo(opcoes: OpcoesMundo): Mundo {
   return {
     tick: 0, corpos: opcoes.beys.map(criarCorpo), chao: opcoes.chao, fila: [], prng: criarPrng(opcoes.semente),
     materiais: opcoes.materiais ?? tabelaUniforme({ atrito: 0, restituicao: 0 }), arena: opcoes.arena ?? null,
-    emContato: new Set(), contato: configContato(opcoes.contato), cacheContatos: new Map(), ultimoPasso: null, // claude---(manifold)
+    emContato: new Set(), contato: configContato(opcoes.contato), cacheContatos: new Map(), ultimoPasso: null, diagnostico: novoDiagnostico(), // claude---(manifold)
     ...(opcoes.fatosContato ? { fatosContato: opcoes.fatosContato } : {}), // claude---(fatos-contato)
   };
 }
@@ -126,10 +129,10 @@ export function passo(m: Mundo): Fato[] {
   const emitir = m.fatosContato !== undefined && m.tick % m.fatosContato.cada === 0;
   const coleta = coletarContatos(m, ativos, DT, emitir);
   const { contatos, indicePonta } = coleta;
-  let impulsos: number[];
-  if (m.contato.manifold || m.contato.warmStart) ({ impulsos, cache: m.cacheContatos } = resolverManifold(contatos, coleta.grupos, m.cacheContatos, m.contato, DT));
+  let impulsos: number[], aquecimento: readonly (Aquecimento | null)[] = [];
+  if (m.contato.manifold || m.contato.warmStart) ({ impulsos, cache: m.cacheContatos, aquecimento } = resolverManifold(contatos, coleta.grupos, m.cacheContatos, m.contato, DT, m.diagnostico));
   else impulsos = resolverContatos(contatos, DT);
-  m.ultimoPasso = { coleta, impulsos };
+  m.ultimoPasso = { coleta, impulsos, aquecimento };
   const agora = new Set<number>();
   for (const p of coleta.pares) {
     // o impulso do par é a soma dos pontos; os materiais, os do ponto que mais empurrou
@@ -179,6 +182,7 @@ export function hashMundo(m: Mundo): string {
   }
   // claude---(sim-beys) vazio no solo: os hashes do 1A não mudam
   numeros.push(...[...m.emContato].sort((x, y) => x - y));
+  if (m.contato.warmStart) numeros.push(...numerosDoCache(m.cacheContatos)); // claude---(manifold) estado entre ticks
   return hashNumeros(numeros);
 }
 

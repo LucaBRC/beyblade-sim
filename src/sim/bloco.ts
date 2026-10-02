@@ -31,6 +31,20 @@ function vn(p: Preparado): number {
   return dot(p.k.b ? sub(va, velocidadeNoPonto(p.k.b, p.rB)) : va, p.k.normal);
 }
 
+/** Contadores de diagnóstico do bloco (fora do hash; Mundo.diagnostico). */
+export interface DiagnosticoBloco {
+  /** grupos resolvidos em bloco */
+  grupos: number;
+  /** subconjuntos pulados por serem singulares ou quase (pontos redundantes) */
+  singulares: number;
+  /** grupos em que nenhum subconjunto serviu: ficam com o Gauss-Seidel do laço */
+  semSolucao: number;
+  /** maior resíduo do LCP do grupo no fim do laço, m/s (residuo) */
+  residuoMaximo: number;
+}
+
+export const novoDiagnostico = (): DiagnosticoBloco => ({ grupos: 0, singulares: 0, semSolucao: 0, residuoMaximo: 0 });
+
 /** Resolve M·y = r (n ≤ 3) por eliminação de Gauss sem pivô (M é simétrica positiva); null se singular. */
 function resolverSistema(M: number[][], r: number[]): number[] | null {
   const n = r.length;
@@ -60,8 +74,12 @@ function resolverSistema(M: number[][], r: number[]): number[] | null {
   return y;
 }
 
-/** Resolve a parte normal do grupo `ps` (mesmo par de corpos) e aplica a diferença. false: nenhum conjunto serviu. */
-export function resolverBloco(ps: readonly Preparado[]): boolean {
+/**
+ * Resolve a parte normal do grupo `ps` (mesmo par de corpos) e aplica a diferença. false: nenhum conjunto
+ * serviu, e nada foi aplicado (o grupo fica com as passadas do laço).
+ */
+export function resolverBloco(ps: readonly Preparado[], diag: DiagnosticoBloco = novoDiagnostico()): boolean {
+  diag.grupos++;
   const n = ps.length;
   const K = ps.map((pi) => ps.map((pj) => acoplamento(pi, pj)));
   const x0 = ps.map((p) => p.jn);
@@ -70,6 +88,7 @@ export function resolverBloco(ps: readonly Preparado[]): boolean {
   for (let mascara = (1 << n) - 1; mascara >= 0; mascara--) {
     const S = ps.map((_, i) => i).filter((i) => mascara & (1 << i));
     const y = S.length ? resolverSistema(S.map((i) => S.map((j) => (K[i] as number[])[j] as number)), S.map((i) => -(c[i] as number))) : [];
+    if (!y) diag.singulares++;
     if (!y || y.some((yi) => !(yi >= 0))) continue;
     const x = new Array<number>(n).fill(0);
     S.forEach((i, k) => { x[i] = y[k] as number; });
@@ -83,5 +102,19 @@ export function resolverBloco(ps: readonly Preparado[]): boolean {
     });
     return true;
   }
+  diag.semSolucao++;
   return false;
+}
+
+/**
+ * Resíduo do LCP do grupo com as velocidades de agora, m/s: nos pontos com impulso, |w| (w = vn − alvo); nos
+ * sem impulso, o quanto w < 0. Zero = a normal do grupo cumpre o LCP; o atrito das passadas mexe em vn depois.
+ */
+export function residuo(ps: readonly Preparado[]): number {
+  let r = 0;
+  for (const p of ps) {
+    const w = vn(p) - p.alvo;
+    r = Math.max(r, p.jn > 0 ? Math.abs(w) : -w);
+  }
+  return r;
 }

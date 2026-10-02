@@ -62,9 +62,9 @@ function mesmoPontoDoCcd(novo: ContatoImpulso, velho: ContatoImpulso): void {
 }
 
 describe('manifold bey × bey', () => {
-  it('o primeiro ponto é o do CCD de um ponto só; no máximo 3, separados por ângulo ou por altura', () => {
+  it('o primeiro ponto é o do CCD de um ponto só (se passa pela janela); no máximo 3, separados por ângulo ou por altura', () => {
     const m = cenaHashDesligado({ manifold: false, warmStart: false });
-    let tocou = 0;
+    let tocou = 0, filtrado = 0;
     for (let t = 0; t < 2000; t++) {
       passo(m);
       const [a, b] = m.corpos as [Corpo, Corpo];
@@ -75,8 +75,16 @@ describe('manifold bey × bey', () => {
       if (!um) continue;
       tocou++;
       expect(pontos.length).toBeLessThanOrEqual(CONTATO_PADRAO.maxPontos);
-      mesmoPontoDoCcd(pontos[0]!.contato, um.contato);
-      expect(pontos[0]!.materiais).toEqual(um.materiais);
+      // claude---(manifold) o ponto do CCD passa pela janela (com a varrida): se saiu, era especulativo e mais de
+      // janelaProfundidade abaixo do mais fundo (o mais fundo é o primeiro que ficou)
+      const p0 = pontos[0]!.contato;
+      if (p0.profundidade === um.contato.profundidade && p0.normal.x === um.contato.normal.x) {
+        mesmoPontoDoCcd(p0, um.contato);
+        expect(pontos[0]!.materiais).toEqual(um.materiais);
+      } else {
+        filtrado++;
+        expect(um.contato.profundidade).toBeLessThan(p0.profundidade - CONTATO_PADRAO.janelaProfundidade);
+      }
       for (let i = 0; i < pontos.length; i++) {
         expect(len(pontos[i]!.contato.normal)).toBeCloseTo(1, 12);
         for (let j = 0; j < i; j++) {
@@ -89,6 +97,7 @@ describe('manifold bey × bey', () => {
       }
     }
     expect(tocou).toBeGreaterThan(10);
+    expect(filtrado).toBeLessThan(tocou);
   });
 
   it('perfil com cintura (duas bordas, 15–17 e 21–23 mm): os dois encostam e dão um ponto em cada borda', () => {
