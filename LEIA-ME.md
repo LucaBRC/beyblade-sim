@@ -1,0 +1,54 @@
+<!-- claude---(arquitetura) -->
+# Simulador de Beyblade (saga Metal)
+
+Projeto pessoal: física própria em TypeScript, visão em Three.js. Spec em `docs/superpowers/specs/`.
+
+## Blocos
+
+Seta = "importa". Nenhuma seta volta: o sim não sabe que o content existe, e ninguém importa `tools`.
+
+```
+tools ──► content ──► sim ──► core
+            ▲
+data ───────┘ (só autoria)          pipeline ──► formatos-gerados   (grava data/*.gerado.ts)
+```
+
+| Bloco | Pasta | Faz | Pode importar |
+|---|---|---|---|
+| core | `src/core/` | vetor, quatérnio, PRNG, hash | nada |
+| sim | `src/sim/` | física a 2 kHz; só conhece o `BeySpec` | core |
+| content | `src/content/` | valida `data/` e compila para `BeySpec` | core, `sim/bey-spec.ts`, zod |
+| data | `data/` | peças, beys, estádios, física, com fonte | `content/autoria.ts`, `content/formatos-gerados.ts` |
+| pipeline | `pipeline/` | malhas do acervo → `data/*.gerado.ts` | core, `content/formatos-gerados.ts`, node |
+| tools | `src/tools/` | bancada, replays, visão de depuração | tudo em `src/` (a visão: three, sem node) |
+
+Os **contratos** entre blocos são três arquivos pequenos: `src/sim/bey-spec.ts` (o que o sim aceita),
+`src/content/formatos-gerados.ts` (o que o pipeline grava) e `src/sim/comandos.ts` (o que entra e sai do mundo).
+Mudar um contrato é mudar a arquitetura: faça num commit próprio e rode `npm test`.
+
+## Rede de segurança (`npm test`)
+
+| Guarda | Pega |
+|---|---|
+| `tsc` estrito | tipo errado, import sem `.ts`, forma de ponta sem modelo |
+| `tests/arquitetura/fronteiras` | import que cruza bloco errado, pacote proibido, arquivo com mais de 200 linhas, pasta fora de bloco |
+| portões analíticos (`tests/sim/fluxo-livre`, `contato`, `giroscopio`) | física que deixou de bater com a fórmula fechada |
+| esquemas zod (`tests/content`) | dado sem fonte, unidade errada, peça que não existe (`arquivo → campo`) |
+| replays (`tests/replays`) | qualquer mudança no resultado da simulação, até no último bit |
+
+Replay quebrou e a mudança na física foi de propósito: `npm run replays:regerar` e commit junto.
+
+## Como mudar
+
+| Quero | Onde | Toca em |
+|---|---|---|
+| bey novo | `data/beys/` | 1 arquivo |
+| peça nova | `data/parts/<tipo>/` | 1 arquivo + `npm run pipeline:geometria` |
+| ponta de forma nova | `src/sim/tips/` | 1 arquivo + 1 linha em `tips/index.ts` + teste |
+| calibrar um número | `data/tuning/` | 1 linha (chave da faixa → valor) |
+| contato novo (bey × bey, parede) | `src/sim/` | 1 arquivo + a chamada em `mundo.ts` |
+| tipo de dado novo | `src/content/` | `tipos.ts` + `esquemas.ts` + rota em `carregar.ts` |
+| ferramenta nova | `src/tools/<nome>/` | pasta própria + linha no `package.json` |
+| pasta nova em `src/` | `tests/arquitetura/fronteiras.ts` | 1 regra na tabela (e aqui) |
+
+Cada pasta tem um `LEIA-ME.md` com o que faz, do que depende e como estender.
