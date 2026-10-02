@@ -1,0 +1,153 @@
+// claude---(catalogo)
+// Lista cada número físico ou de jogo de data/: chave (a do tuning), valor efetivo, unidade, faixa, fonte, arquivo.
+// Anda sobre Dados e roda as compilações com o ouvinte do resolver para pegar o valor efetivo de cada chave
+// (o do arFormato é a média geométrica, não o meio da faixa). Não toca em disco: quem escreve o markdown é
+// src/tools/catalogo/. Fora da lista, de propósito: os *.gerado.ts (geometria, contornos, alturas), saída do pipeline.
+import type { Fonte, Valor } from './autoria.ts';
+import { observarResolucoes, resolver } from './carregar.ts';
+import type { Dados } from './carregar.ts';
+import { compilarArena } from './compilar-arena.ts';
+import { compilarBey } from './compilar-bey.ts';
+import { compilarLancador } from './compilar-lancador.ts';
+import { compilarMateriais } from './compilar-materiais.ts';
+import type { ParMaterial } from './tipos.ts';
+
+export const BLOCOS = ['beys', 'materiais', 'estadio', 'fisica', 'regras', 'vfx', 'arcade'] as const;
+export type Bloco = (typeof BLOCOS)[number];
+
+export interface Parametro {
+  /** chave do tuning (a que o `resolver` recebe); para o que não passa pelo resolver, o mesmo padrão */
+  chave: string;
+  /** outros nomes do mesmo número (ex.: `arcade.estadio.escala`) */
+  aliases: string[];
+  bloco: Bloco;
+  /** efetivo: tuning, se houver, senão o padrão (meio da faixa); em SI */
+  valor: number;
+  unidade: string;
+  faixa: { min: number; max: number } | null;
+  fonte: Fonte | null;
+  arquivo: string;
+  /** faixa: pode receber tuning. Medida e número cru: não */
+  calibravel: boolean;
+  tuning: boolean;
+  /** só faixa: alguma compilação resolveu esta chave (falso = chave morta) */
+  usada: boolean;
+}
+
+/** Unidade SI por campo. Campo novo sem unidade aqui = erro (obriga a escolher). `1` = adimensional. */
+const UNIDADES: Record<string, string> = {
+  massa: 'kg', raio: 'm', raioGiro: 'm', raioInterno: 'm', altura: 'm', largura: 'm', alturaDaRoda: 'm', margemFora: 'm',
+  atrito: '1', atritoInterno: '1', restituicao: '1', escoamento: 'm/s', arFormato: '1', escala: '1',
+  anguloTransicaoFlat: 'rad', lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1',
+  pontosRingOut: 'pontos', pontosSleepOut: 'pontos', pontosParaVencer: 'pontos',
+};
+export function unidadeDe(campo: string): string {
+  const u = UNIDADES[campo];
+  if (u === undefined) throw new Error(`catálogo: campo '${campo}' sem unidade em UNIDADES (src/content/parametros.ts)`);
+  return u;
+}
+
+const PASTA_PECA = { tips: 'tips', tracks: 'tracks', metalWheels: 'metal-wheels', clearWheels: 'clear-wheels', faces: 'faces' } as const;
+
+/** Valor efetivo de cada chave que as compilações resolvem (todos os beys, estádios, materiais e o lançador). */
+function efetivosDasCompilacoes(dados: Dados): Map<string, number> {
+  const vistos = new Map<string, number>();
+  observarResolucoes((chave, v) => vistos.set(chave, v));
+  try {
+    for (const id of dados.beys.keys()) compilarBey(id, dados);
+    for (const id of dados.estadios.keys()) compilarArena(id, dados);
+    if (dados.fisica) compilarMateriais(dados);
+    if (dados.arcade) compilarLancador(dados);
+  } finally {
+    observarResolucoes(null);
+  }
+  return vistos;
+}
+
+export function listarParametros(dados: Dados): Parametro[] {
+  const efetivos = efetivosDasCompilacoes(dados);
+  const lista: Parametro[] = [];
+  const valorDe = (v: Valor, chave: string): number => efetivos.get(chave) ?? resolver(v, chave, dados.tuning);
+
+  const add = (chave: string, v: Valor, bloco: Bloco, arquivo: string, campo: string, aliases: string[] = []): void => {
+    const faixa = 'min' in v;
+    lista.push({
+      chave, aliases, bloco, valor: valorDe(v, chave), unidade: unidadeDe(campo), arquivo, fonte: v.fonte,
+      faixa: faixa ? { min: v.min, max: v.max } : null,
+      calibravel: faixa, tuning: faixa && dados.tuning[chave] !== undefined, usada: faixa && efetivos.has(chave),
+    });
+  };
+  const addCru = (chave: string, valor: number, bloco: Bloco, arquivo: string, unidade: string, fonte: Fonte | null): void => {
+    lista.push({ chave, aliases: [], bloco, valor, unidade, faixa: null, fonte, arquivo, calibravel: false, tuning: false, usada: false });
+  };
+  const par = (base: string, p: ParMaterial, bloco: Bloco, arquivo: string): void => {
+    add(`${base}.atrito`, p.atrito, bloco, arquivo, 'atrito');
+    add(`${base}.restituicao`, p.restituicao, bloco, arquivo, 'restituicao');
+    if (p.escoamento) add(`${base}.escoamento`, p.escoamento, bloco, arquivo, 'escoamento');
+  };
+
+  for (const nome of Object.keys(PASTA_PECA) as (keyof typeof PASTA_PECA)[]) {
+    for (const [id, p] of dados[nome]) {
+      const arq = `data/parts/${PASTA_PECA[nome]}/${id}.ts`;
+      add(`${nome}.${id}.massa`, p.massa, 'beys', arq, 'massa');
+      if (nome === 'tracks') add(`tracks.${id}.altura`, dados.tracks.get(id)!.altura, 'beys', arq, 'altura');
+    }
+  }
+  for (const [id, t] of dados.tips) {
+    const arq = `data/parts/tips/${id}.ts`;
+    add(`tips.${id}.raio`, t.raio, 'beys', arq, 'raio');
+    add(`tips.${id}.atrito`, t.atrito, 'beys', arq, 'atrito');
+    add(`tips.${id}.raioGiro`, t.raioGiro, 'beys', arq, 'raioGiro');
+    if (t.atritoInterno) add(`tips.${id}.atritoInterno`, t.atritoInterno, 'beys', arq, 'atritoInterno');
+    if (t.raioInterno) add(`tips.${id}.raioInterno`, t.raioInterno, 'beys', arq, 'raioInterno');
+  }
+  for (const [id, b] of dados.beys) add(`${id}.alturaDaRoda`, b.alturaDaRoda, 'beys', `data/beys/${id}.ts`, 'alturaDaRoda');
+
+  for (const [id, e] of dados.estadios) {
+    const arq = `data/estadios/${id}.ts`, base = `estadios.${id}`;
+    // arcade.estadio.escala é uma referência ao número do estádio: aparece aqui como apelido
+    const ref = dados.arcade && JSON.stringify(dados.arcade.estadio.escala) === JSON.stringify(e.escala) ? ['arcade.estadio.escala'] : [];
+    add(`${base}.escala`, e.escala, 'estadio', arq, 'escala', ref);
+    add(`${base}.margemFora`, e.margemFora, 'estadio', arq, 'margemFora');
+    if (e.crista) {
+      add(`${base}.crista.raio`, e.crista.raio, 'estadio', arq, 'raio');
+      add(`${base}.crista.altura`, e.crista.altura, 'estadio', arq, 'altura');
+      add(`${base}.crista.largura`, e.crista.largura, 'estadio', arq, 'largura');
+    }
+    for (const mat of ['metal', 'plastico', 'borracha'] as const) par(`${base}.contato.${mat}`, e.contato[mat], 'estadio', arq);
+  }
+
+  const f = dados.fisica;
+  if (f) {
+    add('fisica.arFormato', f.arFormato, 'fisica', 'data/fisica.ts', 'arFormato');
+    add('fisica.restituicao', f.restituicao, 'fisica', 'data/fisica.ts', 'restituicao');
+    add('fisica.anguloTransicaoFlat', f.anguloTransicaoFlat, 'fisica', 'data/fisica.ts', 'anguloTransicaoFlat');
+    // o giro do lançador mora em data/arcade.ts (fisica.ts aponta para ele); a chave do tuning continua a de fisica
+    if (dados.arcade) add('fisica.lancadorRpm', f.lancadorRpm, 'arcade', 'data/arcade.ts', 'lancadorRpm', ['arcade.lancador.rpmMax']);
+    else add('fisica.lancadorRpm', f.lancadorRpm, 'fisica', 'data/fisica.ts', 'lancadorRpm');
+    for (const [chave, p] of Object.entries(f.materiais)) par(`fisica.materiais.${chave}`, p, 'materiais', 'data/fisica.ts');
+  }
+  if (dados.arcade) {
+    add('arcade.lancador.forcaMin', dados.arcade.lancador.forcaMin, 'arcade', 'data/arcade.ts', 'forcaMin');
+    add('arcade.lancador.forcaMax', dados.arcade.lancador.forcaMax, 'arcade', 'data/arcade.ts', 'forcaMax');
+  }
+  if (dados.regras) {
+    for (const [campo, v] of Object.entries(dados.regras)) addCru(`regras.${campo}`, v, 'regras', 'data/regras.ts', unidadeDe(campo), null);
+  }
+  const v = dados.vfx;
+  if (v) {
+    const grupo = (nome: 'impulsoBeyBey' | 'forcaEstadio', unidade: string): void => {
+      for (const [nivel, x] of Object.entries(v[nome])) addCru(`vfx.${nome}.${nivel}`, x, 'vfx', 'data/vfx/impactos.ts', unidade, v.fonte);
+    };
+    grupo('impulsoBeyBey', 'N·s');
+    grupo('forcaEstadio', 'N');
+    addCru('vfx.deslizamentoMinimoMs', v.deslizamentoMinimoMs, 'vfx', 'data/vfx/impactos.ts', 'm/s', v.fonte);
+  }
+  const ordem = (p: Parametro): string => `${BLOCOS.indexOf(p.bloco)}|${p.chave}`;
+  return lista.sort((a, b) => (ordem(a) < ordem(b) ? -1 : 1));
+}
+
+/** Chaves que as compilações resolveram (para o teste cruzar com o catálogo). */
+export function chavesResolvidas(dados: Dados): string[] {
+  return [...efetivosDasCompilacoes(dados).keys()].sort();
+}
