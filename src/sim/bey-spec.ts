@@ -61,8 +61,8 @@ export interface BeySpec {
   readonly roda: { readonly raio: number; readonly alturaBase: number };
   /** contorno de colisão, fatias de baixo para cima (não se sobrepõem) */
   readonly contorno: readonly FaixaContorno[];
-  /** arrasto do ar: torque = -(k1 + k2·|ω|)·ω */
-  readonly ar: { readonly k1: number; readonly k2: number };
+  /** arrasto do ar (disco laminar, content/arrasto-ar.ts): torque = −c·|ω|^1,5, contra o giro. kg·m²·s^-0,5 */ // claude---(ar-geometrico)
+  readonly ar: { readonly c: number };
   /** restituição ponta × estádio */
   readonly restituicao: number;
 }

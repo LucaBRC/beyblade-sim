@@ -20,6 +20,13 @@ export interface Geometria {
   readonly yMax: number;
   /** maior distância de um vértice ao eixo Y, m */
   readonly raioMax: number;
+  // claude---(massa-aberta) como o volume e a inércia foram obtidos; ausentes nos arquivos antigos
+  /** 'divergencia' (malha fechada) ou 'voxel' (enrolamento generalizado, malha aberta) */
+  readonly metodo?: 'divergencia' | 'voxel';
+  /** aresta do voxel, mm (só com metodo 'voxel') */
+  readonly passoMm?: number;
+  /** sha256 (16 hex) dos triângulos de entrada: amarra o arquivo ao acervo sem recalcular */
+  readonly malhaHash?: string;
 }
 
 /** data/estadios/<id>.alturas.gerado.ts — mapa de altura em grade quadrada. */

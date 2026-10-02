@@ -13,7 +13,7 @@ import type { ContatoRoda } from './contato-roda-chao.ts';
 import type { ContatoImpulso } from './impulsos.ts';
 import type { ParContato } from './materiais.ts';
 import { MODELOS } from './tips/index.ts';
-import { raioGiroEfetivo } from './ponta-solta.ts';
+import { raioGiroEfetivo, tetoGiro } from './ponta-solta.ts';
 
 export function contatoDaPonta(c: Corpo, chao: Chao): ContatoImpulso | null {
   const k = MODELOS[c.spec.ponta.forma].contato(c, chao);
@@ -21,6 +21,7 @@ export function contatoDaPonta(c: Corpo, chao: Chao): ContatoImpulso | null {
   return {
     a: c, b: null, ponto: k.ponto, normal: k.normal, profundidade: k.profundidade,
     atrito: c.spec.ponta.atrito, restituicao: c.spec.restituicao, raioGiro: raioGiroEfetivo(c.spec.ponta, k.raioGiro),
+    contensou: { raio: k.raioContato, pressao: k.pressao, tetoGiro: tetoGiro(c.spec.ponta) }, // claude---(contensou)
   };
 }
 
@@ -32,10 +33,11 @@ export function contatoDoContorno(c: Corpo, k: ContatoRoda, par: ParContato): Co
   };
 }
 
-/** Arrasto do ar no giro: L ← L·(1 − dt·(k1 + k2·|ω|)/I3), sem passar de zero. */
+/** Arrasto do ar no giro, M = c·|ω|^1,5: L ← L·(1 − dt·c·√|ω|/I3), sem passar de zero. */ // claude---(ar-geometrico)
 export function aplicarArrasto(c: Corpo, dt: number): void {
-  const { k1, k2 } = c.spec.ar;
-  if (k1 === 0 && k2 === 0) return;
-  const f = 1 - (dt * (k1 + k2 * len(omega(c)))) / c.spec.I3;
+  const k = c.spec.ar.c;
+  const w = len(omega(c));
+  if (k === 0 || w === 0) return;
+  const f = 1 - (dt * k * Math.sqrt(w)) / c.spec.I3; // M/(I3·ω) = c·√ω/I3; √ em vez de pow: determinismo
   c.L = scale(c.L, Math.max(0, f));
 }

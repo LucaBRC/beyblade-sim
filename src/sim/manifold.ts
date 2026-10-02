@@ -8,7 +8,8 @@
 export interface ConfigContato {
   /** vários pontos por par (bey × bey e roda × estádio); false = o ponto mais fundo, como antes */
   readonly manifold: boolean;
-  /** começa cada passo do impulso guardado do ponto casado no passo anterior */
+  /** começa cada passo do impulso guardado do ponto casado no passo anterior. Desligado por padrão (decisão
+   * de 02-10-2026: não baixou o tremor da moagem e é estado a mais entre ticks) */
   readonly warmStart: boolean;
   /** pontos por par, no máximo */
   readonly maxPontos: number;
@@ -28,7 +29,7 @@ export interface ConfigContato {
 }
 
 export const CONTATO_PADRAO: ConfigContato = {
-  manifold: true, warmStart: true, maxPontos: 3, separacaoAngular: 0.2, separacaoAltura: 0.002, janelaProfundidade: 0.0005,
+  manifold: true, warmStart: false, maxPontos: 3, separacaoAngular: 0.2, separacaoAltura: 0.002, janelaProfundidade: 0.0005,
   fatorWarmStart: 1, raioCasamento: 0.001, bloco: 'sempre',
 };
 

@@ -54,7 +54,7 @@ describe('mundo', () => {
   // (no ângulo de repouso, atan(15/22) ≈ 34°) e o sleep out vem da física: o atrito da borda tira o giro.
   it('perdendo giro para o ar, cai abaixo do giro crítico, deita na borda da roda e para de girar', () => {
     const m = criarMundo({
-      chao: criarChaoPlano(), beys: [specTeste({ ar: { k1: 5e-6, k2: 0 } })], semente: 1,
+      chao: criarChaoPlano(), beys: [specTeste({ ar: { c: 4e-7 } })], semente: 1, // claude---(ar-geometrico) c·√150 = 5e-6·150/150 do torque linear antigo
       materiais: tabelaUniforme({ atrito: 0.3, restituicao: 0 }),
     });
     enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: lancamentoParado(150, 3 * grau) });

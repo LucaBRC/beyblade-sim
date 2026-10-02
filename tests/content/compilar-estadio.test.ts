@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { compilarEstadio } from '../../src/content/compilar-estadio.ts';
 import { compilarArena } from '../../src/content/compilar-arena.ts'; // claude---(content-1b)
+import { medirParede } from '../../src/content/medir-parede.ts'; // claude---(estadio-real)
 import { validarModulos } from '../../src/content/carregar.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts'; // claude---(content-1b)
 import { base64Grade, modulosMinimos } from './fixtures.ts';
@@ -54,18 +55,19 @@ const difGraus = (a: number, b: number) => {
 };
 
 /**
- * Estádio sintético: grade 401×401 de 1 mm; para r ≥ 150 mm a altura só depende do ângulo
- * (parede de 50 mm, saída de 20 mm nos setores dados); dentro disso, 5 mm.
+ * Estádio sintético: grade 481×481 de 1 mm; entre r = 150 e 190 mm a altura só depende do ângulo
+ * (parede de 50 mm, saída de 20 mm nos setores dados); fora dessa faixa, 5 mm.
+ * claude---(estadio-real) a parede é finita (antes ia até a borda da grade) para a arena medir o raio de fora.
  */
 function modulosComSaidas(centrosGraus: number[], larguraGraus: number): Record<string, unknown> {
-  const n = 401, passoMm = 1, origemMm = -200, unidadeMm = 0.1;
+  const n = 481, passoMm = 1, origemMm = -240, unidadeMm = 0.1;
   const bytes = new Uint8Array(n * n * 2);
   const vista = new DataView(bytes.buffer);
   for (let iz = 0; iz < n; iz++) {
     for (let ix = 0; ix < n; ix++) {
       const x = origemMm + ix * passoMm, z = origemMm + iz * passoMm;
       let h = 5;
-      if (Math.hypot(x, z) >= 150) {
+      if (Math.hypot(x, z) >= 150 && Math.hypot(x, z) <= 190) {
         const a = Math.atan2(z, x);
         const naSaida = centrosGraus.some((c) => Math.abs(difGraus(a, rad(c))) <= larguraGraus / 2);
         h = naSaida ? 20 : 50;
@@ -91,7 +93,8 @@ describe('compilarArena', () => {
       expect(Math.abs(difGraus(s[i]!.angulo, rad(c)))).toBeLessThan(1);
       expect(Math.abs(graus(s[i]!.largura) - 50)).toBeLessThan(1.5);
     });
-    expect(a.raioFora).toBeCloseTo(0.185, 12); // do dado (raioFora do estádio)
+    // claude---(estadio-real) raioFora = face de fora da parede medida (190 mm, ±1) + margemFora do dado (meio de 3–10 mm)
+    expect(Math.abs(a.raioFora - (0.19 + 0.0065))).toBeLessThan(0.001);
     expect(a.contato.metal.atrito).toBeGreaterThan(0); // claude---(arena-contato) faixa do dado resolvida
   });
 
@@ -122,6 +125,35 @@ describe('compilarArena', () => {
   });
 });
 
+// claude---(estadio-real) escala e arena do BB-10: escala do dump (mm reais); o 34 cm da wiki não tem método de medição
+describe('BB-10 real: escala e saídas', () => {
+  it('a parede externa mede 357,3 mm (±0,5% sobre o dump, em mm reais) e a faixa da parede está dentro dela', async () => {
+    const dados = await carregarDadosNode(raiz);
+    const p = medirParede(compilarEstadio('bb10', dados));
+    expect(Math.abs((2000 * p.externo) / 357.28 - 1)).toBeLessThan(0.005);
+    expect(p.interno).toBeLessThan(p.anel);
+    expect(p.anel).toBeLessThan(p.externo);
+  });
+
+  it('raioFora = parede externa + margem do dado (meio da faixa, 6,4 mm), e fica além da parede', async () => {
+    const dados = await carregarDadosNode(raiz);
+    const a = compilarArena('bb10', dados);
+    const p = medirParede(compilarEstadio('bb10', dados));
+    expect(a.raioFora).toBeGreaterThan(p.externo);
+    expect(Math.abs(a.raioFora - (p.externo + 0.0064))).toBeLessThan(1e-9);
+  });
+
+  it('as 3 saídas ficam nos ângulos da malha (33,75°, 146,25° e 270°, ±1,5°) com ~67,5° (±3°)', async () => {
+    const dados = await carregarDadosNode(raiz);
+    const s = [...compilarArena('bb10', dados).saidas].sort((x, y) => x.angulo - y.angulo);
+    expect(s).toHaveLength(3);
+    [33.75, 146.25, 270].forEach((c, i) => {
+      expect(Math.abs(difGraus(s[i]!.angulo, rad(c)))).toBeLessThan(1.5);
+      expect(Math.abs(graus(s[i]!.largura) - 67.5)).toBeLessThan(3);
+    });
+  });
+});
+
 describe('compilarArena: BB-10 real', () => {
   it('exatamente 3 saídas, de 30° a 80°, separadas por ~120°', async () => {
     const dados = await carregarDadosNode(raiz);
@@ -139,7 +171,6 @@ describe('compilarArena: BB-10 real', () => {
       // então o espaçamento medido é 112°/124°/124°. Tolerância de 10° escolhida depois de ver o dado.
       expect(Math.abs(dif - 120)).toBeLessThanOrEqual(10);
     }
-    expect(a.raioFora).toBeCloseTo(0.185, 12);
     expect(a.contato.metal.atrito).toBeGreaterThan(0); // claude---(arena-contato) faixa do dado resolvida
   });
 });

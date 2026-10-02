@@ -360,37 +360,68 @@ Cada subprojeto ganha um plano próprio (`writing-plans`) e é implementado e ve
 
 ## 11. Emenda do 1B (02-10-2026)
 
-O 1B (bey × bey, roda × chão, arena, ES, bancada e calibração) divergiu da spec e do plano nos pontos abaixo. Cada item diz o que estava escrito, o que foi feito, por quê e em que commit. O plano `2026-10-02-subprojeto-1b-batalha-e-calibracao.md` já traz as divergências 1 a 5 na seção "Antes de começar"; aqui elas ficam reunidas, com as que apareceram depois. **[emenda]**
+O 1B (bey × bey, roda × chão, arena, ES, bancada e calibração) divergiu da spec e do plano nos pontos abaixo. Cada item diz o que estava escrito, o que foi feito, por quê e em que commit. O plano `2026-10-02-subprojeto-1b-batalha-e-calibracao.md` traz as divergências 1 a 5 na seção "Antes de começar"; aqui elas ficam reunidas, com as que apareceram depois. Revisada contra o código em 02-10-2026, no commit `479226c`. **[emenda]**
+
+**Em andamento:** um lote de física está em execução e vai mudar esta seção de novo: atrito acoplado na ponta (efeito Contensou), arrasto do ar geométrico, estádio na escala real com a Tornado Ridge, contato com vários pontos e warm start, fatos de contato.
 
 ### Contorno e contato
 
-- **Borracha da L-Drago II pela malha, não por raio.** O plano marcava como borracha o contorno com raio ≥ 19,5 mm. Isso cobria 0,93 da volta e errava a borda de ataque de cada lobo, que é plástico duro. Agora a borracha é a malha `mesh0_CW_L_Drago2_1A_Mat` do dump, a camada mais externa, em 0,727 da volta. A Fandom diz que a borracha "cobre quase toda a circunferência". Commit `01cb51c`; plano corrigido em `c5a6f8d`.
+- **O contorno vem do OBJ do dump, não do `.glb`.** A §4 e a §6 dizem que o contorno sai do mesmo `.glb` do visual. O `.glb` é do subprojeto 2 (§9). No 1B o pipeline fatia direto as malhas do dump: 128 ângulos por fatia, fatias de 1 mm, em `data/contornos/*.gerado.ts` (`01cb51c`, `pipeline/medir-contornos.ts`). Quando o subprojeto 2 chegar, o contorno passa a sair do `.glb`.
+- **Borracha da L-Drago II pela malha, não por raio.** O plano marcava como borracha o contorno com raio ≥ 19,5 mm. Isso cobria 0,93 da volta e errava a borda de ataque de cada lobo, que é plástico duro. Agora a borracha é a malha `mesh0_CW_L_Drago2_1A_Mat` do dump, a camada mais externa, em 0,727 da volta (93 de 128 ângulos; conferido nos dados gerados). A Fandom diz que a borracha cobre quase toda a circunferência. Commit `01cb51c`; plano corrigido em `c5a6f8d`.
 - **Contornos gerados ficam em metros.** O teste do plano estava em mm. A unidade segue a regra SI da §4 (`01cb51c`).
-- **Contorno × chão usa só o casco convexo do perfil.** Só os círculos do casco podem tocar um plano. Em cada um, 32 amostras acham a região de contato e um refino analítico acerta o ponto. A normal é projetada para ser tangente à borda. A fidelidade achou o bug: com a normal bruta, a borda girando (~11 m/s) entrava na normal, e um raspão virava coice que jogava o bey para cima a 2,4 m/s. Depois da correção, o Pegasus sozinho deixou de sair em ~1 s (0 de 5 sementes) e a mediana do duelo foi de 1,5 s para ~12 s (`d78f56c`).
-- **Coeficientes próprios do estádio.** O atrito e o quique do contorno contra o estádio ficam em `Arena.contato`, por material do bey (`estadios.<id>.contato.<material>.*`). Ficam separados dos pares bey × bey, que são de `data/fisica.ts` (`d78f56c`).
+- **Contorno × chão usa só o casco convexo do perfil** (`5ff5586`). Só os círculos do casco podem tocar um plano. Em cada um, 32 amostras acham a região de contato; depois até 3 refinos (`REFINOS`) acertam o ponto, repetindo enquanto aprofundam (esse laço é do `d78f56c`; antes era um refino só). A normal perde a componente na direção da tangente da borda e fica perpendicular a ela. A fidelidade achou o bug: com a normal bruta, a borda girando (~11 m/s) entrava na normal, e um raspão virava coice que jogava o bey para cima a 2,4 m/s. Depois da correção, o Pegasus sozinho deixou de sair em ~1 s (0 de 5 sementes) e a mediana do duelo foi de 1,5 s para ~12 s (`d78f56c`; números da mensagem do commit).
+- **Coeficientes próprios do estádio.** O atrito e o quique do contorno contra o estádio ficam em `Arena.contato`, por material do bey (`estadios.<id>.contato.<material>.*`). Ficam separados dos pares bey × bey, que são de `data/fisica.ts`. Sem arena (testes), o sim usa o par do material com plástico (`d78f56c`; escoamento da tigela em `7bc48ce`).
 
 ### Bey × bey
 
+- **Laço único de impulsos (não estava na spec).** Ponta × chão, contorno × chão e bey × bey entram no mesmo laço de impulsos sequenciais (estilo Box2D): 4 passadas, atrito de Coulomb em disco e atrito de giro, contato especulativo e correção de Baumgarte com teto de 1 m/s nos contatos com o chão (`3198c21`). Com um contato só, as contas são as do 1A, bit a bit, até a roda tocar o chão.
 - **Penetração corrigida na posição.** A correção vem depois de integrar e não gera velocidade de bias, para não virar energia cinética. A profundidade que vai ao laço é a do raio atual; o raio varrido só serve para detectar o dente que gira até o contato no tick. Medido num duelo: a energia total cai em todo tick, e o recuo grande vem do atrito nas faces das lâminas (`002a64e`).
-- **Normal 3D pela inclinação do perfil (além do plano, a pedido dele).** A normal do contorno tem a inclinação do perfil (∂r/∂y por diferença central entre faixas, com teto de 60° nas quinas). A face que estreita para cima levanta o outro bey (upper); a que alarga o afunda (smash) (`7bc48ce`).
-- **Restituição que cai com a velocidade (além do plano).** Acima da velocidade de escoamento, e = e0·(vY/v)^(1/4) (Johnson 1985, *Contact Mechanics*, §11.4). É opcional por par (`ParContato.escoamento`) e está nos dados de metais, plásticos e da tigela do BB-10 (`7bc48ce`).
+- **Normal 3D pela inclinação do perfil (além do plano, a pedido dele).** A normal do contorno tem a inclinação do perfil (∂r/∂y por diferença central entre faixas, com teto de 60° nas quinas). A face que estreita para cima levanta o outro bey (upper); a que alarga o afunda (smash). A profundidade vai ao longo dessa normal (`7bc48ce`, `normalNoPonto`).
+- **Restituição que cai com a velocidade (além do plano).** Acima da velocidade de escoamento, e = e0·(vY/v)^(1/4) (Johnson 1985, *Contact Mechanics*, §11.4). É opcional por par (`ParContato.escoamento`). Tem escoamento: metal × metal, metal × plástico, plástico × plástico e, na tigela do BB-10, os contatos de metal e de plástico. Os pares com borracha não têm: a restituição fica constante (`7bc48ce`, `data/fisica.ts`, `data/estadios/bb10.ts`).
 
 ### Fim de rodada
 
-- **Sleep out vem da física.** Com o contorno tendo resposta de verdade, o bey que perde giro deita na borda, no ângulo de repouso do casco (~33–37° nos 4 beys). O atrito da borda tira o giro até `sem-giro` e o bey para. A spec só dizia "parou de girar". O `tombou` (inclinação > 60° com o contorno no chão) fica para o bey virado (`3198c21`; plano em `5f254fd`).
-- **ES (ponta solta) no modelo quase estático.** A ponta solta não ganhou um grau de liberdade próprio, rígido demais para 2 kHz. O raio de giro efetivo da ponta é min(μ·raioGiro, μi·ri)/μ, o que dá o torque min(μ·N·raioGiro, μi·N·raioInterno) (`ccc8e51`).
+- **Sleep out vem da física.** Com o contorno tendo resposta de verdade, o bey que perde giro deita na borda, no ângulo de repouso do casco (~33–37° nos 4 beys, medido na Tarefa 4). O atrito da borda tira o giro até `sem-giro` e o bey para. A spec só dizia "parou de girar". O `tombou` (inclinação > 60° com o contorno no chão) fica para o bey virado (`3198c21`; plano em `5f254fd`). O tempo deitado depende do atrito: nas sementes 1, 3, 4 e 5 do Pegasus sozinho, no ponto médio das faixas, ele ficou de 0,4 a 4,3 s deitado antes de parar.
+- **O placar trata os dois motivos de parada como sleep out.** O fato `parou` vale sleep out tanto com `sem-giro` quanto com `tombou`. A spec não distingue (`842f15b`, `src/game/placar.ts`).
+- **ES (ponta solta) no modelo quase estático.** A ponta solta não ganhou um grau de liberdade próprio, rígido demais para 2 kHz. O raio de giro efetivo da ponta é min(μ·raioGiro, μi·ri)/μ, o que dá o torque min(μ·N·raioGiro, μi·N·raioInterno) (`ccc8e51`). O eixo interno entrou nos dados da ES com atrito 0,05–0,30 e raio 0,5–1,5 mm (`c6c7258`, `data/parts/tips/es.ts`); até esse commit o atrito interno era 0.
+
+### Estádio, lançamento e ferramentas
+
+- **Saídas medidas no mapa de altura (divergência 3 do plano).** A spec diz que paredes e saídas são geometria. O `content` mede as saídas num anel de 172 mm do mapa de altura (720 amostras; saída = onde a altura cai abaixo de metade da parede), e o `raioFora` vem do dado (185 mm). Não há arquivo novo do pipeline (`c6c7258`, `src/content/compilar-arena.ts`).
+- **A página de determinismo lê os replays por `import.meta.glob` (divergência 4 do plano).** Isso não é um import e está registrado na tabela de fronteiras (`64feeb2`, `tests/arquitetura/fronteiras.ts`).
+- **`LaunchParams.fase` (campo novo no contrato).** A roda sai girada em torno do próprio eixo, para decidir que parte do metal encara o outro bey. É opcional (padrão 0) e a perturbação pela semente a sorteia por último, sem mudar os outros sorteios. A §5 não lista esse campo (`314ed98`, `src/sim/comandos.ts`).
+- **Semente por rodada na tela de batalha.** A tela usava sempre a semente 1 e o lançamento sem perturbação, e toda rodada saía igual. Agora R sorteia uma semente nova, Shift+R repete, e a semente aparece no HUD. Medido em 20 sementes: Pegasus × L-Drago 13–7, Leone × Libra 9–11, L-Drago × Libra 8–12, Pegasus × Leone 17–3 (`314ed98`, números da mensagem do commit).
+- **O `bench` não imprime radar.** A §8 diz "vitórias, tipo de finalização e radar". O `npm run bench` imprime vitórias, finalização (ring out, sleep out, empate, teto) e duração (mediana, p10, p90). O radar é do subprojeto 4 (`5d633d8`).
+- **A visão de batalha ainda não é o teste de sensação.** A §9 pede hitstop, faísca simples e som de rpm. A visão de batalha tem dois beys, rastro, marcas de choque, câmera lenta e o placar. Hitstop, faísca e som não existem no código (`07e5655`).
 
 ### Calibração
 
-- **Arcade com física boa (decisão dele em 02-10-2026).** A física continua consistente: não cria energia e é determinística. Mas a calibração aceita alvos de jogo (`fonte('design')`) e faixas além do real, por exemplo `arK1` descendo a 1e-8 e o `raioGiro` das pontas a 0,01–0,02 mm. Isso substitui "calibrar só dentro da faixa com fonte" para os parâmetros de jogo. Os comportamentos de fidelidade continuam sendo só conferência, nunca alvo (`d78f56c`, `4e77def`).
-- **Alvos em `src/tools/calibrar/alvos.ts`.** O plano dizia `data/calibracao/alvos.ts`. O loader de `data/` recusa arquivo fora das rotas (`4e77def`).
-- **Alvos com fonte:** Pegasus sozinho de 20 a 69 s e Rock Leone de 150 a 300 s. **Alvos de jogo:** L-Drago (20–69 s), Libra (60–200 s) e nenhum bey se eliminando sozinho no lançamento normal (`4e77def`).
+- **Arcade com física boa (decisão dele em 02-10-2026).** A física continua consistente: não cria energia e é determinística. Mas a calibração aceita alvos de jogo e faixas além do real, marcadas com `fonte('design')` (só em faixa; o tipo entrou no `d78f56c`):
+  - `arK1` desce a 1e-8 (real: 1e-7 a 1e-6) (`4e77def`);
+  - o mínimo do `raioGiro` das pontas desce a 0,01 mm na ES e a 0,02 mm na LF, RF e WB (`4e77def`);
+  - o atrito do contorno contra a tigela do BB-10 desce a 0,02 (metal e plástico) e 0,05 (borracha), para a borda deslizar na rampa em vez de rolar nela (`d78f56c`, `data/estadios/bb10.ts`).
+
+  Isso substitui "calibrar só dentro da faixa com fonte" para os parâmetros de jogo. Os comportamentos de fidelidade continuam sendo só conferência, nunca alvo.
+- **Alvos em `src/tools/calibrar/alvos.ts`.** O plano dizia `data/calibracao/alvos.ts`. O loader de `data/` recusa arquivo fora das rotas ("arquivo fora do lugar") (`4e77def`).
+- **Alvos com fonte:** Pegasus sozinho de 20 a 69 s e Rock Leone de 150 a 300 s. **Alvos de jogo:** L-Drago (20–69 s), Libra (60–200 s) e nenhum bey se eliminando sozinho no lançamento normal, para os quatro (`4e77def`).
+- **Calibrador em paralelo (além do plano).** As medidas rodam em `worker_threads` (padrão: núcleos − 1; `--workers 0` é o serial). O resultado é idêntico ao serial, porque as decisões entram na mesma ordem. `--rapido` é uma versão reduzida (1 chave, 2 iterações, teto 30 s) que só grava em `--saida <arq>`. O plano previa 3 arquivos em `calibrar/`; ficaram 8 (`718b294`).
+- **Métrica do comportamento 2 trocada, por decisão dele.** O plano fixava as métricas antes da calibração. A antiga contava em quantos choques a L-Drago ganhava giro e não reagia ao atrito (21%, 33% e 24% com μ 0,05, 0,35 e 0,9). A nova pede ganho médio de giro por choque com borracha maior que 0 e pelo menos 2× o do controle de metal (`479226c`).
+- **Nenhuma calibração foi gravada.** `npm run calibrar` grava `data/tuning/calibracao.ts`, mas esse arquivo não existe: em `data/tuning/` só há o `LEIA-ME.md`, e o git não mostra resultado commitado (nem no `master`). Sem ele, o dado usa o ponto médio de cada faixa (`resolver`, em `src/content/carregar.ts`). Os replays regerados no `4e77def` usam "os novos pontos médios".
+
+### Resolvido desde o rascunho
+
+- **Replay `duelo-pegasus-ldrago` (Tarefa 13 do plano).** Existe em `tests/replays/`: BB-10, semente 1, 60.000 ticks (30 s), com os lançamentos do próprio duelo (`175ddd4`, merge `394ae66`). Foi regerado quando a fase entrou no lançamento (`314ed98`). `npm test` passa: 37 arquivos, 299 testes.
+- **Portão 4 (colisão).** O `a2712cf` corrigiu o teste do plano em dois pontos, sem mudar tolerância: giro de 10 rad/s no caso "sem giro" e faixa centrada no centro de massa nesse caso. O plano foi corrigido junto, em `5f254fd`.
 
 ### A confirmar
 
-Achados nos commits; não afirmo que sejam divergências até ele conferir.
+Achados no código e no git; não afirmo que sejam divergências até ele conferir.
 
-- **Replay `duelo-pegasus-ldrago` (Tarefa 13 do plano).** `tests/replays/` só tem os quatro replays solo. O plano pedia o replay do duelo (semente 1, 30 s).
-- **Primeira rodada da fidelidade.** O commit `2867b72` registra que passavam 3, 9, 21 e 23, e falhavam 1, 2, 7, 10, 18 e 22, antes da calibração. Este rascunho não confere o estado final dos 10 comportamentos do critério de pronto (§9) depois do `4e77def`.
-- **Detecção bey × bey.** A §4 diz "colisão varrida (CCD)". O `a2712cf` usa fase larga pelos centros e contorno com raio varrido por ±|ω|·dt, com contato especulativo até 3 mm. É varredura só na rotação, não no movimento do centro.
-- **Portão 4 (colisão).** O `a2712cf` corrigiu o teste do plano em dois pontos, sem mudar tolerância: giro de 10 rad/s no caso "sem giro" e faixa centrada no centro de massa nesse caso.
+- **Estado da fidelidade (§9).** O `2867b72` registra a primeira rodada, antes da calibração: passavam 3, 9, 21 e 23; falhavam 1, 2, 7, 10, 18 e 22. Na revisão de 02-10-2026, sem calibração gravada (ver acima), `npm run fidelidade` não terminou em 600 s:
+  - falham, no que rodou: 1 (3 pétalas na semente 4), 2 (ganho de −3,54 rad/s com borracha contra −5,74 de controle), 7, 10 (menos de 2 voltas: Pegasus nas sementes 1 e 5, L-Drago nas 3 e 5) e 18 (nenhuma saída elimina);
+  - 3, 9, 21, 22 e 23 não concluíram: o `duelo.fid.ts` roda 200 duelos antes do primeiro teste e não os terminou em 590 s, rodando sozinho; o `giro.fid.ts` foi cortado no teste 3.
+
+  Como medida solta (não é o teste), `npm run bench` com 30 sementes de Pegasus × L-Drago deu 73% × 27%, mediana de 13,1 s, 40% ring out e 60% sleep out, sem teto nem empate.
+- **Determinismo no navegador.** O critério do 1B (§9) inclui `npm run determinismo:navegador`. Esta revisão não o rodou; `npm test` cobre só o Node.
+- **Detecção bey × bey.** A §4 diz "colisão varrida (CCD)". O `a2712cf` usa fase larga pelos centros e contorno com raio varrido por ±|ω|·dt, com contato especulativo até 3 mm (`MARGEM`, que cobre ~6 m/s de aproximação a 2 kHz). É varredura só na rotação, não no movimento do centro.
+- **Roda × chão e roda × parede sem varredura.** A §9 diz "roda × parede (CCD)". O contato do contorno com o chão só existe com penetração (`fundo > 0`): não há margem especulativa nem varredura (`src/sim/contato-roda-chao.ts`).

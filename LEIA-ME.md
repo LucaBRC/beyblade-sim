@@ -54,3 +54,7 @@ Replay quebrou e a mudança na física foi de propósito: `npm run replays:reger
 | pasta nova em `src/` | `tests/arquitetura/fronteiras.ts` | 1 regra na tabela (e aqui) |
 
 Cada pasta tem um `LEIA-ME.md` com o que faz, do que depende e como estender.
+
+<!-- claude---(infra-agentes) -->
+**Vários agentes:** papéis, regras das trilhas, fila de medição e formato dos relatórios em `docs/agentes/LEIA-ME.md`;
+os agentes de projeto ficam em `.claude/agents/`. Antes de todo merge: `npm run portao`.

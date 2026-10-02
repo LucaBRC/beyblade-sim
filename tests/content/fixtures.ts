@@ -60,7 +60,7 @@ export function modulosMinimos(): Record<string, unknown> {
   // claude---(arena-contato) e o contato do contorno com o estádio
   const parEstadio = { atrito: faixa(0.1, 0.3, F), restituicao: faixa(0.4, 0.6, F) };
   m['/data/estadios/e1.ts'] = mod(estadio({
-    id: 'e1', nome: 'E1', alturas: 'e1', escala: num(1, F), raioFora: mm(185, F),
+    id: 'e1', nome: 'E1', alturas: 'e1', escala: num(1, F), margemFora: faixaMm(3, 10, F), // claude---(estadio-real)
     contato: { metal: parEstadio, plastico: parEstadio, borracha: parEstadio },
   }));
   m['/data/estadios/e1.alturas.gerado.ts'] = mod({
@@ -69,7 +69,7 @@ export function modulosMinimos(): Record<string, unknown> {
   });
   const e = fonte('estimativa', 'teste');
   m['/data/fisica.ts'] = mod(fisica({
-    arK1: faixa(1e-7, 1e-6, e), arK2: faixa(0, 2e-9, e), restituicao: faixa(0.1, 0.4, e),
+    arFormato: faixa(1, 8, e), restituicao: faixa(0.1, 0.4, e),
     anguloTransicaoFlat: faixaGraus(1, 3, e), lancadorRpm: faixa(400, 600, e),
     // claude---(content-1b)
     materiais: {

@@ -3,6 +3,9 @@
 // contorno × chão e bey × bey. Primeiro prepara todos (massas efetivas e velocidade-alvo, com o estado
 // do começo do tick); depois, em ITERACOES passadas, cada contato aplica normal → atrito de Coulomb em
 // disco (|jt| ≤ μ·jn) → atrito de giro (|js| ≤ μ·jn·raioGiro). Os impulsos são acumulados e limitados.
+// claude---(contensou) na ponta, os dois limites vêm acoplados (Contensou): |jt| ≤ μ·jn·F̂(u) e |js| ≤ μ·jn·a·M̂(u),
+// com u calculado uma vez no preparar, com as velocidades do começo do tick (dentro das iterações o limite
+// perseguiria a si mesmo). Sem `contensou` (roda, contorno, bey × bey), F̂ = 1 e o raioGiro de sempre.
 // Com um contato só no chão, as contas são as mesmas do 1A, na mesma ordem (o portão é bit a bit).
 //
 // Velocidade-alvo na normal:
@@ -15,6 +18,8 @@ import { add, sub, scale, dot, cross, baseTangente } from '../core/vec3.ts';
 import type { Vec3 } from '../core/vec3.ts';
 import type { Corpo } from './corpo.ts';
 import { aplicarImpulso, inversaInercia, omega, velocidadeNoPonto } from './corpo.ts';
+import { fatoresContensou } from './contensou.ts';
+import type { Pressao } from './contensou.ts';
 
 const ITERACOES = 4;
 const BETA = 0.2;
@@ -45,6 +50,9 @@ export interface ContatoImpulso {
    * correção; assim a correção não vira energia cinética. Usado no bey × bey.
    */
   readonly correcaoNaPosicao?: boolean;
+  // claude---(contensou)
+  /** ponta: raio do contato (m), pressão e teto do raio de giro (ponta solta). Liga o atrito de Contensou */
+  readonly contensou?: { readonly raio: number; readonly pressao: Pressao; readonly tetoGiro: number };
 }
 
 export interface Preparado { // claude---(manifold) exportado para os ganchos (bloco.ts)
@@ -58,6 +66,9 @@ export interface Preparado { // claude---(manifold) exportado para os ganchos (b
   readonly m2: number;
   readonly mGiro: number;
   readonly alvo: number;
+  /** F̂ (1 sem Contensou) e o raio de giro do tick (a·M̂, ou o raioGiro do contato) */ // claude---(contensou)
+  readonly fator: number;
+  readonly raioGiro: number;
   jn: number;
   j1: number;
   j2: number;
@@ -85,16 +96,29 @@ function preparar(k: ContatoImpulso, dt: number): Preparado {
   };
   const giroA = dot(n, inversaInercia(a, n));
   const mGiro = b ? 1 / (giroA + dot(n, inversaInercia(b, n))) : 1 / giroA;
-  const p: Preparado = { k, rA, rB, t1, t2, mn: massaEfetiva(n), m1: massaEfetiva(t1), m2: massaEfetiva(t2), mGiro, alvo: 0, jn: 0, j1: 0, j2: 0, js: 0 };
+  const p: Preparado = {
+    k, rA, rB, t1, t2, mn: massaEfetiva(n), m1: massaEfetiva(t1), m2: massaEfetiva(t2), mGiro, alvo: 0,
+    fator: 1, raioGiro: k.raioGiro, jn: 0, j1: 0, j2: 0, js: 0,
+  };
 
-  const vn0 = dot(velocidadeRelativa(p), n);
+  const v0 = velocidadeRelativa(p);
+  const vn0 = dot(v0, n);
+  // claude---(contensou) u = |v tangente| / (|ω·n|·a), uma vez por tick
+  let fator = 1, raioGiro = k.raioGiro;
+  if (k.contensou) {
+    const tx = v0.x - n.x * vn0, ty = v0.y - n.y * vn0, tz = v0.z - n.z * vn0;
+    const w = b ? sub(omega(a), omega(b)) : omega(a);
+    const f = fatoresContensou(k.contensou.pressao, Math.sqrt(tx * tx + ty * ty + tz * tz), Math.abs(dot(w, n)) * k.contensou.raio);
+    fator = f.forca;
+    raioGiro = Math.min(k.contensou.raio * f.giro, k.contensou.tetoGiro);
+  }
   // claude---(restituicao-velocidade) choque forte deforma e quica menos
   const e = k.escoamento !== undefined && -vn0 > k.escoamento ? k.restituicao * (k.escoamento / -vn0) ** 0.25 : k.restituicao;
   const quique = vn0 < -LIMIAR_QUIQUE ? -e * vn0 : 0;
   const alvo = k.profundidade >= 0
     ? k.correcaoNaPosicao ? quique : Math.max(quique, Math.min(CORRECAO_MAXIMA, (BETA / dt) * Math.max(0, k.profundidade - FOLGA)))
     : quique > 0 && vn0 * dt < k.profundidade ? quique : k.profundidade / dt;
-  return { ...p, alvo };
+  return { ...p, alvo, fator, raioGiro };
 }
 
 function passada(p: Preparado): void {
@@ -107,15 +131,16 @@ function passada(p: Preparado): void {
   let a1 = p.j1 - p.m1 * dot(vc, p.t1);
   let a2 = p.j2 - p.m2 * dot(vc, p.t2);
   const modulo = Math.sqrt(a1 * a1 + a2 * a2);
-  if (modulo > mu * p.jn) {
-    a1 *= (mu * p.jn) / modulo;
-    a2 *= (mu * p.jn) / modulo;
+  const limiteT = mu * p.jn * p.fator; // claude---(contensou) F̂ = 1 sem Contensou: o mesmo número de antes
+  if (modulo > limiteT) {
+    a1 *= limiteT / modulo;
+    a2 *= limiteT / modulo;
   }
   aplicar(p, add(scale(p.t1, a1 - p.j1), scale(p.t2, a2 - p.j2)));
   p.j1 = a1;
   p.j2 = a2;
 
-  const limite = mu * p.jn * p.k.raioGiro;
+  const limite = mu * p.jn * p.raioGiro; // claude---(contensou)
   const w = b ? sub(omega(a), omega(b)) : omega(a);
   const novoJs = Math.max(-limite, Math.min(limite, p.js - p.mGiro * dot(w, n)));
   a.L = add(a.L, scale(n, novoJs - p.js));

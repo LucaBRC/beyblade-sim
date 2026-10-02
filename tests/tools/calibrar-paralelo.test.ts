@@ -35,6 +35,14 @@ describe('calibração paralela: pool', () => {
     } finally { await pool.fechar(); }
   });
 
+  // claude---(pool-corrida) a falha chega depois da tarefa boa: era o caso que pendurava a chamada
+  it('erro que chega depois das outras respostas também rejeita', async () => {
+    const pool = criarPool<T, number>(ECO, 2);
+    try {
+      await expect(pool.executar([{ n: 1, ms: 0 }, { n: 2, ms: 80, falha: true }])).rejects.toThrow('falhou 2');
+    } finally { await pool.fechar(); }
+  }, 10_000);
+
   it('o executor serial dá o mesmo que o pool', async () => {
     const serial = criarSerial<T, number>((t) => t.n * 2);
     expect(await serial.executar([{ n: 4, ms: 0 }, { n: 5, ms: 0 }])).toEqual([8, 10]);
@@ -63,7 +71,7 @@ describe('calibração paralela: busca assíncrona e opções', () => {
     expect(lerOpcoes(['--workers', '0']).workers).toBe(0);
     expect(lerOpcoes(['--workers', '3']).chaves).toBeNull();
     expect(() => lerOpcoes(['--rapido'])).toThrow('--saida');
-    expect(lerOpcoes(['--rapido', '--saida', 'x.ts'])).toMatchObject({ rapido: true, iteracoes: 2, tetoSegundos: 30, chaves: ['fisica.arK1'] });
+    expect(lerOpcoes(['--rapido', '--saida', 'x.ts'])).toMatchObject({ rapido: true, iteracoes: 2, tetoSegundos: 30, chaves: ['fisica.arFormato'] });
     expect(() => lerOpcoes(['--workers', 'abc'])).toThrow('inválido');
   });
 });

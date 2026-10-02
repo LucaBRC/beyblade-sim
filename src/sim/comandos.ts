@@ -2,6 +2,8 @@
 // Tudo que entra no sim de fora passa por aqui, com o tick em que vale. A fila vai para o replay.
 // E tudo que o sim relata para fora é um fato; quem pontua é o game.
 
+// claude---(fatos-contato)
+import type { Vec3 } from '../core/vec3.ts';
 import type { Material } from './bey-spec.ts';
 
 export interface LaunchParams {
@@ -31,11 +33,25 @@ export interface ComandoLancar {
   readonly params: LaunchParams;
 }
 
-export type Comando = ComandoLancar;
+// claude---(fatos-contato) o especial: empurrão no centro de massa que custa uma fração do giro
+export interface ComandoImpulso {
+  readonly tick: number;
+  readonly tipo: 'impulso';
+  readonly corpo: number;
+  /** impulso no centro de massa (sem torque), N·s, no quadro do mundo */
+  readonly impulso: Vec3;
+  /** fração do |L| removida, 0 a 1: L ← L·(1 − custoGiro) */
+  readonly custoGiro: number;
+}
+
+export type Comando = ComandoLancar | ComandoImpulso;
 
 export type MotivoParada = 'sem-giro' | 'tombou';
 
 // claude---(contratos-1b) fatos de saída do estádio e de choque entre beys
+// claude---(fatos-contato)
+export type ParDeContato = 'ponta-chao' | 'roda-chao' | 'bey-bey';
+
 export type Fato =
   | { readonly tick: number; readonly tipo: 'lancou'; readonly corpo: number }
   | { readonly tick: number; readonly tipo: 'parou'; readonly corpo: number; readonly motivo: MotivoParada }
@@ -48,4 +64,15 @@ export type Fato =
   | {
       readonly tick: number; readonly tipo: 'choque'; readonly a: number; readonly b: number;
       readonly impulso: number; readonly materiais: readonly [Material, Material];
+    }
+  // claude---(fatos-contato)
+  /**
+   * Opcional (OpcoesMundo.fatosContato): um por contato ativo (jn > 0), a cada N ticks; só saída, não muda o sim.
+   * a e b = índices dos corpos (b = −1: o estádio); normal de b para a. forca = jn/dt, N. deslizamento = |v_t| no
+   * ponto depois de resolvido, m/s. giroRelativo = (ω_a − ω_b)·normal, rad/s. materiais = [de a, de b]; no chão, plástico.
+   */
+  | {
+      readonly tick: number; readonly tipo: 'contato'; readonly a: number; readonly b: number; readonly par: ParDeContato;
+      readonly ponto: Vec3; readonly normal: Vec3; readonly forca: number; readonly deslizamento: number;
+      readonly giroRelativo: number; readonly materiais: readonly [Material, Material];
     };

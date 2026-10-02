@@ -23,21 +23,32 @@ import { specTeste, lancamentoParado } from './apoio.ts';
 const rodar = (m: ReturnType<typeof cenaHashDesligado>, ticks: number) => { for (let i = 0; i < ticks; i++) passo(m); };
 
 describe('manifold: desligado e determinismo', () => {
-  it('manifold e warm start desligados: o hash é o de antes do manifold (medido no commit 479226c)', () => {
+  it('manifold e warm start desligados: o hash é o do master sem manifold (medido no master 3b33e0d)', () => {
     const m = cenaHashDesligado({ manifold: false, warmStart: false });
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('ba10d241');
+    expect(hashMundo(m)).toBe('2e939106');
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('2b30db58');
+    expect(hashMundo(m)).toBe('ddb0490c');
   });
 
-  it('ligado (o padrão): duas execuções dão o mesmo hash, e o manifold muda o resultado', () => {
-    expect(CONTATO_PADRAO.manifold && CONTATO_PADRAO.warmStart).toBe(true);
+  it('padrão (manifold ligado, warm start desligado): duas execuções dão o mesmo hash, e o manifold muda o resultado', () => {
+    expect(CONTATO_PADRAO.manifold).toBe(true);
+    expect(CONTATO_PADRAO.warmStart).toBe(false);
     const a = cenaHashDesligado(), b = cenaHashDesligado();
     rodar(a, 2000);
     rodar(b, 2000);
     expect(hashMundo(a)).toBe(hashMundo(b));
-    expect(hashMundo(a)).not.toBe('2b30db58');
+    expect(hashMundo(a)).not.toBe('ddb0490c');
+  });
+
+  it('com warm start ligado: duas execuções dão o mesmo hash, diferente do padrão', () => {
+    const quente = { manifold: true, warmStart: true };
+    const a = cenaHashDesligado(quente), b = cenaHashDesligado(quente), p = cenaHashDesligado();
+    rodar(a, 2000);
+    rodar(b, 2000);
+    rodar(p, 2000);
+    expect(hashMundo(a)).toBe(hashMundo(b));
+    expect(hashMundo(a)).not.toBe(hashMundo(p));
   });
 });
 

@@ -13,6 +13,12 @@ export const GRADE_BB10 = { n: 451, passo: 1, origem: -225 };
 const INCLUIR = ['mesh0', 'mesh1', 'mesh2', 'mesh3', 'mesh4', 'mesh6', 'mesh13'];
 const SIGMA_MM = 1.5;
 const UNIDADE_MM = 0.01;
+// claude---(estadio-real) Escala da malha: a do dump, sem fator. O jogo (Beyblade Evolution, 3DS) está em mm reais:
+// conferido nas peças do mesmo dump (TR_105 = 10,50 mm, TR_145 = 14,49, TR_T125 = 12,53, erro ≤ 0,06 mm; rodas de 45,8 a
+// 48,0 mm; ponta de 16,5 mm), e o bb_1 vem do mesmo jogo. O "34 cm" da Beywiki/Fandom (Beystadium Attack Type) não diz como foi
+// medido (parede externa de 357,3 mm? tigela de 330,5 mm, −2,9%? outra?), então não vale um fator: entre um modelo em escala
+// real do fabricante e um número de wiki sem método, vale o modelo. Idem a rampa de 21° contra os "~30°" da wiki.
+// (Um fator 0,9516, parede → 340 mm, foi testado e descartado: encolhia 5% um estádio que já parecia pequeno.)
 
 export function gerarAlturasBb10(): { dados: AlturasGeradas; bruta: Float64Array; alturas: Float64Array } {
   const todas = lerObj(readFileSync(join(ACERVO, ORIGEM_BB10), 'utf8'));

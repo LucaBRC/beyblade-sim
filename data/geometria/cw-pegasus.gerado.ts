@@ -4,10 +4,13 @@ import type { Geometria } from '../../src/content/formatos-gerados.ts';
 export default {
   id: 'cw-pegasus',
   origem: 'dump-3ds/obj/parts/CW_Pegasus2/CW_Pegasus2.obj',
-  volume: 0.00000216055751588,
-  centro: { x: 0.0000026933601387, y: 0.00533259127104, z: -1.30974333598e-7 },
-  inerciaPorDensidade: { xx: 1.94580455442e-10, yy: 4.10812443645e-10, zz: 2.35809185409e-10, xy: 1.42252132669e-13, yz: 1.6248363221e-13, xz: 4.04305601163e-11 },
+  volume: 0.000002593171875,
+  centro: { x: 0.0000173354633186, y: 0.00476870206112, z: 0.0000270131402785 },
+  inerciaPorDensidade: { xx: 2.87693006152e-10, yy: 5.20527551028e-10, zz: 2.51166291808e-10, xy: 1.06115675963e-13, yz: -1.25728030506e-13, xz: 4.34727112957e-12 },
   yMin: 0.00003959,
   yMax: 0.00903284,
   raioMax: 0.0190001597946,
+  metodo: 'voxel',
+  passoMm: 0.25,
+  malhaHash: '5eaa50d092c15499',
 } satisfies Geometria;

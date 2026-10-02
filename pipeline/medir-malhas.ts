@@ -1,17 +1,22 @@
 // claude---(pipeline-malhas)
-// uso: node pipeline/medir-malhas.ts  → escreve data/geometria/<id>.gerado.ts e imprime a tabela.
+// uso: node pipeline/medir-malhas.ts [--workers N]  → escreve data/geometria/<id>.gerado.ts e imprime a tabela.
+// claude---(massa-aberta) as peças rodam em worker_threads (padrão: núcleos − 1; 0 = serial); o resultado é o
+// mesmo, e a ordem dos arquivos e da tabela é a de FONTES.
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os'; // claude---(massa-aberta)
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FONTES, carregarTriangulos } from './fontes.ts';
-import { geometriaDe } from './geometria.ts';
-import { volumesPorEixo } from './massa.ts';
+import { FONTES } from './fontes.ts'; // claude---(massa-aberta)
+import { medirPorId } from './geometria-trabalhador.ts'; // claude---(massa-aberta)
+import type { MedidaGeometria } from './geometria.ts'; // claude---(massa-aberta)
+import { mapaParalelo } from './paralelo.ts'; // claude---(massa-aberta)
 import type { Geometria } from '../src/content/formatos-gerados.ts';
 
 const num = (x: number): string => String(Number(x.toPrecision(12)));
 const vec = (o: Record<string, number>): string => `{ ${Object.entries(o).map(([k, v]) => `${k}: ${num(v)}`).join(', ')} }`;
 
 function codigo(g: Geometria): string {
+  // claude---(massa-aberta) metodo, passoMm e malhaHash entram no arquivo
   return `// gerado por pipeline/medir-malhas.ts — não editar à mão
 import type { Geometria } from '../../src/content/formatos-gerados.ts';
 
@@ -24,25 +29,37 @@ export default {
   yMin: ${num(g.yMin)},
   yMax: ${num(g.yMax)},
   raioMax: ${num(g.raioMax)},
+  metodo: '${g.metodo}',${g.passoMm === undefined ? '' : `\n  passoMm: ${num(g.passoMm)},`}
+  malhaHash: '${g.malhaHash}',
 } satisfies Geometria;
 `;
 }
 
+// claude---(massa-aberta) --workers N, núcleos − 1 por padrão, 0 = serial
+const i = process.argv.indexOf('--workers');
+const workers = i < 0 ? Math.max(1, availableParallelism() - 1) : Number(process.argv[i + 1]);
+if (!Number.isInteger(workers) || workers < 0) throw new Error('--workers inválido');
 const pasta = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'data', 'geometria');
 mkdirSync(pasta, { recursive: true });
-console.log('id              | vol cm³ | yMin..yMax mm | raioMax mm | centro x,z mm | abertura (Vx,Vy,Vz)');
-for (const f of FONTES) {
-  const tri = carregarTriangulos(f);
-  const g = geometriaDe(f, tri);
+// claude---(massa-aberta) tabela com método, abertura, fração incerta e tempo
+console.log(`${workers === 0 ? 'serial' : `${workers} workers`}\nid              | método     | vol cm³ | yMin..yMax mm | raioMax mm | centro x,z mm | abertura | incerta | s`);
+// claude---(massa-aberta)
+const ids = FONTES.map((f) => f.id);
+const medidas: MedidaGeometria[] = workers === 0
+  ? ids.map(medirPorId)
+  : await mapaParalelo<string, MedidaGeometria>(new URL('./geometria-trabalhador.ts', import.meta.url), ids, workers);
+FONTES.forEach((f, k) => { // claude---(massa-aberta)
+  const { geometria: g, abertura, fracaoIncerta, segundos } = medidas[k]!;
   writeFileSync(join(pasta, `${f.id}.gerado.ts`), codigo(g));
-  const v = volumesPorEixo(tri);
-  const abertura = (100 * (Math.max(...v) - Math.min(...v))) / Math.abs(v[0]!);
   console.log([
     f.id.padEnd(15),
+    `${g.metodo}${g.passoMm === undefined ? '' : ` ${g.passoMm}`}`.padEnd(10), // claude---(massa-aberta)
     (g.volume * 1e6).toFixed(3).padStart(7),
     `${(g.yMin * 1e3).toFixed(2)}..${(g.yMax * 1e3).toFixed(2)}`.padStart(13),
     (g.raioMax * 1e3).toFixed(2).padStart(10),
     `${(g.centro.x * 1e3).toFixed(2)},${(g.centro.z * 1e3).toFixed(2)}`.padStart(13),
-    `${abertura.toFixed(0)}%`.padStart(6),
+    `${abertura.toFixed(1)}%`.padStart(8), // claude---(massa-aberta)
+    (fracaoIncerta === null ? '-' : `${(100 * fracaoIncerta).toFixed(1)}%`).padStart(7), // claude---(massa-aberta)
+    segundos.toFixed(0).padStart(3), // claude---(massa-aberta)
   ].join(' | '));
-}
+});

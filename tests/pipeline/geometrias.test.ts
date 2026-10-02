@@ -4,7 +4,10 @@ import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join, resolve } from 'node:path';
 import { ACERVO, FONTES, carregarTriangulos } from '../../pipeline/fontes.ts';
-import { geometriaDe } from '../../pipeline/geometria.ts';
+import { geometriaDe, hashDaMalha } from '../../pipeline/geometria.ts';
+import { aberturaPercentual } from '../../pipeline/massa.ts'; // claude---(massa-aberta)
+import { LIMIAR_ABERTURA_PERCENTUAL, PASSO_VOXEL_MM } from '../../pipeline/propriedades.ts'; // claude---(massa-aberta)
+import { propriedadesMassaVoxel } from '../../pipeline/massa-voxel.ts'; // claude---(massa-aberta)
 import type { Geometria } from '../../src/content/formatos-gerados.ts';
 
 /** Massa real de cada peça, g. */
@@ -16,16 +19,18 @@ const MASSA_G: Record<string, number> = {
   'bo-lf': 0.7, 'bo-wb': 0.6, 'bo-es': 1.0, 'bo-rf': 0.8,
 };
 
-/**
- * Tolerância do centroide em x e z, mm. A malha do MW_Storm tem o centroide de volume em
- * (-0,97, -0,52) mm mesmo com a caixa centrada em 0: é assimetria real da malha, não erro do cálculo.
- */
-const TOL_CENTRO_MM: Record<string, number> = { 'mw-storm': 1.1 };
+// claude---(massa-aberta) Sem exceção para o MW_Storm: o centroide (-0,97, -0,52) mm vinha da divergência sobre
+// malha aberta; pelo voxel todos ficam a menos de 0,05 mm de x = z = 0, bem dentro dos 0,5 mm.
 
 const temAcervo = existsSync(ACERVO);
 const memo = new Map<string, Geometria>();
+// claude---(massa-aberta) peça de malha aberta vai por voxel (minutos no total): a verificação é pelo hash dos
+// triângulos de entrada contra o arquivo gerado; a divergência das fechadas continua recalculada aqui.
+const aberturaDe = (id: string): number => aberturaPercentual(carregarTriangulos(FONTES.find((x) => x.id === id)!));
+const porVoxel = (id: string): boolean => aberturaDe(id) > LIMIAR_ABERTURA_PERCENTUAL;
 /** Calcula sob demanda (só dentro dos `it`, para o skip valer sem acervo). */
-const medida = (id: string): Geometria => {
+const medida = async (id: string): Promise<Geometria> => {
+  if (porVoxel(id)) return gerado(id); // claude---(massa-aberta)
   if (!memo.has(id)) {
     const f = FONTES.find((x) => x.id === id)!;
     memo.set(id, geometriaDe(f, carregarTriangulos(f)));
@@ -42,17 +47,17 @@ describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
 
   for (const f of FONTES) {
     describe(f.id, () => {
-      it('densidade plausível para o material', () => {
-        const g = medida(f.id);
+      it('densidade plausível para o material', async () => { // claude---(massa-aberta)
+        const g = await medida(f.id); // claude---(massa-aberta)
         const rho = MASSA_G[f.id]! / (g.volume * 1e6); // g/cm³
         const metal = f.id.startsWith('mw-');
         expect(rho).toBeGreaterThanOrEqual(metal ? 4.5 : 0.7);
         expect(rho).toBeLessThanOrEqual(metal ? 7.5 : 1.6);
       });
 
-      it('eixo de giro é Y: centroide perto de x=z=0, base em yMin≈0 e y dentro da caixa', () => {
-        const g = medida(f.id);
-        const tol = (TOL_CENTRO_MM[f.id] ?? 0.5) * 1e-3;
+      it('eixo de giro é Y: centroide perto de x=z=0, base em yMin≈0 e y dentro da caixa', async () => { // claude---(massa-aberta)
+        const g = await medida(f.id); // claude---(massa-aberta)
+        const tol = 0.5e-3; // claude---(massa-aberta)
         expect(Math.abs(g.centro.x)).toBeLessThan(tol);
         expect(Math.abs(g.centro.z)).toBeLessThan(tol);
         expect(g.yMin).toBeGreaterThanOrEqual(-3e-3);
@@ -60,8 +65,8 @@ describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
         expect(g.centro.y).toBeLessThanOrEqual(g.yMax);
       });
 
-      it('tensor de inércia é físico (positivo e respeita a desigualdade triangular)', () => {
-        const g = medida(f.id);
+      it('tensor de inércia é físico (positivo e respeita a desigualdade triangular)', async () => { // claude---(massa-aberta)
+        const g = await medida(f.id); // claude---(massa-aberta)
         const { xx, yy, zz } = g.inerciaPorDensidade;
         expect(Math.min(xx, yy, zz)).toBeGreaterThan(0);
         expect(xx + yy).toBeGreaterThan(zz);
@@ -69,11 +74,15 @@ describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
         expect(xx + zz).toBeGreaterThan(yy);
       });
 
-      it('arquivo data/geometria está em dia com o acervo', async () => {
-        const g = medida(f.id);
+      it('arquivo data/geometria está em dia com o acervo', async () => { // claude---(massa-aberta)
+        const g = await medida(f.id); // claude---(massa-aberta)
         const e = await gerado(f.id);
         expect(e.id).toBe(g.id);
         expect(e.origem).toBe(g.origem);
+        // claude---(massa-aberta) o método guardado é o que a abertura da malha manda usar, e o arquivo vem desta malha
+        expect(e.metodo).toBe(porVoxel(f.id) ? 'voxel' : 'divergencia');
+        expect(e.passoMm).toBe(porVoxel(f.id) ? PASSO_VOXEL_MM : undefined);
+        expect(e.malhaHash).toBe(hashDaMalha(carregarTriangulos(f)));
         for (const k of ['volume', 'yMin', 'yMax', 'raioMax'] as const) {
           expect(Math.abs(e[k] - g[k])).toBeLessThanOrEqual(1e-9 * Math.abs(g[k]) + 1e-15);
         }
@@ -83,10 +92,21 @@ describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
     });
   }
 
-  it('a RF (STL imprimível) tem o tamanho medido no Fandom (15,82 × 11,09 mm) com folga', () => {
-    const g = medida('bo-rf');
+  it('a RF (STL imprimível) tem o tamanho medido no Fandom (15,82 × 11,09 mm) com folga', async () => { // claude---(massa-aberta)
+    const g = await medida('bo-rf'); // claude---(massa-aberta)
     expect((g.yMax - g.yMin) * 1e3).toBeCloseTo(11.09, 0); // ±0,5 mm
     expect(g.raioMax * 2e3).toBeGreaterThan(15.82 * 0.95);
     expect(g.raioMax * 2e3).toBeLessThan(15.82 * 1.05);
+  });
+
+  // claude---(massa-aberta) amarra o arquivo voxelizado ao algoritmo atual sem refazer o passo de 0,25 mm (minutos):
+  // o BO_WB a 0,5 mm (~1 s) tem de cair perto do gerado a 0,25 mm (convergência medida: 1,8% no volume, 2,4% em I3).
+  it('BO_WB: o voxel de 0,5 mm confere com o arquivo gerado a 0,25 mm', async () => {
+    const f = FONTES.find((x) => x.id === 'bo-wb')!;
+    const e = await gerado('bo-wb');
+    const v = propriedadesMassaVoxel(carregarTriangulos(f), 0.5);
+    expect(Math.abs((v.volume * 1e-9) / e.volume - 1)).toBeLessThan(0.03);
+    expect(Math.abs((v.inercia.yy * 1e-15) / e.inerciaPorDensidade.yy - 1)).toBeLessThan(0.04);
+    expect(Math.abs((v.centro.y * 1e-3) / e.centro.y - 1)).toBeLessThan(0.01);
   });
 });

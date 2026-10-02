@@ -77,7 +77,8 @@ export const esquemaEstadio: z.ZodType<Estadio> = z.strictObject({
   nome: texto,
   alturas: texto,
   escala: medidaPositiva('escala'),
-  raioFora: medidaPositiva('raioFora'), // claude---(content-1b)
+  margemFora: esquemaFaixa, // claude---(estadio-real)
+  crista: z.strictObject({ raio: medidaPositiva('raio'), altura: esquemaFaixa, largura: esquemaFaixa }).optional(),
   // claude---(arena-contato)
   contato: z.strictObject({ metal: esquemaParMaterial, plastico: esquemaParMaterial, borracha: esquemaParMaterial }),
 });
@@ -89,8 +90,7 @@ const CHAVES_PAR: readonly ChavePar[] = [
 
 
 export const esquemaFisica: z.ZodType<Fisica> = z.strictObject({
-  arK1: esquemaValor,
-  arK2: esquemaValor,
+  arFormato: esquemaValor, // claude---(ar-geometrico)
   restituicao: esquemaValor,
   anguloTransicaoFlat: esquemaValor,
   lancadorRpm: esquemaValor,
@@ -120,6 +120,10 @@ export const esquemaGeometria: z.ZodType<Geometria> = z
     yMin: finito,
     yMax: finito,
     raioMax: z.number().nonnegative(),
+    // claude---(massa-aberta)
+    metodo: z.enum(['divergencia', 'voxel']).optional(),
+    passoMm: z.number().positive().optional(),
+    malhaHash: texto.optional(),
   })
   .refine((g) => g.yMin <= g.yMax, { message: 'yMin deve ser menor ou igual a yMax', path: ['yMax'] });
 

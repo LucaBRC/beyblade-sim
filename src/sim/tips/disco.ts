@@ -8,6 +8,7 @@
 import { v, add, sub, scale, dot, len } from '../../core/vec3.ts';
 import type { TipModel } from './tipo.ts';
 import { eixo } from '../corpo.ts';
+import { GIRO_PURO } from '../contensou.ts';
 
 export const disco: TipModel = {
   contato(c, chao) {
@@ -22,11 +23,15 @@ export const disco: TipModel = {
     const profundidade = -dot(sub(add(centro, paraBorda), noChao), n);
     if (profundidade <= 0) return null;
     const t = Math.min(1, s / Math.sin(anguloTransicao));
+    // claude---(contensou) pressão uniforme; na borda, o contato equivalente tem a = raioGiro/(2/3)
+    const raioContato = a * (1 - t) + (raioGiro / GIRO_PURO.uniforme) * t;
     return {
       ponto: add(centro, scale(paraBorda, t)),
       normal: n,
       profundidade,
-      raioGiro: (2 / 3) * a * (1 - t) + raioGiro * t,
+      raioGiro: GIRO_PURO.uniforme * raioContato,
+      raioContato,
+      pressao: 'uniforme',
     };
   },
 };

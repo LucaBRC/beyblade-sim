@@ -31,7 +31,7 @@ describe('warm start: casamento', () => {
 describe('warm start: encanamento', () => {
   it('bey deitado na borda da roda, girando sem atrito: os pontos casam passo a passo e partem do impulso final do anterior', () => {
     // a borda gira através do ponto mais baixo: o ponto de contato fica quase parado no mundo
-    const m = criarMundo({ chao: criarChaoPlano(), beys: [specTeste({ ponta: { atrito: 0 } })], semente: 1, materiais: tabelaUniforme({ atrito: 0, restituicao: 0 }) });
+    const m = criarMundo({ chao: criarChaoPlano(), beys: [specTeste({ ponta: { atrito: 0 } })], semente: 1, materiais: tabelaUniforme({ atrito: 0, restituicao: 0 }), contato: { warmStart: true } }); // o padrão é desligado
     enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: lancamentoParado(100, (50 * Math.PI) / 180) });
     for (let i = 0; i < 300; i++) passo(m); // assenta só na borda (a ponta sobe)
     let pontos = 0, casados = 0;

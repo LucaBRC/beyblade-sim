@@ -20,6 +20,9 @@ import { contatoEntreBeys } from './contato-beys.ts';
 import type { ContatoBeys } from './contato-beys.ts';
 import { contatosRodaChao } from './manifold-roda.ts';
 import { contatosEntreBeys } from './manifold-beys.ts';
+// claude---(fatos-contato) rótulo de cada contato (par e materiais), no índice dele, para o fato 'contato'
+import { materialDaPonta } from './fatos-contato.ts';
+import type { RotuloContato } from './fatos-contato.ts';
 
 export interface ParDoPasso extends Grupo {
   readonly i: number;
@@ -39,6 +42,8 @@ export interface ContatosDoPasso {
   readonly grupos: Grupo[];
   /** contatos para a correção na posição: no bey × bey, só o ponto mais fundo de cada par (senão corrige n vezes) */
   readonly corrigir: ContatoImpulso[];
+  /** rótulo de cada contato no índice dele (só quando o fato 'contato' sai neste tick; um por ponto) */
+  readonly rotulos: RotuloContato[];
 }
 
 export interface CenaDoPasso {
@@ -49,23 +54,30 @@ export interface CenaDoPasso {
   readonly contato: ConfigContato;
 }
 
-export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: number): ContatosDoPasso {
+export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: number, emitir = false): ContatosDoPasso {
   const multi = m.contato.manifold;
   const contatos: ContatoImpulso[] = [];
   const indicePonta = new Map<Corpo, number>();
   const tocaRoda = new Set<Corpo>();
   const grupos: Grupo[] = [];
+  const rotulos: RotuloContato[] = [];
   const n = m.corpos.length;
   for (const c of ativos) {
     const ponta = contatoDaPonta(c, m.chao);
-    if (ponta) indicePonta.set(c, contatos.push(ponta) - 1);
+    if (ponta) {
+      indicePonta.set(c, contatos.push(ponta) - 1);
+      if (emitir) rotulos[contatos.length - 1] = { par: 'ponta-chao', materiais: [materialDaPonta(c), 'plastico'] };
+    }
     let rodas: ContatoRoda[];
     if (multi) rodas = contatosRodaChao(c, m.chao, m.contato);
     else { const r = contatoRodaChao(c, m.chao); rodas = r ? [r] : []; }
     if (rodas.length) tocaRoda.add(c);
     const inicio = contatos.length;
     // claude---(arena-contato) sem arena (testes), o par do material com plástico
-    for (const roda of rodas) contatos.push(contatoDoContorno(c, roda, m.arena?.contato[roda.material] ?? parDe(m.materiais, roda.material, 'plastico')));
+    for (const roda of rodas) {
+      contatos.push(contatoDoContorno(c, roda, m.arena?.contato[roda.material] ?? parDe(m.materiais, roda.material, 'plastico')));
+      if (emitir) rotulos[contatos.length - 1] = { par: 'roda-chao', materiais: [roda.material, 'plastico'] };
+    }
     if (rodas.length) grupos.push({ chave: n * n + m.corpos.indexOf(c), inicio, fim: contatos.length });
   }
   // claude---(sim-beys) bey × bey, depois dos contatos com o chão
@@ -80,12 +92,15 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
       else { const k = contatoEntreBeys(a, b, m.materiais, dt); pontos = k ? [k] : []; }
       if (!pontos.length) continue;
       const inicio = contatos.length;
-      for (const p of pontos) contatos.push(p.contato);
+      for (const p of pontos) {
+        contatos.push(p.contato);
+        if (emitir) rotulos[contatos.length - 1] = { par: 'bey-bey', materiais: p.materiais };
+      }
       const par = { chave: i * n + j, i, j, inicio, fim: contatos.length, materiais: pontos.map((p) => p.materiais) };
       pares.push(par);
       grupos.push(par);
       if (multi) corrigir.push(pontos.reduce((x, y) => (y.contato.profundidade > x.contato.profundidade ? y : x)).contato);
     }
   }
-  return { contatos, indicePonta, tocaRoda, pares, grupos, corrigir };
+  return { contatos, indicePonta, tocaRoda, pares, grupos, corrigir, rotulos };
 }

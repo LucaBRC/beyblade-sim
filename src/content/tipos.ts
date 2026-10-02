@@ -2,7 +2,7 @@
 // Tipos dos arquivos de dados: o que o autor escreve em data/. Valores em SI, com fonte.
 import type { FormaPonta, Material } from '../sim/bey-spec.ts';
 import type { ChavePar } from '../sim/materiais.ts'; // claude---(content-1b)
-import type { Medida, Valor } from './autoria.ts';
+import type { Faixa, Medida, Valor } from './autoria.ts'; // claude---(estadio-real)
 
 interface PecaBase {
   readonly id: string;
@@ -45,6 +45,16 @@ export interface Bey {
   readonly alturaDaRoda: Valor;
 }
 
+/** Tornado Ridge: crista anelar de perfil cosseno elevado (ver crista.ts). */
+export interface Crista {
+  /** raio do centro da crista, m */
+  readonly raio: Medida;
+  /** altura do pico, m */
+  readonly altura: Faixa;
+  /** largura da base, m */
+  readonly largura: Faixa;
+}
+
 export interface Estadio {
   readonly id: string;
   readonly nome: string;
@@ -52,15 +62,18 @@ export interface Estadio {
   readonly alturas: string;
   /** fator aplicado à grade (passo, origem e alturas), adimensional */
   readonly escala: Medida;
-  // claude---(content-1b) o centro do bey passou deste raio: saiu do estádio (m, em unidades reais)
-  readonly raioFora: Medida;
+  // claude---(estadio-real) o raio de fora não é mais fixo: vem da parede medida no mapa de altura + esta margem
+  /** distância além da face de fora da parede em que o centro do bey conta como fora, m (em mm reais; cresce com a escala) */
+  readonly margemFora: Faixa;
+  /** claude---(estadio-real) relevo que o mapa gerado não traz (Tornado Ridge); somado na compilação */
+  readonly crista?: Crista;
   // claude---(arena-contato) atrito e quique do contorno do bey contra a superfície do estádio, por material
   readonly contato: Readonly<Record<Material, ParMaterial>>;
 }
 
 export interface Fisica {
-  readonly arK1: Valor;
-  readonly arK2: Valor;
+  /** multiplicador do arrasto de disco liso (lâminas e borda), ≥ 1 */ // claude---(ar-geometrico)
+  readonly arFormato: Valor;
   readonly restituicao: Valor;
   readonly anguloTransicaoFlat: Valor;
   readonly lancadorRpm: Valor;

@@ -33,6 +33,6 @@ export function lerOpcoes(argv: readonly string[]): Opcoes {
   const workers = w === null ? Math.max(1, availableParallelism() - 1) : Number(w);
   if (!Number.isInteger(workers) || workers < 0) throw new Error(`--workers inválido: ${w}`);
   return rapido
-    ? { workers, rapido, saida, voltas: 2, iteracoes: 2, tetoSegundos: 30, chaves: ['fisica.arK1'] }
+    ? { workers, rapido, saida, voltas: 2, iteracoes: 2, tetoSegundos: 30, chaves: ['fisica.arFormato'] }
     : { workers, rapido, saida, voltas: 2, iteracoes: 6, tetoSegundos: TETO_SOLO, chaves: null };
 }

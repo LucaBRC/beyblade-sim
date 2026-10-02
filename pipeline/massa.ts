@@ -99,3 +99,10 @@ export function volumesPorEixo(tri: Float64Array): [number, number, number] {
   }
   return v;
 }
+
+// claude---(massa-aberta)
+/** Dispersão (%) entre os volumes por eixo, relativa ao do eixo x. 0 em malha fechada; cresce com os buracos. */
+export function aberturaPercentual(tri: Float64Array): number {
+  const v = volumesPorEixo(tri);
+  return (100 * (Math.max(...v) - Math.min(...v))) / Math.abs(v[0]!);
+}

@@ -16,7 +16,7 @@ export function specTeste(sobre: Partial<Omit<BeySpec, 'ponta'>> & { ponta?: Par
     l: 0.02,
     roda: { raio: 0.022, alturaBase: 0.015 },
     contorno: contornoDeCilindros([{ raio: 0.022, y0: 0.015, y1: 0.023, material: 'metal' }]),
-    ar: { k1: 0, k2: 0 },
+    ar: { c: 0 }, // claude---(ar-geometrico)
     restituicao: 0,
     ...resto,
     ponta: {

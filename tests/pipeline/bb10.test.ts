@@ -6,6 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ACERVO } from '../../pipeline/fontes.ts';
 import { gerarAlturasBb10 } from '../../pipeline/alturas-bb10.ts';
 import type { AlturasGeradas } from '../../src/content/formatos-gerados.ts';
+import { medirParede } from '../../src/content/medir-parede.ts'; // claude---(estadio-real)
 
 const temAcervo = existsSync(ACERVO);
 
@@ -40,6 +41,18 @@ describe.skipIf(!temAcervo)('estádio bb10 (acervo)', () => {
 
   it('arquivo data/estadios está em dia com o acervo', async () => {
     expect((await carregar()).base64 === gerarAlturasBb10().dados.base64).toBe(true);
+  });
+
+  // claude---(estadio-real) escala do dump mantida (jogo em mm reais): a parede medida no mapa bate com a malha (357,28 mm)
+  it('parede medida no mapa: faces em 165,2 e 178,6 mm (±0,5), como na malha do dump', async () => {
+    const d = await carregar();
+    const b = Buffer.from(d.base64, 'base64');
+    const p = medirParede({
+      n: d.n, passo: d.passoMm / 1000, origem: d.origemMm / 1000,
+      alturas: Float64Array.from({ length: d.n * d.n }, (_, i) => (b.readUInt16LE(i * 2) * d.unidadeMm) / 1000),
+    });
+    expect(Math.abs(p.interno * 1000 - 165.2)).toBeLessThan(0.5);
+    expect(Math.abs(p.externo * 1000 - 178.64)).toBeLessThan(0.5);
   });
 
   it('centro a ~11,4 mm e plano em r < 80 mm', async () => {

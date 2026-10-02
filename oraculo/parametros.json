@@ -1,0 +1,75 @@
+{
+ "bey": "storm-pegasus-105rf",
+ "corpo": {
+  "massa": 0.0362,
+  "I1": 0.000005476115597546588,
+  "I3": 0.000010143208431558326,
+  "l": 0.018668539890130138,
+  "raioRoda": 0.0229032574093
+ },
+ "cenarios": {
+  "precessao": {
+   "inclinacaoGraus": 10,
+   "omega": 500,
+   "atrito": 0.8,
+   "raios": [
+    0.0001,
+    0.0005
+   ],
+   "segundos": 1.1,
+   "descarte": 0.1,
+   "dtsMujoco": [
+    0.0005,
+    0.0001
+   ]
+  },
+  "contensou": {
+   "raio": 0.003,
+   "omega": 500,
+   "atrito": 0.8,
+   "us": [
+    0.1,
+    0.5,
+    1,
+    2,
+    10
+   ],
+   "assentar": 0.05,
+   "janelaMax": 0.01,
+   "derivaMax": 0.02,
+   "dtMujoco": 0.0005,
+   "segundosMujoco": 0.2,
+   "impratios": [
+    1,
+    0.01,
+    0.001
+   ]
+  },
+  "choque": {
+   "velocidade": 1,
+   "restituicao": 0.45,
+   "atrito": 0.3,
+   "casos": [
+    {
+     "nome": "oposto-desliza",
+     "omegaA": 500,
+     "sentidoB": -1,
+     "omegaB": 300
+    },
+    {
+     "nome": "oposto-gruda",
+     "omegaA": 500,
+     "sentidoB": -1,
+     "omegaB": 450
+    },
+    {
+     "nome": "mesmo-sentido",
+     "omegaA": 500,
+     "sentidoB": 1,
+     "omegaB": 500
+    }
+   ],
+   "dtMujoco": 0.0005
+  }
+ }
+}
