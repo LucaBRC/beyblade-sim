@@ -34,10 +34,11 @@ describe('compilarEstadio: Tornado Ridge do BB-10', () => {
     const pico = d.reduce((a, b) => (b.dif > a.dif ? b : a));
     expect(Math.abs(pico.dif / 2.12 - 1)).toBeLessThan(0.02);
     expect(Math.abs(pico.r - 125)).toBeLessThan(0.5);
-    // claude---(crista-ressalto) só mexe de 2,5 mm por dentro (subida) a 12 mm por fora (descida) do raio da crista
+    // claude---(crista-ressalto) só mexe de 2,5 mm por dentro (subida) a 17 mm por fora (descida) do raio da crista;
+    // o piso de 16 mm morde sem o tuning (o meio da faixa de flancoFora, 15,7 mm, não passa)
     expect(Math.min(...d.map((x) => x.r - 125))).toBeGreaterThan(-2.5);
-    expect(Math.max(...d.map((x) => x.r - 125))).toBeLessThan(12);
-    expect(Math.max(...d.map((x) => x.r - 125))).toBeGreaterThan(10); // a descida longa chegou perto dos 12 mm
+    expect(Math.max(...d.map((x) => x.r - 125))).toBeLessThan(17);
+    expect(Math.max(...d.map((x) => x.r - 125))).toBeGreaterThan(16);
   });
 
   it('o pico não é achatado: o mapa com crista tem o pico da crista sobre o chão (±2%), no eixo +x', async () => {
@@ -54,6 +55,36 @@ describe('compilarEstadio: Tornado Ridge do BB-10', () => {
     }));
     console.log(`crista: pico mínimo por setor de 10° = ${((100 * pior) / 2.12).toFixed(1)}% da altura nominal`);
     expect(pior / 2.12).toBeGreaterThan(0.85);
+  });
+
+  // claude---(crista-ressalto) é o que prova "sem vale atrás da crista", no mapa compilado (tigela do dump + ressalto)
+  it('sem vale: a altura nunca desce de r = 126 a 136 mm, em todos os ângulos (interpolação bilinear da grade)', async () => {
+    const { com } = await comESem();
+    const h = (x: number, z: number): number => { // x, z em m
+      const fx = (x - com.origem) / com.passo, fz = (z - com.origem) / com.passo;
+      const ix = Math.floor(fx), iz = Math.floor(fz), tx = fx - ix, tz = fz - iz;
+      const a = (i: number, j: number) => com.alturas[j * com.n + i]!;
+      return (a(ix, iz) * (1 - tx) + a(ix + 1, iz) * tx) * (1 - tz) + (a(ix, iz + 1) * (1 - tx) + a(ix + 1, iz + 1) * tx) * tz;
+    };
+    let piorDesce = 0, onde = '';
+    for (let g = 0; g < 360; g += 1) {
+      const c = Math.cos((g * Math.PI) / 180), s = Math.sin((g * Math.PI) / 180);
+      for (let r = 126; r < 136; r += 0.25) {
+        const desce = h((r / 1000) * c, (r / 1000) * s) - h(((r + 0.25) / 1000) * c, ((r + 0.25) / 1000) * s);
+        if (desce > piorDesce) { piorDesce = desce; onde = `${g}° r=${r}`; }
+      }
+    }
+    console.log(`crista: maior descida de r = 126 a 136 mm = ${(piorDesce * 1e6).toFixed(3)} µm por 0,25 mm (${onde || 'nenhuma'})`);
+    expect(piorDesce).toBeLessThanOrEqual(0);
+  });
+
+  it('faixas acopladas: combinação dentro das faixas mas com vale (altura 3, flancoFora 12) ou com parede dá erro claro', async () => {
+    const { dados } = await comESem();
+    const com = (t: Record<string, number>) => () => compilarEstadio('bb10', { ...dados, tuning: { ...dados.tuning, ...t } });
+    expect(com({ 'estadios.bb10.crista.altura': 0.003, 'estadios.bb10.crista.flancoFora': 0.012 })).toThrow(/vale atrás da crista/);
+    expect(com({ 'estadios.bb10.crista.altura': 0.003, 'estadios.bb10.crista.flancoFora': 0.017 })).toThrow(/íngreme demais/); // 1,5·3/1,452 = 3,1 mm > 2,5
+    expect(com({ 'estadios.bb10.crista.altura': 0.003, 'estadios.bb10.crista.flancoFora': 0.017, 'estadios.bb10.crista.flancoDentro': 0.003 })).toThrow(/íngreme demais/); // 3 < 3,10
+    expect(com({ 'estadios.bb10.crista.altura': 0.0025, 'estadios.bb10.crista.flancoFora': 0.017, 'estadios.bb10.crista.flancoDentro': 0.003 })).not.toThrow(); // 1,5·2,5/1,452 = 2,58
   });
 
   it('sem entrada no tuning, a altura é o meio da faixa; com tuning fora da faixa, lança erro', async () => {

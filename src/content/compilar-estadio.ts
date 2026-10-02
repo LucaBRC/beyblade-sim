@@ -2,7 +2,7 @@
 // Decodifica a grade de alturas de um estádio para metros, com a escala do estádio aplicada.
 import { resolver } from './carregar.ts'; // claude---(estadio-real)
 import type { Dados } from './carregar.ts';
-import { relevoRessalto } from './crista.ts';
+import { relevoRessalto, validarRessalto } from './crista.ts'; // claude---(crista-ressalto)
 
 export interface EstadioCompilado {
   n: number;
@@ -35,10 +35,11 @@ export function compilarEstadio(id: string, dados: Dados): EstadioCompilado {
     flancoDentro: resolver(c.flancoDentro, `estadios.${id}.crista.flancoDentro`, dados.tuning) * 1000, // claude---(crista-ressalto)
     flancoFora: resolver(c.flancoFora, `estadios.${id}.crista.flancoFora`, dados.tuning) * 1000,
   };
+  if (crista) validarRessalto(crista); // claude---(crista-ressalto) faixas acopladas: sem vale e sem parede
   const alturas = new Float64Array(grade.n * grade.n);
   for (let i = 0; i < alturas.length; i++) {
     const x = grade.origemMm + (i % grade.n) * grade.passoMm, z = grade.origemMm + Math.floor(i / grade.n) * grade.passoMm;
-    const relevo = crista ? relevoRessalto(Math.hypot(x, z), crista) : 0;
+    const relevo = crista ? relevoRessalto(Math.hypot(x, z), crista) : 0; // claude---(crista-ressalto)
     alturas[i] = (vista.getUint16(i * 2, true) * grade.unidadeMm + relevo) * k;
   }
   return { n: grade.n, passo: grade.passoMm * k, origem: grade.origemMm * k, alturas };
