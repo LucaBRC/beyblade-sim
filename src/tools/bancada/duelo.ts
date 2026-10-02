@@ -16,7 +16,7 @@ import type { Arena } from '../../sim/arena.ts';
 import type { BeySpec } from '../../sim/bey-spec.ts';
 import type { Chao } from '../../sim/chao.ts';
 import { criarChaoGrade } from '../../sim/chao-grade.ts';
-import type { Fato } from '../../sim/comandos.ts';
+import type { Fato, LaunchParams } from '../../sim/comandos.ts';
 import type { TabelaMateriais } from '../../sim/materiais.ts';
 import { criarMundo, enfileirar, passo, DT } from '../../sim/mundo.ts';
 import type { Mundo } from '../../sim/mundo.ts';
@@ -91,4 +91,38 @@ export function rodarDuelo(banc: Bancada, a: string | BeySpec, b: string | BeySp
     if (novos.some((f) => f.tipo === 'saiu' || f.tipo === 'parou')) resultado = resultadoDaRodada(fatos, banc.regras);
   }
   return { resultado, fatos, ticks: mundo.tick, mundo };
+}
+
+// claude---(bancada-solo) um bey sozinho: base dos comportamentos solo e dos alvos da calibração
+export interface OpcoesSolo extends Omit<OpcoesDuelo, 'estiloA' | 'estiloB'> {
+  readonly estilo?: Estilo;
+  /** lançamento pronto (ignora estilo e perturbação) */
+  readonly params?: LaunchParams;
+}
+
+export interface Solo {
+  /** o fato que encerrou (parou ou saiu); null: bateu no teto */
+  readonly fim: Fato | null;
+  readonly fatos: readonly Fato[];
+  readonly ticks: number;
+  readonly mundo: Mundo;
+}
+
+/** Lança do lado 0, como na bancada de duelo, até parar, sair ou bater no teto. */
+export function rodarSolo(banc: Bancada, bey: string | BeySpec, semente: number, op: OpcoesSolo = {}): Solo {
+  const spec = typeof bey === 'string' ? banc.spec(bey) : bey;
+  const mundo = criarMundo({ chao: banc.chao, beys: [spec], semente, materiais: banc.materiais, arena: banc.arena });
+  const base = lancamento(spec, 0, op.estilo ?? 'normal', banc.omegaLancador);
+  const params = op.params ?? (op.perturbar === false ? base : perturbar(base, criarPrng(semente)));
+  enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: 0, params });
+  const fatos: Fato[] = [];
+  const teto = (op.tetoSegundos ?? 300) / DT;
+  let fim: Fato | null = null;
+  while (mundo.tick < teto && !fim) {
+    const novos = passo(mundo);
+    fatos.push(...novos);
+    op.aoPasso?.(mundo, novos);
+    fim = novos.find((f) => f.tipo === 'saiu' || f.tipo === 'parou') ?? null;
+  }
+  return { fim, fatos, ticks: mundo.tick, mundo };
 }
