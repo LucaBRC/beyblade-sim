@@ -20,12 +20,15 @@ import type { ContatoImpulso } from './impulsos.ts';
 import { corrigirPosicoes, resolverContatos } from './impulsos.ts';
 import { criarCorpo, eixo, giro, inercia } from './corpo.ts';
 import type { Corpo } from './corpo.ts';
-import { aplicarArrasto, contatoDaPonta, contatoDoContorno } from './contato-chao.ts';
+import { aplicarArrasto } from './contato-chao.ts';
 import { fluxoLivre } from './fluxo-livre.ts';
-import { contatoRodaChao } from './contato-roda-chao.ts';
-import type { ContatoRoda } from './contato-roda-chao.ts';
-import { contatoEntreBeys } from './contato-beys.ts';
-import type { Material } from './bey-spec.ts';
+// claude---(manifold) a coleta dos contatos foi para contatos-passo.ts; manifold e warm start por flag
+import { coletarContatos } from './contatos-passo.ts';
+import type { ContatosDoPasso } from './contatos-passo.ts';
+import { configContato } from './manifold.ts';
+import type { ConfigContato } from './manifold.ts';
+import { resolverManifold } from './warm-start.ts';
+import type { CacheContatos } from './warm-start.ts';
 
 export const DT = 1 / 2000;
 export const GRAVIDADE = 9.81;
@@ -44,6 +47,13 @@ export interface Mundo {
   readonly arena: Arena | null;
   /** pares (i·n + j, i < j) que tiveram impulso no tick anterior: o choque é o primeiro tick de uma sequência */
   emContato: ReadonlySet<number>;
+  // claude---(manifold)
+  /** manifold e warm start (ligados por padrão) */
+  readonly contato: ConfigContato;
+  /** impulsos do passo anterior por par, para o warm start (fora do hash: sai da história, como emContato) */
+  cacheContatos: CacheContatos;
+  /** contatos e impulsos do último passo (telemetria e testes; não entra no hash) */
+  ultimoPasso: { readonly coleta: ContatosDoPasso; readonly impulsos: readonly number[] } | null;
 }
 
 export interface OpcoesMundo {
@@ -53,13 +63,15 @@ export interface OpcoesMundo {
   /** padrão: sem atrito e sem quique */
   readonly materiais?: TabelaMateriais;
   readonly arena?: Arena;
+  /** claude---(manifold) padrão: CONTATO_PADRAO (manifold e warm start ligados) */
+  readonly contato?: Partial<ConfigContato>;
 }
 
 export function criarMundo(opcoes: OpcoesMundo): Mundo {
   return {
     tick: 0, corpos: opcoes.beys.map(criarCorpo), chao: opcoes.chao, fila: [], prng: criarPrng(opcoes.semente),
     materiais: opcoes.materiais ?? tabelaUniforme({ atrito: 0, restituicao: 0 }), arena: opcoes.arena ?? null,
-    emContato: new Set(),
+    emContato: new Set(), contato: configContato(opcoes.contato), cacheContatos: new Map(), ultimoPasso: null, // claude---(manifold)
   };
 }
 
@@ -98,35 +110,24 @@ export function passo(m: Mundo): Fato[] {
   for (const c of ativos) c.v = v(c.v.x, c.v.y - GRAVIDADE * DT, c.v.z);
 
   // contatos de todos os corpos: a ponta primeiro (com um corpo só, a ordem do 1A)
-  const contatos: ContatoImpulso[] = [];
-  const indicePonta = new Map<Corpo, number>();
-  const rodas = new Map<Corpo, ContatoRoda | null>();
-  for (const c of ativos) {
-    const ponta = contatoDaPonta(c, m.chao);
-    if (ponta) indicePonta.set(c, contatos.push(ponta) - 1);
-    const roda = contatoRodaChao(c, m.chao);
-    rodas.set(c, roda);
-    // claude---(arena-contato) sem arena (testes), o par do material com plástico
-    if (roda) contatos.push(contatoDoContorno(c, roda, m.arena?.contato[roda.material] ?? parDe(m.materiais, roda.material, 'plastico')));
-  }
-  // claude---(sim-beys) bey × bey, depois dos contatos com o chão
-  const n = m.corpos.length;
-  const pares: { chave: number; i: number; j: number; indice: number; materiais: readonly [Material, Material] }[] = [];
-  for (let i = 0; i < n; i++) {
-    for (let j = i + 1; j < n; j++) {
-      const a = m.corpos[i] as Corpo, b = m.corpos[j] as Corpo;
-      if (!a.ativo || !b.ativo) continue;
-      const k = contatoEntreBeys(a, b, m.materiais, DT);
-      if (k) pares.push({ chave: i * n + j, i, j, indice: contatos.push(k.contato) - 1, materiais: k.materiais });
-    }
-  }
-  const impulsos = resolverContatos(contatos, DT);
+  // claude---(manifold) coleta em contatos-passo.ts; com warm start, os grupos começam do impulso guardado
+  const coleta = coletarContatos(m, ativos, DT);
+  const { contatos, indicePonta } = coleta;
+  let impulsos: number[];
+  if (m.contato.manifold || m.contato.warmStart) ({ impulsos, cache: m.cacheContatos } = resolverManifold(contatos, coleta.grupos, m.cacheContatos, m.contato, DT));
+  else impulsos = resolverContatos(contatos, DT);
+  m.ultimoPasso = { coleta, impulsos };
   const agora = new Set<number>();
-  for (const p of pares) {
-    const jn = impulsos[p.indice] as number;
+  for (const p of coleta.pares) {
+    // o impulso do par é a soma dos pontos; os materiais, os do ponto que mais empurrou
+    let jn = 0, dominante = p.inicio;
+    for (let k = p.inicio; k < p.fim; k++) {
+      jn += impulsos[k] as number;
+      if ((impulsos[k] as number) > (impulsos[dominante] as number)) dominante = k;
+    }
     if (jn <= 0) continue;
     agora.add(p.chave);
-    if (!m.emContato.has(p.chave)) fatos.push({ tick: m.tick, tipo: 'choque', a: p.i, b: p.j, impulso: jn, materiais: p.materiais });
+    if (!m.emContato.has(p.chave)) fatos.push({ tick: m.tick, tipo: 'choque', a: p.i, b: p.j, impulso: jn, materiais: p.materiais[dominante - p.inicio]! });
   }
   m.emContato = agora;
 
@@ -143,14 +144,14 @@ export function passo(m: Mundo): Fato[] {
       fatos.push({ tick: m.tick, tipo: 'saiu', corpo: i, saida: saidaNoAngulo(m.arena, Math.atan2(c.p.z, c.p.x)) });
       return;
     }
-    const tombou = inclinacao(c) > INCLINACAO_TOMBO && rodas.get(c) != null;
+    const tombou = inclinacao(c) > INCLINACAO_TOMBO && coleta.tocaRoda.has(c);
     const motivo = Math.abs(giro(c)) < GIRO_MINIMO ? 'sem-giro' : tombou ? 'tombou' : null;
     if (motivo) {
       c.ativo = false;
       fatos.push({ tick: m.tick, tipo: 'parou', corpo: i, motivo });
     }
   });
-  corrigirPosicoes(contatos);
+  corrigirPosicoes(coleta.corrigir);
   m.tick++;
   return fatos;
 }
