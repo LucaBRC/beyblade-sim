@@ -104,3 +104,7 @@ export function acoplamentoTangente(a: Corpo, b: Corpo | null, rA: Vec3, rB: Vec
   const k = (e: Vec3, d: Vec3) => lado(a, rA, e, d) + (b ? lado(b, rB, e, d) : 0);
   return { k11: k(t1, t1), k12: k(t1, t2), k22: k(t2, t2) };
 }
+
+// claude---(f2b-ligar) só o k12, para o preparar (o k11 e o k22 a passada já tem: 1/m1 e 1/m2). Bit a bit o k12 de acoplamentoTangente.
+export const acoplamentoK12 = (a: Corpo, b: Corpo | null, rA: Vec3, rB: Vec3, t1: Vec3, t2: Vec3): number =>
+  lado(a, rA, t1, t2) + (b ? lado(b, rB, t1, t2) : 0);

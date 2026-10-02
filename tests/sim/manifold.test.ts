@@ -23,12 +23,15 @@ import { specTeste, lancamentoParado } from './apoio.ts';
 const rodar = (m: ReturnType<typeof cenaHashDesligado>, ticks: number) => { for (let i = 0; i < ticks; i++) passo(m); };
 
 describe('manifold: desligado e determinismo', () => {
-  it('manifold e warm start desligados: o hash é o do master sem manifold (medido no master 3b33e0d)', () => {
+  // claude---(f2b-ligar) reancorado: o sim de antes do manifold (master 3b33e0d: '2e939106' / 'ddb0490c') mais o atrito em
+  // bloco (atrito-bloco.ts). Com o grampo radial de volta no lugar do atritoDisco, os hashes antigos passavam: o atrito é a
+  // única diferença.
+  it('manifold e warm start desligados: o hash é o do master sem manifold com o atrito em bloco', () => {
     const m = cenaHashDesligado({ manifold: false, warmStart: false });
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('2e939106');
+    expect(hashMundo(m)).toBe('98b5a4e5');
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('ddb0490c');
+    expect(hashMundo(m)).toBe('6c4285b3');
   });
 
   it('padrão (manifold ligado, warm start desligado): duas execuções dão o mesmo hash, e o manifold muda o resultado', () => {
@@ -38,7 +41,7 @@ describe('manifold: desligado e determinismo', () => {
     rodar(a, 2000);
     rodar(b, 2000);
     expect(hashMundo(a)).toBe(hashMundo(b));
-    expect(hashMundo(a)).not.toBe('ddb0490c');
+    expect(hashMundo(a)).not.toBe('6c4285b3'); // claude---(f2b-ligar) o desligado reancorado
   });
 
   it('com warm start ligado: duas execuções dão o mesmo hash, diferente do padrão', () => {
