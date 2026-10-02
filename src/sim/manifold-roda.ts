@@ -19,8 +19,13 @@ import { escolher, ganha } from './manifold.ts';
 
 const AMOSTRAS = 32;
 const REFINOS = 3;
+/** máximo local mais raso que isso não é refinado: entre duas amostras (π/32) o refino ganha no máximo
+ * R·(1 − cos(π/32)) ≈ 0,1 mm (R = 22 mm); fora da folga, não chega a tocar */
+const SEM_REFINO = 0.0002;
 const COS = Array.from({ length: AMOSTRAS }, (_, k) => Math.cos((2 * Math.PI * k) / AMOSTRAS));
 const SEN = Array.from({ length: AMOSTRAS }, (_, k) => Math.sin((2 * Math.PI * k) / AMOSTRAS));
+/** rascunho das profundidades de um círculo (reusado: o sim roda numa thread só e não reentra aqui) */
+const PROFUNDIDADES = new Float64Array(AMOSTRAS);
 
 interface PontoCirculo extends Candidato {
   readonly ponto: Vec3;
@@ -40,11 +45,12 @@ export function contatosRodaChao(c: Corpo, chao: Chao, cfg: ConfigContato): Cont
     const centro = add(c.p, scale(u, circulo.y - c.spec.l));
     const R = circulo.raio;
     const naBorda = (k: number): Vec3 => add(centro, add(scale(ex, R * (COS[k] as number)), scale(ez, R * (SEN[k] as number))));
-    const d = Array.from({ length: AMOSTRAS }, (_, k) => penetracao(chao, naBorda(k)));
+    const d = PROFUNDIDADES;
+    for (let k = 0; k < AMOSTRAS; k++) d[k] = penetracao(chao, naBorda(k));
     for (let k = 0; k < AMOSTRAS; k++) {
       const antes = (k + AMOSTRAS - 1) % AMOSTRAS, depois = (k + 1) % AMOSTRAS;
       const dk = d[k] as number;
-      if (!ganha(dk, k, d[antes] as number, antes) || !ganha(dk, k, d[depois] as number, depois)) continue;
+      if (dk < -SEM_REFINO || !ganha(dk, k, d[antes] as number, antes) || !ganha(dk, k, d[depois] as number, depois)) continue;
       let fundo = dk, ponto = naBorda(k);
       // refino até a tangência, como em contato-roda-chao.ts
       for (let it = 0; it < REFINOS; it++) {
