@@ -10,7 +10,7 @@
 //    escolhidos do mais fundo para o mais raso, fora do lobo (ângulo × altura, no quadro de b) dos já escolhidos.
 // Cada ponto tem a normal da superfície penetrada ali, a profundidade e o material das duas superfícies.
 
-import { v, add, sub, scale, len, dot, cross, norm } from '../core/vec3.ts';
+import { v, add, sub, scale, len } from '../core/vec3.ts';
 import type { Vec3 } from '../core/vec3.ts';
 import { rotate, conj } from '../core/quat.ts';
 import type { FaixaContorno, Material } from './bey-spec.ts';
@@ -23,7 +23,6 @@ import type { TabelaMateriais } from './materiais.ts';
 import { parDe } from './materiais.ts';
 import type { Candidato, ConfigContato } from './manifold.ts';
 import { escolher, ganha } from './manifold.ts';
-import { soGiraDeP } from './borda-circular.ts'; // claude---(coice-falso)
 
 export interface PontoBeys extends ContatoBeys {
   /** penetração varrida (o CCD da rotação), m */
@@ -104,23 +103,11 @@ function maximosLocais(g: readonly (Amostra | null)[]): Amostra[] {
   return out;
 }
 
-/**
- * Fator da normal na radial: profundidade na normal = (r − ρ) · fator (como em contato-beys.ts).
- * claude---(coice-falso) Borda de P circular contra lobo de A (borda-circular.ts): a normal perde a componente na
- * tangente da borda de P (eixo_P × r_P), como no chão (contato-roda-chao.ts). Na tangência com uma borda
- * circular a normal é ⊥ à tangente; a normal do flanco de A punha na velocidade normal o giro de P, que não
- * move a superfície de P (no Leone × Libra, 98% do vn0 dos choques vinha do giro).
- */
+/** Fator da normal na radial: profundidade na normal = (r − ρ) · fator (como em contato-beys.ts). */
 function fatorNormal(k: Amostra, a: Corpo, b: Corpo): { n: Vec3; radial: number } {
-  const A = k.ladoB ? a : b, P = k.ladoB ? b : a;
-  const n0 = normalNoPonto(A.spec, k.q.y + A.spec.l, k.phi);
-  let n = v(n0.x, n0.y, n0.z);
-  if (soGiraDeP(k.f, k.theta, k.fa, k.phi, k.varrida + k.rho)) {
-    const t = rotate(conj(A.q), cross(eixo(P), sub(k.ponto, P.p))); // no quadro de A
-    const tt = dot(t, t);
-    if (tt > 1e-24) n = norm(sub(n, scale(t, dot(n, t) / tt)));
-  }
-  return { n, radial: (n.x * k.q.x + n.z * k.q.z) / (k.rho || 1) };
+  const A = k.ladoB ? a : b;
+  const n = normalNoPonto(A.spec, k.q.y + A.spec.l, k.phi);
+  return { n: v(n.x, n.y, n.z), radial: (n.x * k.q.x + n.z * k.q.z) / (k.rho || 1) };
 }
 
 /**

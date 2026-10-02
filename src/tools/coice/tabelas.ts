@@ -33,7 +33,6 @@ const ETIQUETAS: [string, (r: Registro) => boolean][] = [
   ['P circular', (r) => r.penCircular],
   ['dy no teto', (r) => r.dyTeto],
   ['dy com vizinho fora do contorno', (r) => r.foraContorno],
-  ['projetado ⊥ borda de P', (r) => r.projetado],
   ['nenhuma (face de lobo sem etiqueta)', (r) => !r.setorVazio && !r.quina && !r.especulativo && !r.penCircular],
 ];
 /** Por etiqueta: parte do jn, de Σ jn·|vn de giro|, de Σ jn·|vn de giro do penetrante| e de Σ jn·|n_y|. */
