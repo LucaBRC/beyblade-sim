@@ -3,29 +3,39 @@
 // 2 voltas) contra os alvos de alvos.ts. Grava data/tuning/calibracao.ts e imprime cada alvo.
 // Cada chave só move os beys que a usam (a ponta deles, ou todos para ar e estádio), e cada medida de
 // bey fica em cache pelo valor das chaves que o movem.
+// claude---(calibrar-paralelo) as medidas rodam em worker_threads (opções em opcoes.ts); a sequência
+// de decisões é a mesma da versão serial (--workers 0), então o arquivo gerado é idêntico.
 
 import { writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Dados } from '../../content/carregar.ts';
 import { carregarDadosNode } from '../node/carregar-dados.ts';
-import { criarBancada, rodarSolo } from '../bancada/duelo.ts';
-import { DT } from '../../sim/mundo.ts';
-import { ALVOS, PESO_AUTO_KO, SEMENTES, TETO_SOLO } from './alvos.ts';
-import { perdaFaixa, secaoAurea } from './busca.ts';
+import { ALVOS } from './alvos.ts';
+import { secaoAureaAsync } from './busca.ts';
+import { criarMedidor } from './medicao.ts';
+import type { Tuning } from './medicao.ts';
+import { lerOpcoes } from './opcoes.ts';
+import { criarPool, criarSerial } from './pool.ts';
+import { executarTarefa } from './tarefa.ts';
+import type { Saida, Tarefa } from './tarefa.ts';
 
-const CHAVES = [
+const TODAS = [
   'fisica.arK1', 'fisica.arK2',
   'estadios.bb10.contato.metal.atrito', 'estadios.bb10.contato.plastico.atrito', 'estadios.bb10.contato.borracha.atrito',
   'tips.rf.atrito', 'tips.rf.raioGiro', 'tips.lf.atrito', 'tips.lf.raioGiro',
   'tips.wb.atrito', 'tips.wb.raioGiro', 'tips.es.atrito', 'tips.es.raioGiro', 'tips.es.atritoInterno',
-] as const;
-const VOLTAS = 2;
-const ITERACOES = 6;
+];
+const opc = lerOpcoes(process.argv.slice(2));
+const CHAVES = opc.chaves ?? TODAS;
 
 const dados = await carregarDadosNode();
 if (dados.erros.length) throw new Error(dados.erros.join('\n'));
 const escrever = (s: string) => process.stdout.write(s + '\n');
+const exec = opc.workers === 0
+  ? criarSerial<Tarefa, Saida>((t) => executarTarefa(dados, t))
+  : criarPool<Tarefa, Saida>(new URL('./worker.ts', import.meta.url), opc.workers);
+escrever(opc.workers === 0 ? 'modo serial (sem workers)' : `${opc.workers} workers${opc.rapido ? ' · versão reduzida (--rapido)' : ''}`);
 
 /** A faixa do dado por trás de uma chave do tuning. */
 function faixaDa(d: Dados, chave: string): { min: number; max: number } {
@@ -41,53 +51,36 @@ function faixaDa(d: Dados, chave: string): { min: number; max: number } {
 const beys = [...new Set(ALVOS.map((a) => a.bey))];
 const tipDe = (bey: string) => dados.beys.get(bey)!.pecas.tip;
 const move = (chave: string, bey: string) => !chave.startsWith('tips.') || chave.split('.')[1] === tipDe(bey);
+const medidor = criarMedidor(exec, CHAVES, move, opc.tetoSegundos);
 
-interface Medidas { tempoSolo: number; autoKO: number; fins: string[] }
-const cache = new Map<string, Medidas>();
-function medir(bey: string, tuning: Record<string, number>): Medidas {
-  const k = bey + JSON.stringify(CHAVES.filter((c) => move(c, bey)).map((c) => tuning[c]));
-  const pronto = cache.get(k);
-  if (pronto) return pronto;
-  const banc = criarBancada({ ...dados, tuning });
-  const fins = SEMENTES.map((s) => rodarSolo(banc, bey, s, { tetoSegundos: TETO_SOLO }));
-  const m: Medidas = {
-    tempoSolo: fins.reduce((a, f) => a + f.ticks * DT, 0) / fins.length,
-    autoKO: fins.filter((f) => f.fim?.tipo === 'saiu' || (f.fim?.tipo === 'parou' && f.fim.motivo === 'tombou')).length,
-    fins: fins.map((f) => `${f.fim ? (f.fim.tipo === 'parou' ? f.fim.motivo : f.fim.tipo) : 'teto'} ${(f.ticks * DT).toFixed(0)}s`),
-  };
-  cache.set(k, m);
-  return m;
-}
-
-function perda(bey: string, tuning: Record<string, number>): number {
-  const m = medir(bey, tuning);
-  return ALVOS.filter((a) => a.bey === bey).reduce((s, a) =>
-    s + (a.medida === 'autoKO' ? PESO_AUTO_KO * m.autoKO : perdaFaixa(m.tempoSolo, a.min, a.max)), 0);
-}
-
-const tuning: Record<string, number> = { ...dados.tuning };
-for (const c of CHAVES) if (tuning[c] === undefined) { const f = faixaDa(dados, c); tuning[c] = f.min > 0 && f.max / f.min > 10 ? Math.sqrt(f.min * f.max) : (f.min + f.max) / 2; }
-const total = () => beys.reduce((s, b) => s + perda(b, tuning), 0);
-escrever(`início: perda ${total().toFixed(3)}`);
-for (let volta = 1; volta <= VOLTAS; volta++) {
-  for (const chave of CHAVES) {
-    const afetados = beys.filter((b) => move(chave, b));
-    if (!afetados.length) continue;
-    const { min, max } = faixaDa(dados, chave);
-    const r = secaoAurea((x) => afetados.reduce((s, b) => s + perda(b, { ...tuning, [chave]: x }), 0), min, max, ITERACOES, tuning[chave]);
-    tuning[chave] = r.x;
-    escrever(`volta ${volta} · ${chave} = ${r.x.toPrecision(4)} (perda dos afetados ${r.perda.toFixed(3)}, total ${total().toFixed(3)})`);
+try {
+  const tuning: Tuning = { ...dados.tuning };
+  for (const c of CHAVES) if (tuning[c] === undefined) { const f = faixaDa(dados, c); tuning[c] = f.min > 0 && f.max / f.min > 10 ? Math.sqrt(f.min * f.max) : (f.min + f.max) / 2; }
+  const total = () => medidor.perdaDe(beys, tuning);
+  escrever(`início: perda ${(await total()).toFixed(3)}`);
+  for (let volta = 1; volta <= opc.voltas; volta++) {
+    for (const chave of CHAVES) {
+      const afetados = beys.filter((b) => move(chave, b));
+      if (!afetados.length) continue;
+      const { min, max } = faixaDa(dados, chave);
+      const r = await secaoAureaAsync((x) => medidor.perdaDe(afetados, { ...tuning, [chave]: x }), min, max, opc.iteracoes, tuning[chave]);
+      tuning[chave] = r.x;
+      escrever(`volta ${volta} · ${chave} = ${r.x.toPrecision(4)} (perda dos afetados ${r.perda.toFixed(3)}, total ${(await total()).toFixed(3)})`);
+    }
   }
-}
 
-escrever('\nalvos:');
-for (const a of ALVOS) {
-  const m = medir(a.bey, tuning);
-  const valor = a.medida === 'autoKO' ? m.autoKO : m.tempoSolo;
-  escrever(`  ${a.bey} ${a.medida}: ${valor.toFixed(1)} em [${a.min}, ${a.max}] (${m.fins.join(' · ')}) — ${a.fonte}`);
-}
+  escrever('\nalvos:');
+  for (const a of ALVOS) {
+    const m = await medidor.medir(a.bey, tuning);
+    const valor = a.medida === 'autoKO' ? m.autoKO : m.tempoSolo;
+    escrever(`  ${a.bey} ${a.medida}: ${valor.toFixed(1)} em [${a.min}, ${a.max}] (${m.fins.join(' · ')}) — ${a.fonte}`);
+  }
 
-const saida = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..', 'data', 'tuning', 'calibracao.ts');
-const linhas = CHAVES.map((c) => `  '${c}': ${tuning[c]},`).join('\n');
-writeFileSync(saida, `// claude---(calibracao) gerado por npm run calibrar (src/tools/calibrar); não editar à mão.\n// Alvos e fontes: src/tools/calibrar/alvos.ts. Perda final: ${total().toFixed(3)}.\nexport default {\n${linhas}\n};\n`);
-escrever(`\ngravado: ${saida}`);
+  const padrao = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..', 'data', 'tuning', 'calibracao.ts');
+  const saida = opc.saida ? resolve(opc.saida) : padrao;
+  const linhas = CHAVES.map((c) => `  '${c}': ${tuning[c]},`).join('\n');
+  writeFileSync(saida, `// claude---(calibracao) gerado por npm run calibrar (src/tools/calibrar); não editar à mão.\n// Alvos e fontes: src/tools/calibrar/alvos.ts. Perda final: ${(await total()).toFixed(3)}.\nexport default {\n${linhas}\n};\n`);
+  escrever(`\ngravado: ${saida}`);
+} finally {
+  await exec.fechar();
+}

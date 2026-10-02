@@ -40,3 +40,34 @@ export function perdaFaixa(valor: number, min: number, max: number): number {
   const borda = valor < min ? min : max;
   return Math.log(Math.max(valor, 1e-9) / borda) ** 2;
 }
+
+// claude---(calibrar-paralelo)
+/**
+ * Mesma busca de `secaoAurea`, com f assíncrona. Os pontos que não dependem uns dos outros (o início e
+ * os dois primeiros) são lançados juntos; os resultados entram na ordem da versão serial, então a
+ * sequência de decisões e o melhor ponto são idênticos.
+ */
+export async function secaoAureaAsync(f: (x: number) => Promise<number>, a: number, b: number, iteracoes: number, inicio?: number): Promise<Resultado> {
+  const log = a > 0 && b / a > 10;
+  const ida = (x: number) => (log ? Math.log(x) : x);
+  const volta = (u: number) => (log ? Math.exp(u) : u);
+  let lo = ida(a), hi = ida(b);
+  let melhor = { x: inicio ?? volta((lo + hi) / 2), perda: Infinity };
+  let avaliacoes = 0;
+  const lancar = (u: number) => { const x = volta(u); return { x, p: f(x) }; };
+  const registrar = async (e: { x: number; p: Promise<number> }): Promise<number> => {
+    const p = await e.p;
+    avaliacoes++;
+    if (p < melhor.perda) melhor = { x: e.x, perda: p };
+    return p;
+  };
+  let u1 = hi - PHI * (hi - lo), u2 = lo + PHI * (hi - lo);
+  const e0 = inicio !== undefined ? lancar(ida(inicio)) : null, e1 = lancar(u1), e2 = lancar(u2);
+  if (e0) await registrar(e0);
+  let f1 = await registrar(e1), f2 = await registrar(e2);
+  for (let i = 0; i < iteracoes; i++) {
+    if (f1 <= f2) { hi = u2; u2 = u1; f2 = f1; u1 = hi - PHI * (hi - lo); f1 = await registrar(lancar(u1)); }
+    else { lo = u1; u1 = u2; f1 = f2; u2 = lo + PHI * (hi - lo); f2 = await registrar(lancar(u2)); }
+  }
+  return { ...melhor, avaliacoes };
+}
