@@ -65,10 +65,18 @@ describe('oráculo 3: choque de dois discos girando', () => {
     const an = c.analitico;
     expect(Math.abs(o.e - K.restituicao)).toBeLessThan(0.005);
     expect(Math.abs(o.vzA / -an.vyA - 1)).toBeLessThan(0.01); // lateral do nosso (z) = −y do MuJoCo
-    // o braço do contato especulativo inclui a folga do tick (≤ v_rel·dt / R = 4,4%): 5% no Δω
+    // o braço do contato especulativo incluía a folga do tick (≤ v_rel·dt / R = 4,4%): 5% no Δω (claude---(manifold) hoje o ponto fica no meio da folga)
     expect(Math.abs((o.wA - o.wA0) / (an.wA - o.wA0) - 1)).toBeLessThan(0.05);
     expect(Math.abs((o.wB - o.wB0) / (an.wB - o.wB0) - 1)).toBeLessThan(0.05);
   });
 
-  it.todo('oposto-gruda: Jt/Jn a ±3% do analítico (hoje −8%: o braço de B no contato especulativo inclui a folga; ver LEIA-ME)');
+  // claude---(manifold) era todo (−8%: o braço de B no contato especulativo incluía a folga); com o ponto no meio da folga, −0,13%
+  it.each(choque!.casos.filter((c) => c.analitico.gruda).map((c) => c.nome))('%s (gruda): Jt/Jn a ±3% do analítico', (nome) => {
+    const c = choque!.casos.find((x) => x.nome === nome)!;
+    const o = nossoChoque(corpo, K.casos.find((k) => k.nome === nome)!);
+    const jtSobreJn = -o.vzA / (K.velocidade - o.vxA); // impulso lateral / normal em A (lateral do nosso = −y do MuJoCo)
+    expect(Math.abs(o.e - K.restituicao)).toBeLessThan(0.005);
+    const an = c.analitico, anJtSobreJn = an.vyA / (K.velocidade - an.vxA); // o mesmo em A no analítico (0,1375)
+    expect(Math.abs(jtSobreJn / anJtSobreJn - 1)).toBeLessThan(0.03);
+  });
 });

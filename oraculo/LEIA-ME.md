@@ -71,10 +71,9 @@ contato, por isso os casos têm giros diferentes. Referência: impulso de Newton
 - Nos casos que deslizam o nosso bate com o analítico (e, coice, Jt/Jn = μ exatos; Δω de B +0,8%).
 - O MuJoCo acerta Jt/Jn = μ, mas o escorregamento infla a normal de novo: e sobe para 0,55 (oposto)
   e 1,09 (mesmo sentido: e > 1 na normal, com a energia tirada do giro). Por isso o teste não compara velocidades com o MuJoCo.
-- **Bug nosso (pequeno)**: no contato especulativo bey × bey o ponto fica na superfície de um dos
-  corpos, e o braço do outro inclui a folga do tick (`contato-beys.ts`, `maisFundo` + `preparar` em
-  `impulsos.ts`). O atrito zera o escorregamento num ponto dentro da folga, não na superfície. Variando
-  a fase do tick (folga 0,19 a 0,94 mm): sobra escorregamento ≈ |ωB|·folga (0,09 a 0,43 m/s com
-  ωB = 450) e a assimetria ΔωB/ΔωA − 1 = folga/R (0,8% a 4,1%). No caso que gruda, Jt/Jn fica 8% a
-  39% abaixo do analítico. Pior caso: folga até v_rel·dt (1 mm a 2 m/s) ou MARGEM (3 mm). Não
-  consertado aqui (it.todo).
+- **Bug nosso, consertado na trilha manifold** (claude---(manifold)): no contato especulativo bey × bey
+  o ponto ficava na superfície de um dos corpos, e o braço do outro incluía a folga do tick. O atrito
+  zerava o escorregamento num ponto dentro da folga: assimetria ΔωB/ΔωA − 1 = folga/R (0,8% a 4,1%) e,
+  no caso que gruda, Jt/Jn 8% a 39% abaixo do analítico. Agora o ponto de aplicação fica no meio da
+  folga (`manifold-beys.ts`, `contatoDe`): os dois braços são iguais, assimetria 0,000% e Jt/Jn do
+  oposto-gruda −0,13% do analítico (teste ±3%; `tests/sim/colisao-folga.test.ts` varre a folga).

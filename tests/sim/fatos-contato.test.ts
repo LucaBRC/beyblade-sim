@@ -26,11 +26,17 @@ function duelo(cada: number | null, ticks: number) {
   for (const c of comandosDeLancamento(banc, specs, 1)) enfileirar(m, c);
   const fatos: Fato[] = [];
   const hashes: string[] = [];
+  // claude---(manifold) pontos ativos (jn > 0) de cada tick, no total e no par bey × bey
+  const ativos = new Map<number, { total: number; beyBey: number }>();
   while (m.tick < ticks) {
     fatos.push(...passo(m));
+    const u = m.ultimoPasso!, par = u.coleta.pares[0];
+    const total = u.impulsos.filter((j) => j > 0).length;
+    const beyBey = par ? u.impulsos.slice(par.inicio, par.fim).filter((j) => j > 0).length : 0;
+    if (total) ativos.set(m.tick - 1, { total, beyBey });
     if (m.tick % 500 === 0) hashes.push(hashMundo(m));
   }
-  return { m, fatos, hashes };
+  return { m, fatos, hashes, ativos };
 }
 
 describe('fato contato', () => {
@@ -54,8 +60,15 @@ describe('fato contato', () => {
 
   // claude---(massa-aberta) 6000 ticks (3 s): com a inércia por voxel o 1º choque da semente 1 caiu no tick 3514 (antes < 2000)
   it('no duelo curto (6000 ticks, com o choque), cada fato tem par, corpos, normal, força e materiais coerentes', () => {
-    const { fatos } = duelo(1, 6000);
+    const { fatos, ativos } = duelo(1, 6000);
     const cs = soContatos(fatos);
+    // claude---(manifold) um fato por ponto ativo: em cada tick, tantos fatos quantos pontos com jn > 0 (no total e no bey × bey)
+    const contagem = new Map<number, { total: number; beyBey: number }>();
+    for (const c of cs) {
+      const n = contagem.get(c.tick) ?? { total: 0, beyBey: 0 };
+      contagem.set(c.tick, { total: n.total + 1, beyBey: n.beyBey + (c.par === 'bey-bey' ? 1 : 0) });
+    }
+    expect(contagem).toEqual(ativos);
     const pares = new Set(cs.map((c) => c.par));
     expect(pares).toEqual(new Set(['ponta-chao', 'roda-chao', 'bey-bey']));
     for (const c of cs) {
@@ -73,9 +86,14 @@ describe('fato contato', () => {
       }
       if (c.par === 'ponta-chao') expect(c.normal.y).toBeGreaterThan(0.5);
     }
-    // um por contato: no mesmo tick, nenhum (a, b, par) repete
-    const chaves = cs.map((c) => `${c.tick}/${c.a}/${c.b}/${c.par}`);
+    // claude---(manifold) um por ponto de contato: no mesmo tick, nenhum (a, b, par, ponto) repete;
+    // com o manifold um par tem até 3 pontos (cada um com o seu material), então (a, b, par) repete no máximo 3 vezes
+    const chaves = cs.map((c) => `${c.tick}/${c.a}/${c.b}/${c.par}/${c.ponto.x}/${c.ponto.y}/${c.ponto.z}`);
     expect(new Set(chaves).size).toBe(chaves.length);
+    const porPar = new Map<string, number>();
+    for (const c of cs) { const k = `${c.tick}/${c.a}/${c.b}/${c.par}`; porPar.set(k, (porPar.get(k) ?? 0) + 1); }
+    expect(Math.max(...porPar.values())).toBeLessThanOrEqual(3);
+    expect(Math.max(...porPar.values())).toBeGreaterThanOrEqual(2); // houve par com 2+ pontos ativos no mesmo tick
   });
 
   it('bey parado em pé na ponta flat: um contato ponta-chao com força normal = m·g (±2%)', () => {
