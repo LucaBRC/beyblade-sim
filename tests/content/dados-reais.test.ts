@@ -14,6 +14,16 @@ const alturasProntas = existsSync(join(raiz, 'data', 'estadios', 'bb10.alturas.g
 const mm = (x: number) => x * 1000;
 
 describe('dados reais do slice', () => {
+  it('os 12 contornos gerados carregam; só a L-Drago II tem borracha', async () => {
+    const dados = await carregarDadosNode(raiz);
+    expect(dados.erros.filter((e) => e.startsWith('data/contornos/'))).toEqual([]);
+    expect([...dados.contornos.keys()].sort()).toEqual([
+      'cw-l-drago-ii', 'cw-leone', 'cw-libra', 'cw-pegasus', 'mw-flame', 'mw-meteo', 'mw-rock', 'mw-storm',
+      'tr-105', 'tr-145', 'tr-lw105', 'tr-t125',
+    ]);
+    expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id)).toEqual(['cw-l-drago-ii']);
+  });
+
   it.skipIf(!prontas)('carrega sem erros e os 4 beys compilam dentro das faixas físicas', async () => {
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros).toEqual([]);

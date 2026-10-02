@@ -13,6 +13,11 @@ export interface Fonte {
   readonly origem: string;
   /** ajuste aplicado depois da leitura (eixo de giro = Y, base em yMin, centrada em x=z=0) */
   readonly preparar?: (m: Malha) => Malha;
+  /**
+   * Nome (`o` do OBJ) da malha que é a borracha da peça. Só a L-Drago II tem: a Fandom (Energy Ring -
+   * L-Drago II) diz que a borracha "cobre a maior parte da circunferência"; no dump, a malha 1A é a camada de fora.
+   */
+  readonly malhaBorracha?: string;
 }
 
 const parte = (id: string, pasta: string): Fonte => ({ id, origem: `dump-3ds/obj/parts/${pasta}/${pasta}.obj` });
@@ -35,7 +40,7 @@ export const FONTES: readonly Fonte[] = [
   parte('mw-rock', 'MW_Rock'),
   parte('mw-flame', 'MW_Flame'),
   parte('cw-pegasus', 'CW_Pegasus2'), // substituto do Pegasus I, que o jogo não tem
-  parte('cw-l-drago-ii', 'CW_L_Drago2'),
+  { ...parte('cw-l-drago-ii', 'CW_L_Drago2'), malhaBorracha: 'mesh0_CW_L_Drago2_1A_Mat' },
   parte('cw-leone', 'CW_Leone'),
   parte('cw-libra', 'CW_Libra'),
   parte('fo-pegasus', 'FO_Pegasus_baku'),
@@ -52,10 +57,18 @@ export const FONTES: readonly Fonte[] = [
   RF,
 ];
 
-/** Todos os triângulos da fonte (todos os objetos do OBJ juntos), já preparados, em mm. */
-export function carregarTriangulos(f: Fonte): Float64Array {
+/**
+ * Todos os triângulos da fonte (todos os objetos do OBJ juntos), já preparados, em mm. Com `objeto`,
+ * só a malha com esse nome (erro se não existir). O `preparar` roda igual; hoje as fontes de OBJ não têm
+ * `preparar`, mas se algum dia tiverem `recentrar`, recentrar só uma submalha a deslocaria em relação à peça.
+ */
+export function carregarTriangulos(f: Fonte, objeto?: string): Float64Array {
   const caminho = join(ACERVO, f.origem);
-  const bruto = f.origem.endsWith('.stl') ? [lerStl(readFileSync(caminho))] : lerObj(readFileSync(caminho, 'utf8'));
+  let bruto = f.origem.endsWith('.stl') ? [lerStl(readFileSync(caminho))] : lerObj(readFileSync(caminho, 'utf8'));
+  if (objeto !== undefined) {
+    bruto = bruto.filter((m) => m.nome === objeto);
+    if (bruto.length === 0) throw new Error(`${f.id}: objeto '${objeto}' não existe em ${f.origem}`);
+  }
   const malha: Malha = { nome: f.id, triangulos: juntar(bruto) };
   return (f.preparar ? f.preparar(malha) : malha).triangulos;
 }

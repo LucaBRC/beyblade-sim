@@ -61,4 +61,13 @@ export interface ContornoGerado {
     /** n raios, m */
     readonly raios: readonly number[];
   }[];
+  /**
+   * Só na peça com borracha (L-Drago II): contorno da malha de borracha, nas MESMAS fatias de `faixas`
+   * (mesmos y0/y1 e n). Raio 0 onde não há borracha naquele ângulo e altura.
+   */
+  readonly borracha?: readonly {
+    readonly y0: number;
+    readonly y1: number;
+    readonly raios: readonly number[];
+  }[];
 }

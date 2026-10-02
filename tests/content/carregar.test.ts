@@ -134,6 +134,22 @@ describe('validarModulos', () => {
     expect(d.erros.some((e) => e.startsWith('data/geometria/g-tip.gerado.ts → volume: '))).toBe(true);
     expect(d.erros.some((e) => e.startsWith('data/estadios/e1.alturas.gerado.ts → base64: '))).toBe(true);
   });
+
+  it('contorno gerado: válido entra em `contornos`; raios de tamanho errado e borracha de outro tamanho são recusados', () => {
+    const faixa = { y0: 0, y1: 0.001, raios: Array.from({ length: 8 }, () => 0.01) };
+    const contorno = { id: 'c1', origem: 'x.obj', n: 8, faixas: [faixa, { ...faixa, y0: 0.001, y1: 0.002 }] };
+    const ok = validarModulos({ ...modulosMinimos(), '/data/contornos/c1.gerado.ts': { default: { ...contorno, borracha: contorno.faixas } } });
+    expect(ok.erros).toEqual([]);
+    expect(ok.contornos.get('c1')?.faixas).toHaveLength(2);
+    const curto = { ...contorno, faixas: [{ ...faixa, raios: [0.01, 0.01] }, contorno.faixas[1]] };
+    const d = validarModulos({ ...modulosMinimos(), '/data/contornos/c1.gerado.ts': { default: curto } });
+    expect(d.contornos.size).toBe(0);
+    expect(d.erros).toHaveLength(1);
+    expect(d.erros[0]).toMatch(/^data\/contornos\/c1\.gerado\.ts → faixas\.0\.raios: raios deve ter n = 8/);
+    const outra = { ...contorno, borracha: [faixa] };
+    const d2 = validarModulos({ ...modulosMinimos(), '/data/contornos/c1.gerado.ts': { default: outra } });
+    expect(d2.erros[0]).toMatch(/^data\/contornos\/c1\.gerado\.ts → borracha: .*mesmo número de faixas/);
+  });
 });
 
 describe('resolver', () => {
