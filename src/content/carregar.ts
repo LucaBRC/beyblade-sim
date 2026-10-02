@@ -1,7 +1,7 @@
 // claude---(content-carregar)
 // Valida os módulos de data/ (já importados) e monta o conjunto de dados. Não toca em disco.
 import type { z } from 'zod';
-import type { AlturasGeradas, Geometria } from './formatos-gerados.ts';
+import type { AlturasGeradas, ContornoGerado, Geometria } from './formatos-gerados.ts';
 import type { Valor } from './autoria.ts';
 import * as esq from './esquemas.ts';
 import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, Tip, Track } from './tipos.ts';
@@ -14,6 +14,7 @@ export interface Dados {
   faces: Map<string, Face>;
   beys: Map<string, Bey>;
   geometrias: Map<string, Geometria>;
+  contornos: Map<string, ContornoGerado>;
   estadios: Map<string, Estadio>;
   alturas: Map<string, AlturasGeradas>;
   fisica: Fisica | null;
@@ -27,8 +28,8 @@ interface Achado<T> { arquivo: string; valor: T }
 type Mapa<T> = Map<string, Achado<T>>;
 interface Achados {
   tips: Mapa<Tip>; tracks: Mapa<Track>; metalWheels: Mapa<MetalWheel>; clearWheels: Mapa<ClearWheel>;
-  faces: Mapa<Face>; beys: Mapa<Bey>; geometrias: Mapa<Geometria>; estadios: Mapa<Estadio>;
-  alturas: Mapa<AlturasGeradas>;
+  faces: Mapa<Face>; beys: Mapa<Bey>; geometrias: Mapa<Geometria>; contornos: Mapa<ContornoGerado>;
+  estadios: Mapa<Estadio>; alturas: Mapa<AlturasGeradas>;
 }
 type ChaveMapa = keyof Achados;
 
@@ -41,6 +42,7 @@ const ROTAS: { re: RegExp; destino: ChaveMapa | 'fisica' | 'tuning'; esquema: z.
   { re: /^data\/parts\/tips\/([^/.]+)\.ts$/, destino: 'tips', esquema: esq.esquemaTip },
   { re: /^data\/beys\/([^/.]+)\.ts$/, destino: 'beys', esquema: esq.esquemaBey },
   { re: /^data\/geometria\/([^/.]+)\.gerado\.ts$/, destino: 'geometrias', esquema: esq.esquemaGeometria },
+  { re: /^data\/contornos\/([^/.]+)\.gerado\.ts$/, destino: 'contornos', esquema: esq.esquemaContorno },
   { re: /^data\/estadios\/([^/.]+)\.alturas\.gerado\.ts$/, destino: 'alturas', esquema: esq.esquemaAlturas },
   { re: /^data\/estadios\/([^/.]+)\.ts$/, destino: 'estadios', esquema: esq.esquemaEstadio },
   { re: /^data\/fisica\.ts$/, destino: 'fisica', esquema: esq.esquemaFisica },
@@ -72,7 +74,7 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
   const erros: string[] = [];
   const achados: Achados = {
     tips: new Map(), tracks: new Map(), metalWheels: new Map(), clearWheels: new Map(), faces: new Map(),
-    beys: new Map(), geometrias: new Map(), estadios: new Map(), alturas: new Map(),
+    beys: new Map(), geometrias: new Map(), contornos: new Map(), estadios: new Map(), alturas: new Map(),
   };
   let fisica: Fisica | null = null;
   const tuning: Record<string, number> = {};
@@ -109,7 +111,7 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
   return {
     tips: valores(achados.tips), tracks: valores(achados.tracks), metalWheels: valores(achados.metalWheels),
     clearWheels: valores(achados.clearWheels), faces: valores(achados.faces), beys: valores(achados.beys),
-    geometrias: valores(achados.geometrias), estadios: valores(achados.estadios), alturas: valores(achados.alturas),
+    geometrias: valores(achados.geometrias), contornos: valores(achados.contornos), estadios: valores(achados.estadios), alturas: valores(achados.alturas),
     fisica, tuning, erros,
   };
 }

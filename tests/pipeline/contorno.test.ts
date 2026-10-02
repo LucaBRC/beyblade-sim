@@ -1,0 +1,131 @@
+// claude---(testes-contorno)
+// Contorno externo da peça em fatias: raio da amostra k = maior distância ao eixo Y dos pontos da
+// superfície com ângulo em [θk − Δ/2, θk + Δ/2), Δ = 2π/n, θk = kΔ (de +x para +z).
+import { describe, it, expect } from 'vitest';
+import { existsSync } from 'node:fs';
+import { contornoDe } from '../../pipeline/contorno.ts';
+import { ACERVO, FONTES, carregarTriangulos } from '../../pipeline/fontes.ts';
+import { geometriaDe } from '../../pipeline/geometria.ts';
+
+const mm = 0.001;
+
+/** Triângulos (9 números cada) de uma caixa alinhada aos eixos, em m. */
+function caixa(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): Float64Array {
+  const p = [
+    [x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0],
+    [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1],
+  ];
+  const quads = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [3, 2, 6, 7], [0, 3, 7, 4], [1, 2, 6, 5]];
+  const t: number[] = [];
+  for (const [a, b, c, d] of quads as [number, number, number, number][]) {
+    t.push(...p[a]!, ...p[b]!, ...p[c]!, ...p[a]!, ...p[c]!, ...p[d]!);
+  }
+  return new Float64Array(t);
+}
+
+/** Lateral de um cilindro de raio r com s segmentos, de y0 a y1 (sem tampas). */
+function cilindro(r: number, y0: number, y1: number, s: number): Float64Array {
+  const t: number[] = [];
+  for (let i = 0; i < s; i++) {
+    const a = (2 * Math.PI * i) / s, b = (2 * Math.PI * (i + 1)) / s;
+    const A = [r * Math.cos(a), r * Math.sin(a)] as const, B = [r * Math.cos(b), r * Math.sin(b)] as const;
+    t.push(A[0], y0, A[1], B[0], y0, B[1], B[0], y1, B[1]);
+    t.push(A[0], y0, A[1], B[0], y1, B[1], A[0], y1, A[1]);
+  }
+  return new Float64Array(t);
+}
+
+describe('contorno (sintético)', () => {
+  it('cilindro: fatias de 1 mm cobrindo a altura, raio constante', () => {
+    const faixas = contornoDe(cilindro(10 * mm, 0, 3 * mm, 64), { n: 32, alturaFaixa: 1 * mm });
+    expect(faixas).toHaveLength(3);
+    expect(faixas[0]!.y0).toBeCloseTo(0, 9);
+    expect(faixas[2]!.y1).toBeCloseTo(3 * mm, 9);
+    for (const f of faixas) {
+      expect(f.raios).toHaveLength(32);
+      for (const r of f.raios) {
+        expect(r).toBeGreaterThan(10 * mm * Math.cos(Math.PI / 64) - 0.01 * mm);
+        expect(r).toBeLessThanOrEqual(10 * mm + 1e-12);
+      }
+    }
+  });
+
+  it('caixa 10 × 4 mm: o raio de cada amostra é o máximo dentro do setor dela', () => {
+    const n = 32, meio = Math.PI / n; // meia largura do setor
+    const faixas = contornoDe(caixa(-5 * mm, 5 * mm, 0, 1 * mm, -2 * mm, 2 * mm), { n, alturaFaixa: 1 * mm });
+    expect(faixas).toHaveLength(1);
+    const r = faixas[0]!.raios;
+    expect(r[0]!).toBeCloseTo((5 * mm) / Math.cos(meio), 4); // face x = 5
+    expect(r[8]!).toBeCloseTo((2 * mm) / Math.cos(meio), 4); // θ = 90°, face z = 2
+    expect(r[4]!).toBeCloseTo((2 * mm) / Math.sin(Math.PI / 4 - meio), 4); // θ = 45°, face z = 2
+    expect(r[16]!).toBeCloseTo(r[0]!, 6); // simetria
+  });
+
+  it('fatia sem material num ângulo fica com raio 0', () => {
+    // só um bloco em x > 0: os ângulos do lado de x < 0 não têm superfície
+    const faixas = contornoDe(caixa(3 * mm, 5 * mm, 0, 1 * mm, -1 * mm, 1 * mm), { n: 16, alturaFaixa: 1 * mm });
+    expect(faixas[0]!.raios[8]).toBe(0);
+    expect(faixas[0]!.raios[0]!).toBeGreaterThan(4.9 * mm);
+  });
+});
+
+/** O carregarTriangulos devolve mm; o contorno do jogo é em metros. */
+const emMetros = (tri: Float64Array): Float64Array => tri.map((x) => x * mm);
+
+const temAcervo = existsSync(ACERVO);
+const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id));
+
+describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
+  it('há 12 peças com contorno: 4 rodas de metal, 4 clear wheels, 4 tracks', () => {
+    expect(RODAS).toHaveLength(12);
+  });
+
+  for (const f of RODAS) {
+    it(`${f.id}: o maior raio bate com o raioMax da geometria e as fatias cobrem a altura`, () => {
+      const tri = carregarTriangulos(f);
+      const g = geometriaDe(f, tri);
+      const faixas = contornoDe(emMetros(tri), { n: 128, alturaFaixa: 1 * mm });
+      const maior = Math.max(...faixas.flatMap((x) => x.raios));
+      expect(Math.abs(maior - g.raioMax)).toBeLessThan(0.05 * mm);
+      expect(faixas[0]!.y0).toBeCloseTo(g.yMin, 9);
+      expect(faixas.at(-1)!.y1).toBeCloseTo(g.yMax, 9);
+      expect(faixas.length).toBe(Math.ceil((g.yMax - g.yMin) / mm - 1e-9));
+    });
+  }
+
+  it('Storm: a fatia do meio tem pelo menos 3 asas (máximos locais com 1 mm de relevo)', () => {
+    const f = RODAS.find((x) => x.id === 'mw-storm')!;
+    const faixas = contornoDe(emMetros(carregarTriangulos(f)), { n: 128, alturaFaixa: 1 * mm });
+    const r = faixas[Math.floor(faixas.length / 2)]!.raios;
+    let asas = 0;
+    for (let k = 0; k < r.length; k++) {
+      const janela = Array.from({ length: 17 }, (_, j) => r[(k + j - 8 + r.length) % r.length]!);
+      if (r[k] === Math.max(...janela) && r[k]! - Math.min(...janela) > 1 * mm) asas++;
+    }
+    expect(asas).toBeGreaterThanOrEqual(3);
+  });
+
+  // Fandom (Energy Ring - L-Drago II): a borracha cobre a maior parte da circunferência e parte do
+  // topo. No dump, só a L-Drago II tem duas malhas de corpo; a 1A é a camada de fora (até 23,46 mm).
+  it('L-Drago II: a borracha (malha 1A) é a superfície de fora em 60–85% da volta; as outras peças não têm borracha', () => {
+    const f = RODAS.find((x) => x.id === 'cw-l-drago-ii')!;
+    expect(f.malhaBorracha).toBe('mesh0_CW_L_Drago2_1A_Mat');
+    expect(RODAS.filter((x) => x.malhaBorracha !== undefined).map((x) => x.id)).toEqual(['cw-l-drago-ii']);
+    const todo = contornoDe(emMetros(carregarTriangulos(f)), { n: 128, alturaFaixa: 1 * mm });
+    const extensao = [todo[0]!.y0, todo.at(-1)!.y1] as const;
+    const borracha = contornoDe(emMetros(carregarTriangulos(f, f.malhaBorracha)), { n: 128, alturaFaixa: 1 * mm, extensao });
+    expect(borracha).toHaveLength(todo.length);
+    borracha.forEach((b, i) => {
+      expect(b.y0).toBeCloseTo(todo[i]!.y0, 9);
+      b.raios.forEach((r, k) => expect(r).toBeLessThanOrEqual(todo[i]!.raios[k]! + 1e-9));
+    });
+    let deFora = 0;
+    for (let k = 0; k < 128; k++) {
+      const fora = Math.max(...todo.map((x) => x.raios[k]!));
+      const daBorracha = Math.max(...borracha.map((x) => x.raios[k]!));
+      if (daBorracha >= fora - 0.05 * mm) deFora++;
+    }
+    expect(deFora / 128).toBeGreaterThan(0.6);
+    expect(deFora / 128).toBeLessThan(0.85);
+  });
+});
