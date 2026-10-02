@@ -113,9 +113,9 @@ function passada(p: Preparado): void {
   p.js = novoJs;
 }
 
-/** Resolve os contatos juntos e devolve a força normal média de cada um no passo, N. */
+/** Resolve os contatos juntos e devolve o impulso normal de cada um no passo, N·s. */
 export function resolverContatos(contatos: readonly ContatoImpulso[], dt: number): number[] {
   const preparados = contatos.map((k) => preparar(k, dt));
   for (let it = 0; it < ITERACOES; it++) for (const p of preparados) passada(p);
-  return preparados.map((p) => p.jn / dt);
+  return preparados.map((p) => p.jn);
 }

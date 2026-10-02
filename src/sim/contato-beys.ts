@@ -1,0 +1,103 @@
+// claude---(sim-beys)
+// Contato bey × bey pelo contorno.
+//  - Fase larga: distância entre os centros de massa contra os tamanhos dos dois beys.
+//  - Fase estreita: pontos do contorno de A, na janela angular voltada para B, levados ao quadro de B.
+//    Lá, a altura acha a faixa de B e o ângulo dá o raio varrido de B (máximo na janela que B gira
+//    em um tick: o CCD da rotação). Penetração = raio varrido − distância ao eixo de B. Depois o mesmo
+//    com os papéis trocados. O ponto mais fundo dá o contato. A normal é a da superfície penetrada.
+//  - Contato especulativo até MARGEM de folga (o laço de impulsos só deixa fechar a folga).
+// Atrito e restituição vêm do par de materiais dos dois pontos.
+
+import { v, add, sub, scale, len } from '../core/vec3.ts';
+import type { Vec3 } from '../core/vec3.ts';
+import { rotate, conj } from '../core/quat.ts';
+import type { FaixaContorno, Material } from './bey-spec.ts';
+import type { Corpo } from './corpo.ts';
+import { eixo, giro } from './corpo.ts';
+import { materialNoAngulo, normalNoAngulo, raioMaximo, raioNoAngulo, raioVarrido } from './contorno.ts';
+import type { ContatoImpulso } from './impulsos.ts';
+import type { TabelaMateriais } from './materiais.ts';
+import { parDe } from './materiais.ts';
+
+/** folga máxima de um contato especulativo, m (cobre ~6 m/s de aproximação a 2 kHz) */
+export const MARGEM = 0.003;
+/** meia janela angular amostrada em cada faixa, rad, e número de amostras nela */
+const JANELA = Math.PI / 6;
+const AMOSTRAS = 17;
+
+export interface ContatoBeys {
+  readonly contato: ContatoImpulso;
+  /** material no ponto, de a e de b */
+  readonly materiais: readonly [Material, Material];
+}
+
+interface Achado { profundidade: number; ponto: Vec3; normal: Vec3; mPen: Material; mAlvo: Material }
+
+const tamanho = new WeakMap<Corpo['spec'], { raio: number; altura: number }>();
+function tamanhoDe(c: Corpo): { raio: number; altura: number } {
+  let t = tamanho.get(c.spec);
+  if (!t) {
+    const fs = c.spec.contorno;
+    t = { raio: Math.max(0, ...fs.map(raioMaximo)), altura: fs.length ? (fs.at(-1) as FaixaContorno).y1 : 0 };
+    tamanho.set(c.spec, t);
+  }
+  return t;
+}
+
+/** Faixa do corpo que contém a altura y (acima do fundo da ponta), ou null. */
+function faixaNaAltura(c: Corpo, y: number): FaixaContorno | null {
+  for (const f of c.spec.contorno) if (y >= f.y0 && y < f.y1) return f;
+  return null;
+}
+
+/** Ponto mais fundo de P (que penetra) em A (o alvo). Normal: da superfície de A, para fora de A. */
+function maisFundo(P: Corpo, A: Corpo, dt: number): Achado | null {
+  const exP = rotate(P.q, v(1, 0, 0)), ezP = rotate(P.q, v(0, 0, 1)), uP = eixo(P);
+  const janelaA = Math.abs(giro(A)) * dt;
+  const raioA = tamanhoDe(A).raio;
+  let melhor: Achado | null = null;
+  for (const f of P.spec.contorno) {
+    const yMeio = (f.y0 + f.y1) / 2;
+    const centro = add(P.p, scale(uP, yMeio - P.spec.l));
+    const d = sub(A.p, centro);
+    if (Math.hypot(d.x, d.z) > raioMaximo(f) + raioA + MARGEM) continue;
+    const b = rotate(conj(P.q), d);
+    const theta0 = Math.atan2(b.z, b.x);
+    for (let s = 0; s < AMOSTRAS; s++) {
+      const theta = theta0 - JANELA + (2 * JANELA * s) / (AMOSTRAS - 1);
+      const r = raioNoAngulo(f, theta);
+      if (r <= 0) continue;
+      const ponto = add(centro, add(scale(exP, r * Math.cos(theta)), scale(ezP, r * Math.sin(theta))));
+      const q = rotate(conj(A.q), sub(ponto, A.p)); // no quadro de A
+      const fa = faixaNaAltura(A, q.y + A.spec.l);
+      if (!fa) continue;
+      const phi = Math.atan2(q.z, q.x);
+      const profundidade = raioVarrido(fa, phi, janelaA) - Math.hypot(q.x, q.z);
+      if (profundidade <= -MARGEM || (melhor && profundidade <= melhor.profundidade)) continue;
+      const n = normalNoAngulo(fa, phi);
+      melhor = {
+        profundidade, ponto, normal: rotate(A.q, v(n.x, 0, n.z)),
+        mPen: materialNoAngulo(f, theta), mAlvo: materialNoAngulo(fa, phi),
+      };
+    }
+  }
+  return melhor;
+}
+
+/** Contato entre a e b (normal de b para a), ou null se estão longe. */
+export function contatoEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais, dt: number): ContatoBeys | null {
+  const ta = tamanhoDe(a), tb = tamanhoDe(b);
+  if (len(sub(a.p, b.p)) > ta.raio + tb.raio + ta.altura + tb.altura + MARGEM) return null;
+  const deA = maisFundo(a, b, dt); // ponto de a dentro de b: normal de b, já de b para a
+  const deB = maisFundo(b, a, dt); // ponto de b dentro de a: normal de a aponta para b; inverte
+  if (!deA && !deB) return null;
+  const usarA = deA !== null && (deB === null || deA.profundidade >= deB.profundidade);
+  const k = (usarA ? deA : deB) as Achado;
+  const normal = usarA ? k.normal : scale(k.normal, -1);
+  const mats: [Material, Material] = usarA ? [k.mPen, k.mAlvo] : [k.mAlvo, k.mPen];
+  const par = parDe(materiais, mats[0], mats[1]);
+  return {
+    contato: { a, b, ponto: k.ponto, normal, profundidade: k.profundidade, atrito: par.atrito, restituicao: par.restituicao, raioGiro: 0 },
+    materiais: mats,
+  };
+}

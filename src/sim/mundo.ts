@@ -24,6 +24,8 @@ import { aplicarArrasto, contatoDaPonta, contatoDoContorno } from './contato-cha
 import { fluxoLivre } from './fluxo-livre.ts';
 import { contatoRodaChao } from './contato-roda-chao.ts';
 import type { ContatoRoda } from './contato-roda-chao.ts';
+import { contatoEntreBeys } from './contato-beys.ts';
+import type { Material } from './bey-spec.ts';
 
 export const DT = 1 / 2000;
 export const GRAVIDADE = 9.81;
@@ -40,6 +42,8 @@ export interface Mundo {
   readonly materiais: TabelaMateriais;
   /** null: ninguém sai */
   readonly arena: Arena | null;
+  /** pares (i·n + j, i < j) que tiveram impulso no tick anterior: o choque é o primeiro tick de uma sequência */
+  emContato: ReadonlySet<number>;
 }
 
 export interface OpcoesMundo {
@@ -55,6 +59,7 @@ export function criarMundo(opcoes: OpcoesMundo): Mundo {
   return {
     tick: 0, corpos: opcoes.beys.map(criarCorpo), chao: opcoes.chao, fila: [], prng: criarPrng(opcoes.semente),
     materiais: opcoes.materiais ?? tabelaUniforme({ atrito: 0, restituicao: 0 }), arena: opcoes.arena ?? null,
+    emContato: new Set(),
   };
 }
 
@@ -103,13 +108,32 @@ export function passo(m: Mundo): Fato[] {
     rodas.set(c, roda);
     if (roda) contatos.push(contatoDoContorno(c, roda, m.materiais, materialChao));
   }
-  const forcas = resolverContatos(contatos, DT);
+  // claude---(sim-beys) bey × bey, depois dos contatos com o chão
+  const n = m.corpos.length;
+  const pares: { chave: number; i: number; j: number; indice: number; materiais: readonly [Material, Material] }[] = [];
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const a = m.corpos[i] as Corpo, b = m.corpos[j] as Corpo;
+      if (!a.ativo || !b.ativo) continue;
+      const k = contatoEntreBeys(a, b, m.materiais, DT);
+      if (k) pares.push({ chave: i * n + j, i, j, indice: contatos.push(k.contato) - 1, materiais: k.materiais });
+    }
+  }
+  const impulsos = resolverContatos(contatos, DT);
+  const agora = new Set<number>();
+  for (const p of pares) {
+    const jn = impulsos[p.indice] as number;
+    if (jn <= 0) continue;
+    agora.add(p.chave);
+    if (!m.emContato.has(p.chave)) fatos.push({ tick: m.tick, tipo: 'choque', a: p.i, b: p.j, impulso: jn, materiais: p.materiais });
+  }
+  m.emContato = agora;
 
   m.corpos.forEach((c, i) => {
     if (!c.ativo) return;
     const ip = indicePonta.get(c);
     const kp = ip === undefined ? null : (contatos[ip] as ContatoImpulso);
-    c.contato = kp ? { ponto: kp.ponto, normal: kp.normal, N: forcas[ip as number] as number } : null;
+    c.contato = kp ? { ponto: kp.ponto, normal: kp.normal, N: (impulsos[ip as number] as number) / DT } : null;
     aplicarArrasto(c, DT);
     c.p = add(c.p, scale(c.v, DT));
     c.q = fluxoLivre(c.q, c.L, c.spec.I1, c.spec.I3, DT);
@@ -135,6 +159,8 @@ export function hashMundo(m: Mundo): string {
   for (const c of m.corpos) {
     numeros.push(c.ativo ? 1 : 0, c.p.x, c.p.y, c.p.z, c.v.x, c.v.y, c.v.z, c.q.x, c.q.y, c.q.z, c.q.w, c.L.x, c.L.y, c.L.z);
   }
+  // claude---(sim-beys) vazio no solo: os hashes do 1A não mudam
+  numeros.push(...[...m.emContato].sort((x, y) => x - y));
   return hashNumeros(numeros);
 }
 
