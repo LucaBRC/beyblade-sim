@@ -1,0 +1,147 @@
+{
+ "cenario": "choque",
+ "mujoco": "3.14.0",
+ "corpo": {
+  "massa": 0.0362,
+  "I1": 6.048041754827204e-06,
+  "I3": 1.1238408831710215e-05,
+  "l": 0.01869240179321025,
+  "raioRoda": 0.0229032574093
+ },
+ "parametros": {
+  "velocidade": 1,
+  "restituicao": 0.45,
+  "atrito": 0.3,
+  "casos": [
+   {
+    "nome": "oposto-desliza",
+    "omegaA": 500,
+    "sentidoB": -1,
+    "omegaB": 300
+   },
+   {
+    "nome": "oposto-gruda",
+    "omegaA": 500,
+    "sentidoB": -1,
+    "omegaB": 450
+   },
+   {
+    "nome": "mesmo-sentido",
+    "omegaA": 500,
+    "sentidoB": 1,
+    "omegaB": 500
+   }
+  ],
+  "dtMujoco": 0.0005
+ },
+ "contato": {
+  "condim": 3,
+  "atrito": 0.3,
+  "solref": [
+   0.002,
+   0.3584485833201734
+  ],
+  "solimp": [
+   0.95,
+   0.99,
+   0.0001
+  ],
+  "cone": "elliptic",
+  "integrador": "implicitfast",
+  "colisor": "esfera do raio da roda",
+  "gravidade": 0
+ },
+ "calibracao": {
+  "dampratio": 0.3584485833201734,
+  "eSemAtrito": 0.44999999999990503
+ },
+ "casos": [
+  {
+   "nome": "oposto-desliza",
+   "mujoco": {
+    "vxA": -0.5454133283515644,
+    "vxB": 0.5454133283515644,
+    "vyA": 0.4681843477996426,
+    "vyB": -0.4681843477996426,
+    "wA": -466.3594009385129,
+    "wB": 333.6405990614872,
+    "e": 0.5454133283515644,
+    "passosContato": 3.0,
+    "escorregamentoFinal": -2.103324186844123,
+    "JtSobreJn": 0.3029508929491618,
+    "dOmegaSobreJn": 601.3267127745776
+   },
+   "analitico": {
+    "vxA": -0.44999999999999996,
+    "vxB": 0.44999999999999996,
+    "vyA": 0.435,
+    "vyB": -0.435,
+    "wA": -467.90848243510965,
+    "wB": 332.09151756489035,
+    "gruda": false,
+    "Jn": 0.05249,
+    "Jt": 0.015747,
+    "JtSobreJn": 0.3,
+    "dOmegaSobreJn": 611.3834552274783
+   }
+  },
+  {
+   "nome": "oposto-gruda",
+   "mujoco": {
+    "vxA": -0.45503137143438005,
+    "vxB": 0.45503137143438005,
+    "vyA": 0.1819251660823968,
+    "vyB": -0.18192516608239706,
+    "wA": -486.9298325871507,
+    "wB": 463.0701674128493,
+    "e": 0.45503137143438005,
+    "passosContato": 4.0,
+    "escorregamentoFinal": -0.18261372102194073,
+    "JtSobreJn": 0.12503178258146677,
+    "dOmegaSobreJn": 248.14196828300757
+   },
+   "analitico": {
+    "vxA": -0.44999999999999996,
+    "vxB": 0.44999999999999996,
+    "vyA": 0.21288278900368307,
+    "vyB": -0.21288278900368307,
+    "wA": -484.2948695113229,
+    "wB": 465.7051304886771,
+    "gruda": true,
+    "Jn": 0.05249,
+    "Jt": 0.007706356961933328,
+    "JtSobreJn": 0.1468157165542642,
+    "dOmegaSobreJn": 299.20233356214715
+   }
+  },
+  {
+   "nome": "mesmo-sentido",
+   "mujoco": {
+    "vxA": -1.0884252615274148,
+    "vxB": 1.0884252615274148,
+    "vyA": 0.6265275784582244,
+    "vyB": -0.6265275784582244,
+    "wA": -454.59261891110907,
+    "wB": -454.59261891110907,
+    "e": 1.0884252615274148,
+    "passosContato": 1.0,
+    "escorregamentoFinal": -19.57024837766145,
+    "JtSobreJn": 0.3,
+    "dOmegaSobreJn": 600.6188332421436
+   },
+   "analitico": {
+    "vxA": -0.44999999999999996,
+    "vxB": 0.44999999999999996,
+    "vyA": 0.435,
+    "vyB": -0.435,
+    "wA": -467.90848243510965,
+    "wB": -467.90848243510965,
+    "gruda": false,
+    "Jn": 0.05249,
+    "Jt": 0.015747,
+    "JtSobreJn": 0.3,
+    "dOmegaSobreJn": 611.3834552274783
+   }
+  }
+ ]
+}

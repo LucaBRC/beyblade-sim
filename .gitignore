@@ -2,3 +2,5 @@ node_modules/
 dist/
 *.log
 .fidelidade/
+# claude---(oraculo-mujoco) o oráculo em Python não deixa bytecode na worktree
+__pycache__/
