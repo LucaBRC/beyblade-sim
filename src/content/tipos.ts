@@ -45,6 +45,16 @@ export interface Bey {
   readonly alturaDaRoda: Valor;
 }
 
+/** Tornado Ridge: crista anelar de perfil cosseno elevado (ver crista.ts). */
+export interface Crista {
+  /** raio do centro da crista, m */
+  readonly raio: Medida;
+  /** altura do pico, m */
+  readonly altura: Faixa;
+  /** largura da base, m */
+  readonly largura: Faixa;
+}
+
 export interface Estadio {
   readonly id: string;
   readonly nome: string;
@@ -55,6 +65,8 @@ export interface Estadio {
   // claude---(estadio-real) o raio de fora não é mais fixo: vem da parede medida no mapa de altura + esta margem
   /** distância além da face de fora da parede em que o centro do bey conta como fora, m (em mm reais; cresce com a escala) */
   readonly margemFora: Faixa;
+  /** claude---(estadio-real) relevo que o mapa gerado não traz (Tornado Ridge); somado na compilação */
+  readonly crista?: Crista;
   // claude---(arena-contato) atrito e quique do contorno do bey contra a superfície do estádio, por material
   readonly contato: Readonly<Record<Material, ParMaterial>>;
 }
