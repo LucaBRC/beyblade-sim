@@ -6,9 +6,12 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Dados } from '../../content/carregar.ts';
 import { carregarDadosNode } from './carregar-dados.ts';
 import { rodarReplay, primeiraDivergencia } from '../replay.ts';
 import type { Replay } from '../replay.ts';
+// claude---(replay-duelo)
+import { criarBancada, comandosDeLancamento } from '../bancada/duelo.ts';
 
 const RAIZ = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
 
@@ -27,15 +30,26 @@ function solo(bey: string, direcao: number): Omit<Replay, 'hashes'> {
   };
 }
 
+// claude---(replay-duelo) dois beys no BB-10, 30 s, lançados como rodarDuelo(banc, a, b, 1) (estilo normal, perturbado)
+function duelo(a: string, b: string, dados: Dados): Omit<Replay, 'hashes'> {
+  const banc = criarBancada(dados, 'bb10');
+  return {
+    beys: [a, b], estadio: 'bb10', semente: 1, ticks: 60000,
+    comandos: comandosDeLancamento(banc, [banc.spec(a), banc.spec(b)], 1),
+  };
+}
+
 /** Entradas dos replays de referência. Replay novo: uma entrada aqui. */
+const dados = await carregarDadosNode(RAIZ);
 const REFERENCIAS: Record<string, Omit<Replay, 'hashes'>> = {
   'solo-pegasus': solo('storm-pegasus-105rf', 1.5708),
   'solo-ldrago': solo('meteo-l-drago-lw105lf', -1.5708), // giro esquerdo: lançado espelhado
   'solo-leone': solo('rock-leone-145wb', 1.5708),
   'solo-libra': solo('flame-libra-t125es', 1.5708),
+  // claude---(replay-duelo)
+  'duelo-pegasus-ldrago': duelo('storm-pegasus-105rf', 'meteo-l-drago-lw105lf', dados),
 };
 
-const dados = await carregarDadosNode(RAIZ);
 for (const [nome, entrada] of Object.entries(REFERENCIAS)) {
   const arquivo = join(RAIZ, 'tests', 'replays', `${nome}.json`);
   const hashes = rodarReplay(entrada, dados);

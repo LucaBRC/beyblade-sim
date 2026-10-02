@@ -16,7 +16,7 @@ import type { Arena } from '../../sim/arena.ts';
 import type { BeySpec } from '../../sim/bey-spec.ts';
 import type { Chao } from '../../sim/chao.ts';
 import { criarChaoGrade } from '../../sim/chao-grade.ts';
-import type { Fato, LaunchParams } from '../../sim/comandos.ts';
+import type { Comando, Fato, LaunchParams } from '../../sim/comandos.ts';
 import type { TabelaMateriais } from '../../sim/materiais.ts';
 import { criarMundo, enfileirar, passo, DT } from '../../sim/mundo.ts';
 import type { Mundo } from '../../sim/mundo.ts';
@@ -71,16 +71,25 @@ export interface Duelo {
   readonly mundo: Mundo;
 }
 
+// claude---(replay-duelo)
+/** Os dois comandos de lançamento do duelo (lado 0 e 1), perturbados pelo PRNG da semente, na ordem de rodarDuelo. */
+export function comandosDeLancamento(
+  banc: Bancada, specs: readonly [BeySpec, BeySpec], semente: number, op: Pick<OpcoesDuelo, 'estiloA' | 'estiloB' | 'perturbar'> = {},
+): Comando[] {
+  const prng = criarPrng(semente);
+  const estilos = [op.estiloA ?? 'normal', op.estiloB ?? 'normal'] as const;
+  return ([0, 1] as const).map((lado): Comando => {
+    const base = lancamento(specs[lado], lado, estilos[lado], banc.omegaLancador);
+    return { tick: 0, tipo: 'lancar', corpo: lado, params: op.perturbar === false ? base : perturbar(base, prng) };
+  });
+}
+
 /** a e b: id do bey ou um BeySpec pronto (variantes sintéticas da fidelidade). */
 export function rodarDuelo(banc: Bancada, a: string | BeySpec, b: string | BeySpec, semente: number, op: OpcoesDuelo = {}): Duelo {
   const specs = [a, b].map((x) => (typeof x === 'string' ? banc.spec(x) : x)) as [BeySpec, BeySpec];
   const mundo = criarMundo({ chao: banc.chao, beys: specs, semente, materiais: banc.materiais, arena: banc.arena });
-  const prng = criarPrng(semente);
-  const estilos = [op.estiloA ?? 'normal', op.estiloB ?? 'normal'] as const;
-  for (const lado of [0, 1] as const) {
-    const base = lancamento(specs[lado], lado, estilos[lado], banc.omegaLancador);
-    enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: op.perturbar === false ? base : perturbar(base, prng) });
-  }
+  // claude---(replay-duelo) os comandos saem de comandosDeLancamento, a mesma função que o replay de duelo grava
+  for (const c of comandosDeLancamento(banc, specs, semente, op)) enfileirar(mundo, c);
   const fatos: Fato[] = [];
   const teto = (op.tetoSegundos ?? 300) / DT;
   let resultado: ResultadoRodada | null = null;
