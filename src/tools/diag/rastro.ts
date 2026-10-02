@@ -28,8 +28,8 @@ export interface Tick {
   readonly p: Vec3; readonly vcm: RT; readonly giro: number;
   /** ângulo do eixo com a vertical e com a normal local no centro do disco da ponta, rad */
   readonly incVertical: number; readonly incNormal: number;
-  /** ângulo do momento angular L (com o sinal do giro) com a vertical, rad */
-  readonly incL: number;
+  /** inclinação da superfície no centro do disco da ponta (ângulo da normal com a vertical), rad */
+  readonly inclChao: number;
   /** para onde o topo do eixo se inclina em relação à normal local (unitário, horizontal) */
   readonly ladoEixo: RT;
   /** fundo da ponta (no eixo): raio, altura acima do chão ali e componente radial da normal do chão ali */
@@ -45,10 +45,10 @@ export interface Tick {
     readonly desliz: RT; readonly deslizMod: number; readonly deCm: RT; readonly deGiroAxial: RT; readonly deGiroPerp: RT;
     readonly u: number; readonly F: number; readonly M: number; readonly raioContato: number;
     readonly imp: ImpulsoContato; readonly JtRT: RT; readonly JnRT: RT;
+    /** velocidade normal no ponto antes de resolver (< 0 = aproximando), m/s */
+    readonly vn0: number;
   };
   readonly roda: null | { readonly imp: ImpulsoContato; readonly JtRT: RT; readonly JnT: number; readonly material: string; readonly rPonto: number };
-  /** variação da inclinação de L com a vertical por fonte, rad (primeira ordem por tick) */
-  readonly dIncl: { readonly pontaNormal: number; readonly pontaAtrito: number; readonly pontaGiro: number; readonly roda: number };
   /** variação do giro axial (L·eixo) por fonte, kg·m²/s */
   readonly dGiro: { readonly pontaAtrito: number; readonly pontaGiro: number; readonly pontaNormal: number; readonly roda: number; readonly ar: number };
 }
@@ -114,7 +114,7 @@ export function rastrearTick(m: Mundo, arena: Arena): Tick {
   const lado = sub(u, scale(n0, dot(u, n0))), sl = len(lado) || 1e-12;
   let ponta: Tick['ponta'] = null;
   const pontaGeo = MODELOS[c.spec.ponta.forma].contato(clone, m.chao);
-  const vPre = clone.v, L0 = clone.L;
+  const vPre = clone.v;
   const ok = resolverContatos(contatos, DT).length === contatos.length && escritas.length === 20 * contatos.length;
   if (!ok) throw new Error(`escritas ${escritas.length} para ${contatos.length} contatos`);
   const impP = kp ? impulsoDe(escritas, 0, contatos.length, kp, massa) : null;
@@ -139,7 +139,7 @@ export function rastrearTick(m: Mundo, arena: Arena): Tick {
       desliz: rt(vsPre), deslizMod, deCm: rt(tang(vPre)),
       deGiroAxial: rt(tang(cross(wAx, rA))), deGiroPerp: rt(tang(cross(wPe, rA))),
       u: wa > 0 ? deslizMod / wa : Infinity, F: f.forca, M: f.giro, raioContato: pontaGeo.raioContato,
-      imp: impP, JtRT: rt(impP.Jt), JnRT: rt(scale(kp.normal, impP.jn)),
+      imp: impP, JtRT: rt(impP.Jt), JnRT: rt(scale(kp.normal, impP.jn)), vn0: dot(add(vPre, cross(w0, rA)), n),
     };
   }
   const pontaNormal = impP ? dot(cross(impP.rA, scale(kp!.normal, impP.jn)), u) : 0;
@@ -150,22 +150,13 @@ export function rastrearTick(m: Mundo, arena: Arena): Tick {
     roda: impR ? dot(cross(impR.rA, add(impR.Jt, scale(kr!.normal, impR.jn))), u) : 0,
     ar: dAr,
   };
-  // Δθ_L de primeira ordem: θ = acos(σ·L̂_y), σ = sinal do giro; dθ = −σ·dL̂_y / sen θ
-  const sg = Math.sign(dot(w0, u)), Lm = len(L0), Lh = scale(L0, 1 / Lm), senL = Math.sqrt(Math.max(1e-24, 1 - Lh.y * Lh.y));
-  const incl = (dL: Vec3) => (-sg * (dL.y - Lh.y * dot(Lh, dL))) / (Lm * senL);
-  const dIncl = {
-    pontaNormal: impP ? incl(cross(impP.rA, scale(kp!.normal, impP.jn))) : 0,
-    pontaAtrito: impP ? incl(cross(impP.rA, impP.Jt)) : 0,
-    pontaGiro: impP ? incl(scale(kp!.normal, impP.js)) : 0,
-    roda: impR ? incl(cross(impR.rA, add(impR.Jt, scale(kr!.normal, impR.jn)))) : 0,
-  };
   const registro: Tick = {
     tick: m.tick, p: c.p, vcm: rt(c.v), giro: dot(w0, u),
-    incVertical: Math.acos(Math.min(1, u.y)), incL: Math.acos(Math.min(1, (Math.sign(dot(w0, u)) * c.L.y) / len(c.L))), incNormal: Math.acos(Math.min(1, dot(u, n0))),
+    incVertical: Math.acos(Math.min(1, u.y)), inclChao: Math.acos(Math.min(1, n0.y)), incNormal: Math.acos(Math.min(1, dot(u, n0))),
     ladoEixo: rt(scale(lado, 1 / sl)), ponta, fundo: fundoDe(c, m),
     penReal: penetracaoReal(c, m, centroDisco), penModelo: kp ? kp.profundidade : 0,
     roda: impR && roda ? { imp: impR, JtRT: rt(impR.Jt), JnT: rt(scale(kr!.normal, impR.jn)).t, material: roda.material, rPonto: Math.hypot(roda.ponto.x, roda.ponto.z) } : null,
-    dGiro, dIncl,
+    dGiro,
   };
   passo(m);
   if (!igual(clone.v, c.v) || !igual(clone.L, c.L)) throw new Error(`réplica diverge do passo no tick ${registro.tick}`);

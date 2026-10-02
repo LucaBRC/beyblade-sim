@@ -68,10 +68,5 @@ export function resumir(ticks: readonly Tick[], spec: BeySpec): string[] {
     `ponta atrito ${f(Math.sign(primeiro.giro) * dg('pontaAtrito'), 1)}, ponta giro (M̂) ${f(Math.sign(primeiro.giro) * dg('pontaGiro'), 1)}, ponta normal ${f(Math.sign(primeiro.giro) * dg('pontaNormal'), 1)}, ` +
     `roda ${f(Math.sign(primeiro.giro) * dg('roda'), 1)}, ar ${f(Math.sign(primeiro.giro) * dg('ar'), 1)}; ` +
     `ponta atrito só dos ticks com N > 3·m·g ${f((Math.sign(primeiro.giro) * soma(ticks.filter((k) => (k.ponta?.imp.jn ?? 0) / DT > 3 * m * 9.81).map((k) => k.dGiro.pontaAtrito))) / I3, 1)}`);
-  const di = (campo: keyof Tick['dIncl'], filtro: (k: Tick) => boolean = () => true) => grau(soma(ticks.filter(filtro).map((k) => k.dIncl[campo])));
-  const forte = (k: Tick) => (k.ponta?.imp.jn ?? 0) / DT > 3 * m * 9.81;
-  linhas.push(`inclinação com a vertical: eixo ${grau(primeiro.incVertical)}° → ${grau(ultimo.incVertical)}°, L ${grau(primeiro.incL)}° → ${grau(ultimo.incL)}°; Δθ somado por fonte (°, + inclina mais): ` +
-    `ponta normal ${di('pontaNormal')}, ponta atrito ${di('pontaAtrito')} (dos ticks com N > 3·m·g: ${di('pontaAtrito', forte)}; ` +
-    `${comPonta.filter(forte).length} ticks), ponta giro ${di('pontaGiro')}, roda ${di('roda')}`);
   return linhas;
 }

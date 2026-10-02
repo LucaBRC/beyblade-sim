@@ -12,6 +12,7 @@ import { rastrearSolo } from './corrida.ts';
 import { resumir } from './resumo.ts';
 import { porRegiao } from './regioes.ts';
 import { direcoes } from './direcao.ts';
+import { causas } from './causas.ts';
 
 const args = process.argv.slice(2);
 const opcao = (nome: string, padrao: number): number => {
@@ -64,4 +65,4 @@ console.log(`r(t) a cada 0,1 s (mm): ${rs.filter((_, i) => i % 200 === 0).map((r
 console.log(`tempo com r em 115–130 mm: ${f((100 * rs.filter((r) => r >= 115 && r <= 130).length) / (rs.length || 1), 0)}% da janela; ` +
   `r médio ${f(rs.reduce((a, b) => a + b, 0) / (rs.length || 1), 0)} mm; fim: ${c.ativo ? 'girando' : 'parou/saiu'} aos ${f(mundo.tick * DT, 2)} s`);
 const sub = opcao('subjanela', 0);
-for (const linha of [...resumir(ticks, spec), ...porRegiao(ticks, spec.massa), ...(sub > 0 ? direcoes(ticks, sub) : [])]) console.log(linha);
+for (const linha of [...resumir(ticks, spec), ...porRegiao(ticks, spec.massa), ...causas(ticks, spec), ...(sub > 0 ? direcoes(ticks, sub) : [])]) console.log(linha);
