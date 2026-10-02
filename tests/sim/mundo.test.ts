@@ -1,0 +1,74 @@
+// claude---(testes-sim)
+import { describe, it, expect } from 'vitest';
+import { criarChaoPlano } from '../../src/sim/chao.ts';
+import { giro, eixo } from '../../src/sim/corpo.ts';
+import { criarMundo, enfileirar, passo, hashMundo, DT, GRAVIDADE } from '../../src/sim/mundo.ts';
+import type { Fato } from '../../src/sim/comandos.ts';
+import { specTeste, lancamentoParado } from './apoio.ts';
+
+const grau = Math.PI / 180;
+
+function rodar(segundos: number, semente = 1, inclinacao = 5 * grau) {
+  const m = criarMundo({ chao: criarChaoPlano(), beys: [specTeste({ ponta: { forma: 'flat', raio: 0.003, atrito: 0.4, raioGiro: 0.0003 } })], semente });
+  enfileirar(m, { tick: 10, tipo: 'lancar', corpo: 0, params: { ...lancamentoParado(500, inclinacao), velocidade: 0.3, alturaQueda: 0.005 } });
+  const fatos: Fato[] = [];
+  for (let i = 0; i < segundos / DT; i++) fatos.push(...passo(m));
+  return { m, fatos };
+}
+
+describe('mundo', () => {
+  it('o lançamento entra pela fila no tick marcado e vira fato', () => {
+    const { m, fatos } = rodar(0.01);
+    expect(fatos[0]).toEqual({ tick: 10, tipo: 'lancou', corpo: 0 });
+    expect(m.corpos[0]!.ativo).toBe(true);
+  });
+
+  it('giro direito: ω aponta para baixo do eixo (horário visto de cima)', () => {
+    const { m } = rodar(0.01);
+    const c = m.corpos[0]!;
+    expect(giro(c)).toBeLessThan(0);
+    expect(eixo(c).y).toBeGreaterThan(0.99);
+  });
+
+  it('em queda livre, antes de tocar, cai com a gravidade', () => {
+    const m = criarMundo({ chao: criarChaoPlano(), beys: [specTeste()], semente: 1 });
+    enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { ...lancamentoParado(500), alturaQueda: 0.1 } });
+    passo(m);
+    const y0 = m.corpos[0]!.p.y;
+    for (let i = 0; i < 100; i++) passo(m);
+    // Euler semi-implícito (v primeiro, depois p): em n passos, Δy = −g·dt²·(n(n+1)/2 + n)
+    const n = 100;
+    expect(m.corpos[0]!.p.y - y0).toBeCloseTo(-GRAVIDADE * DT * DT * (n * (n + 1) / 2 + n), 12);
+  });
+
+  it('não aceita comando para um tick que já passou nem para corpo inexistente', () => {
+    const { m } = rodar(0.01);
+    expect(() => enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: lancamentoParado(1) })).toThrow('já está');
+    expect(() => enfileirar(m, { tick: 99, tipo: 'lancar', corpo: 5, params: lancamentoParado(1) })).toThrow('não existe');
+  });
+
+  it('perdendo giro para o ar, cai abaixo do giro crítico e tomba', () => {
+    const m = criarMundo({ chao: criarChaoPlano(), beys: [specTeste({ ar: { k1: 5e-6, k2: 0 } })], semente: 1 });
+    enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: lancamentoParado(150, 3 * grau) });
+    const fatos: Fato[] = [];
+    for (let i = 0; i < 5 / DT; i++) {
+      fatos.push(...passo(m));
+      if (!m.corpos[0]!.ativo) break;
+    }
+    expect(fatos.at(-1)).toMatchObject({ tipo: 'parou', corpo: 0, motivo: 'tombou' });
+  });
+
+  it('lançado quase sem giro, para no primeiro tick por falta de giro', () => {
+    const m = criarMundo({ chao: criarChaoPlano(), beys: [specTeste()], semente: 1 });
+    enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: lancamentoParado(1) });
+    expect(passo(m)).toEqual([
+      { tick: 0, tipo: 'lancou', corpo: 0 },
+      { tick: 0, tipo: 'parou', corpo: 0, motivo: 'sem-giro' },
+    ]);
+  });
+
+  it('determinismo: mesma semente e mesmos comandos dão o mesmo hash', () => {
+    expect(hashMundo(rodar(1, 7).m)).toBe(hashMundo(rodar(1, 7).m));
+    expect(hashMundo(rodar(1, 7).m)).not.toBe(hashMundo(rodar(1, 8).m));
+  });
+});
