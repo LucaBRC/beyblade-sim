@@ -79,6 +79,26 @@ export interface Fisica {
   readonly lancadorRpm: Valor;
   // claude---(content-1b) coeficientes por par de materiais (bey × bey e roda × estádio)
   readonly materiais: Readonly<Record<ChavePar, ParMaterial>>;
+  // claude---(f2b-ligar) contato macio (borracha × ABS e × zamak): ausentes = todos os pares rígidos
+  /** módulo de Young (Pa) e Poisson de cada material */
+  readonly elasticidade?: Readonly<Record<Material, Elasticidade>>;
+  readonly contatoMacio?: ContatoMacio;
+}
+
+// claude---(f2b-ligar)
+export interface Elasticidade {
+  readonly E: Valor;
+  readonly nu: Valor;
+}
+
+/** o choque de referência que dá a rigidez da mola do par macio (src/sim/macio-par.ts) */
+export interface ContatoMacio {
+  /** velocidade normal, m/s */
+  readonly vReferencia: Valor;
+  /** massa efetiva normal, kg */
+  readonly massaReferencia: Valor;
+  /** raio local da borracha, m */
+  readonly raioBorracha: Valor;
 }
 
 // claude---(content-1b)

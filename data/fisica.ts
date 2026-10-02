@@ -1,5 +1,5 @@
 // claude---(dados-slice)
-import { faixa, faixaGraus, faixaRpm, fisica, fonte } from '../src/content/autoria.ts';
+import { faixa, faixaGraus, faixaMm, faixaRpm, fisica, fonte } from '../src/content/autoria.ts';
 import type { Faixa } from '../src/content/autoria.ts';
 
 // claude---(content-1b) um par de materiais: atrito de Coulomb e restituição normal
@@ -39,5 +39,25 @@ export default fisica({
     'metal-borracha': par(borracha.atrito, borracha.restituicao),
     'plastico-borracha': par(borracha.atrito, borracha.restituicao),
     'borracha-borracha': par(borracha.atrito, borracha.restituicao),
+  },
+  // claude---(f2b-ligar) elasticidade por material: a mola dos pares macios (borracha × plástico e × metal; src/sim/macio-par.ts)
+  elasticidade: {
+    borracha: {
+      E: faixa(3.6e6, 9.4e6, fonte('literatura', 'Gent 1958, Rubber Chem. Technol. 31:896', 'shore A 60–80; E(S) = 0,0981(56 + 7,62336S)/(0,137505(254 − 2,54S)) MPa')),
+      nu: faixa(0.49, 0.5, fonte('literatura', 'Gent & Lindley 1959, Proc. Inst. Mech. Eng. 173:111', 'borracha quase incompressível')),
+    },
+    plastico: {
+      E: faixa(2.0e9, 3.9e9, fonte('literatura', 'MakeItFrom ABS e POM-C', 'ABS 2,0–2,6 GPa; POM-C sem carga ≥ 2,8; homopolímero ~3,9')),
+      nu: faixa(0.35, 0.42, fonte('estimativa', 'ABS e POM, fichas comerciais', 'não conferido numa fonte primária')),
+    },
+    metal: {
+      E: faixa(85e9, 96e9, fonte('estimativa', 'AZoM "Grade Zamak 3": 96 GPa', 'limite de baixo é margem para a liga exata das rodas, sem fonte')),
+      nu: faixa(0.27, 0.3, fonte('literatura', 'AZoM "Grade Zamak 3"', 'ν = 0,27')),
+    },
+  },
+  contatoMacio: {
+    vReferencia: faixa(0.5, 2, fonte('estimativa', 'velocidade relativa normal de um choque típico bey × bey')),
+    massaReferencia: faixa(0.005, 0.02, fonte('estimativa', 'massa efetiva normal no ponto do choque bey × bey', 'massa reduzida ~20 g; o braço do ponto baixa (spec F2b §2)')),
+    raioBorracha: faixaMm(3, 10, fonte('estimativa', 'raio local da borracha da roda', 'medir na malha, junto com a espessura')),
   },
 });

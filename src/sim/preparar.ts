@@ -13,6 +13,9 @@ import { aplicarImpulso, inversaInercia, omega, velocidadeNoPonto } from './corp
 import { fatoresContensou } from './contensou.ts';
 import type { ContatoImpulso } from './impulsos.ts';
 import { acoplamentoK12 } from './atrito-bloco.ts'; // claude---(f2b-ligar)
+import { RIGIDO, alvoMacio, macioDoContato } from './macio.ts'; // claude---(f2b-ligar)
+import type { Macio } from './macio.ts';
+import { molaDe, TETO_MACIO } from './macio-par.ts';
 
 export const BETA = 0.2;
 export const FOLGA = 0.00002;
@@ -41,6 +44,11 @@ export interface Preparado { // claude---(manifold) exportado para os ganchos (b
   j1: number;
   j2: number;
   js: number;
+  // claude---(f2b-ligar) contato macio (macio.ts, macio-par.ts)
+  /** soft step do tick: RIGIDO (rígido, ou macio ainda especulativo) ou a mola do par penetrando */
+  readonly mac: Macio;
+  /** ponto macio especulativo: não segura (sem impulso nem atrito) até penetrar; o bloco o deixa de fora */
+  readonly solto: boolean;
 }
 
 export function velocidadeRelativa(p: Preparado): Vec3 {
@@ -67,7 +75,7 @@ export function preparar(k: ContatoImpulso, dt: number): Preparado {
   const p: Preparado = {
     k, rA, rB, t1, t2, mn: massaEfetiva(n), m1: massaEfetiva(t1), m2: massaEfetiva(t2), mGiro, alvo: 0,
     k12: acoplamentoK12(a, b, rA, rB, t1, t2), // claude---(f2b-ligar)
-    fator: 1, raioGiro: k.raioGiro, jn: 0, j1: 0, j2: 0, js: 0,
+    fator: 1, raioGiro: k.raioGiro, jn: 0, j1: 0, j2: 0, js: 0, mac: RIGIDO, solto: false,
   };
 
   const v0 = velocidadeRelativa(p);
@@ -80,6 +88,14 @@ export function preparar(k: ContatoImpulso, dt: number): Preparado {
     const f = fatoresContensou(k.contensou.pressao, Math.sqrt(tx * tx + ty * ty + tz * tz), Math.abs(dot(w, n)) * k.contensou.raio);
     fator = f.forca;
     raioGiro = Math.min(k.contensou.raio * f.giro, k.contensou.tetoGiro);
+  }
+  // claude---(f2b-ligar) par macio: a mola dá o alvo (o ζ já é a restituição; sem quique nem Baumgarte). Especulativo:
+  // não segura (macio-par.ts explica; voltar ao s/h do Box2D é trocar a linha do solto por alvo = profundidade/dt)
+  const mola = k.macio ? molaDe(k.macio, dt) : undefined; // sem mola (rígido demais para o passo): segue rígido
+  if (mola) {
+    if (k.profundidade < 0) return { ...p, alvo: -Infinity, fator, raioGiro, solto: true };
+    const mac = macioDoContato(mola.rigidez, mola.zeta, p.mn, dt);
+    return { ...p, alvo: alvoMacio(k.profundidade, mac, TETO_MACIO), fator, raioGiro, mac };
   }
   // claude---(restituicao-velocidade) choque forte deforma e quica menos
   const e = k.escoamento !== undefined && -vn0 > k.escoamento ? k.restituicao * (k.escoamento / -vn0) ** 0.25 : k.restituicao;

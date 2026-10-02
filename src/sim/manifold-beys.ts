@@ -142,6 +142,7 @@ function contatoDe(k: Amostra, a: Corpo, b: Corpo, materiais: TabelaMateriais): 
       a, b, ponto: add(k.ponto, scale(normalA, profundidade / 2)), normal, profundidade, atrito: par.atrito,
       restituicao: par.restituicao, raioGiro: 0, correcaoNaPosicao: true,
       ...(par.escoamento === undefined ? {} : { escoamento: par.escoamento }),
+      ...(par.macio ? { macio: par.macio } : {}), // claude---(f2b-ligar) par macio (borracha × ABS ou zamak)
     },
     materiais: mats, varrida: k.varrida, lobo: { ang: k.ang, y: k.y },
   };

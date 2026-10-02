@@ -12,6 +12,23 @@ export interface ParContato {
   // claude---(restituicao-velocidade)
   /** velocidade de escoamento, m/s: acima dela a restituição cai com (vY/v)^(1/4); ausente = e constante */
   readonly escoamento?: number;
+  // claude---(f2b-ligar)
+  /** par macio (borracha × ABS, borracha × zamak): a descrição elástica; o sim faz a mola (macio-par.ts). Ausente = rígido */
+  readonly macio?: DescricaoMacia;
+}
+
+// claude---(f2b-ligar) contrato do contato macio (o content preenche, com o ζ da restituição; o sim converte em rigidez uma vez por par)
+export interface DescricaoMacia {
+  /** E* = 1/((1 − ν₁²)/E₁ + (1 − ν₂²)/E₂), Pa (Johnson 1985, §4.2) */
+  readonly moduloEfetivo: number;
+  /** raio local do contato, m */
+  readonly raio: number;
+  /** massa efetiva normal do choque de referência, kg */
+  readonly massa: number;
+  /** velocidade normal do choque de referência, m/s */
+  readonly velocidade: number;
+  /** ζ pedido ao soft step, da restituição do par (src/content/zeta-restituicao.ts) */
+  readonly zeta: number;
 }
 
 export type ChavePar =

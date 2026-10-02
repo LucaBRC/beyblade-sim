@@ -19,6 +19,8 @@ import type { Pressao } from './contensou.ts';
 import { BETA, FOLGA, aplicar, preparar, velocidadeRelativa } from './preparar.ts';
 import type { Preparado } from './preparar.ts';
 import { atritoDisco } from './atrito-bloco.ts'; // claude---(f2b-ligar)
+import { impulsoNormalMacio } from './macio.ts'; // claude---(f2b-ligar)
+import type { DescricaoMacia } from './materiais.ts';
 export type { Preparado } from './preparar.ts'; // claude---(f2b-ligar) o bloco.ts e o warm-start.ts importam daqui
 
 const ITERACOES = 4;
@@ -48,11 +50,15 @@ export interface ContatoImpulso {
   // claude---(contensou)
   /** ponta: raio do contato (m), pressão e teto do raio de giro (ponta solta). Liga o atrito de Contensou */
   readonly contensou?: { readonly raio: number; readonly pressao: Pressao; readonly tetoGiro: number };
+  // claude---(f2b-ligar)
+  /** par macio (borracha × ABS ou zamak): mola-amortecedor na normal (soft step); sem = rígido, como antes */
+  readonly macio?: DescricaoMacia;
 }
 
-/** Normal da passada: impulso acumulado ≥ 0 até a velocidade-alvo. */ // claude---(f2b-ligar)
+/** Normal da passada: impulso acumulado ≥ 0 até a velocidade-alvo. claude---(f2b-ligar) com o soft step do ponto
+ * (RIGIDO: bit a bit o max(0, jn + mn·(alvo − vn)) de antes); o macio especulativo (solto) fica em 0. */
 export function passadaNormal(p: Preparado): void {
-  const novoJn = Math.max(0, p.jn + p.mn * (p.alvo - dot(velocidadeRelativa(p), p.k.normal)));
+  const novoJn = p.solto ? 0 : impulsoNormalMacio(p.jn, p.mn, dot(velocidadeRelativa(p), p.k.normal), p.alvo, p.mac);
   aplicar(p, scale(p.k.normal, novoJn - p.jn));
   p.jn = novoJn;
 }
@@ -98,11 +104,11 @@ export function resolverContatos(contatos: readonly ContatoImpulso[], dt: number
   return preparados.map((p) => p.jn);
 }
 
-/** Correção de penetração na posição (contatos com correcaoNaPosicao): separa os dois ao longo da
+/** Correção de penetração na posição (contatos com correcaoNaPosicao, menos os macios): separa os dois ao longo da
  * normal, β da penetração acima da folga, dividido pelo inverso das massas. Chamar depois de integrar. */
 export function corrigirPosicoes(contatos: readonly ContatoImpulso[]): void {
   for (const k of contatos) {
-    if (!k.correcaoNaPosicao || k.profundidade <= FOLGA) continue;
+    if (!k.correcaoNaPosicao || k.profundidade <= FOLGA || k.macio) continue; // claude---(f2b-ligar) a penetração do macio é física
     const ia = 1 / k.a.spec.massa, ib = k.b ? 1 / k.b.spec.massa : 0;
     const d = (BETA * (k.profundidade - FOLGA)) / (ia + ib);
     k.a.p = add(k.a.p, scale(k.normal, d * ia));

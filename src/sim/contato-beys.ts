@@ -108,6 +108,7 @@ export function contatoEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais,
     contato: {
       a, b, ponto: k.ponto, normal, profundidade: k.profundidade, atrito: par.atrito, restituicao: par.restituicao, raioGiro: 0, correcaoNaPosicao: true,
       ...(par.escoamento === undefined ? {} : { escoamento: par.escoamento }), // claude---(restituicao-velocidade)
+      ...(par.macio ? { macio: par.macio } : {}), // claude---(f2b-ligar) par macio (borracha × ABS ou zamak)
     },
     materiais: mats,
   };
