@@ -87,6 +87,15 @@ def criar(nome, categoria, rgb, variante, borracha=False, metal_tinta=False, est
     elif categoria == "roda":  # zinco: cinza da textura, metal puro
         _def(n, **{"Base Color": ajustar(rgb, 1.0, 0.0, v["zn_escuro"]), "Metallic": 1.0, "Roughness": v["zn_rug"]})
     elif categoria in ("clearWheel", "face"):  # policarbonato translúcido
+        # claude---(modelos-glb) textura quase branca (CW_L_Drago2): plástico branco leitoso, como no jogo.
+        # Com transmissão alta o branco vira vidro e sai cinza granulado; opaco, esconde a estampa (_S0),
+        # que fica DENTRO da peça (y 3,4–7,8 mm de 0–9). O jogo desenha a peça com alfa: fazemos igual.
+        branco = min(rgb[:3]) > 0.8 and (max(rgb[:3]) - min(rgb[:3])) < 0.1
+        if branco:
+            _def(n, **{"Base Color": ajustar(rgb, v["sat"], max(v["pc_leite"], 0.3)), "Roughness": max(v["pc_rug"], 0.2),
+                       "Alpha": 0.6})
+            m.surface_render_method = "BLENDED"
+            return m
         _def(n, **{"Base Color": ajustar(rgb, v["sat"], v["pc_leite"]), "Roughness": v["pc_rug"],
                    "Transmission Weight": v["pc_trans"], "IOR": 1.58})
     else:  # track e ponta: plástico fosco (c: com verniz)
