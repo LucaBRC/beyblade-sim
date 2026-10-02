@@ -35,6 +35,10 @@ export function base64Grade(): string {
 }
 
 const mod = (valor: unknown) => ({ default: valor });
+// claude---(content-1b)
+const par = (a0: number, a1: number, r0: number, r1: number) => ({
+  atrito: faixa(a0, a1, fonte('literatura', 'teste')), restituicao: faixa(r0, r1, fonte('estimativa', 'teste')),
+});
 
 export function modulosMinimos(): Record<string, unknown> {
   const m: Record<string, unknown> = {};
@@ -52,7 +56,8 @@ export function modulosMinimos(): Record<string, unknown> {
     id: 'b1', nome: 'B1', sentido: 'direita', alturaDaRoda: mm(15, F),
     pecas: { face: 'f1', clearWheel: 'cw1', metalWheel: 'mw1', track: 't1', tip: 'lf' },
   }));
-  m['/data/estadios/e1.ts'] = mod(estadio({ id: 'e1', nome: 'E1', alturas: 'e1', escala: num(1, F) }));
+  // claude---(content-1b) raioFora e materiais passaram a ser obrigatórios
+  m['/data/estadios/e1.ts'] = mod(estadio({ id: 'e1', nome: 'E1', alturas: 'e1', escala: num(1, F), raioFora: mm(185, F) }));
   m['/data/estadios/e1.alturas.gerado.ts'] = mod({
     id: 'e1', origem: 'sintetico', n: 3, passoMm: 10, origemMm: -10, unidadeMm: 0.5, sigmaMm: 0, malhas: ['x'],
     base64: base64Grade(),
@@ -61,6 +66,12 @@ export function modulosMinimos(): Record<string, unknown> {
   m['/data/fisica.ts'] = mod(fisica({
     arK1: faixa(1e-7, 1e-6, e), arK2: faixa(0, 2e-9, e), restituicao: faixa(0.1, 0.4, e),
     anguloTransicaoFlat: faixaGraus(1, 3, e), lancadorRpm: faixa(400, 600, e),
+    // claude---(content-1b)
+    materiais: {
+      'metal-metal': par(0.2, 0.5, 0.3, 0.7), 'metal-plastico': par(0.2, 0.45, 0.3, 0.6),
+      'metal-borracha': par(0.6, 1.2, 0.1, 0.4), 'plastico-plastico': par(0.25, 0.5, 0.3, 0.6),
+      'plastico-borracha': par(0.6, 1.2, 0.1, 0.4), 'borracha-borracha': par(0.6, 1.2, 0.1, 0.4),
+    },
   }));
   return m;
 }

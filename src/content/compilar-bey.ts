@@ -5,7 +5,7 @@ import type { Medida } from './autoria.ts';
 import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
 import type { Geometria } from './formatos-gerados.ts';
-import { contornoDeCilindros } from './contorno-bey.ts';
+import { contornoDoBey } from './contorno-bey.ts'; // claude---(content-1b)
 
 interface Contribuicao { m: number; yc: number; I3: number; I1: number }
 
@@ -71,14 +71,21 @@ export function compilarBey(id: string, dados: Dados): BeySpec {
       raioGiro: resolver(t.raioGiro, chaveTip('raioGiro'), tuning),
       anguloTransicao: resolver(fisica.anguloTransicaoFlat, 'fisica.anguloTransicaoFlat', tuning),
       solta: t.solta ?? false,
-      atritoInterno: 0, // claude---(contratos-1b) a trilha de content do 1B lê da ponta
-      raioInterno: 0,
+      // claude---(content-1b) eixo interno só vale na ponta solta; sem dado, 0
+      atritoInterno: t.solta && t.atritoInterno ? resolver(t.atritoInterno, chaveTip('atritoInterno'), tuning) : 0,
+      raioInterno: t.solta && t.raioInterno ? resolver(t.raioInterno, chaveTip('raioInterno'), tuning) : 0,
     },
     roda: { raio: mw.geo.raioMax, alturaBase: hR },
-    contorno: contornoDeCilindros([
-      { raio: mw.geo.raioMax, y0: hR, y1: mwTopo, material: 'metal' },
-      { raio: cw.geo.raioMax, y0: mwTopo, y1: cwTopo, material: 'plastico' },
-    ]),
+    // claude---(content-1b) contorno medido das malhas (cilindro de raioMax onde falta)
+    contorno: contornoDoBey(
+      {
+        track: { id: track.p.geometria, geo: track.geo },
+        roda: { id: mw.p.geometria, geo: mw.geo },
+        clearWheel: { id: cw.p.geometria, geo: cw.geo },
+      },
+      { hR, mwTopo },
+      dados,
+    ),
     ar: { k1: resolver(fisica.arK1, 'fisica.arK1', tuning), k2: resolver(fisica.arK2, 'fisica.arK2', tuning) },
     restituicao: resolver(fisica.restituicao, 'fisica.restituicao', tuning),
   };

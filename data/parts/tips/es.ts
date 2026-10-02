@@ -11,4 +11,7 @@ export default tip({
   atrito: faixa(0.10, 0.45, fonte('literatura', 'POM × PA; ABS × aço')),
   raioGiro: faixaMm(0.05, 0.3, fonte('estimativa', 'raio efetivo do atrito de giro')),
   solta: true,
+  // claude---(content-1b) eixo interno da ponta solta (divergência 1 do plano 1B)
+  atritoInterno: faixa(0.05, 0.30, fonte('literatura', 'POM × PA, eixo sem rolamento')),
+  raioInterno: faixaMm(0.5, 1.5, fonte('estimativa', 'eixo metálico da ES')),
 });

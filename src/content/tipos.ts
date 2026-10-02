@@ -1,6 +1,7 @@
 // claude---(content-tipos)
 // Tipos dos arquivos de dados: o que o autor escreve em data/. Valores em SI, com fonte.
 import type { FormaPonta } from '../sim/bey-spec.ts';
+import type { ChavePar } from '../sim/materiais.ts'; // claude---(content-1b)
 import type { Medida, Valor } from './autoria.ts';
 
 interface PecaBase {
@@ -19,6 +20,9 @@ export interface Tip extends PecaBase {
   readonly atrito: Valor;
   readonly raioGiro: Valor;
   readonly solta?: boolean;
+  // claude---(content-1b) ponta solta (ES): eixo interno; ausentes valem 0
+  readonly atritoInterno?: Valor;
+  readonly raioInterno?: Valor;
 }
 export interface Track extends PecaBase { readonly altura: Medida }
 export type MetalWheel = PecaBase;
@@ -48,6 +52,8 @@ export interface Estadio {
   readonly alturas: string;
   /** fator aplicado à grade (passo, origem e alturas), adimensional */
   readonly escala: Medida;
+  // claude---(content-1b) o centro do bey passou deste raio: saiu do estádio (m, em unidades reais)
+  readonly raioFora: Medida;
 }
 
 export interface Fisica {
@@ -56,4 +62,19 @@ export interface Fisica {
   readonly restituicao: Valor;
   readonly anguloTransicaoFlat: Valor;
   readonly lancadorRpm: Valor;
+  // claude---(content-1b) coeficientes por par de materiais (bey × bey e roda × estádio)
+  readonly materiais: Readonly<Record<ChavePar, ParMaterial>>;
+}
+
+// claude---(content-1b)
+export interface ParMaterial {
+  readonly atrito: Valor;
+  readonly restituicao: Valor;
+}
+
+/** data/regras.ts — pontuação da partida (spec §5). Mesmo formato do `Regras` do game. */
+export interface Regras {
+  readonly pontosRingOut: number;
+  readonly pontosSleepOut: number;
+  readonly pontosParaVencer: number;
 }
