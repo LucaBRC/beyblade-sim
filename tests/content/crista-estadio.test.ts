@@ -34,8 +34,10 @@ describe('compilarEstadio: Tornado Ridge do BB-10', () => {
     const pico = d.reduce((a, b) => (b.dif > a.dif ? b : a));
     expect(Math.abs(pico.dif / 2.12 - 1)).toBeLessThan(0.02);
     expect(Math.abs(pico.r - 125)).toBeLessThan(0.5);
-    // só mexe numa faixa de 6 mm de largura de base em volta de 125 mm
-    expect(Math.max(...d.map((x) => Math.abs(x.r - 125)))).toBeLessThan(3);
+    // claude---(crista-ressalto) só mexe de 2,5 mm por dentro (subida) a 12 mm por fora (descida) do raio da crista
+    expect(Math.min(...d.map((x) => x.r - 125))).toBeGreaterThan(-2.5);
+    expect(Math.max(...d.map((x) => x.r - 125))).toBeLessThan(12);
+    expect(Math.max(...d.map((x) => x.r - 125))).toBeGreaterThan(10); // a descida longa chegou perto dos 12 mm
   });
 
   it('o pico não é achatado: o mapa com crista tem o pico da crista sobre o chão (±2%), no eixo +x', async () => {
@@ -44,7 +46,7 @@ describe('compilarEstadio: Tornado Ridge do BB-10', () => {
     expect(Math.abs(((com.alturas[i]! - sem.alturas[i]!) * 1000) / 2.12 - 1)).toBeLessThan(0.02);
   });
 
-  it('ondulação angular (grade de 1 mm contra base de 6 mm): em cada setor de 10° há um nó a ≥ 85% da altura', async () => {
+  it('ondulação angular (grade de 1 mm contra a subida de 2,5 mm): em cada setor de 10° há um nó a ≥ 85% da altura', async () => {
     const { com, sem } = await comESem();
     const d = diferencas(com, sem);
     const pior = Math.min(...Array.from({ length: 36 }, (_, s) => {

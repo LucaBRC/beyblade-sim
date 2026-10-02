@@ -1,6 +1,8 @@
-// claude---(manifold)
-// Com o manifold e o warm start desligados, o duelo de referência dá os hashes de antes do manifold
-// (sem-manifold/duelo-pegasus-ldrago.json é o replay do master 3b33e0d, regerado lá, sem o manifold): contornos reais, chão em grade e arena.
+// claude---(manifold) claude---(crista-ressalto)
+// Com o manifold e o warm start desligados, o duelo de referência reproduz os hashes de sem-manifold/duelo-pegasus-ldrago.json:
+// regerado no commit "Tornado Ridge em ressalto" (mapa do BB-10 com a crista em ressalto), manifold e warm start desligados; protege o caminho
+// sem manifold de mudanças futuras do solver. A equivalência com o master 3b33e0d foi provada até 32e1a20.
+// Contornos reais, chão em grade e arena.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
