@@ -36,8 +36,6 @@ export interface AlturasGeradas {
   readonly unidadeMm: number;
   /** desfoque gaussiano aplicado, mm */
   readonly sigmaMm: number;
-  /** claude---(estadio-real) fator uniforme já aplicado à malha antes de rasterizar (dump → medida real); ausente = 1 */
-  readonly fatorEscala?: number;
   /** malhas incluídas */
   readonly malhas: readonly string[];
   /** Uint16 little-endian em base64 */

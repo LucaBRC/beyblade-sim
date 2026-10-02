@@ -28,18 +28,6 @@ function amostrador(d: AlturasGeradas): (x: number, z: number) => number {
   };
 }
 
-// claude---(estadio-real) a malha do dump é reduzida/ampliada para o diâmetro real (Fandom, Beystadium Attack Type: 34 cm).
-// Medidas do dump sem fator: parede externa 357,28 mm; centro 11,4 mm; plano até 95,4 mm; borda 46,4 mm; paredes até 96,4 mm.
-const DIAMETRO_REAL_MM = 340;
-const PAREDE_EXTERNA_DUMP_MM = 357.277;
-const medidasEmM = (d: AlturasGeradas) => ({
-  n: d.n, passo: d.passoMm / 1000, origem: d.origemMm / 1000,
-  alturas: Float64Array.from({ length: d.n * d.n }, (_, i) => {
-    const b = Buffer.from(d.base64, 'base64');
-    return (b.readUInt16LE(i * 2) * d.unidadeMm) / 1000;
-  }),
-});
-
 const graus = (r: number, g: number): [number, number] => [r * Math.cos((g * Math.PI) / 180), r * Math.sin((g * Math.PI) / 180)];
 const angulos = Array.from({ length: 360 }, (_, i) => i);
 
@@ -48,7 +36,6 @@ describe.skipIf(!temAcervo)('estádio bb10 (acervo)', () => {
     const d = await carregar();
     expect(d).toMatchObject({ id: 'bb10', n: 451, passoMm: 1, origemMm: -225, unidadeMm: 0.01, sigmaMm: 1.5 });
     expect(d.malhas).toHaveLength(7);
-    expect(d.fatorEscala).toBeDefined(); // claude---(estadio-real)
     expect(Buffer.from(d.base64, 'base64').byteLength).toBe(451 * 451 * 2);
   });
 
@@ -56,22 +43,23 @@ describe.skipIf(!temAcervo)('estádio bb10 (acervo)', () => {
     expect((await carregar()).base64 === gerarAlturasBb10().dados.base64).toBe(true);
   });
 
-  // claude---(estadio-real) o fator vem da malha (340 mm ÷ parede externa do dump) e a parede gerada mede 340 mm (±2%)
-  it('o fator de escala leva a parede externa a 340 mm (±2%)', async () => {
+  // claude---(estadio-real) escala do dump mantida (jogo em mm reais): a parede medida no mapa bate com a malha (357,28 mm)
+  it('parede medida no mapa: faces em 165,2 e 178,6 mm (±0,5), como na malha do dump', async () => {
     const d = await carregar();
-    expect(Math.abs(d.fatorEscala! - DIAMETRO_REAL_MM / PAREDE_EXTERNA_DUMP_MM)).toBeLessThan(1e-4);
-    const parede = medirParede(medidasEmM(d));
-    const diametro = 2000 * parede.externo;
-    expect(Math.abs(diametro / DIAMETRO_REAL_MM - 1)).toBeLessThan(0.02);
+    const b = Buffer.from(d.base64, 'base64');
+    const p = medirParede({
+      n: d.n, passo: d.passoMm / 1000, origem: d.origemMm / 1000,
+      alturas: Float64Array.from({ length: d.n * d.n }, (_, i) => (b.readUInt16LE(i * 2) * d.unidadeMm) / 1000),
+    });
+    expect(Math.abs(p.interno * 1000 - 165.2)).toBeLessThan(0.5);
+    expect(Math.abs(p.externo * 1000 - 178.64)).toBeLessThan(0.5);
   });
 
-  it('centro a ~11,4 mm × fator e plano em r < 80 mm × fator', async () => {
-    const d = await carregar();
-    const K = d.fatorEscala!;
-    const h = amostrador(d);
-    expect(Math.abs(h(0, 0) - 11.4 * K)).toBeLessThan(0.3);
+  it('centro a ~11,4 mm e plano em r < 80 mm', async () => {
+    const h = amostrador(await carregar());
+    expect(Math.abs(h(0, 0) - 11.4)).toBeLessThan(0.3);
     let min = Infinity, max = -Infinity;
-    for (let r = 0; r < 80 * K; r += 2) {
+    for (let r = 0; r < 80; r += 2) {
       for (const g of angulos) {
         const v = h(...graus(r, g));
         min = Math.min(min, v);
@@ -81,30 +69,26 @@ describe.skipIf(!temAcervo)('estádio bb10 (acervo)', () => {
     expect(max - min).toBeLessThan(0.1);
   });
 
-  it('borda da tigela (r 160–166 × fator): altura entre 35 e 47 mm × fator no ponto mais baixo de cada raio', async () => {
+  it('borda da tigela (r 160–166): altura entre 35 e 47 mm no ponto mais baixo de cada raio', async () => {
     // A parede (~96 mm) começa em r ≈ 163; fora das saídas o máximo em r = 160–166 chega a ~85 mm.
     // O que fecha com 35–47 é o mínimo sobre os ângulos: a rampa das saídas, em ~36 mm (r = 160) a ~46 mm (r = 166).
-    const d = await carregar();
-    const K = d.fatorEscala!;
-    const h = amostrador(d);
+    const h = amostrador(await carregar());
     for (const r of [160, 163, 166]) {
-      const baixo = Math.min(...angulos.map((g) => h(...graus(r * K, g))));
-      expect(baixo).toBeGreaterThan(35 * K);
-      expect(baixo).toBeLessThan(47 * K);
+      const baixo = Math.min(...angulos.map((g) => h(...graus(r, g))));
+      expect(baixo).toBeGreaterThan(35);
+      expect(baixo).toBeLessThan(47);
     }
   });
 
-  it('no meio da parede (r = 172 mm × fator) há exatamente 3 trechos baixos (saídas) e o resto é parede alta', async () => {
-    const d = await carregar();
-    const K = d.fatorEscala!;
-    const h = amostrador(d);
-    const v = angulos.map((g) => h(...graus(172 * K, g)));
-    const baixo = v.map((x) => x < 60 * K);
+  it('em r = 172 mm há exatamente 3 trechos baixos (saídas) e o resto é parede alta', async () => {
+    const h = amostrador(await carregar());
+    const v = angulos.map((g) => h(...graus(172, g)));
+    const baixo = v.map((x) => x < 60);
     const trechos = baixo.filter((b, i) => b && !baixo[(i + 359) % 360]).length; // começos de trecho, circular
     expect(trechos).toBe(3);
     // parede: o resto ultrapassa 90 mm
-    expect(Math.max(...v)).toBeGreaterThan(90 * K);
-    expect(Math.max(...v)).toBeLessThan(100 * K);
-    expect(Math.min(...v)).toBeGreaterThan(40 * K);
+    expect(Math.max(...v)).toBeGreaterThan(90);
+    expect(Math.max(...v)).toBeLessThan(100);
+    expect(Math.min(...v)).toBeGreaterThan(40);
   });
 });

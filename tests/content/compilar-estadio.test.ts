@@ -125,12 +125,12 @@ describe('compilarArena', () => {
   });
 });
 
-// claude---(estadio-real) escala e arena do BB-10 contra a fonte (Fandom, Beystadium Attack Type: diâmetro total 34 cm)
+// claude---(estadio-real) escala e arena do BB-10: escala do dump (mm reais); o 34 cm da wiki não tem método de medição
 describe('BB-10 real: escala e saídas', () => {
-  it('a parede externa mede 340 mm (±2%) e a faixa da parede está dentro dela', async () => {
+  it('a parede externa mede 357,3 mm (±0,5% sobre o dump, em mm reais) e a faixa da parede está dentro dela', async () => {
     const dados = await carregarDadosNode(raiz);
     const p = medirParede(compilarEstadio('bb10', dados));
-    expect(Math.abs((2000 * p.externo) / 340 - 1)).toBeLessThan(0.02);
+    expect(Math.abs((2000 * p.externo) / 357.28 - 1)).toBeLessThan(0.005);
     expect(p.interno).toBeLessThan(p.anel);
     expect(p.anel).toBeLessThan(p.externo);
   });
