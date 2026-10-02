@@ -165,6 +165,7 @@ export const esquemaAlturas: z.ZodType<AlturasGeradas> = z
     origemMm: finito,
     unidadeMm: z.number().positive(),
     sigmaMm: z.number().nonnegative(),
+    fatorEscala: z.number().positive().optional(), // claude---(estadio-real)
     malhas: z.array(texto),
     base64: texto,
   })

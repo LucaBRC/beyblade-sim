@@ -7,7 +7,9 @@ export default estadio({
   id: 'bb10',
   nome: 'BB-10 Attack Type',
   alturas: 'bb10',
-  escala: num(1.0, fonte('dump-3ds', 'bb_1', 'Beywiki diz 340 mm; tigela do dump = 330 mm; a conferir')),
+  // claude---(estadio-real) o fator dump → medida real (0,9516: parede externa de 357,3 mm → 340 mm da Fandom) já está no
+  // pipeline (bb10.alturas.gerado.ts, fatorEscala). Aqui fica 1,0 para não aplicar duas vezes.
+  escala: num(1.0, fonte('dump-3ds', 'bb_1', 'a grade gerada já está em medida real; ver fatorEscala no gerado')),
   // claude---(estadio-real) o raio de fora = face de fora da parede, medida no mapa de altura, + esta margem.
   // Arcade: o valor anterior (raioFora fixo de 185 mm) era 6,4 mm além da parede de 178,6 mm; o meio da faixa mantém isso
   margemFora: faixaMm(2.8, 10, fonte('design', 'arcade: margem além da parede até contar como fora', 'a regra real é o bey sair do estádio')),

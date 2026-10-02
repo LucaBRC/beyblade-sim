@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { compilarEstadio } from '../../src/content/compilar-estadio.ts';
 import { compilarArena } from '../../src/content/compilar-arena.ts'; // claude---(content-1b)
+import { medirParede } from '../../src/content/medir-parede.ts'; // claude---(estadio-real)
 import { validarModulos } from '../../src/content/carregar.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts'; // claude---(content-1b)
 import { base64Grade, modulosMinimos } from './fixtures.ts';
@@ -121,6 +122,35 @@ describe('compilarArena', () => {
     const d = validarModulos(modulosMinimos());
     expect(() => compilarArena('x', d)).toThrow("estádio 'x'");
     expect(() => compilarArena('e1', d)).toThrow(/anel/); // a grade 3×3 não chega a 172 mm
+  });
+});
+
+// claude---(estadio-real) escala e arena do BB-10 contra a fonte (Fandom, Beystadium Attack Type: diâmetro total 34 cm)
+describe('BB-10 real: escala e saídas', () => {
+  it('a parede externa mede 340 mm (±2%) e a faixa da parede está dentro dela', async () => {
+    const dados = await carregarDadosNode(raiz);
+    const p = medirParede(compilarEstadio('bb10', dados));
+    expect(Math.abs((2000 * p.externo) / 340 - 1)).toBeLessThan(0.02);
+    expect(p.interno).toBeLessThan(p.anel);
+    expect(p.anel).toBeLessThan(p.externo);
+  });
+
+  it('raioFora = parede externa + margem do dado (meio da faixa, 6,4 mm), e fica além da parede', async () => {
+    const dados = await carregarDadosNode(raiz);
+    const a = compilarArena('bb10', dados);
+    const p = medirParede(compilarEstadio('bb10', dados));
+    expect(a.raioFora).toBeGreaterThan(p.externo);
+    expect(Math.abs(a.raioFora - (p.externo + 0.0064))).toBeLessThan(1e-9);
+  });
+
+  it('as 3 saídas ficam nos ângulos da malha (33,75°, 146,25° e 270°, ±1,5°) com ~67,5° (±3°)', async () => {
+    const dados = await carregarDadosNode(raiz);
+    const s = [...compilarArena('bb10', dados).saidas].sort((x, y) => x.angulo - y.angulo);
+    expect(s).toHaveLength(3);
+    [33.75, 146.25, 270].forEach((c, i) => {
+      expect(Math.abs(difGraus(s[i]!.angulo, rad(c)))).toBeLessThan(1.5);
+      expect(Math.abs(graus(s[i]!.largura) - 67.5)).toBeLessThan(3);
+    });
   });
 });
 

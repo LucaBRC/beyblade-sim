@@ -3,7 +3,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { GRADE_BB10 as G, gerarAlturasBb10 } from './alturas-bb10.ts';
+import { DIAMETRO_REAL_MM, GRADE_BB10 as G, gerarAlturasBb10 } from './alturas-bb10.ts';
 
 const { dados, bruta, alturas } = gerarAlturasBb10();
 
@@ -26,5 +26,6 @@ alturas.forEach((v, i) => {
 const rMax = Math.hypot(G.origem + (maxIdx % G.n) * G.passo, G.origem + Math.floor(maxIdx / G.n) * G.passo);
 console.log(`malhas: ${dados.malhas.join(', ')}`);
 console.log(`altura no centro: ${h(0, 0).toFixed(2)} mm | máximo: ${alturas[maxIdx]!.toFixed(2)} mm em r = ${rMax.toFixed(1)} mm`);
-console.log(`r=80: ${h(80, 0).toFixed(2)} mm | r=140: ${h(140, 0).toFixed(2)} mm | r=172 (eixo +x): ${h(172, 0).toFixed(2)} mm`);
+// claude---(estadio-real) sem raio fixo no log; as faces da parede são medidas pelo content (medirParede) e pelos testes
+console.log(`fator de escala: ${dados.fatorEscala!.toFixed(5)} (parede externa → ${DIAMETRO_REAL_MM} mm) | r=80: ${h(80, 0).toFixed(2)} mm | r=140: ${h(140, 0).toFixed(2)} mm`);
 console.log(`amostras sem cobertura: ${bruta.filter((v) => v === 0).length} de ${G.n ** 2} | base64: ${(dados.base64.length / 1024).toFixed(0)} KiB`);
