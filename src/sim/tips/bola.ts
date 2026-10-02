@@ -1,0 +1,19 @@
+// claude---(sim-pontas)
+// Ponta esférica de raio R com o fundo no fundo da ponta: bola (WB, B) e afiada (S, ES) com R pequeno.
+// O chão é tratado como plano local no centro da esfera.
+
+import { v, add, sub, scale } from '../../core/vec3.ts';
+import { rotate } from '../../core/quat.ts';
+import type { TipModel } from './tipo.ts';
+
+export const bola: TipModel = {
+  contato(c, chao) {
+    const { raio: R, raioGiro } = c.spec.ponta;
+    const centro = add(c.p, rotate(c.q, v(0, -c.spec.l + R, 0)));
+    const n = chao.normal(centro.x, centro.z);
+    const distancia = (centro.y - chao.altura(centro.x, centro.z)) * n.y;
+    const profundidade = R - distancia;
+    if (profundidade <= 0) return null;
+    return { ponto: sub(centro, scale(n, R)), normal: n, profundidade, raioGiro };
+  },
+};
