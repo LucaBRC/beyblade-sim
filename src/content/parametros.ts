@@ -105,9 +105,7 @@ export function listarParametros(dados: Dados): Parametro[] {
 
   for (const [id, e] of dados.estadios) {
     const arq = `data/estadios/${id}.ts`, base = `estadios.${id}`;
-    // arcade.estadio.escala é uma referência ao número do estádio: aparece aqui como apelido
-    const ref = dados.arcade && JSON.stringify(dados.arcade.estadio.escala) === JSON.stringify(e.escala) ? ['arcade.estadio.escala'] : [];
-    add(`${base}.escala`, e.escala, 'estadio', arq, 'escala', ref);
+    add(`${base}.escala`, e.escala, 'estadio', arq, 'escala');
     add(`${base}.margemFora`, e.margemFora, 'estadio', arq, 'margemFora');
     if (e.crista) {
       add(`${base}.crista.raio`, e.crista.raio, 'estadio', arq, 'raio');

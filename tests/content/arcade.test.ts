@@ -9,7 +9,6 @@ import { modulosMinimos } from './fixtures.ts';
 const ARCADE = '/data/arcade.ts';
 const d = fonte('design', 'teste');
 const arcade = {
-  estadio: { escala: num(1, fonte('dump-3ds', 'teste')) },
   lancador: { rpmMax: faixa(400, 600, d), forcaMin: faixa(0.3, 0.9, d), forcaMax: faixa(0.8, 1.2, d) },
 };
 
@@ -39,10 +38,11 @@ describe('data/arcade.ts', () => {
     expect(omegaDoLancamento(l, 5)).toBe(500); // teto: forcaMax
   });
 
-  it('escala negativa e campo desconhecido são recusados com o campo', () => {
-    const ruim = (a: unknown) => validarModulos({ ...modulosMinimos(), [ARCADE]: { default: a } }).erros;
-    expect(ruim({ ...arcade, estadio: { escala: num(-1, fonte('dump-3ds', 'x')) } })).toEqual(['data/arcade.ts → estadio.escala.si: escala deve ser > 0']);
-    expect(ruim({ ...arcade, extra: 1 })).toEqual(['data/arcade.ts → extra: campo desconhecido']);
+  it('campo desconhecido é recusado com o campo; forcaMin > forcaMax lança na compilação', () => {
+    const com = (a: unknown) => validarModulos({ ...modulosMinimos(), [ARCADE]: { default: a } });
+    expect(com({ ...arcade, extra: 1 }).erros).toEqual(['data/arcade.ts → extra: campo desconhecido']);
+    const trocado = { lancador: { ...arcade.lancador, forcaMin: faixa(0.9, 0.9, d), forcaMax: faixa(0.5, 0.5, d) } };
+    expect(() => compilarLancador(com(trocado))).toThrow(/forcaMin .* maior que forcaMax/);
   });
 
   it('dados reais: arcade carrega e o giro do lançador é bit a bit o de antes (faixaRpm 4000–5500)', async () => {
@@ -51,6 +51,5 @@ describe('data/arcade.ts', () => {
     const antes = resolver(faixaRpm(4000, 5500, fonte('wbo', 'x')), 'fisica.lancadorRpm', {});
     expect(compilarLancador(dados).omegaMax).toBe(antes);
     expect(resolver(dados.fisica!.lancadorRpm, 'fisica.lancadorRpm', dados.tuning)).toBe(antes);
-    expect(dados.arcade!.estadio.escala).toEqual(dados.estadios.get('bb10')!.escala); // referência: mesmo número, sem cópia no arquivo
   });
 });

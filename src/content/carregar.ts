@@ -5,7 +5,7 @@ import type { AlturasGeradas, ContornoGerado, Geometria } from './formatos-gerad
 import type { Valor } from './autoria.ts';
 import * as esq from './esquemas.ts';
 import { esquemaArcade } from './arcade.ts'; // claude---(catalogo)
-import type { Arcade } from './arcade.ts';
+import type { Arcade } from './arcade.ts'; // claude---(catalogo)
 import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, Regras, Tip, Track } from './tipos.ts';
 
 export interface Dados {
@@ -42,7 +42,7 @@ interface Achados {
 type ChaveMapa = keyof Achados;
 
 // Ordem importa: `.alturas.gerado.ts` precisa vir antes de `<id>.ts` em estadios/.
-const ROTAS: { re: RegExp; destino: ChaveMapa | 'fisica' | 'regras' | 'tuning' | 'vfx' | 'arcade'; esquema: z.ZodType }[] = [
+const ROTAS: { re: RegExp; destino: ChaveMapa | 'fisica' | 'regras' | 'tuning' | 'vfx' | 'arcade'; esquema: z.ZodType }[] = [ // claude---(catalogo)
   { re: /^data\/parts\/faces\/([^/.]+)\.ts$/, destino: 'faces', esquema: esq.esquemaFace },
   { re: /^data\/parts\/clear-wheels\/([^/.]+)\.ts$/, destino: 'clearWheels', esquema: esq.esquemaClearWheel },
   { re: /^data\/parts\/metal-wheels\/([^/.]+)\.ts$/, destino: 'metalWheels', esquema: esq.esquemaMetalWheel },
@@ -170,11 +170,12 @@ export function observarResolucoes(f: OuvinteResolucao | null): void { ouvinte =
  * O tuning está em SI, como a faixa.
  */
 export function resolver(valor: Valor, chave: string, tuning: Record<string, number>): number {
-  const efetivo = efetivoDe(valor, chave, tuning);
+  const efetivo = efetivoDe(valor, chave, tuning); // claude---(catalogo)
   ouvinte?.(chave, efetivo); // claude---(catalogo)
-  return efetivo;
+  return efetivo; // claude---(catalogo)
 }
 
+// claude---(catalogo) o corpo antigo do resolver, sem mudança
 function efetivoDe(valor: Valor, chave: string, tuning: Record<string, number>): number {
   if ('si' in valor) return valor.si;
   const t = tuning[chave];

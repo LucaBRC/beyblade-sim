@@ -6,16 +6,11 @@
 //
 // Botões de jogo que MORAM em outro arquivo, marcados `design` (o catálogo os lista na seção "botões de jogo"):
 // contato do estádio (data/estadios/bb10.ts), raioGiro das pontas (data/parts/tips/), arFormato (data/fisica.ts).
+// A escala do estádio fica em data/estadios/bb10.ts (Medida `dump-3ds`); um botão de escala de jogo exige o esquema
+// aceitar faixa `design` nela (pendente).
 import { faixa, faixaRpm, fonte } from '../src/content/autoria.ts';
-import bb10 from './estadios/bb10.ts';
 
 export default {
-  estadio: {
-    // ATENÇÃO: isto NÃO é um botão. É só um ponteiro para o número de bb10.ts; mudar aqui não muda o sim.
-    // Referência (mesmo objeto) à escala do dump: Medida real, 1,0 = mm reais. Escala de jogo (estádio maior ou menor)
-    // exigiria o esquema aceitar faixa `design` na escala do estádio.
-    escala: bb10.escala,
-  },
   lancador: {
     // O padrão é a faixa real do tacômetro laser da WBO; a camada arcade pode passar disso (aumente o max).
     // data/fisica.ts aponta para este valor: a bancada e a batalha continuam lendo `fisica.lancadorRpm`.

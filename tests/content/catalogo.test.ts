@@ -1,9 +1,23 @@
 // claude---(catalogo)
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
+import { faixa, fonte } from '../../src/content/autoria.ts';
+import type { Dados } from '../../src/content/carregar.ts';
 import { chavesResolvidas, listarParametros, unidadeDe } from '../../src/content/parametros.ts';
 import { CAMINHO_CATALOGO, gerarCatalogo } from '../../src/tools/catalogo/gerar-catalogo.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+
+/** Folhas numéricas de data/ (sem os *.gerado.ts): Medida {si}, Faixa {min,max} e número cru; `fonte` não conta. */
+function folhas(x: unknown): number {
+  if (typeof x === 'number') return 1;
+  if (x instanceof Map) return [...x.values()].reduce((s: number, v) => s + folhas(v), 0);
+  if (typeof x !== 'object' || x === null) return 0;
+  if ('si' in x || ('min' in x && 'max' in x)) return 1;
+  return Object.entries(x).reduce((s, [k, v]) => (k === 'fonte' ? s : s + folhas(v)), 0);
+}
+const contarFolhas = (d: Dados): number =>
+  folhas([d.tips, d.tracks, d.metalWheels, d.clearWheels, d.faces, d.beys, d.estadios, d.fisica, d.regras, d.vfx,
+    d.arcade && { forcaMin: d.arcade.lancador.forcaMin, forcaMax: d.arcade.lancador.forcaMax }]); // rpmMax já conta como fisica.lancadorRpm (mesmo número)
 
 const semCR = (s: string): string => s.replace(/\r\n/g, '\n');
 
@@ -29,9 +43,19 @@ describe('catálogo de parâmetros', () => {
     expect(por.get('estadios.bb10.crista.altura')).toMatchObject({ valor: 0.00212, tuning: true, calibravel: true, unidade: 'm' });
     expect(por.get('fisica.arFormato')!.valor).toBe(Math.sqrt(8));
     expect(por.get('fisica.lancadorRpm')).toMatchObject({ bloco: 'arcade', aliases: ['arcade.lancador.rpmMax'] });
-    expect(por.get('estadios.bb10.escala')).toMatchObject({ aliases: ['arcade.estadio.escala'], calibravel: false });
+    expect(por.get('estadios.bb10.escala')).toMatchObject({ aliases: [], calibravel: false });
     expect(por.get('regras.pontosParaVencer')).toMatchObject({ valor: 3, fonte: null });
     expect([...por.values()].filter((p) => p.calibravel && !p.usada).map((p) => p.chave)).toEqual([]);
+  });
+
+  it('completude: cada folha numérica de data/ está no catálogo (campo novo fora dele = falha)', async () => {
+    const dados = await carregarDadosNode();
+    expect(listarParametros(dados).length).toBe(contarFolhas(dados));
+    // mordendo: um campo de mentira numa ponta (só no teste, não em data/) aparece na contagem e não no catálogo
+    const rf = dados.tips.get('rf')!;
+    const mentira: Dados = { ...dados, tips: new Map(dados.tips).set('rf', { ...rf, campoNovo: faixa(1, 2, fonte('design', 'mentira')) } as typeof rf) };
+    expect(contarFolhas(mentira)).toBe(contarFolhas(dados) + 1);
+    expect(listarParametros(mentira).length).toBe(contarFolhas(mentira) - 1);
   });
 
   it('campo sem unidade na tabela lança', () => {

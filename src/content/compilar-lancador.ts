@@ -15,11 +15,13 @@ export interface Lancador {
 export function compilarLancador(dados: Dados): Lancador {
   const a = dados.arcade;
   if (!a) throw new Error('data/arcade.ts ausente ou inválido (ver Dados.erros)');
-  return {
+  const l = {
     omegaMax: resolver(a.lancador.rpmMax, 'fisica.lancadorRpm', dados.tuning),
     forcaMin: resolver(a.lancador.forcaMin, 'arcade.lancador.forcaMin', dados.tuning),
     forcaMax: resolver(a.lancador.forcaMax, 'arcade.lancador.forcaMax', dados.tuning),
   };
+  if (l.forcaMin > l.forcaMax) throw new Error(`arcade: forcaMin (${l.forcaMin}) maior que forcaMax (${l.forcaMax})`);
+  return l;
 }
 
 /** `omega` do LaunchParams para um puxão de força `forca` (fração; presa entre forcaMin e forcaMax). */

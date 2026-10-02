@@ -27,14 +27,23 @@ export const fmt = (x: number): string => String(Number(x.toPrecision(6)));
 const celula = (s: string): string => s.replace(/\|/g, '\\|').replace(/\s+/g, ' ');
 const crit = (p: Parametro): string => (p.faixa ? (p.tuning ? 'sim, com tuning' : p.usada ? 'sim' : 'sim, sem uso (chave morta)') : 'não');
 
+/** Valor e faixa na unidade em que o dono pensa (rpm, mm, g, °); `—` onde o SI já é o humano. */
+const HUMANAS: Record<string, [string, number]> = { 'rad/s': ['rpm', 60 / (2 * Math.PI)], m: ['mm', 1000], kg: ['g', 1000], rad: ['°', 180 / Math.PI] };
+export function humano(p: Parametro): string {
+  const h = HUMANAS[p.unidade];
+  if (!h) return '—';
+  const faixa = p.faixa ? ` [${fmt(p.faixa.min * h[1])}–${fmt(p.faixa.max * h[1])}]` : '';
+  return `${fmt(p.valor * h[1])} ${h[0]}${faixa}`;
+}
+
 function linha(p: Parametro): string {
   const chave = [`\`${p.chave}\``, ...p.aliases.map((a) => `= \`${a}\``)].join('<br>');
   const faixa = p.faixa ? `[${fmt(p.faixa.min)}, ${fmt(p.faixa.max)}]` : '—';
-  const fonte = p.fonte ? celula(`${p.fonte.tipo}: ${p.fonte.ref}`) : '**sem fonte**';
-  return `| ${chave} | ${fmt(p.valor)} | ${p.unidade === '1' ? '–' : p.unidade} | ${faixa} | ${fonte} | \`${p.arquivo}\` | ${crit(p)} |`;
+  const fonte = p.fonte ? celula(`${p.fonte.tipo}: ${p.fonte.ref}`) : p.bloco === 'regras' ? '**sem fonte no dado** (só no comentário de `data/regras.ts`: spec §5, regras do WBO)' : '**sem fonte**';
+  return `| ${chave} | ${fmt(p.valor)} | ${p.unidade === '1' ? '–' : p.unidade} | ${humano(p)} | ${faixa} | ${fonte} | \`${p.arquivo}\` | ${crit(p)} |`;
 }
 
-const CABECA = '| Chave | Valor | Unidade | Faixa | Fonte | Origem | Calibrável |\n|---|---|---|---|---|---|---|';
+const CABECA = '| Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |\n|---|---|---|---|---|---|---|---|';
 const tabela = (ps: Parametro[]): string => `${CABECA}\n${ps.map(linha).join('\n')}\n`;
 const ehDesign = (p: Parametro): boolean => p.fonte?.tipo === 'design' || p.aliases.some((a) => a.startsWith('arcade.'));
 
@@ -43,7 +52,7 @@ export function gerarCatalogo(dados: Dados): string {
   const partes = [
     '<!-- claude---(catalogo) -->\n# Catálogo de parâmetros\n',
     '> **Gerado por `npm run catalogo`. Não editar.** Para mudar um número, mude o arquivo de origem em `data/` e rode o comando; o teste `tests/content/catalogo.test.ts` falha se este arquivo ficar para trás.\n',
-    'Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional. **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.\n',
+    'Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.\n',
     `Total: **${ps.length}** parâmetros (${BLOCOS.map((b) => `${b} ${ps.filter((p) => p.bloco === b).length}`).join(', ')}).\n`,
   ];
   for (const b of BLOCOS) {
