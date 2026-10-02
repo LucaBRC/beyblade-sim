@@ -1,7 +1,7 @@
 # Simulador de Beyblade (saga Metal): design
 
 - **Data:** 02-10-2026
-- **Estado:** design aprovado por seções no brainstorming; esta spec espera a revisão dele.
+- **Estado:** design aprovado por seções no brainstorming e revisado por ele. Emenda de 02-10-2026 (plano enxuto do 1A) marcada com **[emenda]**.
 - **Escopo:** projeto pessoal, sem fins comerciais e sem distribuição.
 
 ## 1. Visão
@@ -35,7 +35,7 @@ O estádio é o BB-10 (Attack Type), com 3 paredes e 3 saídas.
   - Tweakpane no painel ao vivo;
   - zod para validar os dados;
   - Vitest para os testes;
-  - dependency-cruiser para a arquitetura.
+  - um teste próprio de fronteiras para a arquitetura **[emenda]**.
 - **Modelos:** Blender (com MCP e scripts Python sem janela) produz `.glb`.
 - **Alvo:** GTX 1060 6 GB, 1080p, 60+ fps (monitor de 165 Hz).
 - **Pasta do projeto:** `D:\beyblade\sim\`. O acervo de referência fica fora do repositório, em `D:\beyblade\acervo\`.
@@ -54,7 +54,7 @@ src/tools    painel F1, replays, bancada sem tela (só em modo de desenvolviment
 src/app      composição; o único que conhece todos
 data/        só dados (peças, beys, estádios, especiais, VFX, tuning)
 assets/      .glb, texturas, sons
-pipeline/    scripts Python (Blender, conversão do dump)
+pipeline/    scripts TS (malha → geometria, bb_1 → mapa de altura) e Python (Blender, .glb)
 tests/       unidade, determinismo, fidelidade, replays de referência
 ```
 
@@ -62,19 +62,17 @@ tests/       unidade, determinismo, fidelidade, replays de referência
 
 1. **Fila de comandos por tick.** Toda influência externa entra no sim por uma fila de comandos (lançamento, impulso do especial). A fila é gravada no replay; nada fura o sim.
 2. **O sim emite fatos, o game pontua.** O sim diz "parou de girar" ou "saiu pela saída 2"; o game decide "sleep out, 1 ponto". Trocar a regra de pontuação não toca na física.
-3. **Determinismo travado por lint:**
-   - `Math.sin`, `Math.cos`, `Math.atan2`, `Math.exp`, `Math.pow`, `Math.random` e parecidas são proibidas em `sim/` e `core/`;
-   - o operador `**` também é proibido ali (é aproximado como o `Math.pow`); potência inteira usa `powi()` do `core`;
-   - `+ − × ÷` e `Math.sqrt` ficam liberados, porque o IEEE 754 garante o mesmo resultado em qualquer motor;
+3. **Determinismo na mesma máquina e no mesmo navegador.** **[emenda]** Sem trig própria nem lint de `Math.sin`: isso só importaria para jogo online ou troca de replay entre máquinas, que estão fora do escopo. Se um dia entrarem, a trig própria e o lint voltam.
+   - o sim não usa `Math.random` nem relógio: a aleatoriedade vem do PRNG com semente;
    - `sim/` não pode importar `three`;
    - o render nunca escreve no estado do sim.
 
 ### Travas contra espaguete
 
-- O dependency-cruiser roda no `npm test` e falha se uma seta da tabela for violada.
-- Arquivo com no máximo ~200 linhas; um lint avisa.
+- **[emenda]** No lugar do dependency-cruiser, um teste próprio (`tests/arquitetura/fronteiras.test.ts`) trava as setas da tabela: quem importa quem, pacotes permitidos por bloco, máximo de 200 linhas por arquivo e toda pasta pertencendo a um bloco. Bloco novo = 1 linha na tabela do teste. O mapa e a receita de cada mudança ficam no `LEIA-ME.md` da raiz.
+- Arquivo com no máximo ~200 linhas.
 - Cada pasta tem um `LEIA-ME.md` de 5 linhas: o que faz, do que depende, como estender.
-- Os arquivos de dados são descobertos sozinhos (`import.meta.glob`); não existe registro manual.
+- Os arquivos de dados são descobertos sozinhos (`import.meta.glob` no navegador, varredura de `data/` no Node); não existe registro manual.
 - Erro de dado aponta o arquivo e o campo.
 
 ### Como adicionar coisas
@@ -83,7 +81,7 @@ tests/       unidade, determinismo, fidelidade, replays de referência
 |---|---|
 | um bey novo | 1 arquivo em `data/beys/` que referencia as peças |
 | uma peça nova | 1 arquivo em `data/parts/<tipo>/` mais o `.glb` gerado pelo `pipeline/` |
-| uma mecânica nova de ponta | 1 arquivo em `src/sim/tips/` que implementa `TipModel`, mais um teste |
+| uma mecânica nova de ponta | 1 arquivo em `src/sim/tips/` que implementa `TipModel`, 1 linha em `tips/index.ts` (o tsc acusa forma sem modelo) e um teste **[emenda]** |
 | um especial novo | 1 arquivo em `data/specials/` (condição, custo, efeito, VFX) |
 | um efeito novo de especial | 1 arquivo em `src/game/specials/effects/` |
 | um VFX novo | preset em `data/vfx/`, ou código em `src/render/vfx/` |
@@ -95,6 +93,7 @@ tests/       unidade, determinismo, fidelidade, replays de referência
 
 - Unidades SI (m, kg, s). Os dados são escritos em mm e g, com os auxiliares `mm()` e `g()`.
 - **Estado de cada bey:** posição, velocidade, quatérnio e ω 3D. As peças que giram soltas (ES, garras do C145, rolamentos) têm um giro próprio acoplado ao corpo, com atrito interno.
+  - **[emenda]** O estado guarda o momento angular L, de onde sai o ω. Sem torque, a rotação do corpo simétrico é integrada pela solução **exata**: um passo implícito amorteceria o bamboleio de um bey a ~5.000 rpm em ~20 ms, a 2 kHz.
 - **Passo fixo de 2 kHz** com colisão varrida (CCD) e PRNG com semente. O render roda separado e interpola.
 
 ### Contatos
@@ -129,6 +128,7 @@ Os números do exemplo são ilustrativos.
 
 - Todo número físico leva `fonte(...)`; o zod recusa o arquivo sem ela.
 - A inércia é calculada da malha × densidade e escalada para bater a massa medida.
+  - **[emenda]** As malhas do dump não são fechadas: volume e inércia axial são confiáveis; centro de massa e inércia transversal são aproximados. Fechar as malhas é parte do subprojeto 2.
 - Número incerto é `faixa(min, max)`. A calibração escolhe o valor dentro da faixa e grava em `data/tuning/`.
 - O `content/` compila os dados num `BeySpec` puro, que é o único formato que o sim conhece.
 
@@ -313,7 +313,7 @@ Cada comportamento vira um teste em `tests/fidelidade/`, com uma faixa de toler�
 | Unidade (Vitest) | matemática própria, contatos, cada `TipModel` | `npm test` |
 | Determinismo (Node) | mesma semente + mesmos comandos = mesmo hash de estado depois de N ticks; replays de referência em `tests/replays/` | `npm test` |
 | Determinismo (navegador) | a página de desenvolvimento `/tools/determinismo` roda os mesmos replays no navegador e compara com os hashes do Node | `npm run determinismo:navegador`, antes de cada marco |
-| Arquitetura | dependency-cruiser, lint (trig, `three` no sim, tamanho), zod em todo `data/` | `npm test` |
+| Arquitetura | tsc estrito, zod em todo `data/` e teste de fronteiras (imports entre blocos, tamanho de arquivo) **[emenda]** | `npm test` |
 | Fidelidade | os comportamentos da seção 7, com 200 sementes sem tela | `npm run fidelidade` |
 | Calibração | ajusta os parâmetros dentro das `faixa`, grava em `data/tuning/` e relata quais fontes pesaram | `npm run calibrar` |
 
@@ -341,10 +341,11 @@ Quando a física muda de propósito, `npm run replays:regerar` refaz os replays 
 Cada subprojeto ganha um plano próprio (`writing-plans`) e é implementado e verificado antes do próximo.
 
 - **0. Acervo de referências.** Feito: rips de jogos, dump convertido, malhas imprimíveis, medidas, vídeo, regras e mockups.
-- **1. Núcleo da física e esquema de peças.** É o primeiro plano.
-  - `core`, `sim`, `content`, os dados do slice e a bancada sem tela.
-  - Uma visão de depuração mínima: cilindros e mapa de altura em Three.js, em `tools/`.
-  - Terminado quando os comportamentos 1, 2, 3, 7, 9, 10, 18, 21, 22 e 23 passam com Pegasus × L-Drago no BB-10, e o determinismo passa. É o recorte original da fatia; o 9 e o 23 saem quase de graça com a bancada.
+- **1. Núcleo da física e esquema de peças.** **[emenda]** Dividido em dois planos:
+  - **1A, fundação e um pião:** `core`, `sim` (ponta × chão), `content`, os dados do slice, o pipeline das malhas e do mapa de altura, a bancada de um bey, os replays e uma visão de depuração mínima (cilindros e mapa de altura em Three.js, em `tools/`). Passa por três portões analíticos (rotação livre, força normal, pião pesado).
+  - **1B, batalha e calibração:** bey × bey e roda × parede (CCD), saídas e ring out, ES solta, bancada de 200 sementes, calibração e a página de determinismo do navegador.
+  - Terminado (fim do 1B) quando os comportamentos 1, 2, 3, 7, 9, 10, 18, 21, 22 e 23 passam com Pegasus × L-Drago no BB-10, e o determinismo passa. É o recorte original da fatia; o 9 e o 23 saem quase de graça com a bancada.
+  - **Teste de sensação** depois do 1B: dois beys se batendo com hitstop, faísca simples e som de rpm, com arte crua, para ele sentir a batalha antes do visual caprichado.
 - **2. Pipeline de modelos:** dump → `.glb` → contorno de contato.
 - **3. Render e VFX:** look C sobre A, giro com borrão, faíscas, rastros, câmera e replay.
 - **4. Partida e UI:** fluxo, lançamento, CPU, especial, HUD, Oficina e radar.
