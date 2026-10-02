@@ -34,6 +34,7 @@
 2. Material por amostra do contorno. A borracha da L-Drago II vem da própria malha: no dump, só ela tem duas malhas de corpo, e a de fora (`mesh0_CW_L_Drago2_1A_Mat`) é a borracha (Fandom, Energy Ring - L-Drago II: a borracha cobre "mostly covering the circumference" e parte do topo). Ela é a superfície de fora em 0,727 da volta. A regra antiga (raio ≥ 19,5 mm) foi rejeitada na execução: marcava 0,93 da volta e errava a borda de ataque de cada lobo, que é plástico duro.
 3. Saídas medidas no mapa de altura pelo content (não há arquivo novo do pipeline).
 4. A página de determinismo lê `tests/replays/*.json` por `import.meta.glob` (decisão documentada na tabela de fronteiras).
+5. Sleep out pela física (decidido na execução da Tarefa 4). Com o contorno tendo resposta de verdade, o bey que perde giro deita na borda, no ângulo de repouso do casco (~33–37° nos 4 beys). O atrito da borda tira o giro até `sem-giro`; deitado, isso dura de 0,25 s (Libra) a ~5 s (Pegasus) com o atrito de metal × plástico no meio da faixa. A spec só diz "parou de girar (sleep out)". O `tombou` (> 60° com o contorno no chão) fica para o bey virado.
 
 **Comandos.** A partir de `D:\beyblade\sim\` em Git Bash. `npx vitest run <arquivo>`; `npm test` (tsc + vitest, rápido); `npm run fidelidade` (lento, 200 sementes).
 
@@ -231,6 +232,10 @@ export function saidaNoAngulo(arena: Arena, angulo: number): number | null {
   }
   return null;
 }
+
+// claude---(sim-arena) a checagem que vira o fato 'saiu'
+/** O centro (x, z) já passou do raio de fora? */
+export const foraDaArena = (arena: Arena, x: number, z: number): boolean => Math.hypot(x, z) > arena.raioFora;
 ```
 
 `src/sim/comandos.ts`:
@@ -721,13 +726,18 @@ import type { Corpo } from '../../src/sim/corpo.ts';
 import { criarMundo, enfileirar, passo } from '../../src/sim/mundo.ts';
 import type { Fato } from '../../src/sim/comandos.ts';
 import { tabelaUniforme } from '../../src/sim/materiais.ts';
+import { contornoDeCilindros } from '../../src/content/contorno-bey.ts';
 import { specTeste, lancamentoParado } from './apoio.ts';
 
 /** Dois beys a 60 mm, um indo contra o outro, 1 m acima do chão (só caem; o chão não chega). */
-function emVoo(opcoes: { atrito: number; restituicao: number; omegaA: number; omegaB: number; sentidoB?: 1 | -1 }) {
+/** Faixa centrada no centro de massa (l = 20 mm): o choque frontal é central, sem torque. */
+const CENTRADO = contornoDeCilindros([{ raio: 0.022, y0: 0.016, y1: 0.024, material: 'metal' }]);
+
+function emVoo(opcoes: { atrito: number; restituicao: number; omegaA: number; omegaB: number; sentidoB?: 1 | -1; central?: boolean }) {
+  const contorno = opcoes.central ? { contorno: CENTRADO } : {};
   const m = criarMundo({
     chao: criarChaoPlano(-1),
-    beys: [specTeste(), specTeste({ sentido: opcoes.sentidoB ?? 1 })],
+    beys: [specTeste(contorno), specTeste({ ...contorno, sentido: opcoes.sentidoB ?? 1 })],
     semente: 1,
     materiais: tabelaUniforme({ atrito: opcoes.atrito, restituicao: opcoes.restituicao }),
   });
@@ -767,9 +777,12 @@ describe('choque bey × bey em voo (portão 4)', () => {
     expect(energiaSemQueda(m.corpos)).toBeLessThanOrEqual(E0 * (1 + 1e-9));
   });
 
-  it('sem atrito e sem giro, a velocidade relativa de separação é e vezes a de aproximação', () => {
+  it('sem atrito, a velocidade relativa de separação é e vezes a de aproximação', () => {
+    // Choque central (faixa centrada no centro de massa): com o ponto fora da altura do centro, parte
+    // do impulso vira rotação e a conta fechada não vale. Giro pequeno só para não contar como parado
+    // (GIRO_MINIMO); sem atrito, o giro não entra no impulso normal.
     for (const e of [0, 0.5, 0.9]) {
-      const m = emVoo({ atrito: 0, restituicao: e, omegaA: 0, omegaB: 0 });
+      const m = emVoo({ atrito: 0, restituicao: e, omegaA: 10, omegaB: 10, central: true });
       rodar(m, 80);
       const [a, b] = m.corpos as [Corpo, Corpo];
       const separacao = b.v.x - a.v.x; // antes: −2 m/s
