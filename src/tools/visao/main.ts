@@ -1,6 +1,7 @@
 // claude---(visao-batalha)
 // Visão de batalha: dois beys no BB-10, com rastro, contato da ponta, choques e HUD do placar.
-// Teclas: Espaço pausa · R relança · 1–4 bey vermelho · Shift+1–4 bey azul · L câmera lenta (×0,1).
+// Teclas: Espaço pausa · R relança (semente nova) · Shift+R repete a semente · 1–4 bey vermelho ·
+// Shift+1–4 bey azul · L câmera lenta (×0,1).
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -49,8 +50,13 @@ let beys: THREE.Group[] = [];
 let pausado = false;
 let lento = false;
 
-function lancar(): void {
-  rodada = novaRodada(ctx, ids[indices[0]] as string, ids[indices[1]] as string);
+// claude---(batalha-semente) cada lançamento sorteia uma semente; a semente fica no HUD para repetir
+const sementeNova = (): number => (crypto.getRandomValues(new Uint32Array(1))[0] as number) % 1000000;
+let semente = sementeNova();
+
+function lancar(repetir = false): void {
+  if (!repetir) semente = sementeNova();
+  rodada = novaRodada(ctx, ids[indices[0]] as string, ids[indices[1]] as string, semente);
   for (const b of beys) cena.remove(b);
   beys = rodada.specs.map((spec, lado) => grupoBey(spec, CORES[lado] as number));
   cena.add(...beys);
@@ -60,7 +66,7 @@ function lancar(): void {
 
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Space') pausado = !pausado;
-  else if (e.code === 'KeyR') lancar();
+  else if (e.code === 'KeyR') lancar(e.shiftKey);
   else if (e.code === 'KeyL') lento = !lento;
   else if (/^Digit[1-9]$/.test(e.code) && Number(e.code.slice(5)) <= ids.length) {
     indices[e.shiftKey ? 1 : 0] = Number(e.code.slice(5)) - 1;

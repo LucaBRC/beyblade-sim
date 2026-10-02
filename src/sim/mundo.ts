@@ -5,7 +5,7 @@
 // claude---(sim-impulsos) as fases separadas deixam os contatos de vários corpos no mesmo laço
 
 import { v, add, scale, dot, UP } from '../core/vec3.ts';
-import { fromTo, rotate } from '../core/quat.ts';
+import { fromTo, rotate, mul, fromAxisAngle } from '../core/quat.ts';
 import { criarPrng } from '../core/prng.ts';
 import type { Prng } from '../core/prng.ts';
 import { hashNumeros } from '../core/hash.ts';
@@ -73,7 +73,8 @@ function lancar(m: Mundo, c: Corpo, p: LaunchParams): void {
   const d = v(Math.cos(p.direcao), 0, Math.sin(p.direcao));
   const u = add(scale(d, Math.sin(p.inclinacao)), scale(UP, Math.cos(p.inclinacao)));
   const fundo = v(p.x, m.chao.altura(p.x, p.z) + p.alturaQueda, p.z);
-  c.q = fromTo(UP, u);
+  // claude---(fase-lancamento) a fase gira a roda em torno do próprio eixo antes de inclinar
+  c.q = p.fase ? mul(fromTo(UP, u), fromAxisAngle(UP, p.fase)) : fromTo(UP, u);
   c.p = add(fundo, scale(u, c.spec.l));
   c.v = scale(d, p.velocidade);
   // giro direito (sentido +1) é horário visto de cima: ω aponta para baixo do eixo

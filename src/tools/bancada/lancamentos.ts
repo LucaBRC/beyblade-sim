@@ -31,7 +31,8 @@ export function lancamento(spec: BeySpec, lado: 0 | 1, estilo: Estilo, omegaLanc
   return { x, z: 0, inclinacao: e.inclinacao, direcao, velocidade: e.velocidade, omega: e.fracaoGiro * omegaLancador, alturaQueda: 0.01 };
 }
 
-/** ±5 mm na posição, ±3° na inclinação e na direção, ±8% no giro e na velocidade. */
+/** ±5 mm na posição, ±3° na inclinação e na direção, ±8% no giro e na velocidade, e a fase da roda
+ * numa volta inteira (que parte do metal encara o outro bey). */
 export function perturbar(p: LaunchParams, prng: Prng): LaunchParams {
   const u = (): number => 2 * proximo(prng) - 1;
   return {
@@ -42,5 +43,6 @@ export function perturbar(p: LaunchParams, prng: Prng): LaunchParams {
     direcao: p.direcao + 3 * grau * u(),
     omega: p.omega * (1 + 0.08 * u()),
     velocidade: p.velocidade * (1 + 0.08 * u()),
+    fase: 2 * Math.PI * proximo(prng), // claude---(fase-lancamento) sorteio por último: os outros não mudam
   };
 }

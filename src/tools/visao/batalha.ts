@@ -20,7 +20,8 @@ import { contatoEntreBeys } from '../../sim/contato-beys.ts';
 import type { TabelaMateriais } from '../../sim/materiais.ts';
 import { criarMundo, enfileirar, passo, DT } from '../../sim/mundo.ts';
 import type { Mundo } from '../../sim/mundo.ts';
-import { lancamento } from '../bancada/lancamentos.ts';
+import { lancamento, perturbar } from '../bancada/lancamentos.ts';
+import { criarPrng } from '../../core/prng.ts';
 
 export interface Contexto {
   readonly dados: Dados;
@@ -33,6 +34,8 @@ export interface Contexto {
 
 export interface Rodada {
   readonly mundo: Mundo;
+  /** claude---(batalha-semente) a semente da rodada: a mesma repete a partida */
+  readonly semente: number;
   readonly specs: readonly [BeySpec, BeySpec];
   readonly fatos: Fato[];
   /** null enquanto ninguém foi eliminado (ou se não há regras) */
@@ -51,14 +54,19 @@ export function criarContexto(dados: Dados, estadio = 'bb10'): Contexto {
   };
 }
 
-/** Rodada nova: bey `vermelho` (lado 0) e bey `azul` (lado 1), lançamento normal, sem perturbação. */
-export function novaRodada(ctx: Contexto, vermelho: string, azul: string): Rodada {
+// claude---(batalha-semente) antes era sempre a semente 1 sem perturbação: toda rodada saía igual
+/**
+ * Rodada nova: bey `vermelho` (lado 0) e bey `azul` (lado 1), lançamento normal perturbado pela semente
+ * (posição, ângulo, direção, força, giro e fase da roda), na mesma ordem da bancada (rodarDuelo).
+ */
+export function novaRodada(ctx: Contexto, vermelho: string, azul: string, semente: number): Rodada {
   const specs: [BeySpec, BeySpec] = [compilarBey(vermelho, ctx.dados), compilarBey(azul, ctx.dados)];
-  const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente: 1, materiais: ctx.materiais, arena: ctx.arena });
+  const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena });
+  const prng = criarPrng(semente);
   specs.forEach((spec, lado) =>
-    enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador) }),
+    enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }),
   );
-  return { mundo, specs, fatos: [], resultado: null };
+  return { mundo, semente, specs, fatos: [], resultado: null };
 }
 
 /** Avança um tick. Devolve os choques do tick (o ponto é recalculado logo depois do passo). */

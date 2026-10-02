@@ -37,8 +37,8 @@ export function textoHud(r: Rodada, regras: Regras | null, estado: { pausado: bo
   return [
     linha(0),
     linha(1),
-    `t ${(r.mundo.tick * DT).toFixed(2)} s · tick ${r.mundo.tick}${estado.pausado ? ' · PAUSA' : ''}${estado.lento ? ' · ×0,1' : ''}`,
+    `t ${(r.mundo.tick * DT).toFixed(2)} s · tick ${r.mundo.tick} · semente ${r.semente}${estado.pausado ? ' · PAUSA' : ''}${estado.lento ? ' · ×0,1' : ''}`, // claude---(batalha-semente)
     linhaDoFim(r, regras),
-    `Espaço pausa · R relança · 1–${estado.total} vermelho · Shift+1–${estado.total} azul · L lento`,
+    `Espaço pausa · R relança (semente nova) · Shift+R repete · 1–${estado.total} vermelho · Shift+1–${estado.total} azul · L lento`,
   ].join('\n');
 }

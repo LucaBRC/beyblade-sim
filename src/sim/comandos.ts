@@ -18,6 +18,9 @@ export interface LaunchParams {
   readonly omega: number;
   /** altura do fundo da ponta acima do chão no lançamento, m */
   readonly alturaQueda: number;
+  // claude---(fase-lancamento)
+  /** quanto a roda sai girada em torno do próprio eixo, rad: que parte do metal aponta para onde. Padrão 0 */
+  readonly fase?: number;
 }
 
 export interface ComandoLancar {

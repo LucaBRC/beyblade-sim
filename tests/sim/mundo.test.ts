@@ -6,6 +6,8 @@ import { criarMundo, enfileirar, passo, hashMundo, inclinacao, DT, GRAVIDADE } f
 import { tabelaUniforme } from '../../src/sim/materiais.ts';
 import type { Fato } from '../../src/sim/comandos.ts';
 import { specTeste, lancamentoParado } from './apoio.ts';
+import { v } from '../../src/core/vec3.ts';
+import { rotate } from '../../src/core/quat.ts';
 
 const grau = Math.PI / 180;
 
@@ -85,3 +87,20 @@ describe('mundo', () => {
     expect(hashMundo(rodar(1, 7).m)).not.toBe(hashMundo(rodar(1, 8).m));
   });
 });
+
+// claude---(fase-lancamento) a fase gira a roda em torno do próprio eixo, sem mexer no eixo
+describe('lançamento com fase', () => {
+  it('em pé, a fase gira o x do corpo em torno da vertical; o eixo continua em pé', () => {
+    for (const fase of [0, 1, 4]) {
+      const m = criarMundo({ chao: criarChaoPlano(0), beys: [specTeste()], semente: 1 });
+      enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { ...lancamentoParado(0), fase } }); // sem giro: o tick não gira a roda
+      passo(m);
+      const c = m.corpos[0]!;
+      const x = rotate(c.q, v(1, 0, 0));
+      expect(x.x).toBeCloseTo(Math.cos(fase), 6);
+      expect(x.z).toBeCloseTo(-Math.sin(fase), 6);
+      expect(eixo(c).y).toBeCloseTo(1, 6);
+    }
+  });
+});
+

@@ -43,6 +43,12 @@ describe('lançamentos', () => {
       expect(Math.abs(p.direcao - base.direcao)).toBeLessThanOrEqual(3 * grau);
       expect(Math.abs(p.omega / base.omega - 1)).toBeLessThanOrEqual(0.08);
       expect(Math.abs(p.velocidade / base.velocidade - 1)).toBeLessThanOrEqual(0.08);
+      // claude---(fase-lancamento) a roda sai numa posição qualquer da volta
+      expect(p.fase).toBeGreaterThanOrEqual(0);
+      expect(p.fase).toBeLessThan(2 * Math.PI);
     }
+    const fases = Array.from({ length: 200 }, (_, s) => perturbar(base, criarPrng(s + 1)).fase as number);
+    expect(Math.min(...fases)).toBeLessThan(0.2);
+    expect(Math.max(...fases)).toBeGreaterThan(2 * Math.PI - 0.2);
   });
 });
