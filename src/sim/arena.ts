@@ -29,3 +29,7 @@ export function saidaNoAngulo(arena: Arena, angulo: number): number | null {
   }
   return null;
 }
+
+// claude---(sim-arena) a checagem que vira o fato 'saiu'
+/** O centro (x, z) já passou do raio de fora? */
+export const foraDaArena = (arena: Arena, x: number, z: number): boolean => Math.hypot(x, z) > arena.raioFora;

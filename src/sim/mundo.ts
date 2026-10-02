@@ -1,8 +1,10 @@
 // claude---(sim-mundo)
-// O mundo da simulação e o passo fixo de 2 kHz. Ordem do passo, para cada corpo ativo:
-// gravidade → contato da ponta (impulsos) → arrasto do ar → posição → rotação livre exata → parada.
+// O mundo da simulação e o passo fixo de 2 kHz. Ordem do passo:
+// gravidade em todos → contatos de todos, resolvidos juntos (impulsos.ts) → para cada corpo: arrasto do
+// ar → posição → rotação livre exata → saiu da arena? → parou?
+// claude---(sim-impulsos) as fases separadas deixam os contatos de vários corpos no mesmo laço
 
-import { v, add, sub, scale, dot, len, UP } from '../core/vec3.ts';
+import { v, add, scale, dot, UP } from '../core/vec3.ts';
 import { fromTo, rotate } from '../core/quat.ts';
 import { criarPrng } from '../core/prng.ts';
 import type { Prng } from '../core/prng.ts';
@@ -10,11 +12,20 @@ import { hashNumeros } from '../core/hash.ts';
 import type { BeySpec } from './bey-spec.ts';
 import type { Chao } from './chao.ts';
 import type { Comando, Fato, LaunchParams } from './comandos.ts';
+import type { Arena } from './arena.ts';
+import { foraDaArena, saidaNoAngulo } from './arena.ts';
+import type { TabelaMateriais } from './materiais.ts';
+import { tabelaUniforme } from './materiais.ts';
+import type { ContatoImpulso } from './impulsos.ts';
+import { resolverContatos } from './impulsos.ts';
 import { criarCorpo, eixo, giro, inercia } from './corpo.ts';
 import type { Corpo } from './corpo.ts';
-import { aplicarArrasto, resolverContatoChao } from './contato-chao.ts';
+import { aplicarArrasto, contatoDaPonta, contatoDoContorno } from './contato-chao.ts';
 import { fluxoLivre } from './fluxo-livre.ts';
-import { MODELOS } from './tips/index.ts';
+import { contatoRodaChao } from './contato-roda-chao.ts';
+import type { ContatoRoda } from './contato-roda-chao.ts';
+import { contatoEntreBeys } from './contato-beys.ts';
+import type { Material } from './bey-spec.ts';
 
 export const DT = 1 / 2000;
 export const GRAVIDADE = 9.81;
@@ -27,10 +38,29 @@ export interface Mundo {
   readonly chao: Chao;
   readonly fila: Comando[];
   readonly prng: Prng;
+  /** coeficientes por par de materiais (contorno × chão e bey × bey) */
+  readonly materiais: TabelaMateriais;
+  /** null: ninguém sai */
+  readonly arena: Arena | null;
+  /** pares (i·n + j, i < j) que tiveram impulso no tick anterior: o choque é o primeiro tick de uma sequência */
+  emContato: ReadonlySet<number>;
 }
 
-export function criarMundo(opcoes: { chao: Chao; beys: readonly BeySpec[]; semente: number }): Mundo {
-  return { tick: 0, corpos: opcoes.beys.map(criarCorpo), chao: opcoes.chao, fila: [], prng: criarPrng(opcoes.semente) };
+export interface OpcoesMundo {
+  readonly chao: Chao;
+  readonly beys: readonly BeySpec[];
+  readonly semente: number;
+  /** padrão: sem atrito e sem quique */
+  readonly materiais?: TabelaMateriais;
+  readonly arena?: Arena;
+}
+
+export function criarMundo(opcoes: OpcoesMundo): Mundo {
+  return {
+    tick: 0, corpos: opcoes.beys.map(criarCorpo), chao: opcoes.chao, fila: [], prng: criarPrng(opcoes.semente),
+    materiais: opcoes.materiais ?? tabelaUniforme({ atrito: 0, restituicao: 0 }), arena: opcoes.arena ?? null,
+    emContato: new Set(),
+  };
 }
 
 export function enfileirar(m: Mundo, c: Comando): void {
@@ -52,16 +82,9 @@ function lancar(m: Mundo, c: Corpo, p: LaunchParams): void {
   c.contato = null;
 }
 
-/** A roda de metal encostou no chão? (o contato de verdade da roda vem no 1B) */
-function rodaNoChao(m: Mundo, c: Corpo): boolean {
-  const u = eixo(c);
-  const lateral = sub(UP, scale(u, dot(UP, u)));
-  const s = len(lateral);
-  if (s < 1e-9) return false;
-  const base = add(c.p, scale(u, c.spec.roda.alturaBase - c.spec.l));
-  const ponto = sub(base, scale(lateral, c.spec.roda.raio / s));
-  return ponto.y < m.chao.altura(ponto.x, ponto.z);
-}
+// claude---(sim-roda-chao) tombou = inclinado demais com o contorno no chão
+/** acima disso (rad), com o contorno encostando no chão, o bey é dado como tombado */
+export const INCLINACAO_TOMBO = (60 * Math.PI) / 180;
 
 /** Avança um tick e devolve os fatos dele. */
 export function passo(m: Mundo): Fato[] {
@@ -70,15 +93,57 @@ export function passo(m: Mundo): Fato[] {
     lancar(m, m.corpos[cmd.corpo] as Corpo, cmd.params);
     fatos.push({ tick: m.tick, tipo: 'lancou', corpo: cmd.corpo });
   }
+  const ativos = m.corpos.filter((c) => c.ativo);
+  for (const c of ativos) c.v = v(c.v.x, c.v.y - GRAVIDADE * DT, c.v.z);
+
+  // contatos de todos os corpos: a ponta primeiro (com um corpo só, a ordem do 1A)
+  const materialChao = m.arena?.material ?? 'plastico';
+  const contatos: ContatoImpulso[] = [];
+  const indicePonta = new Map<Corpo, number>();
+  const rodas = new Map<Corpo, ContatoRoda | null>();
+  for (const c of ativos) {
+    const ponta = contatoDaPonta(c, m.chao);
+    if (ponta) indicePonta.set(c, contatos.push(ponta) - 1);
+    const roda = contatoRodaChao(c, m.chao);
+    rodas.set(c, roda);
+    if (roda) contatos.push(contatoDoContorno(c, roda, m.materiais, materialChao));
+  }
+  // claude---(sim-beys) bey × bey, depois dos contatos com o chão
+  const n = m.corpos.length;
+  const pares: { chave: number; i: number; j: number; indice: number; materiais: readonly [Material, Material] }[] = [];
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const a = m.corpos[i] as Corpo, b = m.corpos[j] as Corpo;
+      if (!a.ativo || !b.ativo) continue;
+      const k = contatoEntreBeys(a, b, m.materiais, DT);
+      if (k) pares.push({ chave: i * n + j, i, j, indice: contatos.push(k.contato) - 1, materiais: k.materiais });
+    }
+  }
+  const impulsos = resolverContatos(contatos, DT);
+  const agora = new Set<number>();
+  for (const p of pares) {
+    const jn = impulsos[p.indice] as number;
+    if (jn <= 0) continue;
+    agora.add(p.chave);
+    if (!m.emContato.has(p.chave)) fatos.push({ tick: m.tick, tipo: 'choque', a: p.i, b: p.j, impulso: jn, materiais: p.materiais });
+  }
+  m.emContato = agora;
+
   m.corpos.forEach((c, i) => {
     if (!c.ativo) return;
-    c.v = v(c.v.x, c.v.y - GRAVIDADE * DT, c.v.z);
-    const k = MODELOS[c.spec.ponta.forma].contato(c, m.chao);
-    c.contato = k ? { ponto: k.ponto, normal: k.normal, N: resolverContatoChao(c, k, DT) } : null;
+    const ip = indicePonta.get(c);
+    const kp = ip === undefined ? null : (contatos[ip] as ContatoImpulso);
+    c.contato = kp ? { ponto: kp.ponto, normal: kp.normal, N: (impulsos[ip as number] as number) / DT } : null;
     aplicarArrasto(c, DT);
     c.p = add(c.p, scale(c.v, DT));
     c.q = fluxoLivre(c.q, c.L, c.spec.I1, c.spec.I3, DT);
-    const motivo = Math.abs(giro(c)) < GIRO_MINIMO ? 'sem-giro' : rodaNoChao(m, c) ? 'tombou' : null;
+    if (m.arena && foraDaArena(m.arena, c.p.x, c.p.z)) {
+      c.ativo = false;
+      fatos.push({ tick: m.tick, tipo: 'saiu', corpo: i, saida: saidaNoAngulo(m.arena, Math.atan2(c.p.z, c.p.x)) });
+      return;
+    }
+    const tombou = inclinacao(c) > INCLINACAO_TOMBO && rodas.get(c) != null;
+    const motivo = Math.abs(giro(c)) < GIRO_MINIMO ? 'sem-giro' : tombou ? 'tombou' : null;
     if (motivo) {
       c.ativo = false;
       fatos.push({ tick: m.tick, tipo: 'parou', corpo: i, motivo });
@@ -94,6 +159,8 @@ export function hashMundo(m: Mundo): string {
   for (const c of m.corpos) {
     numeros.push(c.ativo ? 1 : 0, c.p.x, c.p.y, c.p.z, c.v.x, c.v.y, c.v.z, c.q.x, c.q.y, c.q.z, c.q.w, c.L.x, c.L.y, c.L.z);
   }
+  // claude---(sim-beys) vazio no solo: os hashes do 1A não mudam
+  numeros.push(...[...m.emContato].sort((x, y) => x - y));
   return hashNumeros(numeros);
 }
 
