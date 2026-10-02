@@ -53,8 +53,8 @@ describe('compilarBey', () => {
     expect(s.ponta.raioGiro).toBeCloseTo(0.0003, 12);
     expect(s.ponta.anguloTransicao).toBeCloseTo((2 * Math.PI) / 180, 12);
     expect(s.ponta.solta).toBe(false);
-    expect(s.ar.k1).toBeCloseTo(5.5e-7, 15);
-    expect(s.ar.k2).toBeCloseTo(1e-9, 15);
+    // claude---(ar-geometrico) c = 1,935·ρ·√ν·r⁴·arFormato, r = 23 mm, arFormato = √8 (média geométrica de [1, 8]); detalhes em arrasto-ar.test.ts
+    expect(s.ar.c).toBeCloseTo(1.935 * 1.204 * Math.sqrt(1.516e-5) * 0.023 ** 4 * Math.sqrt(8), 18);
     expect(s.restituicao).toBeCloseTo(0.25, 12);
     expect(s.sentido).toBe(1);
   });

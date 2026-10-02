@@ -89,8 +89,7 @@ const CHAVES_PAR: readonly ChavePar[] = [
 
 
 export const esquemaFisica: z.ZodType<Fisica> = z.strictObject({
-  arK1: esquemaValor,
-  arK2: esquemaValor,
+  arFormato: esquemaValor, // claude---(ar-geometrico)
   restituicao: esquemaValor,
   anguloTransicaoFlat: esquemaValor,
   lancadorRpm: esquemaValor,

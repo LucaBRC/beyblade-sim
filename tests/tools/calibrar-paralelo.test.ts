@@ -63,7 +63,7 @@ describe('calibração paralela: busca assíncrona e opções', () => {
     expect(lerOpcoes(['--workers', '0']).workers).toBe(0);
     expect(lerOpcoes(['--workers', '3']).chaves).toBeNull();
     expect(() => lerOpcoes(['--rapido'])).toThrow('--saida');
-    expect(lerOpcoes(['--rapido', '--saida', 'x.ts'])).toMatchObject({ rapido: true, iteracoes: 2, tetoSegundos: 30, chaves: ['fisica.arK1'] });
+    expect(lerOpcoes(['--rapido', '--saida', 'x.ts'])).toMatchObject({ rapido: true, iteracoes: 2, tetoSegundos: 30, chaves: ['fisica.arFormato'] });
     expect(() => lerOpcoes(['--workers', 'abc'])).toThrow('inválido');
   });
 });
