@@ -108,15 +108,16 @@ describe('chão: otimização sem mudar bits', () => {
     expect(Object.is(s.altura, velho.altura(0.003, 0.004))).toBe(true);
   });
 
-  it('plano e inclinado: alturaENormal igual a altura e normal', () => {
+  it(`plano e inclinado: alturaENormal igual a altura e normal nos bits (${PONTOS} pontos cada)`, () => {
     for (const c of [criarChaoPlano(0.02), criarChaoInclinado(0.5, -0.2, 0.01)]) {
       const s: AmostraChao = { altura: 0, nx: 0, ny: 0, nz: 0 };
       const r = sorteio(3);
-      for (let i = 0; i < 1000; i++) {
+      for (let i = 0; i < PONTOS; i++) {
         const x = r() - 0.5, z = r() - 0.5;
         amostrarChao(c, x, z, s);
         const n = c.normal(x, z);
-        expect([s.altura, s.nx, s.ny, s.nz]).toEqual([c.altura(x, z), n.x, n.y, n.z]);
+        const iguais = Object.is(s.altura, c.altura(x, z)) && Object.is(s.nx, n.x) && Object.is(s.ny, n.y) && Object.is(s.nz, n.z);
+        if (!iguais) throw new Error(`alturaENormal difere de altura/normal em (${x}, ${z})`);
       }
     }
   });
