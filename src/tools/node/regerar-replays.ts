@@ -12,18 +12,27 @@ import type { Replay } from '../replay.ts';
 
 const RAIZ = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
 
-/** Entradas dos replays de referência. Replay novo: uma entrada aqui. */
-const REFERENCIAS: Record<string, Omit<Replay, 'hashes'>> = {
-  'solo-pegasus': {
-    beys: ['storm-pegasus-105rf'],
+/** Um bey sozinho no BB-10, lançado como na bancada (10°, 0,5 m/s, 576 rad/s, x = 120 mm). */
+// claude---(replays-4-beys) os 4 beys cobrem as duas pontas (disco e bola) e os dois sentidos de giro
+function solo(bey: string, direcao: number): Omit<Replay, 'hashes'> {
+  return {
+    beys: [bey],
     estadio: 'bb10',
     semente: 1,
     ticks: 20000,
     comandos: [{
       tick: 0, tipo: 'lancar', corpo: 0,
-      params: { x: 0.12, z: 0, inclinacao: 0.1745, direcao: 1.5708, velocidade: 0.5, omega: 576, alturaQueda: 0.01 },
+      params: { x: 0.12, z: 0, inclinacao: 0.1745, direcao, velocidade: 0.5, omega: 576, alturaQueda: 0.01 },
     }],
-  },
+  };
+}
+
+/** Entradas dos replays de referência. Replay novo: uma entrada aqui. */
+const REFERENCIAS: Record<string, Omit<Replay, 'hashes'>> = {
+  'solo-pegasus': solo('storm-pegasus-105rf', 1.5708),
+  'solo-ldrago': solo('meteo-l-drago-lw105lf', -1.5708), // giro esquerdo: lançado espelhado
+  'solo-leone': solo('rock-leone-145wb', 1.5708),
+  'solo-libra': solo('flame-libra-t125es', 1.5708),
 };
 
 const dados = await carregarDadosNode(RAIZ);

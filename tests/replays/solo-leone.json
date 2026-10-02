@@ -1,0 +1,106 @@
+{
+  "beys": [
+    "rock-leone-145wb"
+  ],
+  "estadio": "bb10",
+  "semente": 1,
+  "ticks": 20000,
+  "comandos": [
+    {
+      "tick": 0,
+      "tipo": "lancar",
+      "corpo": 0,
+      "params": {
+        "x": 0.12,
+        "z": 0,
+        "inclinacao": 0.1745,
+        "direcao": 1.5708,
+        "velocidade": 0.5,
+        "omega": 576,
+        "alturaQueda": 0.01
+      }
+    }
+  ],
+  "hashes": [
+    {
+      "tick": 1000,
+      "hash": "e130bd9c"
+    },
+    {
+      "tick": 2000,
+      "hash": "2f85615f"
+    },
+    {
+      "tick": 3000,
+      "hash": "0353a603"
+    },
+    {
+      "tick": 4000,
+      "hash": "db71ad00"
+    },
+    {
+      "tick": 5000,
+      "hash": "7e7b7f59"
+    },
+    {
+      "tick": 6000,
+      "hash": "1efd2504"
+    },
+    {
+      "tick": 7000,
+      "hash": "071ad5b1"
+    },
+    {
+      "tick": 8000,
+      "hash": "908997eb"
+    },
+    {
+      "tick": 9000,
+      "hash": "c785e43a"
+    },
+    {
+      "tick": 10000,
+      "hash": "dfdaa271"
+    },
+    {
+      "tick": 11000,
+      "hash": "0cf01133"
+    },
+    {
+      "tick": 12000,
+      "hash": "bc6c6b67"
+    },
+    {
+      "tick": 13000,
+      "hash": "2412634f"
+    },
+    {
+      "tick": 14000,
+      "hash": "25c7a9e4"
+    },
+    {
+      "tick": 15000,
+      "hash": "cc20361f"
+    },
+    {
+      "tick": 16000,
+      "hash": "206779fe"
+    },
+    {
+      "tick": 17000,
+      "hash": "bb84f921"
+    },
+    {
+      "tick": 18000,
+      "hash": "19a126c4"
+    },
+    {
+      "tick": 19000,
+      "hash": "bec369c3"
+    },
+    {
+      "tick": 20000,
+      "hash": "708e7abc"
+    }
+  ]
+}

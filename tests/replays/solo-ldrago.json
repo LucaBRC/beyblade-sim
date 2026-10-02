@@ -1,0 +1,106 @@
+{
+  "beys": [
+    "meteo-l-drago-lw105lf"
+  ],
+  "estadio": "bb10",
+  "semente": 1,
+  "ticks": 20000,
+  "comandos": [
+    {
+      "tick": 0,
+      "tipo": "lancar",
+      "corpo": 0,
+      "params": {
+        "x": 0.12,
+        "z": 0,
+        "inclinacao": 0.1745,
+        "direcao": -1.5708,
+        "velocidade": 0.5,
+        "omega": 576,
+        "alturaQueda": 0.01
+      }
+    }
+  ],
+  "hashes": [
+    {
+      "tick": 1000,
+      "hash": "e3bdcc60"
+    },
+    {
+      "tick": 2000,
+      "hash": "eea57447"
+    },
+    {
+      "tick": 3000,
+      "hash": "4246141f"
+    },
+    {
+      "tick": 4000,
+      "hash": "2d1c4077"
+    },
+    {
+      "tick": 5000,
+      "hash": "784e7b23"
+    },
+    {
+      "tick": 6000,
+      "hash": "6d91a26f"
+    },
+    {
+      "tick": 7000,
+      "hash": "f3c284cb"
+    },
+    {
+      "tick": 8000,
+      "hash": "adde4027"
+    },
+    {
+      "tick": 9000,
+      "hash": "b2520c05"
+    },
+    {
+      "tick": 10000,
+      "hash": "932dcb73"
+    },
+    {
+      "tick": 11000,
+      "hash": "46941389"
+    },
+    {
+      "tick": 12000,
+      "hash": "a43f75bf"
+    },
+    {
+      "tick": 13000,
+      "hash": "47e90e2d"
+    },
+    {
+      "tick": 14000,
+      "hash": "66835cfb"
+    },
+    {
+      "tick": 15000,
+      "hash": "5ea8c321"
+    },
+    {
+      "tick": 16000,
+      "hash": "3275ee57"
+    },
+    {
+      "tick": 17000,
+      "hash": "38ba4e9e"
+    },
+    {
+      "tick": 18000,
+      "hash": "5a222355"
+    },
+    {
+      "tick": 19000,
+      "hash": "2f1da7f8"
+    },
+    {
+      "tick": 20000,
+      "hash": "47c5de03"
+    }
+  ]
+}

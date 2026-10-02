@@ -1,0 +1,106 @@
+{
+  "beys": [
+    "flame-libra-t125es"
+  ],
+  "estadio": "bb10",
+  "semente": 1,
+  "ticks": 20000,
+  "comandos": [
+    {
+      "tick": 0,
+      "tipo": "lancar",
+      "corpo": 0,
+      "params": {
+        "x": 0.12,
+        "z": 0,
+        "inclinacao": 0.1745,
+        "direcao": 1.5708,
+        "velocidade": 0.5,
+        "omega": 576,
+        "alturaQueda": 0.01
+      }
+    }
+  ],
+  "hashes": [
+    {
+      "tick": 1000,
+      "hash": "9e9747b9"
+    },
+    {
+      "tick": 2000,
+      "hash": "ef322cea"
+    },
+    {
+      "tick": 3000,
+      "hash": "21eef7e3"
+    },
+    {
+      "tick": 4000,
+      "hash": "323d31e2"
+    },
+    {
+      "tick": 5000,
+      "hash": "c6160256"
+    },
+    {
+      "tick": 6000,
+      "hash": "d0a86cee"
+    },
+    {
+      "tick": 7000,
+      "hash": "2654ea18"
+    },
+    {
+      "tick": 8000,
+      "hash": "ea57b5a5"
+    },
+    {
+      "tick": 9000,
+      "hash": "d92658d1"
+    },
+    {
+      "tick": 10000,
+      "hash": "8c6be274"
+    },
+    {
+      "tick": 11000,
+      "hash": "2b2c8db7"
+    },
+    {
+      "tick": 12000,
+      "hash": "a58bbd6a"
+    },
+    {
+      "tick": 13000,
+      "hash": "d70a2125"
+    },
+    {
+      "tick": 14000,
+      "hash": "c6e4e28a"
+    },
+    {
+      "tick": 15000,
+      "hash": "e627e706"
+    },
+    {
+      "tick": 16000,
+      "hash": "78456a9b"
+    },
+    {
+      "tick": 17000,
+      "hash": "25135c10"
+    },
+    {
+      "tick": 18000,
+      "hash": "7244c933"
+    },
+    {
+      "tick": 19000,
+      "hash": "4f5fc406"
+    },
+    {
+      "tick": 20000,
+      "hash": "5c082332"
+    }
+  ]
+}
