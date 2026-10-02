@@ -34,7 +34,7 @@ Mudar um contrato é mudar a arquitetura: faça num commit próprio e rode `npm 
 | `tests/arquitetura/fronteiras` | import que cruza bloco errado, pacote proibido, arquivo com mais de 200 linhas, pasta fora de bloco |
 | portões analíticos (`tests/sim/fluxo-livre`, `contato`, `giroscopio`) | física que deixou de bater com a fórmula fechada |
 | esquemas zod (`tests/content`) | dado sem fonte, unidade errada, peça que não existe (`arquivo → campo`) |
-| replays (`tests/replays`) | qualquer mudança no resultado da simulação, até no último bit |
+| replays (`tests/replays`) | qualquer mudança no resultado dos 4 beys sozinhos no BB-10 (física, peça ou dado), até no último bit; cenário novo = 1 linha em `src/tools/node/regerar-replays.ts` |
 
 Replay quebrou e a mudança na física foi de propósito: `npm run replays:regerar` e commit junto.
 
