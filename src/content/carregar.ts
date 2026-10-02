@@ -4,6 +4,8 @@ import type { z } from 'zod';
 import type { AlturasGeradas, ContornoGerado, Geometria } from './formatos-gerados.ts';
 import type { Valor } from './autoria.ts';
 import * as esq from './esquemas.ts';
+import { esquemaArcade } from './arcade.ts'; // claude---(catalogo)
+import type { Arcade } from './arcade.ts'; // claude---(catalogo)
 import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, Regras, Tip, Track } from './tipos.ts';
 import type { EstadioLab } from './tipos-lab.ts'; // claude---(arena-lab)
 import { esquemaEstadioLab } from './esquema-lab.ts';
@@ -26,6 +28,8 @@ export interface Dados {
   regras: Regras | null;
   /** claude---(vfx) limiares dos níveis de impacto do VFX (data/vfx/impactos.ts); null se o arquivo não existe */
   vfx: esq.VfxImpactos | null;
+  /** claude---(catalogo) botões de jogo (data/arcade.ts); null se o arquivo não existe */
+  arcade: Arcade | null;
   /** calibração: chave → valor em SI (vale para toda faixa com essa chave) */
   tuning: Record<string, number>;
   /** `arquivo → campo: mensagem` */
@@ -42,7 +46,7 @@ interface Achados {
 type ChaveMapa = keyof Achados;
 
 // Ordem importa: `.alturas.gerado.ts` precisa vir antes de `<id>.ts` em estadios/.
-const ROTAS: { re: RegExp; destino: ChaveMapa | 'fisica' | 'regras' | 'tuning' | 'vfx'; esquema: z.ZodType }[] = [
+const ROTAS: { re: RegExp; destino: ChaveMapa | 'fisica' | 'regras' | 'tuning' | 'vfx' | 'arcade'; esquema: z.ZodType }[] = [ // claude---(catalogo)
   { re: /^data\/parts\/faces\/([^/.]+)\.ts$/, destino: 'faces', esquema: esq.esquemaFace },
   { re: /^data\/parts\/clear-wheels\/([^/.]+)\.ts$/, destino: 'clearWheels', esquema: esq.esquemaClearWheel },
   { re: /^data\/parts\/metal-wheels\/([^/.]+)\.ts$/, destino: 'metalWheels', esquema: esq.esquemaMetalWheel },
@@ -58,6 +62,7 @@ const ROTAS: { re: RegExp; destino: ChaveMapa | 'fisica' | 'regras' | 'tuning' |
   { re: /^data\/regras\.ts$/, destino: 'regras', esquema: esq.esquemaRegras }, // claude---(content-1b)
   { re: /^data\/tuning\/[^/]+\.ts$/, destino: 'tuning', esquema: esq.esquemaTuning },
   { re: /^data\/vfx\/impactos\.ts$/, destino: 'vfx', esquema: esq.esquemaVfxImpactos }, // claude---(vfx)
+  { re: /^data\/arcade\.ts$/, destino: 'arcade', esquema: esquemaArcade }, // claude---(catalogo)
 ];
 
 const formatar = (arquivo: string, campo: string, mensagem: string) => `${arquivo} → ${campo}: ${mensagem}`;
@@ -90,6 +95,7 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
   let fisica: Fisica | null = null;
   let regras: Regras | null = null; // claude---(content-1b)
   let vfx: esq.VfxImpactos | null = null; // claude---(vfx)
+  let arcade: Arcade | null = null; // claude---(catalogo)
   const tuning: Record<string, number> = {};
 
   for (const chave of Object.keys(modulos).sort()) {
@@ -114,6 +120,7 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
     if (rota.destino === 'fisica') { fisica = r.data as Fisica; continue; }
     if (rota.destino === 'regras') { regras = r.data as Regras; continue; } // claude---(content-1b)
     if (rota.destino === 'vfx') { vfx = r.data as esq.VfxImpactos; continue; } // claude---(vfx)
+    if (rota.destino === 'arcade') { arcade = r.data as Arcade; continue; } // claude---(catalogo)
     const valor = r.data as { id: string };
     if (valor.id !== id) {
       erros.push(formatar(arquivo, 'id', `id '${valor.id}' diferente do nome do arquivo '${id}'`));
@@ -128,7 +135,7 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
     clearWheels: valores(achados.clearWheels), faces: valores(achados.faces), beys: valores(achados.beys),
     geometrias: valores(achados.geometrias), contornos: valores(achados.contornos), estadios: valores(achados.estadios), alturas: valores(achados.alturas),
     laboratorios: valores(achados.laboratorios), // claude---(arena-lab)
-    fisica, regras, vfx, tuning, erros, // claude---(vfx)
+    fisica, regras, vfx, arcade, tuning, erros, // claude---(vfx) claude---(catalogo)
   };
 }
 
@@ -159,11 +166,23 @@ function conferirReferencias(a: Achados, erros: string[]): void {
   }
 }
 
+// claude---(catalogo) ouvinte opcional: o catálogo (parametros.ts) vê cada chave resolvida e o valor efetivo
+export type OuvinteResolucao = (chave: string, efetivo: number) => void;
+let ouvinte: OuvinteResolucao | null = null;
+export function observarResolucoes(f: OuvinteResolucao | null): void { ouvinte = f; }
+
 /**
  * Medida → si. Faixa → tuning[chave] se existir (precisa estar dentro dela), senão o ponto médio.
  * O tuning está em SI, como a faixa.
  */
 export function resolver(valor: Valor, chave: string, tuning: Record<string, number>): number {
+  const efetivo = efetivoDe(valor, chave, tuning); // claude---(catalogo)
+  ouvinte?.(chave, efetivo); // claude---(catalogo)
+  return efetivo; // claude---(catalogo)
+}
+
+// claude---(catalogo) o corpo antigo do resolver, sem mudança
+function efetivoDe(valor: Valor, chave: string, tuning: Record<string, number>): number {
   if ('si' in valor) return valor.si;
   const t = tuning[chave];
   if (t === undefined) return (valor.min + valor.max) / 2;
