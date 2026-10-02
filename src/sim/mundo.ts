@@ -26,6 +26,10 @@ import { contatoRodaChao } from './contato-roda-chao.ts';
 import type { ContatoRoda } from './contato-roda-chao.ts';
 import { contatoEntreBeys } from './contato-beys.ts';
 import type { Material } from './bey-spec.ts';
+// claude---(fatos-contato)
+import { aplicarImpulsoDoComando, validarImpulso } from './comando-impulso.ts';
+import { fatosDeContato, materialDaPonta, validarFatosContato } from './fatos-contato.ts';
+import type { FatosContato, RotuloContato } from './fatos-contato.ts';
 
 export const DT = 1 / 2000;
 export const GRAVIDADE = 9.81;
@@ -44,6 +48,7 @@ export interface Mundo {
   readonly arena: Arena | null;
   /** pares (i·n + j, i < j) que tiveram impulso no tick anterior: o choque é o primeiro tick de uma sequência */
   emContato: ReadonlySet<number>;
+  readonly fatosContato?: FatosContato; // claude---(fatos-contato) ausente: sem o fato 'contato'
 }
 
 export interface OpcoesMundo {
@@ -53,19 +58,23 @@ export interface OpcoesMundo {
   /** padrão: sem atrito e sem quique */
   readonly materiais?: TabelaMateriais;
   readonly arena?: Arena;
+  readonly fatosContato?: FatosContato; // claude---(fatos-contato) só saída: não muda o estado nem o hash; desligado por padrão
 }
 
 export function criarMundo(opcoes: OpcoesMundo): Mundo {
+  validarFatosContato(opcoes.fatosContato); // claude---(fatos-contato)
   return {
     tick: 0, corpos: opcoes.beys.map(criarCorpo), chao: opcoes.chao, fila: [], prng: criarPrng(opcoes.semente),
     materiais: opcoes.materiais ?? tabelaUniforme({ atrito: 0, restituicao: 0 }), arena: opcoes.arena ?? null,
     emContato: new Set(),
+    ...(opcoes.fatosContato ? { fatosContato: opcoes.fatosContato } : {}), // claude---(fatos-contato)
   };
 }
 
 export function enfileirar(m: Mundo, c: Comando): void {
   if (c.tick < m.tick) throw new Error(`comando para o tick ${c.tick}, mas o mundo já está no ${m.tick}`);
   if (!m.corpos[c.corpo]) throw new Error(`comando para o corpo ${c.corpo}, que não existe`);
+  if (c.tipo === 'impulso') validarImpulso(c); // claude---(fatos-contato)
   m.fila.push(c);
 }
 
@@ -91,6 +100,8 @@ export const INCLINACAO_TOMBO = (60 * Math.PI) / 180;
 export function passo(m: Mundo): Fato[] {
   const fatos: Fato[] = [];
   for (const cmd of m.fila.filter((c) => c.tick === m.tick)) {
+    // claude---(fatos-contato) o especial entra na mesma fila, na ordem em que foi enfileirado
+    if (cmd.tipo === 'impulso') { aplicarImpulsoDoComando(m.corpos[cmd.corpo] as Corpo, cmd); continue; }
     lancar(m, m.corpos[cmd.corpo] as Corpo, cmd.params);
     fatos.push({ tick: m.tick, tipo: 'lancou', corpo: cmd.corpo });
   }
@@ -101,13 +112,20 @@ export function passo(m: Mundo): Fato[] {
   const contatos: ContatoImpulso[] = [];
   const indicePonta = new Map<Corpo, number>();
   const rodas = new Map<Corpo, ContatoRoda | null>();
+  // claude---(fatos-contato) rótulos no índice dos contatos, só no tick em que o fato sai
+  const emitir = m.fatosContato !== undefined && m.tick % m.fatosContato.cada === 0;
+  const rotulos: RotuloContato[] = [];
   for (const c of ativos) {
     const ponta = contatoDaPonta(c, m.chao);
-    if (ponta) indicePonta.set(c, contatos.push(ponta) - 1);
+    if (ponta) {
+      indicePonta.set(c, contatos.push(ponta) - 1);
+      if (emitir) rotulos[contatos.length - 1] = { par: 'ponta-chao', materiais: [materialDaPonta(c), 'plastico'] };
+    }
     const roda = contatoRodaChao(c, m.chao);
     rodas.set(c, roda);
     // claude---(arena-contato) sem arena (testes), o par do material com plástico
     if (roda) contatos.push(contatoDoContorno(c, roda, m.arena?.contato[roda.material] ?? parDe(m.materiais, roda.material, 'plastico')));
+    if (roda && emitir) rotulos[contatos.length - 1] = { par: 'roda-chao', materiais: [roda.material, 'plastico'] }; // claude---(fatos-contato)
   }
   // claude---(sim-beys) bey × bey, depois dos contatos com o chão
   const n = m.corpos.length;
@@ -118,6 +136,7 @@ export function passo(m: Mundo): Fato[] {
       if (!a.ativo || !b.ativo) continue;
       const k = contatoEntreBeys(a, b, m.materiais, DT);
       if (k) pares.push({ chave: i * n + j, i, j, indice: contatos.push(k.contato) - 1, materiais: k.materiais });
+      if (k && emitir) rotulos[contatos.length - 1] = { par: 'bey-bey', materiais: k.materiais }; // claude---(fatos-contato)
     }
   }
   const impulsos = resolverContatos(contatos, DT);
@@ -129,6 +148,8 @@ export function passo(m: Mundo): Fato[] {
     if (!m.emContato.has(p.chave)) fatos.push({ tick: m.tick, tipo: 'choque', a: p.i, b: p.j, impulso: jn, materiais: p.materiais });
   }
   m.emContato = agora;
+  // claude---(fatos-contato) o único ponto de extração: depois do solver, antes de integrar
+  if (emitir) fatos.push(...fatosDeContato(m.tick, contatos, impulsos, rotulos, m.corpos, DT));
 
   m.corpos.forEach((c, i) => {
     if (!c.ativo) return;
