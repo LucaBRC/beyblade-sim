@@ -4,7 +4,8 @@ import { z } from 'zod';
 import { TIPOS_FONTE } from './autoria.ts';
 import type { Faixa, Fonte, Medida, Valor } from './autoria.ts';
 import type { AlturasGeradas, ContornoGerado, Geometria } from './formatos-gerados.ts';
-import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, Tip, Track } from './tipos.ts';
+import type { ChavePar } from '../sim/materiais.ts'; // claude---(content-1b)
+import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, ParMaterial, Regras, Tip, Track } from './tipos.ts';
 
 const texto = z.string().min(1);
 
@@ -53,6 +54,8 @@ export const esquemaTip: z.ZodType<Tip> = z.strictObject({
   atrito: esquemaValor,
   raioGiro: esquemaValor,
   solta: z.boolean().optional(),
+  atritoInterno: esquemaValor.optional(), // claude---(content-1b)
+  raioInterno: esquemaValor.optional(),
 });
 export const esquemaTrack: z.ZodType<Track> = z.strictObject({ ...pecaBase, altura: medidaPositiva('altura') });
 export const esquemaMetalWheel: z.ZodType<MetalWheel> = z.strictObject(pecaBase);
@@ -72,7 +75,14 @@ export const esquemaEstadio: z.ZodType<Estadio> = z.strictObject({
   nome: texto,
   alturas: texto,
   escala: medidaPositiva('escala'),
+  raioFora: medidaPositiva('raioFora'), // claude---(content-1b)
 });
+
+// claude---(content-1b)
+const CHAVES_PAR: readonly ChavePar[] = [
+  'metal-metal', 'metal-plastico', 'metal-borracha', 'plastico-plastico', 'plastico-borracha', 'borracha-borracha',
+];
+const esquemaParMaterial: z.ZodType<ParMaterial> = z.strictObject({ atrito: esquemaValor, restituicao: esquemaValor });
 
 export const esquemaFisica: z.ZodType<Fisica> = z.strictObject({
   arK1: esquemaValor,
@@ -80,6 +90,14 @@ export const esquemaFisica: z.ZodType<Fisica> = z.strictObject({
   restituicao: esquemaValor,
   anguloTransicaoFlat: esquemaValor,
   lancadorRpm: esquemaValor,
+  materiais: z.strictObject(Object.fromEntries(CHAVES_PAR.map((c) => [c, esquemaParMaterial])) as Record<ChavePar, z.ZodType<ParMaterial>>), // claude---(content-1b)
+});
+
+// claude---(content-1b) pontos inteiros >= 0 (para vencer, >= 1)
+export const esquemaRegras: z.ZodType<Regras> = z.strictObject({
+  pontosRingOut: z.number().int().nonnegative(),
+  pontosSleepOut: z.number().int().nonnegative(),
+  pontosParaVencer: z.number().int().positive(),
 });
 
 export const esquemaTuning = z.record(z.string(), z.number());

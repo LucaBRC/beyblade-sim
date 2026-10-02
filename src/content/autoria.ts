@@ -1,7 +1,7 @@
 // claude---(content-autoria)
 // A "linguagem" dos arquivos de dados: valores com fonte e construtores tipados.
 // Folha do módulo: só importa tipos.
-import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, Tip, Track } from './tipos.ts';
+import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, Regras, Tip, Track } from './tipos.ts';
 
 export const TIPOS_FONTE = [
   'beywiki', 'fandom', 'worldbeyblade', 'dump-3ds', 'stl', 'literatura', 'wbo', 'medicao', 'estimativa',
@@ -42,3 +42,4 @@ export const face = (x: Face): Face => x;
 export const bey = (x: Bey): Bey => x;
 export const estadio = (x: Estadio): Estadio => x;
 export const fisica = (x: Fisica): Fisica => x;
+export const regras = (x: Regras): Regras => x; // claude---(content-1b)

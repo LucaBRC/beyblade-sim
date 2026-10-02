@@ -1,5 +1,13 @@
 // claude---(dados-slice)
 import { faixa, faixaGraus, faixaRpm, fisica, fonte } from '../src/content/autoria.ts';
+import type { Faixa } from '../src/content/autoria.ts';
+
+// claude---(content-1b) um par de materiais: atrito de Coulomb e restituição normal
+const par = (atrito: Faixa, restituicao: Faixa) => ({ atrito, restituicao });
+const borracha = {
+  atrito: faixa(0.6, 1.2, fonte('literatura', 'atrito de Coulomb borracha × plástico/metal, seco')),
+  restituicao: faixa(0.1, 0.4, fonte('estimativa', 'borracha amortece o impacto; ordem de grandeza')),
+};
 
 export default fisica({
   arK1: faixa(1e-7, 1e-6, fonte('estimativa', 'arrasto linear do ar; ordem de grandeza')),
@@ -7,4 +15,22 @@ export default fisica({
   restituicao: faixa(0.1, 0.4, fonte('estimativa', 'plástico e borracha contra a tigela')),
   anguloTransicaoFlat: faixaGraus(1, 3, fonte('estimativa', 'inclinação em que a flat apoia só na borda')),
   lancadorRpm: faixaRpm(4000, 5500, fonte('wbo', 'tacômetro laser WBO; pesquisa-codex')),
+  // claude---(content-1b) seis pares de materiais (chaves de ChavePar em src/sim/materiais.ts)
+  materiais: {
+    'metal-metal': par(
+      faixa(0.2, 0.5, fonte('literatura', 'atrito de Coulomb aço × aço, seco')),
+      faixa(0.3, 0.7, fonte('estimativa', 'choque de aço duro; ordem de grandeza')),
+    ),
+    'metal-plastico': par(
+      faixa(0.2, 0.45, fonte('literatura', 'aço × ABS/POM')),
+      faixa(0.3, 0.6, fonte('literatura', 'aço × ABS/POM')),
+    ),
+    'plastico-plastico': par(
+      faixa(0.25, 0.5, fonte('literatura', 'atrito de Coulomb ABS × ABS/POM, seco')),
+      faixa(0.3, 0.6, fonte('estimativa', 'plástico duro contra plástico duro; ordem de grandeza')),
+    ),
+    'metal-borracha': par(borracha.atrito, borracha.restituicao),
+    'plastico-borracha': par(borracha.atrito, borracha.restituicao),
+    'borracha-borracha': par(borracha.atrito, borracha.restituicao),
+  },
 });

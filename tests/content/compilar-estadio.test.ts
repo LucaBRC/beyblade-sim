@@ -1,10 +1,15 @@
 // claude---(content-teste-compilar-estadio)
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import { compilarEstadio } from '../../src/content/compilar-estadio.ts';
+import { compilarArena } from '../../src/content/compilar-arena.ts'; // claude---(content-1b)
 import { validarModulos } from '../../src/content/carregar.ts';
+import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts'; // claude---(content-1b)
 import { base64Grade, modulosMinimos } from './fixtures.ts';
 
 type Mod = { default: object };
+const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..'); // claude---(content-1b)
 
 describe('compilarEstadio', () => {
   it('decodifica a grade 3×3 em metros', () => {
@@ -35,5 +40,106 @@ describe('compilarEstadio', () => {
   it('estádio inexistente lança', () => {
     const d = validarModulos(modulosMinimos());
     expect(() => compilarEstadio('x', d)).toThrow("estádio 'x'");
+  });
+});
+
+// claude---(content-1b) arena: saídas medidas no anel, raioFora do dado
+const graus = (rad: number) => (rad * 180) / Math.PI;
+const rad = (g: number) => (g * Math.PI) / 180;
+/** Diferença angular em graus, no intervalo (−180, 180]. */
+const difGraus = (a: number, b: number) => {
+  let d = graus(a) - graus(b);
+  d -= 360 * Math.round(d / 360);
+  return d;
+};
+
+/**
+ * Estádio sintético: grade 401×401 de 1 mm; para r ≥ 150 mm a altura só depende do ângulo
+ * (parede de 50 mm, saída de 20 mm nos setores dados); dentro disso, 5 mm.
+ */
+function modulosComSaidas(centrosGraus: number[], larguraGraus: number): Record<string, unknown> {
+  const n = 401, passoMm = 1, origemMm = -200, unidadeMm = 0.1;
+  const bytes = new Uint8Array(n * n * 2);
+  const vista = new DataView(bytes.buffer);
+  for (let iz = 0; iz < n; iz++) {
+    for (let ix = 0; ix < n; ix++) {
+      const x = origemMm + ix * passoMm, z = origemMm + iz * passoMm;
+      let h = 5;
+      if (Math.hypot(x, z) >= 150) {
+        const a = Math.atan2(z, x);
+        const naSaida = centrosGraus.some((c) => Math.abs(difGraus(a, rad(c))) <= larguraGraus / 2);
+        h = naSaida ? 20 : 50;
+      }
+      vista.setUint16((iz * n + ix) * 2, Math.round(h / unidadeMm), true);
+    }
+  }
+  const m = modulosMinimos();
+  m['/data/estadios/e1.alturas.gerado.ts'] = {
+    default: { id: 'e1', origem: 'sintetico', n, passoMm, origemMm, unidadeMm, sigmaMm: 0, malhas: ['x'], base64: Buffer.from(bytes).toString('base64') },
+  };
+  return m;
+}
+
+describe('compilarArena', () => {
+  it('acha 3 saídas de 50° nos setores certos (centro e largura em rad)', () => {
+    const d = validarModulos(modulosComSaidas([30, 150, 270], 50));
+    expect(d.erros).toEqual([]);
+    const a = compilarArena('e1', d);
+    expect(a.saidas).toHaveLength(3);
+    const s = [...a.saidas].sort((x, y) => x.angulo - y.angulo);
+    [30, 150, 270].forEach((c, i) => {
+      expect(Math.abs(difGraus(s[i]!.angulo, rad(c)))).toBeLessThan(1);
+      expect(Math.abs(graus(s[i]!.largura) - 50)).toBeLessThan(1.5);
+    });
+    expect(a.raioFora).toBeCloseTo(0.185, 12); // do dado (raioFora do estádio)
+    expect(a.material).toBe('plastico');
+  });
+
+  it('uma saída que passa pelo ângulo 0 (volta em 2π) é uma saída só', () => {
+    const d = validarModulos(modulosComSaidas([0, 120, 240], 50));
+    const a = compilarArena('e1', d);
+    expect(a.saidas).toHaveLength(3);
+    for (const c of [0, 120, 240]) {
+      const s = a.saidas.find((x) => Math.abs(difGraus(x.angulo, rad(c))) < 1);
+      expect(s, `saída em ${c}°`).toBeDefined();
+      expect(Math.abs(graus(s!.largura) - 50)).toBeLessThan(1.5);
+    }
+    for (const s of a.saidas) {
+      expect(s.angulo).toBeGreaterThanOrEqual(0);
+      expect(s.angulo).toBeLessThan(2 * Math.PI);
+    }
+  });
+
+  it('sem setor baixo no anel, não há saída', () => {
+    const d = validarModulos(modulosComSaidas([], 50));
+    expect(compilarArena('e1', d).saidas).toEqual([]);
+  });
+
+  it('estádio inexistente lança; anel fora da grade lança', () => {
+    const d = validarModulos(modulosMinimos());
+    expect(() => compilarArena('x', d)).toThrow("estádio 'x'");
+    expect(() => compilarArena('e1', d)).toThrow(/anel/); // a grade 3×3 não chega a 172 mm
+  });
+});
+
+describe('compilarArena: BB-10 real', () => {
+  it('exatamente 3 saídas, de 30° a 80°, separadas por ~120°', async () => {
+    const dados = await carregarDadosNode(raiz);
+    const a = compilarArena('bb10', dados);
+    const s = [...a.saidas].sort((x, y) => x.angulo - y.angulo);
+    console.log('bb10 saídas (centro° / largura°): ' + s.map((x) => `${graus(x.angulo).toFixed(1)} / ${graus(x.largura).toFixed(1)}`).join(' · '));
+    expect(s).toHaveLength(3);
+    for (const x of s) {
+      expect(graus(x.largura)).toBeGreaterThanOrEqual(30);
+      expect(graus(x.largura)).toBeLessThanOrEqual(80);
+    }
+    for (let i = 0; i < 3; i++) {
+      const dif = Math.abs(difGraus(s[(i + 1) % 3]!.angulo, s[i]!.angulo));
+      // o plano diz ~120° sem tolerância; no mapa do dump a parede de baixo é mais estreita (47° contra 58°),
+      // então o espaçamento medido é 112°/124°/124°. Tolerância de 10° escolhida depois de ver o dado.
+      expect(Math.abs(dif - 120)).toBeLessThanOrEqual(10);
+    }
+    expect(a.raioFora).toBeCloseTo(0.185, 12);
+    expect(a.material).toBe('plastico');
   });
 });

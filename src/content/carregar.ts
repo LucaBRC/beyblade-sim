@@ -4,7 +4,7 @@ import type { z } from 'zod';
 import type { AlturasGeradas, ContornoGerado, Geometria } from './formatos-gerados.ts';
 import type { Valor } from './autoria.ts';
 import * as esq from './esquemas.ts';
-import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, Tip, Track } from './tipos.ts';
+import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, Regras, Tip, Track } from './tipos.ts';
 
 export interface Dados {
   tips: Map<string, Tip>;
@@ -18,6 +18,8 @@ export interface Dados {
   estadios: Map<string, Estadio>;
   alturas: Map<string, AlturasGeradas>;
   fisica: Fisica | null;
+  /** pontuação (data/regras.ts), números simples; null se o arquivo não existe */ // claude---(content-1b)
+  regras: Regras | null;
   /** calibração: chave → valor em SI (vale para toda faixa com essa chave) */
   tuning: Record<string, number>;
   /** `arquivo → campo: mensagem` */
@@ -34,7 +36,7 @@ interface Achados {
 type ChaveMapa = keyof Achados;
 
 // Ordem importa: `.alturas.gerado.ts` precisa vir antes de `<id>.ts` em estadios/.
-const ROTAS: { re: RegExp; destino: ChaveMapa | 'fisica' | 'tuning'; esquema: z.ZodType }[] = [
+const ROTAS: { re: RegExp; destino: ChaveMapa | 'fisica' | 'regras' | 'tuning'; esquema: z.ZodType }[] = [
   { re: /^data\/parts\/faces\/([^/.]+)\.ts$/, destino: 'faces', esquema: esq.esquemaFace },
   { re: /^data\/parts\/clear-wheels\/([^/.]+)\.ts$/, destino: 'clearWheels', esquema: esq.esquemaClearWheel },
   { re: /^data\/parts\/metal-wheels\/([^/.]+)\.ts$/, destino: 'metalWheels', esquema: esq.esquemaMetalWheel },
@@ -46,6 +48,7 @@ const ROTAS: { re: RegExp; destino: ChaveMapa | 'fisica' | 'tuning'; esquema: z.
   { re: /^data\/estadios\/([^/.]+)\.alturas\.gerado\.ts$/, destino: 'alturas', esquema: esq.esquemaAlturas },
   { re: /^data\/estadios\/([^/.]+)\.ts$/, destino: 'estadios', esquema: esq.esquemaEstadio },
   { re: /^data\/fisica\.ts$/, destino: 'fisica', esquema: esq.esquemaFisica },
+  { re: /^data\/regras\.ts$/, destino: 'regras', esquema: esq.esquemaRegras }, // claude---(content-1b)
   { re: /^data\/tuning\/[^/]+\.ts$/, destino: 'tuning', esquema: esq.esquemaTuning },
 ];
 
@@ -77,6 +80,7 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
     beys: new Map(), geometrias: new Map(), contornos: new Map(), estadios: new Map(), alturas: new Map(),
   };
   let fisica: Fisica | null = null;
+  let regras: Regras | null = null; // claude---(content-1b)
   const tuning: Record<string, number> = {};
 
   for (const chave of Object.keys(modulos).sort()) {
@@ -99,6 +103,7 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
 
     if (rota.destino === 'tuning') { Object.assign(tuning, r.data); continue; }
     if (rota.destino === 'fisica') { fisica = r.data as Fisica; continue; }
+    if (rota.destino === 'regras') { regras = r.data as Regras; continue; } // claude---(content-1b)
     const valor = r.data as { id: string };
     if (valor.id !== id) {
       erros.push(formatar(arquivo, 'id', `id '${valor.id}' diferente do nome do arquivo '${id}'`));
@@ -112,7 +117,7 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
     tips: valores(achados.tips), tracks: valores(achados.tracks), metalWheels: valores(achados.metalWheels),
     clearWheels: valores(achados.clearWheels), faces: valores(achados.faces), beys: valores(achados.beys),
     geometrias: valores(achados.geometrias), contornos: valores(achados.contornos), estadios: valores(achados.estadios), alturas: valores(achados.alturas),
-    fisica, tuning, erros,
+    fisica, regras, tuning, erros,
   };
 }
 
