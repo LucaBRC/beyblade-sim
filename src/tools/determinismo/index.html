@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- claude---(pagina-determinismo) -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Determinismo no navegador</title>
+    <style>
+      body { margin: 16px; background: #15171c; color: #e8e8e8; font: 14px/1.6 Consolas, monospace; }
+      #linhas div { white-space: pre; }
+      .falha { color: #ff6b6b; }
+      #veredito { margin-top: 12px; font-size: 20px; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <h3>Replays de referência no navegador</h3>
+    <div id="linhas"></div>
+    <div id="veredito">rodando…</div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

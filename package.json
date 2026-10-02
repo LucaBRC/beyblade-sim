@@ -7,6 +7,7 @@
   },
   "scripts": {
     "dev": "vite",
+    "determinismo:navegador": "vite --open /src/tools/determinismo/",
     "test": "tsc --noEmit && vitest run",
     "tipos": "tsc --noEmit",
     "solo": "node src/tools/bancada/solo.ts",
