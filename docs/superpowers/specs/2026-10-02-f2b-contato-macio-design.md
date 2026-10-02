@@ -2,12 +2,12 @@
 # F2b: contato macio por material e atrito que não cria energia
 
 Estado: dois módulos isolados e testados, **sem ligação no solver**: `src/sim/macio.ts` (12 testes) e
-`src/sim/atrito-bloco.ts` (5 testes). A ligação espera o merge da trilha `manifold` (`bloco.ts`,
-`warm-start.ts`, ganchos no `impulsos.ts`). Nada em `data/` mudou. O trecho proposto está no §4.
+`src/sim/atrito-bloco.ts` (6 testes). A ligação espera o merge da trilha `manifold` (`bloco.ts`,
+`warm-start.ts`, ganchos no `impulsos.ts`; nomes do §5 conferidos em `trilha/manifold` 725b562, já com o Contensou). Nada em `data/` mudou. O trecho proposto está no §4.
 
 ## 1. Contato macio: o soft step do Box2D v3
 
-Fonte: Box2D v3.1.0 (E. Catto, abr. 2025), `src/solver.h` (`b2MakeSoft`), `src/contact_solver.c`
+Fonte: Box2D v3.1.0 (E. Catto), `src/solver.h` (`b2MakeSoft`), `src/contact_solver.c`
 (`b2SolveOverflowContacts` e a versão SIMD), `src/world.c:768` (teto da frequência) e `src/types.c`
 (padrões: `contactHertz = 30`, `contactDampingRatio = 10`, `maxContactPushSpeed = 3 m/s`).
 
@@ -15,12 +15,10 @@ Fonte: Box2D v3.1.0 (E. Catto, abr. 2025), `src/solver.h` (`b2MakeSoft`), `src/c
     taxaBias = ω/a1;  escalaMassa = a2·a3;  escalaImpulso = a3
     Δjn = m_n·escalaMassa·(alvo − vn) − escalaImpulso·jn,  alvo = taxaBias·δ,  jn ← max(0, jn + Δjn)
 
-- **O que é.** É Euler implícito de m·ẍ = −k·x − c·ẋ, com k = m·ω² e c = 2mζω. Basta escrever
-  m(v₂ − v₁) = −h(k(x₁ + hv₂) + cv₂) e isolar o impulso.
+- **O que é.** Euler implícito de m·ẍ = −kx − cẋ (k = mω², c = 2mζω): m(v₂ − v₁) = −h(k(x₁ + hv₂) + cv₂).
 - **Equilíbrio.** δ = m·g/k exato para qualquer h; o −escalaImpulso·jn faz o ponto fixo das passadas e
   do warm start ser o do passo único (teste: 1 e 4 passadas, com e sem warm start, erro < 1e-9).
-- **Forma CFM, para o bloco.** É a mesma conta somando γ = (escalaImpulso/escalaMassa)/m_n = 1/(m_n·a2)
-  na diagonal de K (`cfmMacio`, teste < 1e-15).
+- **Forma CFM, para o bloco:** somar γ = (escalaImpulso/escalaMassa)/m_n na diagonal de K (`cfmMacio`, < 1e-15).
 - **Caso rígido.** `RIGIDO = {taxaBias 0, escalaMassa 1, escalaImpulso 0}` dá bit a bit o
   `max(0, jn + mn·(alvo − vn))` de hoje (1000 casos, `toBe`).
   - Quando f → ∞: escalaMassa → 1, escalaImpulso → 0 e taxaBias → 1/h.
@@ -59,8 +57,8 @@ Fonte: Box2D v3.1.0 (E. Catto, abr. 2025), `src/solver.h` (`b2MakeSoft`), `src/c
 | Material | E | ν | Fonte |
 |---|---|---|---|
 | Borracha shore A 60/70/80 | 3,61 / 5,52 / 9,35 MPa | 0,49–0,5 | Gent 1958, *Rubber Chem. Technol.* 31:896: E = 0,0981(56 + 7,62336S)/(0,137505(254 − 2,54S)) MPa |
-| ABS (peças, estádio) | 2,0–2,6 GPa | 0,35–0,42 | MatWeb "ABS, Molded"; MakeItFrom ABS |
-| POM (pontas duras) | 2,8–2,9 GPa | 0,35 | fichas de POM-C (MakeItFrom) |
+| ABS (peças, estádio) | 2,0–2,6 GPa | 0,35–0,42 (não conferido) | E: MakeItFrom ABS (conferido); ν: resumo de busca |
+| POM (pontas duras) | 2,8–3,9 GPa | ~0,35 (não conferido) | POM-C ≥ 2,8 GPa (MakeItFrom; o teto de 9,7 é de grau com carga); homopolímero ~3,9 (busca) |
 | Zamak 3 (rodas de metal) | 96 GPa | 0,27 | AZoM "Grade Zamak 3"; ficha técnica Zamak 3 (Nathan Trotter) |
 
 **Previsão, não alvo** (os números saem de `macio.ts`, com m = massa efetiva do contato, R = raio
@@ -122,11 +120,11 @@ elasticidade: {
     nu: faixa(0.49, 0.5, fonte('literatura', 'Gent & Lindley 1959, Proc. Inst. Mech. Eng. 173:111', 'borracha quase incompressível')),
   },
   plastico: {
-    E: faixa(2.0e9, 2.9e9, fonte('literatura', 'MatWeb "ABS, Molded"; MakeItFrom ABS e POM-C', 'ABS 2,0–2,6 GPa; POM das pontas 2,8–2,9 GPa')),
-    nu: faixa(0.35, 0.42, fonte('literatura', 'MakeItFrom ABS; MatWeb')),
+    E: faixa(2.0e9, 3.9e9, fonte('literatura', 'MakeItFrom ABS e POM-C', 'ABS 2,0–2,6 GPa; POM-C sem carga ≥ 2,8; homopolímero ~3,9')),
+    nu: faixa(0.35, 0.42, fonte('estimativa', 'ABS e POM, fichas comerciais', 'não conferido numa fonte primária')),
   },
   metal: {
-    E: faixa(90e9, 96e9, fonte('literatura', 'AZoM "Grade Zamak 3"; ficha técnica Zamak 3 (Nathan Trotter)', '96 GPa no Zamak 3; margem para a liga exata das rodas')),
+    E: faixa(85e9, 96e9, fonte('estimativa', 'AZoM "Grade Zamak 3": 96 GPa', 'limite de baixo é margem para a liga exata das rodas, sem fonte')),
     nu: faixa(0.27, 0.3, fonte('literatura', 'AZoM "Grade Zamak 3"', 'ν = 0,27')),
   },
 },
@@ -137,10 +135,9 @@ contatoMacio: {
 },
 ```
 
-Isso exige que `src/content/tipos.ts` ganhe os campos e o `materiais.ts`, o tipo `Elastico`. O
+Isso exige `faixaMm` no import de `data/fisica.ts`, os campos em `src/content/tipos.ts` e o tipo `Elastico` no `materiais.ts`. O
 `ParContato` ganha `macio?: { rigidez: number; zeta: number }`, preenchido só nos pares com borracha.
-- **Onde calcular k.** No `criarMundo` (sim), que pode importar `macio.ts`: `rigidezImpacto`, uma vez
-  por par. O content não pode importar o `macio.ts` (fronteiras).
+- **Onde calcular k:** no `criarMundo` (`rigidezImpacto`, uma vez por par); o content não importa `macio.ts`.
 - **Onde calcular ζ.** Não pode ser com log no sim. Basta uma bisseção em ζ sobre um quique 1D com o
   próprio soft step, uma vez por par, que acerta o e de `data/` já com o amortecimento numérico do §1.
 
@@ -152,7 +149,9 @@ Isso exige que `src/content/tipos.ts` ganhe os campos e o `materiais.ts`, o tipo
 2. **`Preparado`** ganha `mac: Macio` e `k12: number`. No `preparar`:
    - `k12 = acoplamentoTangente(a, b, rA, rB, t1, t2).k12`;
    - `mac = profundidade > 0 ? macioDoContato(k.macio?.rigidez, k.macio?.zeta ?? 0, mn, dt) : RIGIDO`.
-     O especulativo segue rígido, como no Box2D.
+     O especulativo segue rígido, mas, nos pares com `macio`, **sem** o atalho de quique do `preparar` (`quique > 0 &&
+     vn0*dt < profundidade ? quique : …`): só `profundidade/dt`, como o `s/h` do Box2D. Senão o choque já quica rígido
+     no tick em que fecha a folga e a mola nunca age; ela entra no tick seguinte.
    - Com `mac !== RIGIDO`, o alvo é `alvoMacio(profundidade, mac, TETO)`. Ele **não** usa o quique, porque
      o ζ já é a restituição e o quique contaria duas vezes, nem a correção de Baumgarte.
 3. **`passada`:**
@@ -173,7 +172,8 @@ Isso exige que `src/content/tipos.ts` ganhe os campos e o `materiais.ts`, o tipo
   L-Drago e as pontas de borracha (`solo-ldrago`, `duelo-pegasus-ldrago`) quando o dado entrar.
 - **Parte B.** Muda bits em todo contato anisotrópico (k12 ≠ 0 ou m1 ≠ m2):
   - ponta inclinada no chão (portão 3 e a base "bit a bit com o 1A" do cabeçalho do `impulsos.ts`) e
-    bey × bey (portão 4). O bey em pé no plano (portão 2) dá K isotrópico, k12 = 0: fica idêntico.
+    bey × bey (portão 4). Bey em pé no plano (portão 2): m1 = m2 bit a bit e k12 só ruído do `rotate(q)`
+    (~1e-18, zerado por `RUIDO_K12`), então fica idêntico (teste); qualquer inclinação já muda bits.
   - Portão 5: atrito 0 (r = 0), igual em valor. Portão 4: os momentos seguem conservados (impulso
     interno ao par) e o teste de energia só melhora.
   - Todos os replays se regeneram. **Decisão do Claude principal:** ligar a parte B aceitando a quebra
@@ -183,7 +183,7 @@ Isso exige que `src/content/tipos.ts` ganhe os campos e o `materiais.ts`, o tipo
 
 - **Determinismo.** Só + − × ÷ e sqrt, iterações fixas (12 e 80); `Math.PI` só como constante.
 - **Custo por tick.** O `preparar` ganha um `inversaInercia` a mais por contato (k12) e uma sqrt (ω).
-  No atrito anisotrópico deslizando, a passada vai de ~20 para ~400 flops por contato. Com ~6 contatos
+  No atrito anisotrópico deslizando (quase toda ponta inclinada), a passada vai de ~20 para ~400 flops por contato. Com ~6 contatos
   × 4 passadas, são ~10 mil flops por tick. A estimativa é de 26 mil para ~20 mil ticks/s, ainda acima
   do piso de 10 mil. Medir com `npm run medir -- bench` depois de ligar. Um atalho de saída
   determinístico na convergência (|j|/r − 1 < 1e-15) seria compatível com a regra 7.

@@ -2,10 +2,10 @@
 // Atrito de Coulomb no disco com massa efetiva anisotrópica: a projeção na métrica de K (Moreau 1988,
 // dissipação máxima) nunca cria energia; a projeção radial de hoje cria, a partir da 2ª passada.
 import { describe, it, expect } from 'vitest';
-import { v, add, sub, scale, dot, cross, baseTangente, norm } from '../../src/core/vec3.ts';
+import { v, UP, add, sub, scale, dot, cross, baseTangente, norm } from '../../src/core/vec3.ts';
 import type { Vec3 } from '../../src/core/vec3.ts';
-import { normalize } from '../../src/core/quat.ts';
-import { criarCorpo, aplicarImpulso, energiaCinetica, velocidadeNoPonto } from '../../src/sim/corpo.ts';
+import { normalize, fromAxisAngle } from '../../src/core/quat.ts';
+import { criarCorpo, aplicarImpulso, energiaCinetica, inversaInercia, velocidadeNoPonto } from '../../src/sim/corpo.ts';
 import type { Corpo } from '../../src/sim/corpo.ts';
 import { atritoDisco, projetarDiscoK, acoplamentoTangente } from '../../src/sim/atrito-bloco.ts';
 import { specTeste } from './apoio.ts';
@@ -55,6 +55,24 @@ describe('atrito no disco na métrica de K (Moreau)', () => {
       const j1 = entre(-1, 1) * r * 0.7, j2 = entre(-1, 1) * r * 0.7, vt1 = entre(-3, 3), vt2 = entre(-3, 3);
       expect(atritoDisco(j1, j2, vt1, vt2, m, m, 0, r)).toEqual(radialAtual(j1, j2, vt1, vt2, m, m, r));
     }
+  });
+
+  it('bey em pé girando no plano (q em torno de y): m1 = m2 bit a bit, k12 só ruído; o grampo é o de hoje', () => {
+    const [t1, t2] = baseTangente(UP), rA = v(0, -0.02, 0);
+    let ruido = 0;
+    for (let i = 0; i < 1000; i++) {
+      const c = criarCorpo(specTeste());
+      c.q = fromAxisAngle(UP, i * 0.0137);
+      // massas como no preparar do impulsos.ts (só a, chão)
+      const me = (d: Vec3) => 1 / (1 / c.spec.massa + dot(d, cross(inversaInercia(c, cross(rA, d)), rA)));
+      const m1 = me(t1), m2 = me(t2), { k12 } = acoplamentoTangente(c, null, rA, rA, t1, t2);
+      expect(m1).toBe(m2);
+      if (k12 !== 0) ruido++;
+      expect(Math.abs(k12) * m1).toBeLessThan(1e-14);
+      const r = 0.002, j1 = 0.0004, j2 = -0.0011, vt1 = entre(-3, 3), vt2 = entre(-3, 3);
+      expect(atritoDisco(j1, j2, vt1, vt2, m1, m2, k12, r)).toEqual(radialAtual(j1, j2, vt1, vt2, m1, m2, r));
+    }
+    expect(ruido).toBeGreaterThan(0); // o rotate(q) deixa k12 ≠ 0 em parte dos ângulos: o RUIDO_K12 é que segura
   });
 
   it('dentro do disco devolve j* exato; r = 0 devolve 0; vt = 0 com j no disco não muda', () => {

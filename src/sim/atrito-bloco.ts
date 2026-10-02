@@ -28,6 +28,8 @@ export interface Tangente2 {
 /** iterações da equação secular (Newton com salvaguarda), fixas. Newton parte de λ = 0 e sobe monótono até
  * a raiz; em 10⁴ casos sorteados (K com condição até 10⁴, |j*|/r até ~10⁵) bastaram 8 para |j|/r − 1 < 1e-14 */
 const ITERACOES = 12;
+/** |k12| até isto × (K11 + K22) é arredondamento do rotate(q) (bey em pé girando dá ~1e-18), não acoplamento: vira 0 */
+const RUIDO_K12 = 1e-12;
 
 /**
  * Ponto do disco |j| ≤ r mais perto de a na métrica de K: argmin ½(j − a)ᵀK(j − a).
@@ -65,12 +67,13 @@ export function projetarDiscoK(K: Tangente2, a1: number, a2: number, r: number):
 
 /**
  * Novo impulso tangente acumulado de uma passada. m1 = 1/K11 e m2 = 1/K22 são as massas que a passada
- * já tem; k12 = t1·K·t2 é o termo novo. Com k12 = 0 o j* é o de hoje, bit a bit; com k12 = 0 e m1 = m2
- * (isotrópico) o grampo também é o de hoje, bit a bit.
+ * já tem; k12 = t1·K·t2 é o termo novo. Com k12 = 0 (ou só ruído de arredondamento) o j* é o de hoje,
+ * bit a bit; com k12 = 0 e m1 = m2 (isotrópico) o grampo também é o de hoje, bit a bit.
  */
 export function atritoDisco(
   j1: number, j2: number, vt1: number, vt2: number, m1: number, m2: number, k12: number, r: number,
 ): [number, number] {
+  if (k12 !== 0 && Math.abs(k12) <= RUIDO_K12 * (1 / m1 + 1 / m2)) k12 = 0;
   let a1: number, a2: number;
   if (k12 === 0) {
     a1 = j1 - m1 * vt1;
