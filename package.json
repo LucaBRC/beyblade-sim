@@ -15,6 +15,7 @@
     "pipeline:geometria": "node pipeline/medir-malhas.ts",
     "pipeline:estadio": "node pipeline/gerar-estadio.ts",
     "pipeline:contornos": "node pipeline/medir-contornos.ts",
+    "pipeline:modelos": "node pipeline/gerar-modelos.ts",
     "bench": "node src/tools/bancada/bench.ts",
     "fidelidade": "node -e \"require('fs').rmSync('.fidelidade',{recursive:true,force:true})\" && vitest run -c vite.fidelidade.config.ts",
     "calibrar": "node src/tools/calibrar/calibrar.ts",
