@@ -9,5 +9,5 @@ export default tip({
   forma: 'borracha',
   raio: mm(2.775, fonte('fandom', 'Performance Tip - Rubber Flat: https://beyblade.fandom.com/wiki/Performance_Tip_-_Rubber_Flat', 'metade da largura da ponta, 5,55 mm')),
   atrito: faixa(0.6, 1.0, fonte('estimativa', 'borracha × plástico')),
-  raioGiro: faixaMm(0.1, 0.5, fonte('estimativa', 'raio efetivo do atrito de giro')),
+  raioGiro: faixaMm(0.02, 0.5, fonte('design', 'arcade: a ponta gasta menos giro', 'estimativa real: 0.1–0.5 mm')), // claude---(arcade)
 });

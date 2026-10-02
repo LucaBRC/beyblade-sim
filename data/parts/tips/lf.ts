@@ -9,5 +9,5 @@ export default tip({
   forma: 'flat',
   raio: mm(3.0, fonte('dump-3ds', 'BO_LF', 'raio do fundo')),
   atrito: faixa(0.10, 0.45, fonte('literatura', 'POM × PA; ABS × aço')),
-  raioGiro: faixaMm(0.1, 0.5, fonte('estimativa', 'raio efetivo do atrito de giro')),
+  raioGiro: faixaMm(0.02, 0.5, fonte('design', 'arcade: a ponta gasta menos giro', 'estimativa real: 0.1–0.5 mm')), // claude---(arcade)
 });

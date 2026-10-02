@@ -14,7 +14,7 @@ const borracha = {
 };
 
 export default fisica({
-  arK1: faixa(1e-7, 1e-6, fonte('estimativa', 'arrasto linear do ar; ordem de grandeza')),
+  arK1: faixa(1e-8, 1e-6, fonte('design', 'arcade: ar mais fraco que o real', 'real: 1e-7 a 1e-6, ordem de grandeza')), // claude---(arcade)
   arK2: faixa(0, 2e-9, fonte('estimativa', 'arrasto quadrático do ar; ordem de grandeza')),
   restituicao: faixa(0.1, 0.4, fonte('estimativa', 'plástico e borracha contra a tigela')),
   anguloTransicaoFlat: faixaGraus(1, 3, fonte('estimativa', 'inclinação em que a flat apoia só na borda')),
