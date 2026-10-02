@@ -20,7 +20,8 @@
     "calibrar": "node src/tools/calibrar/calibrar.ts",
     "portao": "node src/tools/portao/portao.ts",
     "medir": "node src/tools/fila/medir.ts",
-    "trilha": "node src/tools/trilha/trilha.ts"
+    "trilha": "node src/tools/trilha/trilha.ts",
+    "oraculo": "node src/tools/oraculo/comparar.ts"
   },
   "dependencies": {
     "three": "^0.186.1",
