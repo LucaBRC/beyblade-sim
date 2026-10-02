@@ -31,7 +31,7 @@ export interface ContatoBeys {
   readonly materiais: readonly [Material, Material];
 }
 
-interface Achado { profundidade: number; ponto: Vec3; normal: Vec3; mPen: Material; mAlvo: Material }
+interface Achado { varrida: number; profundidade: number; ponto: Vec3; normal: Vec3; mPen: Material; mAlvo: Material }
 
 const tamanho = new WeakMap<Corpo['spec'], { raio: number; altura: number }>();
 function tamanhoDe(c: Corpo): { raio: number; altura: number } {
@@ -72,11 +72,14 @@ function maisFundo(P: Corpo, A: Corpo, dt: number): Achado | null {
       const fa = faixaNaAltura(A, q.y + A.spec.l);
       if (!fa) continue;
       const phi = Math.atan2(q.z, q.x);
-      const profundidade = raioVarrido(fa, phi, janelaA) - Math.hypot(q.x, q.z);
-      if (profundidade <= -MARGEM || (melhor && profundidade <= melhor.profundidade)) continue;
+      // o raio varrido só detecta (o dente que vai girar até aqui no tick); a profundidade que vai para
+      // o laço é a do raio atual, para a correção não empurrar contra um dente que ainda não chegou
+      const rho = Math.hypot(q.x, q.z);
+      const varrida = raioVarrido(fa, phi, janelaA) - rho;
+      if (varrida <= -MARGEM || (melhor && varrida <= melhor.varrida)) continue;
       const n = normalNoAngulo(fa, phi);
       melhor = {
-        profundidade, ponto, normal: rotate(A.q, v(n.x, 0, n.z)),
+        varrida, profundidade: raioNoAngulo(fa, phi) - rho, ponto, normal: rotate(A.q, v(n.x, 0, n.z)),
         mPen: materialNoAngulo(f, theta), mAlvo: materialNoAngulo(fa, phi),
       };
     }
@@ -91,13 +94,13 @@ export function contatoEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais,
   const deA = maisFundo(a, b, dt); // ponto de a dentro de b: normal de b, já de b para a
   const deB = maisFundo(b, a, dt); // ponto de b dentro de a: normal de a aponta para b; inverte
   if (!deA && !deB) return null;
-  const usarA = deA !== null && (deB === null || deA.profundidade >= deB.profundidade);
+  const usarA = deA !== null && (deB === null || deA.varrida >= deB.varrida);
   const k = (usarA ? deA : deB) as Achado;
   const normal = usarA ? k.normal : scale(k.normal, -1);
   const mats: [Material, Material] = usarA ? [k.mPen, k.mAlvo] : [k.mAlvo, k.mPen];
   const par = parDe(materiais, mats[0], mats[1]);
   return {
-    contato: { a, b, ponto: k.ponto, normal, profundidade: k.profundidade, atrito: par.atrito, restituicao: par.restituicao, raioGiro: 0 },
+    contato: { a, b, ponto: k.ponto, normal, profundidade: k.profundidade, atrito: par.atrito, restituicao: par.restituicao, raioGiro: 0, correcaoNaPosicao: true },
     materiais: mats,
   };
 }

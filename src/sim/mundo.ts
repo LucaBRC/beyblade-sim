@@ -17,7 +17,7 @@ import { foraDaArena, saidaNoAngulo } from './arena.ts';
 import type { TabelaMateriais } from './materiais.ts';
 import { tabelaUniforme } from './materiais.ts';
 import type { ContatoImpulso } from './impulsos.ts';
-import { resolverContatos } from './impulsos.ts';
+import { corrigirPosicoes, resolverContatos } from './impulsos.ts';
 import { criarCorpo, eixo, giro, inercia } from './corpo.ts';
 import type { Corpo } from './corpo.ts';
 import { aplicarArrasto, contatoDaPonta, contatoDoContorno } from './contato-chao.ts';
@@ -149,6 +149,7 @@ export function passo(m: Mundo): Fato[] {
       fatos.push({ tick: m.tick, tipo: 'parou', corpo: i, motivo });
     }
   });
+  corrigirPosicoes(contatos);
   m.tick++;
   return fatos;
 }

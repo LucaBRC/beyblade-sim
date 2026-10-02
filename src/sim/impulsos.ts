@@ -37,6 +37,11 @@ export interface ContatoImpulso {
   readonly restituicao: number;
   /** raio efetivo do atrito de giro em torno da normal, m (0 = sem) */
   readonly raioGiro: number;
+  /**
+   * true: a penetração se corrige na posição (corrigirPosicoes, depois de integrar), sem velocidade de
+   * correção; assim a correção não vira energia cinética. Usado no bey × bey.
+   */
+  readonly correcaoNaPosicao?: boolean;
 }
 
 interface Preparado {
@@ -82,7 +87,7 @@ function preparar(k: ContatoImpulso, dt: number): Preparado {
   const vn0 = dot(velocidadeRelativa(p), n);
   const quique = vn0 < -LIMIAR_QUIQUE ? -k.restituicao * vn0 : 0;
   const alvo = k.profundidade >= 0
-    ? Math.max(quique, Math.min(CORRECAO_MAXIMA, (BETA / dt) * Math.max(0, k.profundidade - FOLGA)))
+    ? k.correcaoNaPosicao ? quique : Math.max(quique, Math.min(CORRECAO_MAXIMA, (BETA / dt) * Math.max(0, k.profundidade - FOLGA)))
     : quique > 0 && vn0 * dt < k.profundidade ? quique : k.profundidade / dt;
   return { ...p, alvo };
 }
@@ -118,4 +123,16 @@ export function resolverContatos(contatos: readonly ContatoImpulso[], dt: number
   const preparados = contatos.map((k) => preparar(k, dt));
   for (let it = 0; it < ITERACOES; it++) for (const p of preparados) passada(p);
   return preparados.map((p) => p.jn);
+}
+
+/** Correção de penetração na posição (contatos com correcaoNaPosicao): separa os dois ao longo da
+ * normal, β da penetração acima da folga, dividido pelo inverso das massas. Chamar depois de integrar. */
+export function corrigirPosicoes(contatos: readonly ContatoImpulso[]): void {
+  for (const k of contatos) {
+    if (!k.correcaoNaPosicao || k.profundidade <= FOLGA) continue;
+    const ia = 1 / k.a.spec.massa, ib = k.b ? 1 / k.b.spec.massa : 0;
+    const d = (BETA * (k.profundidade - FOLGA)) / (ia + ib);
+    k.a.p = add(k.a.p, scale(k.normal, d * ia));
+    if (k.b) k.b.p = sub(k.b.p, scale(k.normal, d * ib));
+  }
 }
