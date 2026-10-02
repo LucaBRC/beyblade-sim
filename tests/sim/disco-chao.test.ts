@@ -94,7 +94,7 @@ describe('disco sobre a crista em cosseno (2,12 mm × 6 mm): a profundidade da r
       confere(chao, c, ref, `anel incl ${incl}° az ${az} dr ${dr}`);
     }
   });
-  it('o caso que o plano tangente no centro não via: o disco 0,18 mm dentro da crista', () => {
+  it('o caso que o plano tangente no centro não via: o disco 0,22 mm dentro da crista', () => {
     const chao = cristaReta(), centro = v(0.0025, 0.0019, 0);
     const c = corpoDisco(v(0, 1, 0), centro);
     const ref = referenciaDensa(chao, centro, v(0, 1, 0), a);
