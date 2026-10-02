@@ -1,9 +1,8 @@
 // claude---(ferramenta-visao)
-// Objetos da visão de depuração: estádio pelo mapa de altura, bey em cilindros, eixo, contato e rastro.
+// Objetos da visão de depuração: estádio pelo mapa de altura e rastro. O bey está em contorno-malha.ts.
 // Só lê o estado do sim; nunca escreve nele.
 
 import * as THREE from 'three';
-import type { BeySpec } from '../../sim/bey-spec.ts';
 import type { Grade } from '../../sim/chao-grade.ts';
 
 /** Malha do estádio amostrada a cada `salto` nós da grade, colorida pela altura. */
@@ -37,34 +36,6 @@ export function malhaEstadio(g: Grade, salto = 2): THREE.Mesh {
   return new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.8 }));
 }
 
-/** Bey em cilindros, com a origem no centro de massa e o eixo em +Y (como o corpo do sim). */
-export function grupoBey(spec: BeySpec, cor: number): THREE.Group {
-  const g = new THREE.Group();
-  const material = new THREE.MeshStandardMaterial({ color: cor, metalness: 0.6, roughness: 0.35 });
-  const cilindro = (raio: number, base: number, topo: number, raioBaixo = raio) => {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(raio, raioBaixo, topo - base, 32), material);
-    m.position.y = (base + topo) / 2 - spec.l;
-    g.add(m);
-  };
-  const { roda, ponta } = spec;
-  cilindro(0.006, 0.002, roda.alturaBase, Math.max(ponta.raio, 0.001)); // ponta
-  cilindro(0.011, roda.alturaBase - 0.004, roda.alturaBase); // track
-  cilindro(roda.raio, roda.alturaBase, roda.alturaBase + 0.0075); // roda de metal
-  cilindro(0.019, roda.alturaBase + 0.0075, roda.alturaBase + 0.0115); // clear wheel e face
-  const faixa = new THREE.Mesh(
-    new THREE.BoxGeometry(roda.raio * 2.02, 0.0012, 0.004),
-    new THREE.MeshBasicMaterial({ color: 0xffffff }),
-  );
-  faixa.position.y = roda.alturaBase + 0.0078 - spec.l;
-  g.add(faixa);
-  const eixo = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0, -spec.l, 0), new THREE.Vector3(0, 0.06, 0)]),
-    new THREE.LineBasicMaterial({ color: 0xffdd33 }),
-  );
-  g.add(eixo);
-  return g;
-}
-
 /** Rastro circular de pontos (fundo da ponta). */
 export class Rastro {
   readonly linha: THREE.Line;
@@ -72,12 +43,12 @@ export class Rastro {
   private readonly maximo: number;
   private quantos = 0;
 
-  constructor(maximo = 4000) {
+  constructor(maximo = 4000, cor = 0xff5533) { // claude---(visao-batalha) cor por bey
     this.maximo = maximo;
     this.pos = new Float32Array(maximo * 3);
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
-    this.linha = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: 0xff5533 }));
+    this.linha = new THREE.Line(geo, new THREE.LineBasicMaterial({ color: cor }));
     this.linha.frustumCulled = false;
   }
 
