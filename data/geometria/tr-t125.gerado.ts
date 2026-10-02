@@ -4,10 +4,13 @@ import type { Geometria } from '../../src/content/formatos-gerados.ts';
 export default {
   id: 'tr-t125',
   origem: 'dump-3ds/obj/parts/TR_T125/TR_T125.obj',
-  volume: 0.00000184734200036,
-  centro: { x: 0.00000294537249845, y: 0.00676727567121, z: -0.00000160569539801 },
-  inerciaPorDensidade: { xx: 6.19508614977e-11, yy: 9.05378652719e-11, zz: 5.38492319717e-11, xy: 4.02958951114e-14, yz: -4.03581593837e-14, xz: -2.62402080125e-12 },
+  volume: 0.000001615625,
+  centro: { x: -0.000016884332692, y: 0.00690319309478, z: 0.00000214371373313 },
+  inerciaPorDensidade: { xx: 6.17326378481e-11, yy: 9.35264085716e-11, zz: 5.5983381072e-11, xy: -4.30916597062e-14, yz: -4.79833653439e-14, xz: 8.52011489814e-14 },
   yMin: 0.00004049,
   yMax: 0.012565,
   raioMax: 0.0130793730806,
+  metodo: 'voxel',
+  passoMm: 0.25,
+  malhaHash: '15890d9425d52407',
 } satisfies Geometria;

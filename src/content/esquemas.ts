@@ -120,6 +120,10 @@ export const esquemaGeometria: z.ZodType<Geometria> = z
     yMin: finito,
     yMax: finito,
     raioMax: z.number().nonnegative(),
+    // claude---(massa-aberta)
+    metodo: z.enum(['divergencia', 'voxel']).optional(),
+    passoMm: z.number().positive().optional(),
+    malhaHash: texto.optional(),
   })
   .refine((g) => g.yMin <= g.yMax, { message: 'yMin deve ser menor ou igual a yMax', path: ['yMax'] });
 

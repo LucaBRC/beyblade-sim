@@ -4,10 +4,13 @@ import type { Geometria } from '../../src/content/formatos-gerados.ts';
 export default {
   id: 'mw-flame',
   origem: 'dump-3ds/obj/parts/MW_Flame/MW_Flame.obj',
-  volume: 0.00000580587752815,
-  centro: { x: 0.0000411356441324, y: 0.00415735930042, z: 0.0000321945724294 },
-  inerciaPorDensidade: { xx: 1.06054884174e-9, yy: 1.94737340544e-9, zz: 9.19834558729e-10, xy: 3.53822015908e-14, yz: 1.00216444465e-13, xz: 9.15876415554e-13 },
+  volume: 0.00000526740625,
+  centro: { x: -1.25173021581e-7, y: 0.00416436247323, z: 0.000021671212112 },
+  inerciaPorDensidade: { xx: 8.87260902811e-10, yy: 1.74304416933e-9, zz: 8.88411668098e-10, xy: -8.21103929109e-14, yz: -1.91812216624e-14, xz: 2.44860658417e-12 },
   yMin: 0.0000372,
   yMax: 0.0078372,
   raioMax: 0.0240193396346,
+  metodo: 'voxel',
+  passoMm: 0.25,
+  malhaHash: 'ec05b7db9b5aa970',
 } satisfies Geometria;

@@ -52,8 +52,9 @@ describe('fato contato', () => {
     }
   });
 
-  it('no duelo curto (2000 ticks, com o choque), cada fato tem par, corpos, normal, força e materiais coerentes', () => {
-    const { fatos } = duelo(1, 2000);
+  // claude---(massa-aberta) 6000 ticks (3 s): com a inércia por voxel o 1º choque da semente 1 caiu no tick 3514 (antes < 2000)
+  it('no duelo curto (6000 ticks, com o choque), cada fato tem par, corpos, normal, força e materiais coerentes', () => {
+    const { fatos } = duelo(1, 6000);
     const cs = soContatos(fatos);
     const pares = new Set(cs.map((c) => c.par));
     expect(pares).toEqual(new Set(['ponta-chao', 'roda-chao', 'bey-bey']));
