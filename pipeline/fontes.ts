@@ -1,0 +1,61 @@
+// claude---(pipeline-malhas)
+// Malhas do acervo que viram geometria do jogo (data/geometria/<id>.gerado.ts).
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { juntar, lerObj, lerStl, recentrar } from './malha.ts';
+import type { Malha } from './malha.ts';
+
+export const ACERVO = process.env.BEY_ACERVO ?? 'D:/beyblade/acervo';
+
+export interface Fonte {
+  readonly id: string;
+  /** relativo ao acervo, com barras normais */
+  readonly origem: string;
+  /** ajuste aplicado depois da leitura (eixo de giro = Y, base em yMin, centrada em x=z=0) */
+  readonly preparar?: (m: Malha) => Malha;
+}
+
+const parte = (id: string, pasta: string): Fonte => ({ id, origem: `dump-3ds/obj/parts/${pasta}/${pasta}.obj` });
+
+/**
+ * A malha imprimível (STL do Thingiverse) já vem com Y para cima e a face de contato embaixo:
+ * o perfil por fatias de y bate com o do BO_LF (raio ~3 mm embaixo, ~8,3 mm em cima) e x/z são simétricos.
+ * A única transformação é a translação de `recentrar` (centro da caixa em x=z=0, yMin em 0): 16,34 × 10,75 mm
+ * (Fandom: 15,82 × 11,09; BO_LF do dump: 16,48 × 11,0).
+ */
+const RF: Fonte = {
+  id: 'bo-rf',
+  origem: 'malhas-imprimiveis/thingiverse-7099250-some-metal-fight-beyblade-tracks-and-tips-credit/A-Rubber_Flat.stl',
+  preparar: recentrar,
+};
+
+export const FONTES: readonly Fonte[] = [
+  parte('mw-storm', 'MW_Storm'),
+  parte('mw-meteo', 'MW_Meteo'),
+  parte('mw-rock', 'MW_Rock'),
+  parte('mw-flame', 'MW_Flame'),
+  parte('cw-pegasus', 'CW_Pegasus2'), // substituto do Pegasus I, que o jogo não tem
+  parte('cw-l-drago-ii', 'CW_L_Drago2'),
+  parte('cw-leone', 'CW_Leone'),
+  parte('cw-libra', 'CW_Libra'),
+  parte('fo-pegasus', 'FO_Pegasus_baku'),
+  parte('fo-l-drago', 'FO_L_Drago_baku'),
+  parte('fo-leone', 'FO_Leone_baku'),
+  parte('fo-libra', 'FO_Libra'),
+  parte('tr-105', 'TR_105'),
+  parte('tr-lw105', 'TR_LW105'),
+  parte('tr-145', 'TR_145'),
+  parte('tr-t125', 'TR_T125'),
+  parte('bo-lf', 'BO_LF'),
+  parte('bo-wb', 'BO_WB'),
+  parte('bo-es', 'BO_ES'),
+  RF,
+];
+
+/** Todos os triângulos da fonte (todos os objetos do OBJ juntos), já preparados, em mm. */
+export function carregarTriangulos(f: Fonte): Float64Array {
+  const caminho = join(ACERVO, f.origem);
+  const bruto = f.origem.endsWith('.stl') ? [lerStl(readFileSync(caminho))] : lerObj(readFileSync(caminho, 'utf8'));
+  const malha: Malha = { nome: f.id, triangulos: juntar(bruto) };
+  return (f.preparar ? f.preparar(malha) : malha).triangulos;
+}
