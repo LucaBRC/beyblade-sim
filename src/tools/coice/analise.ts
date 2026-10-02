@@ -15,6 +15,7 @@ import type { Corpo } from '../../sim/corpo.ts';
 import { eixo, omega } from '../../sim/corpo.ts';
 import { normalNoPonto, raioNoAngulo } from '../../sim/contorno.ts';
 import type { Amostra } from '../../sim/manifold-beys.ts';
+import { soGiraDeP } from '../../sim/borda-circular.ts';
 
 const DOIS_PI = 2 * Math.PI;
 const DY_PERFIL = 0.0015; // o de contorno.ts
@@ -46,6 +47,8 @@ export interface Registro {
   readonly vnGiroCentral: number;
   /** ângulo entre a normal usada e −(normal própria de P no ponto), graus */
   readonly erroNormalP: number;
+  /** a normal foi projetada ⊥ à borda de P (soGiraDeP) */
+  readonly projetado: boolean;
 }
 
 function posicao(f: FaixaContorno, theta: number): { i: number; j: number; t: number } {
@@ -121,5 +124,6 @@ export function analisar(k: Amostra, ponto: Vec3, n: Vec3, jn: number, a: Corpo,
     dyBruto, dyTeto: Math.abs(dyBruto) > TETO, foraContorno: sobe === 0 || desce === 0,
     vnGiroPerpP: vnGiro(a, b, ponto, nPerp), vnGiroCentral: vnGiro(a, b, ponto, nCentral),
     erroNormalP: (Math.acos(cosErro) * 180) / Math.PI,
+    projetado: soGiraDeP(k.f, k.theta, k.fa, k.phi, k.varrida + k.rho),
   };
 }
