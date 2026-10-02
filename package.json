@@ -21,7 +21,8 @@
     "portao": "node src/tools/portao/portao.ts",
     "medir": "node src/tools/fila/medir.ts",
     "trilha": "node src/tools/trilha/trilha.ts",
-    "oraculo": "node src/tools/oraculo/comparar.ts"
+    "oraculo": "node src/tools/oraculo/comparar.ts",
+    "diag:coice": "node src/tools/coice/coice.ts"
   },
   "dependencies": {
     "three": "^0.186.1",

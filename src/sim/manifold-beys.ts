@@ -32,7 +32,7 @@ export interface PontoBeys extends ContatoBeys {
 }
 
 /** Amostra candidata de P dentro de A. `ladoB`: P é b (o ponto se inverte no fim). */
-interface Amostra extends Candidato {
+export interface Amostra extends Candidato { // claude---(coice-falso) exportada para o diagnóstico
   readonly ladoB: boolean;
   readonly varrida: number;
   readonly ponto: Vec3;
@@ -147,8 +147,9 @@ function contatoDe(k: Amostra, a: Corpo, b: Corpo, materiais: TabelaMateriais): 
   };
 }
 
-/** Pontos de contato entre a e b (normal de b para a); vazio se não se tocam. O primeiro é o do CCD. */
-export function contatosEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais, dt: number, cfg: ConfigContato): PontoBeys[] {
+// claude---(coice-falso) as amostras escolhidas, separadas do contato (o diagnóstico lê lado, φ, θ e faixas)
+/** Amostras escolhidas entre a e b, na ordem dos pontos; vazio se não se tocam. A primeira é a do CCD. */
+export function amostrasEntreBeys(a: Corpo, b: Corpo, dt: number, cfg: ConfigContato): Amostra[] {
   const ta = tamanhoDe(a), tb = tamanhoDe(b);
   if (len(sub(a.p, b.p)) > ta.raio + tb.raio + ta.altura + tb.altura + MARGEM) return [];
   const gA = grade(a, b, dt, false, b), gB = grade(b, a, dt, true, b);
@@ -158,6 +159,10 @@ export function contatosEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais
   // claude---(manifold) os máximos locais saem da radial (a grade inteira, sem normal por amostra); a janela e a
   // ordem, da profundidade na normal (só dos poucos candidatos)
   const candidatos = [...maximosLocais(gA), ...maximosLocais(gB)].map((k) => naNormal(k, a, b, false));
-  const pontos = cfg.maxPontos > 1 ? escolher([naNormal(primeiro, a, b, true)], candidatos, cfg) : [primeiro];
-  return pontos.map((k) => contatoDe(k, a, b, materiais));
+  return cfg.maxPontos > 1 ? escolher([naNormal(primeiro, a, b, true)], candidatos, cfg) : [primeiro];
+}
+
+/** Pontos de contato entre a e b (normal de b para a); vazio se não se tocam. O primeiro é o do CCD. */
+export function contatosEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais, dt: number, cfg: ConfigContato): PontoBeys[] {
+  return amostrasEntreBeys(a, b, dt, cfg).map((k) => contatoDe(k, a, b, materiais));
 }
