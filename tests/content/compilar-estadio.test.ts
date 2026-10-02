@@ -54,18 +54,19 @@ const difGraus = (a: number, b: number) => {
 };
 
 /**
- * Estádio sintético: grade 401×401 de 1 mm; para r ≥ 150 mm a altura só depende do ângulo
- * (parede de 50 mm, saída de 20 mm nos setores dados); dentro disso, 5 mm.
+ * Estádio sintético: grade 481×481 de 1 mm; entre r = 150 e 190 mm a altura só depende do ângulo
+ * (parede de 50 mm, saída de 20 mm nos setores dados); fora dessa faixa, 5 mm.
+ * claude---(estadio-real) a parede é finita (antes ia até a borda da grade) para a arena medir o raio de fora.
  */
 function modulosComSaidas(centrosGraus: number[], larguraGraus: number): Record<string, unknown> {
-  const n = 401, passoMm = 1, origemMm = -200, unidadeMm = 0.1;
+  const n = 481, passoMm = 1, origemMm = -240, unidadeMm = 0.1;
   const bytes = new Uint8Array(n * n * 2);
   const vista = new DataView(bytes.buffer);
   for (let iz = 0; iz < n; iz++) {
     for (let ix = 0; ix < n; ix++) {
       const x = origemMm + ix * passoMm, z = origemMm + iz * passoMm;
       let h = 5;
-      if (Math.hypot(x, z) >= 150) {
+      if (Math.hypot(x, z) >= 150 && Math.hypot(x, z) <= 190) {
         const a = Math.atan2(z, x);
         const naSaida = centrosGraus.some((c) => Math.abs(difGraus(a, rad(c))) <= larguraGraus / 2);
         h = naSaida ? 20 : 50;
@@ -91,7 +92,8 @@ describe('compilarArena', () => {
       expect(Math.abs(difGraus(s[i]!.angulo, rad(c)))).toBeLessThan(1);
       expect(Math.abs(graus(s[i]!.largura) - 50)).toBeLessThan(1.5);
     });
-    expect(a.raioFora).toBeCloseTo(0.185, 12); // do dado (raioFora do estádio)
+    // claude---(estadio-real) raioFora = face de fora da parede medida (190 mm, ±1) + margemFora do dado (meio de 3–10 mm)
+    expect(Math.abs(a.raioFora - (0.19 + 0.0065))).toBeLessThan(0.001);
     expect(a.contato.metal.atrito).toBeGreaterThan(0); // claude---(arena-contato) faixa do dado resolvida
   });
 
@@ -139,7 +141,6 @@ describe('compilarArena: BB-10 real', () => {
       // então o espaçamento medido é 112°/124°/124°. Tolerância de 10° escolhida depois de ver o dado.
       expect(Math.abs(dif - 120)).toBeLessThanOrEqual(10);
     }
-    expect(a.raioFora).toBeCloseTo(0.185, 12);
     expect(a.contato.metal.atrito).toBeGreaterThan(0); // claude---(arena-contato) faixa do dado resolvida
   });
 });

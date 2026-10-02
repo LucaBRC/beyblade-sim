@@ -2,7 +2,7 @@
 // Tipos dos arquivos de dados: o que o autor escreve em data/. Valores em SI, com fonte.
 import type { FormaPonta, Material } from '../sim/bey-spec.ts';
 import type { ChavePar } from '../sim/materiais.ts'; // claude---(content-1b)
-import type { Medida, Valor } from './autoria.ts';
+import type { Faixa, Medida, Valor } from './autoria.ts'; // claude---(estadio-real)
 
 interface PecaBase {
   readonly id: string;
@@ -52,8 +52,9 @@ export interface Estadio {
   readonly alturas: string;
   /** fator aplicado à grade (passo, origem e alturas), adimensional */
   readonly escala: Medida;
-  // claude---(content-1b) o centro do bey passou deste raio: saiu do estádio (m, em unidades reais)
-  readonly raioFora: Medida;
+  // claude---(estadio-real) o raio de fora não é mais fixo: vem da parede medida no mapa de altura + esta margem
+  /** distância além da face de fora da parede em que o centro do bey conta como fora, m (em mm reais; cresce com a escala) */
+  readonly margemFora: Faixa;
   // claude---(arena-contato) atrito e quique do contorno do bey contra a superfície do estádio, por material
   readonly contato: Readonly<Record<Material, ParMaterial>>;
 }

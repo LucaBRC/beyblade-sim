@@ -35,8 +35,10 @@ describe('dados reais do 1B', () => {
     expect(dados.regras).toEqual({ pontosRingOut: 1, pontosSleepOut: 1, pontosParaVencer: 3 });
   });
 
-  it('o BB-10 tem raioFora de 185 mm', () => {
-    expect(dados.estadios.get('bb10')?.raioFora.si).toBeCloseTo(0.185, 12);
+  // claude---(estadio-real) o raioFora deixou de ser um número do dado: vem da parede medida + margemFora
+  it('o BB-10 tem margemFora de 2,8 a 10 mm (meio = 6,4 mm, como o 185 mm antigo)', () => {
+    const m = dados.estadios.get('bb10')!.margemFora;
+    expect([m.min, m.max]).toEqual([0.0028, 0.01]);
   });
 
   it('materiais: as faixas do plano (metal-metal, plástico-plástico, pares com borracha, metal-plástico)', () => {
