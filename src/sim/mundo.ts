@@ -2,7 +2,7 @@
 // O mundo da simulação e o passo fixo de 2 kHz. Ordem do passo, para cada corpo ativo:
 // gravidade → contato da ponta (impulsos) → arrasto do ar → posição → rotação livre exata → parada.
 
-import { v, add, sub, scale, dot, len, UP } from '../core/vec3.ts';
+import { v, add, scale, dot, UP } from '../core/vec3.ts';
 import { fromTo, rotate } from '../core/quat.ts';
 import { criarPrng } from '../core/prng.ts';
 import type { Prng } from '../core/prng.ts';
@@ -14,6 +14,7 @@ import { criarCorpo, eixo, giro, inercia } from './corpo.ts';
 import type { Corpo } from './corpo.ts';
 import { aplicarArrasto, resolverContatoChao } from './contato-chao.ts';
 import { fluxoLivre } from './fluxo-livre.ts';
+import { contatoRodaChao } from './contato-roda-chao.ts';
 import { MODELOS } from './tips/index.ts';
 
 export const DT = 1 / 2000;
@@ -52,16 +53,9 @@ function lancar(m: Mundo, c: Corpo, p: LaunchParams): void {
   c.contato = null;
 }
 
-/** A roda de metal encostou no chão? (o contato de verdade da roda vem no 1B) */
-function rodaNoChao(m: Mundo, c: Corpo): boolean {
-  const u = eixo(c);
-  const lateral = sub(UP, scale(u, dot(UP, u)));
-  const s = len(lateral);
-  if (s < 1e-9) return false;
-  const base = add(c.p, scale(u, c.spec.roda.alturaBase - c.spec.l));
-  const ponto = sub(base, scale(lateral, c.spec.roda.raio / s));
-  return ponto.y < m.chao.altura(ponto.x, ponto.z);
-}
+// claude---(sim-roda-chao) tombou = inclinado demais com o contorno no chão
+/** acima disso (rad), com o contorno encostando no chão, o bey é dado como tombado */
+export const INCLINACAO_TOMBO = (60 * Math.PI) / 180;
 
 /** Avança um tick e devolve os fatos dele. */
 export function passo(m: Mundo): Fato[] {
@@ -78,7 +72,8 @@ export function passo(m: Mundo): Fato[] {
     aplicarArrasto(c, DT);
     c.p = add(c.p, scale(c.v, DT));
     c.q = fluxoLivre(c.q, c.L, c.spec.I1, c.spec.I3, DT);
-    const motivo = Math.abs(giro(c)) < GIRO_MINIMO ? 'sem-giro' : rodaNoChao(m, c) ? 'tombou' : null;
+    const tombou = inclinacao(c) > INCLINACAO_TOMBO && contatoRodaChao(c, m.chao) !== null;
+    const motivo = Math.abs(giro(c)) < GIRO_MINIMO ? 'sem-giro' : tombou ? 'tombou' : null;
     if (motivo) {
       c.ativo = false;
       fatos.push({ tick: m.tick, tipo: 'parou', corpo: i, motivo });

@@ -1,0 +1,100 @@
+// claude---(sim-contorno)
+// Perguntas sobre o contorno de uma faixa num ângulo θ do corpo (de +x para +z): raio (linear
+// entre amostras), raio varrido (máximo numa janela angular: o CCD da rotação), normal da
+// superfície no plano da faixa e material. E o casco do perfil, que é o que pode tocar um plano.
+
+import type { BeySpec, FaixaContorno, Material } from './bey-spec.ts';
+
+const DOIS_PI = 2 * Math.PI;
+
+/** Amostra i, a seguinte j e a fração t entre elas no ângulo θ. */
+function posicao(f: FaixaContorno, theta: number): { i: number; j: number; t: number } {
+  const n = f.raios.length;
+  let u = (theta / DOIS_PI) * n;
+  u -= Math.floor(u / n) * n;
+  const i = Math.floor(u) % n;
+  return { i, j: (i + 1) % n, t: u - Math.floor(u) };
+}
+
+export function raioNoAngulo(f: FaixaContorno, theta: number): number {
+  const { i, j, t } = posicao(f, theta);
+  return (f.raios[i] as number) * (1 - t) + (f.raios[j] as number) * t;
+}
+
+/** Material da amostra mais próxima. */
+export function materialNoAngulo(f: FaixaContorno, theta: number): Material {
+  const { i, j, t } = posicao(f, theta);
+  return f.materiais[t < 0.5 ? i : j] as Material;
+}
+
+const maximos = new WeakMap<FaixaContorno, number>();
+export function raioMaximo(f: FaixaContorno): number {
+  let r = maximos.get(f);
+  if (r === undefined) {
+    r = Math.max(0, ...f.raios);
+    maximos.set(f, r);
+  }
+  return r;
+}
+
+/** Maior raio em [θ − meiaJanela, θ + meiaJanela]: o que a faixa varre girando esse tanto. */
+export function raioVarrido(f: FaixaContorno, theta: number, meiaJanela: number): number {
+  if (2 * meiaJanela >= DOIS_PI) return raioMaximo(f);
+  const n = f.raios.length;
+  const passo = DOIS_PI / n;
+  let r = Math.max(raioNoAngulo(f, theta - meiaJanela), raioNoAngulo(f, theta + meiaJanela));
+  const k0 = Math.ceil((theta - meiaJanela) / passo);
+  for (let k = k0; k * passo <= theta + meiaJanela; k++) r = Math.max(r, f.raios[((k % n) + n) % n] as number);
+  return r;
+}
+
+/**
+ * Normal para fora da superfície no plano da faixa, no quadro do corpo ({x, z}).
+ * A curva é P(θ) = r(θ)·(cos θ, sen θ); a normal é r·(cos, sen) − r'·(−sen, cos), normalizada.
+ */
+export function normalNoAngulo(f: FaixaContorno, theta: number): { x: number; z: number } {
+  const { i, j } = posicao(f, theta);
+  const r = raioNoAngulo(f, theta);
+  const dr = ((f.raios[j] as number) - (f.raios[i] as number)) / (DOIS_PI / f.raios.length);
+  const c = Math.cos(theta), s = Math.sin(theta);
+  const x = r * c + dr * s, z = r * s - dr * c;
+  const m = Math.hypot(x, z);
+  return m > 0 ? { x: x / m, z: z / m } : { x: c, z: s };
+}
+
+/** Círculo do perfil (raio máximo de uma borda de faixa) que pode tocar um plano. */
+export interface CirculoCasco {
+  /** altura acima do fundo da ponta, m */
+  readonly y: number;
+  readonly raio: number;
+  readonly faixa: FaixaContorno;
+}
+
+const cascos = new WeakMap<BeySpec, readonly CirculoCasco[]>();
+
+/**
+ * Bordas (y0 e y1 de cada faixa, com o raio máximo dela) que são vértices do casco convexo do
+ * perfil. O ponto de um sólido de revolução mais fundo contra um plano está num desses círculos.
+ */
+export function cascoDoPerfil(spec: BeySpec): readonly CirculoCasco[] {
+  const pronto = cascos.get(spec);
+  if (pronto) return pronto;
+  const pontos: CirculoCasco[] = [];
+  for (const f of spec.contorno) {
+    const raio = raioMaximo(f);
+    if (raio > 0) pontos.push({ y: f.y0, raio, faixa: f }, { y: f.y1, raio, faixa: f });
+  }
+  // cadeia de fora (Andrew) de baixo para cima, contra o eixo: só ficam os vértices convexos
+  const cadeia: CirculoCasco[] = [];
+  const virada = (a: CirculoCasco, b: CirculoCasco, c: CirculoCasco): number =>
+    (b.raio - a.raio) * (c.y - a.y) - (b.y - a.y) * (c.raio - a.raio);
+  const eixoBaixo = { y: Math.min(...pontos.map((p) => p.y)), raio: 0 } as CirculoCasco;
+  const eixoAlto = { y: Math.max(...pontos.map((p) => p.y)), raio: 0 } as CirculoCasco;
+  for (const p of [eixoBaixo, ...pontos.sort((a, b) => a.y - b.y || a.raio - b.raio), eixoAlto]) {
+    while (cadeia.length >= 2 && virada(cadeia.at(-2)!, cadeia.at(-1)!, p) <= 0) cadeia.pop();
+    cadeia.push(p);
+  }
+  const casco = cadeia.filter((p) => p.raio > 0);
+  cascos.set(spec, casco);
+  return casco;
+}
