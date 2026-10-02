@@ -2,7 +2,7 @@
 // A Arena do sim (src/sim/arena.ts): o raio de fora vem do dado; as saídas são medidas no mapa de altura.
 import type { Arena, Saida } from '../sim/arena.ts';
 import type { Dados } from './carregar.ts';
-import { resolver } from './carregar.ts';
+import { compilarPar } from './compilar-materiais.ts';
 import type { Material } from '../sim/bey-spec.ts';
 import type { ParContato } from '../sim/materiais.ts';
 import { compilarEstadio } from './compilar-estadio.ts';
@@ -58,9 +58,7 @@ export function compilarArena(id: string, dados: Dados): Arena {
   saidas.sort((a, b) => a.angulo - b.angulo);
   // claude---(arena-contato) chave do tuning: estadios.<id>.contato.<material>.atrito|restituicao
   const contato = Object.fromEntries((['metal', 'plastico', 'borracha'] as const).map((mat) => {
-    const par = estadio.contato[mat];
-    const chave = `estadios.${id}.contato.${mat}`;
-    return [mat, { atrito: resolver(par.atrito, `${chave}.atrito`, dados.tuning), restituicao: resolver(par.restituicao, `${chave}.restituicao`, dados.tuning) }];
+    return [mat, compilarPar(estadio.contato[mat], `estadios.${id}.contato.${mat}`, dados.tuning)];
   })) as Record<Material, ParContato>;
   return { raioFora: estadio.raioFora.si, saidas, contato };
 }

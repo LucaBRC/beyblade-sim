@@ -72,6 +72,8 @@ export interface Fisica {
 export interface ParMaterial {
   readonly atrito: Valor;
   readonly restituicao: Valor;
+  /** claude---(restituicao-velocidade) velocidade de escoamento (m/s); ausente = restituição constante */
+  readonly escoamento?: Valor;
 }
 
 /** data/regras.ts — pontuação da partida (spec §5). Mesmo formato do `Regras` do game. */

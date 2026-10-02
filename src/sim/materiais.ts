@@ -9,6 +9,9 @@ export interface ParContato {
   readonly atrito: number;
   /** coeficiente de restituição na direção normal */
   readonly restituicao: number;
+  // claude---(restituicao-velocidade)
+  /** velocidade de escoamento, m/s: acima dela a restituição cai com (vY/v)^(1/4); ausente = e constante */
+  readonly escoamento?: number;
 }
 
 export type ChavePar =

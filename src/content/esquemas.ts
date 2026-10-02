@@ -70,7 +70,7 @@ export const esquemaBey: z.ZodType<Bey> = z.strictObject({
   alturaDaRoda: esquemaValor,
 });
 
-const esquemaParMaterial: z.ZodType<ParMaterial> = z.strictObject({ atrito: esquemaValor, restituicao: esquemaValor }); // claude---(content-1b)
+const esquemaParMaterial: z.ZodType<ParMaterial> = z.strictObject({ atrito: esquemaValor, restituicao: esquemaValor, escoamento: esquemaValor.optional() }); // claude---(content-1b) claude---(restituicao-velocidade)
 
 export const esquemaEstadio: z.ZodType<Estadio> = z.strictObject({
   id: texto,

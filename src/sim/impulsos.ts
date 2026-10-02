@@ -35,6 +35,9 @@ export interface ContatoImpulso {
   readonly profundidade: number;
   readonly atrito: number;
   readonly restituicao: number;
+  // claude---(restituicao-velocidade)
+  /** velocidade de escoamento, m/s: acima dela e cai com (vY/v)^(1/4) (Johnson 1985, §11.4) */
+  readonly escoamento?: number;
   /** raio efetivo do atrito de giro em torno da normal, m (0 = sem) */
   readonly raioGiro: number;
   /**
@@ -85,7 +88,9 @@ function preparar(k: ContatoImpulso, dt: number): Preparado {
   const p: Preparado = { k, rA, rB, t1, t2, mn: massaEfetiva(n), m1: massaEfetiva(t1), m2: massaEfetiva(t2), mGiro, alvo: 0, jn: 0, j1: 0, j2: 0, js: 0 };
 
   const vn0 = dot(velocidadeRelativa(p), n);
-  const quique = vn0 < -LIMIAR_QUIQUE ? -k.restituicao * vn0 : 0;
+  // claude---(restituicao-velocidade) choque forte deforma e quica menos
+  const e = k.escoamento !== undefined && -vn0 > k.escoamento ? k.restituicao * (k.escoamento / -vn0) ** 0.25 : k.restituicao;
+  const quique = vn0 < -LIMIAR_QUIQUE ? -e * vn0 : 0;
   const alvo = k.profundidade >= 0
     ? k.correcaoNaPosicao ? quique : Math.max(quique, Math.min(CORRECAO_MAXIMA, (BETA / dt) * Math.max(0, k.profundidade - FOLGA)))
     : quique > 0 && vn0 * dt < k.profundidade ? quique : k.profundidade / dt;

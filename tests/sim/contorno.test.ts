@@ -5,7 +5,7 @@ import { describe, it, expect } from 'vitest';
 import { v, len, dot, sub, norm, cross } from '../../src/core/vec3.ts';
 import { fromAxisAngle, fromTo, mul } from '../../src/core/quat.ts';
 import type { FaixaContorno } from '../../src/sim/bey-spec.ts';
-import { raioNoAngulo, raioVarrido, normalNoAngulo, materialNoAngulo, cascoDoPerfil } from '../../src/sim/contorno.ts';
+import { raioNoAngulo, raioVarrido, normalNoAngulo, normalNoPonto, materialNoAngulo, cascoDoPerfil } from '../../src/sim/contorno.ts';
 import { contatoRodaChao } from '../../src/sim/contato-roda-chao.ts';
 import { criarChaoPlano, criarChaoInclinado } from '../../src/sim/chao.ts';
 import { criarCorpo } from '../../src/sim/corpo.ts';
@@ -55,6 +55,33 @@ describe('contorno: perguntas num ângulo', () => {
   it('material: o da amostra mais próxima', () => {
     expect(materialNoAngulo(ENGRENAGEM, 0.4 * passo)).toBe('borracha');
     expect(materialNoAngulo(ENGRENAGEM, 0.6 * passo)).toBe('metal');
+  });
+});
+
+// claude---(normal-3d) a normal tem a inclinação do perfil: face que estreita para cima olha para cima
+describe('normal no ponto (3D)', () => {
+  // cone de 1 mm por faixa: r = 30 mm − 0,5·(y − 10 mm), de y = 10 a 30 mm; cilindro de 22 mm por cima
+  const cone = Array.from({ length: 20 }, (_, k) => {
+    const y0 = 0.01 + k * 0.001, r = 0.03 - 0.5 * (y0 + 0.0005 - 0.01);
+    return { raio: r, y0, y1: y0 + 0.001, material: 'metal' as const };
+  });
+  const spec = specTeste({ contorno: contornoDeCilindros(cone) });
+
+  it('no meio do cone, a normal sobe na inclinação do perfil (dr/dy = −0,5), em qualquer ângulo', () => {
+    for (const theta of [0, 1, 2.5]) {
+      const n = normalNoPonto(spec, 0.02, theta);
+      expect(n.y).toBeCloseTo(0.5 / Math.sqrt(1.25), 6);
+      expect(n.x * Math.cos(theta) + n.z * Math.sin(theta)).toBeCloseTo(1 / Math.sqrt(1.25), 6);
+      expect(Math.hypot(n.x, n.y, n.z)).toBeCloseTo(1, 12);
+    }
+  });
+
+  it('cilindro: normal horizontal; na quina de baixo, inclinada para baixo no máximo 60°', () => {
+    const cil = specTeste();
+    expect(normalNoPonto(cil, 0.019, 0.3).y).toBeCloseTo(0, 12);
+    const quina = normalNoPonto(cil, 0.0152, 0.3);
+    expect(quina.y).toBeLessThan(0);
+    expect(quina.y).toBeCloseTo(-Math.sin(Math.PI / 3), 6);
   });
 });
 

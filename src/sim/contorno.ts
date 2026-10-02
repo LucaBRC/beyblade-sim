@@ -62,6 +62,45 @@ export function normalNoAngulo(f: FaixaContorno, theta: number): { x: number; z:
   return m > 0 ? { x: x / m, z: z / m } : { x: c, z: s };
 }
 
+// claude---(normal-3d)
+/** meio passo da diferença central da inclinação do perfil, m (1,5 faixa de 1 mm) */
+const DY_PERFIL = 0.0015;
+/** inclinação máxima da normal sobre o plano da faixa (60°): numa quina de degrau, a diferença mede a
+ * quina, não uma face; o teto deixa o chanfro levantar sem virar um empurrão vertical puro */
+const INCLINACAO_MAXIMA = Math.tan(Math.PI / 3);
+
+/** Raio do contorno na altura y (acima do fundo da ponta) e ângulo θ; 0 fora do contorno. */
+function raioNaAltura(spec: BeySpec, y: number, theta: number): number {
+  for (const f of spec.contorno) if (y >= f.y0 && y < f.y1) return raioNoAngulo(f, theta);
+  return 0;
+}
+
+/**
+ * Normal para fora da superfície r(θ, y), no quadro do corpo, em 3D. A superfície é ρ = r(θ, y); a
+ * normal é ρ̂ − (∂r/∂θ)/r·θ̂ − (∂r/∂y)·ŷ, normalizada. ∂r/∂y vem de uma diferença central entre as
+ * faixas: face que estreita para cima olha para cima (levanta o outro bey, o upper); a que alarga olha
+ * para baixo (afunda, o smash de cima).
+ */
+export function normalNoPonto(spec: BeySpec, y: number, theta: number): { x: number; y: number; z: number } {
+  const c = Math.cos(theta), s = Math.sin(theta);
+  let hx = c, hz = s;
+  for (const f of spec.contorno) {
+    if (y < f.y0 || y >= f.y1) continue;
+    const { i, j } = posicao(f, theta);
+    const r = raioNoAngulo(f, theta);
+    if (r > 0) {
+      const k = ((f.raios[j] as number) - (f.raios[i] as number)) / (DOIS_PI / f.raios.length) / r;
+      hx = c + k * s; hz = s - k * c;
+    }
+    break;
+  }
+  let dy = (raioNaAltura(spec, y + DY_PERFIL, theta) - raioNaAltura(spec, y - DY_PERFIL, theta)) / (2 * DY_PERFIL);
+  dy = Math.max(-INCLINACAO_MAXIMA, Math.min(INCLINACAO_MAXIMA, dy));
+  // o teto vale para a inclinação sobre o plano horizontal da normal, |h| ≥ 1
+  const m = Math.hypot(hx, -dy, hz);
+  return { x: hx / m, y: -dy / m, z: hz / m };
+}
+
 /** Círculo do perfil (raio máximo de uma borda de faixa) que pode tocar um plano. */
 export interface CirculoCasco {
   /** altura acima do fundo da ponta, m */

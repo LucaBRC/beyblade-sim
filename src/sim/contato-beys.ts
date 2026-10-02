@@ -4,7 +4,8 @@
 //  - Fase estreita: pontos do contorno de A, na janela angular voltada para B, levados ao quadro de B.
 //    Lá, a altura acha a faixa de B e o ângulo dá o raio varrido de B (máximo na janela que B gira
 //    em um tick: o CCD da rotação). Penetração = raio varrido − distância ao eixo de B. Depois o mesmo
-//    com os papéis trocados. O ponto mais fundo dá o contato. A normal é a da superfície penetrada.
+//    com os papéis trocados. O ponto mais fundo dá o contato. A normal é a da superfície penetrada,
+//    em 3D: tem a inclinação do perfil no ponto (face chanfrada levanta ou afunda o outro).
 //  - Contato especulativo até MARGEM de folga (o laço de impulsos só deixa fechar a folga).
 // Atrito e restituição vêm do par de materiais dos dois pontos.
 
@@ -14,7 +15,7 @@ import { rotate, conj } from '../core/quat.ts';
 import type { FaixaContorno, Material } from './bey-spec.ts';
 import type { Corpo } from './corpo.ts';
 import { eixo, giro } from './corpo.ts';
-import { materialNoAngulo, normalNoAngulo, raioMaximo, raioNoAngulo, raioVarrido } from './contorno.ts';
+import { materialNoAngulo, normalNoPonto, raioMaximo, raioNoAngulo, raioVarrido } from './contorno.ts';
 import type { ContatoImpulso } from './impulsos.ts';
 import type { TabelaMateriais } from './materiais.ts';
 import { parDe } from './materiais.ts';
@@ -77,9 +78,11 @@ function maisFundo(P: Corpo, A: Corpo, dt: number): Achado | null {
       const rho = Math.hypot(q.x, q.z);
       const varrida = raioVarrido(fa, phi, janelaA) - rho;
       if (varrida <= -MARGEM || (melhor && varrida <= melhor.varrida)) continue;
-      const n = normalNoAngulo(fa, phi);
+      // claude---(normal-3d) normal com a inclinação do perfil de A ali; a profundidade vai ao longo dela
+      const n = normalNoPonto(A.spec, q.y + A.spec.l, phi);
+      const radial = (n.x * q.x + n.z * q.z) / (rho || 1);
       melhor = {
-        varrida, profundidade: raioNoAngulo(fa, phi) - rho, ponto, normal: rotate(A.q, v(n.x, 0, n.z)),
+        varrida, profundidade: (raioNoAngulo(fa, phi) - rho) * radial, ponto, normal: rotate(A.q, v(n.x, n.y, n.z)),
         mPen: materialNoAngulo(f, theta), mAlvo: materialNoAngulo(fa, phi),
       };
     }
@@ -100,7 +103,10 @@ export function contatoEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais,
   const mats: [Material, Material] = usarA ? [k.mPen, k.mAlvo] : [k.mAlvo, k.mPen];
   const par = parDe(materiais, mats[0], mats[1]);
   return {
-    contato: { a, b, ponto: k.ponto, normal, profundidade: k.profundidade, atrito: par.atrito, restituicao: par.restituicao, raioGiro: 0, correcaoNaPosicao: true },
+    contato: {
+      a, b, ponto: k.ponto, normal, profundidade: k.profundidade, atrito: par.atrito, restituicao: par.restituicao, raioGiro: 0, correcaoNaPosicao: true,
+      ...(par.escoamento === undefined ? {} : { escoamento: par.escoamento }), // claude---(restituicao-velocidade)
+    },
     materiais: mats,
   };
 }

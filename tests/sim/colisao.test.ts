@@ -101,3 +101,35 @@ describe('choque bey × bey em voo (portão 4)', () => {
     expect(Math.sign(a.v.z)).toBe(-Math.sign(b.v.z));
   });
 });
+
+// claude---(normal-3d) upper: a face inclinada da roda de baixo levanta o bey de cima; cilindro contra
+// cilindro, não levanta
+describe('choque bey × bey: a inclinação da face decide para onde vai', () => {
+  const rampa = contornoDeCilindros(Array.from({ length: 12 }, (_, k) => {
+    const y0 = 0.012 + k * 0.001;
+    return { raio: 0.026 - (2 / 3) * (y0 + 0.0005 - 0.012), y0, y1: y0 + 0.001, material: 'metal' as const };
+  }));
+  const alto = contornoDeCilindros([{ raio: 0.022, y0: 0.022, y1: 0.03, material: 'metal' }]);
+  const reto = contornoDeCilindros([{ raio: 0.022, y0: 0.012, y1: 0.03, material: 'metal' }]);
+  function vyDoAlvo(atacante: typeof rampa): number {
+    const m = criarMundo({
+      chao: criarChaoPlano(-1),
+      beys: [specTeste({ contorno: atacante }), specTeste({ contorno: alto })],
+      semente: 1,
+      materiais: tabelaUniforme({ atrito: 0, restituicao: 0.5 }),
+    });
+    const base = { ...lancamentoParado(0), alturaQueda: 1 };
+    enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { ...base, x: -0.025, direcao: 0, velocidade: 1, omega: 10 } });
+    enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 1, params: { ...base, x: 0.025, direcao: Math.PI, velocidade: 0, omega: 10 } });
+    passo(m);
+    const vy0 = m.corpos[1]!.v.y - m.corpos[0]!.v.y;
+    const fatos = rodar(m, 60);
+    expect(fatos.some((f) => f.tipo === 'choque')).toBe(true);
+    return m.corpos[1]!.v.y - m.corpos[0]!.v.y - vy0; // relativo: a queda livre é igual nos dois
+  }
+
+  it('rampa embaixo levanta o alvo; parede reta não', () => {
+    expect(vyDoAlvo(rampa)).toBeGreaterThan(0.1);
+    expect(Math.abs(vyDoAlvo(reto))).toBeLessThan(0.05);
+  });
+});
