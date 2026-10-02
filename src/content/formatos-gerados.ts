@@ -27,6 +27,30 @@ export interface Geometria {
   readonly passoMm?: number;
   /** sha256 (16 hex) dos triângulos de entrada: amarra o arquivo ao acervo sem recalcular */
   readonly malhaHash?: string;
+  /** claude---(pilha-assento) topo e fundo por célula, para assentar as peças da pilha; ausente = cilindro de raioMax */
+  readonly perfil?: PerfilGerado;
+}
+
+// claude---(pilha-assento)
+/**
+ * Topo e fundo da peça por célula quadrada do plano xz, no quadro da malha. A célula (i, j) cobre
+ * x ∈ [i·passoMm, (i+1)·passoMm) e z ∈ [j·passoMm, (j+1)·passoMm); topo e fundo são o maior e o menor y em que o
+ * raio vertical pelo centro da célula cruza a malha. A grade vem recortada: i = i0 … i0+nx−1, j = j0 … j0+nz−1.
+ */
+export interface PerfilGerado {
+  /** aresta da célula, mm */
+  readonly passoMm: number;
+  readonly i0: number;
+  readonly j0: number;
+  readonly nx: number;
+  readonly nz: number;
+  /** y da unidade 0, mm */
+  readonly baseMm: number;
+  /** valor de 1 unidade do Uint16, mm */
+  readonly unidadeMm: number;
+  /** Uint16 little-endian em base64; índice (i − i0)·nz + (j − j0); 65535 = célula sem material */
+  readonly topo: string;
+  readonly fundo: string;
 }
 
 /** data/estadios/<id>.alturas.gerado.ts — mapa de altura em grade quadrada. */

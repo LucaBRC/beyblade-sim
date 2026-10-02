@@ -5,6 +5,7 @@ import { TIPOS_FONTE } from './autoria.ts';
 import type { Faixa, Fonte, Medida, Valor } from './autoria.ts';
 import type { AlturasGeradas, ContornoGerado, Geometria } from './formatos-gerados.ts';
 import type { ChavePar } from '../sim/materiais.ts'; // claude---(content-1b)
+import { esquemaPerfil } from './esquema-perfil.ts'; // claude---(pilha-assento)
 import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, ParMaterial, Regras, Tip, Track } from './tipos.ts';
 
 const texto = z.string().min(1);
@@ -139,6 +140,7 @@ export const esquemaGeometria: z.ZodType<Geometria> = z
     metodo: z.enum(['divergencia', 'voxel']).optional(),
     passoMm: z.number().positive().optional(),
     malhaHash: texto.optional(),
+    perfil: esquemaPerfil.optional(), // claude---(pilha-assento)
   })
   .refine((g) => g.yMin <= g.yMax, { message: 'yMin deve ser menor ou igual a yMax', path: ['yMax'] });
 
