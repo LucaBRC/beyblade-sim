@@ -1,14 +1,9 @@
 // claude---(f2b-ligar)
 // A mola de um par macio (borracha × ABS, borracha × zamak), uma vez por par: a rigidez é a mola linear com a
-// penetração máxima de Hertz no choque de referência (macio.ts, rigidezImpacto; Johnson 1985, §11.4); o ζ vem pronto
-// do content, da restituição do par (src/content/zeta-restituicao.ts, oscilador linear amortecido).
-// O quique 1D e a bisseção em ζ (zetaDoQuique) ficam fora do caminho: são o modelo do solver para medir o desvio
-// entre o e do par e o e que o soft step entrega (alternativa à conversão analítica, decisão do Claude principal).
-// Regras do laço que o quique repete (preparar.ts):
-//  - penetrando: soft step (Box2D v3.1, b2MakeSoft) com alvo = min(TETO_MACIO, taxaBias·δ), 4 passadas;
-//  - especulativo: o ponto macio NÃO segura (sem impulso até penetrar). Com o alvo prof/dt do Box2D (o s/h), o
-//    tick que fecha a folga come a velocidade de aproximação além de folga/dt: medido no quique 1D (borracha ×
-//    ABS, ζ = 0), o e ia de 0,05 a 0,39 só pela fase da folga; sem segurar, de 0,39 a 0,54.
+// penetração máxima de Hertz no choque de referência (macio.ts, rigidezImpacto; Johnson 1985, §11.4); o ζ é fixo
+// (ZETA_MACIO): a mola só dá complacência, e a restituição do par vem do restituir.ts (desvio da spec F2b §5.2/§7,
+// decidido pelo coordenador; o ζ tirado do e não acertava o e no passo de produção).
+// O quique 1D e a bisseção em ζ (zetaDoQuique) ficam fora do caminho: modelo da mola sozinha, para medida.
 // Só + − × ÷ e Math.sqrt; iterações fixas.
 
 import type { DescricaoMacia } from './materiais.ts';
@@ -20,6 +15,13 @@ import { alvoMacio, ehMacio, impulsoNormalMacio, macioDoContato, rigidezImpacto 
  * e cai de 0,39–0,51 para 0,35–0,39 e o δ máximo sobe de 1,21 para 1,50 mm; com 3 m/s é igual a sem teto de 0,5 a 2 m/s.
  */
 export const TETO_MACIO = 3;
+
+/**
+ * ζ da mola macia: superamortecido, o contactDampingRatio padrão do Box2D v3.1.1 (types.c). Medido: é o que menos
+ * quica sozinho (e 0,011–0,017 contra 0,14–0,15 com ζ = 1) e o único que não empurra depois do salto da restituição
+ * (com ζ = 1 e e = 0,1, o e sai +20% a 12,5 g quando o ponto já penetra no 1º tick).
+ */
+export const ZETA_MACIO = 10;
 
 /** a mola do par: rigidez (N/m) e amortecimento relativo pedido ao soft step */
 export interface Mola {
@@ -84,14 +86,14 @@ export function zetaDoQuique(e: number, k: number, m: number, v: number, dt: num
 const cache = new WeakMap<DescricaoMacia, { readonly dt: number; readonly mola: Mola | undefined }>();
 
 /**
- * A mola do par no passo dt (guardada por descrição): rigidez de Hertz e o ζ da descrição. Par rígido demais para o
+ * A mola do par no passo dt (guardada por descrição): rigidez de Hertz e ZETA_MACIO. Par rígido demais para o
  * passo com a massa de referência (raiz(k/m)·dt >= pi/2): undefined, e o contato cai para rígido (spec F2b §2).
  */
 export function molaDe(d: DescricaoMacia, dt: number): Mola | undefined {
   const guardado = cache.get(d);
   if (guardado && guardado.dt === dt) return guardado.mola;
   const rigidez = rigidezImpacto(d.massa, d.velocidade, d.moduloEfetivo, d.raio);
-  const mola = ehMacio(rigidez, d.massa, dt) ? { rigidez, zeta: d.zeta } : undefined;
+  const mola = ehMacio(rigidez, d.massa, dt) ? { rigidez, zeta: ZETA_MACIO } : undefined;
   cache.set(d, { dt, mola });
   return mola;
 }

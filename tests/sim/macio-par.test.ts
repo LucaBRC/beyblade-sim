@@ -4,12 +4,12 @@
 // classificação: nos extremos das faixas de data/fisica.ts, todo par descrito como macio fica abaixo do teto
 // ωh < π/2 (senão molaDe devolve undefined e o par cai para rígido).
 import { describe, it, expect } from 'vitest';
-import { molaDe, quique1D, zetaDoQuique, TETO_MACIO } from '../../src/sim/macio-par.ts';
+import { molaDe, quique1D, zetaDoQuique, TETO_MACIO, ZETA_MACIO } from '../../src/sim/macio-par.ts';
 import { moduloEfetivo, rigidezImpacto, TETO_OMEGA_H } from '../../src/sim/macio.ts';
 import { DT } from '../../src/sim/mundo.ts';
 import fisica from '../../data/fisica.ts';
 
-const borrachaAbs = { moduloEfetivo: moduloEfetivo({ E: 6.5e6, nu: 0.495 }, { E: 2.95e9, nu: 0.385 }), raio: 0.0065, massa: 0.0125, velocidade: 1.25, zeta: 0.4 };
+const borrachaAbs = { moduloEfetivo: moduloEfetivo({ E: 6.5e6, nu: 0.495 }, { E: 2.95e9, nu: 0.385 }), raio: 0.0065, massa: 0.0125, velocidade: 1.25 };
 const media = (k: number, zeta: number, m: number, v: number): number => {
   let s = 0;
   for (let j = 0; j < 8; j++) s += quique1D(k, zeta, m, v, DT, (j + 0.5) / 8).e;
@@ -34,16 +34,17 @@ describe('mola do par macio', () => {
     expect(zetaDoQuique(0.99, k, 0.0125, 1.25, DT)).toBe(0);
   });
 
-  it('molaDe: rigidez de Hertz, o ζ da descrição, a mesma resposta (cache) e determinística', () => {
+  it('molaDe: rigidez de Hertz, o ζ fixo (ZETA_MACIO = 10, o contactDampingRatio do Box2D), a mesma resposta (cache)', () => {
     const m = molaDe(borrachaAbs, DT)!;
     expect(m.rigidez).toBe(rigidezImpacto(0.0125, 1.25, borrachaAbs.moduloEfetivo, 0.0065));
-    expect(m.zeta).toBe(0.4);
+    expect(m.zeta).toBe(ZETA_MACIO);
+    expect(ZETA_MACIO).toBe(10);
     expect(molaDe(borrachaAbs, DT)).toBe(m);
     expect(molaDe({ ...borrachaAbs }, DT)).toEqual(m);
   });
 
   it('par rígido demais para o passo (zamak × zamak) cai para rígido: sem mola', () => {
-    const metal = { moduloEfetivo: moduloEfetivo({ E: 96e9, nu: 0.27 }, { E: 96e9, nu: 0.27 }), raio: 0.0065, massa: 0.0125, velocidade: 1.25, zeta: 0.4 };
+    const metal = { moduloEfetivo: moduloEfetivo({ E: 96e9, nu: 0.27 }, { E: 96e9, nu: 0.27 }), raio: 0.0065, massa: 0.0125, velocidade: 1.25 };
     expect(molaDe(metal, DT)).toBeUndefined();
   });
 

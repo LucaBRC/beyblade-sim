@@ -78,6 +78,7 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
       contatos.push(contatoDoContorno(c, roda, m.arena?.contato[roda.material] ?? parDe(m.materiais, roda.material, 'plastico')));
       if (emitir) rotulos[contatos.length - 1] = { par: 'roda-chao', materiais: [roda.material, 'plastico'] };
     }
+    marcarParMacio(contatos, inicio); // claude---(f2b-ligar)
     if (rodas.length) grupos.push({ chave: n * n + m.corpos.indexOf(c), inicio, fim: contatos.length });
   }
   // claude---(sim-beys) bey × bey, depois dos contatos com o chão
@@ -96,6 +97,7 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
         contatos.push(p.contato);
         if (emitir) rotulos[contatos.length - 1] = { par: 'bey-bey', materiais: p.materiais };
       }
+      marcarParMacio(contatos, inicio); // claude---(f2b-ligar)
       const par = { chave: i * n + j, i, j, inicio, fim: contatos.length, materiais: pontos.map((p) => p.materiais) };
       pares.push(par);
       grupos.push(par);
@@ -103,4 +105,12 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
     }
   }
   return { contatos, indicePonta, tocaRoda, pares, grupos, corrigir, rotulos };
+}
+
+// claude---(f2b-ligar) par com algum ponto macio: todos os pontos dele levam parMacio (sem quique especulativo, preparar.ts)
+function marcarParMacio(contatos: ContatoImpulso[], inicio: number): void {
+  let algum = false;
+  for (let i = inicio; i < contatos.length; i++) if ((contatos[i] as ContatoImpulso).macio) algum = true;
+  if (!algum) return;
+  for (let i = inicio; i < contatos.length; i++) contatos[i] = { ...(contatos[i] as ContatoImpulso), parMacio: true };
 }

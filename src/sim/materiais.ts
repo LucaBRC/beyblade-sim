@@ -17,7 +17,7 @@ export interface ParContato {
   readonly macio?: DescricaoMacia;
 }
 
-// claude---(f2b-ligar) contrato do contato macio (o content preenche, com o ζ da restituição; o sim converte em rigidez uma vez por par)
+// claude---(f2b-ligar) contrato do contato macio (o content preenche; o sim converte em rigidez uma vez por par, com o ζ fixo de macio-par.ts)
 export interface DescricaoMacia {
   /** E* = 1/((1 − ν₁²)/E₁ + (1 − ν₂²)/E₂), Pa (Johnson 1985, §4.2) */
   readonly moduloEfetivo: number;
@@ -27,8 +27,6 @@ export interface DescricaoMacia {
   readonly massa: number;
   /** velocidade normal do choque de referência, m/s */
   readonly velocidade: number;
-  /** ζ pedido ao soft step, da restituição do par (src/content/zeta-restituicao.ts) */
-  readonly zeta: number;
 }
 
 export type ChavePar =

@@ -19,6 +19,7 @@ import type { Pressao } from './contensou.ts';
 import { BETA, FOLGA, aplicar, preparar, velocidadeRelativa } from './preparar.ts';
 import type { Preparado } from './preparar.ts';
 import { atritoDisco } from './atrito-bloco.ts'; // claude---(f2b-ligar)
+import { restituir } from './restituir.ts'; // claude---(f2b-ligar)
 import { impulsoNormalMacio } from './macio.ts'; // claude---(f2b-ligar)
 import type { DescricaoMacia } from './materiais.ts';
 export type { Preparado } from './preparar.ts'; // claude---(f2b-ligar) o bloco.ts e o warm-start.ts importam daqui
@@ -53,12 +54,14 @@ export interface ContatoImpulso {
   // claude---(f2b-ligar)
   /** par macio (borracha × ABS ou zamak): mola-amortecedor na normal (soft step); sem = rígido, como antes */
   readonly macio?: DescricaoMacia;
+  /** claude---(f2b-ligar) o par de corpos tem algum ponto macio: nenhum ponto dele quica no especulativo (alvo s/h) */
+  readonly parMacio?: boolean;
 }
 
 /** Normal da passada: impulso acumulado ≥ 0 até a velocidade-alvo. claude---(f2b-ligar) com o soft step do ponto
- * (RIGIDO: bit a bit o max(0, jn + mn·(alvo − vn)) de antes); o macio especulativo (solto) fica em 0. */
+ * (RIGIDO: bit a bit o max(0, jn + mn·(alvo − vn)) de antes). */
 export function passadaNormal(p: Preparado): void {
-  const novoJn = p.solto ? 0 : impulsoNormalMacio(p.jn, p.mn, dot(velocidadeRelativa(p), p.k.normal), p.alvo, p.mac);
+  const novoJn = impulsoNormalMacio(p.jn, p.mn, dot(velocidadeRelativa(p), p.k.normal), p.alvo, p.mac);
   aplicar(p, scale(p.k.normal, novoJn - p.jn));
   p.jn = novoJn;
 }
@@ -100,6 +103,7 @@ export function resolverContatos(contatos: readonly ContatoImpulso[], dt: number
   if (inicio) preparados.forEach((p, i) => aquecer(p, inicio[i] ?? null)); // claude---(manifold)
   antes?.(preparados); // claude---(manifold)
   for (let it = 0; it < ITERACOES; it++) for (const p of preparados) passada(p);
+  restituir(preparados); // claude---(f2b-ligar) só age nos pares com ponto macio (salto > 0)
   if (fim) for (const p of preparados) fim.push({ jn: p.jn, jt: add(scale(p.t1, p.j1), scale(p.t2, p.j2)) }); // claude---(manifold)
   return preparados.map((p) => p.jn);
 }

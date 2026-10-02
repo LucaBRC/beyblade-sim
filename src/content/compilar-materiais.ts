@@ -2,7 +2,6 @@
 // Tabela de contato por par de materiais: resolve cada faixa de data/fisica.ts (com o tuning).
 import type { ChavePar, DescricaoMacia, ParContato, TabelaMateriais } from '../sim/materiais.ts';
 import type { Material } from '../sim/bey-spec.ts'; // claude---(f2b-ligar)
-import { zetaDaRestituicao } from './zeta-restituicao.ts';
 import type { ParMaterial } from './tipos.ts';
 import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
@@ -32,7 +31,7 @@ export function compilarMateriais(dados: Dados): TabelaMateriais {
  * rígido ou se data/fisica.ts não traz a elasticidade. Chaves do tuning: fisica.elasticidade.<material>.E|nu e
  * fisica.contatoMacio.<campo>. E* = 1/((1 − ν₁²)/E₁ + (1 − ν₂²)/E₂) (Johnson 1985, §4.2).
  */
-export function descricaoMacia(a: Material, b: Material, dados: Dados): Omit<DescricaoMacia, 'zeta'> | undefined {
+export function descricaoMacia(a: Material, b: Material, dados: Dados): DescricaoMacia | undefined {
   const outro = a === 'borracha' ? b : b === 'borracha' ? a : null;
   const el = dados.fisica?.elasticidade, cm = dados.fisica?.contatoMacio;
   if (!el || !cm || (outro !== 'plastico' && outro !== 'metal')) return undefined;
@@ -49,8 +48,8 @@ export function descricaoMacia(a: Material, b: Material, dados: Dados): Omit<Des
   };
 }
 
-/** O par com a descrição macia, se o par for macio; o ζ sai da restituição do par já resolvida (com o tuning). */
+/** O par com a descrição macia, se o par for macio (a restituição segue no par: src/sim/restituir.ts). */
 export function comMacio(par: ParContato, a: Material, b: Material, dados: Dados): ParContato {
   const macio = descricaoMacia(a, b, dados);
-  return macio ? { ...par, macio: { ...macio, zeta: zetaDaRestituicao(par.restituicao) } } : par;
+  return macio ? { ...par, macio } : par;
 }

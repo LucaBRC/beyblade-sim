@@ -1,7 +1,8 @@
 // claude---(f2b-ligar)
 // Contato macio ligado no laço (spec F2b §5): o ponto com `macio` penetrando usa o soft step (equilíbrio em
-// m·g/k), o alvo tem teto de 3 m/s, o especulativo macio não segura (nem com warm start), o bloco soma γ na
-// diagonal (o ponto fixo das passadas macias) e a correção na posição pula o macio.
+// m·g/k), o alvo tem teto de 3 m/s, o especulativo de par macio é rígido com alvo s/h e o quique vira o salto feito
+// depois das passadas (restituir.ts), o bloco soma γ na diagonal (o ponto fixo das passadas macias) e a correção na
+// posição pula o macio.
 import { describe, it, expect } from 'vitest';
 import { v, add, scale, dot, sub, UP } from '../../src/core/vec3.ts';
 import { criarCorpo, velocidadeNoPonto } from '../../src/sim/corpo.ts';
@@ -14,9 +15,8 @@ import { resolverBloco } from '../../src/sim/bloco.ts';
 import { RIGIDO, cfmMacio, moduloEfetivo } from '../../src/sim/macio.ts';
 import { molaDe, TETO_MACIO } from '../../src/sim/macio-par.ts';
 import { specTeste } from './apoio.ts';
-import { zetaDaRestituicao } from '../../src/content/zeta-restituicao.ts';
 
-const macio = { moduloEfetivo: moduloEfetivo({ E: 6.5e6, nu: 0.495 }, { E: 2.95e9, nu: 0.385 }), raio: 0.0065, massa: 0.0125, velocidade: 1.25, zeta: zetaDaRestituicao(0.25) }; // claude---(f2b-ligar) ζ do content
+const macio = { moduloEfetivo: moduloEfetivo({ E: 6.5e6, nu: 0.495 }, { E: 2.95e9, nu: 0.385 }), raio: 0.0065, massa: 0.0125, velocidade: 1.25 };
 const E = 0.25;
 
 function corpoEmPe(): Corpo {
@@ -46,7 +46,7 @@ describe('contato macio no laço', () => {
 
   it('penetrando fundo: soft step ativo e alvo no teto de 3 m/s; sem macio, o preparar de antes', () => {
     const c = corpoEmPe();
-    const p = preparar(noChao(c, 0.05, { macio }), DT);
+    const p = preparar(noChao(c, 0.2, { macio }), DT); // claude---(f2b-ligar) com ζ = 10, taxaBias ≈ 37/s: 0,2 m passa do teto
     expect(p.mac).not.toBe(RIGIDO);
     expect(p.alvo).toBe(TETO_MACIO);
     const r = preparar(noChao(c, 0.05), DT);
@@ -54,20 +54,28 @@ describe('contato macio no laço', () => {
     expect(r.alvo).toBe(1);
   });
 
-  it('especulativo macio vindo rápido: não segura, nem com o impulso guardado do warm start (jn e atrito voltam a 0)', () => {
+  it('especulativo de par macio vindo rápido: segura com alvo s/h (sem o atalho de quique) e sai com o salto e·v', () => {
     const c = corpoEmPe();
-    c.v = v(0.3, -1, 0);
+    c.v = v(0, -1, 0);
+    const k = noChao(c, -0.0001, { macio, parMacio: true });
+    const p = preparar(k, DT);
+    expect(p.mac).toBe(RIGIDO);
+    expect(p.alvo).toBe(-0.0001 / DT);
+    expect(p.salto).toBeCloseTo(E * 1, 12);
+    expect(resolverContatos([k], DT)[0]).toBeGreaterThan(0);
+    expect(Math.abs(c.v.y - E)).toBeLessThan(1e-12);
+    // sem par macio, o atalho de quique de antes: o alvo já é o quique, e não há salto depois
+    const r = preparar(noChao(corpoEmPe(), -0.0001), DT);
+    expect(r.salto).toBe(0);
+  });
+
+  it('warm start num especulativo de par macio: o fim guarda o impulso total, com o salto', () => {
+    const c = corpoEmPe();
+    c.v = v(0, -1, 0);
     const fim: Aquecimento[] = [];
-    const jn = resolverContatos([noChao(c, -0.0001, { macio, atrito: 0.5 })], DT, { inicio: [{ jn: 0.001, jt: v(0.0005, 0, 0) }], fim });
-    expect(jn[0]).toBe(0);
-    expect(fim[0]!.jn).toBe(0);
-    expect(fim[0]!.jt).toEqual(v(0, 0, 0));
-    expect(Math.abs(c.v.y + 1)).toBeLessThan(1e-12);
-    expect(Math.abs(c.v.x - 0.3)).toBeLessThan(1e-12);
-    // rígido, o mesmo especulativo segura (fecha a folga no tick)
-    const r = corpoEmPe();
-    r.v = v(0.3, -1, 0);
-    expect(resolverContatos([noChao(r, -0.0001, { atrito: 0.5 })], DT)[0]).toBeGreaterThan(0);
+    const jn = resolverContatos([noChao(c, -0.0001, { macio, parMacio: true })], DT, { inicio: [{ jn: 0.001, jt: v(0, 0, 0) }], fim });
+    expect(fim[0]!.jn).toBe(jn[0]);
+    expect(Math.abs(c.v.y - E)).toBeLessThan(1e-12);
   });
 
   it('no bloco, o ponto macio sai no ponto fixo das passadas macias (γ na diagonal); o rígido, com w = 0', () => {

@@ -81,9 +81,9 @@ function resolverSistema(M: number[][], r: number[]): number[] | null {
  */
 export function resolverBloco(todos: readonly Preparado[], diag: DiagnosticoBloco = novoDiagnostico()): boolean {
   diag.grupos++;
-  // claude---(f2b-ligar) o macio especulativo (solto) não segura: fica fora do LCP. O macio penetrando soma
-  // γ = cfmMacio na diagonal (no sistema e na checagem w ≥ 0): (K + Γ)·x = −c é o ponto fixo das passadas macias
-  const ps = todos.filter((p) => !p.solto);
+  // claude---(f2b-ligar) o macio penetrando soma γ = cfmMacio na diagonal (no sistema e na checagem w ≥ 0):
+  // (K + Γ)·x = −c é o ponto fixo das passadas macias. O macio especulativo é rígido (RIGIDO, γ = 0)
+  const ps = todos;
   const n = ps.length;
   const K = ps.map((pi, i) => ps.map((pj, j) => (i === j && pi.mac !== RIGIDO ? acoplamento(pi, pj) + cfmMacio(pi.mac, pi.mn) : acoplamento(pi, pj))));
   const x0 = ps.map((p) => p.jn);
@@ -117,7 +117,6 @@ export function resolverBloco(todos: readonly Preparado[], diag: DiagnosticoBloc
 export function residuo(ps: readonly Preparado[]): number {
   let r = 0;
   for (const p of ps) {
-    if (p.solto) continue; // claude---(f2b-ligar)
     const w = vn(p) - p.alvo + (p.mac !== RIGIDO ? cfmMacio(p.mac, p.mn) * p.jn : 0); // claude---(f2b-ligar) o γ·x do macio
     r = Math.max(r, p.jn > 0 ? Math.abs(w) : -w);
   }
