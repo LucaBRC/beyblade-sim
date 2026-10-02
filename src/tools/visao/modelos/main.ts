@@ -32,12 +32,15 @@ const camera = new THREE.PerspectiveCamera(30, 1, 0.005, 5);
 const orbita = new OrbitControls(camera, render.domElement);
 const beys: THREE.Object3D[] = [];
 let girando = true;
+let deLado = new URLSearchParams(location.search).has('lado'); // L: câmera rente ao chão, de lado
 
+let focoAtual: number | null = null;
 function focar(i: number | null): void {
   const alvo = i === null ? new THREE.Vector3(0, 0.015, 0) : beys[i]!.position.clone().setY(0.015);
   const dist = i === null ? 0.32 : 0.11;
   orbita.target.copy(alvo);
-  camera.position.copy(alvo).add(new THREE.Vector3(0, dist * 0.6, dist));
+  camera.position.copy(alvo).add(new THREE.Vector3(0, deLado ? dist * 0.05 : dist * 0.6, dist));
+  focoAtual = i;
 }
 
 function redimensionar(): void {
@@ -62,13 +65,14 @@ const prontos = beys.filter(Boolean).length;
 hud.textContent = [
   `${prontos} de ${BEYS.length} modelos` + (faltando.length ? ` · faltando: ${faltando.join(', ')} (npm run pipeline:modelos)` : ''),
   'mouse: girar (esq.), mover (dir.), zoom (roda)',
-  'espaço: giro liga/desliga · 1–4: foca um bey · 0: todos',
+  'espaço: giro liga/desliga · 1–4: foca um bey · 0: todos · L: de lado',
   BEYS.map((b, i) => `${i + 1}. ${b}`).join('\n'),
 ].join('\n');
 
 window.addEventListener('resize', redimensionar);
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Space') girando = !girando;
+  if (e.key === 'l' || e.key === 'L') { deLado = !deLado; focar(focoAtual); }
   const n = Number(e.key);
   if (e.key >= '0' && e.key <= '4') focar(n === 0 || !beys[n - 1] ? null : n - 1);
 });

@@ -10,6 +10,7 @@ import { compilarMateriais } from '../content/compilar-materiais.ts';
 import { criarChaoGrade } from '../sim/chao-grade.ts';
 import type { Comando } from '../sim/comandos.ts';
 import { criarMundo, enfileirar, hashMundo, passo } from '../sim/mundo.ts';
+import type { OpcoesMundo } from '../sim/mundo.ts';
 
 export const HASH_A_CADA = 1000;
 
@@ -23,8 +24,9 @@ export interface Replay {
   readonly hashes: readonly { readonly tick: number; readonly hash: string }[];
 }
 
-/** Roda o replay e devolve os hashes (no mesmo formato de Replay.hashes). */
-export function rodarReplay(r: Omit<Replay, 'hashes'>, dados: Dados): { tick: number; hash: string }[] {
+/** Roda o replay e devolve os hashes (no mesmo formato de Replay.hashes).
+ * claude---(manifold) `contato`: manifold e warm start (padrão do mundo: ligados). */
+export function rodarReplay(r: Omit<Replay, 'hashes'>, dados: Dados, contato?: OpcoesMundo['contato']): { tick: number; hash: string }[] {
   const mundo = criarMundo({
     chao: criarChaoGrade(compilarEstadio(r.estadio, dados)),
     beys: r.beys.map((id) => compilarBey(id, dados)),
@@ -32,6 +34,7 @@ export function rodarReplay(r: Omit<Replay, 'hashes'>, dados: Dados): { tick: nu
     // claude---(replay-1b) a física completa: pares de materiais e arena (saídas, raio de fora)
     materiais: compilarMateriais(dados),
     arena: compilarArena(r.estadio, dados),
+    ...(contato ? { contato } : {}), // claude---(manifold)
   });
   for (const c of r.comandos) enfileirar(mundo, c);
   const hashes: { tick: number; hash: string }[] = [];

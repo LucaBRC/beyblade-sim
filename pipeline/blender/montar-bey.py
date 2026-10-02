@@ -13,6 +13,7 @@ import bpy
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import materiais  # noqa: E402
+import paleta  # noqa: E402  claude---(cores-reais)
 
 EIXOS = dict(forward_axis="NEGATIVE_Z", up_axis="Y")  # OBJ/STL Y para cima -> Blender Z para cima (o glTF volta a Y)
 MM = 0.001
@@ -61,19 +62,38 @@ def simplificar(obj, alvo=12000):
     bpy.ops.object.modifier_apply(modifier=mod.name)
 
 
-def montar_peca(peca, variante):
+def empurrar(o, d):
+    """claude---(cores-reais) adesivo da clear wheel: o jogo o põe 0,1 mm por dentro; sai d pela normal."""
+    for v in o.data.vertices:
+        v.co += v.normal * d
+
+
+def borracha_embaixo(obj, extra, variante):
+    """claude---(cores-reais) ponta RF: as faces abaixo de `borracha_ate_mm` (base em 0) viram a borracha."""
+    mat = materiais.criar(f"{obj.name}-borracha", "ponta", extra["cor_borracha"], variante, borracha=True)
+    obj.data.materials.append(mat)
+    k = len(obj.data.materials) - 1
+    for f in obj.data.polygons:
+        if f.center.z < extra["borracha_ate_mm"] * MM:
+            f.material_index = k
+
+
+def montar_peca(peca, variante, bey):
     """Um objeto por peça: materiais por malha, limpeza, (STL) recentrado, nome = id, y da pilha."""
     pasta = os.path.dirname(peca["arquivo"])
     mtl_arq = os.path.splitext(peca["arquivo"])[0] + ".mtl"
     mtl = materiais.lerp_mtl(mtl_arq) if os.path.exists(mtl_arq) else {}
     objetos = importar(peca)
+    extra = paleta.da_peca(bey, peca["id"])  # claude---(cores-reais)
     for o in objetos:
         limpar(o)
         nome_mtl = o.data.materials[0].name.split(".")[0] if o.data.materials else peca["id"]
         mat = materiais.material_da_malha(pasta, mtl, nome_mtl, o.name.split(".")[0], peca["categoria"], variante,
-                                          peca.get("malhaBorracha"))
+                                          peca.get("malhaBorracha"), extra)
         o.data.materials.clear()
         o.data.materials.append(mat)
+        if peca["categoria"] == "clearWheel" and "_S" in nome_mtl:
+            empurrar(o, 0.2 * MM)
     bpy.ops.object.select_all(action="DESELECT")
     for o in objetos:
         o.select_set(True)
@@ -89,6 +109,8 @@ def montar_peca(peca, variante):
         for v in obj.data.vertices:
             v.co.x += dx; v.co.y += dy; v.co.z += dz
     simplificar(obj)
+    if "borracha_ate_mm" in extra:
+        borracha_embaixo(obj, extra, variante)
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35))
     obj.name = obj.data.name = peca["id"]
     obj.location = (0.0, 0.0, peca["dyM"])
@@ -106,7 +128,7 @@ def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.unit_settings.system = "METRIC"
     bpy.context.scene.unit_settings.scale_length = 1.0
-    objetos = [montar_peca(p, variante) for p in m["pecas"]]
+    objetos = [montar_peca(p, variante, m["bey"]) for p in m["pecas"]]
     bpy.context.view_layer.update()
     for o in objetos:
         z0, z1 = altura(o)

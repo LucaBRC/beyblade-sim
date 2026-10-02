@@ -55,7 +55,7 @@ export interface ContatoImpulso {
   readonly contensou?: { readonly raio: number; readonly pressao: Pressao; readonly tetoGiro: number };
 }
 
-interface Preparado {
+export interface Preparado { // claude---(manifold) exportado para os ganchos (bloco.ts)
   readonly k: ContatoImpulso;
   readonly rA: Vec3;
   readonly rB: Vec3;
@@ -65,7 +65,8 @@ interface Preparado {
   readonly m1: number;
   readonly m2: number;
   readonly mGiro: number;
-  readonly alvo: number;
+  /** velocidade-alvo na normal, m/s. claude---(manifold) mutável: o manifold limita o alvo dos pontos que separam (warm-start.ts) */
+  alvo: number;
   /** F̂ (1 sem Contensou) e o raio de giro do tick (a·M̂, ou o raioGiro do contato) */ // claude---(contensou)
   readonly fator: number;
   readonly raioGiro: number;
@@ -148,10 +149,15 @@ function passada(p: Preparado): void {
   p.js = novoJs;
 }
 
-/** Resolve os contatos juntos e devolve o impulso normal de cada um no passo, N·s. */
-export function resolverContatos(contatos: readonly ContatoImpulso[], dt: number): number[] {
+/** Resolve os contatos juntos e devolve o impulso normal de cada um no passo, N·s.
+ * claude---(manifold) ganchos (sem ganchos, o laço de antes): ver GanchosLaco no fim do arquivo. */
+export function resolverContatos(contatos: readonly ContatoImpulso[], dt: number, ganchos: GanchosLaco = {}): number[] {
   const preparados = contatos.map((k) => preparar(k, dt));
+  const { inicio, antes, fim } = ganchos; // claude---(manifold)
+  if (inicio) preparados.forEach((p, i) => aquecer(p, inicio[i] ?? null)); // claude---(manifold)
+  antes?.(preparados); // claude---(manifold)
   for (let it = 0; it < ITERACOES; it++) for (const p of preparados) passada(p);
+  if (fim) for (const p of preparados) fim.push({ jn: p.jn, jt: add(scale(p.t1, p.j1), scale(p.t2, p.j2)) }); // claude---(manifold)
   return preparados.map((p) => p.jn);
 }
 
@@ -165,4 +171,26 @@ export function corrigirPosicoes(contatos: readonly ContatoImpulso[]): void {
     k.a.p = add(k.a.p, scale(k.normal, d * ia));
     if (k.b) k.b.p = sub(k.b.p, scale(k.normal, d * ib));
   }
+}
+
+// claude---(manifold) ganchos do manifold e do warm start (warm-start.ts, bloco.ts)
+/** Impulso de um contato: normal (N·s) e tangente (vetor do mundo, N·s; a base tangente muda com a normal). */
+export interface Aquecimento { readonly jn: number; readonly jt: Vec3 }
+
+export interface GanchosLaco {
+  /** impulso de partida de cada contato (warm start), aplicado depois de preparar todos; null = do zero */
+  readonly inicio?: readonly (Aquecimento | null)[];
+  /** depois do warm start, antes das passadas (a solução em bloco do manifold: lê k, rA, rB, alvo; escreve jn) */
+  readonly antes?: (preparados: readonly Preparado[]) => void;
+  /** recebe o impulso final de cada contato, na ordem dos contatos */
+  readonly fim?: Aquecimento[];
+}
+
+/** Começa o contato do impulso dado: a tangente vai para a base desta normal; a passada limita depois. */
+function aquecer(p: Preparado, g: Aquecimento | null): void {
+  if (!g) return;
+  p.jn = g.jn;
+  p.j1 = dot(g.jt, p.t1);
+  p.j2 = dot(g.jt, p.t2);
+  aplicar(p, add(scale(p.k.normal, p.jn), add(scale(p.t1, p.j1), scale(p.t2, p.j2))));
 }
