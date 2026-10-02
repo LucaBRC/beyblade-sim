@@ -8,7 +8,8 @@ import { perturbar } from '../../src/tools/bancada/lancamentos.ts';
 import { criarPrng } from '../../src/core/prng.ts';
 import type { BeySpec } from '../../src/sim/bey-spec.ts';
 import type { LaunchParams } from '../../src/sim/comandos.ts';
-import { giro } from '../../src/sim/corpo.ts';
+import { eixo, giro } from '../../src/sim/corpo.ts';
+import { dot } from '../../src/core/vec3.ts';
 import { inclinacao, DT } from '../../src/sim/mundo.ts';
 import { MODELOS } from '../../src/sim/tips/index.ts';
 import { raioGiroEfetivo } from '../../src/sim/ponta-solta.ts';
@@ -48,8 +49,8 @@ describe('fidelidade: slice, um bey só', () => {
   });
 
   // Fonte (Beywiki/WBO): "ES desestabiliza fácil e recupera mal"; WB rende bem e recupera. Lançado do centro
-  // (chão plano: a inclinação contra a vertical é o ângulo com a normal, e sobra só o mecanismo da ponta), a
-  // 15° e parado, com a perturbação da semente (±3°, ±5 mm, ±8% no giro) para as sementes não darem a mesma
+  // (inclinação contra a vertical; o bey inclinado rola e chega a ~100–120 mm do centro, na rampa, então o
+  // ângulo com a normal vai junto no relatório, só como informação), a 15° e parado, com a perturbação da semente (±3°, ±5 mm, ±8% no giro) para as sementes não darem a mesma
   // corrida. Recuperou = a inclinação fica < 3° por 0,5 s seguidos (sem isso, a nutação contaria); teto de
   // 10 s, quem não recupera fica com ∞. Limite: a WB recupera (mediana finita) e a ES leva ≥ 1,25× a mediana
   // da WB ou não recupera (a convenção de 1,25× dos testes 3 e 9).
@@ -58,9 +59,16 @@ describe('fidelidade: slice, um bey só', () => {
     const fica = Math.round(0.5 / DT);
     const recuperacao = (bey: string, ponta: string) => mediana(sementes(5).map((s) => {
       const inc: number[] = [];
+      let rMax = 0, normal = NaN; // só informação: quanto o bey sai do centro e o ângulo com a normal do chão
       const solo = rodarSolo(banc, bey, s, {
         params: perturbar(base, criarPrng(s)), tetoSegundos: 10,
-        aoPasso: (m) => { if (m.corpos[0]!.ativo) inc.push(inclinacao(m.corpos[0]!)); },
+        aoPasso: (m) => {
+          const c = m.corpos[0]!;
+          if (!c.ativo) return;
+          inc.push(inclinacao(c));
+          if (m.tick >= 1 / DT) rMax = Math.max(rMax, Math.hypot(c.p.x, c.p.z));
+          normal = Math.acos(Math.min(1, dot(eixo(c), m.chao.normal(c.p.x, c.p.z))));
+        },
       });
       let t = Infinity;
       for (let i = 0, seguidos = 0; i < inc.length; i++) {
@@ -68,7 +76,8 @@ describe('fidelidade: slice, um bey só', () => {
         if (seguidos >= fica) { t = (i - fica + 1) * DT; break; }
       }
       registrar(12, `${ponta} semente ${s}: ${Number.isFinite(t) ? `< 3° aos ${t.toFixed(2)} s` : 'não voltou a < 3°'}, ` +
-        `inclinação aos ${(inc.length * DT).toFixed(1)} s ${((inc.at(-1) ?? NaN) / grau).toFixed(1)}°, ${fimDe(solo, 10)}`);
+        `inclinação aos ${(inc.length * DT).toFixed(1)} s ${((inc.at(-1) ?? NaN) / grau).toFixed(1)}° ` +
+        `(${(normal / grau).toFixed(1)}° com a normal), r máximo depois de 1 s ${(rMax * 1000).toFixed(0)} mm, ${fimDe(solo, 10)}`);
       return t;
     }));
     const wb = recuperacao(LEONE, 'WB'), es = recuperacao(LIBRA, 'ES');
