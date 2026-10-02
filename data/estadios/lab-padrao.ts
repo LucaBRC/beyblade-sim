@@ -27,7 +27,9 @@ export default estadioLab({
   cristas: [{
     raio: faixaMm(180, 200, lab('anel vermelho')),
     altura: faixaMm(1, 3, lab('crista baixa, da ordem da Tornado Ridge')),
-    largura: faixaMm(6, 10, lab('largura da base')),
+    // base de 18 mm: o flanco do cos² inclina no máximo π·altura/largura = π·2/18 ≈ 0,35 (19°). Com 8 mm eram 38°,
+    // e a 1,5 m/s a ponta lisa decolava na crista e passava por cima da parede: mania que o lab não deve ter
+    largura: faixaMm(16, 20, lab('largura da base (flanco de ~19°)')),
     perfil: { tipo: 'cosseno' },
     entalhes: [{ angulo: faixaGraus(0, 0, lab('um entalhe em +x')), largura: faixaGraus(15, 25, lab('largura do entalhe')), borda: faixaGraus(2, 6, lab('a crista volta em alguns graus')) }],
   }],

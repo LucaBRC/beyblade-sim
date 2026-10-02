@@ -4,7 +4,7 @@
 // - o valor inicial vem da URL (?altura=45&inclinacao=90&aberturas=3&largura=16&raio=300&semente=1), que é o
 //   que deixa capturar uma configuração sem clicar;
 // - `variante` aplica os valores sobre o lab-padrao e devolve um EstadioLab válido (o bloco fica mais alto que
-//   a parede, e a crista e o disco cabem no piso).
+//   a parede e no meio de um trecho de parede, e a crista e o disco cabem no piso).
 
 import type { EstadioLab, ParedeDado } from '../../../content/tipos-lab.ts';
 import type { Valor } from '../../../content/autoria.ts';
@@ -44,6 +44,14 @@ export function valoresDaUrl(busca: string): ValoresLab {
   return v;
 }
 
+/** Os blocos ficam um no meio de cada trecho de parede (com aberturas) e nunca dentro de uma abertura. */
+function blocosNaParede(base: NonNullable<ParedeDado['blocos']>, v: ValoresLab, altura: number): NonNullable<ParedeDado['blocos']> {
+  const alto = so(Math.max(altura + 0.02, 0.07));
+  if (v.aberturas === 0) return { ...base, altura: alto };
+  const trecho = 360 / v.aberturas - v.largura; // graus de parede entre duas aberturas
+  return { numero: v.aberturas, largura: so(Math.min(8, 0.8 * trecho) * grau), fase: so((60 + 180 / v.aberturas) * grau), altura: alto };
+}
+
 /** O lab-padrao com os valores dos sliders. */
 export function variante(base: EstadioLab, v: ValoresLab): EstadioLab {
   const raio = v.raio / 1000, altura = v.altura / 1000;
@@ -52,7 +60,7 @@ export function variante(base: EstadioLab, v: ValoresLab): EstadioLab {
   const parede: ParedeDado = {
     ...resto, altura: so(altura), inclinacao: so(v.inclinacao * grau),
     ...(v.aberturas > 0 ? { aberturas: { numero: v.aberturas, largura: so(v.largura * grau), fase: so(60 * grau) } } : {}),
-    ...(resto.blocos ? { blocos: { ...resto.blocos, altura: so(Math.max(altura + 0.02, 0.07)) } } : {}),
+    ...(resto.blocos ? { blocos: blocosNaParede(resto.blocos, v, altura) } : {}),
   };
   const perfil = base.perfil.tipo === 'disco' ? { ...base.perfil, raioDisco: so(0.08 * Math.min(1, escala)) } : base.perfil;
   const cristas = (base.cristas ?? []).map((c) => ({ ...c, raio: so(0.19 * escala) }));

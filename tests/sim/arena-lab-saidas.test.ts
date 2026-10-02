@@ -18,17 +18,19 @@ const dados = await carregarDadosNode();
 const base = dados.laboratorios.get('lab-padrao')!;
 const fonte = { tipo: 'design' as const, ref: 'teste' };
 const so = (x: number) => ({ min: x, max: x, fonte });
-// sem a crista: a 1,5 m/s a ponta lisa decola nela (rampa de até 38°: sobe ~58 mm e passa por cima da parede)
+// sem a crista: aqui só as aberturas decidem. O controle (último caso) põe uma crista de 8 mm de base (flanco de
+// 38°): a 1,5 m/s a ponta lisa decola nela e passa por cima da parede de 15 mm, e aí a saída é null
 const baixa: EstadioLab = { ...base, cristas: [], parede: { ...base.parede!, altura: so(0.015), aberturas: { numero: 3, largura: so(30 * grau), fase: so(0) } } };
 delete (baixa.parede as { blocos?: unknown }).blocos;
 const lab = compilarEstadioLab(baixa, dados.tuning);
+const ingreme = compilarEstadioLab({ ...baixa, cristas: [{ ...base.cristas![0]!, largura: so(0.008) }] }, dados.tuning);
 const spec = compilarBey('storm-pegasus-105rf', dados);
 const materiais = compilarMateriais(dados);
 
 const lisa = { ...spec, ponta: { ...spec.ponta, atrito: 0 } };
 
-function lancar(direcao: number, bey = spec, segundos = 2.5): Fato | null {
-  const m = criarMundo({ chao: criarChaoLab(lab.parametros), beys: [bey], semente: 1, materiais, arena: lab.arena });
+function lancar(direcao: number, bey = spec, segundos = 2.5, l = lab): Fato | null {
+  const m = criarMundo({ chao: criarChaoLab(l.parametros), beys: [bey], semente: 1, materiais, arena: l.arena });
   enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0, direcao, velocidade: 1.5, omega: 576, alturaQueda: 0.005 } });
   for (let t = 0; t < segundos / DT; t++) {
     const f = passo(m).find((x) => x.tipo === 'saiu' || x.tipo === 'parou');
@@ -64,5 +66,11 @@ describe('teste-referência 5: parede baixa com aberturas', () => {
       expect(f?.tipo === 'saiu' && f.saida).toBe(i);
     }
     for (const a of [60, 180, 300]) expect(lancar(a * grau, lisa, 0.4)?.tipo).not.toBe('saiu');
+  });
+
+  it('controle: ponta lisa com a crista de 8 mm (38°), mirando a parede (60°): decola e sai por cima (saída null)', () => {
+    const f = lancar(60 * grau, lisa, 1, ingreme);
+    expect(f?.tipo).toBe('saiu');
+    expect(f?.tipo === 'saiu' && f.saida).toBeNull();
   });
 });

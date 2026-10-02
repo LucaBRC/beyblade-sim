@@ -44,14 +44,18 @@ describe('estádio de laboratório (content)', () => {
     expect(arena.raioFora).toBeCloseTo(0.3 + 0.07 / Math.tan(60 * grau) + 0.015, 12); // o bloco (70 mm) é o mais alto
   });
 
-  it('o esquema recusa bloco mais baixo que a parede, disco menor que a concordância e crista fora do piso', async () => {
+  it('o esquema recusa bloco mais baixo que a parede, bloco numa abertura, disco menor que a concordância e crista fora do piso', async () => {
     const dados = await carregarDadosNode();
     const e = dados.laboratorios.get('lab-padrao')!;
     const mm = (x: number) => ({ si: x / 1000, fonte: { tipo: 'medicao' as const, ref: 'teste' } });
     const blocoBaixo = { ...e, parede: { ...e.parede!, blocos: { ...e.parede!.blocos!, altura: mm(30) } } };
     const discoPequeno = { ...e, perfil: { tipo: 'disco' as const, raioDisco: mm(4), inclinacao: mm(0.05), concordancia: mm(10) } };
     const cristaFora = { ...e, cristas: [{ ...e.cristas![0]!, raio: mm(298) }] };
-    for (const ruim of [blocoBaixo, discoPequeno, cristaFora]) expect(esquemaEstadioLab.safeParse(ruim).success).toBe(false);
+    // claude---(arena-lab) bloco centrado numa abertura (60°) e bloco encostando nela (a 12°: 18°/2 + 10°/2 = 14° > 12°)
+    const grauV = (g: number) => ({ si: g * grau, fonte: { tipo: 'medicao' as const, ref: 'teste' } });
+    const blocoNaAbertura = { ...e, parede: { ...e.parede!, blocos: { ...e.parede!.blocos!, fase: grauV(60) } } };
+    const blocoEncostado = { ...e, parede: { ...e.parede!, blocos: { ...e.parede!.blocos!, fase: grauV(48) } } };
+    for (const ruim of [blocoBaixo, blocoNaAbertura, blocoEncostado, discoPequeno, cristaFora]) expect(esquemaEstadioLab.safeParse(ruim).success).toBe(false);
     expect(esquemaEstadioLab.safeParse(e).success).toBe(true);
   });
 });

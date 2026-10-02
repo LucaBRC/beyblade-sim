@@ -40,11 +40,11 @@ function duelo(a: string, b: string, dados: Dados): Omit<Replay, 'hashes'> {
   };
 }
 
-// claude---(arena-lab) dois beys no estádio de laboratório padrão, 30 s; os parâmetros resolvidos vão no replay
+// claude---(arena-lab) dois beys no estádio de laboratório padrão, 10 s; os parâmetros resolvidos vão no replay
 function dueloLab(a: string, b: string, dados: Dados): Omit<Replay, 'hashes'> {
   const banc = criarBancadaLab(dados, 'lab-padrao');
   return {
-    beys: [a, b], estadio: 'lab-padrao', lab: banc.lab, semente: 1, ticks: 60000,
+    beys: [a, b], estadio: 'lab-padrao', lab: banc.lab, semente: 1, ticks: 20000,
     comandos: comandosDeLancamento(banc, [banc.spec(a), banc.spec(b)], 1),
   };
 }

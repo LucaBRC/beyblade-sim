@@ -2,14 +2,18 @@
 // Teste 6 (é uma pergunta): o laço de atrito da roda aparece numa parede vertical lisa?
 // - Montagem: bey com a ponta lisa (o chão não freia nem empurra), encostado na parede vertical, andando tangente.
 // - Física: a parede segura a órbita com N = m·v²/r_ef. A borda da roda gira a ωR ≫ v, então o atrito vale μN e
-//   empurra o bey para a frente num sentido de giro e freia no outro. Daí dv/dt = ±μ·v²/r_ef.
-// - No sentido que empurra, v = v0/(1 − μ·v0·t/r_ef): dobra em t*/2 e dispara em t* = r_ef/(μ·v0).
-// - Asserts só de invariantes:
+//   empurra o bey para a frente quando o giro e a órbita têm sentidos opostos (giro direito, ω para baixo, e
+//   órbita anti-horária: a borda de fora anda para trás e o atrito puxa para a frente) e freia quando têm o
+//   mesmo sentido. Daí dv/dt = ±μ·v²/r_ef. Sentidos vistos de cima (+y); sentido +1 é o giro direito, horário
+//   (mundo.ts); a direção π/2 em x > 0 é órbita horária (L_y = −x·m·v < 0).
+// - Asserts da lei (±2%; a concordância medida é de 0,2%):
+//   - no sentido que empurra, v = v0/(1 − μ·v0·t/r_ef): dobra em t*/2, com t* = r_ef/(μ·v0);
+//   - no sentido que freia, v(3 s) = v0/(1 + μ·v0·t/r_ef).
+// - Asserts de invariantes:
 //   - a energia mecânica total (translação + giro + m·g·y) não sobe;
 //   - o deslize no ponto de contato com a parede não troca de sinal: o atrito leva o deslize a zero e para ali.
 //     A folga é de 1 cm/s, um tick de atrito a 5 m/s (μ·v²/r_ef·dt ≈ 0,011 m/s).
-// - O resto é relato: tempo para dobrar contra t*/2, nos dois sentidos de giro e com v0 de 0,5 e 1 m/s; no sentido
-//   que freia, v(3 s) contra v0/(1 + μ·v0·t/r_ef).
+// - Relato: o tempo para quadruplicar e o teto (o laço só para quando a roda passa a rolar na parede, v ≈ ωR).
 import { describe, it, expect } from 'vitest';
 import { add, cross, dot, sub } from '../../src/core/vec3.ts';
 import { omega } from '../../src/sim/corpo.ts';
@@ -32,7 +36,7 @@ const lisoPegasus: BeySpec = { ...pegasus, ponta: { ...pegasus.ponta, atrito: 0 
 
 interface Laco { tDobra: number | null; tQuadruplica: number | null; vMax: number; vFim: number; subidaEnergia: number; deslizeInicial: number; deslizeInvertido: number; previsto: number }
 
-/** `direcao` π/2 anda no sentido anti-horário visto de cima; −π/2, no horário. */
+/** `direcao` π/2, a partir de x > 0, é órbita horária vista de cima; −π/2, anti-horária. */
 function correr(spec: BeySpec, v0: number, direcao = Math.PI / 2): Laco {
   const R = Math.max(...cascoDoPerfil(spec).map((k) => k.raio));
   const rEf = RAIO - R;
@@ -72,15 +76,19 @@ const fmt = (x: number | null) => (x === null ? '—' : `${x.toFixed(3)} s`);
 
 describe('teste 6: laço de atrito da roda na parede vertical lisa', () => {
   const casos = [
-    ['sintético, giro +', specCentrado(), Math.PI / 2], ['sintético, giro −', specCentrado({ sentido: -1 }), Math.PI / 2],
-    ['Storm Pegasus, ponta lisa, anti-horário', lisoPegasus, Math.PI / 2], ['Storm Pegasus, ponta lisa, horário', lisoPegasus, -Math.PI / 2],
+    ['sintético, giro direito, órbita horária', specCentrado(), Math.PI / 2, 'freia'],
+    ['sintético, giro esquerdo, órbita horária', specCentrado({ sentido: -1 }), Math.PI / 2, 'empurra'],
+    ['Storm Pegasus (direito), ponta lisa, órbita horária', lisoPegasus, Math.PI / 2, 'freia'],
+    ['Storm Pegasus (direito), ponta lisa, órbita anti-horária', lisoPegasus, -Math.PI / 2, 'empurra'],
   ] as const;
-  for (const [nome, spec, direcao] of casos) {
-    it.each([0.5, 1])(`${nome}, v0 %s m/s: a energia não sobe e o deslize na parede não troca de sinal (relato: t para dobrar × t*/2)`, (v0) => {
+  for (const [nome, spec, direcao, efeito] of casos) {
+    it.each([0.5, 1])(`${nome}, v0 %s m/s: ${efeito} pela lei μ·v²/r_ef (±2%); a energia não sobe e o deslize na parede não troca de sinal`, (v0) => {
       const r = correr(spec, v0, direcao);
       console.log(`[laço ${nome}] v0 ${v0}: μ ${PAR.atrito} · t* ${r.previsto.toFixed(3)} s (dobra prevista em ${(r.previsto / 2).toFixed(3)} s, ×4 em ${(0.75 * r.previsto).toFixed(3)} s) · ` +
-        `medido: dobra ${fmt(r.tDobra)}, ×4 ${fmt(r.tQuadruplica)} · v máx ${r.vMax.toFixed(3)} · v em ${SEGUNDOS} s ${r.vFim.toFixed(3)} m/s (no freio, a lei dá v0/(1 + μ·v0·t/r_ef) = ${(v0 / (1 + SEGUNDOS * v0 / (r.previsto * v0))).toFixed(3)}) · ` +
+        `medido: dobra ${fmt(r.tDobra)}, ×4 ${fmt(r.tQuadruplica)} · v máx ${r.vMax.toFixed(3)} · v em ${SEGUNDOS} s ${r.vFim.toFixed(3)} m/s (no freio, a lei dá v0/(1 + μ·v0·t/r_ef) = ${(v0 / (1 + SEGUNDOS / r.previsto)).toFixed(3)}) · ` +
         `subida de energia ${(r.subidaEnergia * 100).toExponential(2)}% · deslize no contato ${r.deslizeInicial.toFixed(3)} m/s, máximo do outro lado ${r.deslizeInvertido.toFixed(4)} m/s`);
+      if (efeito === 'empurra') expect(Math.abs(r.tDobra! / (r.previsto / 2) - 1)).toBeLessThan(0.02);
+      else expect(Math.abs(r.vFim / (v0 / (1 + SEGUNDOS / r.previsto)) - 1)).toBeLessThan(0.02);
       expect(r.subidaEnergia).toBeLessThan(1e-6);
       expect(r.deslizeInvertido).toBeLessThan(0.01);
     });

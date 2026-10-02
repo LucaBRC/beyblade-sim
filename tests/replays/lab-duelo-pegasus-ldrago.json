@@ -17,7 +17,7 @@
           "raio": 0.19,
           "altura": 0.002,
           "perfil": "cosseno",
-          "largura": 0.008,
+          "largura": 0.018000000000000002,
           "subida": 0,
           "descida": 0,
           "entalhes": [
@@ -197,7 +197,7 @@
     }
   },
   "semente": 1,
-  "ticks": 60000,
+  "ticks": 20000,
   "comandos": [
     {
       "tick": 0,
@@ -233,243 +233,83 @@
   "hashes": [
     {
       "tick": 1000,
-      "hash": "196f933c"
+      "hash": "a04c7a6a"
     },
     {
       "tick": 2000,
-      "hash": "167f4af3"
+      "hash": "bac6ed1a"
     },
     {
       "tick": 3000,
-      "hash": "e6fb08ef"
+      "hash": "9b27539e"
     },
     {
       "tick": 4000,
-      "hash": "7f430f62"
+      "hash": "cc9c67e2"
     },
     {
       "tick": 5000,
-      "hash": "b883ce38"
+      "hash": "a78ea5dd"
     },
     {
       "tick": 6000,
-      "hash": "b55a714b"
+      "hash": "a3447fe2"
     },
     {
       "tick": 7000,
-      "hash": "afc6a24a"
+      "hash": "c0dceebe"
     },
     {
       "tick": 8000,
-      "hash": "9d255e4d"
+      "hash": "cb18f8a0"
     },
     {
       "tick": 9000,
-      "hash": "e90549eb"
+      "hash": "4815fbcf"
     },
     {
       "tick": 10000,
-      "hash": "61548fb6"
+      "hash": "823745e4"
     },
     {
       "tick": 11000,
-      "hash": "a3457a66"
+      "hash": "63e740dc"
     },
     {
       "tick": 12000,
-      "hash": "c47c4b7c"
+      "hash": "9215b807"
     },
     {
       "tick": 13000,
-      "hash": "d7a652a0"
+      "hash": "5c3e5ef7"
     },
     {
       "tick": 14000,
-      "hash": "160d1fc7"
+      "hash": "45beaa3c"
     },
     {
       "tick": 15000,
-      "hash": "2875ef3d"
+      "hash": "80df7374"
     },
     {
       "tick": 16000,
-      "hash": "b18ff98d"
+      "hash": "fae61930"
     },
     {
       "tick": 17000,
-      "hash": "dc2174e9"
+      "hash": "4b99ff5d"
     },
     {
       "tick": 18000,
-      "hash": "5ef1d823"
+      "hash": "4673f1d9"
     },
     {
       "tick": 19000,
-      "hash": "c426e2ad"
+      "hash": "e5f9753a"
     },
     {
       "tick": 20000,
-      "hash": "61b52035"
-    },
-    {
-      "tick": 21000,
-      "hash": "7280c38f"
-    },
-    {
-      "tick": 22000,
-      "hash": "fd47c296"
-    },
-    {
-      "tick": 23000,
-      "hash": "46ed2c99"
-    },
-    {
-      "tick": 24000,
-      "hash": "194d729b"
-    },
-    {
-      "tick": 25000,
-      "hash": "6029f43d"
-    },
-    {
-      "tick": 26000,
-      "hash": "0cedb282"
-    },
-    {
-      "tick": 27000,
-      "hash": "13a81b08"
-    },
-    {
-      "tick": 28000,
-      "hash": "c4dffc07"
-    },
-    {
-      "tick": 29000,
-      "hash": "4896456f"
-    },
-    {
-      "tick": 30000,
-      "hash": "8ce6f77e"
-    },
-    {
-      "tick": 31000,
-      "hash": "4ceeb936"
-    },
-    {
-      "tick": 32000,
-      "hash": "3ae5b61f"
-    },
-    {
-      "tick": 33000,
-      "hash": "69b0b777"
-    },
-    {
-      "tick": 34000,
-      "hash": "1b144d45"
-    },
-    {
-      "tick": 35000,
-      "hash": "0b3be2e5"
-    },
-    {
-      "tick": 36000,
-      "hash": "abc6402d"
-    },
-    {
-      "tick": 37000,
-      "hash": "e0caf468"
-    },
-    {
-      "tick": 38000,
-      "hash": "46396157"
-    },
-    {
-      "tick": 39000,
-      "hash": "3866f6c9"
-    },
-    {
-      "tick": 40000,
-      "hash": "dd02392b"
-    },
-    {
-      "tick": 41000,
-      "hash": "75012452"
-    },
-    {
-      "tick": 42000,
-      "hash": "53474115"
-    },
-    {
-      "tick": 43000,
-      "hash": "5a020673"
-    },
-    {
-      "tick": 44000,
-      "hash": "4f83fabd"
-    },
-    {
-      "tick": 45000,
-      "hash": "2eea1906"
-    },
-    {
-      "tick": 46000,
-      "hash": "ad720668"
-    },
-    {
-      "tick": 47000,
-      "hash": "83748ed3"
-    },
-    {
-      "tick": 48000,
-      "hash": "4b7ec7a5"
-    },
-    {
-      "tick": 49000,
-      "hash": "a5ccbcc8"
-    },
-    {
-      "tick": 50000,
-      "hash": "1e230eba"
-    },
-    {
-      "tick": 51000,
-      "hash": "38bc7586"
-    },
-    {
-      "tick": 52000,
-      "hash": "8ef068a2"
-    },
-    {
-      "tick": 53000,
-      "hash": "398c1b47"
-    },
-    {
-      "tick": 54000,
-      "hash": "6f60462f"
-    },
-    {
-      "tick": 55000,
-      "hash": "4e7e8c2a"
-    },
-    {
-      "tick": 56000,
-      "hash": "72b70064"
-    },
-    {
-      "tick": 57000,
-      "hash": "5aebea7f"
-    },
-    {
-      "tick": 58000,
-      "hash": "1bd6e7b4"
-    },
-    {
-      "tick": 59000,
-      "hash": "8d6176bc"
-    },
-    {
-      "tick": 60000,
-      "hash": "8c45d3bc"
+      "hash": "d38546c5"
     }
   ]
 }

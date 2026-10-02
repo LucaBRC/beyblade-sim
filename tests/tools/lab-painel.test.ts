@@ -1,7 +1,7 @@
 // claude---(arena-lab)
 // Painel da visão do laboratório: a URL vira valores (com padrão e limites), e qualquer combinação dos extremos
 // dos sliders dá um EstadioLab que o esquema aceita e que compila (o bloco fica acima da parede, e a crista e o
-// disco cabem no piso).
+// disco cabem no piso, e nenhum bloco cai numa abertura).
 import { describe, it, expect } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { esquemaEstadioLab } from '../../src/content/esquema-lab.ts';
@@ -26,6 +26,14 @@ describe('painel do laboratório', () => {
       expect(r.success, `${JSON.stringify({ altura, inclinacao, aberturas, largura, raio })}: ${r.error?.message}`).toBe(true);
       const lab = compilarEstadioLab(e, dados.tuning);
       expect(lab.arena.saidas).toHaveLength(aberturas);
+      // nenhum bloco (segmento mais alto que a parede) tem o centro numa abertura
+      const blocos = lab.parametros.parede!.segmentos.filter((g) => g.altura > altura / 1000 + 1e-9);
+      for (const g of blocos) for (const sa of lab.arena.saidas) {
+        const centro = Math.atan2(g.setor!.mz, g.setor!.mx);
+        let d = Math.abs(centro - sa.angulo) % (2 * Math.PI);
+        if (d > Math.PI) d = 2 * Math.PI - d;
+        expect(d).toBeGreaterThanOrEqual(sa.largura / 2);
+      }
       expect(lab.parametros.perfil.raioPiso).toBeCloseTo(raio / 1000, 12);
       casos++;
     }

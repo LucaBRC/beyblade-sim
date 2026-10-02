@@ -1,6 +1,7 @@
 // claude---(arena-lab)
 // Esquema zod do estádio de laboratório (data/estadios/lab-*.ts). As regras de geometria que o sim supõe
-// (disco 0 ou ≥ concordância, crista dentro do piso, bloco mais alto que a parede, setor < 2π) ficam aqui.
+// (disco 0 ou ≥ concordância, crista dentro do piso, bloco mais alto que a parede e fora das aberturas, setor < 2π)
+// ficam aqui.
 import { z } from 'zod';
 import { esquemaValor } from './esquemas.ts';
 import type { Valor } from './autoria.ts';
@@ -42,6 +43,17 @@ const setores = {
   fase: esquemaValor,
 };
 const cabe = (s: { numero: number; largura: Valor }) => maximo(s.largura) * s.numero < 2 * Math.PI;
+type Setores = { numero: number; largura: Valor; fase: Valor };
+/** nenhum bloco encosta numa abertura: entre os centros, pelo menos a soma das meias larguras (as maiores da faixa) */
+const foraDasAberturas = (ab: Setores, bl: Setores): boolean => {
+  for (let i = 0; i < ab.numero; i++) for (let j = 0; j < bl.numero; j++) {
+    const ca = meio(ab.fase) + (2 * Math.PI * i) / ab.numero, cb = meio(bl.fase) + (2 * Math.PI * j) / bl.numero;
+    let d = (((cb - ca) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+    if (d > Math.PI) d = 2 * Math.PI - d;
+    if (d < (maximo(ab.largura) + maximo(bl.largura)) / 2 - 1e-12) return false;
+  }
+  return true;
+};
 
 const parede = z.strictObject({
   altura: positivo('altura'),
@@ -50,7 +62,8 @@ const parede = z.strictObject({
   aberturas: z.strictObject(setores).refine(cabe, { message: 'as aberturas não cabem na volta' }).optional(),
   blocos: z.strictObject({ ...setores, altura: positivo('altura') }).refine(cabe, { message: 'os blocos não cabem na volta' }).optional(),
   contato,
-}).refine((p) => !p.blocos || minimo(p.blocos.altura) > maximo(p.altura), { message: 'bloco deve ser mais alto que a parede', path: ['blocos', 'altura'] });
+}).refine((p) => !p.blocos || minimo(p.blocos.altura) > maximo(p.altura), { message: 'bloco deve ser mais alto que a parede', path: ['blocos', 'altura'] })
+  .refine((p) => !p.blocos || !p.aberturas || foraDasAberturas(p.aberturas, p.blocos), { message: 'bloco dentro de uma abertura', path: ['blocos', 'fase'] });
 
 export const esquemaEstadioLab: z.ZodType<EstadioLab> = z.strictObject({
   id: texto,
