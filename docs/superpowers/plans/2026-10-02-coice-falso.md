@@ -1,6 +1,14 @@
 <!-- claude---(coice-falso) -->
 # Coice falso bey × bey (Tarefa 5 do plano física v1.0): sub-plano
 
+> **Rodada 1 encerrada e revertida** (`5eebd2a`, revertido em `2063ffe`). A normal ⊥ à borda circular de P agiu onde
+> devia (P × L: giro do penetrante nos rápidos −1,04 → −0,03 m/s; L × L: jn com P circular 40–46% → 2–3%), mas a
+> fração do jn com |giro| > |centros| nos ring-outs < 5 s não caiu (P × L 81% → 83%, L × L 96% → 97%): o jn passa
+> para o choque dente × dente, onde o giro na velocidade normal é cinemática real (flanco a ω·r·k/√(1+k²)). Sem
+> guarda, a projeção ainda trocava coice horizontal por vertical (P × L, 0,5 s antes da saída: 62% do jn projetado a
+> até 60° da vertical, contra 13% no resto). A premissa caiu; a rodada 2 (fim do arquivo) vai atrás da inclinação
+> vertical da normal.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: superpowers:executing-plans. Passos com checkbox (`- [ ]`).
 
 **Goal:** o giro de uma borda circular não entra na velocidade normal do contato bey × bey, como já não entra no
@@ -64,3 +72,41 @@ calculada uma vez (WeakMap em `borda-circular.ts`, sem tocar `bey-spec.ts` nem `
 - [ ] duelo P × L, 20 sementes, antes × depois: ring-outs e duração média por
   `node src/tools/diag/saida/duelos.ts storm-pegasus-105rf meteo-l-drago-lw105lf --sementes 20` (pega a fila sozinho)
 - [ ] `npm run replays:regerar`, `npm run portao`, commit
+
+---
+
+## Rodada 2: a normal não inclina pelo "raio 0" do vizinho
+
+**Bug:** `src/sim/contorno.ts:97-98`. ∂r/∂y sai de uma diferença central de ±1,5 mm entre faixas; quando não há
+faixa na altura (topo ou fundo do contorno) ou ela tem raio 0 naquele ângulo (setor vazio), `raioNaAltura` dá 0 e a
+diferença vira (0 − r)/3 mm ≈ ±7: a normal bate no teto de 60° e o choque empurra para cima (ou para baixo). No
+P × L (master), "dy no teto" leva 42% do jn·|n_y| (77% no último 0,5 s antes da saída) e "vizinho fora do
+contorno" 12% (27%).
+
+**Física:** a amostra de P está sempre dentro de uma faixa de A (`faixaNaAltura`), então o contato é com a face
+lateral dessa faixa, e a profundidade é a da radial. A inclinação dessa face é a do perfil onde ele existe: sem
+vizinho de um lado, diferença de um lado só, entre a faixa do ponto e a vizinha que existe, dividida pela distância
+entre os meios das duas (exata num cone linear); sem vizinho dos dois lados, ∂r/∂y = 0 (face vertical). O canto
+(a tampa horizontal) não é representável por uma amostra de profundidade radial; empurrar a 60° por ele é o que
+levantava os beys. Com os dois vizinhos, a diferença central fica bit a bit a de hoje, teto de 60° incluído (degrau
+real entre faixas é outro assunto, fora desta rodada).
+
+**Arquivos:** `src/sim/contorno.ts` (só `normalNoPonto` e um auxiliar), `tests/sim/contorno.test.ts` (o caso
+"quina de baixo do cilindro inclina 60° para baixo" é exatamente o bug e passa a esperar horizontal),
+`tests/sim/normal-borda.test.ts` (novo), `tests/replays/*.json` (regerados).
+
+**Testes (falham antes):** cilindro, normal horizontal exata na faixa de cima e na de baixo; cone de dr/dy = −0,5,
+inclinação exata no meio (já existe), na faixa de cima e na de baixo (um lado só); cone com a faixa de cima vazia num
+setor (raio 0 em parte das amostras): inclinação do cone no setor vazio; degrau com os dois vizinhos continua no teto
+(guarda do escopo).
+
+**Critério de saída:** no P × L (`npm run medir -- diag:coice --pares p-l`, 20 sementes), a parcela do jn·|n_y| em
+"dy no teto" e "vizinho fora do contorno" cai de forma clara (total e último 0,5 s); vy máx médio e ring-outs antes ×
+depois; portão 4 intacto; nenhum teste de energia ganha energia (`manifold-energia`, `colisao`, `fluxo-livre`,
+`arena`, `atrito-bloco`); vazão −300 sobre o master, pela fila no fim.
+
+**Registrar (sem consertar):** de onde vêm os 84–100% de jn especulativo no bey × bey.
+
+- [ ] testes vermelhos; correção; testes focados verdes; commit
+- [ ] `diag:coice` P × L e L × L depois (antes = `58c30b5`, já medido)
+- [ ] `replays:regerar`; `npm run medir -- portao` (uma vez); vazão estrita pela fila
