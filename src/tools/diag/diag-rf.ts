@@ -1,11 +1,12 @@
 // claude---(diag-rf)
 // Diagnóstico da trajetória de um bey sozinho no BB-10 (o mesmo lançamento do rodarSolo), tick a tick
 // numa janela: geometria da ponta, deslizamento, Contensou, impulsos por contato, órbita e orçamento do giro.
-// uso: node src/tools/diag/diag-rf.ts <bey> [--semente 1] [--de 1] [--ate 2] [--serie 20] [--subjanela 500] [--sem-crista] [--centro15]
+// uso: node src/tools/diag/diag-rf.ts <bey> [--semente 1] [--de 1] [--ate 2] [--serie 20] [--subjanela 500] [--sem-crista|--ressalto] [--centro15]
 // (de/ate em segundos; --serie: imprime uma linha a cada N ticks, 0 = só o resumo)
 
 import { carregarDadosNode } from '../node/carregar-dados.ts';
-import { criarBancada } from '../bancada/duelo.ts';
+import { bancadaVariante } from './variante.ts';
+import type { Variante } from './variante.ts';
 import { carimbar, rotulo } from '../carimbo/carimbo.ts';
 import { DT } from '../../sim/mundo.ts';
 import { rastrearSolo } from './corrida.ts';
@@ -22,18 +23,16 @@ const opcao = (nome: string, padrao: number): number => {
 const bey = args[0] ?? 'storm-pegasus-105rf';
 const semente = opcao('semente', 1), de = Math.round(opcao('de', 1) / DT), ate = Math.round(opcao('ate', 2) / DT), cada = opcao('serie', 20);
 
-// --sem-crista: contrafactual só do diagnóstico, o BB-10 sem a Tornado Ridge (o dado não muda)
-const dados = await carregarDadosNode();
-const semCrista = args.includes('--sem-crista');
-const bb10 = dados.estadios.get('bb10')!;
-const banc = criarBancada(semCrista ? { ...dados, estadios: new Map([...dados.estadios, ['bb10', { ...bb10, crista: undefined }]]) } : dados);
+// --sem-crista / --ressalto: contrafactuais só do diagnóstico, em memória (variante.ts; o dado não muda)
+const variante: Variante = args.includes('--sem-crista') ? 'sem-crista' : args.includes('--ressalto') ? 'ressalto' : 'dado';
+const banc = bancadaVariante(await carregarDadosNode(), variante);
 const spec = banc.spec(bey);
 const centro15 = args.includes('--centro15'); // o lançamento do comportamento 12 (do centro, 15°, parado)
 const { ticks, mundo, mesmoHash: mesmo } = rastrearSolo(banc, bey, semente, de, ate, centro15);
 const c = mundo.corpos[0]!;
 
 const f = (x: number, d = 1) => (Number.isFinite(x) ? x.toFixed(d) : String(x));
-console.log(`${rotulo(carimbar())} ${bey}${semCrista ? ' [SEM CRISTA]' : ''}${centro15 ? ' [do centro a 15°]' : ''} semente ${semente}, janela ${f(de * DT, 2)}–${f(ate * DT, 2)} s, ` +
+console.log(`${rotulo(carimbar())} ${bey}${variante === 'dado' ? '' : ` [${variante}]`}${centro15 ? ' [do centro a 15°]' : ''} semente ${semente}, janela ${f(de * DT, 2)}–${f(ate * DT, 2)} s, ` +
   `${ticks.length} ticks; hash igual ao rodarSolo: ${mesmo}; I3 ${spec.I3.toExponential(3)} kg·m², m ${(spec.massa * 1000).toFixed(1)} g, ` +
   `ponta ${spec.ponta.forma} a ${(spec.ponta.raio * 1000).toFixed(3)} mm μ ${spec.ponta.atrito.toFixed(2)} raioGiro ${(spec.ponta.raioGiro * 1000).toFixed(3)} mm ` +
   `transição ${f((spec.ponta.anguloTransicao * 180) / Math.PI, 2)}°`);
