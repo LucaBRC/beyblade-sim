@@ -357,3 +357,40 @@ Cada subprojeto ganha um plano próprio (`writing-plans`) e é implementado e ve
 
 - Movido inteiro para `D:\beyblade\_legado\prototipo-gemini-codex\`.
 - Aproveitam-se só a ideia do `TimeManager` (hitstop e trauma da câmera, agora só no visual) e `assets/meteo-ldrago-top-2d.png`, com cópia em `D:\beyblade\acervo\mockups-arte\`.
+
+## 11. Emenda do 1B (02-10-2026)
+
+O 1B (bey × bey, roda × chão, arena, ES, bancada e calibração) divergiu da spec e do plano nos pontos abaixo. Cada item diz o que estava escrito, o que foi feito, por quê e em que commit. O plano `2026-10-02-subprojeto-1b-batalha-e-calibracao.md` já traz as divergências 1 a 5 na seção "Antes de começar"; aqui elas ficam reunidas, com as que apareceram depois. **[emenda]**
+
+### Contorno e contato
+
+- **Borracha da L-Drago II pela malha, não por raio.** O plano marcava como borracha o contorno com raio ≥ 19,5 mm. Isso cobria 0,93 da volta e errava a borda de ataque de cada lobo, que é plástico duro. Agora a borracha é a malha `mesh0_CW_L_Drago2_1A_Mat` do dump, a camada mais externa, em 0,727 da volta. A Fandom diz que a borracha "cobre quase toda a circunferência". Commit `01cb51c`; plano corrigido em `c5a6f8d`.
+- **Contornos gerados ficam em metros.** O teste do plano estava em mm. A unidade segue a regra SI da §4 (`01cb51c`).
+- **Contorno × chão usa só o casco convexo do perfil.** Só os círculos do casco podem tocar um plano. Em cada um, 32 amostras acham a região de contato e um refino analítico acerta o ponto. A normal é projetada para ser tangente à borda. A fidelidade achou o bug: com a normal bruta, a borda girando (~11 m/s) entrava na normal, e um raspão virava coice que jogava o bey para cima a 2,4 m/s. Depois da correção, o Pegasus sozinho deixou de sair em ~1 s (0 de 5 sementes) e a mediana do duelo foi de 1,5 s para ~12 s (`d78f56c`).
+- **Coeficientes próprios do estádio.** O atrito e o quique do contorno contra o estádio ficam em `Arena.contato`, por material do bey (`estadios.<id>.contato.<material>.*`). Ficam separados dos pares bey × bey, que são de `data/fisica.ts` (`d78f56c`).
+
+### Bey × bey
+
+- **Penetração corrigida na posição.** A correção vem depois de integrar e não gera velocidade de bias, para não virar energia cinética. A profundidade que vai ao laço é a do raio atual; o raio varrido só serve para detectar o dente que gira até o contato no tick. Medido num duelo: a energia total cai em todo tick, e o recuo grande vem do atrito nas faces das lâminas (`002a64e`).
+- **Normal 3D pela inclinação do perfil (além do plano, a pedido dele).** A normal do contorno tem a inclinação do perfil (∂r/∂y por diferença central entre faixas, com teto de 60° nas quinas). A face que estreita para cima levanta o outro bey (upper); a que alarga o afunda (smash) (`7bc48ce`).
+- **Restituição que cai com a velocidade (além do plano).** Acima da velocidade de escoamento, e = e0·(vY/v)^(1/4) (Johnson 1985, *Contact Mechanics*, §11.4). É opcional por par (`ParContato.escoamento`) e está nos dados de metais, plásticos e da tigela do BB-10 (`7bc48ce`).
+
+### Fim de rodada
+
+- **Sleep out vem da física.** Com o contorno tendo resposta de verdade, o bey que perde giro deita na borda, no ângulo de repouso do casco (~33–37° nos 4 beys). O atrito da borda tira o giro até `sem-giro` e o bey para. A spec só dizia "parou de girar". O `tombou` (inclinação > 60° com o contorno no chão) fica para o bey virado (`3198c21`; plano em `5f254fd`).
+- **ES (ponta solta) no modelo quase estático.** A ponta solta não ganhou um grau de liberdade próprio, rígido demais para 2 kHz. O raio de giro efetivo da ponta é min(μ·raioGiro, μi·ri)/μ, o que dá o torque min(μ·N·raioGiro, μi·N·raioInterno) (`ccc8e51`).
+
+### Calibração
+
+- **Arcade com física boa (decisão dele em 02-10-2026).** A física continua consistente: não cria energia e é determinística. Mas a calibração aceita alvos de jogo (`fonte('design')`) e faixas além do real, por exemplo `arK1` descendo a 1e-8 e o `raioGiro` das pontas a 0,01–0,02 mm. Isso substitui "calibrar só dentro da faixa com fonte" para os parâmetros de jogo. Os comportamentos de fidelidade continuam sendo só conferência, nunca alvo (`d78f56c`, `4e77def`).
+- **Alvos em `src/tools/calibrar/alvos.ts`.** O plano dizia `data/calibracao/alvos.ts`. O loader de `data/` recusa arquivo fora das rotas (`4e77def`).
+- **Alvos com fonte:** Pegasus sozinho de 20 a 69 s e Rock Leone de 150 a 300 s. **Alvos de jogo:** L-Drago (20–69 s), Libra (60–200 s) e nenhum bey se eliminando sozinho no lançamento normal (`4e77def`).
+
+### A confirmar
+
+Achados nos commits; não afirmo que sejam divergências até ele conferir.
+
+- **Replay `duelo-pegasus-ldrago` (Tarefa 13 do plano).** `tests/replays/` só tem os quatro replays solo. O plano pedia o replay do duelo (semente 1, 30 s).
+- **Primeira rodada da fidelidade.** O commit `2867b72` registra que passavam 3, 9, 21 e 23, e falhavam 1, 2, 7, 10, 18 e 22, antes da calibração. Este rascunho não confere o estado final dos 10 comportamentos do critério de pronto (§9) depois do `4e77def`.
+- **Detecção bey × bey.** A §4 diz "colisão varrida (CCD)". O `a2712cf` usa fase larga pelos centros e contorno com raio varrido por ±|ω|·dt, com contato especulativo até 3 mm. É varredura só na rotação, não no movimento do centro.
+- **Portão 4 (colisão).** O `a2712cf` corrigiu o teste do plano em dois pontos, sem mudar tolerância: giro de 10 rad/s no caso "sem giro" e faixa centrada no centro de massa nesse caso.
