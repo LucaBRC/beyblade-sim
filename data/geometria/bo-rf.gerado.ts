@@ -10,4 +10,6 @@ export default {
   yMin: 0,
   yMax: 0.0107500002682,
   raioMax: 0.00822500142752,
+  metodo: 'divergencia',
+  malhaHash: 'af3fe458297ef1cc',
 } satisfies Geometria;

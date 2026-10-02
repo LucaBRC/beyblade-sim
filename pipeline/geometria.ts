@@ -1,16 +1,34 @@
 // claude---(pipeline-malhas)
 // Converte as propriedades de massa (mm) para o formato Geometria (SI).
-import { propriedadesMassa } from './massa.ts';
+import { createHash } from 'node:crypto';
+import { propriedadesDaPeca } from './propriedades.ts';
 import type { Fonte } from './fontes.ts';
 import type { Geometria } from '../src/content/formatos-gerados.ts';
 
 const MM = 1e-3;
 
-export function geometriaDe(f: Fonte, tri: Float64Array): Geometria {
-  const p = propriedadesMassa(tri);
+/** Identifica os triângulos de entrada (já preparados): se o acervo ou o `preparar` mudar, o hash muda. */
+export function hashDaMalha(tri: Float64Array): string {
+  return createHash('sha256').update(new Uint8Array(tri.buffer, tri.byteOffset, tri.byteLength)).digest('hex').slice(0, 16);
+}
+
+export interface MedidaGeometria {
+  readonly geometria: Geometria;
+  /** dispersão % entre os volumes por eixo (0 = fechada) */
+  readonly abertura: number;
+  /** só no voxel: fração dos voxels de dentro com enrolamento entre 0,5 e 0,6 */
+  readonly fracaoIncerta: number | null;
+  readonly segundos: number;
+}
+
+export function medirGeometria(f: Fonte, tri: Float64Array): MedidaGeometria {
+  const t0 = performance.now();
+  // claude---(massa-aberta) malha aberta vai por voxel (enrolamento generalizado), fechada pela divergência
+  const r = propriedadesDaPeca(tri);
+  const p = r.propriedades;
   const i = p.inercia;
   const k = 1e-15; // mm⁵ → m⁵
-  return {
+  const geometria: Geometria = {
     id: f.id,
     origem: f.origem,
     volume: p.volume * 1e-9,
@@ -19,5 +37,16 @@ export function geometriaDe(f: Fonte, tri: Float64Array): Geometria {
     yMin: p.yMin * MM,
     yMax: p.yMax * MM,
     raioMax: p.raioMax * MM,
+    metodo: r.metodo,
+    ...(r.metodo === 'voxel' ? { passoMm: r.propriedades.passo } : {}),
+    malhaHash: hashDaMalha(tri),
+  };
+  return {
+    geometria,
+    abertura: r.abertura,
+    fracaoIncerta: r.metodo === 'voxel' ? r.propriedades.fracaoIncerta : null,
+    segundos: (performance.now() - t0) / 1000,
   };
 }
+
+export const geometriaDe = (f: Fonte, tri: Float64Array): Geometria => medirGeometria(f, tri).geometria;
