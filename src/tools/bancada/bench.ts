@@ -8,6 +8,7 @@ import { criarBancada, rodarDuelo } from './duelo.ts';
 import { ESTILOS } from './lancamentos.ts';
 import type { Estilo } from './lancamentos.ts';
 import { DT } from '../../sim/mundo.ts';
+import { carimbar, rotulo } from '../carimbo/carimbo.ts'; // claude---(infra-agentes)
 
 const args = process.argv.slice(2);
 const opcao = (nome: string, padrao: string): string => {
@@ -41,6 +42,7 @@ for (let s = 1; s <= n; s++) {
 duracoes.sort((x, y) => x - y);
 const q = (p: number): string => (duracoes.length ? duracoes[Math.min(duracoes.length - 1, Math.floor(p * duracoes.length))]!.toFixed(1) : '—');
 const pc = (k: number): string => `${k} (${((100 * k) / n).toFixed(0)}%)`;
+console.log(`[medida] ${rotulo(carimbar())}`); // claude---(infra-agentes) carimbo do commit
 console.log(`${a} × ${b}, ${n} sementes, ${((performance.now() - t0) / 1000).toFixed(0)} s de máquina`);
 console.log(`vitórias: ${a} ${pc(contagem.a)} · ${b} ${pc(contagem.b)} · empate ${pc(contagem.empate)} · teto ${pc(contagem.teto)}`);
 console.log(`finalização: ring out ${pc(contagem['ring-out'])} · sleep out ${pc(contagem['sleep-out'])}`);

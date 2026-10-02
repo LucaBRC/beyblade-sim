@@ -2,6 +2,7 @@
 // Apoio dos testes de fidelidade (npm run fidelidade): a bancada com os dados reais, o relatório das
 // medidas, e as contas das métricas (pétalas, voltas, sequências de choque, variantes sintéticas).
 import { appendFileSync, mkdirSync } from 'node:fs';
+import { carimbar, rotulo } from '../../src/tools/carimbo/carimbo.ts'; // claude---(infra-agentes)
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { criarBancada } from '../../src/tools/bancada/duelo.ts';
 import type { BeySpec, Material } from '../../src/sim/bey-spec.ts';
@@ -16,9 +17,12 @@ export const LEONE = 'rock-leone-145wb';
 export const LIBRA = 'flame-libra-t125es';
 export const sementes = (n: number, de = 1): number[] => Array.from({ length: n }, (_, i) => de + i);
 
+// claude---(infra-agentes) carimbo do commit da medida (docs/agentes/LEIA-ME.md, "Medir")
+const CARIMBO = rotulo(carimbar());
+
 /** Grava a medida em .fidelidade/relatorio.txt e na saída (o vitest esconde o console). */
 export function registrar(comportamento: number, texto: string): void {
-  const linha = `[${comportamento}] ${texto}\n`;
+  const linha = `${CARIMBO} [${comportamento}] ${texto}\n`; // claude---(infra-agentes) cada linha diz de que commit veio
   mkdirSync('.fidelidade', { recursive: true });
   appendFileSync('.fidelidade/relatorio.txt', linha);
   process.stdout.write(linha);

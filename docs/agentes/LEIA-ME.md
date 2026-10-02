@@ -1,0 +1,70 @@
+<!-- claude---(infra-agentes) -->
+# Trabalho com vários agentes
+
+Este repositório é tocado por um Claude principal (coordena, decide a física, faz o merge) e por
+agentes de projeto (`.claude/agents/`). **Este arquivo é a fonte da verdade técnica dos agentes.** O
+estado e as decisões do projeto ficam no vault do dono, que os agentes **não leem nem escrevem**. O que um
+agente precisar saber de lá vem no briefing.
+
+## Papéis
+
+| Agente | Faz | Não faz |
+|---|---|---|
+| `implementador` | uma trilha numa worktree própria: TDD, commits, replays regerados | merge, mexer no master, rodar medida pesada fora da fila |
+| `revisor` | lê o diff de uma trilha e devolve um veredito por item | editar arquivo |
+| `medidor` | roda as medidas pesadas pela fila e devolve antes × depois com carimbo | mexer em código ou teste |
+| Claude principal | coordena quem mexe em que arquivo, decide a física, faz o merge, escreve o vault | — |
+
+Em diff de física crítica (solver, contato, ponta), o Claude principal pede também uma segunda opinião
+de outra família de modelo (Codex). Dois modelos iguais erram parecido.
+
+## Regras de toda trilha
+
+1. **Só na sua worktree** (`D:\beyblade\wt\<trilha>`, branch `trilha/<trilha>`). Nunca em `D:\beyblade\sim`
+   (master), em outra worktree ou em `D:\Obsidian_claude` (o vault). Crie ou encerre com
+   `npm run trilha -- nova <nome>` / `npm run trilha -- fim <nome>` (só o Claude principal).
+   O `node_modules` é junction para o do master: nunca apague o conteúdo dele.
+2. **Só os arquivos que o briefing lista.** Precisa de outro? Diga no relatório e pare: outra trilha pode
+   estar nele (aconteceu: duas trilhas no `src/sim/impulsos.ts`).
+3. **Nunca afrouxe tolerância** de teste existente. Portão analítico (`tests/sim`: fluxo-livre, contato,
+   giroscópio, colisão, arena) falhou: pare e reporte. Comportamento de fidelidade (`tests/fidelidade`)
+   é previsão, nunca alvo: não ajuste dado nem física para ele passar.
+4. **Arquivos ≤ 200 linhas** (o teste de fronteiras barra) e as fronteiras entre blocos do `LEIA-ME.md`
+   da raiz. Marque todo trecho mexido com `// claude---(<assunto>)`. Identificadores em português.
+5. **TDD**, `npm test` verde antes de cada commit. Mensagem terminando em
+   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Sem push.
+6. **Replays:** mudou a física de propósito → `npm run replays:regerar` e commit junto. No merge, conflito
+   em `tests/replays/*.json` se resolve regerando no master, nunca à mão.
+7. **Determinismo Node × navegador:** no código novo do `src/sim`, só `+ − × ÷` e `Math.sqrt` no caminho
+   quente. Nada de `Math.pow`, `sin`, `cos`, `exp`, `atan2` novos sem combinar (o resultado pode diferir
+   entre motores de JS e quebrar o replay no navegador).
+8. **Teto:** nenhum comando acima de 600 s; no máximo 2 tentativas por abordagem. Nada de download sem
+   o briefing autorizar.
+
+## Medir
+
+- **Medida pesada só pela fila:** `npm run medir -- <script> [args]` (fidelidade, bench, calibrar,
+  oráculo). A fila é comum a todas as worktrees: uma medida pesada por vez na máquina (com 9 agentes
+  medindo junto, teste estourava o tempo). Durante o trabalho, rode só os testes focados.
+- **Carimbo:** toda medida começa com o commit (`abc1234`, ou `abc1234*` se havia mudança sem commit).
+  Relatório sem carimbo ou de outro commit não vale (um diagnóstico já foi enganado por um relatório
+  gerado antes da correção).
+- **`npm run portao`:** tsc + vitest (fronteiras, portões, replays) + vazão ≥ 10 mil ticks/s. Verde ou
+  vermelho, grava `.portao/ultimo.json`. É o mínimo antes de pedir merge.
+
+## Relatórios (formato fixo)
+
+- **implementador:** arquivos mexidos (e linhas de ganchos em arquivos compartilhados), testes novos com
+  os números, `npm run portao`, o que ficou de fora e por quê, hash dos commits.
+- **revisor:** tabela item × veredito (ok / problema / dúvida) × evidência (arquivo:linha ou número). Itens
+  fixos: unidades e sinais; determinismo (regra 7); tolerâncias intactas; 200 linhas e marca; fronteiras;
+  a física faz sentido (cite a fonte ou a derivação); testes testam o que dizem.
+- **medidor:** tabela medida × antes × depois × limite × passa, com o carimbo dos dois lados.
+
+## Onde ler
+
+- `LEIA-ME.md` da raiz: blocos, contratos, rede de segurança, "como mudar".
+- `LEIA-ME.md` de cada pasta (`src/sim/`, `src/sim/tips/`, `src/content/`, `data/`, `pipeline/`, `tests/`).
+- `docs/superpowers/specs/*-design.md`: o design aprovado; §7 lista os comportamentos de fidelidade,
+  §11 as divergências do 1B.
+- `src/sim/LEIA-ME.md`: o modelo físico como está (passo, contatos, impulsos, fatos, comandos).
