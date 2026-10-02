@@ -2,6 +2,7 @@
 // Converte as propriedades de massa (mm) para o formato Geometria (SI).
 import { createHash } from 'node:crypto'; // claude---(massa-aberta)
 import { propriedadesDaPeca } from './propriedades.ts'; // claude---(massa-aberta)
+import { perfilDaMalha } from './perfil.ts'; // claude---(pilha-assento)
 import type { Fonte } from './fontes.ts';
 import type { Geometria } from '../src/content/formatos-gerados.ts';
 
@@ -43,6 +44,7 @@ export function medirGeometria(f: Fonte, tri: Float64Array): MedidaGeometria {
     metodo: r.metodo, // claude---(massa-aberta)
     ...(r.metodo === 'voxel' ? { passoMm: r.propriedades.passo } : {}), // claude---(massa-aberta)
     malhaHash: hashDaMalha(tri), // claude---(massa-aberta)
+    perfil: perfilDaMalha(tri), // claude---(pilha-assento) mm, topo e fundo por célula
   };
   return {
     geometria,
