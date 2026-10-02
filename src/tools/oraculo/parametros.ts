@@ -65,7 +65,7 @@ export function specDoOraculo(corpo: CorpoDoOraculo, ponta: Partial<PontaSpec> &
     roda: { raio: raioRoda, alturaBase: l - 0.004 },
     // faixa de 8 mm centrada no centro de massa: o choque frontal é central
     contorno: contornoDeCilindros([{ raio: raioRoda, y0: l - 0.004, y1: l + 0.004, material: 'metal' }]),
-    ar: { k1: 0, k2: 0 },
+    ar: { c: 0 }, // claude---(oraculo-mujoco) sem ar (formato do ar geométrico)
     restituicao: 0,
     ponta: {
       raioGiro: 0, anguloTransicao: (2 * Math.PI) / 180, solta: false, atritoInterno: 0, raioInterno: 0,
