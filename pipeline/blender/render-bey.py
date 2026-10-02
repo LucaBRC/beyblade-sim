@@ -1,0 +1,94 @@
+# claude---(modelos-glb)
+# Blender sem janela:  blender -b --factory-startup -P render-bey.py -- <bey.glb> <saida.png> [amostras]
+# Importa o .glb gerado (então o PNG mostra o que o glb carrega) e renderiza 1280x720 no Eevee, na GPU, com luz de estúdio
+# (softboxes que aparecem no zinco), fundo neutro e a câmera de produto: de cima e de lado, bey parado.
+import math
+import os
+import sys
+import time
+
+import bpy
+import gpu
+from mathutils import Vector
+
+sys.dont_write_bytecode = True
+
+
+def log(*a):
+    print("[modelos]", *a, flush=True)
+
+
+def material_fundo(cor, rug):
+    m = bpy.data.materials.new("fundo")
+    m.use_nodes = True
+    n = m.node_tree.nodes["Principled BSDF"]
+    n.inputs["Base Color"].default_value = (cor, cor, cor, 1)
+    n.inputs["Roughness"].default_value = rug
+    return m
+
+
+def softbox(nome, pos, alvo, largura, altura, potencia):
+    luz = bpy.data.lights.new(nome, "AREA")
+    luz.shape, luz.size, luz.size_y, luz.energy = "RECTANGLE", largura, altura, potencia
+    o = bpy.data.objects.new(nome, luz)
+    bpy.context.collection.objects.link(o)
+    o.location = pos
+    o.rotation_euler = (Vector(alvo) - Vector(pos)).to_track_quat("-Z", "Y").to_euler()
+    return o
+
+
+def main():
+    glb, png = sys.argv[sys.argv.index("--") + 1:][:2]
+    extra = sys.argv[sys.argv.index("--") + 3:]
+    amostras = int(extra[0]) if extra else 48
+    escala = int(extra[1]) if len(extra) > 1 else 100  # % da resolução, só para provas rápidas
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.ops.import_scene.gltf(filepath=glb)
+    sc = bpy.context.scene
+    gpu.init()
+    log("GPU:", gpu.platform.renderer_get(), gpu.platform.backend_type_get())
+
+    # altura do bey (z, Blender) e centro: a câmera e as luzes se medem por ele
+    zs = [(o.matrix_world @ v.co).z for o in bpy.data.objects if o.type == "MESH" for v in o.data.vertices]
+    topo, centro = max(zs), Vector((0, 0, (max(zs) + min(zs)) / 2))
+
+    chao = bpy.data.objects.new("chao", bpy.data.meshes.new("chao"))
+    chao.data.from_pydata([(-3, -3, 0), (3, -3, 0), (3, 3, 0), (-3, 3, 0)], [], [(0, 1, 2, 3)])
+    chao.data.materials.append(material_fundo(0.12, 0.45))
+    bpy.context.collection.objects.link(chao)
+    chao.location.z = -0.0001  # a ponta apoia no chão
+
+    # softboxes: principal à esquerda e acima, preenchimento à direita, contraluz e topo (dão o brilho no zinco)
+    softbox("principal", (-0.30, -0.25, 0.30), centro, 0.28, 0.20, 6)
+    softbox("preenchimento", (0.32, -0.20, 0.14), centro, 0.30, 0.16, 2.5)
+    softbox("contraluz", (0.05, 0.32, 0.20), centro, 0.30, 0.10, 5)
+    softbox("topo", (0.0, 0.0, 0.34), centro, 0.18, 0.18, 3)
+
+    cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
+    bpy.context.collection.objects.link(cam)
+    cam.data.lens, cam.data.sensor_width = 85, 36
+    az, el, dist = math.radians(30), math.radians(30), 0.205  # câmera à frente, 30 graus à esquerda e 30 acima
+    cam.location = centro + Vector((-math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))) * dist
+    cam.rotation_euler = (centro - cam.location).to_track_quat("-Z", "Y").to_euler()
+    sc.camera = cam
+
+    sc.world = bpy.data.worlds.new("estudio")
+    sc.world.use_nodes = True
+    sc.world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.22, 0.22, 0.23, 1)
+    sc.world.node_tree.nodes["Background"].inputs["Strength"].default_value = 1.2
+
+    sc.render.engine = "BLENDER_EEVEE"
+    sc.render.resolution_x, sc.render.resolution_y, sc.render.resolution_percentage = 1280, 720, escala
+    sc.eevee.taa_render_samples = amostras
+    sc.eevee.use_raytracing = True
+    sc.eevee.use_shadows = True
+    sc.view_settings.view_transform = "AgX"
+    sc.view_settings.look = "AgX - Medium High Contrast"
+    sc.render.filepath = os.path.abspath(png)
+    sc.render.image_settings.file_format = "PNG"
+    t0 = time.time()
+    bpy.ops.render.render(write_still=True)
+    log("png:", png, f"{time.time() - t0:.0f} s,", f"(topo do bey {topo * 1000:.1f} mm)")
+
+
+main()

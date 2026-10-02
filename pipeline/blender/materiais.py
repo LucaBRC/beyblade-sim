@@ -1,0 +1,111 @@
+# claude---(modelos-glb)
+# Materiais das peças (Principled BSDF, que o exportador glTF entende) e as 3 variações de arte.
+# Cor de cada malha: o pixel do PNG que o MTL liga (as texturas de cor sólida do dump são 8x8).
+import colorsys
+import os
+import struct
+import zlib
+
+import bpy
+
+# a: zinco polido + policarbonato bem translúcido; b: zinco acetinado + policarbonato fosco/leitoso;
+# c: zinco escurecido + cores saturadas, "brinquedo".
+VARIANTES = {
+    "a": dict(zn_rug=0.12, zn_escuro=1.0, pc_trans=0.95, pc_rug=0.04, pc_leite=0.0, sat=1.0, pl_rug=0.5, bril=0.0),
+    "b": dict(zn_rug=0.38, zn_escuro=1.0, pc_trans=0.55, pc_rug=0.45, pc_leite=0.4, sat=0.9, pl_rug=0.7, bril=0.0),
+    "c": dict(zn_rug=0.28, zn_escuro=0.5, pc_trans=0.6, pc_rug=0.08, pc_leite=0.0, sat=1.45, pl_rug=0.25, bril=0.5),
+}
+COR_PADRAO = (0.14, 0.15, 0.18)  # sem textura no acervo (ponta RF, STL): plástico escuro, escolha de arte
+
+
+def pixel_png(caminho):
+    """Primeiro pixel (sRGB 0..1, RGBA) e o tamanho de um PNG 8 bits RGBA/RGB. Na 1a linha o filtro não muda o 1o pixel."""
+    b = open(caminho, "rb").read()
+    w, h, _, tipo = struct.unpack(">IIBB", b[16:26])
+    i = b.find(b"IDAT")
+    n = struct.unpack(">I", b[i - 4:i])[0]
+    raw = zlib.decompress(b[i + 4:i + 4 + n])
+    p = [c / 255 for c in raw[1:5 if tipo == 6 else 4]]
+    return (p + [1.0])[:4], w, h
+
+
+def lerp_mtl(caminho):
+    """newmtl -> arquivo de textura (map_Kd), só o que o MTL do dump traz."""
+    tex, atual = {}, None
+    for linha in open(caminho, encoding="utf8"):
+        p = linha.split()
+        if len(p) >= 2 and p[0] == "newmtl":
+            atual = p[1]
+        elif len(p) >= 2 and p[0] == "map_Kd" and atual:
+            tex[atual] = p[1]
+    return tex
+
+
+def linear(c):
+    return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+
+
+def ajustar(rgb, sat=1.0, leite=0.0, escuro=1.0):
+    """Satura (no HSV sRGB), clareia em direção ao branco (leitoso) ou escurece; devolve linear."""
+    h, s, v = colorsys.rgb_to_hsv(*rgb[:3])
+    r, g, b = colorsys.hsv_to_rgb(h, min(1.0, s * sat), v * escuro)
+    r, g, b = [x + (1 - x) * leite for x in (r, g, b)]
+    return linear((r, g, b)) + [1.0]
+
+
+def _principled(nome):
+    m = bpy.data.materials.new(nome)
+    m.use_nodes = True
+    return m, m.node_tree.nodes["Principled BSDF"]
+
+
+def _def(n, **entradas):
+    for k, v in entradas.items():
+        n.inputs[k].default_value = v
+
+
+def decalque(nome, imagem):
+    """Adesivo com alfa (emblema da face, estampas da clear wheel)."""
+    m, n = _principled(nome)
+    t = m.node_tree.nodes.new("ShaderNodeTexImage")
+    t.image = bpy.data.images.load(imagem)
+    m.node_tree.links.new(t.outputs["Color"], n.inputs["Base Color"])
+    m.node_tree.links.new(t.outputs["Alpha"], n.inputs["Alpha"])
+    _def(n, Roughness=0.35)
+    m.surface_render_method = "BLENDED"
+    return m
+
+
+def criar(nome, categoria, rgb, variante, borracha=False, metal_tinta=False, estampa=False):
+    """categoria: ponta, track, roda, clearWheel ou face. `rgb` é a cor sRGB da malha."""
+    v = VARIANTES[variante]
+    m, n = _principled(f"{nome}-{variante}")
+    if borracha:  # borracha da L-Drago II: fosca, sem brilho
+        _def(n, **{"Base Color": ajustar(rgb, v["sat"]), "Roughness": 0.85})
+    elif estampa or metal_tinta:  # tinta/estampa opaca (a laranja da Meteo, o desenho da clear wheel)
+        _def(n, **{"Base Color": ajustar(rgb, v["sat"]), "Roughness": 0.3, "Metallic": 0.6 if metal_tinta else 0.0})
+    elif categoria == "roda":  # zinco: cinza da textura, metal puro
+        _def(n, **{"Base Color": ajustar(rgb, 1.0, 0.0, v["zn_escuro"]), "Metallic": 1.0, "Roughness": v["zn_rug"]})
+    elif categoria in ("clearWheel", "face"):  # policarbonato translúcido
+        _def(n, **{"Base Color": ajustar(rgb, v["sat"], v["pc_leite"]), "Roughness": v["pc_rug"],
+                   "Transmission Weight": v["pc_trans"], "IOR": 1.58})
+    else:  # track e ponta: plástico fosco (c: com verniz)
+        _def(n, **{"Base Color": ajustar(rgb, v["sat"]), "Roughness": v["pl_rug"]})
+        if v["bril"] > 0:
+            _def(n, **{"Coat Weight": v["bril"], "Coat Roughness": 0.08})
+    return m
+
+
+def material_da_malha(obj_dir, mtl, nome_mtl, nome_malha, categoria, variante, borracha_malha):
+    """Escolhe e cria o material de uma malha do OBJ pelo MTL e pelo nome."""
+    arq = mtl.get(nome_mtl)
+    cor = list(COR_PADRAO) + [1.0]
+    if arq and os.path.exists(os.path.join(obj_dir, arq)):
+        cor, larg, _ = pixel_png(os.path.join(obj_dir, arq))
+        if larg > 8:
+            return decalque(f"{nome_mtl}-decal", os.path.join(obj_dir, arq))
+    s = (max(cor[:3]) - min(cor[:3])) / max(max(cor[:3]), 1e-6)  # saturação: zinco é cinza
+    return criar(nome_mtl, categoria, cor, variante,
+                 borracha=nome_malha == borracha_malha,
+                 metal_tinta=categoria == "roda" and s > 0.25,
+                 estampa=categoria == "clearWheel" and ("_S" in nome_mtl))
