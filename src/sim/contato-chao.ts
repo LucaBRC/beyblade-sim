@@ -15,13 +15,14 @@ import type { ContatoImpulso } from './impulsos.ts';
 import type { TabelaMateriais } from './materiais.ts';
 import { parDe } from './materiais.ts';
 import { MODELOS } from './tips/index.ts';
+import { raioGiroEfetivo } from './ponta-solta.ts';
 
 export function contatoDaPonta(c: Corpo, chao: Chao): ContatoImpulso | null {
   const k = MODELOS[c.spec.ponta.forma].contato(c, chao);
   if (!k) return null;
   return {
     a: c, b: null, ponto: k.ponto, normal: k.normal, profundidade: k.profundidade,
-    atrito: c.spec.ponta.atrito, restituicao: c.spec.restituicao, raioGiro: k.raioGiro,
+    atrito: c.spec.ponta.atrito, restituicao: c.spec.restituicao, raioGiro: raioGiroEfetivo(c.spec.ponta, k.raioGiro),
   };
 }
 
