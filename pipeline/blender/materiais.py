@@ -8,6 +8,8 @@ import zlib
 
 import bpy
 
+import paleta  # claude---(cores-reais)
+
 # a: zinco polido + policarbonato bem translúcido; b: zinco acetinado + policarbonato fosco/leitoso;
 # c: zinco escurecido + cores saturadas, "brinquedo".
 VARIANTES = {
@@ -76,7 +78,7 @@ def decalque(nome, imagem):
     return m
 
 
-def criar(nome, categoria, rgb, variante, borracha=False, metal_tinta=False, estampa=False):
+def criar(nome, categoria, rgb, variante, borracha=False, metal_tinta=False, estampa=False, transl=False):
     """categoria: ponta, track, roda, clearWheel ou face. `rgb` é a cor sRGB da malha."""
     v = VARIANTES[variante]
     m, n = _principled(f"{nome}-{variante}")
@@ -86,7 +88,16 @@ def criar(nome, categoria, rgb, variante, borracha=False, metal_tinta=False, est
         _def(n, **{"Base Color": ajustar(rgb, v["sat"]), "Roughness": 0.3, "Metallic": 0.6 if metal_tinta else 0.0})
     elif categoria == "roda":  # zinco: cinza da textura, metal puro
         _def(n, **{"Base Color": ajustar(rgb, 1.0, 0.0, v["zn_escuro"]), "Metallic": 1.0, "Roughness": v["zn_rug"]})
-    elif categoria in ("clearWheel", "face"):  # policarbonato translúcido
+    elif categoria == "face":  # claude---(cores-reais) o corpo da face é plástico opaco (fotos de referência)
+        _def(n, **{"Base Color": ajustar(rgb, v["sat"]), "Roughness": 0.35})
+    elif categoria == "clearWheel":  # policarbonato translúcido
+        # claude---(cores-reais) textura quase branca (CW_L_Drago2): plástico branco OPACO, como no jogo e no
+        # brinquedo (o dono confirmou). A estampa _S0 fica 0,1 mm abaixo da superfície; montar-bey.py a empurra.
+        branco = min(rgb[:3]) > 0.8 and (max(rgb[:3]) - min(rgb[:3])) < 0.1 and not transl
+        if branco:
+            _def(n, **{"Base Color": ajustar(rgb, v["sat"], max(v["pc_leite"], 0.3)),
+                       "Roughness": max(v["pc_rug"], 0.25)})
+            return m
         _def(n, **{"Base Color": ajustar(rgb, v["sat"], v["pc_leite"]), "Roughness": v["pc_rug"],
                    "Transmission Weight": v["pc_trans"], "IOR": 1.58})
     else:  # track e ponta: plástico fosco (c: com verniz)
@@ -96,16 +107,23 @@ def criar(nome, categoria, rgb, variante, borracha=False, metal_tinta=False, est
     return m
 
 
-def material_da_malha(obj_dir, mtl, nome_mtl, nome_malha, categoria, variante, borracha_malha):
-    """Escolhe e cria o material de uma malha do OBJ pelo MTL e pelo nome."""
+def material_da_malha(obj_dir, mtl, nome_mtl, nome_malha, categoria, variante, borracha_malha, extra=None):
+    """Escolhe e cria o material de uma malha do OBJ pelo MTL e pelo nome. `extra`: a entrada de paleta.py."""
+    extra = extra or {}
     arq = mtl.get(nome_mtl)
+    if arq and "textura" in extra:  # claude---(cores-reais) outra recoloração do dump
+        trocado = paleta.trocar_textura(arq, extra["textura"])
+        arq = trocado if os.path.exists(os.path.join(obj_dir, trocado)) else arq
     cor = list(COR_PADRAO) + [1.0]
     if arq and os.path.exists(os.path.join(obj_dir, arq)):
         cor, larg, _ = pixel_png(os.path.join(obj_dir, arq))
         if larg > 8:
             return decalque(f"{nome_mtl}-decal", os.path.join(obj_dir, arq))
+    estampa = categoria == "clearWheel" and ("_S" in nome_mtl)
+    borracha = nome_malha == borracha_malha
+    if "cor" in extra and not (estampa or borracha):  # claude---(cores-reais) cor do brinquedo real
+        cor = list(extra["cor"]) + [1.0]
     s = (max(cor[:3]) - min(cor[:3])) / max(max(cor[:3]), 1e-6)  # saturação: zinco é cinza
-    return criar(nome_mtl, categoria, cor, variante,
-                 borracha=nome_malha == borracha_malha,
-                 metal_tinta=categoria == "roda" and s > 0.25,
-                 estampa=categoria == "clearWheel" and ("_S" in nome_mtl))
+    return criar(nome_mtl, categoria, cor, variante, borracha=borracha,
+                 metal_tinta=categoria == "roda" and s > 0.25 and "cor" not in extra,
+                 estampa=estampa, transl=extra.get("transl", False))

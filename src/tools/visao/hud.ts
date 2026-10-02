@@ -28,7 +28,7 @@ function linhaDoFim(r: Rodada, regras: Regras | null): string {
     `encerrou: ${descreverFato(fato)}\nR recomeça`;
 }
 
-export function textoHud(r: Rodada, regras: Regras | null, estado: { pausado: boolean; lento: boolean; indices: readonly [number, number]; total: number }): string {
+export function textoHud(r: Rodada, regras: Regras | null, estado: { pausado: boolean; lento: boolean; indices: readonly [number, number]; total: number; vfx?: string }): string {
   const linha = (lado: 0 | 1): string => {
     const c = r.mundo.corpos[lado]!;
     const rpm = c.ativo ? (Math.abs(giro(c)) * 60) / (2 * Math.PI) : 0;
@@ -39,6 +39,7 @@ export function textoHud(r: Rodada, regras: Regras | null, estado: { pausado: bo
     linha(1),
     `t ${(r.mundo.tick * DT).toFixed(2)} s · tick ${r.mundo.tick} · semente ${r.semente}${estado.pausado ? ' · PAUSA' : ''}${estado.lento ? ' · ×0,1' : ''}`, // claude---(batalha-semente)
     linhaDoFim(r, regras),
-    `Espaço pausa · R relança (semente nova) · Shift+R repete · 1–${estado.total} vermelho · Shift+1–${estado.total} azul · L lento`,
+    ...(estado.vfx ? [estado.vfx] : []), // claude---(vfx) look, qualidade, partículas, hitstop
+    `Espaço pausa · R relança (semente nova) · Shift+R repete · 1–${estado.total} vermelho · Shift+1–${estado.total} azul · L lento · V look · Q qualidade · I impacto de teste · C marcas`,
   ].join('\n');
 }

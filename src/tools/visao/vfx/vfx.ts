@@ -1,0 +1,152 @@
+// claude---(vfx)
+// A camada de VFX da batalha, do lado do three: junta o núcleo (fatos → partículas, relógio do render), as
+// camadas instanciadas, o palco do look, o bloom, o tremor e a sobreposição de tela. O render só LÊ os fatos
+// e as poses; não escreve no sim. Teclas (ligadas no main): V troca o look, Q a qualidade, I dispara um impacto de teste.
+
+import * as THREE from 'three';
+import { DT } from '../../../sim/mundo.ts';
+import type { Contexto, Rodada } from '../batalha.ts';
+import { Rastro } from '../cena.ts';
+import { CamadaInstanciada } from './camada.ts';
+import { limparSinais } from './emissor.ts';
+import { LOOKS, QUALIDADES } from './looks.ts';
+import { NucleoVfx } from './nucleo.ts';
+import type { Nivel, LimiaresVfx } from './niveis.ts';
+import { NIVEIS } from './niveis.ts';
+import { Palco } from './palco.ts';
+import { PosProcesso } from './posprocesso.ts';
+import { Sobreposicao } from './sobreposicao.ts';
+import { Tremor } from './tremor.ts';
+
+export interface OpcoesVfx {
+  readonly cena: THREE.Scene; readonly camera: THREE.PerspectiveCamera; readonly renderer: THREE.WebGLRenderer;
+  readonly hemi: THREE.HemisphereLight; readonly sol: THREE.DirectionalLight;
+  readonly limiares: LimiaresVfx; readonly cores: readonly number[]; readonly dtContato: number;
+}
+
+export class Vfx {
+  readonly nucleo: NucleoVfx;
+  readonly rastros: Rastro[];
+  look = 0;
+  qualidade = 0;
+  nivelTeste: Nivel = 0;
+  private readonly o: OpcoesVfx;
+  private readonly camadas: CamadaInstanciada[];
+  private readonly palco: Palco;
+  private readonly pos: PosProcesso;
+  private readonly tela = new Sobreposicao();
+  private readonly tremor = new Tremor();
+  private readonly ponto = new THREE.Vector3();
+  private readonly aplicado = new THREE.Vector3();
+  private ultimoTickRastro = 0;
+  private contexto: Contexto | null = null;
+
+  constructor(o: OpcoesVfx) {
+    this.o = o;
+    this.nucleo = new NucleoVfx(o.limiares, o.cores, o.dtContato);
+    const c = this.nucleo.camadas;
+    const aditivo = (): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false });
+    const fumaca = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.35, depthWrite: false });
+    const anel = aditivo();
+    anel.side = THREE.DoubleSide;
+    this.camadas = [
+      new CamadaInstanciada(c.faiscas, new THREE.BoxGeometry(1, 1, 1), aditivo(), 'faisca', true),
+      new CamadaInstanciada(c.brilhos, new THREE.IcosahedronGeometry(1, 1), aditivo(), 'esfera', true),
+      new CamadaInstanciada(c.aneis, new THREE.RingGeometry(0.82, 1, 40), anel, 'anel', true),
+      new CamadaInstanciada(c.fumacas, new THREE.IcosahedronGeometry(1, 1), fumaca, 'esfera', false),
+    ];
+    this.rastros = o.cores.map((cor) => new Rastro(4000, cor));
+    this.palco = new Palco(o.cena, o.hemi, o.sol, o.cores);
+    this.pos = new PosProcesso(o.renderer, o.cena, o.camera);
+    o.cena.add(...this.camadas.map((x) => x.malha), ...this.rastros.map((r) => r.linha));
+    this.aplicarLook();
+    this.nucleo.aplicarQualidade(QUALIDADES[0]!);
+  }
+
+  novaRodada(rodada: Rodada, ctx: Contexto): void {
+    this.contexto = ctx;
+    this.nucleo.novaRodada(rodada, ctx);
+    this.rastros.forEach((r) => r.limpar());
+    this.ultimoTickRastro = 0;
+    this.tremor.limpar();
+    this.tela.limpar();
+  }
+
+  private aplicarLook(): void {
+    const l = LOOKS[this.look]!, q = QUALIDADES[this.qualidade]!;
+    this.nucleo.definirLook(this.look);
+    this.palco.aplicar(l);
+    this.pos.configurar(q.bloom ? l.bloom : null);
+  }
+
+  proximoLook(): void { this.look = (this.look + 1) % LOOKS.length; this.aplicarLook(); }
+
+  proximaQualidade(): void {
+    this.qualidade = (this.qualidade + 1) % QUALIDADES.length;
+    this.nucleo.aplicarQualidade(QUALIDADES[this.qualidade]!);
+    this.aplicarLook();
+  }
+
+  /** Impacto de demonstração no centro do estádio; cada toque sobe um nível (toque → fortíssimo → toque…). */
+  testeImpacto(): void {
+    const ch = this.contexto?.chao;
+    this.nucleo.testeImpacto(this.nivelTeste, 0, (ch ? ch.altura(0, 0) : 0) + 0.003, 0);
+    this.nivelTeste = ((this.nivelTeste + 1) % NIVEIS.length) as Nivel;
+  }
+
+  /** Depois de `ciclo.quadro`: escreve as camadas, os rastros de linha, o tremor, as luzes e a tela. */
+  aposCiclo(dtReal: number): void {
+    const n = this.nucleo, s = n.sinais, d = n.poses.d;
+    for (let t = this.ultimoTickRastro + 1; t <= n.tickRender; t++) {
+      if (t % 8 !== 0) continue;
+      this.rastros.forEach((r, lado) => {
+        const k = n.poses.indice(t, lado);
+        if (d[k + 10] === 1) r.adicionar(d[k + 7] as number, d[k + 8] as number, d[k + 9] as number);
+      });
+    }
+    this.ultimoTickRastro = Math.max(this.ultimoTickRastro, n.tickRender);
+    for (const c of this.camadas) c.escrever();
+    if (s.tremor > 0) this.tremor.adicionar(s.tremor);
+    if (s.luz > 0) this.palco.acender(s.luz, s.lx, s.ly, s.lz);
+    if (s.clarao > 0 || s.anime > 0) {
+      this.ponto.set(s.lx, s.ly, s.lz).project(this.o.camera);
+      const w = window.innerWidth, h = window.innerHeight;
+      this.tela.disparar(s.clarao, s.anime, (this.ponto.x * 0.5 + 0.5) * w, (0.5 - this.ponto.y * 0.5) * h);
+    }
+    limparSinais(s);
+    this.tremor.passo(dtReal);
+    this.palco.passo(dtReal);
+    this.tela.passo(dtReal);
+  }
+
+  /** As poses que o render mostra, pelo tempo da sim (o do tick de render, não o do último tick). */
+  aplicarPoses(beys: readonly THREE.Group[]): void {
+    const n = this.nucleo, d = n.poses.d;
+    beys.forEach((b, lado) => {
+      const k = n.poses.indice(n.tickRender, lado);
+      b.position.set(d[k] as number, d[k + 1] as number, d[k + 2] as number);
+      b.quaternion.set(d[k + 3] as number, d[k + 4] as number, d[k + 5] as number, d[k + 6] as number);
+    });
+  }
+
+  /** Tira o tremor da câmera antes do OrbitControls e põe o deste quadro depois, para ele não derivar. */
+  antesDeControles(): void { this.o.camera.position.sub(this.aplicado); this.aplicado.set(0, 0, 0); }
+  depoisDeControles(): void {
+    this.aplicado.set(this.tremor.dx, this.tremor.dy, this.tremor.dz);
+    this.o.camera.position.add(this.aplicado);
+  }
+
+  render(): void { this.pos.render(); }
+  redimensionar(w: number, h: number): void { this.pos.redimensionar(w, h); }
+
+  /** Linha do HUD: look, qualidade, partículas vivas e hitstop. */
+  rotulo(): string {
+    const c = this.nucleo.camadas, vivas = c.faiscas.n + c.brilhos.n + c.aneis.n + c.fumacas.n;
+    const atraso = Math.max(0, this.nucleo.poses.ultimo * DT - this.nucleo.relogio.tRender);
+    return `look ${LOOKS[this.look]!.nome} (V) · qualidade ${QUALIDADES[this.qualidade]!.nome} (Q) · ${vivas} partículas · ` +
+      `próximo impacto de teste (I): ${NIVEIS[this.nivelTeste]}${this.nucleo.relogio.congelado > 0 ? ' · HITSTOP' : atraso > 0.001 ? ` · render ${(atraso * 1000).toFixed(0)} ms atrás` : ''}`;
+  }
+
+  /** Marca dos choques de depuração no tempo do render (choques.ts). */
+  get tRender(): number { return this.nucleo.relogio.tRender; }
+}

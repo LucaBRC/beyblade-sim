@@ -23,8 +23,8 @@ import { parDe } from './materiais.ts';
 /** folga máxima de um contato especulativo, m (cobre ~6 m/s de aproximação a 2 kHz) */
 export const MARGEM = 0.003;
 /** meia janela angular amostrada em cada faixa, rad, e número de amostras nela */
-const JANELA = Math.PI / 6;
-const AMOSTRAS = 17;
+export const JANELA = Math.PI / 6; // claude---(manifold) exportados para o manifold-beys.ts
+export const AMOSTRAS = 17;
 
 export interface ContatoBeys {
   readonly contato: ContatoImpulso;
@@ -35,7 +35,8 @@ export interface ContatoBeys {
 interface Achado { varrida: number; profundidade: number; ponto: Vec3; normal: Vec3; mPen: Material; mAlvo: Material }
 
 const tamanho = new WeakMap<Corpo['spec'], { raio: number; altura: number }>();
-function tamanhoDe(c: Corpo): { raio: number; altura: number } {
+// claude---(manifold) exportado
+export function tamanhoDe(c: Corpo): { raio: number; altura: number } {
   let t = tamanho.get(c.spec);
   if (!t) {
     const fs = c.spec.contorno;
@@ -46,7 +47,8 @@ function tamanhoDe(c: Corpo): { raio: number; altura: number } {
 }
 
 /** Faixa do corpo que contém a altura y (acima do fundo da ponta), ou null. */
-function faixaNaAltura(c: Corpo, y: number): FaixaContorno | null {
+// claude---(manifold) exportado
+export function faixaNaAltura(c: Corpo, y: number): FaixaContorno | null {
   for (const f of c.spec.contorno) if (y >= f.y0 && y < f.y1) return f;
   return null;
 }

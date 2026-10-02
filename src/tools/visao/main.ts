@@ -2,23 +2,28 @@
 // Visão de batalha: dois beys no BB-10, com rastro, contato da ponta, choques e HUD do placar.
 // Teclas: Espaço pausa · R relança (semente nova) · Shift+R repete a semente · 1–4 bey vermelho ·
 // Shift+1–4 bey azul · L câmera lenta (×0,1).
+// claude---(vfx) V troca o look (realista · transmissão · transmissão + anime) · Q qualidade · I impacto de teste · C marcas de choque.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { carregarDadosNavegador } from '../../content/dados-navegador.ts';
 import { compilarEstadio } from '../../content/compilar-estadio.ts';
-import { fundoDaPonta, DT } from '../../sim/mundo.ts';
-import { avancar, criarContexto, novaRodada } from './batalha.ts';
+import { DT } from '../../sim/mundo.ts';
+import { CADA_CONTATO, criarContexto, novaRodada } from './batalha.ts';
 import type { Rodada } from './batalha.ts';
 import { Choques } from './choques.ts';
-import { malhaEstadio, Rastro } from './cena.ts';
+import { malhaEstadio } from './cena.ts';
 import { grupoBey } from './contorno-malha.ts';
 import { textoHud } from './hud.ts';
+import { Ciclo } from './vfx/ciclo.ts'; // claude---(vfx)
+import { limiaresDe } from './vfx/niveis.ts';
+import { Vfx } from './vfx/vfx.ts';
 
 const CORES = [0xe0504a, 0x5a8dee] as const;
 
 const dados = carregarDadosNavegador();
 const hud = document.getElementById('hud') as HTMLDivElement;
+hud.style.zIndex = '10'; // claude---(vfx) fica por cima da sobreposição de tela
 if (dados.erros.length > 0) console.warn('dados com erro:\n' + dados.erros.join('\n'));
 const ctx = criarContexto(dados);
 const ids = [...dados.beys.keys()].sort();
@@ -30,7 +35,8 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
 const cena = new THREE.Scene();
 cena.background = new THREE.Color(0x15171c);
-cena.add(new THREE.HemisphereLight(0xffffff, 0x334455, 1.2));
+const hemi = new THREE.HemisphereLight(0xffffff, 0x334455, 1.2); // claude---(vfx) o look mexe na intensidade
+cena.add(hemi);
 const sol = new THREE.DirectionalLight(0xffffff, 1.5);
 sol.position.set(0.3, 1, 0.2);
 cena.add(sol);
@@ -39,10 +45,15 @@ camera.position.set(0, 0.42, 0.42);
 const controles = new OrbitControls(camera, renderer.domElement);
 controles.target.set(0, 0.02, 0);
 cena.add(malhaEstadio(compilarEstadio('bb10', dados)));
-const rastros = CORES.map((c) => new Rastro(4000, c));
 const marcadores = CORES.map(() => new THREE.Mesh(new THREE.SphereGeometry(0.0015), new THREE.MeshBasicMaterial({ color: 0x33ff88 })));
 const choques = new Choques();
-cena.add(...rastros.map((r) => r.linha), ...marcadores, choques.grupo);
+choques.grupo.visible = false; // claude---(vfx) as marcas de choque viraram depuração (C): o VFX é o que aparece
+cena.add(...marcadores, choques.grupo);
+// claude---(vfx) os rastros de linha agora são do Vfx (alimentados no tempo do render)
+if (!dados.vfx) throw new Error('data/vfx/impactos.ts não carregou: ' + dados.erros.join('; '));
+const vfx = new Vfx({ cena, camera, renderer, hemi, sol, limiares: limiaresDe(dados.vfx), cores: CORES, dtContato: CADA_CONTATO * DT });
+vfx.nucleo.aoEvento = (ev) => { if (ev.tipo === 'choque') choques.adicionar({ x: ev.x, y: ev.y, z: ev.z }, { x: ev.nx, y: ev.ny, z: ev.nz }, ev.tick * DT); };
+const ciclo = new Ciclo();
 
 const indices: [number, number] = [0, Math.min(1, ids.length - 1)];
 let rodada: Rodada;
@@ -60,14 +71,19 @@ function lancar(repetir = false): void {
   for (const b of beys) cena.remove(b);
   beys = rodada.specs.map((spec, lado) => grupoBey(spec, CORES[lado] as number));
   cena.add(...beys);
-  rastros.forEach((r) => r.limpar());
   choques.limpar();
+  ciclo.reiniciar(); // claude---(vfx)
+  vfx.novaRodada(rodada, ctx);
 }
 
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Space') pausado = !pausado;
   else if (e.code === 'KeyR') lancar(e.shiftKey);
   else if (e.code === 'KeyL') lento = !lento;
+  else if (e.code === 'KeyV') vfx.proximoLook(); // claude---(vfx)
+  else if (e.code === 'KeyQ') vfx.proximaQualidade();
+  else if (e.code === 'KeyI') vfx.testeImpacto();
+  else if (e.code === 'KeyC') choques.grupo.visible = !choques.grupo.visible;
   else if (/^Digit[1-9]$/.test(e.code) && Number(e.code.slice(5)) <= ids.length) {
     indices[e.shiftKey ? 1 : 0] = Number(e.code.slice(5)) - 1;
     lancar();
@@ -77,38 +93,28 @@ window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  vfx.redimensionar(window.innerWidth, window.innerHeight); // claude---(vfx)
 });
 
-let acumulado = 0;
+// claude---(vfx) o laço de quadro: ciclo (alimenta o sim) → VFX → poses pelo tempo do render → desenho
 let anterior = performance.now();
 function quadro(agora: number): void {
   const real = Math.min(0.05, (agora - anterior) / 1000);
   anterior = agora;
-  if (!pausado && !rodada.resultado) acumulado += real * (lento ? 0.1 : 1);
-  for (let i = 0; acumulado >= DT && i < 400 && !rodada.resultado; i++) {
-    acumulado -= DT;
-    for (const k of avancar(rodada, ctx)) choques.adicionar(k.ponto, k.normal, k.tick * DT);
-    if (i % 8 === 0) {
-      rodada.mundo.corpos.forEach((c, lado) => {
-        if (!c.ativo) return;
-        const p = fundoDaPonta(c);
-        rastros[lado]!.adicionar(p.x, p.y, p.z);
-      });
-    }
-  }
-  if (rodada.resultado) acumulado = 0; // congela: a rodada acabou
+  ciclo.quadro(real, lento ? 0.1 : 1, pausado, rodada, ctx, vfx.nucleo);
+  vfx.aposCiclo(real);
+  vfx.aplicarPoses(beys);
   rodada.mundo.corpos.forEach((c, lado) => {
-    const b = beys[lado]!;
-    b.position.set(c.p.x, c.p.y, c.p.z);
-    b.quaternion.set(c.q.x, c.q.y, c.q.z, c.q.w);
     const m = marcadores[lado]!;
-    m.visible = c.contato !== null;
+    m.visible = c.contato !== null && vfx.nucleo.poses.ultimo <= vfx.nucleo.tickRender;
     if (c.contato) m.position.set(c.contato.ponto.x, c.contato.ponto.y, c.contato.ponto.z);
   });
-  choques.atualizar(rodada.mundo.tick * DT);
-  hud.textContent = textoHud(rodada, regras, { pausado, lento, indices, total: ids.length });
+  choques.atualizar(vfx.tRender);
+  hud.textContent = textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo() });
+  vfx.antesDeControles();
   controles.update();
-  renderer.render(cena, camera);
+  vfx.depoisDeControles();
+  vfx.render();
   requestAnimationFrame(quadro);
 }
 
