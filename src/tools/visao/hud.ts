@@ -1,0 +1,44 @@
+// claude---(visao-batalha)
+// Texto do HUD da batalha: nomes, rpm, placar da rodada e o fato que a encerrou.
+
+import type { Regras } from '../../game/placar.ts';
+import type { Fato } from '../../sim/comandos.ts';
+import { giro } from '../../sim/corpo.ts';
+import { DT } from '../../sim/mundo.ts';
+import type { Rodada } from './batalha.ts';
+
+const LADO = ['vermelho', 'azul'] as const;
+
+/** O fato de eliminação que encerrou a rodada, em palavras. */
+function descreverFato(f: Fato | undefined): string {
+  if (!f) return '—';
+  if (f.tipo === 'saiu') return `${LADO[f.corpo]} saiu do estádio${f.saida === null ? ' por cima da parede' : ` (saída ${f.saida})`}`;
+  if (f.tipo === 'parou') return `${LADO[f.corpo]} parou (${f.motivo})`;
+  return f.tipo;
+}
+
+function linhaDoFim(r: Rodada, regras: Regras | null): string {
+  if (!regras) return 'sem regras: a rodada não termina sozinha';
+  const res = r.resultado;
+  if (!res) return 'rodada em andamento';
+  const fato = r.fatos.find((f) => f.tick === res.tick && (f.tipo === 'saiu' || f.tipo === 'parou'));
+  const quem = res.vencedor === null ? 'EMPATE' : `${LADO[res.vencedor].toUpperCase()} VENCE`;
+  const [p0, p1] = [res.vencedor === 0 ? res.pontos : 0, res.vencedor === 1 ? res.pontos : 0];
+  return `placar da rodada ${p0} × ${p1} · ${quem} · ${res.finalizacao} · tick ${res.tick} (${(res.tick * DT).toFixed(2)} s)\n` +
+    `encerrou: ${descreverFato(fato)}\nR recomeça`;
+}
+
+export function textoHud(r: Rodada, regras: Regras | null, estado: { pausado: boolean; lento: boolean; indices: readonly [number, number]; total: number }): string {
+  const linha = (lado: 0 | 1): string => {
+    const c = r.mundo.corpos[lado]!;
+    const rpm = c.ativo ? (Math.abs(giro(c)) * 60) / (2 * Math.PI) : 0;
+    return `${LADO[lado].padEnd(8)} [${estado.indices[lado] + 1}] ${c.spec.nome}  ${rpm.toFixed(0)} rpm${c.ativo ? '' : '  (eliminado)'}`;
+  };
+  return [
+    linha(0),
+    linha(1),
+    `t ${(r.mundo.tick * DT).toFixed(2)} s · tick ${r.mundo.tick}${estado.pausado ? ' · PAUSA' : ''}${estado.lento ? ' · ×0,1' : ''}`,
+    linhaDoFim(r, regras),
+    `Espaço pausa · R relança · 1–${estado.total} vermelho · Shift+1–${estado.total} azul · L lento`,
+  ].join('\n');
+}
