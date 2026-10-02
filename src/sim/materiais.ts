@@ -1,0 +1,34 @@
+// claude---(contratos-1b)
+// Coeficientes de contato por par de materiais (bey × bey e roda × estádio). A tabela vem do
+// content (data/fisica.ts); o sim só a consulta. O par não tem ordem: metal-borracha = borracha-metal.
+
+import type { Material } from './bey-spec.ts';
+
+export interface ParContato {
+  /** coeficiente de atrito de Coulomb */
+  readonly atrito: number;
+  /** coeficiente de restituição na direção normal */
+  readonly restituicao: number;
+}
+
+export type ChavePar =
+  | 'metal-metal' | 'metal-plastico' | 'metal-borracha'
+  | 'plastico-plastico' | 'plastico-borracha' | 'borracha-borracha';
+
+export type TabelaMateriais = Readonly<Record<ChavePar, ParContato>>;
+
+const ORDEM: Record<Material, number> = { metal: 0, plastico: 1, borracha: 2 };
+
+export function chavePar(a: Material, b: Material): ChavePar {
+  return (ORDEM[a] <= ORDEM[b] ? `${a}-${b}` : `${b}-${a}`) as ChavePar;
+}
+
+export const parDe = (t: TabelaMateriais, a: Material, b: Material): ParContato => t[chavePar(a, b)];
+
+/** Tabela neutra para testes e para mundos sem dados: sem atrito, sem quique. */
+export function tabelaUniforme(par: ParContato): TabelaMateriais {
+  return {
+    'metal-metal': par, 'metal-plastico': par, 'metal-borracha': par,
+    'plastico-plastico': par, 'plastico-borracha': par, 'borracha-borracha': par,
+  };
+}

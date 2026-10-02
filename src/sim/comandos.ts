@@ -2,6 +2,8 @@
 // Tudo que entra no sim de fora passa por aqui, com o tick em que vale. A fila vai para o replay.
 // E tudo que o sim relata para fora é um fato; quem pontua é o game.
 
+import type { Material } from './bey-spec.ts';
+
 export interface LaunchParams {
   /** posição do lançamento, m */
   readonly x: number;
@@ -30,6 +32,17 @@ export type Comando = ComandoLancar;
 
 export type MotivoParada = 'sem-giro' | 'tombou';
 
+// claude---(contratos-1b) fatos de saída do estádio e de choque entre beys
 export type Fato =
   | { readonly tick: number; readonly tipo: 'lancou'; readonly corpo: number }
-  | { readonly tick: number; readonly tipo: 'parou'; readonly corpo: number; readonly motivo: MotivoParada };
+  | { readonly tick: number; readonly tipo: 'parou'; readonly corpo: number; readonly motivo: MotivoParada }
+  /** o centro passou do raio de fora do estádio; saida = índice em Arena.saidas, null = por cima da parede */
+  | { readonly tick: number; readonly tipo: 'saiu'; readonly corpo: number; readonly saida: number | null }
+  /**
+   * Primeiro tick de um contato bey × bey (o contato pode durar vários ticks; só o começo vira fato).
+   * impulso = impulso normal desse tick, N·s; materiais = [de a, de b] no ponto de contato.
+   */
+  | {
+      readonly tick: number; readonly tipo: 'choque'; readonly a: number; readonly b: number;
+      readonly impulso: number; readonly materiais: readonly [Material, Material];
+    };

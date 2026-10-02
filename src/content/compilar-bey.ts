@@ -5,6 +5,7 @@ import type { Medida } from './autoria.ts';
 import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
 import type { Geometria } from './formatos-gerados.ts';
+import { contornoDeCilindros } from './contorno-bey.ts';
 
 interface Contribuicao { m: number; yc: number; I3: number; I1: number }
 
@@ -70,8 +71,14 @@ export function compilarBey(id: string, dados: Dados): BeySpec {
       raioGiro: resolver(t.raioGiro, chaveTip('raioGiro'), tuning),
       anguloTransicao: resolver(fisica.anguloTransicaoFlat, 'fisica.anguloTransicaoFlat', tuning),
       solta: t.solta ?? false,
+      atritoInterno: 0, // claude---(contratos-1b) a trilha de content do 1B lê da ponta
+      raioInterno: 0,
     },
     roda: { raio: mw.geo.raioMax, alturaBase: hR },
+    contorno: contornoDeCilindros([
+      { raio: mw.geo.raioMax, y0: hR, y1: mwTopo, material: 'metal' },
+      { raio: cw.geo.raioMax, y0: mwTopo, y1: cwTopo, material: 'plastico' },
+    ]),
     ar: { k1: resolver(fisica.arK1, 'fisica.arK1', tuning), k2: resolver(fisica.arK2, 'fisica.arK2', tuning) },
     restituicao: resolver(fisica.restituicao, 'fisica.restituicao', tuning),
   };

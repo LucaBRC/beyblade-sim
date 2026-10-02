@@ -2,6 +2,7 @@
 // Bey sintético para os testes analíticos: números redondos, sem ar, sem atrito de giro.
 
 import type { BeySpec, PontaSpec } from '../../src/sim/bey-spec.ts';
+import { contornoDeCilindros } from '../../src/content/contorno-bey.ts';
 
 export function specTeste(sobre: Partial<Omit<BeySpec, 'ponta'>> & { ponta?: Partial<PontaSpec> } = {}): BeySpec {
   const { ponta, ...resto } = sobre;
@@ -14,6 +15,7 @@ export function specTeste(sobre: Partial<Omit<BeySpec, 'ponta'>> & { ponta?: Par
     I3: 1e-5,
     l: 0.02,
     roda: { raio: 0.022, alturaBase: 0.015 },
+    contorno: contornoDeCilindros([{ raio: 0.022, y0: 0.015, y1: 0.023, material: 'metal' }]),
     ar: { k1: 0, k2: 0 },
     restituicao: 0,
     ...resto,
@@ -24,6 +26,8 @@ export function specTeste(sobre: Partial<Omit<BeySpec, 'ponta'>> & { ponta?: Par
       raioGiro: 0,
       anguloTransicao: (2 * Math.PI) / 180,
       solta: false,
+      atritoInterno: 0,
+      raioInterno: 0,
       ...ponta,
     },
   };

@@ -4,6 +4,24 @@
 
 export type FormaPonta = 'flat' | 'borracha' | 'bola' | 'afiada';
 
+// claude---(contratos-1b) material de contato e contorno da roda
+export type Material = 'metal' | 'plastico' | 'borracha';
+
+/**
+ * Uma fatia horizontal do contorno do bey (roda, clear wheel, track), no quadro do corpo.
+ * O contorno é o raio externo em N ângulos igualmente espaçados: amostra k no ângulo
+ * θ = 2πk/N, medido de +x para +z do corpo. É o que bate no outro bey e na parede.
+ */
+export interface FaixaContorno {
+  /** alturas da fatia acima do fundo da ponta, m (y0 < y1) */
+  readonly y0: number;
+  readonly y1: number;
+  /** raio externo em cada ângulo, m */
+  readonly raios: readonly number[];
+  /** material em cada ângulo (mesmo índice de raios) */
+  readonly materiais: readonly Material[];
+}
+
 export interface PontaSpec {
   readonly forma: FormaPonta;
   /** flat/borracha: raio do disco de apoio; bola/afiada: raio da esfera. m */
@@ -14,8 +32,15 @@ export interface PontaSpec {
   readonly raioGiro: number;
   /** flat/borracha: inclinação em que o apoio passa do disco inteiro para a borda. rad */
   readonly anguloTransicao: number;
-  /** ponta que gira solta (ES). Guardado para o 1B; o sim do 1A ignora. */
+  /** ponta que gira solta (ES) num eixo interno */
   readonly solta: boolean;
+  /**
+   * Ponta solta: atrito e raio do eixo interno. O torque de giro que chega ao corpo é o menor
+   * entre o do chão (atrito·N·raioGiro) e o do eixo (atritoInterno·N·raioInterno).
+   * Ignorados quando solta = false.
+   */
+  readonly atritoInterno: number;
+  readonly raioInterno: number;
 }
 
 export interface BeySpec {
@@ -34,6 +59,8 @@ export interface BeySpec {
   readonly ponta: PontaSpec;
   /** roda de metal: raio máximo e altura da base acima do fundo da ponta, m */
   readonly roda: { readonly raio: number; readonly alturaBase: number };
+  /** contorno de colisão, fatias de baixo para cima (não se sobrepõem) */
+  readonly contorno: readonly FaixaContorno[];
   /** arrasto do ar: torque = -(k1 + k2·|ω|)·ω */
   readonly ar: { readonly k1: number; readonly k2: number };
   /** restituição ponta × estádio */

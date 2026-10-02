@@ -1,0 +1,31 @@
+// claude---(contratos-1b)
+// O que o sim precisa saber do estádio além do chão: onde fica "fora" e onde estão as saídas.
+// Vem do content (medido no mapa de altura); o sim só relata o fato 'saiu'.
+
+import type { Material } from './bey-spec.ts';
+
+export interface Saida {
+  /** ângulo do meio da saída, rad (de +x para +z, em torno do centro do estádio) */
+  readonly angulo: number;
+  /** largura angular da saída, rad */
+  readonly largura: number;
+}
+
+export interface Arena {
+  /** o centro do bey passou deste raio horizontal: saiu do estádio, m */
+  readonly raioFora: number;
+  readonly saidas: readonly Saida[];
+  /** material do estádio (contato roda × chão) */
+  readonly material: Material;
+}
+
+/** Índice da saída que contém o ângulo, ou null (passou por cima de uma parede). */
+export function saidaNoAngulo(arena: Arena, angulo: number): number | null {
+  for (let i = 0; i < arena.saidas.length; i++) {
+    const s = arena.saidas[i] as Saida;
+    let d = angulo - s.angulo;
+    d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));
+    if (Math.abs(d) <= s.largura / 2) return i;
+  }
+  return null;
+}

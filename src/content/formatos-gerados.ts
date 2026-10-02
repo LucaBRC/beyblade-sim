@@ -41,3 +41,24 @@ export interface AlturasGeradas {
   /** Uint16 little-endian em base64 */
   readonly base64: string;
 }
+
+// claude---(contratos-1b)
+/**
+ * data/contornos/<id>.gerado.ts — contorno externo da peça em fatias horizontais (mesmo id da
+ * geometria). Quadro da malha, eixo = Y da malha (o mesmo do raioMax da Geometria).
+ * Amostra k de cada fatia está no ângulo θ = 2πk/n, de +x para +z.
+ */
+export interface ContornoGerado {
+  readonly id: string;
+  readonly origem: string;
+  /** amostras por volta */
+  readonly n: number;
+  /** fatias de baixo para cima, contíguas; raio 0 onde a fatia não tem material naquele ângulo */
+  readonly faixas: readonly {
+    /** m, no quadro da malha */
+    readonly y0: number;
+    readonly y1: number;
+    /** n raios, m */
+    readonly raios: readonly number[];
+  }[];
+}

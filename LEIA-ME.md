@@ -17,13 +17,15 @@ data ───────┘ (só autoria)          pipeline ──► formatos
 |---|---|---|---|
 | core | `src/core/` | vetor, quatérnio, PRNG, hash | nada |
 | sim | `src/sim/` | física a 2 kHz; só conhece o `BeySpec` | core |
-| content | `src/content/` | valida `data/` e compila para `BeySpec` | core, `sim/bey-spec.ts`, zod |
+| content | `src/content/` | valida `data/` e compila para `BeySpec`, materiais e arena | core, os contratos do sim (`bey-spec.ts`, `materiais.ts`, `arena.ts`), zod |
 | data | `data/` | peças, beys, estádios, física, com fonte | `content/autoria.ts`, `content/formatos-gerados.ts` |
 | pipeline | `pipeline/` | malhas do acervo → `data/*.gerado.ts` | core, `content/formatos-gerados.ts`, node |
-| tools | `src/tools/` | bancada, replays, visão de depuração | tudo em `src/` (a visão: three, sem node) |
+| tools | `src/tools/` | bancada, replays, visão, página de determinismo | tudo em `src/` (visão e determinismo rodam no navegador: sem node; a página de determinismo lê `tests/replays/*.json` por `import.meta.glob`) |
+| game | `src/game/` | pontua os fatos do sim (placar) | core, `sim/comandos.ts`, `sim/bey-spec.ts` |
 
-Os **contratos** entre blocos são três arquivos pequenos: `src/sim/bey-spec.ts` (o que o sim aceita),
-`src/content/formatos-gerados.ts` (o que o pipeline grava) e `src/sim/comandos.ts` (o que entra e sai do mundo).
+Os **contratos** entre blocos são arquivos pequenos: `src/sim/bey-spec.ts` (o que o sim aceita, com o contorno da roda),
+`src/content/formatos-gerados.ts` (o que o pipeline grava), `src/sim/comandos.ts` (o que entra e sai do mundo),
+`src/sim/materiais.ts` (atrito e restituição por par de materiais) e `src/sim/arena.ts` (fora do estádio e saídas).
 Mudar um contrato é mudar a arquitetura: faça num commit próprio e rode `npm test`.
 
 ## Rede de segurança (`npm test`)
