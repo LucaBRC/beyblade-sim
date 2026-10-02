@@ -29,7 +29,9 @@ export function criarPool<T, R>(url: URL, n: number): Executor<T, R> {
     w.on('message', (m: Resposta<R>) => {
       const item = emVoo.get(w)!;
       emVoo.delete(w);
-      if (!m.ok) return falhar(new Error(`worker: ${m.erro}`));
+      // claude---(pool-corrida) o item já saiu de emVoo: rejeitar o lote dele aqui, senão a chamada ficava
+      // pendurada quando a tarefa que falha respondia depois das outras (falhar só via fila e emVoo)
+      if (!m.ok) { const e = new Error(`worker: ${m.erro}`); item.lote.rejeitar(e); return falhar(e); }
       item.lote.resultados[item.i] = m.r;
       if (--item.lote.faltam === 0) item.lote.resolver(item.lote.resultados);
       ociosos.push(w);
