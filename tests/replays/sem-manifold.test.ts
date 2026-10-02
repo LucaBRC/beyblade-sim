@@ -1,6 +1,8 @@
 // claude---(manifold)
 // Com o manifold e o warm start desligados, o duelo de referência dá os hashes de antes do manifold
 // (sem-manifold/duelo-pegasus-ldrago.json é o replay do master 3b33e0d, regerado lá, sem o manifold): contornos reais, chão em grade e arena.
+// claude---(disco-chao) regerado na trilha disco-chao (ponta plana nova); com o disco antigo trocado em memória, o
+// arquivo de 3b33e0d continuava igual bit a bit, então o caminho sem manifold não mudou.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
