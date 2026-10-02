@@ -49,7 +49,13 @@ describe('validarModulos', () => {
 
   it('fonte estimativa em Medida é recusada', () => {
     const d = comTip({ raio: { si: 0.003, fonte: fonte('estimativa', 'chute') } });
-    expect(errosDe(d, 'data/parts/tips/lf.ts')).toEqual(['data/parts/tips/lf.ts → raio.fonte.tipo: valor estimado precisa ser faixa(min, max)']);
+    expect(errosDe(d, 'data/parts/tips/lf.ts')).toEqual(['data/parts/tips/lf.ts → raio.fonte.tipo: valor estimado ou de jogo precisa ser faixa(min, max)']);
+  });
+
+  // claude---(arcade) valor de jogo também só como faixa: a calibração escolhe dentro dela
+  it('fonte design em Medida é recusada', () => {
+    const d = comTip({ raio: { si: 0.003, fonte: fonte('design', 'arcade') } });
+    expect(errosDe(d, 'data/parts/tips/lf.ts')).toEqual(['data/parts/tips/lf.ts → raio.fonte.tipo: valor estimado ou de jogo precisa ser faixa(min, max)']);
   });
 
   it('faixa com min > max é recusada', () => {

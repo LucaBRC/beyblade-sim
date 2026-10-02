@@ -17,8 +17,8 @@ export const esquemaFonte: z.ZodType<Fonte> = z.strictObject({
 
 export const esquemaMedida: z.ZodType<Medida> = z
   .strictObject({ si: z.number(), fonte: esquemaFonte })
-  .refine((m) => m.fonte.tipo !== 'estimativa', {
-    message: 'valor estimado precisa ser faixa(min, max)',
+  .refine((m) => m.fonte.tipo !== 'estimativa' && m.fonte.tipo !== 'design', { // claude---(arcade)
+    message: 'valor estimado ou de jogo precisa ser faixa(min, max)',
     path: ['fonte', 'tipo'],
   });
 
@@ -70,19 +70,23 @@ export const esquemaBey: z.ZodType<Bey> = z.strictObject({
   alturaDaRoda: esquemaValor,
 });
 
+const esquemaParMaterial: z.ZodType<ParMaterial> = z.strictObject({ atrito: esquemaValor, restituicao: esquemaValor }); // claude---(content-1b)
+
 export const esquemaEstadio: z.ZodType<Estadio> = z.strictObject({
   id: texto,
   nome: texto,
   alturas: texto,
   escala: medidaPositiva('escala'),
   raioFora: medidaPositiva('raioFora'), // claude---(content-1b)
+  // claude---(arena-contato)
+  contato: z.strictObject({ metal: esquemaParMaterial, plastico: esquemaParMaterial, borracha: esquemaParMaterial }),
 });
 
 // claude---(content-1b)
 const CHAVES_PAR: readonly ChavePar[] = [
   'metal-metal', 'metal-plastico', 'metal-borracha', 'plastico-plastico', 'plastico-borracha', 'borracha-borracha',
 ];
-const esquemaParMaterial: z.ZodType<ParMaterial> = z.strictObject({ atrito: esquemaValor, restituicao: esquemaValor });
+
 
 export const esquemaFisica: z.ZodType<Fisica> = z.strictObject({
   arK1: esquemaValor,

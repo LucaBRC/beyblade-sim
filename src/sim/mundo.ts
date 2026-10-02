@@ -15,7 +15,7 @@ import type { Comando, Fato, LaunchParams } from './comandos.ts';
 import type { Arena } from './arena.ts';
 import { foraDaArena, saidaNoAngulo } from './arena.ts';
 import type { TabelaMateriais } from './materiais.ts';
-import { tabelaUniforme } from './materiais.ts';
+import { tabelaUniforme, parDe } from './materiais.ts';
 import type { ContatoImpulso } from './impulsos.ts';
 import { corrigirPosicoes, resolverContatos } from './impulsos.ts';
 import { criarCorpo, eixo, giro, inercia } from './corpo.ts';
@@ -97,7 +97,6 @@ export function passo(m: Mundo): Fato[] {
   for (const c of ativos) c.v = v(c.v.x, c.v.y - GRAVIDADE * DT, c.v.z);
 
   // contatos de todos os corpos: a ponta primeiro (com um corpo só, a ordem do 1A)
-  const materialChao = m.arena?.material ?? 'plastico';
   const contatos: ContatoImpulso[] = [];
   const indicePonta = new Map<Corpo, number>();
   const rodas = new Map<Corpo, ContatoRoda | null>();
@@ -106,7 +105,8 @@ export function passo(m: Mundo): Fato[] {
     if (ponta) indicePonta.set(c, contatos.push(ponta) - 1);
     const roda = contatoRodaChao(c, m.chao);
     rodas.set(c, roda);
-    if (roda) contatos.push(contatoDoContorno(c, roda, m.materiais, materialChao));
+    // claude---(arena-contato) sem arena (testes), o par do material com plástico
+    if (roda) contatos.push(contatoDoContorno(c, roda, m.arena?.contato[roda.material] ?? parDe(m.materiais, roda.material, 'plastico')));
   }
   // claude---(sim-beys) bey × bey, depois dos contatos com o chão
   const n = m.corpos.length;

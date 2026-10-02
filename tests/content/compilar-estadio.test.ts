@@ -92,7 +92,7 @@ describe('compilarArena', () => {
       expect(Math.abs(graus(s[i]!.largura) - 50)).toBeLessThan(1.5);
     });
     expect(a.raioFora).toBeCloseTo(0.185, 12); // do dado (raioFora do estádio)
-    expect(a.material).toBe('plastico');
+    expect(a.contato.metal.atrito).toBeGreaterThan(0); // claude---(arena-contato) faixa do dado resolvida
   });
 
   it('uma saída que passa pelo ângulo 0 (volta em 2π) é uma saída só', () => {
@@ -140,6 +140,6 @@ describe('compilarArena: BB-10 real', () => {
       expect(Math.abs(dif - 120)).toBeLessThanOrEqual(10);
     }
     expect(a.raioFora).toBeCloseTo(0.185, 12);
-    expect(a.material).toBe('plastico');
+    expect(a.contato.metal.atrito).toBeGreaterThan(0); // claude---(arena-contato) faixa do dado resolvida
   });
 });

@@ -1,19 +1,17 @@
 // claude---(sim-contato)
 // Contatos com o chão, no formato do laço único de impulsos (impulsos.ts):
 //  - ponta × chão: onde o modelo da ponta toca, com o atrito da ponta e a restituição do bey;
-//  - contorno × chão: roda, clear wheel ou track raspando no fundo ou batendo na parede, com o par
-//    de materiais (material do bey no ponto × material do estádio).
+//  - contorno × chão: roda, clear wheel ou track raspando no fundo ou batendo na parede, com os
+//    coeficientes do estádio para o material do bey no ponto (Arena.contato).
 // E o arrasto do ar no giro. A força normal sai do impulso (N = jn/dt); nunca é m·g.
 
 import { len, scale } from '../core/vec3.ts';
-import type { Material } from './bey-spec.ts';
 import type { Chao } from './chao.ts';
 import type { Corpo } from './corpo.ts';
 import { omega } from './corpo.ts';
 import type { ContatoRoda } from './contato-roda-chao.ts';
 import type { ContatoImpulso } from './impulsos.ts';
-import type { TabelaMateriais } from './materiais.ts';
-import { parDe } from './materiais.ts';
+import type { ParContato } from './materiais.ts';
 import { MODELOS } from './tips/index.ts';
 import { raioGiroEfetivo } from './ponta-solta.ts';
 
@@ -26,8 +24,7 @@ export function contatoDaPonta(c: Corpo, chao: Chao): ContatoImpulso | null {
   };
 }
 
-export function contatoDoContorno(c: Corpo, k: ContatoRoda, materiais: TabelaMateriais, materialChao: Material): ContatoImpulso {
-  const par = parDe(materiais, k.material, materialChao);
+export function contatoDoContorno(c: Corpo, k: ContatoRoda, par: ParContato): ContatoImpulso {
   return {
     a: c, b: null, ponto: k.ponto, normal: k.normal, profundidade: k.profundidade,
     atrito: par.atrito, restituicao: par.restituicao, raioGiro: 0,

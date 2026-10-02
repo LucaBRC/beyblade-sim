@@ -1,6 +1,6 @@
 // claude---(content-tipos)
 // Tipos dos arquivos de dados: o que o autor escreve em data/. Valores em SI, com fonte.
-import type { FormaPonta } from '../sim/bey-spec.ts';
+import type { FormaPonta, Material } from '../sim/bey-spec.ts';
 import type { ChavePar } from '../sim/materiais.ts'; // claude---(content-1b)
 import type { Medida, Valor } from './autoria.ts';
 
@@ -54,6 +54,8 @@ export interface Estadio {
   readonly escala: Medida;
   // claude---(content-1b) o centro do bey passou deste raio: saiu do estádio (m, em unidades reais)
   readonly raioFora: Medida;
+  // claude---(arena-contato) atrito e quique do contorno do bey contra a superfície do estádio, por material
+  readonly contato: Readonly<Record<Material, ParMaterial>>;
 }
 
 export interface Fisica {

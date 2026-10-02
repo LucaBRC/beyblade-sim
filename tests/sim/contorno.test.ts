@@ -106,4 +106,29 @@ describe('roda × chão', () => {
     expect(k.profundidade).toBeCloseTo(0.022 * Math.sin(a) - 0.015 * Math.cos(a), 9);
     expect(len(sub(k.normal, n))).toBeLessThan(1e-12);
   });
+
+  // claude---(roda-chao-tangencia) no chão curvo, a normal do contato tem que ser perpendicular à
+  // tangente da borda no ponto: senão a velocidade da borda girando (~11 m/s) vira aproximação na
+  // normal, e um toque de raspão arranca giro e joga o bey para cima
+  it('tigela: a normal do contato é perpendicular à tangente da borda, em várias fases do giro', () => {
+    const k2 = 4; // y = k2·(x² + z²): a 0,14 m a rampa tem ~48°
+    const tigela = {
+      altura: (x: number, z: number) => k2 * (x * x + z * z),
+      normal: (x: number, z: number) => norm(v(-2 * k2 * x, 1, -2 * k2 * z)),
+    };
+    const fundo = v(0.13, tigela.altura(0.13, 0.01), 0.01);
+    const u = norm(v(0.15, 1, 0.08)); // quase em pé, encostando a roda na rampa
+    let tocou = 0;
+    for (let i = 0; i < 24; i++) {
+      const c = posto(fundo, u, (i * 2 * Math.PI) / 24 + 0.05);
+      const k = contatoRodaChao(c, tigela);
+      if (!k) continue;
+      tocou++;
+      const eixoDoBey = norm(sub(c.p, fundo));
+      const centro = v(c.p.x, c.p.y, c.p.z);
+      const tangente = norm(cross(eixoDoBey, sub(k.ponto, centro)));
+      expect(Math.abs(dot(k.normal, tangente))).toBeLessThan(1e-9);
+    }
+    expect(tocou).toBeGreaterThan(0);
+  });
 });

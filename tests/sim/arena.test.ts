@@ -12,7 +12,8 @@ import type { Fato } from '../../src/sim/comandos.ts';
 import { specTeste, lancamentoParado } from './apoio.ts';
 
 const grau = Math.PI / 180;
-const ARENA: Arena = { raioFora: 0.18, saidas: [{ angulo: 0, largura: 60 * grau }], material: 'plastico' };
+const PAR = { atrito: 0, restituicao: 0.5 }; // claude---(arena-contato)
+const ARENA: Arena = { raioFora: 0.18, saidas: [{ angulo: 0, largura: 60 * grau }], contato: { metal: PAR, plastico: PAR, borracha: PAR } };
 
 function estadioSintetico() {
   const n = 401, passo = 0.001, origem = -0.2;

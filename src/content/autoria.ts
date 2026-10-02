@@ -5,6 +5,8 @@ import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, Regras, Tip, T
 
 export const TIPOS_FONTE = [
   'beywiki', 'fandom', 'worldbeyblade', 'dump-3ds', 'stl', 'literatura', 'wbo', 'medicao', 'estimativa',
+  // claude---(arcade) escolha de jogo, fora da faixa real (decisão dele em 02-10-2026: arcade com física boa)
+  'design',
 ] as const;
 export type TipoFonte = (typeof TIPOS_FONTE)[number];
 

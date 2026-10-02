@@ -3,6 +3,7 @@
 // Vem do content (medido no mapa de altura); o sim só relata o fato 'saiu'.
 
 import type { Material } from './bey-spec.ts';
+import type { ParContato } from './materiais.ts';
 
 export interface Saida {
   /** ângulo do meio da saída, rad (de +x para +z, em torno do centro do estádio) */
@@ -15,8 +16,9 @@ export interface Arena {
   /** o centro do bey passou deste raio horizontal: saiu do estádio, m */
   readonly raioFora: number;
   readonly saidas: readonly Saida[];
-  /** material do estádio (contato roda × chão) */
-  readonly material: Material;
+  // claude---(arena-contato) cada estádio tem a sua superfície: atrito e quique do bey contra ela
+  /** coeficientes do contato do contorno com o estádio, pelo material do bey no ponto */
+  readonly contato: Readonly<Record<Material, ParContato>>;
 }
 
 /** Índice da saída que contém o ângulo, ou null (passou por cima de uma parede). */

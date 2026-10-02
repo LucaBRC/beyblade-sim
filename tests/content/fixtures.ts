@@ -57,7 +57,12 @@ export function modulosMinimos(): Record<string, unknown> {
     pecas: { face: 'f1', clearWheel: 'cw1', metalWheel: 'mw1', track: 't1', tip: 'lf' },
   }));
   // claude---(content-1b) raioFora e materiais passaram a ser obrigatórios
-  m['/data/estadios/e1.ts'] = mod(estadio({ id: 'e1', nome: 'E1', alturas: 'e1', escala: num(1, F), raioFora: mm(185, F) }));
+  // claude---(arena-contato) e o contato do contorno com o estádio
+  const parEstadio = { atrito: faixa(0.1, 0.3, F), restituicao: faixa(0.4, 0.6, F) };
+  m['/data/estadios/e1.ts'] = mod(estadio({
+    id: 'e1', nome: 'E1', alturas: 'e1', escala: num(1, F), raioFora: mm(185, F),
+    contato: { metal: parEstadio, plastico: parEstadio, borracha: parEstadio },
+  }));
   m['/data/estadios/e1.alturas.gerado.ts'] = mod({
     id: 'e1', origem: 'sintetico', n: 3, passoMm: 10, origemMm: -10, unidadeMm: 0.5, sigmaMm: 0, malhas: ['x'],
     base64: base64Grade(),

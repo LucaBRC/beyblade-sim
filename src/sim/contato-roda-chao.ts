@@ -4,7 +4,7 @@
 // mais funda (inclusive a parede, que a normal do centro não vê); depois o ponto do círculo mais
 // oposto à normal local refina, para o contato não pular de amostra em amostra com o giro.
 
-import { v, add, sub, scale, dot, len } from '../core/vec3.ts';
+import { v, add, sub, scale, dot, len, cross, norm } from '../core/vec3.ts';
 import type { Vec3 } from '../core/vec3.ts';
 import { rotate, conj } from '../core/quat.ts';
 import type { FaixaContorno, Material } from './bey-spec.ts';
@@ -14,6 +14,7 @@ import { eixo } from './corpo.ts';
 import { cascoDoPerfil, materialNoAngulo } from './contorno.ts';
 
 const AMOSTRAS = 32;
+const REFINOS = 3;
 const COS = Array.from({ length: AMOSTRAS }, (_, k) => Math.cos((2 * Math.PI * k) / AMOSTRAS));
 const SEN = Array.from({ length: AMOSTRAS }, (_, k) => Math.sin((2 * Math.PI * k) / AMOSTRAS));
 
@@ -48,22 +49,32 @@ export function contatoRodaChao(c: Corpo, chao: Chao): ContatoRoda | null {
       if (d > fundo) { fundo = d; kFundo = k; }
     }
     let ponto = add(centro, add(scale(ex, R * (COS[kFundo] as number)), scale(ez, R * (SEN[kFundo] as number))));
-    // refino: o ponto do círculo mais oposto à normal do chão ali
-    const n = chao.normal(ponto.x, ponto.z);
-    const lateral = sub(n, scale(u, dot(n, u)));
-    const s = len(lateral);
-    if (s > 1e-9) {
+    // refino: o ponto do círculo mais oposto à normal do chão ali; no chão curvo a normal muda com o
+    // ponto, então repete enquanto aprofunda // claude---(roda-chao-tangencia)
+    for (let it = 0; it < REFINOS; it++) {
+      const n = chao.normal(ponto.x, ponto.z);
+      const lateral = sub(n, scale(u, dot(n, u)));
+      const s = len(lateral);
+      if (s <= 1e-9) break;
       const refinado = sub(centro, scale(lateral, R / s));
       const d = penetracao(chao, refinado);
-      if (d >= fundo) { fundo = d; ponto = refinado; }
+      if (d < fundo) break;
+      fundo = d; ponto = refinado;
     }
     if (fundo > 0 && (!melhor || fundo > melhor.profundidade)) melhor = { ponto, profundidade: fundo, faixa: circulo.faixa };
   }
   if (!melhor) return null;
   const b = rotate(conj(c.q), sub(melhor.ponto, c.p));
+  // claude---(roda-chao-tangencia) a borda é um círculo: no ponto de tangência a normal do chão é
+  // perpendicular à tangente da borda. Tira da normal o que sobrou nessa direção (amostra, chão em
+  // degrau), senão a velocidade da borda girando entra na normal e o raspão vira um coice falso.
+  const tangente = cross(u, sub(melhor.ponto, c.p));
+  const t = len(tangente);
+  let normal = chao.normal(melhor.ponto.x, melhor.ponto.z);
+  if (t > 1e-12) normal = norm(sub(normal, scale(tangente, dot(normal, tangente) / (t * t))));
   return {
     ponto: melhor.ponto,
-    normal: chao.normal(melhor.ponto.x, melhor.ponto.z),
+    normal,
     profundidade: melhor.profundidade,
     material: materialNoAngulo(melhor.faixa, Math.atan2(b.z, b.x)),
   };
