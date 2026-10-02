@@ -353,7 +353,7 @@ Cada subprojeto ganha um plano próprio (`writing-plans`) e é implementado e ve
 
 ## 10. Protótipo antigo
 
-`C:\Users\Luca\Documents\beyblade` (Gemini e Codex) será descartado: `main.ts` monolítico, escala 10×, Rapier e física duplicada.
+`C:\Users\Luca\Documents\beyblade` (Gemini e Codex) foi aposentado em 02-10-2026, depois do 1A, com o OK dele: `main.ts` monolítico, escala 10×, Rapier e física duplicada. **[emenda]**
 
-- Aproveitam-se só a ideia do `TimeManager` (hitstop e trauma da câmera, agora só no visual) e `assets/meteo-ldrago-top-2d.png`.
-- O resto vai para `_legado` ou para a Lixeira depois que o plano do subprojeto 1 for aprovado.
+- Movido inteiro para `D:\beyblade\_legado\prototipo-gemini-codex\`.
+- Aproveitam-se só a ideia do `TimeManager` (hitstop e trauma da câmera, agora só no visual) e `assets/meteo-ldrago-top-2d.png`, com cópia em `D:\beyblade\acervo\mockups-arte\`.
