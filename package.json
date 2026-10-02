@@ -14,7 +14,8 @@
     "replays:regerar": "node src/tools/node/regerar-replays.ts",
     "pipeline:geometria": "node pipeline/medir-malhas.ts",
     "pipeline:estadio": "node pipeline/gerar-estadio.ts",
-    "pipeline:contornos": "node pipeline/medir-contornos.ts"
+    "pipeline:contornos": "node pipeline/medir-contornos.ts",
+    "bench": "node src/tools/bancada/bench.ts"
   },
   "dependencies": {
     "three": "^0.186.1",
