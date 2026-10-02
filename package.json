@@ -12,9 +12,11 @@
     "tipos": "tsc --noEmit",
     "solo": "node src/tools/bancada/solo.ts",
     "replays:regerar": "node src/tools/node/regerar-replays.ts",
+    "trava:fidelidade": "node src/tools/node/travar-fidelidade.ts",
     "pipeline:geometria": "node pipeline/medir-malhas.ts",
     "pipeline:estadio": "node pipeline/gerar-estadio.ts",
     "pipeline:contornos": "node pipeline/medir-contornos.ts",
+    "pipeline:modelos": "node pipeline/gerar-modelos.ts",
     "bench": "node src/tools/bancada/bench.ts",
     "fidelidade": "node -e \"require('fs').rmSync('.fidelidade',{recursive:true,force:true})\" && vitest run -c vite.fidelidade.config.ts",
     "calibrar": "node src/tools/calibrar/calibrar.ts",
@@ -22,7 +24,8 @@
     "medir": "node src/tools/fila/medir.ts",
     "trilha": "node src/tools/trilha/trilha.ts",
     "oraculo": "node src/tools/oraculo/comparar.ts",
-    "diag:coice": "node src/tools/coice/coice.ts"
+    "diag:coice": "node src/tools/coice/coice.ts",
+    "vfx:impactos": "node src/tools/diag/impactos-vfx.ts"
   },
   "dependencies": {
     "three": "^0.186.1",

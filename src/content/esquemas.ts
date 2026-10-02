@@ -106,6 +106,21 @@ export const esquemaRegras: z.ZodType<Regras> = z.strictObject({
 
 export const esquemaTuning = z.record(z.string(), z.number());
 
+// claude---(vfx) limiares dos níveis de impacto do VFX (data/vfx/impactos.ts). A fonte é uma só, no arquivo.
+const limiaresVfx = z.strictObject({
+  leve: z.number().positive(), medio: z.number().positive(), forte: z.number().positive(), fortissimo: z.number().positive(),
+}).refine((l) => l.leve < l.medio && l.medio < l.forte && l.forte < l.fortissimo, { message: 'os limiares precisam crescer: leve < medio < forte < fortissimo' });
+export const esquemaVfxImpactos = z.strictObject({
+  fonte: esquemaFonte,
+  /** impulso normal do choque bey × bey, N·s */
+  impulsoBeyBey: limiaresVfx,
+  /** força de contato roda × estádio, N */
+  forcaEstadio: limiaresVfx,
+  /** deslizamento mínimo da ponta para levantar poeira, m/s */
+  deslizamentoMinimoMs: z.number().positive(),
+});
+export type VfxImpactos = z.infer<typeof esquemaVfxImpactos>;
+
 // Formatos gerados pelo pipeline (leves: tipos e limites básicos).
 const finito = z.number();
 export const esquemaGeometria: z.ZodType<Geometria> = z
