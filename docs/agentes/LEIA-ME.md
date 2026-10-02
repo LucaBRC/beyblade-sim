@@ -49,8 +49,10 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido.
 - **Carimbo:** toda medida começa com o commit (`abc1234`, ou `abc1234*` se havia mudança sem commit).
   Relatório sem carimbo ou de outro commit não vale (um diagnóstico já foi enganado por um relatório
   gerado antes da correção).
-- **`npm run portao`:** tsc + vitest (fronteiras, portões, replays) + vazão ≥ 10 mil ticks/s. Verde ou
-  vermelho, grava `.portao/ultimo.json`. É o mínimo antes de pedir merge.
+- **`npm run portao`:** tsc + vitest (fronteiras, portões, replays) + vazão. Verde ou vermelho, grava
+  `.portao/ultimo.json`. É o mínimo antes de pedir merge. A vazão (piso 10 mil ticks/s de CPU) só avisa,
+  porque cai pela metade com a máquina carregada; o medidor a faz valer com
+  `npm run medir -- portao -- --vazao-estrita`, com a máquina parada.
 
 ## Relatórios (formato fixo)
 
