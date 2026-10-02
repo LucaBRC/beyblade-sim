@@ -1,7 +1,7 @@
 <!-- claude---(coice-falso) -->
 # Coice falso bey × bey (Tarefa 5 do plano física v1.0): sub-plano
 
-> **Rodada 1 encerrada e revertida** (`5eebd2a`, revertido em `2063ffe`). A normal ⊥ à borda circular de P agiu onde
+> **Rodada 1 encerrada e revertida** (`5eebd2a`, renomeado por engano em `2063ffe` e revertido de fato em `e10f42e`). A normal ⊥ à borda circular de P agiu onde
 > devia (P × L: giro do penetrante nos rápidos −1,04 → −0,03 m/s; L × L: jn com P circular 40–46% → 2–3%), mas a
 > fração do jn com |giro| > |centros| nos ring-outs < 5 s não caiu (P × L 81% → 83%, L × L 96% → 97%): o jn passa
 > para o choque dente × dente, onde o giro na velocidade normal é cinemática real (flanco a ω·r·k/√(1+k²)). Sem
