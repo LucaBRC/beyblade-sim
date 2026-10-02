@@ -13,7 +13,7 @@ import type { ContatoRoda } from './contato-roda-chao.ts';
 import type { ContatoImpulso } from './impulsos.ts';
 import type { ParContato } from './materiais.ts';
 import { MODELOS } from './tips/index.ts';
-import { raioGiroEfetivo } from './ponta-solta.ts';
+import { raioGiroEfetivo, tetoGiro } from './ponta-solta.ts';
 
 export function contatoDaPonta(c: Corpo, chao: Chao): ContatoImpulso | null {
   const k = MODELOS[c.spec.ponta.forma].contato(c, chao);
@@ -21,6 +21,7 @@ export function contatoDaPonta(c: Corpo, chao: Chao): ContatoImpulso | null {
   return {
     a: c, b: null, ponto: k.ponto, normal: k.normal, profundidade: k.profundidade,
     atrito: c.spec.ponta.atrito, restituicao: c.spec.restituicao, raioGiro: raioGiroEfetivo(c.spec.ponta, k.raioGiro),
+    contensou: { raio: k.raioContato, pressao: k.pressao, tetoGiro: tetoGiro(c.spec.ponta) }, // claude---(contensou)
   };
 }
 

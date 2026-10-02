@@ -5,6 +5,7 @@
 import { v, add, sub, scale } from '../../core/vec3.ts';
 import { rotate } from '../../core/quat.ts';
 import type { TipModel } from './tipo.ts';
+import { GIRO_PURO } from '../contensou.ts';
 
 export const bola: TipModel = {
   contato(c, chao) {
@@ -14,6 +15,7 @@ export const bola: TipModel = {
     const distancia = (centro.y - chao.altura(centro.x, centro.z)) * n.y;
     const profundidade = R - distancia;
     if (profundidade <= 0) return null;
-    return { ponto: sub(centro, scale(n, R)), normal: n, profundidade, raioGiro };
+    // claude---(contensou) pressão de Hertz; a sai do raioGiro do dado (não do raio de Hertz, ~0,07 mm)
+    return { ponto: sub(centro, scale(n, R)), normal: n, profundidade, raioGiro, raioContato: raioGiro / GIRO_PURO.hertz, pressao: 'hertz' };
   },
 };

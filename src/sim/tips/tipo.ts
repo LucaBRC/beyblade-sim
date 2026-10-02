@@ -4,6 +4,7 @@
 import type { Vec3 } from '../../core/vec3.ts';
 import type { Chao } from '../chao.ts';
 import type { Corpo } from '../corpo.ts';
+import type { Pressao } from '../contensou.ts';
 
 export interface ContatoPonta {
   /** ponto de aplicação do impulso, mundo */
@@ -12,8 +13,12 @@ export interface ContatoPonta {
   readonly normal: Vec3;
   /** penetração ao longo da normal (> 0), m */
   readonly profundidade: number;
-  /** raio efetivo do atrito de giro neste apoio (torque máx = μ·N·raioGiro), m */
+  /** raio efetivo do atrito de giro só girando (torque máx = μ·N·raioGiro), m. Sai de raioContato e pressao */
   readonly raioGiro: number;
+  // claude---(contensou) o atrito acoplado deslizar + girar precisa do raio do contato e da pressão nele
+  /** raio do contato a, m */
+  readonly raioContato: number;
+  readonly pressao: Pressao;
 }
 
 export interface TipModel {

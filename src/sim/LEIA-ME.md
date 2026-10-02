@@ -1,6 +1,8 @@
 # sim
 Física do bey: corpo rígido a 2 kHz; contatos ponta × chão, contorno × chão e bey × bey resolvidos juntos
 num laço único de impulsos (`impulsos.ts`); rotação livre exata. Emite fatos (`lancou`, `parou`, `saiu`, `choque` e, se ligado, `contato`).
+<!-- claude---(contensou) -->
+Na ponta, o atrito de deslizar e o de girar são acoplados (Contensou, `contensou.ts`): girando muito mais rápido do que desliza, a ponta quase não freia a translação.
 Depende de: `core`. Nunca importa `three`, `content` nem `tools`. Só conhece os contratos (`bey-spec.ts`,
 `materiais.ts`, `arena.ts`, `comandos.ts`).
 Entrada só pela fila de comandos (`comandos.ts`); saída só por fatos e pelo estado lido.
