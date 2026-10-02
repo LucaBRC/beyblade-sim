@@ -59,8 +59,8 @@ export interface Estadio {
 }
 
 export interface Fisica {
-  readonly arK1: Valor;
-  readonly arK2: Valor;
+  /** multiplicador do arrasto de disco liso (lâminas e borda), ≥ 1 */ // claude---(ar-geometrico)
+  readonly arFormato: Valor;
   readonly restituicao: Valor;
   readonly anguloTransicaoFlat: Valor;
   readonly lancadorRpm: Valor;

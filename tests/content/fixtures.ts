@@ -69,7 +69,7 @@ export function modulosMinimos(): Record<string, unknown> {
   });
   const e = fonte('estimativa', 'teste');
   m['/data/fisica.ts'] = mod(fisica({
-    arK1: faixa(1e-7, 1e-6, e), arK2: faixa(0, 2e-9, e), restituicao: faixa(0.1, 0.4, e),
+    arFormato: faixa(1, 8, e), restituicao: faixa(0.1, 0.4, e),
     anguloTransicaoFlat: faixaGraus(1, 3, e), lancadorRpm: faixa(400, 600, e),
     // claude---(content-1b)
     materiais: {

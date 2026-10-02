@@ -21,7 +21,7 @@ import { executarTarefa } from './tarefa.ts';
 import type { Saida, Tarefa } from './tarefa.ts';
 
 const TODAS = [
-  'fisica.arK1', 'fisica.arK2',
+  'fisica.arFormato', // claude---(ar-geometrico)
   'estadios.bb10.contato.metal.atrito', 'estadios.bb10.contato.plastico.atrito', 'estadios.bb10.contato.borracha.atrito',
   'tips.rf.atrito', 'tips.rf.raioGiro', 'tips.lf.atrito', 'tips.lf.raioGiro',
   'tips.wb.atrito', 'tips.wb.raioGiro', 'tips.es.atrito', 'tips.es.raioGiro', 'tips.es.atritoInterno',

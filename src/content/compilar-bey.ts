@@ -6,6 +6,7 @@ import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
 import type { Geometria } from './formatos-gerados.ts';
 import { contornoDoBey } from './contorno-bey.ts'; // claude---(content-1b)
+import { arFormato, coeficienteDoAr } from './arrasto-ar.ts'; // claude---(ar-geometrico)
 
 interface Contribuicao { m: number; yc: number; I3: number; I1: number }
 
@@ -57,6 +58,17 @@ export function compilarBey(id: string, dados: Dados): BeySpec {
   const I3 = partes.reduce((s, c) => s + c.I3, 0);
   const I1 = partes.reduce((s, c) => s + c.I1 + c.m * (c.yc - l) ** 2, 0);
 
+  // claude---(content-1b) contorno medido das malhas (cilindro de raioMax onde falta)
+  const contorno = contornoDoBey(
+    {
+      track: { id: track.p.geometria, geo: track.geo },
+      roda: { id: mw.p.geometria, geo: mw.geo },
+      clearWheel: { id: cw.p.geometria, geo: cw.geo },
+    },
+    { hR, mwTopo },
+    dados,
+  );
+
   const t = tip.p;
   const chaveTip = (campo: string) => `tips.${t.id}.${campo}`;
   return {
@@ -76,17 +88,8 @@ export function compilarBey(id: string, dados: Dados): BeySpec {
       raioInterno: t.solta && t.raioInterno ? resolver(t.raioInterno, chaveTip('raioInterno'), tuning) : 0,
     },
     roda: { raio: mw.geo.raioMax, alturaBase: hR },
-    // claude---(content-1b) contorno medido das malhas (cilindro de raioMax onde falta)
-    contorno: contornoDoBey(
-      {
-        track: { id: track.p.geometria, geo: track.geo },
-        roda: { id: mw.p.geometria, geo: mw.geo },
-        clearWheel: { id: cw.p.geometria, geo: cw.geo },
-      },
-      { hR, mwTopo },
-      dados,
-    ),
-    ar: { k1: resolver(fisica.arK1, 'fisica.arK1', tuning), k2: resolver(fisica.arK2, 'fisica.arK2', tuning) },
+    contorno,
+    ar: { c: coeficienteDoAr(contorno, arFormato(fisica, tuning)) }, // claude---(ar-geometrico)
     restituicao: resolver(fisica.restituicao, 'fisica.restituicao', tuning),
   };
 }

@@ -14,8 +14,8 @@ const borracha = {
 };
 
 export default fisica({
-  arK1: faixa(1e-8, 1e-6, fonte('design', 'arcade: ar mais fraco que o real', 'real: 1e-7 a 1e-6, ordem de grandeza')), // claude---(arcade)
-  arK2: faixa(0, 2e-9, fonte('estimativa', 'arrasto quadrático do ar; ordem de grandeza')),
+  // claude---(ar-geometrico) disco liso de Cochran (src/content/arrasto-ar.ts) × este multiplicador de lâminas e borda
+  arFormato: faixa(1, 8, fonte('design', 'multiplicador de formato sobre o disco liso (limite inferior)', 'sem medida: lâminas e borda; a calibração escolhe')),
   restituicao: faixa(0.1, 0.4, fonte('estimativa', 'plástico e borracha contra a tigela')),
   anguloTransicaoFlat: faixaGraus(1, 3, fonte('estimativa', 'inclinação em que a flat apoia só na borda')),
   lancadorRpm: faixaRpm(4000, 5500, fonte('wbo', 'tacômetro laser WBO; pesquisa-codex')),
