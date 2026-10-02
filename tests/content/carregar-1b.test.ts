@@ -55,14 +55,14 @@ describe('validarModulos: dados do 1B', () => {
     expect(validarModulos(m).erros).toEqual(['data/fisica.ts → materiais.metal-metal.extra: campo desconhecido']);
   });
 
-  it('estádio sem raioFora é recusado', () => {
+  it('estádio sem margemFora é recusado', () => { // claude---(estadio-real)
     const m = modulosMinimos();
     const est = (m['/data/estadios/e1.ts'] as Mod).default;
-    const { raioFora: _r, ...sem } = est;
+    const { margemFora: _r, ...sem } = est;
     m['/data/estadios/e1.ts'] = { default: sem };
     const d = validarModulos(m);
     expect(d.estadios.size).toBe(0);
-    expect(d.erros.some((e) => e.startsWith('data/estadios/e1.ts → raioFora: '))).toBe(true);
+    expect(d.erros.some((e) => e.startsWith('data/estadios/e1.ts → margemFora: '))).toBe(true);
   });
 
   it('ponta solta aceita atritoInterno e raioInterno (faixas) e recusa valor sem fonte', () => {

@@ -1,41 +1,29 @@
 // claude---(content-compilar-arena)
-// A Arena do sim (src/sim/arena.ts): o raio de fora vem do dado; as saídas são medidas no mapa de altura.
+// A Arena do sim (src/sim/arena.ts): o raio de fora e as saídas são medidos no mapa de altura.
 import type { Arena, Saida } from '../sim/arena.ts';
+import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
 import { compilarPar } from './compilar-materiais.ts';
 import type { Material } from '../sim/bey-spec.ts';
 import type { ParContato } from '../sim/materiais.ts';
 import { compilarEstadio } from './compilar-estadio.ts';
+import { FRACAO_DA_PAREDE, alturaNaGrade, medirParede } from './medir-parede.ts'; // claude---(estadio-real)
 
-/** Raio do anel onde se medem as saídas, mm (BB-10; vale para a grade sem a escala). */
-const RAIO_ANEL_MM = 172;
 /** Amostras do anel: 0,5° cada. */
 const AMOSTRAS_ANEL = 720;
-/** Saída = onde a altura do anel fica abaixo desta fração da altura da parede (o máximo do anel). */
-const FRACAO_DA_PAREDE = 0.5;
 
 /**
- * Saídas = setores contíguos (com a volta em 2π) do anel de r = 172 mm onde a altura fica abaixo da
- * metade da parede. `angulo` é o centro e `largura` a extensão, em rad; ângulo de +x para +z, em [0, 2π).
- * O anel acompanha a escala do estádio, como o resto da grade. `raioFora` e o material vêm do dado
- * (`raioFora` em medida real, sem a escala).
+ * Saídas = setores contíguos (com a volta em 2π) do anel de medição onde a altura fica abaixo da
+ * metade da parede. O anel é o meio da parede medida no mapa (`medirParede`), então acompanha a escala
+ * do estádio sem raio fixo. `angulo` é o centro e `largura` a extensão, em rad; ângulo de +x para +z,
+ * em [0, 2π). `raioFora` = face de fora da parede medida + a margem do dado (`margemFora`, com a escala).
  */
 export function compilarArena(id: string, dados: Dados): Arena {
   const grade = compilarEstadio(id, dados);
   const estadio = dados.estadios.get(id)!; // compilarEstadio já garantiu
-  const raio = (RAIO_ANEL_MM / 1000) * estadio.escala.si;
-  const { n, passo, origem, alturas } = grade;
-
-  const altura = (x: number, z: number): number => {
-    const u = (x - origem) / passo, w = (z - origem) / passo;
-    if (!(u >= 0 && w >= 0 && u <= n - 1 && w <= n - 1)) {
-      throw new Error(`estádio '${id}': o anel de medição (r = ${(raio * 1000).toFixed(0)} mm) sai da grade`);
-    }
-    const ix = Math.min(n - 2, Math.floor(u)), iz = Math.min(n - 2, Math.floor(w));
-    const fx = u - ix, fz = w - iz;
-    const a = (i: number, j: number) => alturas[(iz + j) * n + ix + i] as number;
-    return (a(0, 0) * (1 - fx) + a(1, 0) * fx) * (1 - fz) + (a(0, 1) * (1 - fx) + a(1, 1) * fx) * fz;
-  };
+  const parede = medirParede(grade); // claude---(estadio-real)
+  const raio = parede.anel;
+  const altura = (x: number, z: number): number => alturaNaGrade(grade, x, z);
 
   const passoAngulo = (2 * Math.PI) / AMOSTRAS_ANEL;
   const anel = Array.from({ length: AMOSTRAS_ANEL }, (_, k) => altura(raio * Math.cos(k * passoAngulo), raio * Math.sin(k * passoAngulo)));
@@ -60,5 +48,7 @@ export function compilarArena(id: string, dados: Dados): Arena {
   const contato = Object.fromEntries((['metal', 'plastico', 'borracha'] as const).map((mat) => {
     return [mat, compilarPar(estadio.contato[mat], `estadios.${id}.contato.${mat}`, dados.tuning)];
   })) as Record<Material, ParContato>;
-  return { raioFora: estadio.raioFora.si, saidas, contato };
+  // claude---(estadio-real) margem em mm reais, que cresce com a escala como o resto da grade
+  const margem = resolver(estadio.margemFora, `estadios.${id}.margemFora`, dados.tuning) * estadio.escala.si;
+  return { raioFora: parede.externo + margem, saidas, contato };
 }

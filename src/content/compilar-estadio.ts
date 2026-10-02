@@ -1,6 +1,8 @@
 // claude---(content-compilar-estadio)
 // Decodifica a grade de alturas de um estádio para metros, com a escala do estádio aplicada.
+import { resolver } from './carregar.ts'; // claude---(estadio-real)
 import type { Dados } from './carregar.ts';
+import { relevoCrista } from './crista.ts';
 
 export interface EstadioCompilado {
   n: number;
@@ -24,7 +26,19 @@ export function compilarEstadio(id: string, dados: Dados): EstadioCompilado {
   for (let i = 0; i < texto.length; i++) bytes[i] = texto.charCodeAt(i);
   const vista = new DataView(bytes.buffer);
 
+  // claude---(estadio-real) Tornado Ridge: somada ao mapa gerado, em mm reais (resolvida com o tuning:
+  // estadios.<id>.crista.altura|largura), e escalada junto com o resto; sem desfoque, para não achatar o pico
+  const c = estadio.crista;
+  const crista = c && {
+    raio: c.raio.si * 1000,
+    altura: resolver(c.altura, `estadios.${id}.crista.altura`, dados.tuning) * 1000,
+    largura: resolver(c.largura, `estadios.${id}.crista.largura`, dados.tuning) * 1000,
+  };
   const alturas = new Float64Array(grade.n * grade.n);
-  for (let i = 0; i < alturas.length; i++) alturas[i] = vista.getUint16(i * 2, true) * grade.unidadeMm * k;
+  for (let i = 0; i < alturas.length; i++) {
+    const x = grade.origemMm + (i % grade.n) * grade.passoMm, z = grade.origemMm + Math.floor(i / grade.n) * grade.passoMm;
+    const relevo = crista ? relevoCrista(Math.hypot(x, z), crista) : 0;
+    alturas[i] = (vista.getUint16(i * 2, true) * grade.unidadeMm + relevo) * k;
+  }
   return { n: grade.n, passo: grade.passoMm * k, origem: grade.origemMm * k, alturas };
 }
