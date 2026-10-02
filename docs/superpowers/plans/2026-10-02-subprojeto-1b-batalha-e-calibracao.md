@@ -31,7 +31,7 @@
 
 **Divergências da spec (registrar na emenda do fim):**
 1. Ponta solta (ES) pelo modelo quase estático: o torque de giro que chega ao corpo é `min(μ·N·raioGiro, μi·N·raioInterno)`. Equivale a um giro próprio da ponta com inércia desprezível (1 g, ~4 mm de raio); evita um grau de liberdade rígido demais para o passo de 2 kHz.
-2. Material por amostra do contorno: na L-Drago II só as cabeças de dragão são borracha (Fandom: "L-Drago II introduces rubber parts"); a regra é raio acima de `borracha.raioMinimo` (as outras clear wheels do dump param em 19,0 mm).
+2. Material por amostra do contorno. A borracha da L-Drago II vem da própria malha: no dump, só ela tem duas malhas de corpo, e a de fora (`mesh0_CW_L_Drago2_1A_Mat`) é a borracha (Fandom, Energy Ring - L-Drago II: a borracha cobre "mostly covering the circumference" e parte do topo). Ela é a superfície de fora em 0,727 da volta. A regra antiga (raio ≥ 19,5 mm) foi rejeitada na execução: marcava 0,93 da volta e errava a borda de ataque de cada lobo, que é plástico duro.
 3. Saídas medidas no mapa de altura pelo content (não há arquivo novo do pipeline).
 4. A página de determinismo lê `tests/replays/*.json` por `import.meta.glob` (decisão documentada na tabela de fronteiras).
 
@@ -354,6 +354,15 @@ export interface ContornoGerado {
     /** n raios, m */
     readonly raios: readonly number[];
   }[];
+  /**
+   * Só na peça com borracha (L-Drago II): contorno da malha de borracha, nas MESMAS fatias de `faixas`
+   * (mesmos y0/y1 e n). Raio 0 onde não há borracha naquele ângulo e altura.
+   */
+  readonly borracha?: readonly {
+    readonly y0: number;
+    readonly y1: number;
+    readonly raios: readonly number[];
+  }[];
 }
 ```
 
@@ -512,6 +521,9 @@ describe('contorno (sintético)', () => {
   });
 });
 
+/** O carregarTriangulos devolve mm; o contorno do jogo é em metros. */
+const emMetros = (tri: Float64Array): Float64Array => tri.map((x) => x * mm);
+
 const temAcervo = existsSync(ACERVO);
 const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id));
 
@@ -524,7 +536,7 @@ describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
     it(`${f.id}: o maior raio bate com o raioMax da geometria e as fatias cobrem a altura`, () => {
       const tri = carregarTriangulos(f);
       const g = geometriaDe(f, tri);
-      const faixas = contornoDe(tri, { n: 128, alturaFaixa: 1 * mm });
+      const faixas = contornoDe(emMetros(tri), { n: 128, alturaFaixa: 1 * mm });
       const maior = Math.max(...faixas.flatMap((x) => x.raios));
       expect(Math.abs(maior - g.raioMax)).toBeLessThan(0.05 * mm);
       expect(faixas[0]!.y0).toBeCloseTo(g.yMin, 9);
@@ -535,7 +547,7 @@ describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
 
   it('Storm: a fatia do meio tem pelo menos 3 asas (máximos locais com 1 mm de relevo)', () => {
     const f = RODAS.find((x) => x.id === 'mw-storm')!;
-    const faixas = contornoDe(carregarTriangulos(f), { n: 128, alturaFaixa: 1 * mm });
+    const faixas = contornoDe(emMetros(carregarTriangulos(f)), { n: 128, alturaFaixa: 1 * mm });
     const r = faixas[Math.floor(faixas.length / 2)]!.raios;
     let asas = 0;
     for (let k = 0; k < r.length; k++) {
@@ -545,17 +557,28 @@ describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
     expect(asas).toBeGreaterThanOrEqual(3);
   });
 
-  it('L-Drago II: as cabeças de dragão passam de 19,5 mm em parte da volta (as outras clear wheels não)', () => {
-    const fracao = (id: string) => {
-      const faixas = contornoDe(carregarTriangulos(RODAS.find((x) => x.id === id)!), { n: 128, alturaFaixa: 1 * mm });
-      const fora = new Set<number>();
-      faixas.forEach((x) => x.raios.forEach((r, k) => { if (r > 19.5 * mm) fora.add(k); }));
-      return fora.size / 128;
-    };
-    const ld = fracao('cw-l-drago-ii');
-    expect(ld).toBeGreaterThan(0.1);
-    expect(ld).toBeLessThan(0.6);
-    expect(fracao('cw-pegasus')).toBe(0);
+  // Fandom (Energy Ring - L-Drago II): a borracha cobre a maior parte da circunferência e parte do
+  // topo. No dump, só a L-Drago II tem duas malhas de corpo; a 1A é a camada de fora (até 23,46 mm).
+  it('L-Drago II: a borracha (malha 1A) é a superfície de fora em 60–85% da volta; as outras peças não têm borracha', () => {
+    const f = RODAS.find((x) => x.id === 'cw-l-drago-ii')!;
+    expect(f.malhaBorracha).toBe('mesh0_CW_L_Drago2_1A_Mat');
+    expect(RODAS.filter((x) => x.malhaBorracha !== undefined).map((x) => x.id)).toEqual(['cw-l-drago-ii']);
+    const todo = contornoDe(emMetros(carregarTriangulos(f)), { n: 128, alturaFaixa: 1 * mm });
+    const extensao = [todo[0]!.y0, todo.at(-1)!.y1] as const;
+    const borracha = contornoDe(emMetros(carregarTriangulos(f, f.malhaBorracha)), { n: 128, alturaFaixa: 1 * mm, extensao });
+    expect(borracha).toHaveLength(todo.length);
+    borracha.forEach((b, i) => {
+      expect(b.y0).toBeCloseTo(todo[i]!.y0, 9);
+      b.raios.forEach((r, k) => expect(r).toBeLessThanOrEqual(todo[i]!.raios[k]! + 1e-9));
+    });
+    let deFora = 0;
+    for (let k = 0; k < 128; k++) {
+      const fora = Math.max(...todo.map((x) => x.raios[k]!));
+      const daBorracha = Math.max(...borracha.map((x) => x.raios[k]!));
+      if (daBorracha >= fora - 0.05 * mm) deFora++;
+    }
+    expect(deFora / 128).toBeGreaterThan(0.6);
+    expect(deFora / 128).toBeLessThan(0.85);
   });
 });
 ```
@@ -795,11 +818,11 @@ describe('choque bey × bey em voo (portão 4)', () => {
 
 ### Tarefa 7 (trilha C, Sonnet, depois do merge da trilha A): content do 1B
 
-- `src/content/contorno-bey.ts`: `contornoDoBey(pecas, alturas, dados)` empilha os contornos gerados de track (topo em `hR`), roda de metal (base em `hR`) e clear wheel (centrada no topo da roda), com os mesmos deslocamentos de `compilarBey`. Material: track `plastico`, roda `metal`, clear wheel `plastico`, exceto as amostras com raio ≥ `borracha.raioMinimo` da clear wheel, que são `borracha`. Onde duas peças ocupam a mesma altura, a faixa do bey fica com o maior raio de cada ângulo (e o material dele). Faixas resultantes de 1 mm, sem sobreposição, de baixo para cima; peça sem contorno gerado cai no cilindro.
-- Dados: `data/parts/clear-wheels/l-drago-ii.ts` ganha `borracha: { raioMinimo: mm(19.5, fonte('dump-3ds', 'CW_L_Drago2: as outras clear wheels param em 19,0 mm; Fandom: L-Drago II tem partes de borracha')) }`; `data/parts/tips/es.ts` ganha `atritoInterno: faixa(0.05, 0.30, fonte('literatura', 'POM × PA, eixo sem rolamento'))` e `raioInterno: faixaMm(0.5, 1.5, fonte('estimativa', 'eixo metálico da ES'))`; `data/fisica.ts` ganha `materiais` (seis pares, cada um `{ atrito: faixa, restituicao: faixa }` com fonte; metal-metal atrito 0,2–0,5 e restituição 0,3–0,7; os com borracha atrito 0,6–1,2 e restituição 0,1–0,4; plástico × plástico atrito 0,25–0,5, restituição 0,3–0,6); `data/estadios/bb10.ts` ganha `raioFora: mm(185, fonte('dump-3ds', 'parede externa de 357 mm de diâmetro + margem'))`; `data/regras.ts` com `pontosRingOut: 1`, `pontosSleepOut: 1`, `pontosParaVencer: 3` (spec §5; WBO).
+- `src/content/contorno-bey.ts`: `contornoDoBey(pecas, alturas, dados)` empilha os contornos gerados de track (topo em `hR`), roda de metal (base em `hR`) e clear wheel (centrada no topo da roda), com os mesmos deslocamentos de `compilarBey`. Material: track `plastico`, roda `metal`, clear wheel `plastico`, exceto onde o contorno gerado tem `borracha` (só a L-Drago II, em `Dados.contornos`): a amostra (faixa, ângulo) é `borracha` quando o raio da borracha é ≥ raio da peça − 0,05 mm. Onde duas peças ocupam a mesma altura, a faixa do bey fica com o maior raio de cada ângulo (e o material dele). Faixas resultantes de 1 mm, sem sobreposição, de baixo para cima; peça sem contorno gerado cai no cilindro.
+- Dados: nada de borracha nos dados de autoria (ela vem do contorno gerado; ver divergência 2); `data/parts/tips/es.ts` ganha `atritoInterno: faixa(0.05, 0.30, fonte('literatura', 'POM × PA, eixo sem rolamento'))` e `raioInterno: faixaMm(0.5, 1.5, fonte('estimativa', 'eixo metálico da ES'))`; `data/fisica.ts` ganha `materiais` (seis pares, cada um `{ atrito: faixa, restituicao: faixa }` com fonte; metal-metal atrito 0,2–0,5 e restituição 0,3–0,7; os com borracha atrito 0,6–1,2 e restituição 0,1–0,4; plástico × plástico atrito 0,25–0,5, restituição 0,3–0,6); `data/estadios/bb10.ts` ganha `raioFora: mm(185, fonte('dump-3ds', 'parede externa de 357 mm de diâmetro + margem'))`; `data/regras.ts` com `pontosRingOut: 1`, `pontosSleepOut: 1`, `pontosParaVencer: 3` (spec §5; WBO).
 - `compilarEstadio` passa a devolver também a `Arena`: saídas medidas no anel de r = 172 mm (setores onde a altura fica abaixo da metade da altura da parede), `raioFora` do dado, `material: 'plastico'`.
 - `compilarMateriais(dados): TabelaMateriais` (com `resolver` e o tuning, chaves `fisica.materiais.<par>.atrito|restituicao`). As regras não se compilam: `Dados.regras` (tipo do content, números simples) tem o mesmo formato do `Regras` do game, e as ferramentas o repassam direto (o content não importa o game).
-- Testes (`tests/content/contorno-bey.test.ts`, mais casos em `carregar` e `compilar-estadio`): contorno do Storm Pegasus com faixas contíguas cobrindo de `hR` ao topo da clear wheel; maior raio = raioMax da roda ± 0,05 mm; L-Drago com amostras `borracha` só onde o raio ≥ 19,5 mm e Pegasus sem nenhuma; BB-10 com exatamente 3 saídas, larguras entre 30° e 80°, separadas por ~120°; zod recusa clear wheel com `borracha` sem fonte; ES compila com `solta`, `atritoInterno` e `raioInterno`.
+- Testes (`tests/content/contorno-bey.test.ts`, mais casos em `carregar` e `compilar-estadio`): contorno do Storm Pegasus com faixas contíguas cobrindo de `hR` ao topo da clear wheel; maior raio = raioMax da roda ± 0,05 mm; L-Drago com amostras `borracha` em 60–85% dos ângulos da faixa mais larga da clear wheel e Pegasus sem nenhuma; BB-10 com exatamente 3 saídas, larguras entre 30° e 80°, separadas por ~120°; ES compila com `solta`, `atritoInterno` e `raioInterno`.
 
 - [ ] Steps: testes → falhar → implementar → passar → `npm test` → commit `feat(content): contorno empilhado com borracha, materiais, arena e regras`.
 
