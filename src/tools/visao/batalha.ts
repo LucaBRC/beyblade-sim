@@ -12,7 +12,7 @@ import type { Vec3 } from '../../core/vec3.ts';
 import { resultadoDaRodada } from '../../game/placar.ts';
 import type { ResultadoRodada } from '../../game/placar.ts';
 import type { Arena } from '../../sim/arena.ts';
-import type { BeySpec } from '../../sim/bey-spec.ts';
+import type { BeySpec, Material } from '../../sim/bey-spec.ts';
 import { criarChaoGrade } from '../../sim/chao-grade.ts';
 import type { Chao } from '../../sim/chao.ts';
 import type { Fato } from '../../sim/comandos.ts';
@@ -38,11 +38,20 @@ export interface Rodada {
   readonly semente: number;
   readonly specs: readonly [BeySpec, BeySpec];
   readonly fatos: Fato[];
+  /** claude---(vfx) todos os fatos do último tick, inclusive `contato` (que não entra em `fatos`: o placar varre `fatos` a cada tick) */
+  ultimos: readonly Fato[];
   /** null enquanto ninguém foi eliminado (ou se não há regras) */
   resultado: ResultadoRodada | null;
 }
 
-export interface Choque { readonly ponto: Vec3; readonly normal: Vec3; readonly tick: number }
+// claude---(vfx) o choque leva o que o VFX precisa dos fatos: impulso, materiais e os corpos
+export interface Choque {
+  readonly ponto: Vec3; readonly normal: Vec3; readonly tick: number;
+  readonly impulso: number; readonly materiais: readonly [Material, Material]; readonly a: number; readonly b: number;
+}
+
+// claude---(vfx) o fato `contato` sai a cada 10 ticks (200 Hz): só saída, não muda o hash
+export const CADA_CONTATO = 10;
 
 export function criarContexto(dados: Dados, estadio = 'bb10'): Contexto {
   return {
@@ -61,24 +70,25 @@ export function criarContexto(dados: Dados, estadio = 'bb10'): Contexto {
  */
 export function novaRodada(ctx: Contexto, vermelho: string, azul: string, semente: number): Rodada {
   const specs: [BeySpec, BeySpec] = [compilarBey(vermelho, ctx.dados), compilarBey(azul, ctx.dados)];
-  const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena });
+  const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO } }); // claude---(vfx)
   const prng = criarPrng(semente);
   specs.forEach((spec, lado) =>
     enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }),
   );
-  return { mundo, semente, specs, fatos: [], resultado: null };
+  return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null }; // claude---(vfx)
 }
 
 /** Avança um tick. Devolve os choques do tick (o ponto é recalculado logo depois do passo). */
 export function avancar(r: Rodada, ctx: Contexto): Choque[] {
   const { mundo } = r;
   const fatos = passo(mundo);
-  r.fatos.push(...fatos);
+  r.ultimos = fatos; // claude---(vfx)
+  for (const f of fatos) if (f.tipo !== 'contato') r.fatos.push(f);
   const choques: Choque[] = [];
   for (const f of fatos) {
     if (f.tipo !== 'choque') continue;
     const k = contatoEntreBeys(mundo.corpos[f.a]!, mundo.corpos[f.b]!, mundo.materiais, DT);
-    if (k) choques.push({ ponto: k.contato.ponto, normal: k.contato.normal, tick: f.tick });
+    if (k) choques.push({ ponto: k.contato.ponto, normal: k.contato.normal, tick: f.tick, impulso: f.impulso, materiais: f.materiais, a: f.a, b: f.b }); // claude---(vfx)
   }
   if (ctx.dados.regras) r.resultado = resultadoDaRodada(r.fatos, ctx.dados.regras);
   return choques;

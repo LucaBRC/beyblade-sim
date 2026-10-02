@@ -22,7 +22,8 @@
     "portao": "node src/tools/portao/portao.ts",
     "medir": "node src/tools/fila/medir.ts",
     "trilha": "node src/tools/trilha/trilha.ts",
-    "oraculo": "node src/tools/oraculo/comparar.ts"
+    "oraculo": "node src/tools/oraculo/comparar.ts",
+    "vfx:impactos": "node src/tools/diag/impactos-vfx.ts"
   },
   "dependencies": {
     "three": "^0.186.1",
