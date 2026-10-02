@@ -1,0 +1,156 @@
+// claude---(content-carregar)
+// Valida os módulos de data/ (já importados) e monta o conjunto de dados. Não toca em disco.
+import type { z } from 'zod';
+import type { AlturasGeradas, Geometria } from './formatos-gerados.ts';
+import type { Valor } from './autoria.ts';
+import * as esq from './esquemas.ts';
+import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, Tip, Track } from './tipos.ts';
+
+export interface Dados {
+  tips: Map<string, Tip>;
+  tracks: Map<string, Track>;
+  metalWheels: Map<string, MetalWheel>;
+  clearWheels: Map<string, ClearWheel>;
+  faces: Map<string, Face>;
+  beys: Map<string, Bey>;
+  geometrias: Map<string, Geometria>;
+  estadios: Map<string, Estadio>;
+  alturas: Map<string, AlturasGeradas>;
+  fisica: Fisica | null;
+  /** calibração: chave → valor em SI (vale para toda faixa com essa chave) */
+  tuning: Record<string, number>;
+  /** `arquivo → campo: mensagem` */
+  erros: string[];
+}
+
+interface Achado<T> { arquivo: string; valor: T }
+type Mapa<T> = Map<string, Achado<T>>;
+interface Achados {
+  tips: Mapa<Tip>; tracks: Mapa<Track>; metalWheels: Mapa<MetalWheel>; clearWheels: Mapa<ClearWheel>;
+  faces: Mapa<Face>; beys: Mapa<Bey>; geometrias: Mapa<Geometria>; estadios: Mapa<Estadio>;
+  alturas: Mapa<AlturasGeradas>;
+}
+type ChaveMapa = keyof Achados;
+
+// Ordem importa: `.alturas.gerado.ts` precisa vir antes de `<id>.ts` em estadios/.
+const ROTAS: { re: RegExp; destino: ChaveMapa | 'fisica' | 'tuning'; esquema: z.ZodType }[] = [
+  { re: /^data\/parts\/faces\/([^/.]+)\.ts$/, destino: 'faces', esquema: esq.esquemaFace },
+  { re: /^data\/parts\/clear-wheels\/([^/.]+)\.ts$/, destino: 'clearWheels', esquema: esq.esquemaClearWheel },
+  { re: /^data\/parts\/metal-wheels\/([^/.]+)\.ts$/, destino: 'metalWheels', esquema: esq.esquemaMetalWheel },
+  { re: /^data\/parts\/tracks\/([^/.]+)\.ts$/, destino: 'tracks', esquema: esq.esquemaTrack },
+  { re: /^data\/parts\/tips\/([^/.]+)\.ts$/, destino: 'tips', esquema: esq.esquemaTip },
+  { re: /^data\/beys\/([^/.]+)\.ts$/, destino: 'beys', esquema: esq.esquemaBey },
+  { re: /^data\/geometria\/([^/.]+)\.gerado\.ts$/, destino: 'geometrias', esquema: esq.esquemaGeometria },
+  { re: /^data\/estadios\/([^/.]+)\.alturas\.gerado\.ts$/, destino: 'alturas', esquema: esq.esquemaAlturas },
+  { re: /^data\/estadios\/([^/.]+)\.ts$/, destino: 'estadios', esquema: esq.esquemaEstadio },
+  { re: /^data\/fisica\.ts$/, destino: 'fisica', esquema: esq.esquemaFisica },
+  { re: /^data\/tuning\/[^/]+\.ts$/, destino: 'tuning', esquema: esq.esquemaTuning },
+];
+
+const formatar = (arquivo: string, campo: string, mensagem: string) => `${arquivo} → ${campo}: ${mensagem}`;
+
+function normalizar(caminho: string): string {
+  return caminho.replace(/\\/g, '/').replace(/^(\.?\/)+/, '');
+}
+
+function errosDoZod(arquivo: string, erro: z.ZodError): string[] {
+  return erro.issues.flatMap((i) => {
+    const caminho = i.path.map(String);
+    if (i.code === 'unrecognized_keys') {
+      return i.keys.map((k) => formatar(arquivo, [...caminho, k].join('.'), 'campo desconhecido'));
+    }
+    return [formatar(arquivo, caminho.join('.') || '(raiz)', i.message)];
+  });
+}
+
+/** Valor de um mapa de achados, sem os caminhos. */
+function valores<T>(m: Mapa<T>): Map<string, T> {
+  return new Map([...m].map(([id, a]) => [id, a.valor]));
+}
+
+export function validarModulos(modulos: Record<string, unknown>): Dados {
+  const erros: string[] = [];
+  const achados: Achados = {
+    tips: new Map(), tracks: new Map(), metalWheels: new Map(), clearWheels: new Map(), faces: new Map(),
+    beys: new Map(), geometrias: new Map(), estadios: new Map(), alturas: new Map(),
+  };
+  let fisica: Fisica | null = null;
+  const tuning: Record<string, number> = {};
+
+  for (const chave of Object.keys(modulos).sort()) {
+    const arquivo = normalizar(chave);
+    let id = '';
+    const rota = ROTAS.find((r) => {
+      const achou = r.re.exec(arquivo);
+      id = achou?.[1] ?? '';
+      return achou !== null;
+    });
+    if (!rota) { erros.push(formatar(arquivo, 'caminho', 'arquivo fora do lugar')); continue; }
+
+    const mod = modulos[chave];
+    if (typeof mod !== 'object' || mod === null || !('default' in mod)) {
+      erros.push(formatar(arquivo, 'default', 'módulo sem export default'));
+      continue;
+    }
+    const r = rota.esquema.safeParse(mod.default);
+    if (!r.success) { erros.push(...errosDoZod(arquivo, r.error)); continue; }
+
+    if (rota.destino === 'tuning') { Object.assign(tuning, r.data); continue; }
+    if (rota.destino === 'fisica') { fisica = r.data as Fisica; continue; }
+    const valor = r.data as { id: string };
+    if (valor.id !== id) {
+      erros.push(formatar(arquivo, 'id', `id '${valor.id}' diferente do nome do arquivo '${id}'`));
+      continue;
+    }
+    (achados[rota.destino] as Mapa<unknown>).set(id, { arquivo, valor });
+  }
+
+  conferirReferencias(achados, erros);
+  return {
+    tips: valores(achados.tips), tracks: valores(achados.tracks), metalWheels: valores(achados.metalWheels),
+    clearWheels: valores(achados.clearWheels), faces: valores(achados.faces), beys: valores(achados.beys),
+    geometrias: valores(achados.geometrias), estadios: valores(achados.estadios), alturas: valores(achados.alturas),
+    fisica, tuning, erros,
+  };
+}
+
+/** Peça sem geometria, estádio sem alturas e bey sem peça saem do mapa, com erro. */
+function conferirReferencias(a: Achados, erros: string[]): void {
+  const partes: ChaveMapa[] = ['tips', 'tracks', 'metalWheels', 'clearWheels', 'faces'];
+  for (const nome of partes) {
+    for (const [id, { arquivo, valor }] of (a[nome] as Mapa<{ geometria: string }>)) {
+      if (a.geometrias.has(valor.geometria)) continue;
+      erros.push(formatar(arquivo, 'geometria', `geometria '${valor.geometria}' não existe`));
+      a[nome].delete(id);
+    }
+  }
+  for (const [id, { arquivo, valor }] of a.estadios) {
+    if (a.alturas.has(valor.alturas)) continue;
+    erros.push(formatar(arquivo, 'alturas', `alturas '${valor.alturas}' não existem`));
+    a.estadios.delete(id);
+  }
+  const campos = [
+    ['face', 'faces'], ['clearWheel', 'clearWheels'], ['metalWheel', 'metalWheels'], ['track', 'tracks'], ['tip', 'tips'],
+  ] as const;
+  for (const [id, { arquivo, valor }] of a.beys) {
+    const quebradas = campos.filter(([campo, mapa]) => !a[mapa].has(valor.pecas[campo]));
+    for (const [campo] of quebradas) {
+      erros.push(formatar(arquivo, `pecas.${campo}`, `peça '${valor.pecas[campo]}' não existe`));
+    }
+    if (quebradas.length > 0) a.beys.delete(id);
+  }
+}
+
+/**
+ * Medida → si. Faixa → tuning[chave] se existir (precisa estar dentro dela), senão o ponto médio.
+ * O tuning está em SI, como a faixa.
+ */
+export function resolver(valor: Valor, chave: string, tuning: Record<string, number>): number {
+  if ('si' in valor) return valor.si;
+  const t = tuning[chave];
+  if (t === undefined) return (valor.min + valor.max) / 2;
+  if (t < valor.min || t > valor.max) {
+    throw new Error(`tuning '${chave}' = ${t} fora da faixa [${valor.min}, ${valor.max}]`);
+  }
+  return t;
+}

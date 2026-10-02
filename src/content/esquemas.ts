@@ -1,0 +1,124 @@
+// claude---(content-esquemas)
+// Esquemas zod dos dados. Cada um é amarrado ao tipo: o tsc acusa divergência.
+import { z } from 'zod';
+import { TIPOS_FONTE } from './autoria.ts';
+import type { Faixa, Fonte, Medida, Valor } from './autoria.ts';
+import type { AlturasGeradas, Geometria } from './formatos-gerados.ts';
+import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, Tip, Track } from './tipos.ts';
+
+const texto = z.string().min(1);
+
+export const esquemaFonte: z.ZodType<Fonte> = z.strictObject({
+  tipo: z.enum(TIPOS_FONTE),
+  ref: texto,
+  nota: z.string().optional(),
+});
+
+export const esquemaMedida: z.ZodType<Medida> = z
+  .strictObject({ si: z.number(), fonte: esquemaFonte })
+  .refine((m) => m.fonte.tipo !== 'estimativa', {
+    message: 'valor estimado precisa ser faixa(min, max)',
+    path: ['fonte', 'tipo'],
+  });
+
+export const esquemaFaixa: z.ZodType<Faixa> = z
+  .strictObject({ min: z.number(), max: z.number(), fonte: esquemaFonte })
+  .refine((f) => f.min <= f.max, { message: 'min deve ser menor ou igual a max', path: ['max'] });
+
+// Escolhe Medida ou Faixa pelas chaves e repassa os erros do esquema escolhido.
+// (z.union perderia o caminho do campo e devolveria só "Invalid input".)
+export const esquemaValor: z.ZodType<Valor> = z.unknown().transform((x, ctx) => {
+  const ehFaixa = typeof x === 'object' && x !== null && ('min' in x || 'max' in x);
+  const r = (ehFaixa ? esquemaFaixa : esquemaMedida).safeParse(x);
+  if (r.success) return r.data;
+  for (const erro of r.error.issues) ctx.addIssue({ ...erro });
+  return z.NEVER;
+});
+
+const medidaPositiva = (nome: string) =>
+  esquemaMedida.refine((m) => m.si > 0, { message: `${nome} deve ser > 0`, path: ['si'] });
+
+const pecaBase = {
+  id: texto,
+  nome: texto,
+  massa: medidaPositiva('massa'),
+  geometria: texto,
+  modelo: z.string().optional(),
+};
+
+export const esquemaTip: z.ZodType<Tip> = z.strictObject({
+  ...pecaBase,
+  forma: z.enum(['flat', 'borracha', 'bola', 'afiada']),
+  raio: esquemaValor,
+  atrito: esquemaValor,
+  raioGiro: esquemaValor,
+  solta: z.boolean().optional(),
+});
+export const esquemaTrack: z.ZodType<Track> = z.strictObject({ ...pecaBase, altura: medidaPositiva('altura') });
+export const esquemaMetalWheel: z.ZodType<MetalWheel> = z.strictObject(pecaBase);
+export const esquemaClearWheel: z.ZodType<ClearWheel> = z.strictObject(pecaBase);
+export const esquemaFace: z.ZodType<Face> = z.strictObject(pecaBase);
+
+export const esquemaBey: z.ZodType<Bey> = z.strictObject({
+  id: texto,
+  nome: texto,
+  sentido: z.enum(['direita', 'esquerda']),
+  pecas: z.strictObject({ face: texto, clearWheel: texto, metalWheel: texto, track: texto, tip: texto }),
+  alturaDaRoda: esquemaValor,
+});
+
+export const esquemaEstadio: z.ZodType<Estadio> = z.strictObject({
+  id: texto,
+  nome: texto,
+  alturas: texto,
+  escala: medidaPositiva('escala'),
+});
+
+export const esquemaFisica: z.ZodType<Fisica> = z.strictObject({
+  arK1: esquemaValor,
+  arK2: esquemaValor,
+  restituicao: esquemaValor,
+  anguloTransicaoFlat: esquemaValor,
+  lancadorRpm: esquemaValor,
+});
+
+export const esquemaTuning = z.record(z.string(), z.number());
+
+// Formatos gerados pelo pipeline (leves: tipos e limites básicos).
+const finito = z.number();
+export const esquemaGeometria: z.ZodType<Geometria> = z
+  .strictObject({
+    id: texto,
+    origem: texto,
+    volume: z.number().positive(),
+    centro: z.strictObject({ x: finito, y: finito, z: finito }),
+    inerciaPorDensidade: z.strictObject({
+      xx: finito, yy: finito, zz: finito, xy: finito, yz: finito, xz: finito,
+    }),
+    yMin: finito,
+    yMax: finito,
+    raioMax: z.number().nonnegative(),
+  })
+  .refine((g) => g.yMin <= g.yMax, { message: 'yMin deve ser menor ou igual a yMax', path: ['yMax'] });
+
+/** Bytes de um base64, ou -1 se for inválido. */
+function bytesDoBase64(b64: string): number {
+  try { return atob(b64).length; } catch { return -1; }
+}
+
+export const esquemaAlturas: z.ZodType<AlturasGeradas> = z
+  .strictObject({
+    id: texto,
+    origem: texto,
+    n: z.number().int().positive(),
+    passoMm: z.number().positive(),
+    origemMm: finito,
+    unidadeMm: z.number().positive(),
+    sigmaMm: z.number().nonnegative(),
+    malhas: z.array(texto),
+    base64: texto,
+  })
+  .refine((a) => bytesDoBase64(a.base64) === a.n * a.n * 2, {
+    message: 'base64 inválido ou com tamanho diferente de n·n·2 bytes',
+    path: ['base64'],
+  });
