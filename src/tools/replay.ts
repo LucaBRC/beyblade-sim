@@ -5,6 +5,8 @@
 import type { Dados } from '../content/carregar.ts';
 import { compilarBey } from '../content/compilar-bey.ts';
 import { compilarEstadio } from '../content/compilar-estadio.ts';
+import { compilarArena } from '../content/compilar-arena.ts';
+import { compilarMateriais } from '../content/compilar-materiais.ts';
 import { criarChaoGrade } from '../sim/chao-grade.ts';
 import type { Comando } from '../sim/comandos.ts';
 import { criarMundo, enfileirar, hashMundo, passo } from '../sim/mundo.ts';
@@ -27,6 +29,9 @@ export function rodarReplay(r: Omit<Replay, 'hashes'>, dados: Dados): { tick: nu
     chao: criarChaoGrade(compilarEstadio(r.estadio, dados)),
     beys: r.beys.map((id) => compilarBey(id, dados)),
     semente: r.semente,
+    // claude---(replay-1b) a física completa: pares de materiais e arena (saídas, raio de fora)
+    materiais: compilarMateriais(dados),
+    arena: compilarArena(r.estadio, dados),
   });
   for (const c of r.comandos) enfileirar(mundo, c);
   const hashes: { tick: number; hash: string }[] = [];
