@@ -11,6 +11,7 @@ import bb10 from './estadios/bb10.ts';
 
 export default {
   estadio: {
+    // ATENÇÃO: isto NÃO é um botão. É só um ponteiro para o número de bb10.ts; mudar aqui não muda o sim.
     // Referência (mesmo objeto) à escala do dump: Medida real, 1,0 = mm reais. Escala de jogo (estádio maior ou menor)
     // exigiria o esquema aceitar faixa `design` na escala do estádio.
     escala: bb10.escala,
