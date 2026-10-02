@@ -2,7 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import { criarChaoPlano } from '../../src/sim/chao.ts';
 import { giro, eixo } from '../../src/sim/corpo.ts';
-import { criarMundo, enfileirar, passo, hashMundo, DT, GRAVIDADE } from '../../src/sim/mundo.ts';
+import { criarMundo, enfileirar, passo, hashMundo, inclinacao, DT, GRAVIDADE } from '../../src/sim/mundo.ts';
+import { tabelaUniforme } from '../../src/sim/materiais.ts';
 import type { Fato } from '../../src/sim/comandos.ts';
 import { specTeste, lancamentoParado } from './apoio.ts';
 
@@ -47,15 +48,27 @@ describe('mundo', () => {
     expect(() => enfileirar(m, { tick: 99, tipo: 'lancar', corpo: 5, params: lancamentoParado(1) })).toThrow('não existe');
   });
 
-  it('perdendo giro para o ar, cai abaixo do giro crítico e tomba', () => {
-    const m = criarMundo({ chao: criarChaoPlano(), beys: [specTeste({ ar: { k1: 5e-6, k2: 0 } })], semente: 1 });
+  // claude---(sim-impulsos) 1B: a roda tem contato de verdade. O bey que perde giro deita na borda da roda
+  // (no ângulo de repouso, atan(15/22) ≈ 34°) e o sleep out vem da física: o atrito da borda tira o giro.
+  it('perdendo giro para o ar, cai abaixo do giro crítico, deita na borda da roda e para de girar', () => {
+    const m = criarMundo({
+      chao: criarChaoPlano(), beys: [specTeste({ ar: { k1: 5e-6, k2: 0 } })], semente: 1,
+      materiais: tabelaUniforme({ atrito: 0.3, restituicao: 0 }),
+    });
     enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: lancamentoParado(150, 3 * grau) });
     const fatos: Fato[] = [];
     for (let i = 0; i < 5 / DT; i++) {
       fatos.push(...passo(m));
       if (!m.corpos[0]!.ativo) break;
     }
-    expect(fatos.at(-1)).toMatchObject({ tipo: 'parou', corpo: 0, motivo: 'tombou' });
+    expect(fatos.at(-1)).toMatchObject({ tipo: 'parou', corpo: 0, motivo: 'sem-giro' });
+    expect(Math.abs(inclinacao(m.corpos[0]!) - Math.atan2(0.015, 0.022))).toBeLessThan(2 * grau);
+  });
+
+  it('virado (inclinação acima de 60° com a roda no chão), tomba na hora', () => {
+    const m = criarMundo({ chao: criarChaoPlano(), beys: [specTeste()], semente: 1 });
+    enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: lancamentoParado(300, 80 * grau) });
+    expect(passo(m)).toContainEqual({ tick: 0, tipo: 'parou', corpo: 0, motivo: 'tombou' });
   });
 
   it('lançado quase sem giro, para no primeiro tick por falta de giro', () => {

@@ -1,6 +1,8 @@
 // claude---(sim-mundo)
-// O mundo da simulação e o passo fixo de 2 kHz. Ordem do passo, para cada corpo ativo:
-// gravidade → contato da ponta (impulsos) → arrasto do ar → posição → rotação livre exata → parada.
+// O mundo da simulação e o passo fixo de 2 kHz. Ordem do passo:
+// gravidade em todos → contatos de todos, resolvidos juntos (impulsos.ts) → para cada corpo: arrasto do
+// ar → posição → rotação livre exata → saiu da arena? → parou?
+// claude---(sim-impulsos) as fases separadas deixam os contatos de vários corpos no mesmo laço
 
 import { v, add, scale, dot, UP } from '../core/vec3.ts';
 import { fromTo, rotate } from '../core/quat.ts';
@@ -10,12 +12,18 @@ import { hashNumeros } from '../core/hash.ts';
 import type { BeySpec } from './bey-spec.ts';
 import type { Chao } from './chao.ts';
 import type { Comando, Fato, LaunchParams } from './comandos.ts';
+import type { Arena } from './arena.ts';
+import { foraDaArena, saidaNoAngulo } from './arena.ts';
+import type { TabelaMateriais } from './materiais.ts';
+import { tabelaUniforme } from './materiais.ts';
+import type { ContatoImpulso } from './impulsos.ts';
+import { resolverContatos } from './impulsos.ts';
 import { criarCorpo, eixo, giro, inercia } from './corpo.ts';
 import type { Corpo } from './corpo.ts';
-import { aplicarArrasto, resolverContatoChao } from './contato-chao.ts';
+import { aplicarArrasto, contatoDaPonta, contatoDoContorno } from './contato-chao.ts';
 import { fluxoLivre } from './fluxo-livre.ts';
 import { contatoRodaChao } from './contato-roda-chao.ts';
-import { MODELOS } from './tips/index.ts';
+import type { ContatoRoda } from './contato-roda-chao.ts';
 
 export const DT = 1 / 2000;
 export const GRAVIDADE = 9.81;
@@ -28,10 +36,26 @@ export interface Mundo {
   readonly chao: Chao;
   readonly fila: Comando[];
   readonly prng: Prng;
+  /** coeficientes por par de materiais (contorno × chão e bey × bey) */
+  readonly materiais: TabelaMateriais;
+  /** null: ninguém sai */
+  readonly arena: Arena | null;
 }
 
-export function criarMundo(opcoes: { chao: Chao; beys: readonly BeySpec[]; semente: number }): Mundo {
-  return { tick: 0, corpos: opcoes.beys.map(criarCorpo), chao: opcoes.chao, fila: [], prng: criarPrng(opcoes.semente) };
+export interface OpcoesMundo {
+  readonly chao: Chao;
+  readonly beys: readonly BeySpec[];
+  readonly semente: number;
+  /** padrão: sem atrito e sem quique */
+  readonly materiais?: TabelaMateriais;
+  readonly arena?: Arena;
+}
+
+export function criarMundo(opcoes: OpcoesMundo): Mundo {
+  return {
+    tick: 0, corpos: opcoes.beys.map(criarCorpo), chao: opcoes.chao, fila: [], prng: criarPrng(opcoes.semente),
+    materiais: opcoes.materiais ?? tabelaUniforme({ atrito: 0, restituicao: 0 }), arena: opcoes.arena ?? null,
+  };
 }
 
 export function enfileirar(m: Mundo, c: Comando): void {
@@ -64,15 +88,37 @@ export function passo(m: Mundo): Fato[] {
     lancar(m, m.corpos[cmd.corpo] as Corpo, cmd.params);
     fatos.push({ tick: m.tick, tipo: 'lancou', corpo: cmd.corpo });
   }
+  const ativos = m.corpos.filter((c) => c.ativo);
+  for (const c of ativos) c.v = v(c.v.x, c.v.y - GRAVIDADE * DT, c.v.z);
+
+  // contatos de todos os corpos: a ponta primeiro (com um corpo só, a ordem do 1A)
+  const materialChao = m.arena?.material ?? 'plastico';
+  const contatos: ContatoImpulso[] = [];
+  const indicePonta = new Map<Corpo, number>();
+  const rodas = new Map<Corpo, ContatoRoda | null>();
+  for (const c of ativos) {
+    const ponta = contatoDaPonta(c, m.chao);
+    if (ponta) indicePonta.set(c, contatos.push(ponta) - 1);
+    const roda = contatoRodaChao(c, m.chao);
+    rodas.set(c, roda);
+    if (roda) contatos.push(contatoDoContorno(c, roda, m.materiais, materialChao));
+  }
+  const forcas = resolverContatos(contatos, DT);
+
   m.corpos.forEach((c, i) => {
     if (!c.ativo) return;
-    c.v = v(c.v.x, c.v.y - GRAVIDADE * DT, c.v.z);
-    const k = MODELOS[c.spec.ponta.forma].contato(c, m.chao);
-    c.contato = k ? { ponto: k.ponto, normal: k.normal, N: resolverContatoChao(c, k, DT) } : null;
+    const ip = indicePonta.get(c);
+    const kp = ip === undefined ? null : (contatos[ip] as ContatoImpulso);
+    c.contato = kp ? { ponto: kp.ponto, normal: kp.normal, N: forcas[ip as number] as number } : null;
     aplicarArrasto(c, DT);
     c.p = add(c.p, scale(c.v, DT));
     c.q = fluxoLivre(c.q, c.L, c.spec.I1, c.spec.I3, DT);
-    const tombou = inclinacao(c) > INCLINACAO_TOMBO && contatoRodaChao(c, m.chao) !== null;
+    if (m.arena && foraDaArena(m.arena, c.p.x, c.p.z)) {
+      c.ativo = false;
+      fatos.push({ tick: m.tick, tipo: 'saiu', corpo: i, saida: saidaNoAngulo(m.arena, Math.atan2(c.p.z, c.p.x)) });
+      return;
+    }
+    const tombou = inclinacao(c) > INCLINACAO_TOMBO && rodas.get(c) != null;
     const motivo = Math.abs(giro(c)) < GIRO_MINIMO ? 'sem-giro' : tombou ? 'tombou' : null;
     if (motivo) {
       c.ativo = false;
