@@ -47,17 +47,17 @@ describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
 
   for (const f of FONTES) {
     describe(f.id, () => {
-      it('densidade plausível para o material', async () => {
-        const g = await medida(f.id);
+      it('densidade plausível para o material', async () => { // claude---(massa-aberta)
+        const g = await medida(f.id); // claude---(massa-aberta)
         const rho = MASSA_G[f.id]! / (g.volume * 1e6); // g/cm³
         const metal = f.id.startsWith('mw-');
         expect(rho).toBeGreaterThanOrEqual(metal ? 4.5 : 0.7);
         expect(rho).toBeLessThanOrEqual(metal ? 7.5 : 1.6);
       });
 
-      it('eixo de giro é Y: centroide perto de x=z=0, base em yMin≈0 e y dentro da caixa', async () => {
-        const g = await medida(f.id);
-        const tol = 0.5e-3;
+      it('eixo de giro é Y: centroide perto de x=z=0, base em yMin≈0 e y dentro da caixa', async () => { // claude---(massa-aberta)
+        const g = await medida(f.id); // claude---(massa-aberta)
+        const tol = 0.5e-3; // claude---(massa-aberta)
         expect(Math.abs(g.centro.x)).toBeLessThan(tol);
         expect(Math.abs(g.centro.z)).toBeLessThan(tol);
         expect(g.yMin).toBeGreaterThanOrEqual(-3e-3);
@@ -65,8 +65,8 @@ describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
         expect(g.centro.y).toBeLessThanOrEqual(g.yMax);
       });
 
-      it('tensor de inércia é físico (positivo e respeita a desigualdade triangular)', async () => {
-        const g = await medida(f.id);
+      it('tensor de inércia é físico (positivo e respeita a desigualdade triangular)', async () => { // claude---(massa-aberta)
+        const g = await medida(f.id); // claude---(massa-aberta)
         const { xx, yy, zz } = g.inerciaPorDensidade;
         expect(Math.min(xx, yy, zz)).toBeGreaterThan(0);
         expect(xx + yy).toBeGreaterThan(zz);
@@ -74,8 +74,8 @@ describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
         expect(xx + zz).toBeGreaterThan(yy);
       });
 
-      it('arquivo data/geometria está em dia com o acervo', async () => {
-        const g = await medida(f.id);
+      it('arquivo data/geometria está em dia com o acervo', async () => { // claude---(massa-aberta)
+        const g = await medida(f.id); // claude---(massa-aberta)
         const e = await gerado(f.id);
         expect(e.id).toBe(g.id);
         expect(e.origem).toBe(g.origem);
@@ -92,8 +92,8 @@ describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
     });
   }
 
-  it('a RF (STL imprimível) tem o tamanho medido no Fandom (15,82 × 11,09 mm) com folga', async () => {
-    const g = await medida('bo-rf');
+  it('a RF (STL imprimível) tem o tamanho medido no Fandom (15,82 × 11,09 mm) com folga', async () => { // claude---(massa-aberta)
+    const g = await medida('bo-rf'); // claude---(massa-aberta)
     expect((g.yMax - g.yMin) * 1e3).toBeCloseTo(11.09, 0); // ±0,5 mm
     expect(g.raioMax * 2e3).toBeGreaterThan(15.82 * 0.95);
     expect(g.raioMax * 2e3).toBeLessThan(15.82 * 1.05);

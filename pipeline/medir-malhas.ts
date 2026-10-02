@@ -3,13 +3,13 @@
 // claude---(massa-aberta) as peças rodam em worker_threads (padrão: núcleos − 1; 0 = serial); o resultado é o
 // mesmo, e a ordem dos arquivos e da tabela é a de FONTES.
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { availableParallelism } from 'node:os';
+import { availableParallelism } from 'node:os'; // claude---(massa-aberta)
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FONTES } from './fontes.ts';
-import { medirPorId } from './geometria-trabalhador.ts';
-import type { MedidaGeometria } from './geometria.ts';
-import { mapaParalelo } from './paralelo.ts';
+import { FONTES } from './fontes.ts'; // claude---(massa-aberta)
+import { medirPorId } from './geometria-trabalhador.ts'; // claude---(massa-aberta)
+import type { MedidaGeometria } from './geometria.ts'; // claude---(massa-aberta)
+import { mapaParalelo } from './paralelo.ts'; // claude---(massa-aberta)
 import type { Geometria } from '../src/content/formatos-gerados.ts';
 
 const num = (x: number): string => String(Number(x.toPrecision(12)));
@@ -35,28 +35,31 @@ export default {
 `;
 }
 
+// claude---(massa-aberta) --workers N, núcleos − 1 por padrão, 0 = serial
 const i = process.argv.indexOf('--workers');
 const workers = i < 0 ? Math.max(1, availableParallelism() - 1) : Number(process.argv[i + 1]);
 if (!Number.isInteger(workers) || workers < 0) throw new Error('--workers inválido');
 const pasta = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'data', 'geometria');
 mkdirSync(pasta, { recursive: true });
+// claude---(massa-aberta) tabela com método, abertura, fração incerta e tempo
 console.log(`${workers === 0 ? 'serial' : `${workers} workers`}\nid              | método     | vol cm³ | yMin..yMax mm | raioMax mm | centro x,z mm | abertura | incerta | s`);
+// claude---(massa-aberta)
 const ids = FONTES.map((f) => f.id);
 const medidas: MedidaGeometria[] = workers === 0
   ? ids.map(medirPorId)
   : await mapaParalelo<string, MedidaGeometria>(new URL('./geometria-trabalhador.ts', import.meta.url), ids, workers);
-FONTES.forEach((f, k) => {
+FONTES.forEach((f, k) => { // claude---(massa-aberta)
   const { geometria: g, abertura, fracaoIncerta, segundos } = medidas[k]!;
   writeFileSync(join(pasta, `${f.id}.gerado.ts`), codigo(g));
   console.log([
     f.id.padEnd(15),
-    `${g.metodo}${g.passoMm === undefined ? '' : ` ${g.passoMm}`}`.padEnd(10),
+    `${g.metodo}${g.passoMm === undefined ? '' : ` ${g.passoMm}`}`.padEnd(10), // claude---(massa-aberta)
     (g.volume * 1e6).toFixed(3).padStart(7),
     `${(g.yMin * 1e3).toFixed(2)}..${(g.yMax * 1e3).toFixed(2)}`.padStart(13),
     (g.raioMax * 1e3).toFixed(2).padStart(10),
     `${(g.centro.x * 1e3).toFixed(2)},${(g.centro.z * 1e3).toFixed(2)}`.padStart(13),
-    `${abertura.toFixed(1)}%`.padStart(8),
-    (fracaoIncerta === null ? '-' : `${(100 * fracaoIncerta).toFixed(1)}%`).padStart(7),
-    segundos.toFixed(0).padStart(3),
+    `${abertura.toFixed(1)}%`.padStart(8), // claude---(massa-aberta)
+    (fracaoIncerta === null ? '-' : `${(100 * fracaoIncerta).toFixed(1)}%`).padStart(7), // claude---(massa-aberta)
+    segundos.toFixed(0).padStart(3), // claude---(massa-aberta)
   ].join(' | '));
 });
