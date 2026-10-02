@@ -48,8 +48,7 @@ export interface Mundo {
   readonly arena: Arena | null;
   /** pares (i·n + j, i < j) que tiveram impulso no tick anterior: o choque é o primeiro tick de uma sequência */
   emContato: ReadonlySet<number>;
-  // claude---(fatos-contato) ausente: sem o fato 'contato'
-  readonly fatosContato?: FatosContato;
+  readonly fatosContato?: FatosContato; // claude---(fatos-contato) ausente: sem o fato 'contato'
 }
 
 export interface OpcoesMundo {
@@ -59,8 +58,7 @@ export interface OpcoesMundo {
   /** padrão: sem atrito e sem quique */
   readonly materiais?: TabelaMateriais;
   readonly arena?: Arena;
-  // claude---(fatos-contato) só saída: não muda o estado nem o hash. Desligado por padrão
-  readonly fatosContato?: FatosContato;
+  readonly fatosContato?: FatosContato; // claude---(fatos-contato) só saída: não muda o estado nem o hash; desligado por padrão
 }
 
 export function criarMundo(opcoes: OpcoesMundo): Mundo {
