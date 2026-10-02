@@ -1,0 +1,52 @@
+// claude---(ferramenta-replay)
+// Um replay guarda só o que entra no sim (beys, estádio, semente, comandos) e os hashes de saída.
+// Roda igual no Node e no navegador (a página de determinismo do navegador vem no 1B).
+
+import type { Dados } from '../content/carregar.ts';
+import { compilarBey } from '../content/compilar-bey.ts';
+import { compilarEstadio } from '../content/compilar-estadio.ts';
+import { criarChaoGrade } from '../sim/chao-grade.ts';
+import type { Comando } from '../sim/comandos.ts';
+import { criarMundo, enfileirar, hashMundo, passo } from '../sim/mundo.ts';
+
+export const HASH_A_CADA = 1000;
+
+export interface Replay {
+  readonly beys: readonly string[];
+  readonly estadio: string;
+  readonly semente: number;
+  readonly comandos: readonly Comando[];
+  readonly ticks: number;
+  /** hash do mundo a cada HASH_A_CADA ticks e no último */
+  readonly hashes: readonly { readonly tick: number; readonly hash: string }[];
+}
+
+/** Roda o replay e devolve os hashes (no mesmo formato de Replay.hashes). */
+export function rodarReplay(r: Omit<Replay, 'hashes'>, dados: Dados): { tick: number; hash: string }[] {
+  const mundo = criarMundo({
+    chao: criarChaoGrade(compilarEstadio(r.estadio, dados)),
+    beys: r.beys.map((id) => compilarBey(id, dados)),
+    semente: r.semente,
+  });
+  for (const c of r.comandos) enfileirar(mundo, c);
+  const hashes: { tick: number; hash: string }[] = [];
+  while (mundo.tick < r.ticks) {
+    passo(mundo);
+    if (mundo.tick % HASH_A_CADA === 0 || mundo.tick === r.ticks) hashes.push({ tick: mundo.tick, hash: hashMundo(mundo) });
+  }
+  return hashes;
+}
+
+/** Primeiro tick em que os hashes divergem, ou null se batem. */
+export function primeiraDivergencia(
+  esperado: Replay['hashes'],
+  obtido: Replay['hashes'],
+): { tick: number; esperado: string; obtido: string } | null {
+  for (let i = 0; i < Math.max(esperado.length, obtido.length); i++) {
+    const e = esperado[i], o = obtido[i];
+    if (!e || !o || e.tick !== o.tick || e.hash !== o.hash) {
+      return { tick: (e ?? o)!.tick, esperado: e?.hash ?? '—', obtido: o?.hash ?? '—' };
+    }
+  }
+  return null;
+}
