@@ -15,13 +15,15 @@
     "pipeline:geometria": "node pipeline/medir-malhas.ts",
     "pipeline:estadio": "node pipeline/gerar-estadio.ts",
     "pipeline:contornos": "node pipeline/medir-contornos.ts",
+    "pipeline:modelos": "node pipeline/gerar-modelos.ts",
     "bench": "node src/tools/bancada/bench.ts",
     "fidelidade": "node -e \"require('fs').rmSync('.fidelidade',{recursive:true,force:true})\" && vitest run -c vite.fidelidade.config.ts",
     "calibrar": "node src/tools/calibrar/calibrar.ts",
     "portao": "node src/tools/portao/portao.ts",
     "medir": "node src/tools/fila/medir.ts",
     "trilha": "node src/tools/trilha/trilha.ts",
-    "oraculo": "node src/tools/oraculo/comparar.ts"
+    "oraculo": "node src/tools/oraculo/comparar.ts",
+    "vfx:impactos": "node src/tools/diag/impactos-vfx.ts"
   },
   "dependencies": {
     "three": "^0.186.1",
