@@ -98,7 +98,8 @@ describe('emissor: a quantidade cresce com o nível e o buffer é fixo', () => {
       for (let i = 1; i < n.length; i++) expect(n[i]).toBeGreaterThan(n[i - 1] as number);
     }
   });
-  it('só o fortíssimo pede hitstop e clarão; o forte pede tremor sem hitstop', () => {
+  // claude---(vfx-gemini)
+  it('forte e fortíssimo pedem hitstop; médio não; forte é menor que fortíssimo', () => {
     const e = new Emissor(camadas(2000), LIM, [0xe0504a, 0x5a8dee], 0.005);
     e.alvo.look = LOOKS[1]!;
     const forte = novosSinais(), fort = novosSinais(), medio = novosSinais();
@@ -106,7 +107,8 @@ describe('emissor: a quantidade cresce com o nível e o buffer é fixo', () => {
     e.processar(eventoDeTeste(0, 0, 0, 0, 8), fort);
     e.processar(eventoDeTeste(0, 0, 0, 0, 2), medio);
     expect(medio.hitstop).toBe(0);
-    expect(forte.hitstop).toBe(0);
+    expect(forte.hitstop).toBeGreaterThan(0);
+    expect(forte.hitstop).toBeLessThan(fort.hitstop);
     expect(forte.tremor).toBeGreaterThan(0);
     expect(fort.hitstop).toBeGreaterThanOrEqual(0.06);
     expect(fort.hitstop).toBeLessThanOrEqual(0.12);

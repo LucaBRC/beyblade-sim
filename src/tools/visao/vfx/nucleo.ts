@@ -13,11 +13,14 @@ import type { Evento } from './evento.ts';
 import { LOOKS, QUALIDADES } from './looks.ts';
 import type { Qualidade } from './looks.ts';
 import type { Nivel, LimiaresVfx } from './niveis.ts';
+import type { Arena } from '../../../sim/arena.ts';
 import { Pool } from './pool.ts';
 import type { Altura } from './pool.ts';
 import { AnelDePoses } from './poses.ts';
 import type { Camadas } from './receitas.ts';
 import { RelogioVisual } from './relogio.ts';
+import { LancamentoVfx } from './lancamento.ts';
+import { pontoDeSaida } from './ringout.ts';
 
 export class NucleoVfx {
   readonly relogio = new RelogioVisual();
@@ -38,9 +41,10 @@ export class NucleoVfx {
   private corpos: readonly Corpo[] = [];
   private omegaRef = 500;
   private tSim = 0;
-  private altura: Altura | undefined;
+  altura: Altura | undefined;
   private readonly q = { x: 0, y: 0, z: 0, w: 1 };
   private readonly p = { x: 0, y: 0, z: 0 };
+  arena: Arena | undefined;
 
   constructor(lim: LimiaresVfx, cores: readonly number[], dtContato: number) {
     const max = QUALIDADES[0] as Qualidade;
@@ -65,10 +69,13 @@ export class NucleoVfx {
     this.corpos = rodada.mundo.corpos;
     this.omegaRef = ctx.omegaLancador;
     this.altura = (x, z) => ctx.chao.altura(x, z);
+    this.arena = ctx.arena;
     this.relogio.reiniciar();
     this.poses.limpar();
     this.poses.gravar(rodada.mundo.tick, this.corpos);
     limparSinais(this.sinais);
+    // claude---(vfx-gemini)
+    this.lancamento.novaRodada();
   }
 
   /** Depois de cada `avancar`: guarda a pose do tick e enfileira os eventos dos fatos. */
@@ -91,7 +98,9 @@ export class NucleoVfx {
         });
       } else if (f.tipo === 'saiu') {
         const c = mundo.corpos[f.corpo]!;
-        this.fila.push({ tipo: 'saiu', tick: f.tick, x: c.p.x, y: c.p.y, z: c.p.z, nx: 0, ny: 1, nz: 0, magnitude: 0, par: 'saiu', materiais: ['metal', 'metal'], deslizamento: 0, a: f.corpo, b: -1 });
+        // claude---(vfx-gemini)
+        const d = this.arena ? pontoDeSaida(c.p.x, c.p.y, c.p.z, this.arena.raioFora, this.altura) : { x: c.p.x, y: c.p.y, z: c.p.z, nx: 0, ny: 1, nz: 0 };
+        this.fila.push({ tipo: 'saiu', tick: f.tick, x: d.x, y: d.y, z: d.z, nx: d.nx, ny: d.ny, nz: d.nz, magnitude: 0, par: 'saiu', materiais: ['metal', 'metal'], deslizamento: 0, a: f.corpo, b: -1 });
       }
     }
   }
@@ -115,7 +124,11 @@ export class NucleoVfx {
     }
     if (this.cabeca > 64) { this.fila.splice(0, this.cabeca); this.cabeca = 0; }
     this.tickRender = Math.floor(tR / DT + 1e-9);
-    if (dt > 0) this.girar(dt);
+    if (dt > 0) {
+      this.girar(dt);
+      // claude---(vfx-gemini)
+      this.lancamento.processar(this, dt);
+    }
     for (const c of Object.values(this.camadas)) c.atualizar(dt, c === this.camadas.faiscas ? this.altura : undefined);
     return dt;
   }
@@ -129,15 +142,26 @@ export class NucleoVfx {
     this.aoEvento?.(ev);
   }
 
+  // claude---(vfx-gemini)
+  readonly lancamento = new LancamentoVfx();
+
+  /** intensidade do giro normalizada por corpo (0 a 1) */
+  readonly giroNormal: number[] = [0, 0];
+
   /** Rastro de giro na borda da roda, na pose do tick que o render mostra. */
   private girar(dt: number): void {
     this.corpos.forEach((c, lado) => {
-      if (!c.ativo) return;
+      if (!c.ativo) {
+        this.giroNormal[lado] = 0;
+        return;
+      }
       const d = this.poses.d, o = this.poses.indice(this.tickRender, lado), q = this.q, p = this.p;
       p.x = d[o] as number; p.y = d[o + 1] as number; p.z = d[o + 2] as number;
       q.x = d[o + 3] as number; q.y = d[o + 4] as number; q.z = d[o + 5] as number; q.w = d[o + 6] as number;
       const s = c.spec;
-      this.emissor.rastro(lado, p, q, s.roda.raio, s.roda.alturaBase + 0.003 - s.l, s.sentido, Math.min(1, Math.abs(giro(c)) / this.omegaRef), dt);
+      const g = Math.min(1, Math.abs(giro(c)) / this.omegaRef);
+      this.giroNormal[lado] = g;
+      this.emissor.rastro(lado, p, q, s.roda.raio, s.roda.alturaBase + 0.003 - s.l, s.sentido, g, dt);
     });
   }
 }
