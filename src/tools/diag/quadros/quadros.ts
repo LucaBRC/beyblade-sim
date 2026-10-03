@@ -29,6 +29,7 @@ const perfil = arg('perfil', ''), passoPerfil = Number(arg('passo-perfil', '0'))
 
 let carimbo = execSync('git rev-parse --short HEAD').toString().trim();
 if (execSync('git status --porcelain --untracked-files=no').toString().trim()) carimbo += '*';
+const rotulo = arg('rotulo', ''); // ex.: "visao de bff0b6e" quando só src/tools/visao foi trocada para medir o antes
 
 async function medir(): Promise<void> {
   try { // um Chromium de execução anterior ainda segurando o perfil impede a porta de abrir
@@ -80,7 +81,7 @@ async function medir(): Promise<void> {
     if (!pronto) throw new Error('a tela de batalha não carregou em 60 s');
     const gpu = await avaliar(`(() => { const g = document.createElement('canvas').getContext('webgl2');
       return g.getParameter(g.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL); })()`);
-    console.log(`carimbo ${carimbo} · ${url} · tela ${tela.replace(',', 'x')}${process.argv.includes('--frio') ? ' (frio)' : ''} · ${seg} s por passo\nGPU: ${String(gpu)}`);
+    console.log(`carimbo ${carimbo}${rotulo ? ` (${rotulo})` : ''} · ${url} · tela ${tela.replace(',', 'x')}${process.argv.includes('--frio') ? ' (frio)' : ''} · ${seg} s por passo\nGPU: ${String(gpu)}`);
     if (patch) console.log('patch:', await avaliar(`(async () => { ${readFileSync(patch, 'utf8')}\n; return 'ok'; })()`));
     const tecla = (code: string, shift: boolean): Promise<unknown> =>
       avaliar(`window.dispatchEvent(new KeyboardEvent('keydown', { code: '${code}', shiftKey: ${shift} })); true`);
