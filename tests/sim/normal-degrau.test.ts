@@ -4,6 +4,7 @@
 import { describe, it, expect } from 'vitest';
 import type { FaixaContorno } from '../../src/sim/bey-spec.ts';
 import { normalNoPonto, normalNaFace, normalComInclinacao, raioNoAngulo } from '../../src/sim/contorno.ts';
+import { contornoDeCilindros } from '../../src/content/contorno-bey.ts';
 import { specTeste } from './apoio.ts';
 
 const N = 64;
@@ -33,6 +34,17 @@ describe('normal num degrau do contorno', () => {
     const n = normalNoPonto(cone, 0.018, 0);
     // normal ∝ (1, −dr/dy, 0) = (1, 2/3, 0) em θ = 0
     expect(n.y / n.x).toBeCloseTo(2 / 3, 12);
+  });
+
+  // friso de 1 mm (o TRES do bloco.test: raio 22 nas faixas 15–16, 19–20, 23–24; 20 nas outras): a vizinha a +1,5 mm
+  // e a de −1,5 mm ficam a 1 ou 2 mm conforme y (em 19,2 mm: −2 a 1 mm e +1 a 2 mm, um só íngreme, 45°); pelas
+  // coladas, +2 e −2: quina, face vertical, em todo o friso
+  it('friso de 1 mm (y = 19,2 / 19,5 / 19,8 mm): normal horizontal', () => {
+    const tres = contornoDeCilindros(Array.from({ length: 9 }, (_, k) => {
+      const y0 = 0.015 + k * 0.001;
+      return { raio: k % 4 === 0 ? 0.022 : 0.02, y0, y1: y0 + 0.001, material: 'metal' as const };
+    }));
+    for (const y of [0.0192, 0.0195, 0.0198]) expect(Math.abs(normalNoPonto(specTeste({ contorno: tres }), y, 0.3).y)).toBeLessThan(1e-12);
   });
 
   // cone liso íngreme: os dois lados concordam (mesmo sinal), então a diferença central de hoje no teto de 60°, bit a

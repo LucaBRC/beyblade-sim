@@ -98,21 +98,21 @@ function inclinacaoDoPerfil(spec: BeySpec, f: FaixaContorno, y: number, theta: n
   // a face comum sem alocar nada (caminho quente; a vazão caía ~3% com dois objetos por normal)
   const fs = faixaEm(spec, y + DY_PERFIL), fd = faixaEm(spec, y - DY_PERFIL);
   const rs = fs ? raioNoAngulo(fs, theta) : 0, rd = fd ? raioNoAngulo(fd, theta) : 0;
+  const h = (f.y1 - f.y0) / 4; // claude---(degrau-contorno) um quarto de f além da borda: onde caem as coladas
   if (rs > 0 && rd > 0) {
-    // claude---(degrau-contorno) uma vizinha pode estar depois de um degrau. Cada lado pela distância entre os meios das
-    // faixas (a mesma faixa: não íngreme). Concordam (nenhum acima do teto, ou mesmo sinal a 25%): face, a diferença
-    // central de sempre, bit a bit. Discordam: o íngreme é a parede do degrau e a face é o lado liso; os dois, quina
-    const r = raioNoAngulo(f, theta), mf = f.y0 + f.y1;
-    const es = (fs as FaixaContorno).y0 + (fs as FaixaContorno).y1 - mf, ed = mf - (fd as FaixaContorno).y0 - (fd as FaixaContorno).y1;
-    const sobe = es > 0 ? (2 * (rs - r)) / es : 0, desce = ed > 0 ? (2 * (r - rd)) / ed : 0;
+    // claude---(degrau-contorno) uma vizinha pode estar depois de um degrau. Cada lado pela faixa colada em f (a ±1,5 mm a
+    // distância é 1 ou 2 mm: um friso de 1 mm dava 45°); sem colada ou sem perfil nela, não íngreme. Concordam (nenhum acima
+    // do teto, ou mesmo sinal a 25%): a diferença central de sempre, bit a bit. Discordam: o lado liso; os dois íngremes, quina
+    const r = raioNoAngulo(f, theta), gs = faixaEm(spec, f.y1 + h), gd = faixaEm(spec, f.y0 - h), mf = f.y0 + f.y1;
+    const qs = gs ? raioNoAngulo(gs, theta) : 0, qd = gd ? raioNoAngulo(gd, theta) : 0;
+    const sobe = gs && qs > 0 ? (2 * (qs - r)) / (gs.y0 + gs.y1 - mf) : 0;
+    const desce = gd && qd > 0 ? (2 * (r - qd)) / (mf - gd.y0 - gd.y1) : 0;
     const ingS = sobe > INCLINACAO_MAXIMA || sobe < -INCLINACAO_MAXIMA, ingD = desce > INCLINACAO_MAXIMA || desce < -INCLINACAO_MAXIMA;
     const dif = sobe - desce, folga = 0.25 * Math.max(sobe, -sobe, desce, -desce);
     if ((!ingS && !ingD) || (sobe * desce > 0 && dif <= folga && -dif <= folga)) return (rs - rd) / (2 * DY_PERFIL);
-    if (ingS && ingD) return null;
-    return ingS ? desce : sobe;
+    return ingS && ingD ? null : ingS ? desce : sobe;
   }
   const ps = rs > 0, pd = rd > 0;
-  const h = (f.y1 - f.y0) / 4;
   const cs = ps ? null : perfilEm(spec, f.y1 + h, theta), cd = pd ? null : perfilEm(spec, f.y0 - h, theta);
   if ((!ps && !cs) || (!pd && !cd)) return null;
   // face pela faixa colada: a diferença entre f e a colada do lado em que o perfil acaba (a face de f segue até lá;
