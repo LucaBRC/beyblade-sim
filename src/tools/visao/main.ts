@@ -76,6 +76,8 @@ vfx.nucleo.aoEvento = (ev) => { sfx.aoEvento(ev); if (ev.tipo === 'choque') choq
 vfx.fonte = fonteDaUrl(location.search); // claude---(rastro-visao)
 const ciclo = new Ciclo();
 const indices: [number, number] = [0, Math.min(1, ids.length - 1)];
+// claude---(integra-modelos) ?beys=a,b escolhe o par da primeira rodada (capturas); id que não existe fica no padrão
+(busca.get('beys') ?? '').split(',').slice(0, 2).forEach((id, lado) => { const i = ids.indexOf(id); if (i >= 0) indices[lado] = i; });
 const modos4d = new ModosDaBatalha(); // claude---(sistema-4d)
 const idsDaRodada = (): [string, string] => [ids[indices[0]] as string, ids[indices[1]] as string];
 let rodada: Rodada;
