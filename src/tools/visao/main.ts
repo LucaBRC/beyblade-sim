@@ -30,6 +30,7 @@ import { limiaresDe } from './vfx/niveis.ts';
 import { fonteDaUrl } from './vfx/rastro-fonte.ts'; // claude---(rastro-visao)
 import { Vfx } from './vfx/vfx.ts';
 import { Painel } from './painel.ts'; // claude---(painel)
+import { GiroVisual } from './giro-visual.ts'; // claude---(giro-visual)
 
 const CORES = [0xe0504a, 0x5a8dee] as const;
 
@@ -94,6 +95,7 @@ const ciclo = new Ciclo();
 const indices: [number, number] = [0, Math.min(1, ids.length - 1)];
 let rodada: Rodada;
 let beys: THREE.Group[] = [];
+const giroVisual = new GiroVisual(cena); // claude---(giro-visual) o giro como o olho vê (G alterna)
 let visuais: BeyVisual[] = []; // claude---(visao-glb)
 let modo: ModoVisual = new URLSearchParams(location.search).get('modo') === 'contorno' ? 'contorno' : 'modelo';
 let pausado = false;
@@ -134,6 +136,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyT') vfx.alternarFonte(); // claude---(rastro-visao)
   else if (e.code === 'KeyM') { modo = modo === 'modelo' ? 'contorno' : 'modelo'; for (const v of visuais) v.definirModo(modo); } // claude---(visao-glb)
   else if (e.code === 'KeyC') choques.grupo.visible = !choques.grupo.visible;
+  else if (e.code === 'KeyG') giroVisual.ligado = !giroVisual.ligado; // claude---(giro-visual)
   else if (e.code === 'KeyE' && !sessao) { // claude---(batalha-lab) claude---(replay-visao) E e números não valem no replay
     modoEstadio = modoEstadio === 'bb10' ? 'lab' : 'bb10';
     remontarEstadio(dadosAtuais);
@@ -154,13 +157,15 @@ window.addEventListener('resize', () => {
 });
 
 // claude---(vfx) o laço de quadro: ciclo (alimenta o sim) → VFX → poses pelo tempo do render → desenho
-let anterior = performance.now();
+let anterior = performance.now(), tAnterior = 0; // claude---(giro-visual) tAnterior: tempo de sim do quadro anterior
 function quadro(agora: number): void {
   const real = Math.min(0.05, (agora - anterior) / 1000);
   anterior = agora;
   (sessao ?? ciclo).quadro(real, lento ? 0.1 : 1, pausado, rodada, ctx, vfx.nucleo); // claude---(replay-visao) o replay anda até o último tick
   vfx.aposCiclo(real);
   vfx.aplicarPoses(beys);
+  giroVisual.aplicar(beys, rodada.mundo.corpos, Math.max(0, vfx.tRender - tAnterior)); // claude---(giro-visual)
+  tAnterior = vfx.tRender;
   rodada.mundo.corpos.forEach((c, lado) => {
     const m = marcadores[lado]!;
     m.visible = c.contato !== null && vfx.nucleo.poses.ultimo <= vfx.nucleo.tickRender;
