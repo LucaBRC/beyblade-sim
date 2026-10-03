@@ -24,6 +24,12 @@ const MASSA_G: Record<string, number> = {
   'fo-eagle': 1.0, // claude---(earth-eagle) sem massa publicada: 1 g, a regra do dono para toda face
   'tr-df145': 1.7, 'tr-c145': 3.2, 'tr-h145': 4.0, 'tr-w105': 1.1, 'tr-d125': 1.7,
   'bo-wd': 0.8, 'bo-fs': 0.6, 'bo-s': 0.6, 'bo-sd': 0.6, 'bo-r2f': 0.8, 'bo-cs': 0.8,
+  // claude---(beys-lote-a) peças de Rock Aries, Storm Capricorn, Rock Scorpio, Burn Fireblaze e Rock Zurafa (Fandom)
+  'mw-burn': 31.5,
+  'cw-aries': 2.7, 'cw-capricorn': 3.0, 'cw-scorpio': 2.5, 'cw-fireblaze': 2.9, 'cw-zurafa': 2.9,
+  'fo-aries': 1.0, 'fo-capricorn': 1.0, 'fo-scorpio': 1.0, 'fo-fireblaze': 1.0, 'fo-zurafa': 1.0,
+  'tr-ed145': 3.6, 'tr-135': 1.4, 'tr-r145': 4.7,
+  'bo-b': 0.6, 'bo-q': 0.6, 'bo-jb': 0.6,
 };
 
 // claude---(massa-aberta) Sem exceção para o MW_Storm: o centroide (-0,97, -0,52) mm vinha da divergência sobre
@@ -48,7 +54,7 @@ const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  it('a lista cobre as 46 peças com massa conhecida', () => { // claude---(earth-eagle)
+  it('a lista cobre as 63 peças com massa conhecida', () => { // claude---(beys-lote-a)
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 

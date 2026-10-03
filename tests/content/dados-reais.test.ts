@@ -14,16 +14,17 @@ const alturasProntas = existsSync(join(raiz, 'data', 'estadios', 'bb10.alturas.g
 const mm = (x: number) => x * 1000;
 
 describe('dados reais do slice', () => {
-  it('os 27 contornos gerados carregam; só a L-Drago II tem borracha', async () => { // claude---(beys-novos)
+  it('os 36 contornos gerados carregam; só a L-Drago II e o R145 têm borracha', async () => { // claude---(beys-lote-a)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros.filter((e) => e.startsWith('data/contornos/'))).toEqual([]);
-    expect([...dados.contornos.keys()].sort()).toEqual([
-      'cw-bull', 'cw-eagle', 'cw-l-drago-ii', 'cw-leone', 'cw-libra', 'cw-pegasus', 'cw-pegasus-ii', 'cw-sagittario', 'cw-unicorno',
-      'cw-wolf',
-      'mw-dark', 'mw-earth', 'mw-flame', 'mw-galaxy', 'mw-meteo', 'mw-ray', 'mw-rock', 'mw-storm',
-      'tr-105', 'tr-145', 'tr-c145', 'tr-d125', 'tr-df145', 'tr-h145', 'tr-lw105', 'tr-t125', 'tr-w105',
+    expect([...dados.contornos.keys()].sort()).toEqual([ // claude---(beys-lote-a)
+      'cw-aries', 'cw-bull', 'cw-capricorn', 'cw-eagle', 'cw-fireblaze', 'cw-l-drago-ii', 'cw-leone', 'cw-libra', 'cw-pegasus',
+      'cw-pegasus-ii', 'cw-sagittario', 'cw-scorpio', 'cw-unicorno', 'cw-wolf', 'cw-zurafa',
+      'mw-burn', 'mw-dark', 'mw-earth', 'mw-flame', 'mw-galaxy', 'mw-meteo', 'mw-ray', 'mw-rock', 'mw-storm',
+      'tr-105', 'tr-135', 'tr-145', 'tr-c145', 'tr-d125', 'tr-df145', 'tr-ed145', 'tr-h145', 'tr-lw105', 'tr-r145', 'tr-t125',
+      'tr-w105',
     ]);
-    expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id)).toEqual(['cw-l-drago-ii']);
+    expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id).sort()).toEqual(['cw-l-drago-ii', 'tr-r145']);
   });
 
   it.skipIf(!prontas)('carrega sem erros e os 10 beys compilam dentro das faixas físicas', async () => { // claude---(earth-eagle)
