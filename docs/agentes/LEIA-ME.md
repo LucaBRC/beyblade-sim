@@ -40,6 +40,18 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido.
    O resultado do `Math` pode diferir entre motores de JS e quebrar o replay no navegador. <!-- claude---(docs-v1) -->
 8. **Teto:** nenhum comando acima de 600 s; no máximo 2 tentativas por abordagem. Nada de download sem
    o briefing autorizar.
+9. **Bey novo: diferença minúscula arredonda para a física do jogo, não barra o bey** (regra do dono, 03-10-2026).
+   Exemplos do que já aconteceu:
+   - centroide de track 0,9 mm fora do eixo (o sim trata o bey como corpo de revolução);
+   - peça de aço com plástico que o teste de massa não previa;
+   - malha 0,06 mm abaixo do piso;
+   - massa 0,1 g acima de um teto de sanidade.
+   Arredonde para o que o modelo do jogo representa e siga com o bey. Três condições:
+   - (a) a exceção é **só daquela peça**, nunca um teto geral afrouxado (a regra 3 continua);
+   - (b) o comentário diz `aproximação:` com o valor medido, o arredondado e por que o sim não enxerga a diferença;
+   - (c) o relatório lista cada arredondamento.
+   Diferença que muda o comportamento do bey (borracha × plástico, a forma da ponta, uma massa errada em gramas)
+   não é minúscula: pesquise e modele. Na dúvida, arredonde e reporte. <!-- claude---(regra-arredondar) -->
 
 ## Medir
 

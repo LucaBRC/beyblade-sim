@@ -33,6 +33,11 @@ Todo número físico tem `fonte(tipo, ref, nota?)`. Os tipos: `beywiki`, `fandom
 `faixaMm`, `faixaGraus`, `faixaRpm`. Sempre SI por baixo; os auxiliares convertem. Todo valor estimado precisa ser faixa.
 O valor efetivo é o do `tuning/`, se houver, ou o meio da faixa.
 
+**Diferenças minúsculas arredondam para a física do jogo** (regra do dono, 03-10-2026). Excentricidade de décimos de mm,
+peça mista que um teste não previa, malha centésimos abaixo de um piso: o bey entra com o valor que o modelo representa.
+A exceção vale só para a peça e leva um comentário `aproximação:` com o medido e o arredondado. A regra completa é a 9 de
+`docs/agentes/LEIA-ME.md`. <!-- claude---(regra-arredondar) -->
+
 ## Os botões
 
 - **Todos os números, com a unidade humana, a faixa e a fonte:** [`docs/parametros.md`](../docs/parametros.md) (gerado; `npm run catalogo`).
