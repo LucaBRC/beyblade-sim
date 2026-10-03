@@ -9,6 +9,7 @@
 // claude---(rastro-visao) T troca a fonte do rastro (centro de massa · ponto da ponta; ?rastro=ponta abre na ponta).
 // claude---(replay-visao) com a pausa, . avança 1 tick e Shift+. avança 10. ?replay=<nome> abre tests/replays/<nome>.json,
 // confere os hashes gravados ao vivo e para no último tick (R recomeça; números, E e o painel F1 não valem no replay).
+// claude---(janela-arcade) J abre a janela dos botões arcade (src/tools/painel-arcade/), ligada por canal-arcade.ts.
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -30,6 +31,7 @@ import { limiaresDe } from './vfx/niveis.ts';
 import { fonteDaUrl } from './vfx/rastro-fonte.ts'; // claude---(rastro-visao)
 import { Vfx } from './vfx/vfx.ts';
 import { Painel } from './painel.ts'; // claude---(painel)
+import { CanalArcade } from './canal-arcade.ts'; // claude---(janela-arcade)
 
 const CORES = [0xe0504a, 0x5a8dee] as const;
 
@@ -103,6 +105,7 @@ let lento = false;
 const sementeNova = (): number => (crypto.getRandomValues(new Uint32Array(1))[0] as number) % 1000000;
 let semente = Number(new URLSearchParams(location.search).get('semente') ?? sementeNova()); // claude---(visao-glb) ?semente=N repete uma rodada (capturas)
 let sessao: SessaoReplay | null = null; // claude---(replay-visao) ?replay=<nome>
+const canal = new CanalArcade({ painel, ids, indices, lancar, semente: () => semente, replay: () => sessao !== null }, dados); // claude---(janela-arcade) J abre a janela
 
 function lancar(repetir = false): void {
   if (sessao) { rodada = sessao.nova(); ctx = sessao.ctx; } // claude---(replay-visao) o replay recomeça do zero, com os dados de data/
@@ -110,7 +113,7 @@ function lancar(repetir = false): void {
     // claude---(painel) valor mexido no painel vale daqui: recompila o content (contexto e malha do estádio) antes de lançar
     painel.aplicar(remontarEstadio); // claude---(batalha-lab)
     if (!repetir) semente = sementeNova();
-    rodada = novaRodada(ctx, ids[indices[0]] as string, ids[indices[1]] as string, semente);
+    rodada = novaRodada(ctx, ids[indices[0]] as string, ids[indices[1]] as string, semente, canal.arcade()); // claude---(janela-arcade) física pura
   }
   const nomes = sessao ? sessao.replay.beys : [ids[indices[0]], ids[indices[1]]]; // claude---(replay-visao)
   for (const b of beys) cena.remove(b);
@@ -120,6 +123,7 @@ function lancar(repetir = false): void {
   choques.limpar();
   ciclo.reiniciar(); // claude---(vfx)
   vfx.novaRodada(rodada, ctx);
+  canal.avisar(); // claude---(janela-arcade) par, semente e valores para a janela
 }
 
 window.addEventListener('keydown', (e) => {
@@ -168,7 +172,7 @@ function quadro(agora: number): void {
   });
   choques.atualizar(vfx.tRender);
   // claude---(batalha-lab) a primeira linha do HUD diz o estádio; claude---(replay-visao) no replay, a conferência
-  hud.textContent = (sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo }) + painel.linhaHud(); // claude---(painel)
+  hud.textContent = (sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo }) + painel.linhaHud() + canal.linhaHud(); // claude---(painel) claude---(janela-arcade)
   vfx.antesDeControles();
   controles.update();
   vfx.depoisDeControles();

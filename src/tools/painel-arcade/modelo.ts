@@ -1,0 +1,76 @@
+// claude---(janela-arcade)
+// A janela arcade como dado: os sliders (do catálogo, sem número fixo aqui) e os beys agrupados por tipo. Puro.
+// A conversão humano ↔ SI é a do painel F1 (`controleDe` de src/tools/painel/modelo.ts), com o mesmo encaixe nas pontas.
+import type { Parametro } from '../../content/parametros.ts';
+import { TIPOS_BEY } from '../../content/tipos.ts';
+import type { TipoBey } from '../../content/tipos.ts';
+import { controleDe } from '../painel/modelo.ts';
+import { TEXTOS, textoDe } from './textos.ts';
+
+/** O lançador vale só até recarregar: a janela não o salva. */
+export const NAO_SALVA: ReadonlySet<string> = new Set(['fisica.lancadorRpm']);
+
+export interface Slider {
+  chave: string;
+  nome: string;
+  descricao: string;
+  /** unidade humana (`N`, `rpm`; vazio = adimensional) */
+  unidade: string;
+  /** humano = SI × fator */
+  fator: number;
+  /** faixa em unidade humana e as pontas em SI (a ponta do slider vira a ponta exata da faixa) */
+  min: number; max: number; minSi: number; maxSi: number;
+  passo: number;
+  /** casas decimais na tela */
+  casas: number;
+  /** valor efetivo do catálogo (tuning de disco ou meio da faixa), SI */
+  valorSi: number;
+  salva: boolean;
+}
+
+/** Os botões da janela: toda chave do bloco `arcade` do catálogo (que já traz `fisica.lancadorRpm`) com faixa ajustável. */
+export function botoesArcade(parametros: readonly Parametro[]): Slider[] {
+  const ordem = Object.keys(TEXTOS);
+  const pos = (chave: string): number => (ordem.includes(chave) ? ordem.indexOf(chave) : ordem.length);
+  const lista: Slider[] = [];
+  for (const p of parametros) {
+    if (p.bloco !== 'arcade' && p.chave !== 'fisica.lancadorRpm') continue;
+    const c = controleDe(p);
+    if (!c.faixa) continue;
+    const adimensional = c.unidade === '';
+    // adimensional: 2 casas na tela, então passo de 0,01 (ou menos, se a faixa for estreita)
+    const passo = adimensional ? Math.min(0.01, (c.faixa.max - c.faixa.min) / 10) : c.faixa.passo;
+    const { nome, descricao } = textoDe(p.chave);
+    lista.push({
+      chave: p.chave, nome, descricao, unidade: c.unidade, fator: c.fator,
+      min: c.faixa.min, max: c.faixa.max, minSi: c.faixa.minSi, maxSi: c.faixa.maxSi,
+      passo, casas: adimensional ? 2 : Math.max(0, Math.round(-Math.log10(passo))), valorSi: p.valor, salva: !NAO_SALVA.has(p.chave),
+    });
+  }
+  return lista.sort((a, b) => pos(a.chave) - pos(b.chave) || (a.chave < b.chave ? -1 : 1));
+}
+
+/** Valor do slider (humano) → SI, como o painel F1: nas pontas, a ponta exata da faixa (a conta poderia sair 1 ulp fora). */
+export function siDe(s: Slider, humano: number): number {
+  return humano <= s.min ? s.minSi : humano >= s.max ? s.maxSi : humano / s.fator;
+}
+
+/** SI → texto da tela, com vírgula decimal e a unidade (`75,0 N`, `0,60`, `5000 rpm`). */
+export function formatar(s: Slider, si: number): string {
+  const n = (si * s.fator).toFixed(s.casas).replace('.', ',');
+  return s.unidade ? `${n} ${s.unidade}` : n;
+}
+
+export interface BeyCartao { id: string; nome: string; tipo: TipoBey }
+export interface GrupoTipo { tipo: TipoBey; titulo: string; beys: BeyCartao[] }
+
+export const TITULOS_TIPO: Readonly<Record<TipoBey, string>> = { ataque: 'Ataque', defesa: 'Defesa', stamina: 'Stamina', equilibrio: 'Equilíbrio' };
+
+/** Grupos na ordem Ataque, Defesa, Stamina, Equilíbrio; só os que têm bey; dentro, por nome. */
+export function agruparPorTipo(beys: Iterable<BeyCartao>): GrupoTipo[] {
+  const todos = [...beys];
+  return TIPOS_BEY.map((tipo) => ({
+    tipo, titulo: TITULOS_TIPO[tipo],
+    beys: todos.filter((b) => b.tipo === tipo).map(({ id, nome, tipo: t }) => ({ id, nome, tipo: t })).sort((a, b) => (a.nome < b.nome ? -1 : a.nome > b.nome ? 1 : 0)),
+  })).filter((g) => g.beys.length > 0);
+}

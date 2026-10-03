@@ -1,0 +1,80 @@
+// claude---(janela-arcade)
+// O protocolo entre a janela arcade e a batalha (BroadcastChannel 'beyblade-arcade', mesma origem): montar e ler.
+// Puro. Valores sempre em SI (o que o tuning guarda); a janela converte para rpm, N etc. só na tela.
+// O leitor recusa o que não reconhece (devolve null) e aceita chave que ainda não conhece em `valores`.
+
+export const CANAL_ARCADE = 'beyblade-arcade';
+
+export type Mensagem =
+  /** janela → batalha: quero o estado atual (ao abrir) */
+  | { tipo: 'pedir-estado' }
+  /** batalha → janela: depois de cada lançamento, de salvar e quando pedem */
+  | { tipo: 'estado'; vermelho: string; azul: string; semente: number; valores: Record<string, number>; alterados: string[]; fisicaPura: boolean; fisicaPuraNaRodada: boolean; replay: boolean }
+  /** janela → batalha: o dono arrastou um slider (só a chave mexida; vale na próxima rodada) */
+  | { tipo: 'mudar'; chave: string; valor: number }
+  | { tipo: 'relancar' }
+  | { tipo: 'repetir' }
+  /** janela → batalha: par novo; a batalha relança com ele */
+  | { tipo: 'par'; vermelho: string; azul: string }
+  | { tipo: 'fisica-pura'; ligada: boolean }
+  /** janela → batalha: salve os botões arcade alterados (a batalha faz o POST, uma chave por vez) */
+  | { tipo: 'salvar' }
+  /** batalha → janela: o que salvou ou o erro, uma linha por chave */
+  | { tipo: 'salvou'; texto: string };
+
+export type TipoMensagem = Mensagem['tipo'];
+
+export const pedirEstado = (): Mensagem => ({ tipo: 'pedir-estado' });
+export const mudar = (chave: string, valor: number): Mensagem => ({ tipo: 'mudar', chave, valor });
+export const relancar = (): Mensagem => ({ tipo: 'relancar' });
+export const repetir = (): Mensagem => ({ tipo: 'repetir' });
+export const trocarPar = (vermelho: string, azul: string): Mensagem => ({ tipo: 'par', vermelho, azul });
+export const fisicaPura = (ligada: boolean): Mensagem => ({ tipo: 'fisica-pura', ligada });
+export const salvar = (): Mensagem => ({ tipo: 'salvar' });
+export const salvou = (texto: string): Mensagem => ({ tipo: 'salvou', texto });
+export const estado = (e: Omit<Extract<Mensagem, { tipo: 'estado' }>, 'tipo'>): Mensagem => ({ tipo: 'estado', ...e });
+
+type Obj = Record<string, unknown>;
+const ehObj = (x: unknown): x is Obj => typeof x === 'object' && x !== null && !Array.isArray(x);
+const ehTexto = (x: unknown): x is string => typeof x === 'string' && x !== '';
+const ehNumero = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+const ehBool = (x: unknown): x is boolean => typeof x === 'boolean';
+
+function lerValores(x: unknown): Record<string, number> | null {
+  if (!ehObj(x)) return null;
+  const v: Record<string, number> = {};
+  for (const [k, n] of Object.entries(x)) {
+    if (!ehNumero(n)) return null;
+    v[k] = n;
+  }
+  return v;
+}
+
+/** A mensagem, ou null se não for uma deste protocolo (outro remetente, versão velha, valor não finito). */
+export function lerMensagem(x: unknown): Mensagem | null {
+  if (!ehObj(x)) return null;
+  switch (x.tipo) {
+    case 'pedir-estado': case 'relancar': case 'repetir': case 'salvar':
+      return { tipo: x.tipo };
+    case 'mudar':
+      return ehTexto(x.chave) && ehNumero(x.valor) ? { tipo: 'mudar', chave: x.chave, valor: x.valor } : null;
+    case 'par':
+      return ehTexto(x.vermelho) && ehTexto(x.azul) ? { tipo: 'par', vermelho: x.vermelho, azul: x.azul } : null;
+    case 'fisica-pura':
+      return ehBool(x.ligada) ? { tipo: 'fisica-pura', ligada: x.ligada } : null;
+    case 'salvou':
+      return typeof x.texto === 'string' ? { tipo: 'salvou', texto: x.texto } : null;
+    case 'estado': {
+      const valores = lerValores(x.valores);
+      const alterados = Array.isArray(x.alterados) && x.alterados.every(ehTexto) ? (x.alterados as string[]) : null;
+      if (!ehTexto(x.vermelho) || !ehTexto(x.azul) || !ehNumero(x.semente) || !valores || !alterados) return null;
+      if (!ehBool(x.fisicaPura) || !ehBool(x.fisicaPuraNaRodada) || !ehBool(x.replay)) return null;
+      return {
+        tipo: 'estado', vermelho: x.vermelho, azul: x.azul, semente: x.semente, valores, alterados: [...alterados],
+        fisicaPura: x.fisicaPura, fisicaPuraNaRodada: x.fisicaPuraNaRodada, replay: x.replay,
+      };
+    }
+    default:
+      return null;
+  }
+}
