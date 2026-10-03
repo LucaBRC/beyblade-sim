@@ -47,6 +47,10 @@ PALETA = {
         "tr-bd145": {"cor": (0.05, 0.05, 0.06)},
         "bo-ds": {"cor": (0.05, 0.05, 0.06)},
     },
+    "diablo-nemesis-x-d": {  # claude---(modelos-novos) pecas-1, lado-1, perspectiva-1: roda de cromo claro, clear wheel preta, X:D azul-violeta
+        "mw-diablo": {"cor": (0.72, 0.74, 0.77), "rug": 0.2},  # a A do dump (132,142,148) sai escura sob a luz
+        "bo-x-d": {"cor": (0.22, 0.14, 0.80)},
+    },
     "gravity-destroyer-ad145wd": {"mw-gravity": {"solida": True}},  # A do MW_Gravity é 16x16 de uma cor: não é adesivo
     "big-bang-pegasis-f-d": {  # pecas-2, ponta-2/3, cima-1: roda Cosmic de zinco claro, face azul, F:D azul-petróleo
         "mw-cosmic": {"cor": (0.66, 0.68, 0.72), "rug": 0.32},
