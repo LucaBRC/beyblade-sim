@@ -95,8 +95,11 @@ function perfilEm(spec: BeySpec, y: number, theta: number): { g: FaixaContorno; 
  * Risco (registro): a classificação muda de uma vez quando perfil surge ou some a 1,5 mm do ponto.
  */
 function inclinacaoDoPerfil(spec: BeySpec, f: FaixaContorno, y: number, theta: number): number | null {
-  const ps = perfilEm(spec, y + DY_PERFIL, theta), pd = perfilEm(spec, y - DY_PERFIL, theta);
-  if (ps && pd) return (ps.r - pd.r) / (2 * DY_PERFIL);
+  // a face comum sem alocar nada (caminho quente; a vazão caía ~3% com dois objetos por normal)
+  const fs = faixaEm(spec, y + DY_PERFIL), fd = faixaEm(spec, y - DY_PERFIL);
+  const rs = fs ? raioNoAngulo(fs, theta) : 0, rd = fd ? raioNoAngulo(fd, theta) : 0;
+  if (rs > 0 && rd > 0) return (rs - rd) / (2 * DY_PERFIL);
+  const ps = rs > 0, pd = rd > 0;
   const h = (f.y1 - f.y0) / 4;
   const cs = ps ? null : perfilEm(spec, f.y1 + h, theta), cd = pd ? null : perfilEm(spec, f.y0 - h, theta);
   if ((!ps && !cs) || (!pd && !cd)) return null;
