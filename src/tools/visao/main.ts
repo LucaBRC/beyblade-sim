@@ -134,14 +134,14 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyT') vfx.alternarFonte(); // claude---(rastro-visao)
   else if (e.code === 'KeyM') { modo = modo === 'modelo' ? 'contorno' : 'modelo'; for (const v of visuais) v.definirModo(modo); } // claude---(visao-glb)
   else if (e.code === 'KeyC') choques.grupo.visible = !choques.grupo.visible;
-  else if (e.code === 'KeyE' && !sessao) { // claude---(batalha-lab)
+  else if (e.code === 'KeyE' && !sessao) { // claude---(batalha-lab) claude---(replay-visao) E e números não valem no replay
     modoEstadio = modoEstadio === 'bb10' ? 'lab' : 'bb10';
     remontarEstadio(dadosAtuais);
     enquadrar();
     mostrarPainelLab();
     lancar(true);
   }
-  else if (/^Digit[1-9]$/.test(e.code) && Number(e.code.slice(5)) <= ids.length && !sessao) {
+  else if (/^Digit[1-9]$/.test(e.code) && Number(e.code.slice(5)) <= ids.length && !sessao) { // claude---(replay-visao)
     indices[e.shiftKey ? 1 : 0] = Number(e.code.slice(5)) - 1;
     lancar();
   }
