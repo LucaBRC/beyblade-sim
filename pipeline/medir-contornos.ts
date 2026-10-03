@@ -4,7 +4,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FONTES, carregarTriangulos } from './fontes.ts';
+import { FONTES, carregarBorracha, carregarTriangulos } from './fontes.ts'; // claude---(integra-stl) carregarBorracha
 import type { Fonte } from './fontes.ts';
 import { contornoDe } from './contorno.ts';
 import type { Faixa } from './contorno.ts';
@@ -44,15 +44,17 @@ for (const f of FONTES.filter((x) => /^(mw|cw|tr)-/.test(x.id) || x.fundo4d === 
   const tri = carregarTriangulos(f).map((v) => v * MM);
   const faixas = contornoDe(tri, { n: N, alturaFaixa: ALTURA_FAIXA });
   let borracha: Faixa[] | undefined;
-  if (f.malhaBorracha !== undefined) {
+  const triBorracha = carregarBorracha(f); // claude---(integra-stl) objeto do OBJ ou STL à parte
+  if (triBorracha) {
     const extensao = [faixas[0]!.y0, faixas.at(-1)!.y1] as const;
-    borracha = contornoDe(carregarTriangulos(f, f.malhaBorracha).map((v) => v * MM), { n: N, alturaFaixa: ALTURA_FAIXA, extensao });
+    borracha = contornoDe(triBorracha.map((v) => v * MM), { n: N, alturaFaixa: ALTURA_FAIXA, extensao });
     let deFora = 0;
     for (let k = 0; k < N; k++) {
       const fora = Math.max(...faixas.map((x) => x.raios[k]!));
       if (Math.max(...borracha.map((x) => x.raios[k]!)) >= fora - 0.05 * MM) deFora++;
     }
-    fracaoBorracha = `${f.id}: borracha é a superfície de fora em ${(deFora / N).toFixed(3)} da volta`;
+    fracaoBorracha += `
+${f.id}: borracha é a superfície de fora em ${(deFora / N).toFixed(3)} da volta`;
   }
   writeFileSync(join(pasta, `${f.id}.gerado.ts`), codigo(f, faixas, borracha));
   const maior = Math.max(...faixas.map((x) => Math.max(...x.raios)));

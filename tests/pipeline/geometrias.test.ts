@@ -43,6 +43,8 @@ const MASSA_G: Record<string, number> = {
   'mw-cosmic': 41.8, 'cw-pegasus-iii': 3.2, 'fo-pegasus-iii': 1.0, 'bo-f-d': 5.9,
   // claude---(integra-modelos) do Sol Blaze V145AS (Fandom, as de data/parts; malhas feitas no Blender)
   'mw-sol': 33.6, 'cw-blaze': 3.0, 'fo-blaze': 1.0, 'tr-v145': 3.9, 'bo-as': 0.8,
+  // claude---(integra-stl) do L-Drago Destroy F:S (Fandom, as de data/parts; o core, PC + borracha, no lugar da clear wheel)
+  'mw-l-drago-destroy': 37.9, 'cw-l-drago-destroy': 5.8, 'fo-l-drago-iii': 1.0, 'bo-f-s': 5.7,
 };
 
 /**
@@ -59,10 +61,10 @@ const TETO_DENSIDADE: Record<string, number> = {
   // No Big Bang o F:D é 2,72% do I3 e 8,70% do I1 (só ~3,6% do eixo próprio, onde a forma pesa): um erro de 30% na forma
   // move o I3 e o I1 do bey menos de 1,1%
   'bo-f-d': 1.95,
-  // claude---(diablo) aproximação: medido 10,48 g/cm³ (51,4 g em 4,9 cm³), teto 7,5. A MW_Diablo do dump é a versão HWS oca
-  // (Fandom, Fusion Wheel - Diablo, Trivia), com o mesmo déficit de ~36% de volume da Cosmic; a forma bate com as rodas de
-  // track (I3/(V·R²) 0,576 em 0,551–0,624). Entrou com o OK do dono (03-10-2026)
-  'mw-diablo': 10.55,
+  // claude---(diablo) claude---(integra-stl) aproximação: medido 7,75 g/cm³ (51,4 g em 6,635 cm³), teto 7,5. A malha do STL do
+  // dono (frame + core) tem ~15% menos volume que o zamak (~6,6 g/cm³) pede (acervo/modelagem/diablo-stl/relatorio.md); o sim
+  // usa a massa da Fandom e só a forma, que é a da peça (o dump, oco, dava 10,48)
+  'mw-diablo': 7.8,
   // claude---(integra-modelos) aproximação: medido 2,88 g/cm³ (3,0 g em 1,042 cm³), teto 1,6. A Energy Ring Blaze feita no
   // Blender tem 4,17 mm de altura e 1,04 cm³, contra 2,1–2,9 cm³ das 22 clear wheels do dump: a malha é mais fina que a peça.
   // A massa é a da Fandom; o raio (18,83 mm) e a distribuição em volta do eixo são os da malha, e a clear wheel é ~7% da massa
@@ -110,7 +112,7 @@ const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  it('a lista cobre as 100 peças com massa conhecida', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos)
+  it('a lista cobre as 104 peças com massa conhecida', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 
