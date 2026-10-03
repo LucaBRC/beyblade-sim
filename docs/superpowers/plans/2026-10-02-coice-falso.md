@@ -111,12 +111,24 @@ depois; portão 4 intacto; nenhum teste de energia ganha energia (`manifold-ener
 - [x] `diag:coice` P × L depois (antes = `58c30b5`)
 - [x] `replays:regerar` (o portão fica com o coordenador, no merge)
 
-**Como ficou (decisões do coordenador):** quina × quina dá normal horizontal (sem diferença de um lado só, que media o
-degrau de faixas de 1 mm); quina de A com a face de P passando dela dá a normal da face de P, medida para o lado em
-que ela segue (`src/sim/normal-contato.ts`); face de A, a central de sempre. As cenas de `bloco.test.ts` e
-`moagem.test.ts` dependiam do artefato e foram trocadas (motivo no comentário de cada uma). P × L, 20 sementes:
-jn·|n_y| em "vizinho fora do contorno" 12% → 7% (último 0,5 s: 27% → 15%); em "dy no teto" 42% → 44% (77% → 74%:
-o teto que sobra é o degrau com as duas vizinhas, medido no `19eb5a0`: 37% do jn·|n_y|, 59% no último 0,5 s; fora do
-escopo). Achado: nos pontos com a normal da face de P (5% do jn), 22% do jn sai no teto de 60° (a face de P medida
-para o lado de um degrau de P); vy máx médio 0,834 → 0,815 m/s, maior
-2,164 → 1,899; altura máx média 51 → 45 mm; ring-outs 7 → 8.
+**Como ficou (decisões do coordenador e revisões do Codex e do revisor):** a normal é do PAR
+(`src/sim/normal-contato.ts`). Face de A (perfil a ±1,5 mm dos dois lados, ou a faixa colada quando o ±1,5 mm cai
+fora) dá a normal de A, a central de sempre; quina de A contra face de P (as duas faixas coladas em P, por índice, com
+a distância real entre os meios) dá a da face de P invertida, se ela tiver componente na radial de A (senão a de A);
+quina × quina dá a de A horizontal. Trocar a ordem dos corpos só troca o sinal (`tests/sim/normal-par.test.ts`, a 1e-12
+com varredura sorteada) e a profundidade nunca vira do avesso. As cenas de `bloco.test.ts` e `moagem.test.ts`
+dependiam do artefato e foram trocadas (motivo no comentário de cada uma).
+
+P × L, 20 sementes, master `7c95b0f` × trilha `ffc5b74`: jn·|n_y| em "vizinho fora do contorno" 7% → 3% (último 0,5 s:
+31% → 9%); em "dy no teto" 41% → 42% (59% → 55%); Σjn·|n_y| no último 0,5 s 216,8 → 188,7 mN·s; vy máx médio 0,581 →
+0,568 m/s, maior 1,372 → 0,844; altura máx média 26 → 26 mm; ring-outs 7 → 7. Vazão A/B no mesmo processo (11 pares
+intercalados, duelo da vazão, sementes 1–3): razão mediana 0,994 (quartis 0,968–1,005), ~−85 ticks/s sobre 13 932;
+plano B não precisou.
+
+**Próxima rodada (registro, não feito):**
+- o "dy no teto" do degrau com as duas vizinhas: 39% do Σjn·|n_y| no P × L (46% no último 0,5 s), a 60° por desenho;
+- a face de P também pode sair no teto de 60° (degrau de P a uma faixa do ponto);
+- a quina × quina é horizontal no quadro de A: com os beys inclinados, a normal alterna conforme quem é A;
+- a classificação de A muda de uma vez quando perfil surge ou some a 1,5 mm do ponto;
+- o coice de dente do ponto único (`moagem.test.ts`: dente de 0,1 mm a 400 rad/s, e = 0,2, afasta os beys de 44 para
+  ~124 mm).
