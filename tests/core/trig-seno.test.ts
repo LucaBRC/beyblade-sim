@@ -1,8 +1,7 @@
 // claude---(trig)
 // sen, cos, senCos e tan do módulo próprio: ≤ 2 ulp contra o Math em 1e5 amostras por faixa (faixas medidas por
 // src/tools/diag/trig-args.ts: |arg| máx 6,27 no carregamento, 3,66 no caminho quente; testamos até 10× isso),
-// casos exatos e a identidade senCos = (sen, cos) bit a bit. A identidade |sen² + cos² − 1| ≤ 2e-16 do briefing ficou
-// fora: nem o Math a cumpre (medida no relatório da trilha); a tolerância é decisão do Claude principal.
+// casos exatos e as identidades (senCos = (sen, cos) bit a bit; |sen² + cos² − 1| ≤ 2⁻⁵² na forma ingênua).
 import { describe, it, expect } from 'vitest';
 import { sen, cos, senCos, tan, LIMITE_REDUCAO } from '../../src/core/trig/index.ts';
 import { criarPrng } from '../../src/core/prng.ts';
@@ -73,5 +72,18 @@ describe('identidades', () => {
       if (!Object.is(sc.sen, sen(x)) || !Object.is(sc.cos, cos(x))) diferentes++;
     }
     expect(diferentes).toBe(0);
+  });
+
+  // Limite de 2⁻⁵² (1 ulp acima de 1), decidido pelo Claude principal: na forma ingênua s·s + c·c − 1 só assume
+  // múltiplos de 2⁻⁵³ (e 2⁻⁵² acima de 1), então o 2e-16 do briefing era inalcançável até com arredondamento correto.
+  // Medido (src/tools/diag/trig-comparar.ts, 6e5 amostras em |x| ≤ 63): módulo 2,22e-16 e Math 2,22e-16.
+  it('|sen² + cos² − 1| ≤ 2⁻⁵² na forma ingênua', () => {
+    const p = criarPrng(8);
+    let pior = 0;
+    for (let i = 0; i < N; i++) {
+      const { sen: s, cos: c } = senCos(geradores[i % geradores.length]!(p));
+      pior = Math.max(pior, Math.abs(s * s + c * c - 1));
+    }
+    expect(pior).toBeLessThanOrEqual(2 ** -52);
   });
 });
