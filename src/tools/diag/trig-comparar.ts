@@ -12,7 +12,7 @@ import { sen, cos, senCos, tan, atan, atan2, asen, acos, hypot, hypot3 } from '.
 import { cosPoli, senPoli, atan2Poli } from '../../sim/trig-poli.ts';
 import { criarPrng, proximo } from '../../core/prng.ts';
 import type { Prng } from '../../core/prng.ts';
-import { senCosExato, atan2Exato, erroUlp } from './trig-referencia.ts';
+import { senCosExato, atan2Exato, hypotExato, erroUlp } from './trig-referencia.ts';
 
 await abrirMedida('trig-comparar');
 type G = (p: Prng) => number;

@@ -85,6 +85,17 @@ export function atan2Exato(y: number, x: number): bigint {
   return y < 0 ? -r : r;
 }
 
+/** √(Σ xᵢ²) exato a 2⁻²⁰⁰ (xᵢ finitos, |xᵢ| ≳ 2⁻²⁰⁰) */
+export function hypotExato(...xs: number[]): bigint {
+  let soma = 0n; // Σ xᵢ²·2⁴⁰⁰
+  for (const x of xs) {
+    const { m, e } = decompor(Math.abs(x));
+    const s = 2 * e + 2 * Number(B);
+    soma += s >= 0 ? (m * m) << BigInt(s) : (m * m) / (1n << BigInt(-s));
+  }
+  return raizFixa(soma >> B);
+}
+
 /** erro de v (double) contra o exato (ponto fixo) em ulp de v, com sinal e fração */
 export function erroUlp(v: number, exato: bigint): number {
   if (v === 0) return exato === 0n ? 0 : Infinity;
