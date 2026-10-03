@@ -7,7 +7,7 @@ import type { ParDeContato } from '../../../sim/comandos.ts';
 
 export interface Evento {
   /** 'teste' é o impacto de demonstração da tecla I: passa pelos mesmos limiares, como um choque bey × bey */
-  readonly tipo: 'choque' | 'contato' | 'saiu' | 'teste';
+  readonly tipo: 'choque' | 'contato' | 'saiu' | 'teste' | 'parou'; // claude---(vfx-opus) 'parou' = sleep-out (só as direções usam)
   readonly tick: number;
   readonly x: number; readonly y: number; readonly z: number;
   /** normal unitária do contato (de b para a); em 'saiu', para cima */
