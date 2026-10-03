@@ -19,6 +19,7 @@ import type { ContatoImpulso } from './impulsos.ts';
 import { corrigirPosicoes, resolverContatos } from './impulsos.ts';
 import { criarCorpo, eixo } from './corpo.ts';
 import { fimDoCorpo } from './fim-corpo.ts'; // claude---(pos-rodada)
+import { chaoComMesa, numerosPosRodada, type PosRodada } from './mesa.ts'; // claude---(pos-rodada)
 import type { Corpo } from './corpo.ts';
 import { aplicarArrasto } from './contato-chao.ts';
 import { fluxoLivre } from './fluxo-livre.ts';
@@ -69,6 +70,8 @@ export interface Mundo {
   readonly fatosContato?: FatosContato; // claude---(fatos-contato) ausente: sem o fato 'contato'
   readonly dt: number; // claude---(passo-configuravel) s por tick
   readonly arcade: RegrasArcade; // claude---(arcade-choque) SEM_ARCADE = a física pura; com regras, entra no hash
+  readonly posRodada: PosRodada | null; // claude---(pos-rodada) null = quem sai congela; com ela, a mesa e quem saiu (fora) entram no hash
+  readonly fora: Map<number, number>; // claude---(pos-rodada) corpo → tick da saída
 }
 
 export interface OpcoesMundo {
@@ -83,13 +86,15 @@ export interface OpcoesMundo {
   readonly fatosContato?: FatosContato; // claude---(fatos-contato) só saída: não muda o estado nem o hash; desligado por padrão
   readonly dt?: number; // claude---(passo-configuravel) s; padrão DT (2 kHz)
   readonly arcade?: Partial<RegrasArcade>; // claude---(arcade-choque) padrão: sem regras
+  readonly posRodada?: PosRodada; // claude---(pos-rodada) padrão: sem (só a batalha liga, mesa.ts)
 }
 
 export function criarMundo(opcoes: OpcoesMundo): Mundo {
   validarFatosContato(opcoes.fatosContato); // claude---(fatos-contato)
   const dt = opcoes.dt ?? DT; if (!(dt > 0 && dt <= 1 / 500)) throw new Error(`dt ${dt}: tem de estar em (0, 1/500] s`); // claude---(passo-configuravel)
   return {
-    tick: 0, dt, corpos: opcoes.beys.map(criarCorpo), chao: opcoes.chao, fila: [], prng: criarPrng(opcoes.semente),
+    tick: 0, dt, corpos: opcoes.beys.map(criarCorpo), fila: [], prng: criarPrng(opcoes.semente),
+    chao: opcoes.posRodada ? chaoComMesa(opcoes.chao, opcoes.posRodada.mesa) : opcoes.chao, posRodada: opcoes.posRodada ?? null, fora: new Map(), // claude---(pos-rodada)
     materiais: opcoes.materiais ?? tabelaUniforme({ atrito: 0, restituicao: 0 }), arena: opcoes.arena ?? null,
     emContato: new Set(), contato: configContato(opcoes.contato), arcade: regrasArcade(opcoes.arcade), // claude---(arcade-choque)
     cacheContatos: new Map(), ultimoPasso: null, diagnostico: novoDiagnostico(), // claude---(manifold)
@@ -149,7 +154,7 @@ export function passo(m: Mundo): Fato[] {
   // claude---(fatos-contato) o único ponto de extração: depois do solver, antes de integrar (um fato por ponto ativo)
   if (emitir) fatos.push(...fatosDeContato(m.tick, contatos, impulsos, coleta.rotulos, m.corpos, m.dt));
 
-  const cenaFim = { tick: m.tick, arena: m.arena, inclinacao, inclinacaoTombo: INCLINACAO_TOMBO, giroMinimo: GIRO_MINIMO }; // claude---(pos-rodada)
+  const cenaFim = { tick: m.tick, arena: m.arena, inclinacao, inclinacaoTombo: INCLINACAO_TOMBO, giroMinimo: GIRO_MINIMO, dt: m.dt, posRodada: m.posRodada, fora: m.fora }; // claude---(pos-rodada)
   m.corpos.forEach((c, i) => {
     if (!c.ativo) return;
     const ip = indicePonta.get(c);
@@ -177,6 +182,7 @@ export function hashMundo(m: Mundo): string {
   if (m.contato.warmStart) numeros.push(...numerosDoCache(m.cacheContatos)); // claude---(manifold) estado entre ticks
   if (m.dt !== DT) numeros.push(m.dt); // claude---(passo-configuravel) os replays a 2 kHz não mudam
   numeros.push(...numerosArcade(m.arcade)); // claude---(arcade-choque) vazio sem regras
+  numeros.push(...numerosPosRodada(m.posRodada, m.fora)); // claude---(pos-rodada) vazio sem a opção
   return hashNumeros(numeros);
 }
 
