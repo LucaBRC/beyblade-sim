@@ -1,6 +1,6 @@
 // claude---(f2b-ligar)
 import { describe, expect, it } from 'vitest';
-import { restituicaoDoZeta, zetaDaRestituicao } from '../../src/content/zeta-restituicao.ts';
+import { restituicaoDoZeta, zetaDaRestituicao } from '../../src/tools/diag/f2b/zeta-restituicao.ts';
 
 describe('ζ do contato macio a partir da restituição do par (oscilador linear amortecido)', () => {
   it('e = 1 não amortece; e → 0 tende ao amortecimento crítico', () => {
