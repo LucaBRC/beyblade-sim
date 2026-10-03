@@ -115,7 +115,7 @@
               "cosMeia": 0.9975640502598242,
               "ax": -0.8987940462991671,
               "az": -0.43837114678907707,
-              "bx": -0.8290375725550418,
+              "bx": -0.8290375725550417,
               "bz": -0.5591929034707467
             }
           },
@@ -233,83 +233,83 @@
   "hashes": [
     {
       "tick": 1000,
-      "hash": "ff44f651"
+      "hash": "7bfd8a8b"
     },
     {
       "tick": 2000,
-      "hash": "bea2ce02"
+      "hash": "ee49ec30"
     },
     {
       "tick": 3000,
-      "hash": "4e5934ad"
+      "hash": "38f083df"
     },
     {
       "tick": 4000,
-      "hash": "cf42d6f7"
+      "hash": "4172ff3d"
     },
     {
       "tick": 5000,
-      "hash": "6e6202ed"
+      "hash": "17d3b331"
     },
     {
       "tick": 6000,
-      "hash": "540723b2"
+      "hash": "7a47d2b5"
     },
     {
       "tick": 7000,
-      "hash": "1e6e8825"
+      "hash": "1fc38df6"
     },
     {
       "tick": 8000,
-      "hash": "f3e89d26"
+      "hash": "c82c547d"
     },
     {
       "tick": 9000,
-      "hash": "1fbfa5fd"
+      "hash": "d811d268"
     },
     {
       "tick": 10000,
-      "hash": "c9c93c1a"
+      "hash": "b6385f41"
     },
     {
       "tick": 11000,
-      "hash": "9c3f4175"
+      "hash": "0b71c8fb"
     },
     {
       "tick": 12000,
-      "hash": "832e9ee8"
+      "hash": "ec58956e"
     },
     {
       "tick": 13000,
-      "hash": "9b53feed"
+      "hash": "62f0d69d"
     },
     {
       "tick": 14000,
-      "hash": "10fa27d5"
+      "hash": "79b55a7a"
     },
     {
       "tick": 15000,
-      "hash": "145ee86f"
+      "hash": "3828c425"
     },
     {
       "tick": 16000,
-      "hash": "2de95450"
+      "hash": "4536a882"
     },
     {
       "tick": 17000,
-      "hash": "b627d85b"
+      "hash": "acb2e366"
     },
     {
       "tick": 18000,
-      "hash": "3352135e"
+      "hash": "e66acf05"
     },
     {
       "tick": 19000,
-      "hash": "ca9d5aa0"
+      "hash": "09ff1311"
     },
     {
       "tick": 20000,
-      "hash": "b54b45aa"
+      "hash": "6b9ff6c8"
     }
   ]
 }
