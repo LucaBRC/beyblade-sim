@@ -41,6 +41,8 @@ export interface Episodio {
   /** vn0 do ponto que mais empurrou no 1º tick, m/s, e o e(v) do material nele */
   readonly vn0Primeiro: number; readonly eMaterial: number;
   /** no mesmo ponto: a parte de vn0 que vem dos centros ((v_a − v_b)·n), a folga (m) e o cos de n_h com a linha dos centros */
+  /** P no tick do choque: o resto de Δp (o atrito do chão, N·s), Σjn e Σμ·jn dos contatos de P com o chão */
+  readonly restoA: Vec3; readonly jnPontaA: number; readonly muPontaA: number;
   readonly vnDepoisPrimeiro: number; readonly vnCentroPrimeiro: number; readonly folgaPrimeiro: number; readonly cosLinha: number;
   /** janela fixa em tempo, de t1 a t1 + janela: Σjn, J e as fotos no fim */
   readonly janela: { readonly somaJn: number; readonly J: Vec3; readonly depois: readonly [Foto, Foto]; readonly episodios: number };
@@ -66,7 +68,7 @@ export function rodarEpisodio(banc: Bancada, a: string, b: string, semente: numb
   const porRamo: Record<Ramo, number> = { espSH: 0, espQuique: 0, penQuique: 0, pen0: 0 };
   let t1 = -1, ticks = 0, somaJn = 0, J: Vec3 = { x: 0, y: 0, z: 0 }, requique = 0, pontosMax = 0, ativos = 0;
   let antes: [Foto, Foto] | null = null, depois: [Foto, Foto] | null = null, deriva: [Vec3, Vec3] | null = null;
-  let vn0Primeiro = 0, vnCentroPrimeiro = 0, folgaPrimeiro = 0, cosLinha = 0, eMaterial = 0, vnDepoisPrimeiro = 0, hash = '', acabou = false, derivaEr = 0;
+  let vn0Primeiro = 0, vnCentroPrimeiro = 0, folgaPrimeiro = 0, cosLinha = 0, eMaterial = 0, vnDepoisPrimeiro = 0, restoA: Vec3 = { x: 0, y: 0, z: 0 }, jnPontaA = 0, muPontaA = 0, hash = '', acabou = false, derivaEr = 0;
   let jSoma = 0, jJ: Vec3 = { x: 0, y: 0, z: 0 }, jEpisodios = 0, jDepois: [Foto, Foto] | null = null, emEp = false;
   while (m.tick < teto) {
     const [A, B] = m.corpos as [Corpo, Corpo];
@@ -105,6 +107,13 @@ export function rodarEpisodio(banc: Bancada, a: string, b: string, semente: numb
       // vn no mesmo ponto depois do passo (v e L de agora, p e q de antes): o solver pôs −e·vn0?
       const c = u.coleta.contatos[dominante]!, pa: Corpo = { ...A, p: fotos[0].p, q: fotos[0].q }, pb: Corpo = { ...B, p: fotos[1].p, q: fotos[1].q };
       vnDepoisPrimeiro = dot(velocidadeRelativa(preparar({ ...c, a: c.a === A ? pa : pb, b: c.b === A ? pa : pb }, dt)), c.normal);
+      // resto de Δp de P no tick do choque: sem o bey × bey, o normal da ponta e o peso, sobra o atrito do chão
+      // (todos os contatos de P com o chão: ponta e contorno; jnPontaA e muPontaA somam jn e μ·jn deles)
+      restoA = add(sub(scale(sub(A.v, fotos[0].v), A.spec.massa), scale(Jt, c.a === A ? 1 : -1)), { x: 0, y: A.spec.massa * GRAVIDADE * dt, z: 0 });
+      u.coleta.contatos.forEach((kp, i) => {
+        if (kp.a !== A || kp.b !== null) return;
+        const x = u.impulsos[i]!; jnPontaA += x; muPontaA += kp.atrito * x; restoA = sub(restoA, scale(kp.normal, x));
+      });
       t1 = (m.tick - 1) * dt; antes = fotos;
       const h0 = historico[Math.max(0, historico.length - 1 - nDeriva)]!, nT = Math.min(nDeriva, historico.length - 1) * dt;
       deriva = [scale(sub(fotos[0].v, h0[0].v), 1 / nT), scale(sub(fotos[1].v, h0[1].v), 1 / nT)];
@@ -130,7 +139,7 @@ export function rodarEpisodio(banc: Bancada, a: string, b: string, semente: numb
   const nMedia = scale(J, 1 / len(J));
   return {
     t1, ticks, hash, somaJn, J, nMedia, porRamo, requique, pontosMax, ativosMedio: ativos / ticks, antes, depois, deriva, derivaEr,
-    vn0Primeiro, vnDepoisPrimeiro, vnCentroPrimeiro, folgaPrimeiro, cosLinha, eMaterial, janela: { somaJn: jSoma, J: jJ, depois: jDepois, episodios: jEpisodios },
+    restoA, jnPontaA, muPontaA, vn0Primeiro, vnDepoisPrimeiro, vnCentroPrimeiro, folgaPrimeiro, cosLinha, eMaterial, janela: { somaJn: jSoma, J: jJ, depois: jDepois, episodios: jEpisodios },
     massas: [specs[0].massa, specs[1].massa],
   };
 }
