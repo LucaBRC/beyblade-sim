@@ -23,15 +23,16 @@ import { specTeste, lancamentoParado } from './apoio.ts';
 const rodar = (m: ReturnType<typeof cenaHashDesligado>, ticks: number) => { for (let i = 0; i < ticks; i++) passo(m); };
 
 describe('manifold: desligado e determinismo', () => {
-  // claude---(coice-falso) hashes novos: a normal bey × bey mudou de propósito no caminho de um ponto só também
-  // (normal-contato.ts, vértice × face, e a inclinação de um lado só em contorno.ts; rodada 2 da trilha
-  // coice-falso, commit 66102f2, sobre o master 1a18c73). Antes: 2e939106 e ddb0490c (master 3b33e0d).
-  it('manifold e warm start desligados: o hash fixado sem manifold (medido no 66102f2, trilha coice-falso)', () => {
+  // claude---(disco-chao) refeito com a ponta plana contra o chão de verdade (física nova de propósito); com o
+  // disco antigo trocado em memória, esta cena ainda dá 2e939106 / ddb0490c, os do master 3b33e0d.
+  // claude---(coice-falso) pin de regressão refeito de novo pela normal bey × bey vértice × face (normal-contato.ts e a
+  // quina horizontal em contorno.ts, trilha coice-falso, 66102f2), sobre o master 7c95b0f; com a disco-chao só: 2db63792 / 5210a87d
+  it('manifold e warm start desligados: o hash é o do sim sem manifold (master 7c95b0f + coice-falso)', () => {
     const m = cenaHashDesligado({ manifold: false, warmStart: false });
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('c920481d');
+    expect(hashMundo(m)).toBe('75cdb766');
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('696d1937');
+    expect(hashMundo(m)).toBe('51dd1d3c');
   });
 
   it('padrão (manifold ligado, warm start desligado): duas execuções dão o mesmo hash, e o manifold muda o resultado', () => {
@@ -41,7 +42,7 @@ describe('manifold: desligado e determinismo', () => {
     rodar(a, 2000);
     rodar(b, 2000);
     expect(hashMundo(a)).toBe(hashMundo(b));
-    expect(hashMundo(a)).not.toBe('ddb0490c');
+    expect(hashMundo(a)).not.toBe('51dd1d3c'); // claude---(disco-chao) claude---(coice-falso) o pin de cima
   });
 
   it('com warm start ligado: duas execuções dão o mesmo hash, diferente do padrão', () => {
