@@ -7,6 +7,8 @@
 // claude---(batalha-lab) E troca o estádio (BB-10 · laboratório; ?estadio=lab abre no lab, e os sliders do lab também
 // leem a URL: altura, inclinacao, aberturas, largura, raio).
 // claude---(rastro-visao) T troca a fonte do rastro (centro de massa · ponto da ponta; ?rastro=ponta abre na ponta).
+// claude---(replay-visao) com a pausa, . avança 1 tick e Shift+. avança 10. ?replay=<nome> abre tests/replays/<nome>.json,
+// confere os hashes gravados ao vivo e para no último tick (R recomeça; números, E e o painel F1 não valem no replay).
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -17,7 +19,8 @@ import { CADA_CONTATO, novaRodada } from './batalha.ts';
 import type { Rodada } from './batalha.ts';
 import { Choques } from './choques.ts';
 import { descartarEstadio, montarEstadio } from './estadio-visao.ts'; // claude---(batalha-lab)
-import type { ModoEstadio } from './estadio-visao.ts';
+import type { EstadioVisao, ModoEstadio } from './estadio-visao.ts';
+import { SessaoReplay, carregarReplay, estadioDoReplay, passoAPasso } from './replay-visao.ts'; // claude---(replay-visao)
 import { montarPainel, valoresDaUrl } from './lab/painel.ts';
 import { textoHud } from './hud.ts';
 import { BeyVisual, Modelos } from './modelos-batalha.ts'; // claude---(visao-glb)
@@ -69,7 +72,9 @@ const mostrarPainelLab = (): void => { painelLab.style.display = modoEstadio ===
 /** Troca as malhas e o contexto pelo estádio do modo atual, com o Dados do painel F1. */
 function remontarEstadio(d: Dados): void {
   dadosAtuais = d;
-  const novo = montarEstadio(modoEstadio, d, valoresLab);
+  trocarEstadio(montarEstadio(modoEstadio, d, valoresLab));
+}
+function trocarEstadio(novo: EstadioVisao): void { // claude---(replay-visao) também o estádio do replay
   descartarEstadio(cena, estadio);
   estadio = novo;
   ctx = estadio.ctx;
@@ -97,14 +102,19 @@ let lento = false;
 // claude---(batalha-semente) cada lançamento sorteia uma semente; a semente fica no HUD para repetir
 const sementeNova = (): number => (crypto.getRandomValues(new Uint32Array(1))[0] as number) % 1000000;
 let semente = Number(new URLSearchParams(location.search).get('semente') ?? sementeNova()); // claude---(visao-glb) ?semente=N repete uma rodada (capturas)
+let sessao: SessaoReplay | null = null; // claude---(replay-visao) ?replay=<nome>
 
 function lancar(repetir = false): void {
-  // claude---(painel) valor mexido no painel vale daqui: recompila o content (contexto e malha do estádio) antes de lançar
-  painel.aplicar(remontarEstadio); // claude---(batalha-lab)
-  if (!repetir) semente = sementeNova();
-  rodada = novaRodada(ctx, ids[indices[0]] as string, ids[indices[1]] as string, semente);
+  if (sessao) { rodada = sessao.nova(); ctx = sessao.ctx; } // claude---(replay-visao) o replay recomeça do zero, com os dados de data/
+  else {
+    // claude---(painel) valor mexido no painel vale daqui: recompila o content (contexto e malha do estádio) antes de lançar
+    painel.aplicar(remontarEstadio); // claude---(batalha-lab)
+    if (!repetir) semente = sementeNova();
+    rodada = novaRodada(ctx, ids[indices[0]] as string, ids[indices[1]] as string, semente);
+  }
+  const nomes = sessao ? sessao.replay.beys : [ids[indices[0]], ids[indices[1]]]; // claude---(replay-visao)
   for (const b of beys) cena.remove(b);
-  visuais = rodada.specs.map((spec, lado) => new BeyVisual(spec, ids[indices[lado as 0 | 1]] as string, CORES[lado] as number, modelos, modo)); // claude---(visao-glb)
+  visuais = rodada.specs.map((spec, lado) => new BeyVisual(spec, nomes[lado] as string, CORES[lado] as number, modelos, modo)); // claude---(visao-glb)
   beys = visuais.map((v) => v.raiz);
   cena.add(...beys);
   choques.limpar();
@@ -113,8 +123,9 @@ function lancar(repetir = false): void {
 }
 
 window.addEventListener('keydown', (e) => {
-  if (painel.digitando(e)) return; // claude---(painel) digitando num campo do painel
+  if (painel.digitando(e) || !rodada) return; // claude---(painel) digitando num campo do painel; claude---(replay-visao) ou o replay ainda carregando
   if (e.code === 'Space') pausado = !pausado;
+  else if (e.code === 'Period' && pausado) passoAPasso(e.shiftKey ? 10 : 1, rodada, ctx, vfx.nucleo, sessao ?? undefined); // claude---(replay-visao)
   else if (e.code === 'KeyR') lancar(e.shiftKey);
   else if (e.code === 'KeyL') lento = !lento;
   else if (e.code === 'KeyV') vfx.proximoLook(); // claude---(vfx)
@@ -123,14 +134,14 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyT') vfx.alternarFonte(); // claude---(rastro-visao)
   else if (e.code === 'KeyM') { modo = modo === 'modelo' ? 'contorno' : 'modelo'; for (const v of visuais) v.definirModo(modo); } // claude---(visao-glb)
   else if (e.code === 'KeyC') choques.grupo.visible = !choques.grupo.visible;
-  else if (e.code === 'KeyE') { // claude---(batalha-lab)
+  else if (e.code === 'KeyE' && !sessao) { // claude---(batalha-lab)
     modoEstadio = modoEstadio === 'bb10' ? 'lab' : 'bb10';
     remontarEstadio(dadosAtuais);
     enquadrar();
     mostrarPainelLab();
     lancar(true);
   }
-  else if (/^Digit[1-9]$/.test(e.code) && Number(e.code.slice(5)) <= ids.length) {
+  else if (/^Digit[1-9]$/.test(e.code) && Number(e.code.slice(5)) <= ids.length && !sessao) {
     indices[e.shiftKey ? 1 : 0] = Number(e.code.slice(5)) - 1;
     lancar();
   }
@@ -147,7 +158,7 @@ let anterior = performance.now();
 function quadro(agora: number): void {
   const real = Math.min(0.05, (agora - anterior) / 1000);
   anterior = agora;
-  ciclo.quadro(real, lento ? 0.1 : 1, pausado, rodada, ctx, vfx.nucleo);
+  (sessao ?? ciclo).quadro(real, lento ? 0.1 : 1, pausado, rodada, ctx, vfx.nucleo); // claude---(replay-visao) o replay anda até o último tick
   vfx.aposCiclo(real);
   vfx.aplicarPoses(beys);
   rodada.mundo.corpos.forEach((c, lado) => {
@@ -156,8 +167,8 @@ function quadro(agora: number): void {
     if (c.contato) m.position.set(c.contato.ponto.x, c.contato.ponto.y, c.contato.ponto.z);
   });
   choques.atualizar(vfx.tRender);
-  // claude---(batalha-lab) a primeira linha do HUD diz o estádio
-  hud.textContent = `${estadio.rotulo} · E troca o estádio\n` + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo }) + painel.linhaHud(); // claude---(painel)
+  // claude---(batalha-lab) a primeira linha do HUD diz o estádio; claude---(replay-visao) no replay, a conferência
+  hud.textContent = (sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo }) + painel.linhaHud(); // claude---(painel)
   vfx.antesDeControles();
   controles.update();
   vfx.depoisDeControles();
@@ -168,5 +179,13 @@ function quadro(agora: number): void {
 // claude---(batalha-lab) sliders do lab: mudar recompila o estádio e relança com a mesma semente
 montarPainel(painelLab, valoresLab, (v) => { valoresLab = v; remontarEstadio(dadosAtuais); lancar(true); });
 mostrarPainelLab();
-lancar(true); // claude---(visao-glb) a primeira rodada usa a semente de partida (aleatória ou ?semente=N)
-requestAnimationFrame(quadro);
+// claude---(replay-visao) com ?replay=<nome>, busca o JSON (fetch, o Vite serve o arquivo cru) antes da primeira rodada
+const nomeReplay = busca.get('replay');
+(nomeReplay === null ? Promise.resolve(null) : carregarReplay(nomeReplay).then((r) => new SessaoReplay(nomeReplay, r, dados)))
+  .then((s) => {
+    sessao = s;
+    if (s) { s.nova(); trocarEstadio(estadioDoReplay(s)); enquadrar(); }
+    lancar(true); // claude---(visao-glb) a primeira rodada usa a semente de partida (aleatória ou ?semente=N)
+    requestAnimationFrame(quadro);
+  })
+  .catch((e: unknown) => { hud.textContent = `replay: ${e instanceof Error ? e.message : String(e)}`; });

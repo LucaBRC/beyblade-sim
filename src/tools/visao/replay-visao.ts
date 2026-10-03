@@ -35,6 +35,9 @@ export async function carregarReplay(nome: string, buscar: (url: string) => Prom
   const url = `/tests/replays/${nome}.json`;
   const resposta = await buscar(url);
   if (!resposta.ok) throw new Error(`${url}: HTTP ${resposta.status}`);
+  // o Vite responde 200 com o index.html (fallback de SPA) quando o arquivo não existe
+  const tipo = resposta.headers.get('content-type') ?? '';
+  if (!tipo.includes('json')) throw new Error(`${url}: não encontrado (veio ${tipo || 'sem tipo'}, não JSON)`);
   const r = JSON.parse(await resposta.text()) as Replay;
   if (!Array.isArray(r.beys) || !Array.isArray(r.comandos) || !Array.isArray(r.hashes) || typeof r.ticks !== 'number') {
     throw new Error(`${url}: não tem o formato de replay`);
@@ -112,7 +115,7 @@ export class SessaoReplay {
     const estado = d ? `DIVERGIU no tick ${d.tick} (gravado ${d.esperado}, obtido ${d.obtido})`
       : this.ultimoOk === null ? `aguardando o 1º hash (tick ${primeiro})`
       : `tick ${this.ultimoOk} · hash ok (${this.conferidos}/${total})`;
-    const linhas = [`replay ${this.nome} · ${r.lab ? 'laboratório' : r.estadio} · tick ${rodada.mundo.tick}/${r.ticks}`, estado];
+    const linhas = [`replay ${this.nome} · ${r.lab ? 'laboratório' : r.estadio} · tick ${rodada.mundo.tick}/${r.ticks} · R recomeça`, estado];
     if (this.fim(rodada)) linhas.push(`FIM DO REPLAY · ${d ? `DIVERGIU no tick ${d.tick}` : `${this.conferidos}/${total} hashes ok`} · R repete o replay`);
     return linhas.join('\n');
   }

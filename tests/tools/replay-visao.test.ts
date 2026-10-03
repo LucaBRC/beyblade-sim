@@ -32,13 +32,17 @@ describe('replay na visão: nome e carga', () => {
 
   it('nome inválido não chega ao fetch; resposta não ok, JSON torto e replay de 1 bey viram erro', async () => {
     let chamadas = 0;
-    const buscar = (corpo: string, ok = true) => async (): Promise<Response> => { chamadas++; return new Response(corpo, { status: ok ? 200 : 404 }); };
+    const json = { 'content-type': 'application/json' }, html = { 'content-type': 'text/html' };
+    const buscar = (corpo: string, status = 200, headers = json) => async (): Promise<Response> => { chamadas++; return new Response(corpo, { status, headers }); };
     await expect(carregarReplay('../x', buscar('{}'))).rejects.toThrow(/nome/);
     expect(chamadas).toBe(0);
-    await expect(carregarReplay('nao-existe', buscar('nada', false))).rejects.toThrow(/404/);
-    await expect(carregarReplay('torto', buscar('<!doctype html>'))).rejects.toThrow();
+    await expect(carregarReplay('nao-existe', buscar('nada', 404))).rejects.toThrow(/404/);
+    // o fallback de SPA do Vite: 200 com o index.html quando o arquivo não existe
+    await expect(carregarReplay('nao-existe', buscar('<!doctype html>', 200, html))).rejects.toThrow(/não encontrado/);
+    await expect(carregarReplay('torto', buscar('{"beys": ['))).rejects.toThrow();
+    await expect(carregarReplay('torto', buscar('{"beys": []}'))).rejects.toThrow(/formato/);
     await expect(carregarReplay('solo', buscar(JSON.stringify(ler('solo-pegasus'))))).rejects.toThrow(/2 beys/);
-    const r = await carregarReplay('duelo-pegasus-ldrago', async (url) => { expect(String(url)).toBe('/tests/replays/duelo-pegasus-ldrago.json'); return new Response(JSON.stringify(ler('duelo-pegasus-ldrago'))); });
+    const r = await carregarReplay('duelo-pegasus-ldrago', async (url) => { expect(String(url)).toBe('/tests/replays/duelo-pegasus-ldrago.json'); return new Response(JSON.stringify(ler('duelo-pegasus-ldrago')), { headers: json }); });
     expect(r.hashes.length).toBe(60);
   });
 });
