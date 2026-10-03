@@ -2,6 +2,19 @@
 # Simulador de Beyblade (saga Metal)
 
 Projeto pessoal: física própria em TypeScript, visão em Three.js. Spec em `docs/superpowers/specs/`.
+<!-- claude---(leia-mes) -->
+Objetivo da v1.0: física base sólida e o resto extremamente customizável e bem documentado. Cada bloco tem um `LEIA-ME.md` com o que faz,
+o que pode importar, os botões, como estender e as exceções de determinismo.
+
+## Comece por aqui
+
+| Quero | Vá a |
+|---|---|
+| ver a batalha na tela | `npm run dev` → `/src/tools/visao/` (`src/tools/visao/LEIA-ME.md`) |
+| ver todos os números (valor, unidade, faixa, fonte) | `docs/parametros.md` (gerado por `npm run catalogo`) |
+| mudar um botão de jogo | `data/arcade.ts` (lançador); os outros estão na seção "Botões de jogo" do catálogo |
+| entender a física | `src/sim/LEIA-ME.md` |
+| trabalhar com agentes | `docs/agentes/LEIA-ME.md` |
 
 ## Blocos
 
@@ -15,12 +28,12 @@ data ───────┘ (só autoria)          pipeline ──► formatos
 
 | Bloco | Pasta | Faz | Pode importar |
 |---|---|---|---|
-| core | `src/core/` | vetor, quatérnio, PRNG, hash | nada |
-| sim | `src/sim/` | física a 2 kHz; só conhece o `BeySpec` | core |
-| content | `src/content/` | valida `data/` e compila para `BeySpec`, materiais e arena | core, os contratos do sim (`bey-spec.ts`, `materiais.ts`, `arena.ts`), zod |
-| data | `data/` | peças, beys, estádios, física, com fonte | `content/autoria.ts`, `content/formatos-gerados.ts` |
+| core | `src/core/` | vetor, quatérnio, PRNG, hash, assento e pilha das peças, trigonometria própria (`trig/`) | nada |
+| sim | `src/sim/` | física a 2 kHz; só conhece o `BeySpec` e os contratos (materiais, arena, comandos) | core |
+| content | `src/content/` | valida `data/` e compila para `BeySpec`, materiais, arena e chão; lista os parâmetros (catálogo) | core, os contratos do sim (`bey-spec.ts`, `materiais.ts`, `arena.ts`), zod |
+| data | `data/` | peças, beys, estádios, física, regras, botões de jogo e tuning, com fonte | `content/autoria.ts`, `content/formatos-gerados.ts` |
 | pipeline | `pipeline/` | malhas do acervo → `data/*.gerado.ts` | core, `content/formatos-gerados.ts`, node |
-| tools | `src/tools/` | bancada, replays, visão, página de determinismo | tudo em `src/` (visão e determinismo rodam no navegador: sem node; a página de determinismo lê `tests/replays/*.json` por `import.meta.glob`) |
+| tools | `src/tools/` | bancada, replays, visão, painel F1, catálogo, diagnósticos, página de determinismo, infra de agentes | tudo em `src/` (visão e determinismo rodam no navegador: sem node; a página de determinismo lê `tests/replays/*.json` por `import.meta.glob`) |
 | game | `src/game/` | pontua os fatos do sim (placar) | core, `sim/comandos.ts`, `sim/bey-spec.ts` |
 
 Os **contratos** entre blocos são arquivos pequenos: `src/sim/bey-spec.ts` (o que o sim aceita, com o contorno da roda),
@@ -34,26 +47,45 @@ Mudar um contrato é mudar a arquitetura: faça num commit próprio e rode `npm 
 |---|---|
 | `tsc` estrito | tipo errado, import sem `.ts`, forma de ponta sem modelo |
 | `tests/arquitetura/fronteiras` | import que cruza bloco errado, pacote proibido, arquivo com mais de 200 linhas, pasta fora de bloco |
-| portões analíticos (`tests/sim/fluxo-livre`, `contato`, `giroscopio`) | física que deixou de bater com a fórmula fechada |
+| portões analíticos (`tests/sim/`: `fluxo-livre`, `contato`, `giroscopio`, `colisao`, `arena`, `arrasto-ar`) | física que deixou de bater com a fórmula fechada |
 | esquemas zod (`tests/content`) | dado sem fonte, unidade errada, peça que não existe (`arquivo → campo`) |
-| replays (`tests/replays`) | qualquer mudança no resultado dos 4 beys sozinhos, do duelo Pegasus × L-Drago e das âncoras `sem-manifold/` (física, peça ou dado), até no último bit; cenário novo = 1 linha em `src/tools/node/regerar-replays.ts` |
+| catálogo (`tests/content/catalogo.test.ts`) | `docs/parametros.md` que ficou para trás de `data/`, ou chave de tuning que a compilação resolve e o catálogo não lista |
+| replays (`tests/replays`) | qualquer mudança no resultado dos 4 beys sozinhos, do duelo Pegasus × L-Drago, do duelo no laboratório e das âncoras `sem-manifold/` (física, peça ou dado), até no último bit; cenário novo = 1 linha em `src/tools/node/regerar-replays.ts` |
+| trava de fidelidade (`tests/arquitetura/trava-fidelidade.test.ts`) | mudança nos limites de `tests/fidelidade/` sem o OK do dono (`npm run trava:fidelidade`) |
 
-Replay quebrou e a mudança na física foi de propósito: `npm run replays:regerar` e commit junto.
+`npm run portao` junta tsc, vitest e vazão antes de todo merge. Replay quebrou e a mudança na física foi de propósito: `npm run replays:regerar` e commit junto.
 
 ## Como mudar
 
 | Quero | Onde | Toca em |
 |---|---|---|
-| bey novo | `data/beys/` | 1 arquivo |
-| peça nova | `data/parts/<tipo>/` | 1 arquivo + `npm run pipeline:geometria` |
-| ponta de forma nova | `src/sim/tips/` | 1 arquivo + 1 linha em `tips/index.ts` + teste |
-| calibrar um número | `data/tuning/` | 1 linha (chave da faixa → valor) |
+| mudar um botão de jogo (lançador) | `data/arcade.ts` | 1 linha; os `design` de estádio, ponta e ar moram nos próprios arquivos de `data/` (catálogo, seção "Botões de jogo") |
+| ver todos os números | `docs/parametros.md` | só leitura (gerado); `npm run catalogo` regera |
+| calibrar um número dentro da faixa | `data/tuning/` ou o painel F1 da tela de batalha | 1 linha (chave da faixa → valor em SI) |
+| bey novo | `data/beys/` | 1 arquivo (com peças que já existem) + `npm run catalogo` + a lista de `tests/content/dados-reais.test.ts` |
+| peça nova | `data/parts/<tipo>/` | 1 arquivo + entrada em `FONTES` de `pipeline/fontes.ts` + `npm run pipeline:geometria` (e `pipeline:contornos` para roda, clear wheel e track) + `npm run catalogo` + as listas fixas de `tests/pipeline/geometrias.test.ts`, `tests/pipeline/contorno.test.ts` e `tests/content/dados-reais.test.ts` |
+| ponta de forma que já existe (`flat`, `borracha`, `bola`, `afiada`) | `data/parts/tips/` | 1 arquivo |
+| ponta de forma nova | `src/sim/tips/` | modelo + 1 linha em `tips/index.ts` + `FormaPonta` em `sim/bey-spec.ts` (contrato) + enum `forma` em `content/esquemas.ts` + teste |
+| estádio novo | `data/estadios/` | grade: arquivo + mapa de altura gerado (hoje `pipeline:estadio` só gera o do BB-10); laboratório: `lab-<id>.ts` paramétrico |
+| regra de pontuação | `data/regras.ts`; regra nova em `src/game/` | números: 1 linha; regra nova: `Regras` + `resultadoDaRodada` |
+| calibrar em lote | `npm run medir -- calibrar` | grava `data/tuning/calibracao.ts` |
 | contato novo (bey × bey, parede) | `src/sim/` | 1 arquivo + a coleta em `contatos-passo.ts` <!-- claude---(plano-fisica-v1) --> |
-| tipo de dado novo | `src/content/` | `tipos.ts` + `esquemas.ts` + rota em `carregar.ts` |
+| tipo de dado novo | `src/content/` | `tipos.ts` + `esquemas.ts` + rota em `carregar.ts` + entrada em `parametros.ts` (catálogo) |
 | ferramenta nova | `src/tools/<nome>/` | pasta própria + linha no `package.json` |
 | pasta nova em `src/` | `tests/arquitetura/fronteiras.ts` | 1 regra na tabela (e aqui) |
 
-Cada pasta tem um `LEIA-ME.md` com o que faz, do que depende e como estender.
+Mexeu em número que muda a física, ou no que o sim calcula: `npm run replays:regerar` e commite junto. Mexeu em `data/`: `npm run catalogo`.
+
+Cada pasta tem um `LEIA-ME.md` com o que faz, do que depende, os botões e como estender: `src/core/`, `src/sim/`, `src/sim/tips/`, `src/content/`,
+`src/game/`, `data/`, `data/tuning/`, `pipeline/`, `oraculo/`, `tests/`, `src/tools/` (e `diag/`, `painel/`, `visao/`, `visao/vfx/`).
+
+<!-- claude---(leia-mes) -->
+## Determinismo entre Node e navegador
+
+O sim roda nos dois, e o replay precisa dar o mesmo hash. `Math.sin/cos/atan2/...` pode diferir em 1 ulp entre versões do V8, então no caminho
+quente do `src/sim` só valem `+ − × ÷` e `Math.sqrt`. A trigonometria própria está pronta em `src/core/trig/` (Tarefa 10a), mas as chamadas
+antigas ainda não foram trocadas (Tarefa 10b). A lista do que sobra, com arquivo:linha: `src/sim/LEIA-ME.md` ("Exceções de determinismo"),
+`src/core/LEIA-ME.md` (`quat.ts`, que está no laço do tick) e `src/content/LEIA-ME.md` (compilação).
 
 <!-- claude---(infra-agentes) -->
 **Vários agentes:** papéis, regras das trilhas, fila de medição e formato dos relatórios em `docs/agentes/LEIA-ME.md`;
