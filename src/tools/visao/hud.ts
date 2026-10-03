@@ -4,6 +4,8 @@
 import type { Regras } from '../../game/placar.ts';
 import type { Fato } from '../../sim/comandos.ts';
 import { giro } from '../../sim/corpo.ts';
+import type { Corpo } from '../../sim/corpo.ts'; // claude---(fd-hud)
+import { pontaAtiva } from '../../sim/ponta-ativa.ts'; // claude---(fd-hud)
 import { DT } from '../../sim/mundo.ts';
 import type { Rodada } from './batalha.ts';
 
@@ -16,6 +18,14 @@ function descreverFato(f: Fato | undefined): string {
   if (f.tipo === 'parou') return `${LADO[f.corpo]} parou (${f.motivo})`;
   return f.tipo;
 }
+
+/** claude---(fd-hud) ponta que troca pelo giro (F:D, X:D no UB): a forma que toca o chão agora e o rpm da próxima troca */
+export function linhaDaPonta(c: Corpo): string {
+  if (!c.spec.ponta.troca) return '';
+  const p = pontaAtiva(c), rpm = (w: number): string => ((w * 60) / (2 * Math.PI)).toFixed(0);
+  return `  · ponta ${NOME_FORMA[p.forma] ?? p.forma}${p.troca ? ` (troca abaixo de ${rpm(p.troca.abaixoDe)} rpm)` : ''}`;
+}
+const NOME_FORMA: Readonly<Record<string, string>> = { flat: 'plana', afiada: 'afiada', bola: 'bola', borracha: 'BORRACHA' };
 
 function linhaDoFim(r: Rodada, regras: Regras | null): string {
   if (!regras) return 'sem regras: a rodada não termina sozinha';
@@ -37,7 +47,7 @@ export function textoHud(r: Rodada, regras: Regras | null, estado: {
     const c = r.mundo.corpos[lado]!;
     const rpm = c.ativo ? (Math.abs(giro(c)) * 60) / (2 * Math.PI) : 0;
     const modo = estado.modos?.[lado] ? `  · modo ${estado.modos[lado]} (${lado === 0 ? 'K' : 'Shift+K'})` : ''; // claude---(sistema-4d)
-    return `${LADO[lado].padEnd(8)} [${estado.indices[lado] + 1}] ${c.spec.nome}  ${rpm.toFixed(0)} rpm${c.ativo ? '' : '  (eliminado)'}${modo}`;
+    return `${LADO[lado].padEnd(8)} [${estado.indices[lado] + 1}] ${c.spec.nome}  ${rpm.toFixed(0)} rpm${c.ativo ? '' : '  (eliminado)'}${modo}${linhaDaPonta(c)}`;
   };
   return [
     linha(0),
