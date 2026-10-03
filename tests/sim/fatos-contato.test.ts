@@ -14,6 +14,7 @@ type Contato = Extract<Fato, { tipo: 'contato' }>;
 const soContatos = (fs: readonly Fato[]): Contato[] => fs.filter((f): f is Contato => f.tipo === 'contato');
 
 const banc = criarBancada(await carregarDadosNode());
+const COS_15 = Math.cos((15 * Math.PI) / 180); // claude---(pilha-assento)
 const BEYS = ['storm-pegasus-105rf', 'meteo-l-drago-lw105lf'] as const;
 
 /** O duelo de referência (semente 1) do replay, com ou sem os fatos de contato. */
@@ -88,7 +89,14 @@ describe('fato contato', () => {
         expect(c.b).toBe(-1);
         expect(c.materiais[1]).toBe('plastico');
       }
-      if (c.par === 'ponta-chao') expect(c.normal.y).toBeGreaterThan(0.5);
+      // claude---(pilha-assento) D4c: a normal da ponta sai do chão sem depender da trajetória (normal.y > 0,5 caía no lábio a 64°).
+      // Medido (disco.ts da disco-chao, 60 000 ticks): pior 9,89° em 69 327 fatos (tick 949, crista, r = 125,3 mm); não cai ao
+      // arredondamento: o ponto do fato é centro + raio·t, não o tocado, e a normal do disco perde a parte na tangente do giro.
+      if (c.par === 'ponta-chao') {
+        const nc = banc.chao.normal(c.ponto.x, c.ponto.z);
+        expect(c.normal.y).toBeGreaterThan(0);
+        expect(c.normal.x * nc.x + c.normal.y * nc.y + c.normal.z * nc.z).toBeGreaterThanOrEqual(COS_15);
+      }
     }
     // claude---(manifold) um por ponto de contato: no mesmo tick, nenhum (a, b, par, ponto) repete;
     // com o manifold um par tem até 3 pontos (cada um com o seu material), então (a, b, par) repete no máximo 3 vezes
