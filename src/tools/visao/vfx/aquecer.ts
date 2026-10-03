@@ -48,14 +48,23 @@ export function cenaDosMateriais(materiais: readonly THREE.Material[]): THREE.Sc
  */
 export async function aquecerVfx(o: { renderer: THREE.WebGLRenderer; camera: THREE.Camera; cena: THREE.Scene }, pos: PosProcesso,
   ocultas: readonly THREE.Mesh[], objeto?: THREE.Object3D): Promise<void> {
-  const { renderer, camera, cena } = o;
-  if (objeto) { subirTexturas(renderer, objeto); await aquecer(renderer, camera, cena, pos.alvo, objeto); }
+  const { renderer, camera, cena } = o, antes = renderer.info.programs?.length ?? 0;
+  if (objeto) {
+    subirTexturas(renderer, objeto);
+    await aquecer(renderer, camera, cena, pos.alvo, objeto);
+    if ((renderer.info.programs?.length ?? 0) === antes) return; // glb sem programa novo: nada a desenhar (os existentes já foram)
+  }
   else {
     await aquecer(renderer, camera, cena, pos.alvo, cena);
     await aquecer(renderer, camera, cena, pos.alvo, cenaDosMateriais(pos.materiais()));
   }
   if (objeto) cena.add(objeto);
   else for (const m of ocultas) { m.visible = true; if (m instanceof THREE.InstancedMesh) m.count = 1; }
+  // sem culling: na carga a câmera ainda não olhou para o estádio (o OrbitControls só atualiza no 1º quadro) e o frustum
+  // descartava os beys e o estádio; o 1º quadro de verdade ainda criava a variante BackSide do passe de transmissão (362 ms)
+  const culling: THREE.Object3D[] = [];
+  cena.traverse((x) => { if (x.frustumCulled) { culling.push(x); x.frustumCulled = false; } });
   pos.desenharTudo();
+  for (const x of culling) x.frustumCulled = true;
   if (objeto) cena.remove(objeto);
 }

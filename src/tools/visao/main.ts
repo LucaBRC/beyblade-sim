@@ -185,8 +185,9 @@ const nomeReplay = busca.get('replay');
     // claude---(vfx-desempenho) a 1ª rodada espera os shaders da cena e os dois glb dela: sem trava de compilação no começo
     return Promise.all([aquecida, ...(s ? s.replay.beys : idsDaRodada()).map((id) => modelos.carregar(id))]);
   })
-  .then(() => {
-    lancar(true); // claude---(visao-glb) a primeira rodada usa a semente de partida (aleatória ou ?semente=N)
-    requestAnimationFrame(quadro);
-  })
+  .then(() => lancar(true)) // claude---(visao-glb) a primeira rodada usa a semente de partida (aleatória ou ?semente=N)
+  // claude---(vfx-desempenho) e aquece de novo com os dois beys já na cena (este .then roda depois dos que põem os glb):
+  // juntos, o passe de transmissão de um desenha o outro e pede variantes que nenhum gera sozinho (362 ms medidos no 1º quadro)
+  .then(() => vfx.aquecer())
+  .then(() => requestAnimationFrame(quadro))
   .catch((e: unknown) => { hud.textContent = `replay: ${e instanceof Error ? e.message : String(e)}`; });

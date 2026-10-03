@@ -75,6 +75,11 @@ async function medir(): Promise<void> {
   try {
     await cdp('Page.enable');
     await cdp('Page.addScriptToEvaluateOnNewDocument', { source: INJETADO });
+    const cedo = arg('patch-cedo', ''); // o patch roda já no início do documento (pega a carga e o 1º quadro)
+    if (cedo) await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `(async () => { ${readFileSync(cedo, 'utf8')}
+})()` });
+    const perfilar = async (): Promise<void> => { await cdp('Profiler.enable'); await cdp('Profiler.setSamplingInterval', { interval: 200 }); await cdp('Profiler.start'); };
+    if (perfil && passoPerfil === -1) await perfilar(); // -1: desde a navegação até o fim do 1º passo (a carga e o 1º quadro)
     await cdp('Page.navigate', { url });
     let pronto = false;
     for (let i = 0; i < 120 && !pronto; i++) { await dormir(500); pronto = await avaliar(`document.body.innerText.includes('rpm')`) === true; }
@@ -86,13 +91,13 @@ async function medir(): Promise<void> {
     const tecla = (code: string, shift: boolean): Promise<unknown> =>
       avaliar(`window.dispatchEvent(new KeyboardEvent('keydown', { code: '${code}', shiftKey: ${shift} })); true`);
     for (const [i, p] of passos.entries()) {
-      if (perfil && i === passoPerfil) { await cdp('Profiler.enable'); await cdp('Profiler.setSamplingInterval', { interval: 200 }); await cdp('Profiler.start'); }
+      if (perfil && i === passoPerfil) await perfilar();
       for (const t of p.teclas) await tecla(t, false);
       await tecla('KeyR', true);
       console.log(p.nome.padEnd(14), JSON.stringify(await avaliar(`window.__medir(${seg})`)));
     const c = await avaliar('(window.__compilas ?? []).splice(0)') as unknown[]; // compila.js
     if (c.length) console.log('  programas novos:', JSON.stringify(c));
-      if (perfil && i === passoPerfil) writeFileSync(perfil, JSON.stringify((await cdp('Profiler.stop') as { result: { profile: unknown } }).result.profile));
+      if (perfil && i === Math.max(0, passoPerfil)) writeFileSync(perfil, JSON.stringify((await cdp('Profiler.stop') as { result: { profile: unknown } }).result.profile));
     }
   } finally {
     sock.close();
