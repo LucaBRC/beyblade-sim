@@ -23,6 +23,9 @@ import { contatosEntreBeys } from './manifold-beys.ts';
 // claude---(fatos-contato) rótulo de cada contato (par e materiais), no índice dele, para o fato 'contato'
 import { materialDaPonta } from './fatos-contato.ts';
 import type { RotuloContato } from './fatos-contato.ts';
+// claude---(arena-lab) parede analítica do estádio de laboratório (só existe num chão criado por chao-lab.ts)
+import { paredeDoChao } from './chao-lab.ts';
+import { contatosParede } from './contato-parede.ts';
 
 export interface ParDoPasso extends Grupo {
   readonly i: number;
@@ -62,6 +65,7 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
   const grupos: Grupo[] = [];
   const rotulos: RotuloContato[] = [];
   const n = m.corpos.length;
+  const parede = paredeDoChao(m.chao); // claude---(arena-lab) null no BB-10: nada muda
   for (const c of ativos) {
     const ponta = contatoDaPonta(c, m.chao);
     if (ponta) {
@@ -80,6 +84,16 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
     }
     marcarParMacio(contatos, inicio); // claude---(f2b-ligar)
     if (rodas.length) grupos.push({ chave: n * n + m.corpos.indexOf(c), inicio, fim: contatos.length });
+    // claude---(arena-lab) contorno × parede: grupo próprio (chave n² + n + i), com o μ e o e da parede
+    if (parede) {
+      const ini = contatos.length;
+      for (const k of contatosParede(c, parede, m.contato, dt)) {
+        contatos.push(contatoDoContorno(c, k, parede.contato[k.material]));
+        if (emitir) rotulos[contatos.length - 1] = { par: 'roda-chao', materiais: [k.material, 'plastico'] };
+        if (k.profundidade > 0) tocaRoda.add(c);
+      }
+      if (contatos.length > ini) grupos.push({ chave: n * n + n + m.corpos.indexOf(c), inicio: ini, fim: contatos.length });
+    }
   }
   // claude---(sim-beys) bey × bey, depois dos contatos com o chão
   const pares: ParDoPasso[] = [];

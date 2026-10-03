@@ -1,6 +1,8 @@
 // claude---(manifold)
 // Com o manifold e o warm start desligados, o duelo de referência dá os hashes de antes do manifold
 // (sem-manifold/duelo-pegasus-ldrago.json é o replay do master 3b33e0d, regerado lá, sem o manifold): contornos reais, chão em grade e arena.
+// claude---(disco-chao) regerado na trilha disco-chao (ponta plana nova); com o disco antigo trocado em memória, o
+// arquivo de 3b33e0d continuava igual bit a bit, então o caminho sem manifold não mudou.
 // claude---(f2b-ligar) reancorado com o atrito em bloco (atrito-bloco.ts), com manifold e warm start desligados: com o grampo
 // radial de volta no lugar do atritoDisco, o JSON antigo passava bit a bit (o atrito é a única diferença).
 // claude---(f2b-ligar) e sem o contato macio (sem a elasticidade em data/fisica.ts, nenhum par é macio): o caminho

@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **97** parâmetros (beys 42, materiais 24, estadio 13, fisica 3, regras 3, vfx 9, arcade 3).
+Total: **133** parâmetros (beys 42, materiais 24, estadio 49, fisica 3, regras 3, vfx 9, arcade 3).
 
 ## Beys e peças
 
@@ -106,6 +106,42 @@ Escala, margem de saída, Tornado Ridge e contato do contorno com a tigela (`dat
 | `estadios.bb10.crista.raio` | 0.125 | m | 125 mm | — | fandom: Beystadium Attack Type | `data/estadios/bb10.ts` | não |
 | `estadios.bb10.escala` | 1 | – | — | — | dump-3ds: bb_1 | `data/estadios/bb10.ts` | não |
 | `estadios.bb10.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: arcade: margem além da parede até contar como fora | `data/estadios/bb10.ts` | sim |
+| `estadios.lab-padrao.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.cristas.0.altura` | 0.002 | m | 2 mm [1–3] | [0.001, 0.003] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.cristas.0.entalhes.0.angulo` | 0 | rad | 0 ° [0–0] | [0, 0] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.cristas.0.entalhes.0.borda` | 0.0698132 | rad | 4 ° [2–6] | [0.0349066, 0.10472] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.cristas.0.entalhes.0.largura` | 0.349066 | rad | 20 ° [15–25] | [0.261799, 0.436332] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.cristas.0.largura` | 0.018 | m | 18 mm [16–20] | [0.016, 0.02] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.cristas.0.raio` | 0.19 | m | 190 mm [180–200] | [0.18, 0.2] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.aberturas.fase` | 1.0472 | rad | 60 ° [60–60] | [1.0472, 1.0472] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.aberturas.largura` | 0.279253 | rad | 16 ° [14–18] | [0.244346, 0.314159] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.aberturas.numero` | 3 | – | — | — | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | não |
+| `estadios.lab-padrao.parede.altura` | 0.045 | m | 45 mm [40–50] | [0.04, 0.05] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.blocos.altura` | 0.07 | m | 70 mm [60–80] | [0.06, 0.08] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.blocos.fase` | 0.523599 | rad | 30 ° [30–30] | [0.523599, 0.523599] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.blocos.largura` | 0.139626 | rad | 8 ° [6–10] | [0.10472, 0.174533] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.blocos.numero` | 6 | – | — | — | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | não |
+| `estadios.lab-padrao.parede.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.espessura` | 0.02 | m | 20 mm [15–25] | [0.015, 0.025] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.inclinacao` | 1.5708 | rad | 90 ° [90–90] | [1.5708, 1.5708] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.perfil.concordancia` | 0.01 | m | 10 mm [5–15] | [0.005, 0.015] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.perfil.inclinacao` | 0.0523599 | rad | 3 ° [2–4] | [0.0349066, 0.0698132] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.perfil.raioDisco` | 0.08 | m | 80 mm [60–100] | [0.06, 0.1] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.raioPiso` | 0.3 | m | 300 mm [280–320] | [0.28, 0.32] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
 
 ## Física
 
@@ -155,7 +191,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (23).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (49).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -169,6 +205,32 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `estadios.bb10.crista.altura` | 0.00212 | m | 2.12 mm [1.5–3] | [0.0015, 0.003] | design: worldbeyblade.org Thread-The-Tornado-Ridge-height-in-select-stadiums | `data/estadios/bb10.ts` | sim, com tuning |
 | `estadios.bb10.crista.largura` | 0.006 | m | 6 mm [3–9] | [0.003, 0.009] | design: suposição: seção da crista sem fonte | `data/estadios/bb10.ts` | sim, com tuning |
 | `estadios.bb10.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: arcade: margem além da parede até contar como fora | `data/estadios/bb10.ts` | sim |
+| `estadios.lab-padrao.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.cristas.0.altura` | 0.002 | m | 2 mm [1–3] | [0.001, 0.003] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.cristas.0.entalhes.0.angulo` | 0 | rad | 0 ° [0–0] | [0, 0] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.cristas.0.entalhes.0.borda` | 0.0698132 | rad | 4 ° [2–6] | [0.0349066, 0.10472] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.cristas.0.entalhes.0.largura` | 0.349066 | rad | 20 ° [15–25] | [0.261799, 0.436332] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.cristas.0.largura` | 0.018 | m | 18 mm [16–20] | [0.016, 0.02] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.cristas.0.raio` | 0.19 | m | 190 mm [180–200] | [0.18, 0.2] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.aberturas.fase` | 1.0472 | rad | 60 ° [60–60] | [1.0472, 1.0472] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.aberturas.largura` | 0.279253 | rad | 16 ° [14–18] | [0.244346, 0.314159] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.aberturas.numero` | 3 | – | — | — | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | não |
+| `estadios.lab-padrao.parede.altura` | 0.045 | m | 45 mm [40–50] | [0.04, 0.05] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.blocos.altura` | 0.07 | m | 70 mm [60–80] | [0.06, 0.08] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.blocos.fase` | 0.523599 | rad | 30 ° [30–30] | [0.523599, 0.523599] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.blocos.largura` | 0.139626 | rad | 8 ° [6–10] | [0.10472, 0.174533] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.blocos.numero` | 6 | – | — | — | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | não |
+| `estadios.lab-padrao.parede.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.espessura` | 0.02 | m | 20 mm [15–25] | [0.015, 0.025] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.parede.inclinacao` | 1.5708 | rad | 90 ° [90–90] | [1.5708, 1.5708] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.perfil.concordancia` | 0.01 | m | 10 mm [5–15] | [0.005, 0.015] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.perfil.inclinacao` | 0.0523599 | rad | 3 ° [2–4] | [0.0349066, 0.0698132] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.perfil.raioDisco` | 0.08 | m | 80 mm [60–100] | [0.06, 0.1] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.lab-padrao.raioPiso` | 0.3 | m | 300 mm [280–320] | [0.28, 0.32] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
 | `fisica.arFormato` | 2.82843 | – | — | [1, 8] | design: multiplicador de formato sobre o disco liso (limite inferior) | `data/fisica.ts` | sim |
 | `vfx.deslizamentoMinimoMs` | 0.1351 | m/s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `vfx.forcaEstadio.forte` | 1.561 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
@@ -186,6 +248,6 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 ## Lacunas
 
 - **Sem fonte** (3): `regras.pontosParaVencer`, `regras.pontosRingOut`, `regras.pontosSleepOut`.
-- **Escolha de jogo sem faixa** (9): `vfx.deslizamentoMinimoMs`, `vfx.forcaEstadio.forte`, `vfx.forcaEstadio.fortissimo`, `vfx.forcaEstadio.leve`, `vfx.forcaEstadio.medio`, `vfx.impulsoBeyBey.forte`, `vfx.impulsoBeyBey.fortissimo`, `vfx.impulsoBeyBey.leve`, `vfx.impulsoBeyBey.medio`.
+- **Escolha de jogo sem faixa** (11): `estadios.lab-padrao.parede.aberturas.numero`, `estadios.lab-padrao.parede.blocos.numero`, `vfx.deslizamentoMinimoMs`, `vfx.forcaEstadio.forte`, `vfx.forcaEstadio.fortissimo`, `vfx.forcaEstadio.leve`, `vfx.forcaEstadio.medio`, `vfx.impulsoBeyBey.forte`, `vfx.impulsoBeyBey.fortissimo`, `vfx.impulsoBeyBey.leve`, `vfx.impulsoBeyBey.medio`.
 - Medidas únicas (fonte real, sem faixa) não são lacuna: o valor é o medido.
 - Geradas pelo pipeline, fora desta lista: 20 geometrias, 12 contornos, 1 mapa(s) de altura.

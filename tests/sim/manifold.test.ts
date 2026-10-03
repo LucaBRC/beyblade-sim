@@ -23,15 +23,16 @@ import { specTeste, lancamentoParado } from './apoio.ts';
 const rodar = (m: ReturnType<typeof cenaHashDesligado>, ticks: number) => { for (let i = 0; i < ticks; i++) passo(m); };
 
 describe('manifold: desligado e determinismo', () => {
-  // claude---(f2b-ligar) reancorado: o sim de antes do manifold (master 3b33e0d: '2e939106' / 'ddb0490c') mais o atrito em
-  // bloco (atrito-bloco.ts). Com o grampo radial de volta no lugar do atritoDisco, os hashes antigos passavam: o atrito é a
-  // única diferença.
-  it('manifold e warm start desligados: o hash é o do master sem manifold com o atrito em bloco', () => {
+  // claude---(disco-chao) refeito com a ponta plana contra o chão de verdade (física nova de propósito); com o
+  // disco antigo trocado em memória, esta cena ainda dá 2e939106 / ddb0490c, os do master 3b33e0d
+  // claude---(f2b-ligar) mais o atrito em bloco (atrito-bloco.ts): reancorado no merge com a disco-chao. Com o grampo
+  // radial de volta no lugar do atritoDisco, o merge dá 2db63792 / 5210a87d, os da disco-chao: o atrito é a única diferença
+  it('manifold e warm start desligados: o hash é o do sim sem manifold (master 3b33e0d + disco-chao + atrito em bloco)', () => {
     const m = cenaHashDesligado({ manifold: false, warmStart: false });
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('98b5a4e5');
+    expect(hashMundo(m)).toBe('4b366543');
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('6c4285b3');
+    expect(hashMundo(m)).toBe('a87a4f44');
   });
 
   it('padrão (manifold ligado, warm start desligado): duas execuções dão o mesmo hash, e o manifold muda o resultado', () => {
@@ -41,7 +42,7 @@ describe('manifold: desligado e determinismo', () => {
     rodar(a, 2000);
     rodar(b, 2000);
     expect(hashMundo(a)).toBe(hashMundo(b));
-    expect(hashMundo(a)).not.toBe('6c4285b3'); // claude---(f2b-ligar) o desligado reancorado
+    expect(hashMundo(a)).not.toBe('a87a4f44'); // claude---(disco-chao) claude---(f2b-ligar) o desligado reancorado
   });
 
   it('com warm start ligado: duas execuções dão o mesmo hash, diferente do padrão', () => {
