@@ -70,9 +70,11 @@ export type Fato =
    * Opcional (OpcoesMundo.fatosContato): um por contato ativo (jn > 0), a cada N ticks; só saída, não muda o sim.
    * a e b = índices dos corpos (b = −1: o estádio); normal de b para a. forca = jn/dt, N. deslizamento = |v_t| no
    * ponto depois de resolvido, m/s. giroRelativo = (ω_a − ω_b)·normal, rad/s. materiais = [de a, de b]; no chão, plástico.
+   * claude---(crista-normal) ponto = onde o impulso é aplicado (na ponta plana, o centro de pressão, centro + raio·t);
+   * tocado = onde a superfície é tocada (a normal é a do chão ali). Sem esse conceito (bey × bey, roda, bola), tocado = ponto.
    */
   | {
       readonly tick: number; readonly tipo: 'contato'; readonly a: number; readonly b: number; readonly par: ParDeContato;
-      readonly ponto: Vec3; readonly normal: Vec3; readonly forca: number; readonly deslizamento: number;
+      readonly ponto: Vec3; readonly tocado: Vec3; readonly normal: Vec3; readonly forca: number; readonly deslizamento: number;
       readonly giroRelativo: number; readonly materiais: readonly [Material, Material];
     };

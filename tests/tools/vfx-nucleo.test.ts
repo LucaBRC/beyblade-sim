@@ -23,7 +23,7 @@ function pronto() {
   return { rodada, nucleo };
 }
 const contato = (par: 'ponta-chao' | 'roda-chao' | 'bey-bey', forca: number, deslizamento: number, materiais: readonly ['metal' | 'plastico' | 'borracha', 'metal' | 'plastico' | 'borracha'], tick = 1): Fato => ({
-  tick, tipo: 'contato', a: 0, b: par === 'bey-bey' ? 1 : -1, par, ponto: v(0, 0.01, 0), normal: v(0, 1, 0), forca, deslizamento, giroRelativo: 0, materiais,
+  tick, tipo: 'contato', a: 0, b: par === 'bey-bey' ? 1 : -1, par, ponto: v(0, 0.01, 0), tocado: v(0, 0.01, 0), normal: v(0, 1, 0), forca, deslizamento, giroRelativo: 0, materiais, // claude---(crista-normal) tocado
 });
 /** Entrega os fatos como se fossem do tick 1 e roda um quadro do render com o sim já adiante. */
 function rodar(fatos: Fato[], choques: Choque[] = []) {

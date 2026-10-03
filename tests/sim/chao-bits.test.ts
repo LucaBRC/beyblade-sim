@@ -74,10 +74,22 @@ describe('chão: otimização sem mudar bits', () => {
   });
 
   for (const id of dados.estadios.keys()) {
-    it(`estádio ${id}: ${PONTOS} pontos, 0 diferenças`, () => {
-      const g = compilarEstadio(id, dados);
+    it(`estádio ${id}: ${PONTOS} pontos, 0 diferenças (sem o ressalto)`, () => {
+      const { ressalto: _fora, ...g } = compilarEstadio(id, dados); // claude---(crista-normal) o congelado não conhece o ressalto
       const r = compararBits(criarChaoGrade(g), criarChaoGradeCongelado(g), pontos(g, 12345));
       expect(r.total).toBeGreaterThanOrEqual(PONTOS);
+      expect(r.difs).toBe(0);
+    });
+    // claude---(crista-normal) com o ressalto, longe do anel (|r − raio| > flanco + 2 passos) nada muda
+    it(`estádio ${id}: com o ressalto, 0 diferenças longe da crista`, () => {
+      const g = compilarEstadio(id, dados);
+      const c = g.ressalto;
+      const longe = pontos(g, 12345).filter(([x, z]) => {
+        if (!c || !Number.isFinite(x) || !Number.isFinite(z)) return true;
+        const r = Math.sqrt(x * x + z * z);
+        return r < c.raio - c.flancoDentro - 2 * g.passo || r > c.raio + c.flancoFora + 2 * g.passo;
+      });
+      const r = compararBits(criarChaoGrade(g), criarChaoGradeCongelado(g), longe);
       expect(r.difs).toBe(0);
     });
   }

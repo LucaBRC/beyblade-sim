@@ -56,6 +56,7 @@ export const disco: TipModel = {
     const raioContato = a * (1 - t) + (raioGiro / GIRO_PURO.uniforme) * t;
     return {
       ponto: add(centro, scale(raio, t)), // claude---(disco-chao) do centro (em pé) ao ponto tocado (na borda)
+      tocado: fundo, // claude---(crista-normal) onde a normal sai do chão (o fato o mostra; o solver não lê)
       normal,
       profundidade,
       raioGiro: GIRO_PURO.uniforme * raioContato,

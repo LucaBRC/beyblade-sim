@@ -3,6 +3,8 @@
 
 Matemática que o sim, o content e o pipeline dividem: vetor (`vec3.ts`), quatérnio (`quat.ts`), PRNG com semente (`prng.ts`),
 hash de estado (`hash.ts`), o assento das peças e a pilha do bey (abaixo) e a trigonometria própria (`trig/`, abaixo).
+<!-- claude---(crista-normal) --> `ressalto.ts`: o relevo da Tornado Ridge (smoothstep, só + − × ÷) e a derivada radial; o content
+o soma na grade e o chão (`src/sim/chao-grade.ts`) o soma analítico na consulta.
 
 ## Fronteira
 

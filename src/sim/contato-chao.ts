@@ -19,7 +19,7 @@ export function contatoDaPonta(c: Corpo, chao: Chao): ContatoImpulso | null {
   const k = MODELOS[c.spec.ponta.forma].contato(c, chao);
   if (!k) return null;
   return {
-    a: c, b: null, ponto: k.ponto, normal: k.normal, profundidade: k.profundidade,
+    a: c, b: null, ponto: k.ponto, tocado: k.tocado, normal: k.normal, profundidade: k.profundidade, // claude---(crista-normal) tocado (só saída)
     atrito: c.spec.ponta.atrito, restituicao: c.spec.restituicao, raioGiro: raioGiroEfetivo(c.spec.ponta, k.raioGiro),
     contensou: { raio: k.raioContato, pressao: k.pressao, tetoGiro: tetoGiro(c.spec.ponta) }, // claude---(contensou)
   };
