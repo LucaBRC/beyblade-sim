@@ -40,4 +40,11 @@ export default {
 3. **Pela calibração:** `npm run medir -- calibrar` (fila comum; mede contra `src/tools/calibrar/alvos.ts`) grava `calibracao.ts`.
    Atenção: ela sobrescreve o arquivo inteiro, inclusive o que você salvou nele pelo painel.
 
+<!-- claude---(ajustes) -->
+## Perfis (`perfis/`)
+
+`perfis/<nome>.ts` (mesmo formato) e `perfis/_ativo.ts` (`{ nome: 'x' | null }`) são escritos pela janela de ajustes (F2). **Não entram em
+`Dados.tuning`:** só a batalha põe o perfil ativo por cima (camada do `Painel`, via `perfilAtivoDe` de `src/content/perfis.ts`). Testes, replays e a calibração não os veem.
+Detalhes: `src/tools/ajustes/LEIA-ME.md`.
+
 Tuning não é lugar de escolha de jogo nova: botão novo nasce como `faixa` em `data/` (veja `data/LEIA-ME.md`) e só então ganha valor aqui.

@@ -20,6 +20,7 @@ diagnósticos, catálogo e a infraestrutura de trabalho com vários agentes. Fic
 | `npm run bench -- <a> <b> [-n 200]` | `bancada/bench.ts` | N sementes do mesmo duelo (medida pesada: `npm run medir -- bench …`) |
 | `npm run dev` | `visao/` | tela de batalha, laboratório e painel F1: ver `visao/LEIA-ME.md` |
 | `npm run dev` + **J** na batalha | `painel-arcade/` | janela dos botões arcade, ao lado da batalha (`painel-arcade/LEIA-ME.md`) <!-- claude---(janela-arcade) --> |
+| `npm run dev` + **F2** na batalha | `ajustes/` | janela de ajustes: todo o catálogo, busca, restaurar e perfis (`ajustes/LEIA-ME.md`) <!-- claude---(ajustes) --> |
 | `npm run catalogo` | `catalogo/` | gera `docs/parametros.md` a partir de `data/` |
 | `npm run replays:regerar` | `node/regerar-replays.ts` | refaz `tests/replays/*.json` (só quando a física mudou de propósito) |
 | `npm run determinismo:navegador` | `determinismo/` | roda os replays no navegador e confere os hashes |
