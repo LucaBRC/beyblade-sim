@@ -37,7 +37,7 @@ export interface Parametro {
 
 /** Unidade SI por campo. Campo novo sem unidade aqui = erro (obriga a escolher). `1` = adimensional. */
 const UNIDADES: Record<string, string> = {
-  massa: 'kg', raio: 'm', raioGiro: 'm', raioInterno: 'm', altura: 'm', largura: 'm', alturaDaRoda: 'm', margemFora: 'm',
+  massa: 'kg', raio: 'm', raioGiro: 'm', raioInterno: 'm', altura: 'm', flancoDentro: 'm', flancoFora: 'm', alturaDaRoda: 'm', margemFora: 'm', // claude---(crista-ressalto)
   atrito: '1', atritoInterno: '1', restituicao: '1', escoamento: 'm/s', arFormato: '1', escala: '1',
   anguloTransicaoFlat: 'rad', lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1',
   pontosRingOut: 'pontos', pontosSleepOut: 'pontos', pontosParaVencer: 'pontos',
@@ -113,7 +113,8 @@ export function listarParametros(dados: Dados): Parametro[] {
     if (e.crista) {
       add(`${base}.crista.raio`, e.crista.raio, 'estadio', arq, 'raio');
       add(`${base}.crista.altura`, e.crista.altura, 'estadio', arq, 'altura');
-      add(`${base}.crista.largura`, e.crista.largura, 'estadio', arq, 'largura');
+      add(`${base}.crista.flancoDentro`, e.crista.flancoDentro, 'estadio', arq, 'flancoDentro'); // claude---(crista-ressalto)
+      add(`${base}.crista.flancoFora`, e.crista.flancoFora, 'estadio', arq, 'flancoFora');
     }
     for (const mat of ['metal', 'plastico', 'borracha'] as const) par(`${base}.contato.${mat}`, e.contato[mat], 'estadio', arq);
   }

@@ -93,7 +93,8 @@ describe('fato contato', () => {
     const porPar = new Map<string, number>();
     for (const c of cs) { const k = `${c.tick}/${c.a}/${c.b}/${c.par}`; porPar.set(k, (porPar.get(k) ?? 0) + 1); }
     expect(Math.max(...porPar.values())).toBeLessThanOrEqual(3);
-    expect(Math.max(...porPar.values())).toBeGreaterThanOrEqual(2); // houve par com 2+ pontos ativos no mesmo tick
+    // claude---(fatos-multiponto) o '>= 2 pontos no mesmo tick' saiu daqui: no duelo dependia da trajetória (1º par multiponto: tick 5303 → 27797
+    // com a crista em ressalto). Agora é conferido, sem afrouxar, na cena garantida de fatos-multiponto.test.ts
   });
 
   it('bey parado em pé na ponta flat: um contato ponta-chao com força normal = m·g (±2%)', () => {

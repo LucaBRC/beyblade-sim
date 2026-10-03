@@ -45,14 +45,17 @@ export interface Bey {
   readonly alturaDaRoda: Valor;
 }
 
-/** Tornado Ridge: crista anelar de perfil cosseno elevado (ver crista.ts). */
+/** Tornado Ridge: crista anelar em ressalto, subida curta por dentro e descida longa por fora (ver crista.ts). */
 export interface Crista {
   /** raio do centro da crista, m */
   readonly raio: Medida;
   /** altura do pico, m */
   readonly altura: Faixa;
-  /** largura da base, m */
-  readonly largura: Faixa;
+  // claude---(crista-ressalto)
+  /** largura da subida, do lado do centro, m */
+  readonly flancoDentro: Faixa;
+  /** largura da descida, do lado de fora, m */
+  readonly flancoFora: Faixa;
 }
 
 export interface Estadio {
