@@ -22,7 +22,7 @@ describe.skipIf(!existsSync(PASTA))('pilha × STL do bey montado', () => {
       const l = limites(lerStl(readFileSync(join(PASTA, `${nome}.STL`))).triangulos);
       const { geos } = geometriasDoBey(id, dados);
       const dy = pilhaDoBey(id, dados);
-      const topo = Math.max(...(Object.keys(dy) as (keyof typeof dy)[]).map((c) => geos[c].yMax + dy[c])) * 1000;
+      const topo = Math.max(...(Object.keys(dy) as (keyof typeof dy)[]).map((c) => geos[c]!.yMax + dy[c]!)) * 1000; // claude---(sistema-4d) track opcional
       erros[id] = topo - (l.max[1] - l.min[1]);
       console.log(`${id}: altura ${topo.toFixed(2)} mm, STL ${(l.max[1] - l.min[1]).toFixed(3)} mm, erro ${erros[id]!.toFixed(2)} mm`);
     }

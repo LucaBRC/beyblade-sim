@@ -8,6 +8,7 @@ import type { ChavePar } from '../sim/materiais.ts'; // claude---(content-1b)
 import { esquemaPerfil } from './esquema-perfil.ts'; // claude---(pilha-assento)
 import { esquemasMacio } from './esquema-macio.ts'; // claude---(f2b-ligar)
 import { esquemaRestituicao } from './esquema-restituicao.ts'; // claude---(restituicao-rapier)
+import { esquemaPonta } from './esquema-ponta.ts'; // claude---(sistema-4d)
 import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, ParMaterial, Regras, Tip, Track } from './tipos.ts';
 
 const texto = z.string().min(1);
@@ -50,16 +51,7 @@ const pecaBase = {
   modelo: z.string().optional(),
 };
 
-export const esquemaTip: z.ZodType<Tip> = z.strictObject({
-  ...pecaBase,
-  forma: z.enum(['flat', 'borracha', 'bola', 'afiada']),
-  raio: esquemaValor,
-  atrito: esquemaValor,
-  raioGiro: esquemaValor,
-  solta: z.boolean().optional(),
-  atritoInterno: esquemaValor.optional(), // claude---(content-1b)
-  raioInterno: esquemaValor.optional(),
-});
+export const esquemaTip: z.ZodType<Tip> = esquemaPonta(pecaBase, esquemaValor, medidaPositiva); // claude---(sistema-4d) esquema-ponta.ts
 export const esquemaTrack: z.ZodType<Track> = z.strictObject({ ...pecaBase, altura: medidaPositiva('altura') });
 export const esquemaMetalWheel: z.ZodType<MetalWheel> = z.strictObject(pecaBase);
 export const esquemaClearWheel: z.ZodType<ClearWheel> = z.strictObject(pecaBase);
@@ -69,7 +61,7 @@ export const esquemaBey: z.ZodType<Bey> = z.strictObject({
   id: texto,
   nome: texto,
   sentido: z.enum(['direita', 'esquerda']),
-  pecas: z.strictObject({ face: texto, clearWheel: texto, metalWheel: texto, track: texto, tip: texto }),
+  pecas: z.strictObject({ face: texto, clearWheel: texto, metalWheel: texto, track: texto.optional(), tip: texto }), // claude---(sistema-4d) sem track: fundo 4D
   alturaDaRoda: esquemaValor,
 });
 

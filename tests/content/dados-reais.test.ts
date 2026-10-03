@@ -14,11 +14,12 @@ const alturasProntas = existsSync(join(raiz, 'data', 'estadios', 'bb10.alturas.g
 const mm = (x: number) => x * 1000;
 
 describe('dados reais do slice', () => {
-  it('os 27 contornos gerados carregam; só a L-Drago II tem borracha', async () => { // claude---(beys-novos)
+  it('os 29 contornos gerados carregam; só a L-Drago II tem borracha', async () => { // claude---(beys-novos) claude---(sistema-4d)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros.filter((e) => e.startsWith('data/contornos/'))).toEqual([]);
     expect([...dados.contornos.keys()].sort()).toEqual([
-      'cw-bull', 'cw-eagle', 'cw-l-drago-ii', 'cw-leone', 'cw-libra', 'cw-pegasus', 'cw-pegasus-ii', 'cw-sagittario', 'cw-unicorno',
+      'bo-x-d', // claude---(sistema-4d) o fundo 4D tem contorno
+      'cw-bull', 'cw-eagle', 'cw-l-drago-ii', 'cw-leone', 'cw-libra', 'cw-nemesis', 'cw-pegasus', 'cw-pegasus-ii', 'cw-sagittario', 'cw-unicorno',
       'cw-wolf',
       'mw-dark', 'mw-earth', 'mw-flame', 'mw-galaxy', 'mw-meteo', 'mw-ray', 'mw-rock', 'mw-storm',
       'tr-105', 'tr-145', 'tr-c145', 'tr-d125', 'tr-df145', 'tr-h145', 'tr-lw105', 'tr-t125', 'tr-w105',
@@ -38,7 +39,7 @@ describe('dados reais do slice', () => {
       const { face, clearWheel, metalWheel, track, tip } = bey.pecas;
       const somaPecas =
         dados.faces.get(face)!.massa.si + dados.clearWheels.get(clearWheel)!.massa.si +
-        dados.metalWheels.get(metalWheel)!.massa.si + dados.tracks.get(track)!.massa.si +
+        dados.metalWheels.get(metalWheel)!.massa.si + (track !== undefined ? dados.tracks.get(track)!.massa.si : 0) + // claude---(sistema-4d) fundo 4D
         dados.tips.get(tip)!.massa.si;
       const spec = compilarBey(bey.id, dados);
       linhas.push([
@@ -55,12 +56,15 @@ describe('dados reais do slice', () => {
 
     for (const { spec, somaPecas } of casos) {
       expect(Math.abs(spec.massa - somaPecas) * 1000).toBeLessThan(0.01);
-      expect(spec.massa * 1000).toBeGreaterThan(34);
-      expect(spec.massa * 1000).toBeLessThan(41);
+      // claude---(sistema-4d) os 4D (fundo 4D, sem track) são outra classe: roda 4D de 41–51 g (Fandom), bey de 52–63 g;
+      // os limites dos beys de track ficam como estavam
+      const quatroD = !dados.beys.get(spec.id)!.pecas.track;
+      expect(spec.massa * 1000).toBeGreaterThan(quatroD ? 50 : 34);
+      expect(spec.massa * 1000).toBeLessThan(quatroD ? 65 : 41);
       expect(spec.I3).toBeGreaterThan(6e-6);
-      expect(spec.I3).toBeLessThan(1.5e-5);
+      expect(spec.I3).toBeLessThan(quatroD ? 2.5e-5 : 1.5e-5);
       expect(spec.I1).toBeGreaterThan(3e-6);
-      expect(spec.I1).toBeLessThan(1.2e-5);
+      expect(spec.I1).toBeLessThan(quatroD ? 1.5e-5 : 1.2e-5);
       expect(mm(spec.l)).toBeGreaterThan(14);
       expect(mm(spec.l)).toBeLessThan(24); // altura da roda (até 18 mm) + centro da roda (~4 mm)
       expect(mm(spec.roda.raio)).toBeGreaterThan(20);

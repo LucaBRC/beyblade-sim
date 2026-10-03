@@ -1,5 +1,5 @@
 // claude---(pipeline-malhas)
-// uso: node pipeline/medir-malhas.ts [--workers N]  → escreve data/geometria/<id>.gerado.ts e imprime a tabela.
+// uso: node pipeline/medir-malhas.ts [--workers N] [--so id1,id2]  → escreve data/geometria/<id>.gerado.ts e imprime a tabela.
 // claude---(massa-aberta) as peças rodam em worker_threads (padrão: núcleos − 1; 0 = serial); o resultado é o
 // mesmo, e a ordem dos arquivos e da tabela é a de FONTES.
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -56,11 +56,15 @@ mkdirSync(pasta, { recursive: true });
 // claude---(massa-aberta) tabela com método, abertura, fração incerta e tempo
 console.log(`${workers === 0 ? 'serial' : `${workers} workers`}\nid              | método     | vol cm³ | yMin..yMax mm | raioMax mm | centro x,z mm | abertura | incerta | s`);
 // claude---(massa-aberta)
-const ids = FONTES.map((f) => f.id);
+// claude---(sistema-4d) --so id1,id2 mede só essas peças (as outras ficam como estão; a medida toda leva ~7 min)
+const so = process.argv.indexOf('--so');
+const escolhidas = so < 0 ? FONTES : FONTES.filter((f) => (process.argv[so + 1] ?? '').split(',').includes(f.id));
+if (escolhidas.length === 0) throw new Error('--so: nenhuma peça de FONTES com esses ids');
+const ids = escolhidas.map((f) => f.id);
 const medidas: MedidaGeometria[] = workers === 0
   ? ids.map(medirPorId)
   : await mapaParalelo<string, MedidaGeometria>(new URL('./geometria-trabalhador.ts', import.meta.url), ids, workers);
-FONTES.forEach((f, k) => { // claude---(massa-aberta)
+escolhidas.forEach((f, k) => { // claude---(massa-aberta)
   const { geometria: g, abertura, fracaoIncerta, segundos } = medidas[k]!;
   writeFileSync(join(pasta, `${f.id}.gerado.ts`), codigo(g));
   console.log([

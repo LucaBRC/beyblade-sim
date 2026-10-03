@@ -59,6 +59,14 @@ O valor efetivo é o do `tuning/`, se houver, ou o meio da faixa.
 4. `npm run catalogo`. Três testes fixam a lista de peças e mudam junto: `tests/pipeline/geometrias.test.ts` (`MASSA_G`, a massa real de cada id de `FONTES`),
    `tests/pipeline/contorno.test.ts` (a lista `RODAS`: rodas, clear wheels e tracks) e `tests/content/dados-reais.test.ts` (a lista dos contornos e a dos beys). claude---(earth-eagle) as contagens ficam nas listas dos testes, não aqui. Os de `tests/pipeline/` pulam sem o acervo.
 
+<!-- claude---(sistema-4d) -->
+**Fundo 4D** (X:D, F:D: ponta e track numa peça só): a ponta ganha `fundo4d: { contornoAcimaDe }` e o bey fica **sem `track`** em `pecas`.
+A pilha não tem track (a ponta fica com o fundo em 0 e a roda no `alturaDaRoda`, que é o hR em que a roda encosta no fundo: folga 0
+pela pilha, como o track encosta na roda). O contorno de colisão do fundo entra só acima de `contornoAcimaDe` (abaixo é a ponta, que toca pelo
+modelo de `src/sim/tips/`). Na `pipeline/fontes.ts`, a fonte leva `fundo4d: true` para o `pipeline:contornos` gerar o contorno dela.
+Bey sem track com ponta comum, ou fundo 4D com track, é erro de carga em `pecas.track`. Hoje há o contorno e a geometria do `bo-x-d`, mas nenhum
+bey 4D: as rodas 4D do dump (MW_Diablo, MW_Cosmic_m) são as versões HWS ocas do Beyblade: Evolution e não passam na densidade.
+
 **Ponta de forma nova** (que o sim ainda não conhece): além do arquivo da peça, uma `forma` nova em `FormaPonta` (`src/sim/bey-spec.ts`), no enum de
 `src/content/esquemas.ts` e um modelo em `src/sim/tips/` (ver o LEIA-ME de lá). Ponta de forma que já existe (`flat`, `borracha`, `bola`, `afiada`) é só o arquivo.
 

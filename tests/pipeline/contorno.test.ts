@@ -85,13 +85,14 @@ describe('contorno (sintético)', () => {
 const emMetros = (tri: Float64Array): Float64Array => tri.map((x) => x * mm);
 
 const temAcervo = existsSync(ACERVO);
-const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id));
+const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id) || f.fundo4d === true); // claude---(sistema-4d) e o fundo 4D
 
 describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
-  it('há 27 peças com contorno: 8 rodas de metal, 10 clear wheels, 9 tracks', () => { // claude---(beys-novos)
-    expect(RODAS).toHaveLength(27);
+  it('há 29 peças com contorno: 8 rodas de metal, 11 clear wheels, 9 tracks, 1 fundo 4D', () => { // claude---(sistema-4d)
+    expect(RODAS).toHaveLength(29);
     expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(8);
-    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(10);
+    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(11);
+    expect(RODAS.filter((f) => f.fundo4d).map((f) => f.id)).toEqual(['bo-x-d']);
   });
 
   for (const f of RODAS) {

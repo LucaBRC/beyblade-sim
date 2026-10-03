@@ -1,0 +1,27 @@
+// claude---(sistema-4d) as folhas numéricas das pontas no catálogo (saiu de parametros.ts): o contato, a troca pelo
+// giro (recursiva), as variantes e o corte do contorno do fundo 4D. As chaves são as que compilar-ponta.ts resolve.
+import type { Valor } from './autoria.ts';
+import type { ContatoDaPonta, Tip } from './tipos.ts';
+
+/** `add(chave, valor, campo, unidade?)`: o `add` de parametros.ts com bloco e arquivo já fixados. */
+export type AdicionarFolha = (chave: string, v: Valor, campo: string, unidade?: string) => void;
+
+/** As folhas de um contato com prefixo `base` (tips.<id>, tips.<id>.variantes.<nome>, ….troca.ponta). */
+export function folhasDoContato(base: string, t: ContatoDaPonta, add: AdicionarFolha): void {
+  add(`${base}.raio`, t.raio, 'raio');
+  add(`${base}.atrito`, t.atrito, 'atrito');
+  add(`${base}.raioGiro`, t.raioGiro, 'raioGiro');
+  if (t.atritoInterno) add(`${base}.atritoInterno`, t.atritoInterno, 'atritoInterno');
+  if (t.raioInterno) add(`${base}.raioInterno`, t.raioInterno, 'raioInterno');
+  if (t.troca) {
+    add(`${base}.troca.abaixoDe`, t.troca.abaixoDe, 'abaixoDe', 'rad/s');
+    folhasDoContato(`${base}.troca.ponta`, t.troca.ponta, add);
+  }
+}
+
+/** As folhas da peça ponta (sem a massa, que o laço das peças lista). */
+export function folhasDaPonta(id: string, t: Tip, add: AdicionarFolha): void {
+  folhasDoContato(`tips.${id}`, t, add);
+  if (t.fundo4d) add(`tips.${id}.fundo4d.contornoAcimaDe`, t.fundo4d.contornoAcimaDe, 'contornoAcimaDe', 'm');
+  for (const [nome, v] of Object.entries(t.variantes ?? {})) folhasDoContato(`tips.${id}.variantes.${nome}`, v, add);
+}

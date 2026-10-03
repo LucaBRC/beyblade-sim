@@ -38,7 +38,7 @@ const pasta = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'data', '
 mkdirSync(pasta, { recursive: true });
 let fracaoBorracha = '';
 console.log('id              | fatias | maior raio mm | tempo s');
-for (const f of FONTES.filter((x) => /^(mw|cw|tr)-/.test(x.id))) {
+for (const f of FONTES.filter((x) => /^(mw|cw|tr)-/.test(x.id) || x.fundo4d === true)) { // claude---(sistema-4d) e o fundo 4D
   const t0 = performance.now();
   // o carregarTriangulos devolve mm; o contorno do jogo é em metros
   const tri = carregarTriangulos(f).map((v) => v * MM);

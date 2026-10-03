@@ -27,7 +27,7 @@ describe('scripts dos modelos', () => {
 
 describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
   // claude---(pilha-assento) a altura esperada é a da pilha do content (pilhaDoBey), a mesma que compilarBey usa
-  it('as 5 peças, na ordem e na altura de compilar-bey.ts, para os 10 beys', async () => { // claude---(earth-eagle)
+  it('as 5 peças (4 no fundo 4D), na ordem e na altura de compilar-bey.ts, para os 10 beys', async () => { // claude---(sistema-4d)
     const dados = await carregarDadosNode();
     const ids = idsDosBeys();
     expect([...ids].sort()).toEqual([ // claude---(earth-eagle)
@@ -41,10 +41,10 @@ describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
       };
       const p = bey.pecas;
       const dy = pilhaDoBey(id, dados);
-      const esperado = [
-        [g('tips', p.tip).id, dy.ponta], [g('tracks', p.track).id, dy.track], [g('metalWheels', p.metalWheel).id, dy.roda],
-        [g('clearWheels', p.clearWheel).id, dy.clearWheel], [g('faces', p.face).id, dy.face],
-      ] as const;
+      const esperado: (readonly [string, number])[] = [ // claude---(sistema-4d) fundo 4D: sem o track
+        [g('tips', p.tip).id, dy.ponta], ...(p.track !== undefined ? [[g('tracks', p.track).id, dy.track!] as const] : []),
+        [g('metalWheels', p.metalWheel).id, dy.roda], [g('clearWheels', p.clearWheel).id, dy.clearWheel], [g('faces', p.face).id, dy.face],
+      ];
       const m = manifestoDoBey(id);
       expect(m.pecas.map((x) => x.id)).toEqual(esperado.map((e) => e[0]));
       m.pecas.forEach((x, i) => expect(x.dyM, `${id} ${x.id}`).toBeCloseTo(esperado[i]![1], 6));

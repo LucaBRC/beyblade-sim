@@ -14,7 +14,8 @@ interface PecaBase {
   readonly modelo?: string;
 }
 
-export interface Tip extends PecaBase {
+// claude---(sistema-4d) o contato da ponta com o estádio, separado da peça: a ponta, a troca e as variantes o usam
+export interface ContatoDaPonta {
   readonly forma: FormaPonta;
   readonly raio: Valor;
   readonly atrito: Valor;
@@ -23,6 +24,16 @@ export interface Tip extends PecaBase {
   // claude---(content-1b) ponta solta (ES): eixo interno; ausentes valem 0
   readonly atritoInterno?: Valor;
   readonly raioInterno?: Valor;
+  /** claude---(sistema-4d) troca pelo giro (F:D): abaixo de `abaixoDe` (rad/s, |giro|) o contato é o de `ponta` */
+  readonly troca?: { readonly abaixoDe: Valor; readonly ponta: ContatoDaPonta };
+}
+
+export interface Tip extends PecaBase, ContatoDaPonta {
+  /** claude---(sistema-4d) fundo 4D (X:D, F:D): a ponta inclui o track, e o bey não tem track. O contorno de colisão
+   * da peça vale só acima de `contornoAcimaDe` (m, no quadro da malha): abaixo é a ponta, que já toca pelo modelo dela */
+  readonly fundo4d?: { readonly contornoAcimaDe: Medida };
+  /** claude---(sistema-4d) contatos alternativos da mesma peça (a escolha é do modo do bey; massa e malha não mudam) */
+  readonly variantes?: Readonly<Record<string, ContatoDaPonta>>;
 }
 export interface Track extends PecaBase { readonly altura: Medida }
 export type MetalWheel = PecaBase;
@@ -38,7 +49,8 @@ export interface Bey {
     readonly face: string;
     readonly clearWheel: string;
     readonly metalWheel: string;
-    readonly track: string;
+    /** claude---(sistema-4d) ausente: a ponta é um fundo 4D (com `fundo4d`), que faz o papel do track */
+    readonly track?: string;
     readonly tip: string;
   };
   /** altura da base da roda de metal acima do fundo da ponta */

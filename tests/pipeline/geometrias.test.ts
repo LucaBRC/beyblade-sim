@@ -24,6 +24,8 @@ const MASSA_G: Record<string, number> = {
   'fo-eagle': 1.0, // claude---(earth-eagle) sem massa publicada: 1 g, a regra do dono para toda face
   'tr-df145': 1.7, 'tr-c145': 3.2, 'tr-h145': 4.0, 'tr-w105': 1.1, 'tr-d125': 1.7,
   'bo-wd': 0.8, 'bo-fs': 0.6, 'bo-s': 0.6, 'bo-sd': 0.6, 'bo-r2f': 0.8, 'bo-cs': 0.8,
+  // claude---(sistema-4d) do Diablo Nemesis X:D (massas de data/parts: o X:D da Fandom; a clear wheel, Beywiki; a face, 1 g)
+  'cw-nemesis': 3.23, 'fo-nemesis': 1.0, 'bo-x-d': 7.2,
 };
 
 // claude---(massa-aberta) Sem exceção para o MW_Storm: o centroide (-0,97, -0,52) mm vinha da divergência sobre
@@ -48,7 +50,7 @@ const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  it('a lista cobre as 46 peças com massa conhecida', () => { // claude---(earth-eagle)
+  it('a lista cobre as 49 peças com massa conhecida', () => { // claude---(sistema-4d)
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 

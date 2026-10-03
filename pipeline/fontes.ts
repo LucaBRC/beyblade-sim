@@ -18,6 +18,8 @@ export interface Fonte {
    * L-Drago II) diz que a borracha "cobre a maior parte da circunferência"; no dump, a malha 1A é a camada de fora.
    */
   readonly malhaBorracha?: string;
+  /** claude---(sistema-4d) fundo 4D (ponta que inclui o track): gera contorno também (o de mw-, cw- e tr- já sai sempre) */
+  readonly fundo4d?: boolean;
 }
 
 const parte = (id: string, pasta: string): Fonte => ({ id, origem: `dump-3ds/obj/parts/${pasta}/${pasta}.obj` });
@@ -85,6 +87,12 @@ export const FONTES: readonly Fonte[] = [
   parte('bo-sd', 'BO_SD'),
   parte('bo-r2f', 'BO_R2F'),
   parte('bo-cs', 'BO_CS'),
+  // claude---(sistema-4d) do Diablo Nemesis X:D: clear wheel Nemesis (a de 38 mm, como as outras 4D; a CW_Nemesis_X tem
+  // 46 mm), face e o fundo X:D (ponta e track numa peça). A roda MW_Diablo do dump (Beyblade: Evolution) é a versão HWS
+  // oca (Fandom, Fusion Wheel - Diablo, Trivia): 4,9 cm³ para 51,4 g dá 10,5 g/cm³, fora do zamak; fica de fora
+  parte('cw-nemesis', 'CW_Nemesis'),
+  parte('fo-nemesis', 'FO_Nemesis'),
+  { ...parte('bo-x-d', 'BO_X_D'), fundo4d: true },
 ];
 
 /**

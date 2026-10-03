@@ -44,7 +44,7 @@ describe('pilhaPorAssento (mm)', () => {
     const dy = pilhaPorAssento(15, base());
     expect(dy.ponta).toBe(-2);
     expect(dy.roda).toBe(15);
-    expect(dy.track - 39.5).toBeCloseTo(15, 12); // topo do track no fundo da roda
+    expect(dy.track! - 39.5).toBeCloseTo(15, 12); // topo do track no fundo da roda
     expect(dy.clearWheel + 10).toBeCloseTo(21, 12); // fundo da cw no topo da roda
     expect(dy.face).toBeCloseTo(23, 12); // fundo da face no topo da cw
   });
@@ -62,7 +62,7 @@ describe('pilhaPorAssento (mm)', () => {
   it('o hR desloca roda, track, clear wheel e face juntos; a ponta fica', () => {
     const a = pilhaPorAssento(15, base()), b = pilhaPorAssento(16.5, base());
     expect(b.ponta).toBe(a.ponta);
-    for (const c of ['track', 'roda', 'clearWheel', 'face'] as const) expect(b[c] - a[c]).toBeCloseTo(1.5, 12);
+    for (const c of ['track', 'roda', 'clearWheel', 'face'] as const) expect(b[c]! - a[c]!).toBeCloseTo(1.5, 12);
   });
 
   it('par obrigatório sem célula comum é erro', () => {
@@ -77,7 +77,15 @@ describe('pilhaPorAssento (mm)', () => {
     const dy = pilhaPorAssento(15, { ...base(), roda });
     expect(dy.roda + 0.5).toBeCloseTo(15, 12); // borda no hR
     expect(dy.roda - 1.5).toBeCloseTo(13, 12); // cubo 2 mm abaixo
-    expect(dy.track - 39.5).toBeCloseTo(13, 12); // o track sobe até o cubo
+    expect(dy.track! - 39.5).toBeCloseTo(13, 12); // o track sobe até o cubo
+  });
+
+  // claude---(sistema-4d) fundo 4D: a ponta inclui o track; sem track, nada sobe até a roda
+  it('sem track (fundo 4D): a pilha não tem track e as outras peças ficam onde estavam', () => {
+    const { track: _t, ...semTrack } = base();
+    const a = pilhaPorAssento(15, base()), b = pilhaPorAssento(15, semTrack);
+    expect('track' in b).toBe(false);
+    for (const c of ['ponta', 'roda', 'clearWheel', 'face'] as const) expect(b[c]).toBe(a[c]);
   });
 
   it('roda sem célula a r ≥ 16 mm é erro (não há borda para pôr no hR)', () => {
