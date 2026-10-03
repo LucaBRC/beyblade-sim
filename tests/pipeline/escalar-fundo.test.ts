@@ -1,7 +1,7 @@
 // claude---(sistema-4d)
 // O F:D não tem malha no dump: a do X:D entra escalada para a largura e a altura da Beywiki.
 import { describe, it, expect } from 'vitest';
-import { escalarPara } from '../../pipeline/fontes.ts';
+import { escalarPara } from '../../pipeline/escalar.ts'; // claude---(integra-modelos) saiu do fontes.ts
 import { limites } from '../../pipeline/malha.ts';
 
 const caixa = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number) => ({

@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { idsDosBeys, manifestoDoBey } from './manifesto-bey.ts';
+import { MODELOS_PRONTOS, instalarPronto } from './modelos-prontos.ts'; // claude---(integra-modelos)
 
 const RAIZ = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const BLENDER = process.env.BLENDER_EXE ?? 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe';
@@ -48,6 +49,12 @@ const tmp = mkdtempSync(join(tmpdir(), 'modelos-'));
 for (const id of beys) {
   const manifesto = join(tmp, `${id}.json`);
   const glb = join(saida, `${id}.glb`);
+  if (MODELOS_PRONTOS[id]) { // claude---(integra-modelos) glb feito à mão: só entra na pilha da física
+    instalarPronto(id, saida);
+    console.log(`${id}: ${glb} (pronto, ${(statSync(glb).size / 1024).toFixed(0)} KiB)`);
+    if (png) blender('render-bey.py', [glb, png, amostras, escala, ...vista]);
+    continue;
+  }
   writeFileSync(manifesto, JSON.stringify(manifestoDoBey(id), null, 1));
   blender('montar-bey.py', [manifesto, glb, variante]);
   console.log(`${id}: ${glb} (${(statSync(glb).size / 1024).toFixed(0)} KiB)`);

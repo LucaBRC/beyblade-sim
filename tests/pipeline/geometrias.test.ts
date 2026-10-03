@@ -41,6 +41,8 @@ const MASSA_G: Record<string, number> = {
   // claude---(sistema-4d) do Big Bang Pegasis F:D (Fandom, as de data/parts)
   'mw-diablo': 51.4, // claude---(diablo) Fandom (Fusion Wheel - Diablo)
   'mw-cosmic': 41.8, 'cw-pegasus-iii': 3.2, 'fo-pegasus-iii': 1.0, 'bo-f-d': 5.9,
+  // claude---(integra-modelos) do Sol Blaze V145AS (Fandom, as de data/parts; malhas feitas no Blender)
+  'mw-sol': 33.6, 'cw-blaze': 3.0, 'fo-blaze': 1.0, 'tr-v145': 3.9, 'bo-as': 0.8,
 };
 
 /**
@@ -61,6 +63,11 @@ const TETO_DENSIDADE: Record<string, number> = {
   // (Fandom, Fusion Wheel - Diablo, Trivia), com o mesmo déficit de ~36% de volume da Cosmic; a forma bate com as rodas de
   // track (I3/(V·R²) 0,576 em 0,551–0,624). Entrou com o OK do dono (03-10-2026)
   'mw-diablo': 10.55,
+  // claude---(integra-modelos) aproximação: medido 2,88 g/cm³ (3,0 g em 1,042 cm³), teto 1,6. A Energy Ring Blaze feita no
+  // Blender tem 4,17 mm de altura e 1,04 cm³, contra 2,1–2,9 cm³ das 22 clear wheels do dump: a malha é mais fina que a peça.
+  // A massa é a da Fandom; o raio (18,83 mm) e a distribuição em volta do eixo são os da malha, e a clear wheel é ~7% da massa
+  // do bey, então a espessura que falta quase não move o I3 e o I1
+  'cw-blaze': 2.9,
 };
 
 /**
@@ -103,7 +110,7 @@ const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  it('a lista cobre as 95 peças com massa conhecida', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
+  it('a lista cobre as 100 peças com massa conhecida', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos)
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 

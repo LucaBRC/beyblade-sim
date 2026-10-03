@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { juntar, lerObj, lerStl, limites, recentrar, transformar } from './malha.ts'; // claude---(sistema-4d) claude---(beys-lote-b) limites, transformar
 import type { Malha } from './malha.ts';
+import { escalarPara } from './escalar.ts';
 
 export const ACERVO = process.env.BEY_ACERVO ?? 'D:/beyblade/acervo';
 
@@ -31,17 +32,9 @@ export interface Fonte {
 
 const parte = (id: string, pasta: string): Fonte => ({ id, origem: `dump-3ds/obj/parts/${pasta}/${pasta}.obj` });
 
-// claude---(sistema-4d) F:D (Final Drive) da Beywiki (Big_Bang_Pegasis_F:D): "Full Width 27.78 mm", "Full Height 21.18 mm"
-const FD_LARGURA_MM = 27.78, FD_ALTURA_MM = 21.18;
-
-// claude---(sistema-4d) Escala a malha (em torno da origem, o eixo de giro) para a largura (maior extensão em x ou z) e a altura
-// (yMax − yMin) dadas; mesma escala em x e z. Serve ao F:D, que usa a forma do X:D (outro fundo 4D) por falta de malha.
-export function escalarPara(m: Malha, larguraMm: number, alturaMm: number): Malha {
-  const { min, max } = limites(m.triangulos);
-  const sh = larguraMm / Math.max(max[0] - min[0], max[2] - min[2]);
-  const sy = alturaMm / (max[1] - min[1]);
-  return transformar(m, (x, y, z) => [x * sh, y * sy, z * sh]);
-}
+// claude---(integra-modelos) malha do Blender para a física (acervo/modelagem/fisica/<pasta>/<arquivo>.stl), crua: mm, Y para cima, fundo em y = 0, eixo em x = z = 0; a massa vem do dado, a malha dá forma, contorno e inércia
+const modelagem = (id: string, pasta: string, arquivo = id): Fonte => ({ id, origem: `modelagem/fisica/${pasta}/${arquivo}.stl` });
+const FD_LARGURA_MM = 27.78, FD_ALTURA_MM = 21.18; // claude---(sistema-4d) F:D pela Beywiki (Big_Bang_Pegasis_F:D): "Full Width 27.78 mm", "Full Height 21.18 mm"
 
 /**
  * A malha imprimível (STL do Thingiverse) já vem com Y para cima e a face de contato embaixo:
@@ -165,7 +158,15 @@ export const FONTES: readonly Fonte[] = [
   parte('mw-cosmic', 'MW_Cosmic_m'),
   parte('cw-pegasus-iii', 'CW_Pegasis3'),
   parte('fo-pegasus-iii', 'FO_Pegasus_4D'),
+  // claude---(integra-modelos) a F:D volta ao X:D escalado: o dono reprovou a F:D do Blender (03-10); entra a do Big Bang refeito
   { ...parte('bo-f-d', 'BO_X_D'), preparar: (m) => escalarPara(m, FD_LARGURA_MM, FD_ALTURA_MM), fundo4d: true },
+  // claude---(integra-modelos) Sol Blaze V145AS, todo feito no Blender (o dump não tem): o bo-as leva a AS inteira (a ponta e o
+  // anel solto); o tr-v145 leva a placa do modo na pose da malha
+  modelagem('mw-sol', 'sol-blaze'),
+  modelagem('cw-blaze', 'sol-blaze'),
+  modelagem('fo-blaze', 'sol-blaze'),
+  modelagem('tr-v145', 'sol-blaze'),
+  modelagem('bo-as', 'sol-blaze'),
 ];
 
 /**
