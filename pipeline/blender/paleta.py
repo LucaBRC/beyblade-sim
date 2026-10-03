@@ -25,6 +25,34 @@ PALETA = {
         "bo-wb": {"textura": "b", "cor": (0.92, 0.92, 0.90)},  # o b do dump é bege; a foto mostra branco (escolha de arte)
         "cw-leone": {"cor": (0.0, 0.58, 0.52), "transl": True},  # verde-água translúcido das duas fotos
     },
+    # claude---(modelos-novos) os 11 beys novos. Fotos: D:\searchbeyblade\lote-N\<bey>\fotos (produto, peças soltas, de lado).
+    # Sem foto no disco (Rock Aries, Rock Scorpio, Rock Zurafa, Thermal Lacerta, Gravity Destroyer): fica a recoloração A do
+    # dump, que nos beys com foto bateu com o brinquedo (Capricorn, Fireblaze, Kerbecs, Horuseus); só o Destroyer ganha `solida`.
+    "storm-aquario-100hf-s": {  # pecas-3, lado-1, baixo-1: roda Storm BRANCA pintada, clear wheel azul-marinho translúcida
+        "mw-storm": {"cor": (0.92, 0.93, 0.96), "tinta": True},
+        "cw-aquario": {"cor": (0.05, 0.10, 0.62), "transl": True},
+    },
+    "burn-fireblaze-135ms": {  # lado-1, baixo-1: roda Burn de zinco fosco, track e ponta amarelo-palha (B do dump)
+        "mw-burn": {"cor": (0.60, 0.62, 0.64), "rug": 0.42},
+        "tr-135": {"textura": "B"},
+    },
+    "vulcan-horuseus-145d": {  # lado-1, pecas-4, ponta-1: track e ponta D dourados (C do dump), clear wheel dourada perolada
+        "tr-145": {"textura": "C"},
+        "bo-d": {"textura": "c"},
+        "cw-horuseus": {"cor": (0.85, 0.66, 0.04), "opaca": True},  # a A do dump (206,158,49) sai pálida sob a luz
+        "fo-horuseus": {"cor": (0.04, 0.05, 0.05)},  # perspectiva-1, cima-1: face preta (a A é verde-petróleo escuro)
+    },
+    "hades-kerbecs-bd145ds": {  # pecas-1/3, lado-1, ponta-1: roda de metal DOURADO (a A do dump é amarelo chapado); track e ponta pretos
+        "mw-hades": {"cor": (0.85, 0.64, 0.13), "rug": 0.2},
+        "tr-bd145": {"cor": (0.05, 0.05, 0.06)},
+        "bo-ds": {"cor": (0.05, 0.05, 0.06)},
+    },
+    "gravity-destroyer-ad145wd": {"mw-gravity": {"solida": True}},  # A do MW_Gravity é 16x16 de uma cor: não é adesivo
+    "big-bang-pegasis-f-d": {  # pecas-2, ponta-2/3, cima-1: roda Cosmic de zinco claro, face azul, F:D azul-petróleo
+        "mw-cosmic": {"cor": (0.66, 0.68, 0.72), "rug": 0.32},
+        "fo-pegasus-iii": {"cor": (0.07, 0.22, 0.72)},
+        "bo-f-d": {"cor": (0.10, 0.50, 0.78)},
+    },
     # Meteo: ele confirmou o branco opaco e as cores do jogo (A). Libra: sem fonte para T125/ES, fica a A.
 }
 
