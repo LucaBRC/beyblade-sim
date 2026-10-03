@@ -4,6 +4,8 @@ Um `TipModel` por forma de ponta: diz onde a ponta toca o chão (ponto, normal, 
 Depende de: `core`, `sim/corpo`, `sim/chao`.
 Estender: arquivo novo aqui + 1 linha em `index.ts` (o tsc acusa forma sem modelo) + teste em `tests/sim/pontas.test.ts`.
 O atrito e a restituição vêm do `BeySpec`; o modelo só cuida da geometria do apoio.
+<!-- claude---(sistema-4d) --> O modelo lê a ponta do 3º argumento de `contato(c, chao, ponta)`, a ativa da troca pelo giro (`sim/ponta-ativa.ts`);
+sem ele, `c.spec.ponta`. Nunca leia `c.spec.ponta` por dentro: com troca, sairia a forma de um modo com o raio do outro.
 <!-- claude---(disco-chao) -->
 Ponta plana (`disco.ts` + `disco-fundo.ts`): o fundo vem do chão de verdade, não do plano tangente no centro. Busca o ponto do disco
 mais fundo, (h − y)·n_y, na borda (16 direções, 6 bissecções do ângulo, 1 polimento pela parábola) e na face (centro + anel de 8 a a/2;

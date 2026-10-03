@@ -9,6 +9,7 @@ import type { Fato, ParDeContato } from './comandos.ts';
 import type { Corpo } from './corpo.ts';
 import { omega, velocidadeNoPonto } from './corpo.ts';
 import type { ContatoImpulso } from './impulsos.ts';
+import { pontaAtiva } from './ponta-ativa.ts'; // claude---(sistema-4d)
 
 export interface FatosContato {
   /** emite o fato 'contato' dos contatos ativos a cada `cada` ticks (inteiro >= 1) */
@@ -26,7 +27,7 @@ export interface RotuloContato {
 }
 
 /** O estádio é de plástico; a ponta de borracha é de borracha, as demais contam como plástico (a spec não guarda o material da ponta). */
-export const materialDaPonta = (c: Corpo): Material => (c.spec.ponta.forma === 'borracha' ? 'borracha' : 'plastico');
+export const materialDaPonta = (c: Corpo): Material => (pontaAtiva(c).forma === 'borracha' ? 'borracha' : 'plastico'); // claude---(sistema-4d) a ativa
 
 /**
  * Um fato por contato com jn > 0. impulsos[i] = jn do contato i no passo, N·s (saída de resolverContatos).

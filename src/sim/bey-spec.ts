@@ -45,6 +45,13 @@ export interface PontaSpec {
    */
   readonly atritoInterno: number;
   readonly raioInterno: number;
+  /**
+   * claude---(sistema-4d) troca pelo giro (F:D: SF em giro alto, borracha quando o giro cai). Sem estado: com
+   * |giro| < abaixoDe (rad/s) a ponta ativa é `ponta` (que pode trocar de novo: cadeia). Ausente: a ponta não troca,
+   * e nada muda (ponta-ativa.ts devolve esta mesma ponta antes de qualquer conta). Massa, inércia e `l` são do bey,
+   * os mesmos em toda ponta da cadeia.
+   */
+  readonly troca?: { readonly abaixoDe: number; readonly ponta: PontaSpec };
 }
 
 export interface BeySpec {

@@ -34,8 +34,8 @@ export const fracaoCentroPressao = (ponta: PontaSpec, massa: number, s: number):
 const AM: AmostraChao = { altura: 0, nx: 0, ny: 1, nz: 0 };
 
 export const disco: TipModel = {
-  contato(c, chao) {
-    const { raio: a, raioGiro } = c.spec.ponta;
+  contato(c, chao, ponta = c.spec.ponta) { // claude---(sistema-4d) a ponta ativa
+    const { raio: a, raioGiro } = ponta;
     const u = eixo(c);
     const centro = sub(c.p, scale(u, c.spec.l));
     amostrarChao(chao, centro.x, centro.z, AM); // claude---(disco-chao)
@@ -50,7 +50,7 @@ export const disco: TipModel = {
     if (profundidade <= 0) return null;
     const fundo = v(f.x, f.y, f.z);
     // claude---(ponta-johnson) t = e/a, e = min(a, k·s/(m·g)), s = (d_máx − d_centro)/a (no plano, o seno da inclinação)
-    const t = fracaoCentroPressao(c.spec.ponta, c.spec.massa, (profundidade - f.centro) / a);
+    const t = fracaoCentroPressao(ponta, c.spec.massa, (profundidade - f.centro) / a);
     // claude---(disco-chao) normal do chão no ponto tocado, sem a parte na tangente do giro ali (como na
     // roda: senão o giro do disco, ~1000 rad/s × 2,8 mm, entra na velocidade normal e vira um coice falso)
     const raio = sub(fundo, centro);

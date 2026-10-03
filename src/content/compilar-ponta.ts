@@ -5,9 +5,27 @@ import { resolver } from './carregar.ts';
 import { rigidezInclinacao } from './rigidez-ponta.ts'; // claude---(ponta-johnson)
 import type { ContatoDaPonta, Fisica } from './tipos.ts';
 
-export function compilarContatoPonta(t: ContatoDaPonta, chave: string, fisica: Fisica, tuning: Record<string, number>): PontaSpec {
+/**
+ * A troca pelo giro vira `troca` no PontaSpec, com a ponta de baixo compilada com o prefixo `<chave>.troca.ponta`.
+ * Numa cadeia, cada `abaixoDe` precisa ser > 0 e menor que o de cima (senão um nível nunca fica ativo): erro.
+ */
+export function compilarContatoPonta(
+  t: ContatoDaPonta, chave: string, fisica: Fisica, tuning: Record<string, number>, teto = Infinity,
+): PontaSpec {
   const ch = (campo: string) => `${chave}.${campo}`;
   const raioPonta = resolver(t.raio, ch('raio'), tuning); // claude---(ponta-johnson) o k usa o raio
+  const base = baseDaPonta(t, ch, raioPonta, fisica, tuning);
+  if (!t.troca) return base;
+  const abaixoDe = resolver(t.troca.abaixoDe, ch('troca.abaixoDe'), tuning);
+  if (!(abaixoDe > 0 && abaixoDe < teto)) {
+    throw new Error(`${ch('troca.abaixoDe')} = ${abaixoDe} rad/s: precisa ser > 0 e menor que o da troca de cima (${teto})`);
+  }
+  return { ...base, troca: { abaixoDe, ponta: compilarContatoPonta(t.troca.ponta, ch('troca.ponta'), fisica, tuning, abaixoDe) } };
+}
+
+function baseDaPonta(
+  t: ContatoDaPonta, ch: (campo: string) => string, raioPonta: number, fisica: Fisica, tuning: Record<string, number>,
+): PontaSpec {
   return {
     forma: t.forma,
     raio: raioPonta,
