@@ -50,5 +50,9 @@ export function compararYR(a: Float64Array, b: Float64Array, tol = 0.01, alcance
   const pa = paresYR(a, eixoYa), pb = paresYR(b, eixoYb);
   const da = distancias(pa, pb, alcance), db = distancias(pb, pa, alcance);
   const f = (d: number[]) => d.filter((x) => x < tol).length / Math.max(1, d.length);
-  return { n: pa.length, fracao: Math.min(f(da), f(db)), max: Math.max(...da, ...db) };
+  // claude---(confiavel-geometria) laço em vez de Math.max(...): malha grande estourava a pilha
+  let max = -Infinity;
+  for (const x of da) if (x > max) max = x;
+  for (const x of db) if (x > max) max = x;
+  return { n: pa.length, fracao: Math.min(f(da), f(db)), max };
 }
