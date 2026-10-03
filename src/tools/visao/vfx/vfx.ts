@@ -21,6 +21,9 @@ import { PosProcesso } from './posprocesso.ts';
 import { Sobreposicao } from './sobreposicao.ts';
 import { Tremor } from './tremor.ts';
 
+// claude---(vfx-gemini)
+import { Aura } from './aura.ts';
+
 export interface OpcoesVfx {
   readonly cena: THREE.Scene; readonly camera: THREE.PerspectiveCamera; readonly renderer: THREE.WebGLRenderer;
   readonly hemi: THREE.HemisphereLight; readonly sol: THREE.DirectionalLight;
@@ -40,6 +43,7 @@ export class Vfx {
   private readonly pos: PosProcesso;
   private readonly tela = new Sobreposicao();
   private readonly tremor = new Tremor();
+  private readonly auras: Aura[]; // claude---(vfx-gemini)
   private readonly ponto = new THREE.Vector3();
   private readonly aplicado = new THREE.Vector3();
   private ultimoTickRastro = 0;
@@ -62,7 +66,9 @@ export class Vfx {
     this.rastros = o.cores.map((cor) => new Rastro(4000, cor));
     this.palco = new Palco(o.cena, o.hemi, o.sol, o.cores);
     this.pos = new PosProcesso(o.renderer, o.cena, o.camera);
-    o.cena.add(...this.camadas.map((x) => x.malha), ...this.rastros.map((r) => r.linha));
+    // claude---(vfx-gemini)
+    this.auras = o.cores.map((cor) => new Aura(cor));
+    o.cena.add(...this.camadas.map((x) => x.malha), ...this.rastros.map((r) => r.linha), ...this.auras.map((a) => a.raiz));
     this.aplicarLook();
     this.nucleo.aplicarQualidade(QUALIDADES[0]!);
   }
@@ -74,6 +80,10 @@ export class Vfx {
     this.ultimoTickRastro = 0;
     this.tremor.limpar();
     this.tela.limpar();
+    // claude---(vfx-gemini)
+    this.auras.forEach((a, lado) => {
+      a.sentido = rodada.mundo.corpos[lado]?.spec.sentido ?? 1;
+    });
   }
 
   private aplicarLook(): void {
@@ -128,6 +138,9 @@ export class Vfx {
     this.tremor.passo(dtReal);
     this.palco.passo(dtReal);
     this.tela.passo(dtReal);
+    // claude---(vfx-gemini)
+    const lookAura = LOOKS[this.look]!.aura ?? 0;
+    this.auras.forEach((a, lado) => a.atualizar(dtReal, n.giroNormal[lado] ?? 0, lookAura));
   }
 
   /** As poses que o render mostra, pelo tempo da sim (o do tick de render, não o do último tick). */
@@ -137,6 +150,12 @@ export class Vfx {
       const k = n.poses.indice(n.tickRender, lado);
       b.position.set(d[k] as number, d[k + 1] as number, d[k + 2] as number);
       b.quaternion.set(d[k + 3] as number, d[k + 4] as number, d[k + 5] as number, d[k + 6] as number);
+
+      // claude---(vfx-gemini)
+      const aura = this.auras[lado];
+      if (aura) {
+        aura.seguir(b.position, b.quaternion);
+      }
     });
   }
 

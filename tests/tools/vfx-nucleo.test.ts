@@ -60,7 +60,8 @@ describe('núcleo: do fato ao efeito', () => {
     const dup = rodar([contato('bey-bey', (lim.impulsoBeyBey.fortissimo / DT) * 2, 2, ['metal', 'metal'])], [choque]);
     expect(so.camadas.faiscas.n).toBeGreaterThan(50);
     expect(so.camadas.brilhos.n).toBe(1);
-    expect(so.camadas.aneis.n).toBe(2);
+    // claude---(vfx-gemini) fortíssimo: 1 anel na normal + onda dupla no piso
+    expect(so.camadas.aneis.n).toBe(3);
     expect(so.hitstops).toBe(1);
     expect(so.relogio.congelado).toBeGreaterThan(0);
     expect(dup.camadas.faiscas.n).toBe(so.camadas.faiscas.n);
