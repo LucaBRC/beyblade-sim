@@ -160,6 +160,13 @@ export const FONTES: readonly Fonte[] = [
   parte('cw-pegasus-iii', 'CW_Pegasis3'),
   parte('fo-pegasus-iii', 'FO_Pegasus_4D'),
   { ...modelagem('bo-f-d', 'big-bang-pegasis-f-d', 'fd-completo'), fundo4d: true }, // claude---(integra-modelos)
+  // claude---(integra-modelos) Sol Blaze V145AS, todo feito no Blender (o dump não tem): o bo-as leva a AS inteira (a ponta e o
+  // anel solto); o tr-v145 leva a placa do modo na pose da malha
+  modelagem('mw-sol', 'sol-blaze'),
+  modelagem('cw-blaze', 'sol-blaze'),
+  modelagem('fo-blaze', 'sol-blaze'),
+  modelagem('tr-v145', 'sol-blaze'),
+  modelagem('bo-as', 'sol-blaze'),
 ];
 
 /**

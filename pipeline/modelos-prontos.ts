@@ -12,6 +12,7 @@ import { manifestoDoBey } from './manifesto-bey.ts';
 export const MODELOS_PRONTOS: Readonly<Record<string, string>> = {
   'diablo-nemesis-x-d': 'modelagem/polidos/diablo-nemesis-x-d.glb',
   'big-bang-pegasis-f-d': 'modelagem/polidos/big-bang-pegasis-f-d.glb',
+  'sol-blaze-v145as': 'modelagem/sol-blaze/sol-blaze-v145as.glb',
 };
 
 /** O glb pronto com x = z = 0 e y = dyM em cada nó raiz; erro se os nós raiz não forem as peças do manifesto. */
