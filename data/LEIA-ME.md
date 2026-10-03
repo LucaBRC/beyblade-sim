@@ -55,13 +55,16 @@ O valor efetivo é o do `tuning/`, se houver, ou o meio da faixa.
    `D:\beyblade\acervo`, ou da variável `BEY_ACERVO`).
 3. Roda de metal, clear wheel e track pedem também `npm run pipeline:contornos` (`contornos/<id>.gerado.ts`). Sem contorno gerado o `content`
    usa um cilindro com o raio máximo: uma aproximação grossa do contorno.
-4. `npm run catalogo`, e a lista de `tests/content/dados-reais.test.ts` (contornos e beys).
+4. `npm run catalogo`. Três testes fixam a lista de peças e mudam junto: `tests/pipeline/geometrias.test.ts` (`MASSA_G`, a massa real de cada id de `FONTES`),
+   `tests/pipeline/contorno.test.ts` (espera 12 rodas, clear wheels e tracks) e `tests/content/dados-reais.test.ts` (12 contornos e 4 beys). Os de `tests/pipeline/` pulam sem o acervo.
 
 **Ponta de forma nova** (que o sim ainda não conhece): além do arquivo da peça, uma `forma` nova em `FormaPonta` (`src/sim/bey-spec.ts`), no enum de
 `src/content/esquemas.ts` e um modelo em `src/sim/tips/` (ver o LEIA-ME de lá). Ponta de forma que já existe (`flat`, `borracha`, `bola`, `afiada`) é só o arquivo.
 
 **Estádio novo em grade:** `estadios/<id>.ts` + o mapa de altura gerado por `npm run pipeline:estadio` (hoje só o `bb_1`/BB-10). **Laboratório novo:**
 `estadios/lab-<id>.ts`, copiando o `lab-padrao.ts`; o esquema recusa geometria impossível.
+**Atenção, o estádio novo não aparece sozinho em tela:** as ferramentas citam `'bb10'` e `'lab-padrao'` no código (lista com arquivo:linha em `src/sim/LEIA-ME.md`,
+"Como estender"). Para ver o novo na batalha, troque o id ou acrescente um ramo em `visao/estadio-visao.ts`.
 
 **Ajustar a física de propósito** (qualquer número que muda o sim): rode `npm run replays:regerar` e commite junto com o dado.
 Os `*.gerado.ts` saem do `pipeline/`: não editar à mão.
