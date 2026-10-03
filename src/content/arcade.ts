@@ -26,10 +26,13 @@ export interface Arcade {
     /** fração da perda de giro por batida bey × bey que fica */
     readonly pancada?: Faixa;
   };
+  /** claude---(arcade-feel) estabilidade: taxa com que o L vai para a vertical no giro alto, 1/s (src/sim/arcade-estabilidade.ts) */
+  readonly estabilidade?: { readonly firmeza: Faixa };
 }
 
 export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   lancador: z.strictObject({ rpmMax: esquemaValor, forcaMin: esquemaFaixa, forcaMax: esquemaFaixa }),
   choque: z.strictObject({ forca: esquemaFaixa }).optional(), // claude---(arcade-choque)
   giro: z.strictObject({ ar: esquemaFaixa, ponta: esquemaFaixa.optional(), pancada: esquemaFaixa.optional() }).optional(), // claude---(arcade-choque)
+  estabilidade: z.strictObject({ firmeza: esquemaFaixa }).optional(), // claude---(arcade-feel)
 });

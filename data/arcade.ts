@@ -40,4 +40,12 @@ export default {
     // nem o giro que um bey rouba do outro (só devolve perda).
     pancada: faixa(0, 1, fonte('design', 'arcade: as batidas drenam menos giro (pedido dele em 03-10-2026)', 'só devolve giro ao longo do eixo; empurrão e recuo ficam físicos')),
   },
+  // claude---(arcade-feel) só a batalha aplica (src/sim/arcade-estabilidade.ts); valor de partida em data/tuning/arcade.ts
+  estabilidade: {
+    // Quanto o bey se endireita sozinho, 1/s: o eixo volta para a vertical e o balanço (precessão) some. Na física
+    // pura, os 10° do lançamento ficam a batalha inteira (p50 5–7° aos 10 s). Com 1: 3° em 1 s e 1° em 2 s; com 2:
+    // 1,4° em 1 s; com 4: em pé em 0,5 s. Age inteira acima de 300 rad/s e some com o giro: no fim da vida o bey bamboleia
+    // e tomba como antes. Efeito colateral: o bey de ponta parada em pé não desenha a flor (anda menos; a tração compensa).
+    firmeza: faixa(0, 6, fonte('design', 'arcade: o bey inclina e balança menos (pedido dele em 03-10-2026)', 'medida: 10 beys sozinhos, p50 da inclinação aos 1 s: 9° sem; 3° com 1; 1,4° com 2')),
+  },
 };
