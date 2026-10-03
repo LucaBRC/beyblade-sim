@@ -18,6 +18,7 @@ import type { Altura } from './pool.ts';
 import { AnelDePoses } from './poses.ts';
 import type { Camadas } from './receitas.ts';
 import { RelogioVisual } from './relogio.ts';
+import { LancamentoVfx } from './lancamento.ts';
 
 export class NucleoVfx {
   readonly relogio = new RelogioVisual();
@@ -38,7 +39,7 @@ export class NucleoVfx {
   private corpos: readonly Corpo[] = [];
   private omegaRef = 500;
   private tSim = 0;
-  private altura: Altura | undefined;
+  altura: Altura | undefined;
   private readonly q = { x: 0, y: 0, z: 0, w: 1 };
   private readonly p = { x: 0, y: 0, z: 0 };
 
@@ -69,6 +70,8 @@ export class NucleoVfx {
     this.poses.limpar();
     this.poses.gravar(rodada.mundo.tick, this.corpos);
     limparSinais(this.sinais);
+    // claude---(vfx-gemini)
+    this.lancamento.novaRodada();
   }
 
   /** Depois de cada `avancar`: guarda a pose do tick e enfileira os eventos dos fatos. */
@@ -115,7 +118,11 @@ export class NucleoVfx {
     }
     if (this.cabeca > 64) { this.fila.splice(0, this.cabeca); this.cabeca = 0; }
     this.tickRender = Math.floor(tR / DT + 1e-9);
-    if (dt > 0) this.girar(dt);
+    if (dt > 0) {
+      this.girar(dt);
+      // claude---(vfx-gemini)
+      this.lancamento.processar(this, dt);
+    }
     for (const c of Object.values(this.camadas)) c.atualizar(dt, c === this.camadas.faiscas ? this.altura : undefined);
     return dt;
   }
@@ -130,6 +137,8 @@ export class NucleoVfx {
   }
 
   // claude---(vfx-gemini)
+  readonly lancamento = new LancamentoVfx();
+
   /** intensidade do giro normalizada por corpo (0 a 1) */
   readonly giroNormal: number[] = [0, 0];
 
