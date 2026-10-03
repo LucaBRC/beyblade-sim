@@ -60,6 +60,8 @@ export interface ContatoImpulso {
   readonly parMacio?: boolean;
   /** claude---(arcade-choque) orçamento do par no passo, N·s (o mesmo objeto nos pontos do par; arcade-contatos.ts) */
   readonly tetoPar?: { readonly teto: number };
+  /** claude---(arcade-feel) ponta: multiplica o F̂ do atrito de translação (arcade-contatos.ts, tracionarPonta); sem = 1 */
+  readonly tracao?: number;
 }
 
 /** Normal da passada: impulso acumulado ≥ 0 até a velocidade-alvo. claude---(f2b-ligar) com o soft step do ponto

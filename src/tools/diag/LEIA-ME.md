@@ -41,3 +41,6 @@ não valem como medida do passo real (medido numa árvore com só `.md` alterado
 - `parede-campo.ts`: a medida que decidiu a parede analítica do laboratório (contato da roda no campo de altura contra o cone exato, parede de 80 a 89°).
 - `impactos-vfx.ts` e `percentis.ts`: os percentis de 40 duelos que fixam `data/vfx/impactos.ts` (`npm run medir -- --teto-min 5 vfx:impactos`).
 - `f2b/`: medidas do contato macio (`divisao.ts`, `quique.ts`, `zeta-restituicao.ts`; `ligar-macio.ts` liga o macio na cena de teste, porque o dado vem desligado).
+- <!-- claude---(arcade-feel) --> `arcade-feel/inclinacao.ts [--sementes 3] [--modos fisica,arcade,lanc0] [--so solo|pares] [--firmeza F] [--tracao T] [--por-bey]`:
+  ângulo do eixo e do L com a vertical, nutação, |giro| e velocidade horizontal dos 10 beys sozinhos e de 4 pares no BB-10, aos 0,5 / 1 / 2 / 5 / 10 s
+  (p50/p90), e a velocidade horizontal média em 0–3 s e 3–10 s. Modos: física pura, camada arcade da batalha, ou lançado em pé (`lanc0`). Pega o cadeado da fila.

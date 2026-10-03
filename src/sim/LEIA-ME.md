@@ -28,7 +28,7 @@ contorno × chão (e × parede, no laboratório) e bey × bey resolvidos juntos 
 
 | Assunto | Arquivos |
 |---|---|
-| mundo, comandos, fatos | `mundo.ts`, `lancar.ts`, `arcade.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
+| mundo, comandos, fatos | `mundo.ts`, `lancar.ts`, `arcade.ts`, `arcade-contatos.ts`, `arcade-estabilidade.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
 | chão e estádio | `chao.ts` (plano), `chao-grade.ts` (mapa de altura do BB-10), `chao-lab.ts` + `perfil-lab.ts` + `parede-lab.ts` (laboratório analítico), `arena.ts` |
 | contatos | `contato-chao.ts` (ponta, contorno), `contato-roda-chao.ts`, `contato-parede.ts`, `contato-beys.ts`, `contorno.ts`, `normal-contato.ts`, `tips/` |
 | manifold (vários pontos) | `manifold.ts` (config e escolha), `manifold-beys.ts`, `manifold-roda.ts`, `warm-start.ts`, `bloco.ts` |
@@ -62,6 +62,8 @@ fidelidade e os replays rodam sem. Com regras, os números entram no `hashMundo`
 | Campo de `RegrasArcade` | Padrão | O que faz |
 |---|---|---|
 | `forcaChoque` | `null` | N: o impulso normal do par bey × bey num passo fica ≤ F·dt (dividido igual pelos pontos, campo `tetoNormal` do contato, aplicado na passada normal). Atrito, Δv e ΔL saem do mesmo jn; o choque dura ~J/F e o ponto sai do flanco do dente |
+| `firmeza` | `null` | <!-- claude---(arcade-feel) --> 1/s: depois do passo, o L de cada bey ativo gira para a vertical (s·|L|·ŷ, s = sinal de L·ŷ) à taxa f·min(1, \|giro\|/300 rad/s), com \|L\| fixo (`arcade-estabilidade.ts`) |
+| `tracaoPonta` | `null` | <!-- claude---(arcade-feel) --> multiplica o F̂ de Contensou do contato da ponta (campo `tracao` do contato, `tracionarPonta` em `arcade-contatos.ts`, lido no `preparar`): só o limite da translação; o atrito de giro (a·M̂) fica |
 
 
 | Campo de `ConfigContato` | Padrão | O que faz |

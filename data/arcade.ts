@@ -40,4 +40,29 @@ export default {
     // nem o giro que um bey rouba do outro (só devolve perda).
     pancada: faixa(0, 1, fonte('design', 'arcade: as batidas drenam menos giro (pedido dele em 03-10-2026)', 'só devolve giro ao longo do eixo; empurrão e recuo ficam físicos')),
   },
+  // claude---(arcade-feel) só a batalha aplica (src/sim/arcade-estabilidade.ts); valor de partida em data/tuning/arcade.ts
+  estabilidade: {
+    // Quanto o bey se endireita sozinho, 1/s: o eixo volta para a vertical e o balanço (precessão) some. Na física
+    // pura, os 10° do lançamento ficam a batalha inteira (p50 5–7° aos 10 s). 10 beys sozinhos, p50 da inclinação aos
+    // 1 s / 2 s: sem, 9° / 7°; com 0,5, 6° / 3°; com 1, 3° / 1°; com 1,5, 2° / 0,5°. Age inteira acima de 300 rad/s e some
+    // com o giro: no fim da vida o bey bamboleia e tomba como antes.
+    // O preço: o bey em pé não desenha a flor, e a batalha para. Velocidade média dos 2 beys de 3 a 10 s (4 pares,
+    // p50): 0,25 m/s sem; 0,09 com 0,5; 0,006 com 1; 0,001 com 1,5 (os dois estacionam no centro). As pontas de
+    // ataque sozinhas até andam mais em pé (Storm 0–3 s: 0,68 → 0,84 m/s com 1,5); o stamina para. A tração não compensa.
+    firmeza: faixa(0, 6, fonte('design', 'arcade: o bey inclina e balança menos (pedido dele em 03-10-2026)', 'medida: p50 da inclinação aos 1 s, 9° sem, 6° com 0,5, 2° com 1,5; a batalha para acima de 1')),
+  },
+  ponta: {
+    // Quanto a ponta agarra o chão para andar (multiplica o atrito de translação da ponta; o atrito de giro dela fica).
+    // Na prática: o bey derrapa menos e freia mais rápido o deslize. NÃO deixa o bey mais rápido: em pé, girando muito
+    // mais rápido do que desliza, o atrito da ponta é um freio proporcional à velocidade (Contensou), e a tração só o
+    // aumenta. Medida (média de 0–3 s, 3 sementes, física pura): Storm RF 0,68 → 0,62 m/s com 1,5 e 0,63 com 2; Galaxy
+    // R2F 0,86 → 0,71 e 0,44. E custa giro aos 10 s (Storm 282 → 184 rad/s com 2). Por isso o padrão é 1 (a física).
+    tracao: faixa(0.5, 2, fonte('design', 'arcade: a ponta agarra mais o chão (pedido dele em 03-10-2026: anda devagar)', 'medida: não acelera; Storm RF 0–3 s 0,68 → 0,62 m/s com 1,5; padrão 1')),
+  },
+  jogo: {
+    // Quantos segundos da batalha passam por segundo na tela (não é física: o sim roda igual, só mais ticks por quadro).
+    // 1,25 = tudo 25% mais rápido: as investidas, a flor, as batidas e o giro caindo. Acelera todos os beys por igual,
+    // o que a firmeza e a tração não fazem. O replay roda sempre em 1; a câmera lenta (L) multiplica por cima.
+    velocidade: faixa(1, 1.5, fonte('design', 'arcade: o jogo mais rápido (pedido dele em 03-10-2026: anda devagar pela arena)', 'tempo de sim por tempo real; não muda a física nem o replay')),
+  },
 };

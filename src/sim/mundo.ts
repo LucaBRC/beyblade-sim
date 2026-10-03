@@ -37,6 +37,7 @@ import type { FatosContato } from './fatos-contato.ts';
 // claude---(arcade-choque) regras arcade (só a batalha liga) e o lançamento fora do mundo
 import { numerosArcade, regrasArcade, type RegrasArcade } from './arcade.ts';
 import { ganchosDeGiro } from './arcade-contatos.ts';
+import { firmarEixos } from './arcade-estabilidade.ts'; // claude---(arcade-feel)
 import { lancar } from './lancar.ts';
 
 export const DT = 1 / 2000;
@@ -168,6 +169,7 @@ export function passo(m: Mundo): Fato[] {
       fatos.push({ tick: m.tick, tipo: 'parou', corpo: i, motivo });
     }
   });
+  firmarEixos(m.corpos, m.arcade, m.dt); // claude---(arcade-feel) sem firmeza, nada
   corrigirPosicoes(coleta.corrigir);
   m.tick++;
   return fatos;

@@ -147,7 +147,7 @@ let anterior = performance.now();
 function quadro(agora: number): void {
   const real = Math.min(0.05, (agora - anterior) / 1000);
   anterior = agora;
-  (sessao ?? ciclo).quadro(real, lento ? 0.1 : 1, pausado, rodada, ctx, vfx.nucleo); // claude---(replay-visao) o replay anda até o último tick
+  (sessao ?? ciclo).quadro(real, (lento ? 0.1 : 1) * (rodada.velocidade ?? 1), pausado, rodada, ctx, vfx.nucleo); // claude---(replay-visao) o replay anda até o último tick; claude---(arcade-feel) velocidade do jogo (o replay não tem: 1)
   vfx.aposCiclo(real);
   sfx.quadro(rodada, pausado, vfx.tRender); // claude---(sfx-gemini)
   vfx.aplicarPoses(beys);

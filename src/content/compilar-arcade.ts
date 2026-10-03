@@ -12,11 +12,14 @@ export interface ArcadeDaBatalha {
   readonly regras: RegrasArcade;
   /** multiplica o arrasto do ar de cada bey (1 = a física; menor = o giro dura mais) */
   readonly escalaAr: number;
+  /** claude---(arcade-feel) segundos de sim por segundo real na tela (não é física: o laço da visão, main.ts); 1 = tempo real */
+  readonly velocidade: number;
 }
 
-export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: { forcaChoque: null, giroPonta: null, giroPancada: null }, escalaAr: 1 };
+export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: { forcaChoque: null, giroPonta: null, giroPancada: null, firmeza: null, tracaoPonta: null }, escalaAr: 1, velocidade: 1 }; // claude---(arcade-feel)
 
-/** Chaves do tuning: `arcade.choque.forca` (N), `arcade.giro.ar`, `.ponta` e `.pancada`. Sem o arquivo ou o campo: neutro. */
+/** Chaves do tuning: `arcade.choque.forca` (N), `arcade.giro.ar`, `.ponta` e `.pancada`, `arcade.estabilidade.firmeza` (1/s), `arcade.ponta.tracao`, `arcade.jogo.velocidade`.
+ * Sem o arquivo ou o campo: neutro. */
 export function compilarArcade(dados: Dados): ArcadeDaBatalha {
   const a = dados.arcade;
   if (!a) return ARCADE_NEUTRO;
@@ -25,8 +28,11 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       forcaChoque: a.choque ? resolver(a.choque.forca, 'arcade.choque.forca', dados.tuning) : null,
       giroPonta: a.giro?.ponta ? resolver(a.giro.ponta, 'arcade.giro.ponta', dados.tuning) : null,
       giroPancada: a.giro?.pancada ? resolver(a.giro.pancada, 'arcade.giro.pancada', dados.tuning) : null,
+      firmeza: a.estabilidade ? resolver(a.estabilidade.firmeza, 'arcade.estabilidade.firmeza', dados.tuning) : null, // claude---(arcade-feel)
+      tracaoPonta: a.ponta ? resolver(a.ponta.tracao, 'arcade.ponta.tracao', dados.tuning) : null, // claude---(arcade-feel)
     },
     escalaAr: a.giro ? resolver(a.giro.ar, 'arcade.giro.ar', dados.tuning) : 1,
+    velocidade: a.jogo ? resolver(a.jogo.velocidade, 'arcade.jogo.velocidade', dados.tuning) : 1, // claude---(arcade-feel)
   };
 }
 

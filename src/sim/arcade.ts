@@ -11,6 +11,9 @@
 //   fração fica; o resto volta. Como a ponta anda não muda.
 // - giroPancada: o mesmo para o contato bey × bey (a batida). O empurrão e o roubo de giro ficam físicos.
 // Por quê: vault claude/beyblade/fisica/primeiro-choque.
+// claude---(arcade-feel) e uma de estabilidade (onde entra: arcade-estabilidade.ts):
+// - firmeza (1/s): depois de cada passo, o L de cada bey gira para a vertical a essa taxa (× |giro|/ω_ref, até 1).
+// - tracaoPonta: multiplica o limite do atrito de translação da ponta (μ·jn·F̂ de Contensou); o atrito de giro fica.
 
 export interface RegrasArcade {
   /** N: força normal máxima do par bey × bey; null = sem teto (a física pura) */
@@ -19,9 +22,13 @@ export interface RegrasArcade {
   readonly giroPonta: number | null;
   /** fração da perda de giro por batida bey × bey que fica (1 = toda, a física); null = 1 */
   readonly giroPancada: number | null;
+  /** claude---(arcade-feel) 1/s: taxa com que o L vai para a vertical no giro alto; null = sem (a física) */
+  readonly firmeza: number | null;
+  /** claude---(arcade-feel) multiplica o limite do atrito de translação da ponta no chão (1 = a física); null = 1 */
+  readonly tracaoPonta: number | null;
 }
 
-export const SEM_ARCADE: RegrasArcade = { forcaChoque: null, giroPonta: null, giroPancada: null };
+export const SEM_ARCADE: RegrasArcade = { forcaChoque: null, giroPonta: null, giroPancada: null, firmeza: null, tracaoPonta: null };
 
 export function regrasArcade(sobre: Partial<RegrasArcade> = {}): RegrasArcade {
   const r = { ...SEM_ARCADE, ...sobre };
@@ -34,9 +41,17 @@ export function regrasArcade(sobre: Partial<RegrasArcade> = {}): RegrasArcade {
   if (r.giroPancada !== null && !(r.giroPancada >= 0 && r.giroPancada <= 1)) {
     throw new Error(`giroPancada ${r.giroPancada}: tem de estar em [0, 1] (ou null, a física pura)`);
   }
+  if (r.firmeza !== null && !(r.firmeza >= 0 && Number.isFinite(r.firmeza))) { // claude---(arcade-feel)
+    throw new Error(`firmeza ${r.firmeza}: tem de ser ≥ 0 e finita (ou null, a física pura)`);
+  }
+  if (r.tracaoPonta !== null && !(r.tracaoPonta > 0 && Number.isFinite(r.tracaoPonta))) { // claude---(arcade-feel)
+    throw new Error(`tracaoPonta ${r.tracaoPonta}: tem de ser > 0 e finita (ou null, a física pura)`);
+  }
   return r;
 }
 
 /** Os números das regras que entram no hash; vazio sem regras (os hashes da física pura não mudam). */
-export const numerosArcade = (r: RegrasArcade): number[] =>
-  r.forcaChoque === null && r.giroPonta === null && r.giroPancada === null ? [] : [r.forcaChoque ?? -1, r.giroPonta ?? -1, r.giroPancada ?? -1];
+export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcade-feel) firmeza, tracaoPonta
+  const n = [r.forcaChoque, r.giroPonta, r.giroPancada, r.firmeza, r.tracaoPonta];
+  return n.every((x) => x === null) ? [] : n.map((x) => x ?? -1);
+};
