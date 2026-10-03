@@ -74,12 +74,16 @@ export function flash(a: Alvo, ev: Evento, raio: number, vida: number, intensida
   a.camadas.brilhos.emitir(m);
 }
 
+// claude---(vfx-gemini)
 /** Anéis de choque: o primeiro perpendicular à normal do contato, os outros deitados no estádio. */
 export function aneis(a: Alvo, ev: Evento, n: number, raio: number, intensidade: number, lado = ev.a): void {
   const m = base(a, ev);
   for (let i = 0; i < n; i++) {
     if (i === 0) { m.nx = ev.nx; m.ny = ev.ny; m.nz = ev.nz; } else { m.nx = 0; m.ny = 1; m.nz = 0; }
-    m.vida = 0.26 + 0.07 * i; m.tam0 = raio * 0.25; m.tam1 = raio * (1 + 0.55 * i);
+    m.vida = 0.26 + 0.07 * i;
+    // Para dar o efeito de onda atrasada, o segundo anel no piso (i >= 2) começa um pouco maior
+    m.tam0 = raio * (0.25 + (i >= 2 ? 0.3 * (i - 1) : 0));
+    m.tam1 = raio * (1 + 0.65 * i);
     pintar(a, lado, 0.8, a.look.brilho * 0.7 * intensidade);
     a.camadas.aneis.emitir(m);
   }
