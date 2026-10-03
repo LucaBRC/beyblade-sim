@@ -5,17 +5,21 @@ import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { contornoDe } from '../../pipeline/contorno.ts';
 import { ACERVO, FONTES, carregarTriangulos } from '../../pipeline/fontes.ts';
-import type { Geometria } from '../../src/content/formatos-gerados.ts'; // claude---(beys-novos)
-
-/**
- * claude---(beys-novos) A geometria gerada (data/geometria), e não recalculada: o geometriaDe refaz a massa por voxel
- * (~38 s por roda; com 26 rodas o arquivo passava de 16 min). O tests/pipeline/geometrias.test.ts já amarra cada
- * arquivo gerado à malha do acervo (malhaHash, yMin, yMax e raioMax a 1e-9).
- */
-const geometriaGerada = async (id: string): Promise<Geometria> =>
-  (await import(new URL(`../../data/geometria/${id}.gerado.ts`, import.meta.url).href)).default;
+import { limites } from '../../pipeline/malha.ts'; // claude---(beys-novos)
 
 const mm = 0.001;
+
+/**
+ * claude---(beys-novos) yMin, yMax e raioMax da peça (m) pela mesma conta de massa.ts e massa-voxel.ts: caixa dos
+ * triângulos e maior x² + z² dos vértices. O geometriaDe dava os mesmos três números, mas refazia a massa por voxel
+ * (~38 s por roda; com 27 rodas o arquivo passaria de 17 min).
+ */
+function extensaoDa(tri: Float64Array): { yMin: number; yMax: number; raioMax: number } {
+  const { min, max } = limites(tri);
+  let r2 = 0;
+  for (let i = 0; i < tri.length; i += 3) r2 = Math.max(r2, tri[i]! ** 2 + tri[i + 2]! ** 2);
+  return { yMin: min[1] * mm, yMax: max[1] * mm, raioMax: Math.sqrt(r2) * mm };
+}
 
 /** Triângulos (9 números cada) de uma caixa alinhada aos eixos, em m. */
 function caixa(x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): Float64Array {
@@ -91,9 +95,9 @@ describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
   });
 
   for (const f of RODAS) {
-    it(`${f.id}: o maior raio bate com o raioMax da geometria e as fatias cobrem a altura`, async () => { // claude---(beys-novos)
+    it(`${f.id}: o maior raio bate com o raioMax da geometria e as fatias cobrem a altura`, () => {
       const tri = carregarTriangulos(f);
-      const g = await geometriaGerada(f.id); // claude---(beys-novos)
+      const g = extensaoDa(tri); // claude---(beys-novos)
       const faixas = contornoDe(emMetros(tri), { n: 128, alturaFaixa: 1 * mm });
       const maior = Math.max(...faixas.flatMap((x) => x.raios));
       expect(Math.abs(maior - g.raioMax)).toBeLessThan(0.05 * mm);
