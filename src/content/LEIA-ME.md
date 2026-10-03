@@ -24,6 +24,7 @@ para o catálogo (`docs/parametros.md`).
 | `compilarLancador` | `compilar-lancador.ts` | giro máximo e força do puxão (`data/arcade.ts`) |
 | `compilarArcade`, `comArcade` | `compilar-arcade.ts` | <!-- claude---(arcade-choque) --> regras da batalha (`data/arcade.ts`: força do choque, escala do ar); só a batalha chama |
 | `listarParametros` | `parametros.ts` | o catálogo: chave, valor efetivo, unidade, faixa, fonte, arquivo |
+| `perfilAtivoDe`, `comPerfil` | `perfis.ts` | <!-- claude---(ajustes) --> o perfil ativo (`data/tuning/perfis/`) e o tuning com ele por cima; só a batalha usa |
 
 As regras (`data/regras.ts`) não se compilam: `Dados.regras` já é o formato do `game`.
 

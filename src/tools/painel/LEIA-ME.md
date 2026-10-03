@@ -28,7 +28,8 @@ chave, a fonte e a faixa no tooltip) e só leitura para medida única e número 
 - **O comentário ao lado do valor não é atualizado.** A nota "WBO: 2,12 mm" fica junto do valor novo; revise à mão.
 - **Janela de 3 s sem recarregar.** O Vite recarregaria a página ao mudar `data/tuning/*` (o glob de `data/` não aceita HMR) e
   você perderia o que ainda não salvou. O plugin segura esse recarregamento por 3 s, só para o arquivo que o próprio Salvar
-  escreveu. Edição à mão em `data/` continua recarregando.
+  escreveu. Edição à mão em `data/` continua recarregando. <!-- claude---(ajustes) --> É o gancho `hotUpdate` (Vite 8, `order: 'post'`):
+  invalida os módulos e devolve `[]`; o `handleHotUpdate` antigo não pegava arquivo criado (perfil novo recarregava a página).
 - **Mudou faixa ou chave em `data/` (ou criou chave nova de tuning)? Reinicie o vite.** O plugin guarda o catálogo para
   validar (a faixa não muda na sessão); a página também lê o catálogo ao carregar.
 - **Combinação inválida na crista:** a compilação recusa subida íngreme demais (ex.: `altura` no máximo com o `flancoDentro` de hoje). O painel descarta, avisa e volta ao tuning de disco.
@@ -44,7 +45,8 @@ chave, a fonte e a faixa no tooltip) e só leitura para medida única e número 
 | `estado.ts` | o que foi mexido e não salvo (puro) |
 | `salvar.ts` | valida contra o catálogo e grava em `data/tuning/` |
 | `rota-salvar.ts` | manipulador HTTP e códigos (403, 405, 415, 400, 422, 500, 200) |
-| `plugin-vite.ts` | pendura a rota no Vite, segura o HMR, regera o catálogo |
+| `perfis.ts`, `rota-perfil.ts` | <!-- claude---(ajustes) --> perfis da janela F2: `POST /__painel/perfil` (`gravar` ou `ativar`, mesmos códigos, corpo até 64 KB) grava `data/tuning/perfis/<nome>.ts` e `_ativo.ts` (ver `../ajustes/LEIA-ME.md`) |
+| `plugin-vite.ts` | pendura as duas rotas no Vite, segura o HMR, regera o catálogo |
 | `../visao/painel.ts` | a interface Tweakpane (navegador) |
 
 Plano: `docs/superpowers/plans/2026-10-02-painel.md`.
