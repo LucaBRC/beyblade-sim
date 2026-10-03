@@ -5,10 +5,11 @@ import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';
 export default bey({
   id: 'gravity-destroyer-ad145wd',
   nome: 'Gravity Destroyer AD145WD',
-  // dual-spin: os modos direita/esquerda entram com o sistema de modos (sistema-4d). Fandom (Gravity_Destroyer_AD145WD):
-  // SpinDirection Dual-Spin. No sim o sentido só dá o sinal do giro no lançamento; o contato roda × roda usa o contorno
-  // r(θ) e |giro|, sem lado de ataque: nada na geometria impede o giro para a esquerda.
+  // dual-spin: Fandom (Gravity_Destroyer_AD145WD), SpinDirection Dual-Spin. No sim o sentido só dá o sinal do giro no
+  // lançamento; o contato roda × roda usa o contorno r(θ) e |giro|, sem lado de ataque: nada na geometria impede o giro
+  // para a esquerda. claude---(sistema-4d) o lado se escolhe antes do lançamento (tecla K na batalha)
   sentido: 'direita',
+  modos: [{ id: 'direita', nome: 'giro para a direita', sentido: 'direita' }, { id: 'esquerda', nome: 'giro para a esquerda', sentido: 'esquerda' }],
   // claude---(janela-arcade) tipo oficial pela Beywiki (wikitext pela API do MediaWiki, 03-10-2026)
   tipo: 'defesa',
   fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Gravity_Destroyer_AD145WD', 'Type=Defense (infobox)'),
