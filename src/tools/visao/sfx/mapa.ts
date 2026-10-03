@@ -106,13 +106,6 @@ export function disparosDoFato(fato: Fato, primeiroLancamento: boolean): Disparo
   return [];
 }
 
-export function disparosDaVitoria(): Disparo[] {
-  return [
-    { nome: 'strm_battle_win', volume: config.VOLUME_BASE.vitoria, taxa: 1 },
-    { nome: 'ev_cheer', volume: config.VOLUME_BASE.torcida, taxa: 1 },
-  ];
-}
-
 export function fatosNovos<T>(fatos: readonly T[], cursor: number): { novos: T[]; novoCursor: number } {
   if (cursor >= fatos.length) return { novos: [], novoCursor: fatos.length };
   return { novos: fatos.slice(cursor), novoCursor: fatos.length };

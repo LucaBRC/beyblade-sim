@@ -123,7 +123,7 @@ function lancar(repetir = false): void {
   choques.limpar();
   ciclo.reiniciar(); // claude---(vfx)
   vfx.novaRodada(rodada, ctx);
-  sfx.novaRodada(rodada, ctx.omegaLancador); // claude---(sfx-gemini)
+  sfx.novaRodada(rodada); // claude---(sfx-gemini)
 }
 
 window.addEventListener('keydown', (e) => {

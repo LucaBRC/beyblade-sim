@@ -10,11 +10,8 @@ export const VOLUME_BASE = {
   ringout: 1.0,
   parouGiro: 0.7,
   tombou: 0.8,
-  vitoria: 1.0,
-  torcida: 0.5,
   borracha: 0.9,
   contagem: 0.9,
-  giro: 0.5,
   raspao: 0.6,
 };
 
@@ -44,13 +41,6 @@ export const SEQUENCIA_CONTAGEM = {
   preLancamento: 'sy_count321',
   atrasoPre: 1.155, // s
   lancamento: 'sy_count0',
-};
-
-export const GIRO = {
-  nominais: [2000, 5000, 8000],
-  vozes: ['giro_2000rpm_loop', 'giro_5000rpm_loop', 'giro_8000rpm_loop'] as const,
-  taxaMin: 0.35,
-  taxaMax: 2.0,
 };
 
 export const RASPAO = {

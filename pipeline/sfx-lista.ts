@@ -2,14 +2,12 @@
 export const SONS_JOGO = [
   'sy_count321', 'sy_count0', 'bey_launcher', 'bey_shoot', 'bey_rolling_loop',
   'bey_rolling_high_loop', 'bey_hit_mm_mid', 'bey_hit_mm_soft', 'bey_hit_mm_hard',
-  'bey_hit_wall', 'bey_stop', 'bey_out_long', 'ev_cheer', 'mg_action_bey_fall',
-  'strm_battle_win'
+  'bey_hit_wall', 'bey_stop', 'bey_out_long', 'mg_action_bey_fall'
 ] as const;
 
 export const SONS_PROCEDURAL = [
   'impacto_leve', 'impacto_medio_1', 'impacto_medio_2', 'impacto_medio_3',
-  'impacto_forte', 'impacto_fortissimo', 'faisca', 'giro_2000rpm_loop',
-  'giro_5000rpm_loop', 'giro_8000rpm_loop', 'raspao_plastico_loop',
+  'impacto_forte', 'impacto_fortissimo', 'faisca', 'raspao_plastico_loop',
   'borracha_leve', 'borracha_forte', 'lancamento', 'ringout'
 ] as const;
 

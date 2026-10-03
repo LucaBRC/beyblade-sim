@@ -2,15 +2,13 @@
 import type { LimiaresVfx } from '../vfx/niveis.ts';
 import type { Evento } from '../vfx/evento.ts';
 import type { Rodada } from '../batalha.ts';
-import { giro } from '../../../sim/corpo.ts';
 import { DT } from '../../../sim/mundo.ts';
 import { MotorSfx, type ControleLoop } from './motor.ts';
 import { type EstadoVolume, ESTADO_VOLUME_INICIAL, aplicarTecla, textoHudVolume } from './volume.ts';
 import {
-  disparosDoChoque, disparosDaParede, disparosDoFato, disparosDaVitoria,
+  disparosDoChoque, disparosDaParede, disparosDoFato,
   fatosNovos, podeTocar
 } from './mapa.ts';
-import { rpmDe, mixGiro } from './giro.ts';
 import { alimentarRaspao, ganhoRaspao, CANAL_RASPAO_VAZIO, type CanalRaspao } from './raspao.ts';
 import { atualizarParado, ESTADO_PARADO_INICIAL } from './parado.ts';
 import { COOLDOWN } from './config.ts';
@@ -25,8 +23,6 @@ export class Sfx {
   private rodizioChoque = 0;
   private cursorFatos = 0;
   private jaLancou = false;
-  private vitoriaTocou = false;
-  private rpmReferencia = 5000;
 
   private ultimoChoque: number | undefined;
   private ultimoParede: [number | undefined, number | undefined] = [undefined, undefined];
@@ -34,10 +30,6 @@ export class Sfx {
   private canalRaspaoBey = CANAL_RASPAO_VAZIO;
   private canalRaspaoChao = CANAL_RASPAO_VAZIO;
 
-  private loopsGiro: [ControleLoop | null, ControleLoop | null, ControleLoop | null][] = [
-    [null, null, null],
-    [null, null, null],
-  ];
   private loopsRaspao: { bey: ControleLoop | null; chao: ControleLoop | null } = {
     bey: null, chao: null
   };
@@ -78,26 +70,24 @@ export class Sfx {
     }
   }
 
-  novaRodada(rodada: Rodada, omegaLancador: number): void {
+  // claude---(sfx-corte) sem zumbido do giro nem música de vitória: o dono cortou (03-10-2026)
+  novaRodada(rodada: Rodada): void {
     this.motor.pararTudo();
-    this.loopsGiro = [[null, null, null], [null, null, null]];
     this.loopsRaspao = { bey: null, chao: null };
     this.cursorFatos = 0;
     this.jaLancou = false;
-    this.vitoriaTocou = false;
     this.rodizioChoque = 0;
     this.ultimoChoque = undefined;
     this.ultimoParede = [undefined, undefined];
     this.canalRaspaoBey = CANAL_RASPAO_VAZIO;
     this.canalRaspaoChao = CANAL_RASPAO_VAZIO;
     this.estadoParado = ESTADO_PARADO_INICIAL;
-    this.rpmReferencia = rpmDe(omegaLancador);
     this.rodadaRef = rodada;
   }
 
   quadro(rodada: Rodada, pausado: boolean, tRender: number): void {
     if (this.rodadaRef !== rodada) {
-      this.novaRodada(rodada, 500);
+      this.novaRodada(rodada);
     }
 
     const agoraParede = performance.now() / 1000;
@@ -114,10 +104,6 @@ export class Sfx {
     }
 
     const fim = rodada.resultado !== null;
-    if (fim && !this.vitoriaTocou) {
-      this.vitoriaTocou = true;
-      for (const d of disparosDaVitoria()) this.motor.tocar(d.nome, d);
-    }
 
     if (this.motor.pronto) {
       if (!this.loopsRaspao.bey) this.loopsRaspao.bey = this.motor.loop('raspao_plastico_loop');
@@ -130,20 +116,6 @@ export class Sfx {
       
       const gChao = silenciar ? 0 : ganhoRaspao(this.canalRaspaoChao, tRender);
       this.loopsRaspao.chao?.definir(gChao, this.canalRaspaoChao.taxa);
-
-      const nomes = ['giro_2000rpm_loop', 'giro_5000rpm_loop', 'giro_8000rpm_loop'];
-      rodada.mundo.corpos.forEach((c, i) => {
-        if (i > 1) return;
-        const rpm = (c.ativo && !silenciar) ? rpmDe(giro(c)) : 0;
-        const vozes = mixGiro(rpm, this.rpmReferencia);
-        
-        for (let v = 0; v < 3; v++) {
-          if (!this.loopsGiro[i]![v]) {
-            this.loopsGiro[i]![v] = this.motor.loop(nomes[v]!);
-          }
-          this.loopsGiro[i]![v]?.definir(vozes[v]!.ganho, vozes[v]!.taxa);
-        }
-      });
     }
   }
 
