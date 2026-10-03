@@ -52,7 +52,7 @@ export class LancamentoVfx {
             magnitude: 0, par: 'ponta-chao', materiais: ['plastico', 'plastico'],
             deslizamento: 0, a: lado, b: -1
           };
-          fumacas(alvo, ev, contar(alvo, 25), 0.007, 0.9);
+          fumacas(alvo, ev, contar(alvo, 25 * alvo.look.fumaca), 0.007, 0.9); // claude---(vfx-fim) segue o look
         }
       }
 
@@ -66,7 +66,7 @@ export class LancamentoVfx {
       const vel = Math.sqrt(vx * vx + vz * vz);
       if (vel < 0.2) continue;
 
-      const quant = contar(alvo, 20 * intensidade * dt * 60);
+      const quant = contar(alvo, 20 * intensidade * dt * 60 * alvo.look.faiscas); // claude---(vfx-fim) segue o look
       this.riscos += quant;
 
       for (let i = 0; i < quant; i++) {

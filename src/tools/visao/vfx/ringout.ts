@@ -4,7 +4,7 @@
 import type { Evento } from './evento.ts';
 import type { Sinais } from './sinais.ts';
 import { sinalizar } from './sinais.ts';
-import { alea, contar, faiscas, flash, fumacas } from './receitas.ts';
+import { alea, aneis, contar, faiscas, flash, fumacas } from './receitas.ts'; // claude---(vfx-fim) aneis
 import type { Alvo } from './receitas.ts';
 
 export function pontoDeSaida(ex: number, ey: number, ez: number, raioFora: number, altura?: (x: number, z: number) => number) {
@@ -35,6 +35,10 @@ export function aplicarRingOut(a: Alvo, ev: Evento, s: Sinais): void {
 
   // Clarão no ponto da saída, maior e mais branco
   flash(a, ev, 0.04 * L.flash, 0.18, 1.5, ev.a);
+
+  // claude---(vfx-fim) voltam os anéis e a explosão de faíscas na cor do bey que saiu (o ring out de antes do piloto)
+  aneis(a, ev, 2, 0.07, L.anel);
+  faiscas(a, ev, contar(a, 160 * L.faiscas), 0.9 * L.velocidade, 0.4, 0.008, true);
 
   // Sinais de tela
   sinalizar(s, ev, L, 0.07, 0.003 * L.tremor, L.clarao, L.anime, 1);
