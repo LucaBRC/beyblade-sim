@@ -42,6 +42,28 @@ export default fisica({
     'plastico-borracha': par(borracha.atrito, borracha.restituicao),
     'borracha-borracha': par(borracha.atrito, borracha.restituicao),
   },
+  // claude---(pos-rodada) madeira da mesa em volta do estádio: o par madeira × material do bey (ponta e contorno) fora dele.
+  // Atrito: o μ estático das tabelas, usado como o de Coulomb (a tabela de cinético não tem os pares com madeira)
+  madeira: {
+    metal: par(
+      faixa(0.2, 0.6, fonte('literatura', 'Engineering Toolbox, Friction and Friction Coefficients (engineeringtoolbox.com/friction-coefficients-d_778.html)', 'Wood - Clean Metal, estático 0,2–0,6')),
+      faixa(0.3, 0.6, fonte('design', 'sem tabela de restituição contra madeira', 'a mesma faixa do aço contra o estádio de plástico; madeira dura de mesa')),
+    ),
+    plastico: par(
+      faixa(0.3, 0.5, fonte('literatura', 'UF MAE EML2322L, Friction Coefficients (web.mae.ufl.edu/designlab)', 'hard plastic on dry wood 0,4 (estático); ABS/POM é plástico duro; ±0,1 de margem')),
+      faixa(0.3, 0.6, fonte('design', 'sem tabela de restituição contra madeira', 'a mesma faixa do plástico duro contra o estádio')),
+    ),
+    borracha: par(
+      faixa(0.7, 0.95, fonte('literatura', 'UF MAE EML2322L, Friction Coefficients (web.mae.ufl.edu/designlab)', 'hard rubber on dry wood 0,7; soft rubber 0,95 (estático)')),
+      faixa(0.1, 0.4, fonte('design', 'sem tabela de restituição contra madeira', 'a mesma faixa da borracha contra o estádio: amortece o impacto')),
+    ),
+  },
+  // claude---(pos-rodada) a mesa: retângulo centrado no estádio, tampo na base dele; fora do tampo, o chão da sala
+  mesa: {
+    largura: faixa(1.0, 1.4, fonte('design', 'mesa em volta do estádio (decisão do dono, 03-10-2026)', '1,2 m no meio da faixa: cabe o estádio de 45 cm com folga para o bey que sai')),
+    profundidade: faixa(0.6, 1.0, fonte('design', 'mesa em volta do estádio (decisão do dono, 03-10-2026)', '0,8 m no meio da faixa')),
+    queda: faixa(0.7, 0.8, fonte('design', 'altura de mesa comum', '0,75 m no meio: o bey que passa da borda cai no chão em vez de sumir no vazio')),
+  },
   // claude---(f2b-ligar) elasticidade por material: a mola dos pares macios (borracha × plástico e × metal; src/sim/macio-par.ts)
   elasticidade: {
     borracha: {

@@ -94,6 +94,8 @@ export const esquemaFisica: z.ZodType<Fisica> = z.strictObject({
   lancadorRpm: esquemaValor, // claude---(ponta-johnson) sem anguloTransicaoFlat (aposentado)
   materiais: z.strictObject(Object.fromEntries(CHAVES_PAR.map((c) => [c, esquemaParMaterial])) as Record<ChavePar, z.ZodType<ParMaterial>>), // claude---(content-1b)
   ...esquemasMacio(esquemaValor), // claude---(f2b-ligar) elasticidade e contatoMacio, opcionais
+  madeira: z.strictObject({ metal: esquemaParMaterial, plastico: esquemaParMaterial, borracha: esquemaParMaterial }).optional(), // claude---(pos-rodada)
+  mesa: z.strictObject({ largura: esquemaValor, profundidade: esquemaValor, queda: esquemaValor }).optional(),
 });
 
 // claude---(content-1b) pontos inteiros >= 0 (para vencer, >= 1)

@@ -7,6 +7,7 @@ import type { Fonte, Valor } from './autoria.ts';
 import { observarResolucoes, resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
 import { compilarArena } from './compilar-arena.ts';
+import { compilarMesa } from './compilar-mesa.ts'; // claude---(pos-rodada)
 import { compilarBey } from './compilar-bey.ts';
 import { compilarLancador } from './compilar-lancador.ts';
 import { compilarArcade } from './compilar-arcade.ts'; // claude---(arcade-choque)
@@ -44,7 +45,8 @@ const UNIDADES: Record<string, string> = {
   atrito: '1', atritoInterno: '1', restituicao: '1', escoamento: 'm/s', arFormato: '1', escala: '1',
   lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1', forca: 'N', ar: '1', ponta: '1', pancada: '1', firmeza: '1/s', tracao: '1', velocidade: '1', // claude---(ponta-johnson) sem anguloTransicaoFlat; claude---(arcade-choque) forca, ar; claude---(arcade-feel) firmeza
   pontosRingOut: 'pontos', pontosSleepOut: 'pontos', pontosParaVencer: 'pontos',
-  E: 'Pa', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', // claude---(f2b-ligar) contato macio
+  E: 'Pa', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', // claude---(f2b-ligar) contato macio claude---(pos-rodada) mesa
+  largura: 'm', profundidade: 'm', queda: 'm',
 };
 export function unidadeDe(campo: string): string {
   const u = UNIDADES[campo];
@@ -60,7 +62,7 @@ function efetivosDasCompilacoes(dados: Dados): Map<string, number> {
   observarResolucoes((chave, v) => vistos.set(chave, v));
   try {
     for (const [id, b] of dados.beys) for (const modo of modosParaCompilar(b)) compilarBey(id, dados, modo); // claude---(sistema-4d) cada modo
-    for (const id of dados.estadios.keys()) compilarArena(id, dados);
+    for (const id of dados.estadios.keys()) { compilarArena(id, dados); compilarMesa(id, dados); } // claude---(pos-rodada)
     for (const e of dados.laboratorios.values()) compilarEstadioLab(e, dados.tuning); // claude---(arena-lab)
     if (dados.fisica) compilarMateriais(dados);
     // claude---(f2b-ligar) o contato macio vem desligado (contatoMacio.ligado = false): as chaves dele contam como usadas
@@ -167,6 +169,8 @@ export function listarParametros(dados: Dados): Parametro[] {
       add(`fisica.elasticidade.${mat}.nu`, el.nu, 'materiais', 'data/fisica.ts', 'nu');
     }
     for (const [campo, x] of Object.entries(f.contatoMacio ?? {})) if (typeof x !== 'boolean') add(`fisica.contatoMacio.${campo}`, x, 'materiais', 'data/fisica.ts', campo);
+    for (const [mat, p] of Object.entries(f.madeira ?? {})) par(`fisica.madeira.${mat}`, p, 'materiais', 'data/fisica.ts'); // claude---(pos-rodada)
+    for (const [campo, x] of Object.entries(f.mesa ?? {})) add(`fisica.mesa.${campo}`, x, 'fisica', 'data/fisica.ts', campo);
   }
   if (dados.arcade) {
     add('arcade.lancador.forcaMin', dados.arcade.lancador.forcaMin, 'arcade', 'data/arcade.ts', 'forcaMin');

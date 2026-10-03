@@ -120,6 +120,9 @@ export interface Fisica {
   /** módulo de Young (Pa) e Poisson de cada material. claude---(ponta-johnson) a ponta plana precisa dela (k da inclinação) */
   readonly elasticidade?: Readonly<Record<Material, Elasticidade>>;
   readonly contatoMacio?: ContatoMacio;
+  // claude---(pos-rodada) a mesa em volta do estádio (só a batalha usa): o par madeira × material e o tamanho
+  readonly madeira?: Readonly<Record<Material, ParMaterial>>;
+  readonly mesa?: { readonly largura: Valor; readonly profundidade: Valor; readonly queda: Valor };
 }
 
 // claude---(f2b-ligar)
