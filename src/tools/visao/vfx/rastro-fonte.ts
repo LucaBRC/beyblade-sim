@@ -16,6 +16,9 @@ export const JANELA: Readonly<Record<FonteRastro, number>> = { cm: 8, ponta: 24 
 /** Rótulo curto para o HUD. */
 export const ROTULO: Readonly<Record<FonteRastro, string>> = { cm: 'centro de massa', ponta: 'ponto da ponta' };
 
+/** Folga sobre o chão analítico para a linha do CM (a malha do estádio é uma grade e passa um pouco acima dele em trechos). */
+export const FOLGA_CM = 0.0007;
+
 export const outraFonte = (f: FonteRastro): FonteRastro => (f === 'cm' ? 'ponta' : 'cm');
 
 /** `?rastro=ponta` abre no ponto da ponta; qualquer outra coisa (ou nada) no centro de massa. */
@@ -39,5 +42,5 @@ export function pontoDoRastro(poses: AnelDePoses, t: number, lado: number, fonte
     sx += d[k + o] as number; sy += d[k + o + 1] as number; sz += d[k + o + 2] as number; n++;
   }
   const x = sx / n, z = sz / n;
-  return { x, y: fonte === 'cm' ? altura(x, z) : sy / n, z };
+  return { x, y: fonte === 'cm' ? altura(x, z) + FOLGA_CM : sy / n, z };
 }

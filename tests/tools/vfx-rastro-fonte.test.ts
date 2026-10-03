@@ -2,7 +2,7 @@
 // Média da amostragem do rastro: a oscilação de 80–150 Hz do fundo da ponta não pode virar dente de serra.
 import { describe, it, expect } from 'vitest';
 import { AnelDePoses } from '../../src/tools/visao/vfx/poses.ts';
-import { CADA_PONTO, JANELA, fonteDaUrl, outraFonte, pontoDoRastro } from '../../src/tools/visao/vfx/rastro-fonte.ts';
+import { CADA_PONTO, FOLGA_CM, JANELA, fonteDaUrl, outraFonte, pontoDoRastro } from '../../src/tools/visao/vfx/rastro-fonte.ts';
 
 const FS = 2000;
 const chaoPlano = (): number => 0.01;
@@ -43,7 +43,7 @@ describe('rastro: amostragem sem serrilhado', () => {
     const centro = (0.5 * (240 - 3.5)) / FS; // média de x nos ticks 233..240
     expect(p.x).toBeCloseTo(centro, 12);
     expect(p.z).toBe(0);
-    expect(p.y).toBe(0.01);
+    expect(p.y).toBeCloseTo(0.01 + FOLGA_CM, 12);
   });
 
   it('só conta os ticks ativos da janela e devolve null se o corpo está inativo no tick', () => {
