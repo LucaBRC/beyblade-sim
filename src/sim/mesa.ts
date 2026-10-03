@@ -7,30 +7,13 @@
 // - Contato: na mesa (r > raioEstadio, tampo ou chão), a ponta e o contorno usam o par madeira × material do bey.
 // - Pós-rodada: o corpo que passa do raio de fora emite 'saiu' uma vez e continua ativo; dorme quando assenta.
 import { UP } from '../core/vec3.ts';
-import type { Material } from './bey-spec.ts';
 import type { Chao } from './chao.ts';
 import { amostrarChao } from './chao.ts';
 import { paredeDoChao } from './chao-lab.ts';
+import type { Mesa, PosRodada } from './arena.ts';
 import type { ParContato } from './materiais.ts';
 import type { ContatoImpulso } from './impulsos.ts';
-
-export interface Mesa {
-  /** y do tampo, m (a base do estádio) */
-  readonly altura: number;
-  /** metade do lado em x e em z, m (retângulo centrado no estádio) */
-  readonly meiaLargura: number;
-  readonly meiaProfundidade: number;
-  /** y do chão da sala, m */
-  readonly alturaChao: number;
-  /** dentro deste raio horizontal vale o chão do estádio, m */
-  readonly raioEstadio: number;
-  /** madeira × material do bey */
-  readonly contato: Readonly<Record<Material, ParContato>>;
-}
-
-export interface PosRodada {
-  readonly mesa: Mesa;
-}
+export type { Mesa, PosRodada } from './arena.ts'; // o contrato mora no arena.ts (o content conhece)
 
 /** Depois de sair, o corpo dorme ao assentar: com contato, |v| e |ω| abaixo destes (m/s, rad/s). */
 export const V_REPOUSO = 0.02;

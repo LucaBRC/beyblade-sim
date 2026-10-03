@@ -36,3 +36,22 @@ export function saidaNoAngulo(arena: Arena, angulo: number): number | null {
 // claude---(sim-arena) a checagem que vira o fato 'saiu'
 /** O centro (x, z) já passou do raio de fora? */
 export const foraDaArena = (arena: Arena, x: number, z: number): boolean => hypot(x, z) > arena.raioFora; // claude---(troca-trig) trig própria
+
+// claude---(pos-rodada) a mesa em volta do estádio e a opção de pós-rodada (o que fazer com quem sai); onde entram: mesa.ts
+export interface Mesa {
+  /** y do tampo, m (a base do estádio) */
+  readonly altura: number;
+  /** metade do lado em x e em z, m (retângulo centrado no estádio) */
+  readonly meiaLargura: number;
+  readonly meiaProfundidade: number;
+  /** y do chão da sala, m */
+  readonly alturaChao: number;
+  /** dentro deste raio horizontal vale o chão do estádio, m */
+  readonly raioEstadio: number;
+  /** madeira × material do bey */
+  readonly contato: Readonly<Record<Material, ParContato>>;
+}
+
+export interface PosRodada {
+  readonly mesa: Mesa;
+}

@@ -2,7 +2,7 @@
 // A mesa em volta do estádio (src/sim/mesa.ts) a partir de data/fisica.ts (madeira e mesa) e da grade do estádio:
 // o tampo fica na base do estádio (a menor altura da grade) e o chão do estádio vale até o nó mais longe acima dela.
 import type { Material } from '../sim/bey-spec.ts';
-import type { Mesa } from '../sim/mesa.ts';
+import type { Mesa } from '../sim/arena.ts';
 import type { ParContato } from '../sim/materiais.ts';
 import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';

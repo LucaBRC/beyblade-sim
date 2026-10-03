@@ -45,8 +45,7 @@ const UNIDADES: Record<string, string> = {
   atrito: '1', atritoInterno: '1', restituicao: '1', escoamento: 'm/s', arFormato: '1', escala: '1',
   lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1', forca: 'N', ar: '1', ponta: '1', pancada: '1', firmeza: '1/s', tracao: '1', velocidade: '1', // claude---(ponta-johnson) sem anguloTransicaoFlat; claude---(arcade-choque) forca, ar; claude---(arcade-feel) firmeza
   pontosRingOut: 'pontos', pontosSleepOut: 'pontos', pontosParaVencer: 'pontos',
-  E: 'Pa', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', // claude---(f2b-ligar) contato macio claude---(pos-rodada) mesa
-  largura: 'm', profundidade: 'm', queda: 'm',
+  E: 'Pa', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', largura: 'm', profundidade: 'm', queda: 'm', // claude---(f2b-ligar) contato macio; claude---(pos-rodada) mesa
 };
 export function unidadeDe(campo: string): string {
   const u = UNIDADES[campo];
