@@ -10,6 +10,7 @@ import { compilarArena } from './compilar-arena.ts';
 import { compilarBey } from './compilar-bey.ts';
 import { compilarLancador } from './compilar-lancador.ts';
 import { compilarMateriais } from './compilar-materiais.ts';
+import { compilarEstadioLab } from './compilar-lab.ts'; // claude---(arena-lab)
 import type { ParMaterial } from './tipos.ts';
 
 export const BLOCOS = ['beys', 'materiais', 'estadio', 'fisica', 'regras', 'vfx', 'arcade'] as const;
@@ -56,6 +57,7 @@ function efetivosDasCompilacoes(dados: Dados): Map<string, number> {
   try {
     for (const id of dados.beys.keys()) compilarBey(id, dados);
     for (const id of dados.estadios.keys()) compilarArena(id, dados);
+    for (const e of dados.laboratorios.values()) compilarEstadioLab(e, dados.tuning); // claude---(arena-lab)
     if (dados.fisica) compilarMateriais(dados);
     if (dados.arcade) compilarLancador(dados);
   } finally {
@@ -69,10 +71,11 @@ export function listarParametros(dados: Dados): Parametro[] {
   const lista: Parametro[] = [];
   const valorDe = (v: Valor, chave: string): number => efetivos.get(chave) ?? resolver(v, chave, dados.tuning);
 
-  const add = (chave: string, v: Valor, bloco: Bloco, arquivo: string, campo: string, aliases: string[] = []): void => {
+  // claude---(arena-lab) `unidade`: para campo cujo nome não decide a unidade (a largura de um setor é ângulo)
+  const add = (chave: string, v: Valor, bloco: Bloco, arquivo: string, campo: string, aliases: string[] = [], unidade = unidadeDe(campo)): void => {
     const faixa = 'min' in v;
     lista.push({
-      chave, aliases, bloco, valor: valorDe(v, chave), unidade: unidadeDe(campo), arquivo, fonte: v.fonte,
+      chave, aliases, bloco, valor: valorDe(v, chave), unidade, arquivo, fonte: v.fonte,
       faixa: faixa ? { min: v.min, max: v.max } : null,
       calibravel: faixa, tuning: faixa && dados.tuning[chave] !== undefined, usada: faixa && efetivos.has(chave),
     });
@@ -114,6 +117,35 @@ export function listarParametros(dados: Dados): Parametro[] {
       add(`${base}.crista.flancoFora`, e.crista.flancoFora, 'estadio', arq, 'flancoFora');
     }
     for (const mat of ['metal', 'plastico', 'borracha'] as const) par(`${base}.contato.${mat}`, e.contato[mat], 'estadio', arq);
+  }
+
+  // claude---(arena-lab) estádios de laboratório (data/estadios/lab-*.ts): as mesmas chaves que compilar-lab.ts resolve
+  for (const e of dados.laboratorios.values()) {
+    const arq = `data/estadios/${e.id}.ts`, base = `estadios.${e.id}`;
+    const m = (campo: string, v: Valor, unidade = 'm'): void => add(`${base}.${campo}`, v, 'estadio', arq, '', [], unidade);
+    const rad = (campo: string, v: Valor): void => m(campo, v, 'rad');
+    m('raioPiso', e.raioPiso);
+    if (e.perfil.tipo !== 'plano') { rad('perfil.inclinacao', e.perfil.inclinacao); m('perfil.concordancia', e.perfil.concordancia); }
+    if (e.perfil.tipo === 'disco') m('perfil.raioDisco', e.perfil.raioDisco);
+    (e.cristas ?? []).forEach((c, i) => {
+      const k = `cristas.${i}`;
+      m(`${k}.raio`, c.raio); m(`${k}.altura`, c.altura); m(`${k}.largura`, c.largura);
+      if (c.perfil.tipo === 'degrau') { m(`${k}.subida`, c.perfil.subida); m(`${k}.descida`, c.perfil.descida); }
+      (c.entalhes ?? []).forEach((n, j) => { rad(`${k}.entalhes.${j}.angulo`, n.angulo); rad(`${k}.entalhes.${j}.largura`, n.largura); rad(`${k}.entalhes.${j}.borda`, n.borda); });
+    });
+    if (e.margemFora) m('margemFora', e.margemFora);
+    for (const mat of ['metal', 'plastico', 'borracha'] as const) par(`${base}.contato.${mat}`, e.contato[mat], 'estadio', arq);
+    const w = e.parede;
+    if (!w) continue;
+    m('parede.altura', w.altura); rad('parede.inclinacao', w.inclinacao); m('parede.espessura', w.espessura);
+    for (const nome of ['aberturas', 'blocos'] as const) {
+      const s = w[nome];
+      if (!s) continue;
+      addCru(`${base}.parede.${nome}.numero`, s.numero, 'estadio', arq, '1', s.largura.fonte); // a fonte do setor
+      rad(`parede.${nome}.largura`, s.largura); rad(`parede.${nome}.fase`, s.fase);
+    }
+    if (w.blocos) m('parede.blocos.altura', w.blocos.altura);
+    for (const mat of ['metal', 'plastico', 'borracha'] as const) par(`${base}.parede.contato.${mat}`, w.contato[mat], 'estadio', arq);
   }
 
   const f = dados.fisica;
