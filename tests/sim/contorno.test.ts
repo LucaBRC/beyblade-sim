@@ -76,12 +76,12 @@ describe('normal no ponto (3D)', () => {
     }
   });
 
-  it('cilindro: normal horizontal; na quina de baixo, inclinada para baixo no máximo 60°', () => {
+  // claude---(coice-falso) a quina de baixo inclinava 60° para baixo pelo raio 0 de fora do contorno; a amostra
+  // está na face lateral da faixa, que é vertical (decisão do coordenador, rodada 2; ver normal-borda.test.ts)
+  it('cilindro: normal horizontal, também na faixa de baixo (sem vizinha embaixo)', () => {
     const cil = specTeste();
     expect(normalNoPonto(cil, 0.019, 0.3).y).toBeCloseTo(0, 12);
-    const quina = normalNoPonto(cil, 0.0152, 0.3);
-    expect(quina.y).toBeLessThan(0);
-    expect(quina.y).toBeCloseTo(-Math.sin(Math.PI / 3), 6);
+    expect(normalNoPonto(cil, 0.0152, 0.3).y).toBeCloseTo(0, 12);
   });
 });
 

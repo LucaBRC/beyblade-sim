@@ -16,7 +16,8 @@ import { rotate, conj } from '../core/quat.ts';
 import type { FaixaContorno, Material } from './bey-spec.ts';
 import type { Corpo } from './corpo.ts';
 import { eixo, giro } from './corpo.ts';
-import { materialNoAngulo, normalNoPonto, raioMaximo, raioNoAngulo, raioVarrido } from './contorno.ts';
+import { materialNoAngulo, raioMaximo, raioNoAngulo, raioVarrido } from './contorno.ts';
+import { normalDoContato } from './normal-contato.ts'; // claude---(coice-falso)
 import type { ContatoBeys } from './contato-beys.ts';
 import { AMOSTRAS, JANELA, MARGEM, faixaNaAltura, tamanhoDe } from './contato-beys.ts';
 import type { TabelaMateriais } from './materiais.ts';
@@ -105,8 +106,8 @@ function maximosLocais(g: readonly (Amostra | null)[]): Amostra[] {
 
 /** Fator da normal na radial: profundidade na normal = (r − ρ) · fator (como em contato-beys.ts). */
 function fatorNormal(k: Amostra, a: Corpo, b: Corpo): { n: Vec3; radial: number } {
-  const A = k.ladoB ? a : b;
-  const n = normalNoPonto(A.spec, k.q.y + A.spec.l, k.phi);
+  const A = k.ladoB ? a : b, P = k.ladoB ? b : a;
+  const n = normalDoContato(A, P, k.q.y + A.spec.l, k.phi, k.f, k.theta); // claude---(coice-falso) vértice × face
   return { n: v(n.x, n.y, n.z), radial: (n.x * k.q.x + n.z * k.q.z) / (k.rho || 1) };
 }
 

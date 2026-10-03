@@ -13,7 +13,11 @@ import { rodarMoagem } from './apoio-manifold.ts';
 
 describe('moagem (medida)', () => {
   it('dois beys apertados por 1 s: registra o desvio-padrão da penetração com e sem warm start', () => {
-    const cenas = [[0.2, 0], [0.2, 1], [0.5, 0], [0.5, 1]] as const;
+    // claude---(coice-falso) F de 1 e 2 N (antes 0,2 e 0,5 N; os números do cabeçalho são dessa cena). Com a normal
+    // horizontal nas faixas de cima e de baixo (a face vertical do dente; antes 60° pelo raio 0 de fora do contorno),
+    // o ponto único em fase 1 leva um coice de dente e os dois se afastam ~12 cm: 116 e 167 ticks com impulso em
+    // 2000 a 0,2 e 0,5 N. Com 1 e 2 N eles ficam apertados (948 a 1118 ticks nos três modos): a cena volta a moer.
+    const cenas = [[1, 0], [1, 1], [2, 0], [2, 1]] as const;
     const medir = (contato: Parameters<typeof rodarMoagem>[0]) => cenas.map(([F, fase]) => rodarMoagem(contato, F, fase));
     const sem = medir({}), com = medir({ warmStart: true }), um = medir({ manifold: false, warmStart: false });
     for (const r of [...sem, ...com, ...um]) expect(r.ticksComImpulso).toBeGreaterThan(200);

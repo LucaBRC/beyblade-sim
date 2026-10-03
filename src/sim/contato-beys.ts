@@ -15,7 +15,8 @@ import { rotate, conj } from '../core/quat.ts';
 import type { FaixaContorno, Material } from './bey-spec.ts';
 import type { Corpo } from './corpo.ts';
 import { eixo, giro } from './corpo.ts';
-import { materialNoAngulo, normalNoPonto, raioMaximo, raioNoAngulo, raioVarrido } from './contorno.ts';
+import { materialNoAngulo, raioMaximo, raioNoAngulo, raioVarrido } from './contorno.ts';
+import { normalDoContato } from './normal-contato.ts'; // claude---(coice-falso)
 import type { ContatoImpulso } from './impulsos.ts';
 import type { TabelaMateriais } from './materiais.ts';
 import { parDe } from './materiais.ts';
@@ -81,7 +82,7 @@ function maisFundo(P: Corpo, A: Corpo, dt: number): Achado | null {
       const varrida = raioVarrido(fa, phi, janelaA) - rho;
       if (varrida <= -MARGEM || (melhor && varrida <= melhor.varrida)) continue;
       // claude---(normal-3d) normal com a inclinação do perfil de A ali; a profundidade vai ao longo dela
-      const n = normalNoPonto(A.spec, q.y + A.spec.l, phi);
+      const n = normalDoContato(A, P, q.y + A.spec.l, phi, f, theta); // claude---(coice-falso) vértice × face
       const radial = (n.x * q.x + n.z * q.z) / (rho || 1);
       melhor = {
         varrida, profundidade: (raioNoAngulo(fa, phi) - rho) * radial, ponto, normal: rotate(A.q, v(n.x, n.y, n.z)),

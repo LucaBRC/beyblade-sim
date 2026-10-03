@@ -23,12 +23,15 @@ import { specTeste, lancamentoParado } from './apoio.ts';
 const rodar = (m: ReturnType<typeof cenaHashDesligado>, ticks: number) => { for (let i = 0; i < ticks; i++) passo(m); };
 
 describe('manifold: desligado e determinismo', () => {
+  // claude---(coice-falso) hashes novos: a normal bey × bey mudou de propósito no caminho de um ponto só também
+  // (normal-contato.ts, vértice × face, e a inclinação de um lado só em contorno.ts; rodada 2 da trilha
+  // coice-falso, sobre o master 1a18c73). Antes: 2e939106 e ddb0490c (master 3b33e0d).
   it('manifold e warm start desligados: o hash é o do master sem manifold (medido no master 3b33e0d)', () => {
     const m = cenaHashDesligado({ manifold: false, warmStart: false });
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('2e939106');
+    expect(hashMundo(m)).toBe('c920481d');
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('ddb0490c');
+    expect(hashMundo(m)).toBe('696d1937');
   });
 
   it('padrão (manifold ligado, warm start desligado): duas execuções dão o mesmo hash, e o manifold muda o resultado', () => {

@@ -64,37 +64,64 @@ export function normalNoAngulo(f: FaixaContorno, theta: number): { x: number; z:
 
 // claude---(normal-3d)
 /** meio passo da diferença central da inclinação do perfil, m (1,5 faixa de 1 mm) */
-const DY_PERFIL = 0.0015;
+export const DY_PERFIL = 0.0015; // claude---(coice-falso) exportado para normal-contato.ts
 /** inclinação máxima da normal sobre o plano da faixa (60°): numa quina de degrau, a diferença mede a
  * quina, não uma face; o teto deixa o chanfro levantar sem virar um empurrão vertical puro */
 const INCLINACAO_MAXIMA = Math.tan(Math.PI / 3);
 
-/** Raio do contorno na altura y (acima do fundo da ponta) e ângulo θ; 0 fora do contorno. */
-function raioNaAltura(spec: BeySpec, y: number, theta: number): number {
-  for (const f of spec.contorno) if (y >= f.y0 && y < f.y1) return raioNoAngulo(f, theta);
-  return 0;
+// claude---(coice-falso) a faixa, não só o raio: a diferença de um lado só precisa do meio dela
+/** Faixa do contorno na altura y (acima do fundo da ponta); null fora do contorno. */
+function faixaEm(spec: BeySpec, y: number): FaixaContorno | null {
+  for (const f of spec.contorno) if (y >= f.y0 && y < f.y1) return f;
+  return null;
+}
+
+// claude---(coice-falso)
+/** Há perfil na altura y e ângulo θ (uma faixa ali, com raio > 0)? */
+export function temPerfil(spec: BeySpec, y: number, theta: number): boolean {
+  const f = faixaEm(spec, y);
+  return f !== null && raioNoAngulo(f, theta) > 0;
+}
+
+/**
+ * claude---(coice-falso) ∂r/∂y do perfil na faixa f (raio r no ponto). Com perfil a ±DY_PERFIL dos dois lados
+ * (face), a diferença central de sempre. Sem um deles (topo, fundo ou setor vazio: quina), 0, a face vertical
+ * da faixa: o raio 0 do vizinho fazia uma rampa de (0 − r)/3 mm ≈ 7, no teto de 60°, e o choque levantava o
+ * outro bey. Com `sentido` (±1, no eixo do corpo), a quina mede a face que segue para esse lado: a diferença de
+ * um lado só entre f e a faixa colada nela (um quarto de f além da borda; y ± 1,5 mm cai na fronteira entre
+ * faixas de 1 mm). Serve à face de P contra a quina de A (normal-contato.ts).
+ */
+function inclinacaoDoPerfil(spec: BeySpec, f: FaixaContorno, r: number, y: number, theta: number, sentido: number): number {
+  const fs = faixaEm(spec, y + DY_PERFIL), fd = faixaEm(spec, y - DY_PERFIL);
+  const rs = fs ? raioNoAngulo(fs, theta) : 0, rd = fd ? raioNoAngulo(fd, theta) : 0;
+  if (rs > 0 && rd > 0) return (rs - rd) / (2 * DY_PERFIL);
+  if (sentido === 0 || r <= 0) return 0;
+  const h = (f.y1 - f.y0) / 4;
+  const g = faixaEm(spec, sentido > 0 ? f.y1 + h : f.y0 - h);
+  const rg = g && g !== f ? raioNoAngulo(g, theta) : 0;
+  return g && rg > 0 ? (rg - r) / ((g.y0 + g.y1) / 2 - (f.y0 + f.y1) / 2) : 0;
 }
 
 /**
  * Normal para fora da superfície r(θ, y), no quadro do corpo, em 3D. A superfície é ρ = r(θ, y); a
  * normal é ρ̂ − (∂r/∂θ)/r·θ̂ − (∂r/∂y)·ŷ, normalizada. ∂r/∂y vem de uma diferença central entre as
  * faixas: face que estreita para cima olha para cima (levanta o outro bey, o upper); a que alarga olha
- * para baixo (afunda, o smash de cima).
+ * para baixo (afunda, o smash de cima). claude---(coice-falso) `sentido`: ver inclinacaoDoPerfil.
  */
-export function normalNoPonto(spec: BeySpec, y: number, theta: number): { x: number; y: number; z: number } {
+export function normalNoPonto(spec: BeySpec, y: number, theta: number, sentido = 0): { x: number; y: number; z: number } {
   const c = Math.cos(theta), s = Math.sin(theta);
   let hx = c, hz = s;
-  for (const f of spec.contorno) {
-    if (y < f.y0 || y >= f.y1) continue;
+  const f = faixaEm(spec, y); // claude---(coice-falso) a faixa do ponto, achada uma vez
+  let r = 0;
+  if (f) {
     const { i, j } = posicao(f, theta);
-    const r = raioNoAngulo(f, theta);
+    r = raioNoAngulo(f, theta);
     if (r > 0) {
       const k = ((f.raios[j] as number) - (f.raios[i] as number)) / (DOIS_PI / f.raios.length) / r;
       hx = c + k * s; hz = s - k * c;
     }
-    break;
   }
-  let dy = (raioNaAltura(spec, y + DY_PERFIL, theta) - raioNaAltura(spec, y - DY_PERFIL, theta)) / (2 * DY_PERFIL);
+  let dy = f ? inclinacaoDoPerfil(spec, f, r, y, theta, sentido) : 0; // claude---(coice-falso) sentido: ver acima
   dy = Math.max(-INCLINACAO_MAXIMA, Math.min(INCLINACAO_MAXIMA, dy));
   // o teto vale para a inclinação sobre o plano horizontal da normal, |h| ≥ 1
   const m = Math.hypot(hx, -dy, hz);
