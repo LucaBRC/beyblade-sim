@@ -25,21 +25,21 @@ export function origemLocal(req: Pick<IncomingMessage, 'headers' | 'socket'>): s
 }
 
 /** O corpo inteiro, ou `null` se passar do teto (para de ler, sem destruir o socket: a resposta 400 ainda precisa sair). */
-function lerCorpo(req: IncomingMessage): Promise<string | null> {
+export function lerCorpo(req: IncomingMessage, max = MAX_CORPO): Promise<string | null> { // claude---(ajustes) o teto é por rota
   return new Promise((resolver) => {
     let texto = '';
     let estourou = false;
     req.on('data', (parte: Buffer) => {
       if (estourou) return;
       texto += parte.toString('utf8');
-      if (texto.length > MAX_CORPO) { estourou = true; texto = ''; }
+      if (texto.length > max) { estourou = true; texto = ''; }
     });
     req.on('end', () => resolver(estourou ? null : texto));
     req.on('error', () => resolver(null));
   });
 }
 
-const responder = (res: ServerResponse, status: number, corpo: object): void => {
+export const responder = (res: ServerResponse, status: number, corpo: object): void => {
   res.statusCode = status;
   res.setHeader('content-type', 'application/json; charset=utf-8');
   res.end(JSON.stringify(corpo));

@@ -104,3 +104,41 @@ describe('o tuning em memória chega à compilação (a base do "ao vivo")', () 
     expect(() => compilarEstadio('bb10', e.dados(dados))).not.toThrow();
   });
 });
+
+// claude---(ajustes) o perfil ativo é uma camada entre o disco e o que o dono mexeu: entra no tuning, não vira "alterado"
+describe('EstadoPainel com perfil', () => {
+  const AR = 'arcade.giro.ar';
+  it('definir o perfil muda o tuning e pede R, mas nada fica pendente (o Salvar do F1 e da J não o grava)', () => {
+    const e = novo();
+    e.definirPerfil('teste', { [AR]: 0.3, 'chave.que.nao.existe': 1, [RPM]: Number.NaN });
+    expect(e.tuning()).toEqual({ ...dados.tuning, [AR]: 0.3 });
+    expect(e.valorDe(AR)).toBe(0.3);
+    expect(e.pendentes().size).toBe(0);
+    expect(e.precisaAplicar()).toBe(true); // a 1ª rodada da batalha já nasce com ele
+    expect(e.perfilAtivo()).toEqual({ nome: 'teste', valores: { [AR]: 0.3 } });
+  });
+
+  it('mexer por cima do perfil é pendente; voltar ao valor do perfil deixa de ser; trocar de perfil leva a camada inteira', () => {
+    const e = novo();
+    e.definirPerfil('a', { [AR]: 0.3 });
+    e.mudar(AR, 0.5);
+    expect(e.alterada(AR)).toBe(true);
+    e.mudar(AR, 0.3);
+    expect(e.alterada(AR)).toBe(false);
+    e.mudar(RPM, 500);
+    e.definirPerfil(null, {});
+    expect(e.tuning()).toEqual({ ...dados.tuning, [RPM]: 500 });
+    expect(e.valorDe(AR)).toBe(catalogo.find((p) => p.chave === AR)!.valor);
+  });
+
+  it('salvar no disco uma chave do perfil: o valor em uso não muda e ela sai da camada', () => {
+    const e = novo();
+    e.definirPerfil('a', { [AR]: 0.3 });
+    e.mudar(AR, 0.4);
+    e.marcarAplicado();
+    e.marcarSalvo(AR);
+    expect(e.valorDe(AR)).toBe(0.4);
+    expect(e.perfilAtivo().valores).toEqual({});
+    expect(e.precisaAplicar()).toBe(false);
+  });
+});

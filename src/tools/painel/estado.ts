@@ -13,6 +13,10 @@ export class EstadoPainel {
   /** chave → valor SI alterado e não salvo */
   private readonly alterados = new Map<string, number>();
   private aplicado = '';
+  /** claude---(ajustes) o perfil ativo (data/tuning/perfis/): uma camada entre o disco e o que o dono mexeu. Não é
+   * "alterado": o Salvar do F1 e da J não o leva para data/tuning/ */
+  private perfil: Record<string, number> = {};
+  private nomePerfil: string | null = null;
 
   constructor(parametros: readonly Parametro[], tuningDoDisco: Readonly<Record<string, number>>) {
     for (const p of parametros) if (p.calibravel) this.base.set(p.chave, p.valor);
@@ -24,14 +28,28 @@ export class EstadoPainel {
   mudar(chave: string, si: number): boolean {
     if (!this.base.has(chave) || !Number.isFinite(si)) return false;
     if (si === this.valorDe(chave)) return false;
-    if (si === this.base.get(chave)) this.alterados.delete(chave);
+    if (si === this.baseDe(chave)) this.alterados.delete(chave); // claude---(ajustes) a base já com o perfil
     else this.alterados.set(chave, si);
     return true;
   }
 
   valorDe(chave: string): number | undefined {
-    return this.alterados.get(chave) ?? this.base.get(chave);
+    return this.alterados.get(chave) ?? this.baseDe(chave);
   }
+
+  // claude---(ajustes) a referência de cada chave: o perfil ativo, senão o disco
+  private baseDe(chave: string): number | undefined { return this.perfil[chave] ?? this.base.get(chave); }
+
+  /** claude---(ajustes) Troca o perfil ativo (null = nenhum). Só entram chaves calibráveis com número finito; o que o dono
+   * tinha mexido nessas chaves dá lugar ao perfil. Vale na próxima rodada, como um slider (`precisaAplicar`). */
+  definirPerfil(nome: string | null, valores: Readonly<Record<string, number>>): void {
+    this.nomePerfil = nome;
+    this.perfil = {};
+    if (nome !== null) for (const [k, v] of Object.entries(valores)) if (this.base.has(k) && Number.isFinite(v)) this.perfil[k] = v;
+    for (const k of Object.keys(this.perfil)) this.alterados.delete(k);
+    for (const [k, v] of [...this.alterados]) if (v === this.baseDe(k)) this.alterados.delete(k);
+  }
+  perfilAtivo(): { nome: string | null; valores: Readonly<Record<string, number>> } { return { nome: this.nomePerfil, valores: this.perfil }; }
 
   /** Alterados e não salvos. */
   pendentes(): ReadonlyMap<string, number> { return this.alterados; }
@@ -39,7 +57,7 @@ export class EstadoPainel {
 
   /** O tuning para compilar: o de disco mais só o que o dono mexeu. */
   tuning(): Record<string, number> {
-    return { ...this.disco, ...Object.fromEntries(this.alterados) };
+    return { ...this.disco, ...this.perfil, ...Object.fromEntries(this.alterados) }; // claude---(ajustes) disco ⊕ perfil ⊕ mexido
   }
   /** `Dados` novo com o tuning em memória; o original não é tocado. */
   dados(original: Dados): Dados { return { ...original, tuning: this.tuning() }; }
@@ -50,6 +68,7 @@ export class EstadoPainel {
     if (v === undefined) return;
     this.disco[chave] = v;
     this.base.set(chave, v);
+    delete this.perfil[chave]; // claude---(ajustes) agora mora no disco: o valor em uso não muda
     this.alterados.delete(chave); // o tuning em uso não muda (só passa a estar no disco): `precisaAplicar` fica como está
   }
 

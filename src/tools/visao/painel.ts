@@ -9,6 +9,7 @@ import { EstadoPainel } from '../painel/estado.ts';
 import { contarControles, fmt, montarPastas } from '../painel/modelo.ts';
 import type { Controle, Pasta } from '../painel/modelo.ts';
 import { ESTILO } from './painel-estilo.ts';
+import { CanalAjustes } from './canal-ajustes.ts'; // claude---(ajustes)
 
 // O Tweakpane 4.0.5 declara os tipos sobre `@tweakpane/core`, que não está instalado (só o pacote `tweakpane`, MIT):
 // aqui vai o pedaço da API que o painel usa, e o `Pane` é visto por ele.
@@ -41,6 +42,9 @@ export class Painel {
       this.alternar();
     });
     if (abrir) this.alternar();
+    // claude---(ajustes) a janela de ajustes (F2) é outra vista deste estado: o canal dela nasce aqui (o main.ts não muda) e já
+    // põe o perfil ativo como camada antes da 1ª rodada. No ?replay= o painel não entra na rodada (replay-visao.ts usa o Dados cru).
+    new CanalAjustes(this, dados, () => new URLSearchParams(location.search).has('replay'));
   }
 
   /** Os atalhos da batalha não valem enquanto o dono digita num campo do painel. */
@@ -68,6 +72,16 @@ export class Painel {
   }
   valorDe(chave: string): number | undefined { return this.estado.valorDe(chave); }
   alterada(chave: string): boolean { return this.estado.alterada(chave); }
+  // claude---(ajustes) a janela de ajustes (canal-ajustes.ts): várias chaves de uma vez (um redesenho só) e o perfil ativo
+  mudarVarios(valores: Readonly<Record<string, number>>): number {
+    let n = 0;
+    for (const [k, v] of Object.entries(valores)) if (this.estado.mudar(k, v)) n++;
+    if (n > 0) this.atualizarTudo();
+    return n;
+  }
+  definirPerfil(nome: string | null, valores: Readonly<Record<string, number>>): void { this.estado.definirPerfil(nome, valores); this.atualizarTudo(); }
+  perfilAtivo(): string | null { return this.estado.perfilAtivo().nome; }
+  pendentes(): string[] { return [...this.estado.pendentes().keys()]; }
 
   /**
    * Recompila com o tuning em memória (`compilar` recebe o `Dados` novo). Se a compilação falhar, o que não foi salvo
@@ -93,8 +107,10 @@ export class Painel {
   /** A linha do HUD: o atalho e, se houver, o aviso de que há valor mexido e não salvo. */
   linhaHud(): string {
     const n = this.estado.pendentes().size;
-    if (n === 0) return '\nF1 painel de parâmetros';
-    return `\nF1 painel · ALTERADO (NÃO SALVO): ${n} parâmetro${n > 1 ? 's' : ''}${this.estado.precisaAplicar() ? ' · R relança com eles' : ' · em uso nesta rodada'}`;
+    const perfil = this.estado.perfilAtivo().nome; // claude---(ajustes)
+    const p = perfil ? ` · perfil ${perfil}` : '';
+    if (n === 0) return `\nF1 painel de parâmetros${p}`;
+    return `\nF1 painel${p} · ALTERADO (NÃO SALVO): ${n} parâmetro${n > 1 ? 's' : ''}${this.estado.precisaAplicar() ? ' · R relança com eles' : ' · em uso nesta rodada'}`;
   }
 
   private dizer(texto: string): string { // claude---(janela-arcade) devolve o texto (o salvar o repassa à janela)
