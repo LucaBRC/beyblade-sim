@@ -14,14 +14,17 @@ export interface ArcadeDaBatalha {
   readonly escalaAr: number;
 }
 
-export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: { forcaChoque: null }, escalaAr: 1 };
+export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: { forcaChoque: null, giroPonta: null }, escalaAr: 1 };
 
-/** Chaves do tuning: `arcade.choque.forca` (N) e `arcade.giro.ar`. Sem o arquivo ou sem o campo: neutro. */
+/** Chaves do tuning: `arcade.choque.forca` (N), `arcade.giro.ar` e `arcade.giro.ponta`. Sem o arquivo ou o campo: neutro. */
 export function compilarArcade(dados: Dados): ArcadeDaBatalha {
   const a = dados.arcade;
   if (!a) return ARCADE_NEUTRO;
   return {
-    regras: { forcaChoque: a.choque ? resolver(a.choque.forca, 'arcade.choque.forca', dados.tuning) : null },
+    regras: {
+      forcaChoque: a.choque ? resolver(a.choque.forca, 'arcade.choque.forca', dados.tuning) : null,
+      giroPonta: a.giro?.ponta ? resolver(a.giro.ponta, 'arcade.giro.ponta', dados.tuning) : null,
+    },
     escalaAr: a.giro ? resolver(a.giro.ar, 'arcade.giro.ar', dados.tuning) : 1,
   };
 }

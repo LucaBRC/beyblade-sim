@@ -90,6 +90,7 @@ export function preparar(k: ContatoImpulso, dt: number): Preparado {
     fator = f.forca;
     raioGiro = Math.min(k.contensou.raio * f.giro, k.contensou.tetoGiro);
   }
+  if (k.escalaGiro !== undefined) raioGiro *= k.escalaGiro; // claude---(arcade-choque) sem a regra, nada muda
   // claude---(f2b-ligar) ponto macio penetrando: a mola dá o alvo (sem quique nem Baumgarte). Especulativo, rígido com
   // alvo s/h (spec F2b §5.2, como o Box2D); no par com algum ponto macio, nenhum ponto quica no especulativo (senão o
   // metal quica antes de a borracha encostar: tests/sim/macio-especulativo.test.ts)

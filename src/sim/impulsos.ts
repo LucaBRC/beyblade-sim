@@ -60,6 +60,8 @@ export interface ContatoImpulso {
   readonly parMacio?: boolean;
   /** claude---(arcade-choque) teto do impulso normal acumulado no passo, N·s (arcade.ts); sem = sem teto */
   readonly tetoNormal?: number;
+  /** claude---(arcade-choque) multiplica o raio de giro do tick (só a ponta; arcade.ts); sem = 1 */
+  readonly escalaGiro?: number;
 }
 
 /** Normal da passada: impulso acumulado ≥ 0 até a velocidade-alvo. claude---(f2b-ligar) com o soft step do ponto

@@ -31,5 +31,8 @@ export default {
     // Multiplica o arrasto do ar de cada bey (1 = a física calibrada; menor = o giro dura mais). O ar é a maior parte da
     // perda de giro na maioria dos beys; nas pontas de ataque (RF, R2F) é o atrito da ponta, que este botão não mexe.
     ar: faixa(0.2, 1, fonte('design', 'arcade: o giro dura mais (pedido dele em 03-10-2026: "o rpm cai muito rápido")', 'Rock Leone sozinho aos 30 s: 263 rad/s com o ar, 479 sem')),
+    // Multiplica o torque de atrito de giro da ponta no chão (1 = a física; menor = a ponta gasta menos giro). Não mexe no
+    // atrito que faz a ponta andar. É o que mata as pontas de ataque: Galaxy R2F sozinho morre a 19 s (29 s sem ar).
+    ponta: faixa(0.2, 1, fonte('design', 'arcade: a ponta gasta menos giro (pedido dele em 03-10-2026: o Galaxy de ponta de borracha morre rápido)', 'Galaxy W105R2F sozinho: 19 s com tudo, 29 s sem ar')),
   },
 };

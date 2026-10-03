@@ -4,4 +4,5 @@
 export default {
   'arcade.choque.forca': 75, // N: entre 50 N (13% de ring out no 1º choque) e 100 N (35%)
   'arcade.giro.ar': 0.6, // o ar gasta 60% do que a física calibrada gasta
+  'arcade.giro.ponta': 0.6, // a ponta gasta 60% do giro que gastaria no chão
 };
