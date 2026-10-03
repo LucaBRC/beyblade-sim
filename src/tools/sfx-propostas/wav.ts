@@ -78,12 +78,15 @@ export function mono(s: Som): Float32Array {
 export function reamostrar(x: Float32Array, de: number, para: number, fator = 1): Float32Array {
   const passo = (de / para) * fator, n = Math.max(1, Math.floor((x.length - 1) / passo));
   const out = new Float32Array(n);
-  const em = (i: number) => x[i < 0 ? 0 : i >= x.length ? x.length - 1 : i]!;
-  for (let k = 0; k < n; k++) {
-    const t = k * passo, i = Math.floor(t), f = t - i;
-    const y0 = em(i - 1), y1 = em(i), y2 = em(i + 1), y3 = em(i + 2);
-    const c1 = 0.5 * (y2 - y0), c2 = y0 - 2.5 * y1 + 2 * y2 - 0.5 * y3, c3 = 0.5 * (y3 - y0) + 1.5 * (y1 - y2);
-    out[k] = ((c3 * f + c2) * f + c1) * f + y1;
-  }
+  for (let k = 0; k < n; k++) out[k] = lerEm(x, k * passo);
   return out;
+}
+
+/** Amostra na posição fracionária `t` (Hermite cúbica). `circular`: o índice dá a volta (leitura de loop). */
+export function lerEm(x: Float32Array, t: number, circular = false): number {
+  const n = x.length, i = Math.floor(t), f = t - i;
+  const em = (j: number) => x[circular ? ((j % n) + n) % n : j < 0 ? 0 : j >= n ? n - 1 : j]!;
+  const y0 = em(i - 1), y1 = em(i), y2 = em(i + 1), y3 = em(i + 2);
+  const c1 = 0.5 * (y2 - y0), c2 = y0 - 2.5 * y1 + 2 * y2 - 0.5 * y3, c3 = 0.5 * (y3 - y0) + 1.5 * (y1 - y2);
+  return ((c3 * f + c2) * f + c1) * f + y1;
 }

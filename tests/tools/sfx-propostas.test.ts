@@ -1,6 +1,6 @@
 // claude---(sfx-novo)
 import { describe, it, expect } from 'vitest';
-import { TAXA, gravarWav, lerWav, reamostrar } from '../../src/tools/sfx-propostas/wav.ts';
+import { TAXA, gravarWav, lerEm, lerWav, reamostrar } from '../../src/tools/sfx-propostas/wav.ts';
 import { loudnessIntegrado, medir, momentaneoMax } from '../../src/tools/sfx-propostas/medidas.ts';
 import { convolver } from '../../src/tools/sfx-propostas/fft.ts';
 
@@ -22,6 +22,16 @@ describe('sfx-propostas: WAV', () => {
     const y = reamostrar(x, 44100, TAXA);
     expect(y.length).toBeGreaterThan(47990);
     expect(Math.abs(medir([y]).dominante - 1000)).toBeLessThan(2);
+  });
+});
+
+describe('sfx-propostas: leitura fracionária', () => {
+  it('na posição inteira devolve a amostra; no loop dá a volta; entre amostras de uma reta, interpola', () => {
+    const x = new Float32Array([0, 1, 2, 3, 4]);
+    expect(lerEm(x, 2)).toBe(2);
+    expect(lerEm(x, 2.5)).toBeCloseTo(2.5, 6);
+    expect(lerEm(x, 6, true)).toBe(1);
+    expect(lerEm(x, -1, true)).toBe(4);
   });
 });
 

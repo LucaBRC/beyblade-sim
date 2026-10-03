@@ -5,7 +5,7 @@
 
 import { aparar, dbParaLin, entre, fecharLoop, filtrar, ganho, novo, rng, somar, saturar, type Sinal } from './dsp.ts';
 import { somDoAcervo as som } from './acervo.ts';
-import { TAXA, reamostrar } from './wav.ts';
+import { TAXA, lerEm, reamostrar } from './wav.ts';
 import { quiques } from './receitas.ts';
 import type { Direcao, MaterialPonta } from './eventos.ts';
 
@@ -50,7 +50,7 @@ function giroB(rpm: Float32Array, ponta: MaterialPonta, semente: number): Sinal 
   for (let i = 0; i < out.length; i++) {
     const r = rpm[i]!, w = Math.min(1, Math.max(0, (r - 3500) / 3000));
     fa = (fa + r / 7000) % alto.length; fb = (fb + r / 4000) % baixo.length;
-    out[i] = r > 30 ? w * alto[Math.floor(fa)]! + (1 - w) * baixo[Math.floor(fb)]! : 0;
+    out[i] = r > 30 ? w * lerEm(alto, fa, true) + (1 - w) * lerEm(baixo, fb, true) : 0; // fase fracionária, sem serrilhado
   }
   if (ponta === 'borracha') return filtrar(filtrar(out, 'lp', 1400), 'graves', 250, 0.7, 4);
   if (ponta === 'metal') return filtrar(filtrar(out, 'hp', 400), 'agudos', 3500, 0.7, 6);
@@ -71,7 +71,7 @@ export function gerarB(id: string): Sinal {
   }
   switch (id) {
     case 'contagem_321': return aparar(som('sy_count321'));
-    case 'contagem_go': return aparar(som('sy_count0'));
+    case 'contagem_go': return filtrar(aparar(som('sy_count0', 0)), 'hp', 60);
     case 'lancamento': return somar(aparar(som('lancamento')), filtrar(aparar(som('bey_shoot')), 'hp', 200), 0.5, 0.8);
     case 'choque_leve': return camada(['bey_hit_mm_soft', 'impacto_leve'], 1, [1, 0.7]);
     case 'choque_medio_1': return camada(['bey_hit_mm_mid', 'impacto_medio_1'], 2, [1, 0.7]);

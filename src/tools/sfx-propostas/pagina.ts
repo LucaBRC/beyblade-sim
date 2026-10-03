@@ -34,7 +34,7 @@ button.tocando{border-color:var(--ativo);color:var(--ativo)}small{display:block;
 <h1>Propostas de SFX: 3 direções</h1>
 <p>Clique para tocar; os loops (giro e raspão) tocam até clicar de novo. Os alvos de volume são os mesmos nas três direções, então a comparação é de timbre.</p>
 <div class="dirs">${dirs.map((d) => `<div class="dir"><h3>${d.letra}: ${esc(d.nome)}</h3><p>${esc(d.resumo)}</p></div>`).join('')}</div>
-<h2>Batalha-demo (~21 s)</h2>
+<h2>Batalha-demo (${med(dirs[0]!.letra, 'demo')!.duracao.toFixed(1)} s)</h2>
 <p>Fatos reais do replay <code>duelo-pegasus-ldrago</code> nos ticks deles (contagem antes do tick 0); os últimos 4 s são roteirizados (fortíssimo, ring-out, mesa, stinger), porque o replay não tem fim de rodada.</p>
 <table><tr>${dirs.map((d) => { const m = med(d.letra, 'demo')!, x = demos.find((y) => y.letra === d.letra)!; return `<td><button data-src="demo-${d.letra}.wav" data-loop="0">▶ demo ${d.letra}</button><small>${f1(m.lufsI)} LUFS · pico ${f1(m.pico)} dBFS · limitador ${f1(x.reducaoMaxDb)} dB</small></td>`; }).join('')}</tr></table>
 <details><summary>Linha do tempo da demo</summary><ul>${resumo.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></details>

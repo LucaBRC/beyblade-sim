@@ -1,15 +1,15 @@
 // claude---(sfx-novo)
 // Mixa a batalha-demo de uma direção: os disparos da linha do tempo, o giro de cada bey pelo rpm real e o raspão,
-// em estéreo (pan de potência constante pela posição x), normalizada a −16 LUFS integrado com teto de −1 dBFS.
+// em estéreo (pan de potência constante pela posição x), normalizada a −15,5 LUFS integrado com teto de −1 dBFS.
 
 import { dbParaLin, type Sinal } from './dsp.ts';
-import { alvoGiro, type Direcao } from './eventos.ts';
+import { alvoGiro, type Direcao, type MaterialPonta } from './eventos.ts';
 import { PRE, type LinhaDoTempo } from './linha-do-tempo.ts';
 import { limitar } from './mix.ts';
 import { loudnessIntegrado } from './medidas.ts';
 import { TAXA } from './wav.ts';
 
-export const ALVO_DEMO = -16;
+export const ALVO_DEMO = -15.5;
 
 const panLR = (p: number) => [Math.cos(((p + 1) * Math.PI) / 4), Math.sin(((p + 1) * Math.PI) / 4)] as const;
 
@@ -22,6 +22,19 @@ function porAmostra(serie: readonly number[], passo: number, n: number): Float32
     out[i] = a + (b - a) * f;
   }
   return out;
+}
+
+/**
+ * O nível natural do gerador muda com o rpm (até 4,7 dB na B, que cruza dois loops do jogo). Mede a 2000, 5000 e
+ * 8000 rpm e devolve a correção em dB (interpolada em log do rpm) que leva o giro a `alvoGiro(rpm)`.
+ */
+function calibrarGiro(d: Direcao, ponta: MaterialPonta, semente: number): (rpm: number) => number {
+  const pts = [2000, 5000, 8000].map((r) => [Math.log10(r), alvoGiro(r) - loudnessIntegrado([d.giroContinuo(new Float32Array(2 * TAXA).fill(r), ponta, semente)])] as const);
+  return (rpm) => {
+    const l = Math.log10(Math.max(rpm, 200)), [a, b, c] = pts as unknown as [readonly [number, number], readonly [number, number], readonly [number, number]];
+    const [p, q] = l <= b[0] ? [a, b] : [b, c], u = Math.max(0, Math.min(1, (l - p[0]) / (q[0] - p[0])));
+    return alvoGiro(rpm) - alvoGiro(10 ** (p[0] + u * (q[0] - p[0]))) + p[1] + u * (q[1] - p[1]);
+  };
 }
 
 export interface Demo {
@@ -47,10 +60,8 @@ export function mixarDemo(d: Direcao, lt: LinhaDoTempo, sons: Map<string, Sinal>
   // giro: o gerador sai com nível quase plano; calibra a 5000 rpm e aplica a lei alvoGiro(rpm) amostra a amostra
   lt.giros.forEach((g, k) => {
     const rpm = porAmostra(g.rpm, lt.passo, n), x = porAmostra(g.x, lt.passo, n);
-    const cal = d.giroContinuo(new Float32Array(2 * TAXA).fill(5000), g.ponta, 77 + k);
-    const k5 = dbParaLin(alvoGiro(5000) - loudnessIntegrado([cal]));
-    const som = d.giroContinuo(rpm, g.ponta, 500 + k);
-    por(som, 0, (i) => (rpm[i]! > 30 ? k5 * dbParaLin(alvoGiro(rpm[i]!) - alvoGiro(5000)) : 0), (i) => Math.max(-0.7, Math.min(0.7, x[i]! / 0.2)));
+    const corr = calibrarGiro(d, g.ponta, 77 + k), som = d.giroContinuo(rpm, g.ponta, 500 + k);
+    por(som, 0, (i) => (rpm[i]! > 30 ? dbParaLin(corr(rpm[i]!)) : 0), (i) => Math.max(-0.7, Math.min(0.7, x[i]! / 0.2)));
   });
   // raspão: o loop inteiro repetido, no ganho da série
   const rasp = sons.get('raspao_loop')!, gR = porAmostra(lt.raspao, lt.passo, n);

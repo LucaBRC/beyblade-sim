@@ -21,7 +21,7 @@ Saída: `A/`, `B/`, `C/` com um WAV por evento (48 kHz, mono, 16 bits), `demo-A|
 - Giro: `giro.ts` (A e C, de ruído, não de tom: o zumbido tonal foi cortado pelo dono). Na B, o loop de rolagem do jogo.
 - Demo: `linha-do-tempo.ts` roda o replay `tests/replays/duelo-pegasus-ldrago.json` (física pura) até 15 s e põe cada
   fato no tick dele; os últimos 4 s (fortíssimo, ring-out, mesa, stinger) são **roteirizados**, porque o replay não
-  tem fim de rodada. `demo.ts` mixa e normaliza a −16 LUFS com teto de −1 dBFS (pico de amostra).
+  tem fim de rodada. `demo.ts` mixa e normaliza a −15,5 LUFS com teto de −1 dBFS (pico de amostra).
 - Medidas: `medidas.ts` (BS.1770-4, testado contra o seno de 997 Hz em `tests/tools/sfx-propostas.test.ts`).
 - Base: `wav.ts` (ler/gravar/reamostrar), `fft.ts`, `dsp.ts` (filtros RBJ, modal, envoltórias), `mix.ts` (reverb por
   convolução, limitador, normalização), `receitas.ts` (receitas de A e C).
