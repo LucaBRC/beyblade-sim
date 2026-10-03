@@ -68,12 +68,11 @@ export const ANIME: Direcao = {
     }
     p.estrela(l, 0.003, 0.007 + 0.004 * n, 0.09, OURO, 1, 1, 1, FORMA.estrela, CURVA.cel, p.frente);
     faiscas(p, l, 2 + 2 * n, OURO, 0.8);
-    if (n >= 3) linhas(p, { x: l.x, y: l.piso, z: l.z }, 8, 0.015, 0.045);
     return n >= 3 ? 0.0006 : 0;
   },
 
   poeira(p, l, dt) {
-    if (p.alea() < Math.min(1, l.vel / 1.2) * 10 * dt) p.nuvens(l, CIMA, 1, 0.0045, 0.04, 0.3, POEIRA, 1, 1);
+    if (l.vel > 0.5 && p.alea() < Math.min(1, l.vel / 1.2) * 6 * dt) p.nuvens(l, CIMA, 1, 0.0045, 0.04, 0.3, POEIRA, 1, 1);
   },
 
   voo(p, l, forca, dt) { // linhas de velocidade atrás do bey: tinta e a cor dele

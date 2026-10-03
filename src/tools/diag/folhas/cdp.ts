@@ -52,6 +52,7 @@ export async function abrirEdge(tela: string, porta = 9351, extras: readonly str
     return r.result?.result?.value;
   };
   await cdp('Page.enable'); await cdp('Runtime.enable');
+  await cdp('Network.enable'); await cdp('Network.setCacheDisabled', { cacheDisabled: true }); // o vite reotimiza as deps e o cache guarda o hash velho
   return {
     avaliar, cdp, console: consoleMsgs,
     async ir(url, pronto, tetoS = 60) {
