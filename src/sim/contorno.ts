@@ -2,8 +2,8 @@
 // Perguntas sobre o contorno de uma faixa num ângulo θ do corpo (de +x para +z): raio (linear
 // entre amostras), raio varrido (máximo numa janela angular: o CCD da rotação), normal da
 // superfície no plano da faixa e material. E o casco do perfil, que é o que pode tocar um plano.
-
 import type { BeySpec, FaixaContorno, Material } from './bey-spec.ts';
+import { hypot, hypot3, senCos, tan } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria
 
 const DOIS_PI = 2 * Math.PI;
 
@@ -56,9 +56,9 @@ export function normalNoAngulo(f: FaixaContorno, theta: number): { x: number; z:
   const { i, j } = posicao(f, theta);
   const r = raioNoAngulo(f, theta);
   const dr = ((f.raios[j] as number) - (f.raios[i] as number)) / (DOIS_PI / f.raios.length);
-  const c = Math.cos(theta), s = Math.sin(theta);
+  const sc = senCos(theta), c = sc.cos, s = sc.sen;
   const x = r * c + dr * s, z = r * s - dr * c;
-  const m = Math.hypot(x, z);
+  const m = hypot(x, z);
   return m > 0 ? { x: x / m, z: z / m } : { x: c, z: s };
 }
 
@@ -67,7 +67,7 @@ export function normalNoAngulo(f: FaixaContorno, theta: number): { x: number; z:
 const DY_PERFIL = 0.0015;
 /** inclinação máxima da normal sobre o plano da faixa (60°): numa quina de degrau, a diferença mede a
  * quina, não uma face; o teto deixa o chanfro levantar sem virar um empurrão vertical puro */
-const INCLINACAO_MAXIMA = Math.tan(Math.PI / 3);
+const INCLINACAO_MAXIMA = tan(Math.PI / 3);
 
 // claude---(coice-falso) a faixa, não só o raio: a diferença de um lado só precisa do meio dela
 /** Faixa do contorno na altura y (acima do fundo da ponta); null fora do contorno. */
@@ -145,7 +145,7 @@ export function normalNaFace(spec: BeySpec, y: number, theta: number): { x: numb
  * a face vertical), no teto de 60°. normal-contato.ts a usa com a inclinação de P por índice de faixa.
  */
 export function normalComInclinacao(f: FaixaContorno | null, theta: number, inclinacao: number | null): { x: number; y: number; z: number } {
-  const c = Math.cos(theta), s = Math.sin(theta);
+  const sc = senCos(theta), c = sc.cos, s = sc.sen;
   let hx = c, hz = s;
   if (f) {
     const { i, j } = posicao(f, theta);
@@ -157,7 +157,7 @@ export function normalComInclinacao(f: FaixaContorno | null, theta: number, incl
   }
   const dy = Math.max(-INCLINACAO_MAXIMA, Math.min(INCLINACAO_MAXIMA, inclinacao ?? 0));
   // o teto vale para a inclinação sobre o plano horizontal da normal, |h| ≥ 1
-  const m = Math.hypot(hx, -dy, hz);
+  const m = hypot3(hx, -dy, hz);
   return { x: hx / m, y: -dy / m, z: hz / m };
 }
 

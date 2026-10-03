@@ -8,6 +8,7 @@
 import { v, add, sub, scale, dot, len, cross, norm } from '../core/vec3.ts';
 import type { Vec3 } from '../core/vec3.ts';
 import { rotate, conj } from '../core/quat.ts';
+import { atan2, cos, sen } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria
 import type { FaixaContorno } from './bey-spec.ts';
 import type { Chao } from './chao.ts';
 import type { Corpo } from './corpo.ts';
@@ -22,8 +23,8 @@ const REFINOS = 3;
 /** máximo local mais raso que isso não é refinado: entre duas amostras (π/32) o refino ganha no máximo
  * R·(1 − cos(π/32)) ≈ 0,1 mm (R = 22 mm); fora da folga, não chega a tocar */
 const SEM_REFINO = 0.0002;
-const COS = Array.from({ length: AMOSTRAS }, (_, k) => Math.cos((2 * Math.PI * k) / AMOSTRAS));
-const SEN = Array.from({ length: AMOSTRAS }, (_, k) => Math.sin((2 * Math.PI * k) / AMOSTRAS));
+const COS = Array.from({ length: AMOSTRAS }, (_, k) => cos((2 * Math.PI * k) / AMOSTRAS));
+const SEN = Array.from({ length: AMOSTRAS }, (_, k) => sen((2 * Math.PI * k) / AMOSTRAS));
 /** rascunho das profundidades de um círculo (reusado: o sim roda numa thread só e não reentra aqui) */
 const PROFUNDIDADES = new Float64Array(AMOSTRAS);
 
@@ -65,7 +66,7 @@ export function contatosRodaChao(c: Corpo, chao: Chao, cfg: ConfigContato): Cont
       }
       if (fundo <= 0) continue;
       const b = rotate(conj(c.q), sub(ponto, c.p));
-      candidatos.push({ ponto, faixa: circulo.faixa, valor: fundo, ordem: ci * AMOSTRAS + k, ang: Math.atan2(b.z, b.x), y: circulo.y });
+      candidatos.push({ ponto, faixa: circulo.faixa, valor: fundo, ordem: ci * AMOSTRAS + k, ang: atan2(b.z, b.x), y: circulo.y });
     }
   });
   return escolher([], candidatos, cfg).map((k) => {
@@ -74,6 +75,6 @@ export function contatosRodaChao(c: Corpo, chao: Chao, cfg: ConfigContato): Cont
     const t = len(tangente);
     let normal = chao.normal(k.ponto.x, k.ponto.z);
     if (t > 1e-12) normal = norm(sub(normal, scale(tangente, dot(normal, tangente) / (t * t))));
-    return { ponto: k.ponto, normal, profundidade: k.valor, material: materialNoAngulo(k.faixa, Math.atan2(b.z, b.x)) };
+    return { ponto: k.ponto, normal, profundidade: k.valor, material: materialNoAngulo(k.faixa, atan2(b.z, b.x)) };
   });
 }

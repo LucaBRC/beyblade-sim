@@ -13,6 +13,7 @@
 import { v, add, sub, scale, len } from '../core/vec3.ts';
 import type { Vec3 } from '../core/vec3.ts';
 import { rotate, conj } from '../core/quat.ts';
+import { atan2, hypot, senCos } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria no laço
 import type { FaixaContorno, Material } from './bey-spec.ts';
 import type { Corpo } from './corpo.ts';
 import { eixo, giro } from './corpo.ts';
@@ -58,19 +59,20 @@ function grade(P: Corpo, A: Corpo, dt: number, ladoB: boolean, b: Corpo): (Amost
     const yMeio = (f.y0 + f.y1) / 2;
     const centro = add(P.p, scale(uP, yMeio - P.spec.l));
     const d = sub(A.p, centro);
-    if (Math.hypot(d.x, d.z) > raioMaximo(f) + raioA + MARGEM) continue;
+    if (hypot(d.x, d.z) > raioMaximo(f) + raioA + MARGEM) continue;
     const bl = rotate(conj(P.q), d);
-    const theta0 = Math.atan2(bl.z, bl.x);
+    const theta0 = atan2(bl.z, bl.x);
     for (let s = 0; s < AMOSTRAS; s++) {
       const theta = theta0 - JANELA + (2 * JANELA * s) / (AMOSTRAS - 1);
       const r = raioNoAngulo(f, theta);
       if (r <= 0) continue;
-      const ponto = add(centro, add(scale(exP, r * Math.cos(theta)), scale(ezP, r * Math.sin(theta))));
+      const sc = senCos(theta); // claude---(troca-trig)
+      const ponto = add(centro, add(scale(exP, r * sc.cos), scale(ezP, r * sc.sen)));
       const q = rotate(conj(A.q), sub(ponto, A.p));
       const fa = faixaNaAltura(A, q.y + A.spec.l);
       if (!fa) continue;
-      const phi = Math.atan2(q.z, q.x);
-      const rho = Math.hypot(q.x, q.z);
+      const phi = atan2(q.z, q.x);
+      const rho = hypot(q.x, q.z);
       const varrida = raioVarrido(fa, phi, janelaA) - rho;
       if (varrida <= -MARGEM) continue;
       const i = fi * AMOSTRAS + s;

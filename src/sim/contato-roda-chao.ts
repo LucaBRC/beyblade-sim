@@ -7,6 +7,7 @@
 import { v, add, sub, scale, dot, len, cross, norm } from '../core/vec3.ts';
 import type { Vec3 } from '../core/vec3.ts';
 import { rotate, conj } from '../core/quat.ts';
+import { atan2, cos, sen } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria
 import type { FaixaContorno, Material } from './bey-spec.ts';
 import type { Chao } from './chao.ts';
 import type { Corpo } from './corpo.ts';
@@ -15,8 +16,8 @@ import { cascoDoPerfil, materialNoAngulo } from './contorno.ts';
 
 const AMOSTRAS = 32;
 const REFINOS = 3;
-const COS = Array.from({ length: AMOSTRAS }, (_, k) => Math.cos((2 * Math.PI * k) / AMOSTRAS));
-const SEN = Array.from({ length: AMOSTRAS }, (_, k) => Math.sin((2 * Math.PI * k) / AMOSTRAS));
+const COS = Array.from({ length: AMOSTRAS }, (_, k) => cos((2 * Math.PI * k) / AMOSTRAS));
+const SEN = Array.from({ length: AMOSTRAS }, (_, k) => sen((2 * Math.PI * k) / AMOSTRAS));
 
 export interface ContatoRoda {
   /** ponto do bey mais fundo no chão, mundo */
@@ -76,6 +77,6 @@ export function contatoRodaChao(c: Corpo, chao: Chao): ContatoRoda | null {
     ponto: melhor.ponto,
     normal,
     profundidade: melhor.profundidade,
-    material: materialNoAngulo(melhor.faixa, Math.atan2(b.z, b.x)),
+    material: materialNoAngulo(melhor.faixa, atan2(b.z, b.x)),
   };
 }

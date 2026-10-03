@@ -15,6 +15,7 @@ import { resolverBloco, residuo, novoDiagnostico } from './bloco.ts';
 import type { DiagnosticoBloco } from './bloco.ts';
 import { velocidadeNoPonto } from './corpo.ts';
 import { RIGIDO } from './macio.ts'; // claude---(f2b-ligar)
+import { cos } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria
 
 /** Pontos de um par no passo: contatos[inicio, fim) da lista do passo. */
 export interface Grupo {
@@ -46,7 +47,7 @@ export function numerosDoCache(cache: CacheContatos): number[] {
 }
 
 /** normal antiga e nova a mais disso (cos 25°) não casam: o impulso guardado empurraria para o lado errado */
-const NORMAL_MINIMA = Math.cos((25 * Math.PI) / 180);
+const NORMAL_MINIMA = cos((25 * Math.PI) / 180);
 
 /** Impulso de partida de cada ponto novo: o do antigo casado (vezes o fator), ou null. */
 export function casar(novos: readonly ContatoImpulso[], antigos: readonly Guardado[], cfg: ConfigContato): (Aquecimento | null)[] {
