@@ -91,7 +91,8 @@ export function montarItens(parametros: readonly Parametro[], nomes: NomesDoJogo
 /** SI → texto da tela, em unidade humana, vírgula decimal (`0,6`, `4750 rpm`, `2,12 mm`). */
 export function formatar(item: Pick<Item, 'unidade' | 'fator'>, si: number): string {
   const n = fmt(Number((si * item.fator).toPrecision(4))).replace('.', ',');
-  return item.unidade ? `${n} ${item.unidade}` : n;
+  const u = item.unidade === 'pontos' && n === '1' ? 'ponto' : item.unidade;
+  return u ? `${n} ${u}` : n;
 }
 
 /** Humano → SI; nas pontas, a ponta exata da faixa (a conta poderia sair 1 ulp fora, como no F1). */

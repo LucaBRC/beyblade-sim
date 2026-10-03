@@ -82,7 +82,10 @@ export function nomear(chave: string, nomes: NomesDoJogo): { contexto: string; n
   const [a = '', b = ''] = s;
   const texto = TEXTOS[chave];
   if (a === 'tips') return { contexto: `Ponta ${nomes('ponta', b) ?? b.toUpperCase()}`, nome: legivel(s.slice(2)) };
-  if (PECAS[a]) return { contexto: 'Peças (medidas publicadas)', nome: `${maiuscula(PECAS[a]!)} ${nomes('peca', b) ?? b} · ${legivel(s.slice(2)).toLowerCase()}` };
+  if (PECAS[a]) {
+    const peca = nomes('peca', `${a}:${b}`) ?? `${maiuscula(PECAS[a]!)} ${b}`;
+    return { contexto: 'Peças (medidas publicadas)', nome: `${peca} · ${legivel(s.slice(2)).toLowerCase()}` };
+  }
   if (a === 'estadios') return { contexto: b === 'bb10' ? 'BB-10' : nomes('lab', b) ?? b, nome: legivel(s.slice(2)) };
   if (a === 'fisica' && b === 'materiais') return { contexto: 'Materiais (pares)', nome: `${maiuscula(par(s[2] ?? ''))} · ${legivel(s.slice(3)).toLowerCase()}` };
   if (a === 'fisica' && b === 'elasticidade') return { contexto: 'Elasticidade (contato macio)', nome: `${maiuscula(PARES[s[2] ?? ''] ?? s[2] ?? '')} · ${legivel(s.slice(3))}` };
@@ -91,8 +94,11 @@ export function nomear(chave: string, nomes: NomesDoJogo): { contexto: string; n
   if (a === 'arcade') return { contexto: b === 'jogo' ? 'Lançador e ritmo' : ARCADE[b] ?? legivel([b]), nome: texto?.nome ?? legivel(s.slice(2)) };
   if (a === 'regras') return { contexto: 'Regras (WBO)', nome: legivel(s.slice(1)) };
   if (a === 'vfx') return { contexto: 'Limiares do VFX (medidos)', nome: legivel(s.slice(1)) };
+  // bey: uma seção por campo (todas as alturas da roda juntas), o nome do bey no cartão
   const bey = nomes('bey', a);
-  return bey ? { contexto: bey, nome: legivel(s.slice(1)) } : { contexto: 'Outros', nome: legivel(s) };
+  if (!bey) return { contexto: 'Outros', nome: legivel(s) };
+  if (b === 'modos') return { contexto: 'Modos (tecla K)', nome: `${bey} · ${legivel(s.slice(2))}` };
+  return { contexto: legivel(s.slice(1)), nome: bey };
 }
 
 /** A descrição: o texto revisado da J, senão a do último campo, senão "sem descrição ainda". */

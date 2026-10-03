@@ -46,7 +46,8 @@ describe('agrupamento por aba', () => {
   it('nome legível com o contexto, e a descrição revisada da J quando existe', () => {
     expect([item('tips.rf.atrito').contexto, item('tips.rf.atrito').nome]).toEqual([`Ponta ${dados.tips.get('rf')!.nome}`, 'Atrito']);
     expect(item('estadios.bb10.crista.altura')).toMatchObject({ contexto: 'BB-10', nome: 'Crista · altura' });
-    expect(item('storm-pegasus-105rf.alturaDaRoda')).toMatchObject({ contexto: 'Storm Pegasus 105RF', nome: 'Altura da roda' });
+    expect(item('storm-pegasus-105rf.alturaDaRoda')).toMatchObject({ contexto: 'Altura da roda', nome: 'Storm Pegasus 105RF' });
+    expect(item('diablo-nemesis-x-d.modos.ub.frameLivre')).toMatchObject({ contexto: 'Modos (tecla K)', nome: 'Diablo Nemesis X:D · UB · frame livre' });
     expect(item('arcade.choque.forca').nome).toBe('Porrada do choque');
     expect(item('fisica.materiais.metal-plastico.restituicao').nome).toBe('Metal × plástico · restituição');
     expect(itens.filter((i) => i.nome.includes('undefined') || i.contexto.includes('undefined'))).toEqual([]);

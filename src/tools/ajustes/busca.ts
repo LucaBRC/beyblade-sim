@@ -17,12 +17,10 @@ export const normalizar = (s: string): string => s.normalize('NFD').replace(/[̀
 
 const textoDoItem = (i: Item): string => normalizar([i.nome, i.contexto, i.descricao, i.chave, i.arquivoDado, i.arquivoTuning ?? ''].join(' '));
 
-export function casa(item: Item, consulta: string): boolean {
-  const termos = normalizar(consulta).split(/\s+/).filter((t) => t !== '');
-  if (termos.length === 0) return true;
-  const texto = textoDoItem(item);
-  return termos.every((t) => texto.includes(t));
+function casaEm(texto: string, consulta: string): boolean {
+  return normalizar(consulta).split(/\s+/).filter((t) => t !== '').every((t) => texto.includes(t));
 }
+export const casa = (item: Item, consulta: string): boolean => casaEm(textoDoItem(item), consulta);
 
 export function passaFiltros(item: Item, f: Filtros, alterado: (chave: string) => boolean): boolean {
   if (f.etiquetas.size > 0 && !f.etiquetas.has(item.etiqueta)) return false;
@@ -35,7 +33,10 @@ export interface GrupoBusca { aba: IdAba; titulo: string; itens: Item[] }
 
 /** Resultado da busca agrupado pela aba de casa, na ordem das abas; só as abas com algum item. */
 export function buscar(itens: readonly Item[], consulta: string, f: Filtros, alterado: (chave: string) => boolean): GrupoBusca[] {
-  const achados = itens.filter((i) => casa(i, consulta) && passaFiltros(i, f, alterado));
+  // quem casa pelo nome, contexto ou chave vem antes de quem casa só pela descrição (o "atrito" do raio de giro)
+  const direto = (i: Item): number => (casaEm(normalizar(`${i.nome} ${i.contexto} ${i.chave}`), consulta) ? 0 : 1);
+  const achados = itens.filter((i) => casa(i, consulta) && passaFiltros(i, f, alterado)).map((i, n) => ({ i, n, d: direto(i) }))
+    .sort((a, b) => a.d - b.d || a.n - b.n).map((x) => x.i);
   return ABAS.map((a) => ({ aba: a.id, titulo: a.titulo, itens: achados.filter((i) => i.aba === a.id) })).filter((g) => g.itens.length > 0);
 }
 
@@ -45,7 +46,7 @@ export function itensDaAba(itens: readonly Item[], aba: IdAba, f: Filtros, alter
 }
 
 /** Seções da aba: por contexto (bey, ponta, estádio...), na ordem em que aparecem; no Catálogo cru, por bloco. */
-export function secoes(itens: readonly Item[], porBloco: (i: Item) => string | null = () => null): { titulo: string; itens: Item[] }[] {
+export function secoes(itens: readonly Item[], porBloco: (i: Item) => string | null = () => null, posicao: (titulo: string) => number = () => 0): { titulo: string; itens: Item[] }[] {
   const m = new Map<string, Item[]>();
   for (const i of itens) {
     const t = porBloco(i) ?? i.contexto;
@@ -53,7 +54,11 @@ export function secoes(itens: readonly Item[], porBloco: (i: Item) => string | n
     l.push(i);
     m.set(t, l);
   }
-  return [...m].map(([titulo, l]) => ({ titulo, itens: l }));
+  // as seções com algo para mexer vêm antes das só de leitura (medidas, números crus); dentro de cada lado, a ordem do catálogo
+  const lista = [...m].map(([titulo, l]) => ({ titulo, itens: l, mexe: l.some((i) => i.faixa !== null) }));
+  // `posicao`: a aba pode puxar uma seção para cima (na Beys e pontas, as pontas antes das alturas da roda)
+  const ordenada = [...lista.filter((s) => s.mexe), ...lista.filter((s) => !s.mexe)].map((s, n) => ({ ...s, n })).sort((x, y) => posicao(x.titulo) - posicao(y.titulo) || x.n - y.n);
+  return ordenada.map(({ titulo, itens: l }) => ({ titulo, itens: l }));
 }
 
 /** Quantos itens cada aba tem (o número ao lado do nome) e quantos estão alterados. */

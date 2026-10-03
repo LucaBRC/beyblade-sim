@@ -22,8 +22,12 @@ function regerarCatalogo(raiz: string): Promise<string> {
   });
 }
 
+// claude---(ajustes) o gancho `hotUpdate` do Vite 8 (o `handleHotUpdate` antigo só via atualização, não arquivo criado)
+interface ContextoHot { environment: { moduleGraph: { invalidateModule(m: unknown): void } } }
+interface GanchoHot { order: 'post'; handler(this: ContextoHot, ctx: { file: string; modules: unknown[] }): unknown[] | undefined }
+
 export function painelSalvar(): {
-  name: string; apply: 'serve'; configureServer(servidor: ServidorMinimo): void; handleHotUpdate(ctx: { file: string }): [] | undefined;
+  name: string; apply: 'serve'; configureServer(servidor: ServidorMinimo): void; hotUpdate: GanchoHot;
 } {
   const escritos = new Map<string, number>(); // arquivo → até quando segurar o recarregamento (o Windows avisa a mesma escrita mais de uma vez)
   let catalogo: Parametro[] | null = null;
@@ -56,9 +60,16 @@ export function painelSalvar(): {
         void tratarPerfil(req, res, { raiz, catalogo: () => lerCatalogo(raiz), aoGravar: (arquivo) => { escritos.set(norm(join(raiz, arquivo)), Date.now() + 3000); } });
       });
     },
-    // o glob de data/ não aceita HMR: sem isto o Vite recarrega a página e some o que ainda não foi salvo (só para o que o próprio Salvar escreveu)
-    handleHotUpdate(ctx) {
-      return (escritos.get(norm(ctx.file)) ?? 0) > Date.now() ? [] : undefined;
+    // o glob de data/ não aceita HMR: sem isto o Vite recarrega a página e some o que ainda não foi salvo (só para o que o próprio Salvar escreveu).
+    // claude---(ajustes) `post` e `hotUpdate`: pega também o arquivo NOVO (um perfil), que o plugin de glob do Vite transforma em recarga
+    // (medido: "page reload data/tuning/perfis/_ativo.ts" com o gancho antigo). Os módulos ficam invalidados sem recarregar: o próximo F5 já vê o arquivo.
+    hotUpdate: {
+      order: 'post',
+      handler(ctx) {
+        if ((escritos.get(norm(ctx.file)) ?? 0) <= Date.now()) return undefined;
+        for (const m of ctx.modules) this.environment.moduleGraph.invalidateModule(m);
+        return [];
+      },
     },
   };
 }
