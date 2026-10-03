@@ -22,6 +22,7 @@ para o catálogo (`docs/parametros.md`).
 | `compilarArena` | `compilar-arena.ts` | `Arena`: raio de fora e saídas medidos no anel do meio da parede, achado no próprio mapa (`medir-parede.ts`, sem raio fixo), mais o contato do estádio |
 | `compilarEstadioLab` | `compilar-lab.ts` | `LaboratorioCompilado`: parâmetros do chão e da parede (JSON) e a `Arena` do laboratório |
 | `compilarLancador` | `compilar-lancador.ts` | giro máximo e força do puxão (`data/arcade.ts`) |
+| `compilarArcade`, `comArcade` | `compilar-arcade.ts` | <!-- claude---(arcade-choque) --> regras da batalha (`data/arcade.ts`: força do choque, escala do ar); só a batalha chama |
 | `listarParametros` | `parametros.ts` | o catálogo: chave, valor efetivo, unidade, faixa, fonte, arquivo |
 
 As regras (`data/regras.ts`) não se compilam: `Dados.regras` já é o formato do `game`.
@@ -32,7 +33,7 @@ As regras (`data/regras.ts`) não se compilam: `Dados.regras` já é o formato d
   devolve o valor de `data/tuning/` para aquela chave, ou o meio da faixa se não houver. Tuning fora da faixa **lança erro**
   (`tuning '<chave>' = x fora da faixa [min, max]`). Medida (`mm`, `g`, `num`) não tem faixa e não recebe tuning.
   As chaves e a unidade humana de cada uma estão em [`docs/parametros.md`](../../docs/parametros.md), coluna "Chave".
-- **Botões de jogo:** `data/arcade.ts` (lançador) e os `design` listados no catálogo. Veja `data/LEIA-ME.md`.
+- **Botões de jogo:** `data/arcade.ts` (lançador; choque e giro, só na batalha) e os `design` listados no catálogo. Veja `data/LEIA-ME.md`.
 - **Constantes da compilação** (mudam o resultado de todo estádio ou bey, então pedem `npm run replays:regerar`):
 
 | Constante | Arquivo | Valor |

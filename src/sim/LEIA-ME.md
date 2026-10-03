@@ -9,7 +9,7 @@ contorno × chão (e × parede, no laboratório) e bey × bey resolvidos juntos 
 
 - Importa só `src/core/`. Nunca `three`, `content`, `tools` nem `data/`.
 - Só conhece os contratos: `bey-spec.ts` (o bey, com o contorno da roda), `materiais.ts` (atrito e restituição por par),
-  `arena.ts` (fora do estádio e saídas), `comandos.ts` (o que entra e o que sai) e a interface `Chao` de `chao.ts`.
+  `arena.ts` (fora do estádio e saídas), `arcade.ts` (regras de jogo; claude---(arcade-choque)), `comandos.ts` (o que entra e o que sai) e a interface `Chao` de `chao.ts`.
 - Entrada só pela fila de comandos; saída só por fatos e pelo estado lido (`Mundo`). Quem pontua é o `src/game/`.
 - O sim não tem dado próprio: todo número físico chega pronto (SI, sem faixa nem fonte) pelo `content`.
 
@@ -28,7 +28,7 @@ contorno × chão (e × parede, no laboratório) e bey × bey resolvidos juntos 
 
 | Assunto | Arquivos |
 |---|---|
-| mundo, comandos, fatos | `mundo.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
+| mundo, comandos, fatos | `mundo.ts`, `lancar.ts`, `arcade.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
 | chão e estádio | `chao.ts` (plano), `chao-grade.ts` (mapa de altura do BB-10), `chao-lab.ts` + `perfil-lab.ts` + `parede-lab.ts` (laboratório analítico), `arena.ts` |
 | contatos | `contato-chao.ts` (ponta, contorno), `contato-roda-chao.ts`, `contato-parede.ts`, `contato-beys.ts`, `contorno.ts`, `normal-contato.ts`, `tips/` |
 | manifold (vários pontos) | `manifold.ts` (config e escolha), `manifold-beys.ts`, `manifold-roda.ts`, `warm-start.ts`, `bloco.ts` |
@@ -52,7 +52,17 @@ está em [`docs/parametros.md`](../../docs/parametros.md) (gerado por `npm run c
 | `Chao` (grade ou laboratório) | `data/estadios/` | altura e normal |
 | `omega` do `LaunchParams` | `data/arcade.ts` (lançador) | giro do lançamento |
 
-**2. Opções do mundo (`OpcoesMundo`).** `contato` (parcial de `ConfigContato`, abaixo) e `fatosContato`.
+**2. Opções do mundo (`OpcoesMundo`).** `contato` (parcial de `ConfigContato`, abaixo), `fatosContato` e `arcade`.
+
+<!-- claude---(arcade-choque) -->
+`arcade` (parcial de `RegrasArcade`, `arcade.ts`): regras de jogo que o sim aplica. Padrão `SEM_ARCADE` = a física pura;
+só a batalha liga (o content compila de `data/arcade.ts` em `compilar-arcade.ts`). A bancada, a calibração, a
+fidelidade e os replays rodam sem. Com regras, os números entram no `hashMundo`.
+
+| Campo de `RegrasArcade` | Padrão | O que faz |
+|---|---|---|
+| `forcaChoque` | `null` | N: o impulso normal do par bey × bey num passo fica ≤ F·dt (dividido igual pelos pontos, campo `tetoNormal` do contato, aplicado na passada normal). Atrito, Δv e ΔL saem do mesmo jn; o choque dura ~J/F e o ponto sai do flanco do dente |
+
 
 | Campo de `ConfigContato` | Padrão | O que faz |
 |---|---|---|

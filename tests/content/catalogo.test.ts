@@ -18,7 +18,7 @@ function folhas(x: unknown): number {
 }
 const contarFolhas = (d: Dados): number =>
   folhas([d.tips, d.tracks, d.metalWheels, d.clearWheels, d.faces, d.beys, d.estadios, d.laboratorios, d.fisica, d.regras, d.vfx, // claude---(arena-lab) os lab-*.ts
-    d.arcade && { forcaMin: d.arcade.lancador.forcaMin, forcaMax: d.arcade.lancador.forcaMax }]); // rpmMax já conta como fisica.lancadorRpm (mesmo número)
+    d.arcade && { forcaMin: d.arcade.lancador.forcaMin, forcaMax: d.arcade.lancador.forcaMax, choque: d.arcade.choque, giro: d.arcade.giro }]); // rpmMax já conta como fisica.lancadorRpm (mesmo número); claude---(arcade-choque) choque, giro
 
 const semCR = (s: string): string => s.replace(/\r\n/g, '\n');
 

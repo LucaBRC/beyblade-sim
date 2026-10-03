@@ -19,8 +19,8 @@ export const REGRAS: Regra[] = [
     porque: 'matemática pura, sem dependência nenhuma' },
   { bloco: 'sim', pasta: 'src/sim/', pode: ['src/core/', 'src/sim/'], pacotes: [],
     porque: 'a física roda no Node e no navegador e só conhece o BeySpec' },
-  { bloco: 'content', pasta: 'src/content/', pode: ['src/core/', 'src/content/', 'src/sim/bey-spec.ts', 'src/sim/materiais.ts', 'src/sim/arena.ts'], pacotes: ['zod'],
-    porque: 'transforma dados em BeySpec, materiais e arena; do sim só conhece os contratos' },
+  { bloco: 'content', pasta: 'src/content/', pode: ['src/core/', 'src/content/', 'src/sim/bey-spec.ts', 'src/sim/materiais.ts', 'src/sim/arena.ts', 'src/sim/arcade.ts'], pacotes: ['zod'], // claude---(arcade-choque) RegrasArcade
+    porque: 'transforma dados em BeySpec, materiais, arena e regras arcade; do sim só conhece os contratos' },
   { bloco: 'tools', pasta: 'src/tools/', pode: ['src/'], pacotes: ['node:'],
     porque: 'ferramentas usam todos os blocos; nenhum bloco usa as ferramentas' },
   { bloco: 'visao', pasta: 'src/tools/visao/', pode: ['src/'], pacotes: ['three', 'tweakpane'], // claude---(painel)
