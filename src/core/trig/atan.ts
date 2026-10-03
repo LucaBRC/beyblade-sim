@@ -5,10 +5,21 @@
 // sinal de ±0 sai de 1/x < 0; o teste de expoente k = (iy − ix) >> 20 do atan2 virou |y| > |x|·2⁶⁰ e
 // |y| < |x|·2⁻⁶⁰ (mesmo resultado arredondado: nessas faixas atan(|y/x|) já é π/2 ou 0 no último bit).
 //
+// s_atan.c:
 // ====================================================
 // Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
 //
 // Developed at SunPro, a Sun Microsystems, Inc. business.
+// Permission to use, copy, modify, and distribute this
+// software is freely granted, provided that this notice
+// is preserved.
+// ====================================================
+//
+// e_atan2.c:
+// ====================================================
+// Copyright (C) 1993 by Sun Microsystems, Inc. All rights reserved.
+//
+// Developed at SunSoft, a Sun Microsystems, Inc. business.
 // Permission to use, copy, modify, and distribute this
 // software is freely granted, provided that this notice
 // is preserved.

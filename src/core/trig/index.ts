@@ -5,6 +5,8 @@
 // Tarefa 10a do plano física v1.0: o módulo existe; trocar os pontos de chamada é a 10b.
 // Faixas do sim medidas por src/tools/diag/trig-args.ts; ≤ 2 ulp contra o Math testado em tests/core/trig-*.test.ts;
 // erro verdadeiro (contra referência exata em BigInt) medido por src/tools/diag/trig-comparar.ts.
+// Este arquivo só reexporta: a fonte (FreeBSD msun/fdlibm, com URL) e o aviso de licença da Sun estão em cada arquivo
+// de implementação.
 
 export { sen, cos, senCos, tan } from './seno.ts';
 export type { SenCos } from './seno.ts';

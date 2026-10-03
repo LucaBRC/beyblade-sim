@@ -34,7 +34,7 @@ export type Gerador = (p: Prng) => number;
 export const uniforme = (a: number, b: number): Gerador => (p) => a + (b - a) * proximo(p);
 /** |x| log-uniforme em [a, b] (a > 0), sinal aleatório se `comSinal` */
 export const logUniforme = (a: number, b: number, comSinal = true): Gerador => (p) => {
-  const v = a * (b / a) ** proximo(p);
+  const v = Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * proximo(p)); // no log: (b/a)^u estoura em [1e-300, 1e300]
   return comSinal && proximo(p) < 0.5 ? -v : v;
 };
 /** k·π/2 + ε, k inteiro em [−kMax, kMax], |ε| log-uniforme em [1e-15, 1e-3] */

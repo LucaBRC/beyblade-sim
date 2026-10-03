@@ -17,7 +17,7 @@ import { senCosExato, atan2Exato, hypotExato, erroUlp } from './trig-referencia.
 await abrirMedida('trig-comparar');
 type G = (p: Prng) => number;
 const uni = (a: number, b: number): G => (p) => a + (b - a) * proximo(p);
-const logu = (a: number, b: number): G => (p) => { const v = a * (b / a) ** proximo(p); return proximo(p) < 0.5 ? -v : v; };
+const logu = (a: number, b: number): G => (p) => { const v = Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * proximo(p)); return proximo(p) < 0.5 ? -v : v; };
 const borda = (k: number): G => (p) => (Math.floor((2 * k + 1) * proximo(p)) - k) * (Math.PI / 2) + logu(1e-15, 1e-3)(p);
 const f64 = new Float64Array(1), i64 = new BigInt64Array(f64.buffer);
 const ordem = (x: number) => { f64[0] = x; const b = i64[0]!; return b < 0n ? -(b & 0x7fffffffffffffffn) : b; };
