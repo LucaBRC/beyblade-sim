@@ -7,6 +7,8 @@ import * as esq from './esquemas.ts';
 import { esquemaArcade } from './arcade.ts'; // claude---(catalogo)
 import type { Arcade } from './arcade.ts'; // claude---(catalogo)
 import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, Regras, Tip, Track } from './tipos.ts';
+import type { EstadioLab } from './tipos-lab.ts'; // claude---(arena-lab)
+import { esquemaEstadioLab } from './esquema-lab.ts';
 
 export interface Dados {
   tips: Map<string, Tip>;
@@ -19,6 +21,8 @@ export interface Dados {
   contornos: Map<string, ContornoGerado>;
   estadios: Map<string, Estadio>;
   alturas: Map<string, AlturasGeradas>;
+  /** claude---(arena-lab) estádios de laboratório (data/estadios/lab-*.ts), paramétricos, sem grade */
+  laboratorios: Map<string, EstadioLab>;
   fisica: Fisica | null;
   /** pontuação (data/regras.ts), números simples; null se o arquivo não existe */ // claude---(content-1b)
   regras: Regras | null;
@@ -37,7 +41,7 @@ type Mapa<T> = Map<string, Achado<T>>;
 interface Achados {
   tips: Mapa<Tip>; tracks: Mapa<Track>; metalWheels: Mapa<MetalWheel>; clearWheels: Mapa<ClearWheel>;
   faces: Mapa<Face>; beys: Mapa<Bey>; geometrias: Mapa<Geometria>; contornos: Mapa<ContornoGerado>;
-  estadios: Mapa<Estadio>; alturas: Mapa<AlturasGeradas>;
+  estadios: Mapa<Estadio>; alturas: Mapa<AlturasGeradas>; laboratorios: Mapa<EstadioLab>; // claude---(arena-lab)
 }
 type ChaveMapa = keyof Achados;
 
@@ -52,6 +56,7 @@ const ROTAS: { re: RegExp; destino: ChaveMapa | 'fisica' | 'regras' | 'tuning' |
   { re: /^data\/geometria\/([^/.]+)\.gerado\.ts$/, destino: 'geometrias', esquema: esq.esquemaGeometria },
   { re: /^data\/contornos\/([^/.]+)\.gerado\.ts$/, destino: 'contornos', esquema: esq.esquemaContorno },
   { re: /^data\/estadios\/([^/.]+)\.alturas\.gerado\.ts$/, destino: 'alturas', esquema: esq.esquemaAlturas },
+  { re: /^data\/estadios\/(lab-[^/.]+)\.ts$/, destino: 'laboratorios', esquema: esquemaEstadioLab }, // claude---(arena-lab) antes da rota geral
   { re: /^data\/estadios\/([^/.]+)\.ts$/, destino: 'estadios', esquema: esq.esquemaEstadio },
   { re: /^data\/fisica\.ts$/, destino: 'fisica', esquema: esq.esquemaFisica },
   { re: /^data\/regras\.ts$/, destino: 'regras', esquema: esq.esquemaRegras }, // claude---(content-1b)
@@ -85,7 +90,7 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
   const erros: string[] = [];
   const achados: Achados = {
     tips: new Map(), tracks: new Map(), metalWheels: new Map(), clearWheels: new Map(), faces: new Map(),
-    beys: new Map(), geometrias: new Map(), contornos: new Map(), estadios: new Map(), alturas: new Map(),
+    beys: new Map(), geometrias: new Map(), contornos: new Map(), estadios: new Map(), alturas: new Map(), laboratorios: new Map(), // claude---(arena-lab)
   };
   let fisica: Fisica | null = null;
   let regras: Regras | null = null; // claude---(content-1b)
@@ -129,6 +134,7 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
     tips: valores(achados.tips), tracks: valores(achados.tracks), metalWheels: valores(achados.metalWheels),
     clearWheels: valores(achados.clearWheels), faces: valores(achados.faces), beys: valores(achados.beys),
     geometrias: valores(achados.geometrias), contornos: valores(achados.contornos), estadios: valores(achados.estadios), alturas: valores(achados.alturas),
+    laboratorios: valores(achados.laboratorios), // claude---(arena-lab)
     fisica, regras, vfx, arcade, tuning, erros, // claude---(vfx) claude---(catalogo)
   };
 }

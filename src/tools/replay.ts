@@ -11,6 +11,8 @@ import { criarChaoGrade } from '../sim/chao-grade.ts';
 import type { Comando } from '../sim/comandos.ts';
 import { criarMundo, enfileirar, hashMundo, passo } from '../sim/mundo.ts';
 import type { OpcoesMundo } from '../sim/mundo.ts';
+import { criarChaoLab } from '../sim/chao-lab.ts'; // claude---(arena-lab)
+import type { LaboratorioCompilado } from '../content/compilar-lab.ts';
 
 export const HASH_A_CADA = 1000;
 
@@ -20,6 +22,9 @@ export interface Replay {
   readonly semente: number;
   readonly comandos: readonly Comando[];
   readonly ticks: number;
+  /** claude---(arena-lab) estádio de laboratório: os parâmetros já resolvidos (chão, parede e arena) vão no replay,
+   * que então não depende do arquivo de dados nem dos sliders da visão. Ausente: o estádio é `estadio` em grade */
+  readonly lab?: LaboratorioCompilado;
   /** hash do mundo a cada HASH_A_CADA ticks e no último */
   readonly hashes: readonly { readonly tick: number; readonly hash: string }[];
 }
@@ -28,12 +33,12 @@ export interface Replay {
  * claude---(manifold) `contato`: manifold e warm start (padrão do mundo: ligados). */
 export function rodarReplay(r: Omit<Replay, 'hashes'>, dados: Dados, contato?: OpcoesMundo['contato']): { tick: number; hash: string }[] {
   const mundo = criarMundo({
-    chao: criarChaoGrade(compilarEstadio(r.estadio, dados)),
+    chao: r.lab ? criarChaoLab(r.lab.parametros) : criarChaoGrade(compilarEstadio(r.estadio, dados)), // claude---(arena-lab)
     beys: r.beys.map((id) => compilarBey(id, dados)),
     semente: r.semente,
     // claude---(replay-1b) a física completa: pares de materiais e arena (saídas, raio de fora)
     materiais: compilarMateriais(dados),
-    arena: compilarArena(r.estadio, dados),
+    arena: r.lab ? r.lab.arena : compilarArena(r.estadio, dados),
     ...(contato ? { contato } : {}), // claude---(manifold)
   });
   for (const c of r.comandos) enfileirar(mundo, c);
