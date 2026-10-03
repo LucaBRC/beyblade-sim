@@ -44,7 +44,7 @@ export class CamadaInstanciada {
       if (!this.aditiva && t > 0.6) tam *= (1 - t) / 0.4;
       // claude---(vfx-gemini)
       let fR = f, fG = f, fB = f;
-      if (this.aditiva && this.modo === 'faisca') {
+      if (this.aditiva && this.modo === 'faisca' && (d[o + C.grav] as number) > 0) {
         fB *= Math.max(0, 1 - t * 2.0); // Azul some na primeira metade
         fG *= Math.max(0, 1 - t * 0.8); // Verde cai mais rápido que vermelho
       }

@@ -95,4 +95,13 @@ export class Aura {
       this.malha.scale.set(s, s, s);
     }
   }
+
+  private readonly eixo = new THREE.Vector3();
+  private static readonly CIMA = new THREE.Vector3(0, 1, 0);
+
+  seguir(p: THREE.Vector3, q: THREE.Quaternion): void {
+    this.aninhador.position.copy(p);
+    this.eixo.copy(Aura.CIMA).applyQuaternion(q);
+    this.aninhador.quaternion.setFromUnitVectors(Aura.CIMA, this.eixo);
+  }
 }

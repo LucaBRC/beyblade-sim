@@ -154,8 +154,7 @@ export class Vfx {
       // claude---(vfx-gemini)
       const aura = this.auras[lado];
       if (aura) {
-        aura.raiz.position.copy(b.position);
-        aura.raiz.quaternion.copy(b.quaternion);
+        aura.seguir(b.position, b.quaternion);
       }
     });
   }
