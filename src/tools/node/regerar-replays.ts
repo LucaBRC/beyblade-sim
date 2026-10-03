@@ -12,6 +12,7 @@ import { rodarReplay, primeiraDivergencia } from '../replay.ts';
 import type { Replay } from '../replay.ts';
 // claude---(replay-duelo)
 import { criarBancada, comandosDeLancamento } from '../bancada/duelo.ts';
+import { criarBancadaLab } from '../bancada/lab.ts'; // claude---(arena-lab)
 
 const RAIZ = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
 
@@ -39,6 +40,15 @@ function duelo(a: string, b: string, dados: Dados): Omit<Replay, 'hashes'> {
   };
 }
 
+// claude---(arena-lab) dois beys no estádio de laboratório padrão, 10 s; os parâmetros resolvidos vão no replay
+function dueloLab(a: string, b: string, dados: Dados): Omit<Replay, 'hashes'> {
+  const banc = criarBancadaLab(dados, 'lab-padrao');
+  return {
+    beys: [a, b], estadio: 'lab-padrao', lab: banc.lab, semente: 1, ticks: 20000,
+    comandos: comandosDeLancamento(banc, [banc.spec(a), banc.spec(b)], 1),
+  };
+}
+
 /** Entradas dos replays de referência. Replay novo: uma entrada aqui. */
 const dados = await carregarDadosNode(RAIZ);
 const REFERENCIAS: Record<string, Omit<Replay, 'hashes'>> = {
@@ -48,6 +58,7 @@ const REFERENCIAS: Record<string, Omit<Replay, 'hashes'>> = {
   'solo-libra': solo('flame-libra-t125es', 1.5708),
   // claude---(replay-duelo)
   'duelo-pegasus-ldrago': duelo('storm-pegasus-105rf', 'meteo-l-drago-lw105lf', dados),
+  'lab-duelo-pegasus-ldrago': dueloLab('storm-pegasus-105rf', 'meteo-l-drago-lw105lf', dados), // claude---(arena-lab)
 };
 
 for (const [nome, entrada] of Object.entries(REFERENCIAS)) {
