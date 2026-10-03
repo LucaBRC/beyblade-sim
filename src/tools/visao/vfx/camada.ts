@@ -62,8 +62,10 @@ export class CamadaInstanciada {
         this.base(mat, k, d[o + C.nx] as number, d[o + C.ny] as number, d[o + C.nz] as number, tam, tam, true);
       }
     }
-    malha.instanceMatrix.needsUpdate = true;
-    (malha.instanceColor as THREE.InstancedBufferAttribute).needsUpdate = true;
+    // claude---(vfx-desempenho) sobe só as n vivas, não a capacidade inteira (6000 faíscas = 456 KB por quadro antes)
+    const im = malha.instanceMatrix, ic = malha.instanceColor as THREE.InstancedBufferAttribute;
+    im.clearUpdateRanges(); im.addUpdateRange(0, n * 16); im.needsUpdate = true;
+    ic.clearUpdateRanges(); ic.addUpdateRange(0, n * 3); ic.needsUpdate = true;
   }
 
   /**

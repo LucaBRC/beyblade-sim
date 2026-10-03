@@ -23,6 +23,7 @@ import { Tremor } from './tremor.ts';
 
 // claude---(vfx-gemini)
 import { Aura } from './aura.ts';
+import { aquecerVfx } from './aquecer.ts'; // claude---(vfx-desempenho)
 
 export interface OpcoesVfx {
   readonly cena: THREE.Scene; readonly camera: THREE.PerspectiveCamera; readonly renderer: THREE.WebGLRenderer;
@@ -164,6 +165,11 @@ export class Vfx {
   depoisDeControles(): void {
     this.aplicado.set(this.tremor.dx, this.tremor.dy, this.tremor.dz);
     this.o.camera.position.add(this.aplicado);
+  }
+
+  /** claude---(vfx-desempenho) shaders compilados e desenhados uma vez antes do 1º uso (aquecer.ts); com objeto, um glb que chegou */
+  aquecer(objeto?: THREE.Object3D): Promise<void> {
+    return aquecerVfx(this.o, this.pos, [...this.camadas.map((c) => c.malha), ...this.auras.map((a) => a.malha)], objeto);
   }
 
   render(): void { this.pos.render(); }

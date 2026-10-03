@@ -31,9 +31,12 @@ export class MotorSfx {
   }
 
   instalarDesbloqueio(alvo: Window): void {
+    // claude---(vfx-desempenho) construir o AudioContext custa ~55 ms (medido); nasce na carga, suspenso, e o gesto só o adota
+    let reserva: AudioContext | null = null;
+    try { reserva = new AudioContext(); } catch { /* sem áudio: o gesto tenta de novo */ }
     const destravar = () => {
       if (!this.contexto) {
-        this.contexto = new AudioContext();
+        this.contexto = reserva ?? new AudioContext();
         this.ganhoMestre = this.contexto.createGain();
         this.ganhoMestre.gain.value = calcularGanhoEfetivo(this.estadoVolumeAtual);
         this.ganhoMestre.connect(this.contexto.destination);

@@ -19,6 +19,8 @@ export class Modelos {
   private readonly carregador = new GLTFLoader();
   private readonly ambiente: THREE.Texture;
   private readonly cache = new Map<string, Promise<THREE.Object3D | null>>();
+  /** claude---(vfx-desempenho) compila os shaders do glb antes de ele entrar na cena (Vfx.aquecer); o contorno cobre a espera */
+  preparar: ((o: THREE.Object3D) => Promise<void>) | null = null;
 
   constructor(renderer: THREE.WebGLRenderer) {
     this.ambiente = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
@@ -28,13 +30,14 @@ export class Modelos {
   carregar(id: string): Promise<THREE.Object3D | null> {
     let p = this.cache.get(id);
     if (!p) {
-      p = this.carregador.loadAsync(`/modelos/${id}.glb`).then((glb) => {
+      p = this.carregador.loadAsync(`/modelos/${id}.glb`).then(async (glb) => {
         glb.scene.traverse((o) => {
           const m = o instanceof THREE.Mesh ? (o.material as THREE.Material | THREE.Material[]) : null;
           for (const x of Array.isArray(m) ? m : m ? [m] : []) {
             if (x instanceof THREE.MeshStandardMaterial) { x.envMap = this.ambiente; x.envMapIntensity = INTENSIDADE_AMBIENTE; }
           }
         });
+        if (this.preparar) await this.preparar(glb.scene); // claude---(vfx-desempenho) os clones dividem os materiais
         return glb.scene as THREE.Object3D;
       }).catch((e: unknown) => {
         console.warn(`modelo ${id}.glb indisponível (${e instanceof Error ? e.message : String(e)}); uso o contorno da física`);

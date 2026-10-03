@@ -44,3 +44,9 @@ não valem como medida do passo real (medido numa árvore com só `.md` alterado
 - <!-- claude---(arcade-feel) --> `arcade-feel/inclinacao.ts [--sementes 3] [--modos fisica,arcade,lanc0] [--so solo|pares] [--firmeza F] [--tracao T] [--por-bey]`:
   ângulo do eixo e do L com a vertical, nutação, |giro| e velocidade horizontal dos 10 beys sozinhos e de 4 pares no BB-10, aos 0,5 / 1 / 2 / 5 / 10 s
   (p50/p90), e a velocidade horizontal média em 0–3 s e 3–10 s. Modos: física pura, camada arcade da batalha, ou lançado em pé (`lanc0`). Pega o cadeado da fila.
+- <!-- claude---(vfx-desempenho) --> `quadros/quadros.ts`: tempo de quadro da tela de batalha num Chromium headless com a GPU de verdade
+  (CDP; suba antes `npx vite --port 5181 --strictPort`). Por passo (teclas V/Q/dígito + Shift+R): intervalos p50/p95/p99/máx, quadros
+  com vsync perdido (> 1,5× a mediana), JS do laço por quadro, long tasks, partículas e as travas (> 50 ms) desde a carga. `--frio` sem
+  cache de shader; `--patch gpu.js` mede a GPU (timer query); `--patch-cedo compila.js` lista programa de shader novo por quadro;
+  `--perfil x.cpuprofile --passo-perfil N` (−1 = desde a carga). Pega o cadeado da fila. Depois de editar `src/tools/visao`, reinicie o
+  vite antes dos patches: com o `?t=` do HMR o `import()` do patch pega outra instância do módulo e não mede nada.
