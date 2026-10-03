@@ -5,7 +5,15 @@ import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';
 import { contornoDe } from '../../pipeline/contorno.ts';
 import { ACERVO, FONTES, carregarTriangulos } from '../../pipeline/fontes.ts';
-import { geometriaDe } from '../../pipeline/geometria.ts';
+import type { Geometria } from '../../src/content/formatos-gerados.ts'; // claude---(beys-novos)
+
+/**
+ * claude---(beys-novos) A geometria gerada (data/geometria), e não recalculada: o geometriaDe refaz a massa por voxel
+ * (~38 s por roda; com 26 rodas o arquivo passava de 16 min). O tests/pipeline/geometrias.test.ts já amarra cada
+ * arquivo gerado à malha do acervo (malhaHash, yMin, yMax e raioMax a 1e-9).
+ */
+const geometriaGerada = async (id: string): Promise<Geometria> =>
+  (await import(new URL(`../../data/geometria/${id}.gerado.ts`, import.meta.url).href)).default;
 
 const mm = 0.001;
 
@@ -76,14 +84,16 @@ const temAcervo = existsSync(ACERVO);
 const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id));
 
 describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
-  it('há 12 peças com contorno: 4 rodas de metal, 4 clear wheels, 4 tracks', () => {
-    expect(RODAS).toHaveLength(12);
+  it('há 26 peças com contorno: 8 rodas de metal, 9 clear wheels, 9 tracks', () => { // claude---(beys-novos)
+    expect(RODAS).toHaveLength(26);
+    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(8);
+    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(9);
   });
 
   for (const f of RODAS) {
-    it(`${f.id}: o maior raio bate com o raioMax da geometria e as fatias cobrem a altura`, () => {
+    it(`${f.id}: o maior raio bate com o raioMax da geometria e as fatias cobrem a altura`, async () => { // claude---(beys-novos)
       const tri = carregarTriangulos(f);
-      const g = geometriaDe(f, tri);
+      const g = await geometriaGerada(f.id); // claude---(beys-novos)
       const faixas = contornoDe(emMetros(tri), { n: 128, alturaFaixa: 1 * mm });
       const maior = Math.max(...faixas.flatMap((x) => x.raios));
       expect(Math.abs(maior - g.raioMax)).toBeLessThan(0.05 * mm);

@@ -14,12 +14,13 @@ const alturasProntas = existsSync(join(raiz, 'data', 'estadios', 'bb10.alturas.g
 const mm = (x: number) => x * 1000;
 
 describe('dados reais do slice', () => {
-  it('os 12 contornos gerados carregam; só a L-Drago II tem borracha', async () => {
+  it('os 26 contornos gerados carregam; só a L-Drago II tem borracha', async () => { // claude---(beys-novos)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros.filter((e) => e.startsWith('data/contornos/'))).toEqual([]);
     expect([...dados.contornos.keys()].sort()).toEqual([
-      'cw-l-drago-ii', 'cw-leone', 'cw-libra', 'cw-pegasus', 'mw-flame', 'mw-meteo', 'mw-rock', 'mw-storm',
-      'tr-105', 'tr-145', 'tr-lw105', 'tr-t125',
+      'cw-bull', 'cw-eagle', 'cw-l-drago-ii', 'cw-leone', 'cw-libra', 'cw-pegasus', 'cw-sagittario', 'cw-unicorno', 'cw-wolf',
+      'mw-dark', 'mw-earth', 'mw-flame', 'mw-galaxy', 'mw-meteo', 'mw-ray', 'mw-rock', 'mw-storm',
+      'tr-105', 'tr-145', 'tr-c145', 'tr-d125', 'tr-df145', 'tr-h145', 'tr-lw105', 'tr-t125', 'tr-w105',
     ]);
     expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id)).toEqual(['cw-l-drago-ii']);
   });

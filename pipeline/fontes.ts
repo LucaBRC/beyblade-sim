@@ -55,6 +55,32 @@ export const FONTES: readonly Fonte[] = [
   parte('bo-wb', 'BO_WB'),
   parte('bo-es', 'BO_ES'),
   RF,
+  // claude---(beys-novos) peças de Dark Wolf, Flame Sagittario, Dark Bull, Galaxy Pegasus e Ray Unicorno (Ray Striker);
+  // do Earth Eagle, só a roda, a clear wheel e a ponta: a Face Bolt Eagle não tem massa na Fandom nem na Beywiki
+  parte('mw-earth', 'MW_Earth'),
+  parte('mw-dark', 'MW_Dark'),
+  parte('mw-galaxy', 'MW_Galaxy'),
+  parte('mw-ray', 'MW_Ray'),
+  parte('cw-eagle', 'CW_Eagle'),
+  parte('cw-wolf', 'CW_Wolf'),
+  parte('cw-sagittario', 'CW_Sagittario'),
+  parte('cw-bull', 'CW_Bull'),
+  parte('cw-unicorno', 'CW_Striker'),
+  parte('fo-wolf', 'FO_Wolf'),
+  parte('fo-sagittario', 'FO_Sagittario'),
+  parte('fo-bull', 'FO_Bull'),
+  parte('fo-unicorno', 'FO_Striker_baku'),
+  parte('tr-df145', 'TR_DF145'),
+  parte('tr-c145', 'TR_C145'),
+  parte('tr-h145', 'TR_H145'),
+  parte('tr-w105', 'TR_W105'),
+  parte('tr-d125', 'TR_D125'),
+  parte('bo-wd', 'BO_WD'),
+  parte('bo-fs', 'BO_FS'),
+  parte('bo-s', 'BO_S'),
+  parte('bo-sd', 'BO_SD'),
+  parte('bo-r2f', 'BO_R2F'),
+  parte('bo-cs', 'BO_CS'),
 ];
 
 /**
