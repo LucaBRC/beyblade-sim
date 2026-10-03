@@ -88,10 +88,10 @@ const temAcervo = existsSync(ACERVO);
 const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id));
 
 describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
-  it('há 27 peças com contorno: 8 rodas de metal, 10 clear wheels, 9 tracks', () => { // claude---(beys-novos)
-    expect(RODAS).toHaveLength(27);
-    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(8);
-    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(10);
+  it('há 50 peças com contorno: 13 rodas de metal, 20 clear wheels, 17 tracks', () => { // claude---(beys-lote-a) claude---(beys-lote-b)
+    expect(RODAS).toHaveLength(50);
+    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(13);
+    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(20);
   });
 
   for (const f of RODAS) {
@@ -121,10 +121,11 @@ describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
 
   // Fandom (Energy Ring - L-Drago II): a borracha cobre a maior parte da circunferência e parte do
   // topo. No dump, só a L-Drago II tem duas malhas de corpo; a 1A é a camada de fora (até 23,46 mm).
-  it('L-Drago II: a borracha (malha 1A) é a superfície de fora em 60–85% da volta; as outras peças não têm borracha', () => {
+  // claude---(beys-lote-a) e o R145 (teste abaixo)
+  it('L-Drago II: a borracha (malha 1A) é a superfície de fora em 60–85% da volta; fora ela, só o R145 tem borracha', () => {
     const f = RODAS.find((x) => x.id === 'cw-l-drago-ii')!;
     expect(f.malhaBorracha).toBe('mesh0_CW_L_Drago2_1A_Mat');
-    expect(RODAS.filter((x) => x.malhaBorracha !== undefined).map((x) => x.id)).toEqual(['cw-l-drago-ii']);
+    expect(RODAS.filter((x) => x.malhaBorracha !== undefined).map((x) => x.id)).toEqual(['cw-l-drago-ii', 'tr-r145']);
     const todo = contornoDe(emMetros(carregarTriangulos(f)), { n: 128, alturaFaixa: 1 * mm });
     const extensao = [todo[0]!.y0, todo.at(-1)!.y1] as const;
     const borracha = contornoDe(emMetros(carregarTriangulos(f, f.malhaBorracha)), { n: 128, alturaFaixa: 1 * mm, extensao });
@@ -141,5 +142,21 @@ describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
     }
     expect(deFora / 128).toBeGreaterThan(0.6);
     expect(deFora / 128).toBeLessThan(0.85);
+  });
+
+  // claude---(beys-lote-a) Fandom (Spin Track - Rubber 145): três asas de borracha dura. No dump, a malha 0A é um anel
+  // (raio ≥ 12,9 mm) com as 3 asas (até 19,98 mm), de y 3,7 a 7,5 mm; a 1A é o corpo, que vai do chão ao topo.
+  it('R145: a borracha (malha 0A) é a superfície de fora em toda a volta nas fatias das asas e não existe nas outras', () => {
+    const f = RODAS.find((x) => x.id === 'tr-r145')!;
+    expect(f.malhaBorracha).toBe('mesh1_TR_R1450A_Mat');
+    const todo = contornoDe(emMetros(carregarTriangulos(f)), { n: 128, alturaFaixa: 1 * mm });
+    const extensao = [todo[0]!.y0, todo.at(-1)!.y1] as const;
+    const borracha = contornoDe(emMetros(carregarTriangulos(f, f.malhaBorracha)), { n: 128, alturaFaixa: 1 * mm, extensao });
+    const comBorracha = borracha.map((b, i) => (Math.max(...b.raios) > 0 ? i : -1)).filter((i) => i >= 0);
+    expect(comBorracha).toEqual([3, 4, 5, 6, 7]); // y de 3 a 8 mm
+    for (const i of [4, 5, 6]) {
+      borracha[i]!.raios.forEach((r, k) => expect(r).toBeGreaterThanOrEqual(todo[i]!.raios[k]! - 0.05 * mm));
+      expect(Math.max(...borracha[i]!.raios)).toBeGreaterThan(19.9 * mm);
+    }
   });
 });

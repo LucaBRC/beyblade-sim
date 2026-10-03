@@ -5,6 +5,9 @@ export default bey({
   id: 'ray-unicorno-d125cs',
   nome: 'Ray Unicorno D125CS',
   sentido: 'direita',
+  // claude---(janela-arcade) tipo oficial pela Beywiki (wikitext pela API do MediaWiki, 03-10-2026)
+  tipo: 'ataque',
+  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Ray_Unicorno_D125CS', 'Type=Attack (infobox; página Ray Striker D125CS, BB-71)'),
   pecas: { face: 'unicorno', clearWheel: 'unicorno', metalWheel: 'ray', track: 'd125', tip: 'cs' },
   // sem STL do bey montado: o hR que põe a ponta dentro do track tanto quanto nos 3 beys com STL
   alturaDaRoda: faixaMm(15.52, 16.12, fonte('estimativa', 'encaixe ponta × track dos beys com STL',

@@ -8,6 +8,7 @@ import type { ChavePar } from '../sim/materiais.ts'; // claude---(content-1b)
 import { esquemaPerfil } from './esquema-perfil.ts'; // claude---(pilha-assento)
 import { esquemasMacio } from './esquema-macio.ts'; // claude---(f2b-ligar)
 import { esquemaRestituicao } from './esquema-restituicao.ts'; // claude---(restituicao-rapier)
+import { TIPOS_BEY } from './tipos.ts'; // claude---(janela-arcade)
 import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, ParMaterial, Regras, Tip, Track } from './tipos.ts';
 
 const texto = z.string().min(1);
@@ -68,7 +69,7 @@ export const esquemaFace: z.ZodType<Face> = z.strictObject(pecaBase);
 export const esquemaBey: z.ZodType<Bey> = z.strictObject({
   id: texto,
   nome: texto,
-  sentido: z.enum(['direita', 'esquerda']),
+  sentido: z.enum(['direita', 'esquerda']), tipo: z.enum(TIPOS_BEY), fonteTipo: esquemaFonte, // claude---(janela-arcade)
   pecas: z.strictObject({ face: texto, clearWheel: texto, metalWheel: texto, track: texto, tip: texto }),
   alturaDaRoda: esquemaValor,
 });
