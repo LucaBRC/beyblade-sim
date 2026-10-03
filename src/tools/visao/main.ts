@@ -11,6 +11,7 @@ import type { Rodada } from './batalha.ts';
 import { Choques } from './choques.ts';
 import { descartarEstadio, montarEstadio } from './estadio-visao.ts'; // claude---(batalha-lab)
 import type { EstadioVisao, ModoEstadio } from './estadio-visao.ts';
+import { proximoEstadio, estadioDaUrl } from './ciclo-estadio.ts'; // claude---(arenas-codex)
 import { SessaoReplay, carregarReplay, estadioDoReplay, passoAPasso } from './replay-visao.ts'; // claude---(replay-visao)
 import { montarPainel, valoresDaUrl } from './lab/painel.ts';
 import { textoHud } from './hud.ts';
@@ -33,7 +34,7 @@ hud.style.zIndex = '10'; // claude---(vfx) fica por cima da sobreposição de te
 if (dados.erros.length > 0) console.warn('dados com erro:\n' + dados.erros.join('\n'));
 // claude---(batalha-lab) o estádio (e o contexto da rodada) sai de montarEstadio; o painel F1 recompila com o tuning em memória
 const busca = new URLSearchParams(location.search);
-let modoEstadio: ModoEstadio = busca.get('estadio') === 'lab' ? 'lab' : 'bb10';
+let modoEstadio: ModoEstadio = estadioDaUrl(busca.get('estadio'), [...dados.laboratorios.keys()]); // claude---(arenas-codex)
 let valoresLab = valoresDaUrl(location.search);
 let dadosAtuais: Dados = dados;
 let estadio = montarEstadio(modoEstadio, dados, valoresLab);
@@ -49,7 +50,7 @@ const enquadrar = (): void => { camera.position.set(0, 2.27 * estadio.raio, 2.27
 enquadrar();
 cena.add(...estadio.malhas);
 const painelLab = document.getElementById('painel-lab') as HTMLDivElement;
-const mostrarPainelLab = (): void => { painelLab.style.display = modoEstadio === 'lab' ? 'flex' : 'none'; };
+const mostrarPainelLab = (): void => { painelLab.style.display = modoEstadio === 'lab-padrao' ? 'flex' : 'none'; }; // claude---(arenas-codex)
 /** Troca as malhas e o contexto pelo estádio do modo atual, com o Dados do painel F1. */
 function remontarEstadio(d: Dados): void {
   dadosAtuais = d;
@@ -119,7 +120,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyC') choques.grupo.visible = !choques.grupo.visible;
   else if (e.code === 'KeyG') giroVisual.ligado = !giroVisual.ligado; // claude---(giro-visual)
   else if (e.code === 'KeyE' && !sessao) { // claude---(batalha-lab) claude---(replay-visao) E e números não valem no replay
-    modoEstadio = modoEstadio === 'bb10' ? 'lab' : 'bb10';
+    modoEstadio = proximoEstadio(modoEstadio, [...dadosAtuais.laboratorios.keys()]); // claude---(arenas-codex)
     remontarEstadio(dadosAtuais);
     enquadrar();
     mostrarPainelLab();
