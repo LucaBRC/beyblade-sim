@@ -17,10 +17,11 @@ const MASSA_G: Record<string, number> = {
   'fo-pegasus': 1.0, 'fo-l-drago': 1.0, 'fo-leone': 1.0, 'fo-libra': 1.0,
   'tr-105': 1.1, 'tr-lw105': 1.5, 'tr-145': 1.4, 'tr-t125': 1.7,
   'bo-lf': 0.7, 'bo-wb': 0.6, 'bo-es': 1.0, 'bo-rf': 0.8,
-  // claude---(beys-novos) as peças novas (massa da Fandom, a mesma de data/parts; a Face Bolt Eagle não tem massa publicada)
+  // claude---(beys-novos) as peças novas (massa da Fandom, a mesma de data/parts)
   'mw-earth': 30.8, 'mw-dark': 31.4, 'mw-galaxy': 29.4, 'mw-ray': 29.4,
   'cw-eagle': 2.9, 'cw-wolf': 3.1, 'cw-sagittario': 2.8, 'cw-bull': 3.3, 'cw-unicorno': 2.7, 'cw-pegasus-ii': 3.1,
   'fo-wolf': 1.0, 'fo-sagittario': 1.0, 'fo-bull': 1.0, 'fo-unicorno': 1.0,
+  'fo-eagle': 1.0, // claude---(earth-eagle) sem massa publicada: 1 g, a regra do dono para toda face
   'tr-df145': 1.7, 'tr-c145': 3.2, 'tr-h145': 4.0, 'tr-w105': 1.1, 'tr-d125': 1.7,
   'bo-wd': 0.8, 'bo-fs': 0.6, 'bo-s': 0.6, 'bo-sd': 0.6, 'bo-r2f': 0.8, 'bo-cs': 0.8,
 };
@@ -47,7 +48,7 @@ const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  it('a lista cobre as 45 peças com massa conhecida', () => { // claude---(beys-novos)
+  it('a lista cobre as 46 peças com massa conhecida', () => { // claude---(earth-eagle)
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 
