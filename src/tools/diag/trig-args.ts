@@ -8,43 +8,30 @@
 // Pega o cadeado da fila comum (não dá para criar script no package.json) e começa com o carimbo do commit.
 
 import { register } from 'node:module';
-import { execFileSync } from 'node:child_process';
-import { dirname, join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import { carimbar, rotulo } from '../carimbo/carimbo.ts';
-import { esperar, soltar } from '../fila/fila.ts';
+import { abrirMedida, RAIZ } from './trig-medida.ts';
 
-interface Faixa { n: number; max: number[]; minNz: number[]; zeros: number; perto1: number }
+interface Faixa { n: number; max: number[]; minNz: number[]; zeros: number; perto1: number; ambosZero: number; menosZero: number }
 const faixas = new Map<string, Faixa>();
 
 function anotar(f: string, ponto: string, args: readonly number[]): void {
   const chave = `${ponto} ${f}`;
   let e = faixas.get(chave);
-  if (!e) faixas.set(chave, (e = { n: 0, max: args.map(() => 0), minNz: args.map(() => Infinity), zeros: 0, perto1: Infinity }));
+  if (!e) faixas.set(chave, (e = { n: 0, max: args.map(() => 0), minNz: args.map(() => Infinity), zeros: 0, perto1: Infinity, ambosZero: 0, menosZero: 0 }));
   e.n++;
   args.forEach((a, j) => {
     const v = Math.abs(a);
     if (v > e.max[j]!) e.max[j] = v;
     if (v === 0) e.zeros++;
     else if (v < e.minNz[j]!) e.minNz[j] = v;
+    if (Object.is(a, -0)) e.menosZero++;
   });
+  if (args.length === 2 && args[0] === 0 && args[1] === 0) e.ambosZero++; // atan2(±0, ±0): o atan2Poli dá 0, o Math ±0 ou ±π
   if (f === 'acos' || f === 'asin') e.perto1 = Math.min(e.perto1, 1 - Math.abs(args[0]!));
 }
 
-const RAIZ = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
-const c = carimbar(RAIZ);
-console.log(`[medida] ${rotulo(c)} · ramo ${c.ramo} · ${c.quando} · trig-args`);
-if (c.sujo) console.log('[medida] AVISO: há mudança sem commit; esta medida não vale como evidência de um commit');
-
-const comum = resolve(RAIZ, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: RAIZ, encoding: 'utf8' }).trim());
-const cadeado = process.env.BEY_FILA ?? join(dirname(comum), '.fila-medicao');
-const dono = { pid: process.pid, onde: RAIZ, oque: 'diag trig-args', desde: new Date().toISOString() };
-if (!(await esperar(cadeado, dono, 20 * 60_000, 5000, (d) => console.log(`[fila] esperando: ${d.oque} (pid ${d.pid})`)))) {
-  console.error('[fila] teto de 20 min vencido; nada foi rodado');
-  process.exit(3);
-}
-process.on('exit', () => soltar(cadeado, process.pid));
+await abrirMedida('trig-args');
 
 // a sonda tem de existir antes de qualquer módulo reescrito carregar (as tabelas rodam no import)
 const poli = await import('../../sim/trig-poli.ts');
@@ -95,5 +82,5 @@ console.log('\nponto função | chamadas | |arg| máx | |arg| mín ≠ 0 | zeros
 for (const chave of [...faixas.keys()].sort()) {
   const e = faixas.get(chave)!;
   const max = e.max.map(g).join(' ; '), min = e.minNz.map(g).join(' ; ');
-  console.log(`${chave} | ${e.n} | ${max} | ${min} | ${e.zeros} | ${e.perto1 === Infinity ? '' : g(e.perto1)}`);
+  console.log(`${chave} | ${e.n} | ${max} | ${min} | ${e.zeros} (${e.menosZero}) [${e.ambosZero}] | ${e.perto1 === Infinity ? '' : g(e.perto1)}`);
 }

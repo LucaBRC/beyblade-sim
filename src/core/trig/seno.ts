@@ -1,6 +1,6 @@
 // claude---(trig)
-// sen, cos, senCos e tan de precisão completa (o msun declara erro < 1 ulp), só com + − × ÷ e Math.abs/round/floor: o mesmo bit no
-// Node e no navegador. Portes de FreeBSD msun lib/msun/src/s_sin.c, s_cos.c e s_tan.c
+// sen, cos, senCos e tan de precisão completa (o msun declara erro < 1 ulp), só com + − × ÷ e Math.abs/round/floor:
+// o mesmo bit no Node e no navegador. Portes de FreeBSD msun lib/msun/src/s_sin.c, s_cos.c e s_tan.c
 // (https://github.com/freebsd/freebsd-src/tree/main/lib/msun/src; fdlibm original em https://www.netlib.org/fdlibm/).
 // Os limiares de high word do original viraram literais exatos: `ix <= 0x3fe921fb` é |x| < 0x3fe921fc00000000.
 // NaN e ±Inf dão NaN; |x| finito ≥ LIMITE_REDUCAO (1647099) lança RangeError (ver reducao.ts).
