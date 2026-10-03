@@ -24,6 +24,7 @@
     "medir": "node src/tools/fila/medir.ts",
     "trilha": "node src/tools/trilha/trilha.ts",
     "oraculo": "node src/tools/oraculo/comparar.ts",
+    "diag:coice": "node src/tools/coice/coice.ts",
     "catalogo": "node src/tools/catalogo/gerar-catalogo.ts",
     "vfx:impactos": "node src/tools/diag/impactos-vfx.ts"
   },

@@ -45,14 +45,17 @@ export interface Bey {
   readonly alturaDaRoda: Valor;
 }
 
-/** Tornado Ridge: crista anelar de perfil cosseno elevado (ver crista.ts). */
+/** Tornado Ridge: crista anelar em ressalto, subida curta por dentro e descida longa por fora (ver crista.ts). */
 export interface Crista {
   /** raio do centro da crista, m */
   readonly raio: Medida;
   /** altura do pico, m */
   readonly altura: Faixa;
-  /** largura da base, m */
-  readonly largura: Faixa;
+  // claude---(crista-ressalto)
+  /** largura da subida, do lado do centro, m */
+  readonly flancoDentro: Faixa;
+  /** largura da descida, do lado de fora, m */
+  readonly flancoFora: Faixa;
 }
 
 export interface Estadio {
@@ -79,6 +82,28 @@ export interface Fisica {
   readonly lancadorRpm: Valor;
   // claude---(content-1b) coeficientes por par de materiais (bey × bey e roda × estádio)
   readonly materiais: Readonly<Record<ChavePar, ParMaterial>>;
+  // claude---(f2b-ligar) contato macio (borracha × ABS e × zamak): ausentes = todos os pares rígidos
+  /** módulo de Young (Pa) e Poisson de cada material */
+  readonly elasticidade?: Readonly<Record<Material, Elasticidade>>;
+  readonly contatoMacio?: ContatoMacio;
+}
+
+// claude---(f2b-ligar)
+export interface Elasticidade {
+  readonly E: Valor;
+  readonly nu: Valor;
+}
+
+/** o choque de referência que dá a rigidez da mola do par macio (src/sim/macio-par.ts) */
+export interface ContatoMacio {
+  /** claude---(f2b-ligar) false = todos os pares rígidos (o padrão: a mola não age no choque, plano f2b-ligar) */
+  readonly ligado: boolean;
+  /** velocidade normal, m/s */
+  readonly vReferencia: Valor;
+  /** massa efetiva normal, kg */
+  readonly massaReferencia: Valor;
+  /** raio local da borracha, m */
+  readonly raioBorracha: Valor;
 }
 
 // claude---(content-1b)

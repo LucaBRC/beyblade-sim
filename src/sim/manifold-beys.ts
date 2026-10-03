@@ -16,7 +16,8 @@ import { rotate, conj } from '../core/quat.ts';
 import type { FaixaContorno, Material } from './bey-spec.ts';
 import type { Corpo } from './corpo.ts';
 import { eixo, giro } from './corpo.ts';
-import { materialNoAngulo, normalNoPonto, raioMaximo, raioNoAngulo, raioVarrido } from './contorno.ts';
+import { materialNoAngulo, raioMaximo, raioNoAngulo, raioVarrido } from './contorno.ts';
+import { normalDoContato } from './normal-contato.ts'; // claude---(coice-falso)
 import type { ContatoBeys } from './contato-beys.ts';
 import { AMOSTRAS, JANELA, MARGEM, faixaNaAltura, tamanhoDe } from './contato-beys.ts';
 import type { TabelaMateriais } from './materiais.ts';
@@ -32,7 +33,7 @@ export interface PontoBeys extends ContatoBeys {
 }
 
 /** Amostra candidata de P dentro de A. `ladoB`: P é b (o ponto se inverte no fim). */
-interface Amostra extends Candidato {
+export interface Amostra extends Candidato { // claude---(coice-falso) exportada para o diagnóstico
   readonly ladoB: boolean;
   readonly varrida: number;
   readonly ponto: Vec3;
@@ -105,8 +106,8 @@ function maximosLocais(g: readonly (Amostra | null)[]): Amostra[] {
 
 /** Fator da normal na radial: profundidade na normal = (r − ρ) · fator (como em contato-beys.ts). */
 function fatorNormal(k: Amostra, a: Corpo, b: Corpo): { n: Vec3; radial: number } {
-  const A = k.ladoB ? a : b;
-  const n = normalNoPonto(A.spec, k.q.y + A.spec.l, k.phi);
+  const A = k.ladoB ? a : b, P = k.ladoB ? b : a;
+  const n = normalDoContato(A, P, k.q.y + A.spec.l, k.phi, k.q.x, k.q.z, k.f, k.theta); // claude---(coice-falso) vértice × face
   return { n: v(n.x, n.y, n.z), radial: (n.x * k.q.x + n.z * k.q.z) / (k.rho || 1) };
 }
 
@@ -142,13 +143,15 @@ function contatoDe(k: Amostra, a: Corpo, b: Corpo, materiais: TabelaMateriais): 
       a, b, ponto: add(k.ponto, scale(normalA, profundidade / 2)), normal, profundidade, atrito: par.atrito,
       restituicao: par.restituicao, raioGiro: 0, correcaoNaPosicao: true,
       ...(par.escoamento === undefined ? {} : { escoamento: par.escoamento }),
+      ...(par.macio ? { macio: par.macio } : {}), // claude---(f2b-ligar) par macio (borracha × ABS ou zamak)
     },
     materiais: mats, varrida: k.varrida, lobo: { ang: k.ang, y: k.y },
   };
 }
 
-/** Pontos de contato entre a e b (normal de b para a); vazio se não se tocam. O primeiro é o do CCD. */
-export function contatosEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais, dt: number, cfg: ConfigContato): PontoBeys[] {
+// claude---(coice-falso) as amostras escolhidas, separadas do contato (o diagnóstico lê lado, φ, θ e faixas)
+/** Amostras escolhidas entre a e b, na ordem dos pontos; vazio se não se tocam. A primeira é a do CCD. */
+export function amostrasEntreBeys(a: Corpo, b: Corpo, dt: number, cfg: ConfigContato): Amostra[] {
   const ta = tamanhoDe(a), tb = tamanhoDe(b);
   if (len(sub(a.p, b.p)) > ta.raio + tb.raio + ta.altura + tb.altura + MARGEM) return [];
   const gA = grade(a, b, dt, false, b), gB = grade(b, a, dt, true, b);
@@ -158,6 +161,10 @@ export function contatosEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais
   // claude---(manifold) os máximos locais saem da radial (a grade inteira, sem normal por amostra); a janela e a
   // ordem, da profundidade na normal (só dos poucos candidatos)
   const candidatos = [...maximosLocais(gA), ...maximosLocais(gB)].map((k) => naNormal(k, a, b, false));
-  const pontos = cfg.maxPontos > 1 ? escolher([naNormal(primeiro, a, b, true)], candidatos, cfg) : [primeiro];
-  return pontos.map((k) => contatoDe(k, a, b, materiais));
+  return cfg.maxPontos > 1 ? escolher([naNormal(primeiro, a, b, true)], candidatos, cfg) : [primeiro];
+}
+
+/** Pontos de contato entre a e b (normal de b para a); vazio se não se tocam. O primeiro é o do CCD. */
+export function contatosEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais, dt: number, cfg: ConfigContato): PontoBeys[] {
+  return amostrasEntreBeys(a, b, dt, cfg).map((k) => contatoDe(k, a, b, materiais));
 }

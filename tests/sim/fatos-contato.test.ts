@@ -17,13 +17,13 @@ const banc = criarBancada(await carregarDadosNode());
 const BEYS = ['storm-pegasus-105rf', 'meteo-l-drago-lw105lf'] as const;
 
 /** O duelo de referência (semente 1) do replay, com ou sem os fatos de contato. */
-function duelo(cada: number | null, ticks: number) {
+function duelo(cada: number | null, ticks: number, semente = 1) { // claude---(f2b-ligar) semente
   const specs = BEYS.map((id) => banc.spec(id)) as [ReturnType<typeof banc.spec>, ReturnType<typeof banc.spec>];
   const m = criarMundo({
-    chao: banc.chao, beys: specs, semente: 1, materiais: banc.materiais, arena: banc.arena,
+    chao: banc.chao, beys: specs, semente, materiais: banc.materiais, arena: banc.arena,
     ...(cada === null ? {} : { fatosContato: { cada } }),
   });
-  for (const c of comandosDeLancamento(banc, specs, 1)) enfileirar(m, c);
+  for (const c of comandosDeLancamento(banc, specs, semente)) enfileirar(m, c);
   const fatos: Fato[] = [];
   const hashes: string[] = [];
   // claude---(manifold) pontos ativos (jn > 0) de cada tick, no total e no par bey × bey
@@ -59,8 +59,12 @@ describe('fato contato', () => {
   });
 
   // claude---(massa-aberta) 6000 ticks (3 s): com a inércia por voxel o 1º choque da semente 1 caiu no tick 3514 (antes < 2000)
+  // claude---(f2b-ligar) semente 2: com o atrito em bloco, a L-Drago da semente 1 sai no tick 2655 depois de um choque de um
+  // tick só (1995), sem par com 2+ pontos ativos; na semente 2 há 5 ticks de choque e 2 grupos com 2+ pontos em 6000 ticks
+  // claude---(f2b-ligar) semente 7: com a disco-chao, a crista em ressalto e o contato macio, nenhuma das sementes 1–6 e 8
+  // tem par com 2+ pontos ativos em 6000 ticks (com ou sem o macio); a 7 tem 10 ticks de choque e 1 com 2 pontos
   it('no duelo curto (6000 ticks, com o choque), cada fato tem par, corpos, normal, força e materiais coerentes', () => {
-    const { fatos, ativos } = duelo(1, 6000);
+    const { fatos, ativos } = duelo(1, 6000, 7);
     const cs = soContatos(fatos);
     // claude---(manifold) um fato por ponto ativo: em cada tick, tantos fatos quantos pontos com jn > 0 (no total e no bey × bey)
     const contagem = new Map<number, { total: number; beyBey: number }>();

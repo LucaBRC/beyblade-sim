@@ -20,6 +20,7 @@ import type { ModoVisual } from './modelos-batalha.ts';
 import { Ciclo } from './vfx/ciclo.ts'; // claude---(vfx)
 import { limiaresDe } from './vfx/niveis.ts';
 import { Vfx } from './vfx/vfx.ts';
+import { Painel } from './painel.ts'; // claude---(painel)
 
 const CORES = [0xe0504a, 0x5a8dee] as const;
 
@@ -27,7 +28,8 @@ const dados = carregarDadosNavegador();
 const hud = document.getElementById('hud') as HTMLDivElement;
 hud.style.zIndex = '10'; // claude---(vfx) fica por cima da sobreposição de tela
 if (dados.erros.length > 0) console.warn('dados com erro:\n' + dados.erros.join('\n'));
-const ctx = criarContexto(dados);
+let ctx = criarContexto(dados); // claude---(painel) let: o painel recompila com o tuning em memória
+const painel = new Painel(dados, new URLSearchParams(location.search).has('painel')); // claude---(painel) F1
 const ids = [...dados.beys.keys()].sort();
 const regras = dados.regras;
 
@@ -47,7 +49,8 @@ const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerH
 camera.position.set(0, 0.42, 0.42);
 const controles = new OrbitControls(camera, renderer.domElement);
 controles.target.set(0, 0.02, 0);
-cena.add(malhaEstadio(compilarEstadio('bb10', dados)));
+let malha = malhaEstadio(compilarEstadio('bb10', dados)); // claude---(painel) let
+cena.add(malha);
 const marcadores = CORES.map(() => new THREE.Mesh(new THREE.SphereGeometry(0.0015), new THREE.MeshBasicMaterial({ color: 0x33ff88 })));
 const choques = new Choques();
 choques.grupo.visible = false; // claude---(vfx) as marcas de choque viraram depuração (C): o VFX é o que aparece
@@ -71,6 +74,15 @@ const sementeNova = (): number => (crypto.getRandomValues(new Uint32Array(1))[0]
 let semente = Number(new URLSearchParams(location.search).get('semente') ?? sementeNova()); // claude---(visao-glb) ?semente=N repete uma rodada (capturas)
 
 function lancar(repetir = false): void {
+  // claude---(painel) valor mexido no painel vale daqui: recompila o content (contexto e malha do estádio) antes de lançar
+  painel.aplicar((d) => {
+    ctx = criarContexto(d);
+    const nova = malhaEstadio(compilarEstadio('bb10', d));
+    cena.remove(malha);
+    malha.geometry.dispose();
+    malha = nova;
+    cena.add(malha);
+  });
   if (!repetir) semente = sementeNova();
   rodada = novaRodada(ctx, ids[indices[0]] as string, ids[indices[1]] as string, semente);
   for (const b of beys) cena.remove(b);
@@ -83,6 +95,7 @@ function lancar(repetir = false): void {
 }
 
 window.addEventListener('keydown', (e) => {
+  if (painel.digitando(e)) return; // claude---(painel) digitando num campo do painel
   if (e.code === 'Space') pausado = !pausado;
   else if (e.code === 'KeyR') lancar(e.shiftKey);
   else if (e.code === 'KeyL') lento = !lento;
@@ -117,7 +130,7 @@ function quadro(agora: number): void {
     if (c.contato) m.position.set(c.contato.ponto.x, c.contato.ponto.y, c.contato.ponto.z);
   });
   choques.atualizar(vfx.tRender);
-  hud.textContent = textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo });
+  hud.textContent = textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo }) + painel.linhaHud(); // claude---(painel)
   vfx.antesDeControles();
   controles.update();
   vfx.depoisDeControles();
