@@ -22,7 +22,8 @@ depuração e vitrine: **só lê o sim, nunca escreve nele**. Roda com `npm run 
 
 Teclas: **Espaço** pausa · **R** relança (semente nova) · **Shift+R** repete a semente · **1–9** bey vermelho · **Shift+1–9** bey azul
 (na ordem alfabética dos ids de `data/beys/`) · **L** câmera lenta (×0,1) · **M** modelo `.glb` ou contorno da física · **C** marcas de choque ·
-**E** troca BB-10 ↔ laboratório · **F1** painel de parâmetros · **V**, **Q**, **I** efeitos (ver `vfx/LEIA-ME.md`).
+**E** troca BB-10 ↔ laboratório · **F1** painel de parâmetros · **V**, **Q**, **I** efeitos (ver `vfx/LEIA-ME.md`) · **T** fonte do rastro ·
+**G** giro visual × ângulo verdadeiro · **N** mudo, **-** e **=** volume (ver `sfx/LEIA-ME.md`). <!-- claude---(main-enxuto) as teclas saíram do cabeçalho do main.ts -->
 Com a pausa ligada, **.** avança 1 tick e **Shift+.** avança 10 (na batalha e no replay; o render alcança o sim na hora). <!-- claude---(replay-visao) -->
 
 Parâmetros de URL: `?semente=N` (repete uma rodada), `?modo=contorno`, `?painel=1` (painel F1 já aberto), `?estadio=lab` (abre no laboratório) e,

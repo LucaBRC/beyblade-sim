@@ -1,17 +1,8 @@
 // claude---(visao-batalha)
-// Visão de batalha: dois beys no BB-10, com rastro, contato da ponta, choques e HUD do placar.
-// Teclas: Espaço pausa · R relança (semente nova) · Shift+R repete a semente · 1–9 bey vermelho ·
-// Shift+1–9 bey azul (os 9 primeiros da lista) · L câmera lenta (×0,1). claude---(docs-divergencias)
-// claude---(visao-glb) M alterna o modelo (.glb) e o contorno da física (?modo=contorno abre no contorno).
-// claude---(vfx) V troca o look (realista · transmissão · transmissão + anime) · Q qualidade · I impacto de teste · C marcas de choque.
-// claude---(batalha-lab) E troca o estádio (BB-10 · laboratório; ?estadio=lab abre no lab, e os sliders do lab também
-// leem a URL: altura, inclinacao, aberturas, largura, raio).
-// claude---(rastro-visao) T troca a fonte do rastro (centro de massa · ponto da ponta; ?rastro=ponta abre na ponta).
-// claude---(replay-visao) com a pausa, . avança 1 tick e Shift+. avança 10. ?replay=<nome> abre tests/replays/<nome>.json,
-// confere os hashes gravados ao vivo e para no último tick (R recomeça; números, E e o painel F1 não valem no replay).
+// Visão de batalha: dois beys no estádio, com rastro, contato da ponta, choques, VFX, som e HUD do placar.
+// Teclas e parâmetros de URL: src/tools/visao/LEIA-ME.md. claude---(main-enxuto) o palco saiu para palco-batalha.ts
 
 import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { carregarDadosNavegador } from '../../content/dados-navegador.ts';
 import type { Dados } from '../../content/carregar.ts';
 import { DT } from '../../sim/mundo.ts';
@@ -32,6 +23,7 @@ import { Sfx } from './sfx/sfx.ts'; // claude---(sfx-gemini) N mudo · - e = vol
 import { Vfx } from './vfx/vfx.ts';
 import { Painel } from './painel.ts'; // claude---(painel)
 import { GiroVisual } from './giro-visual.ts'; // claude---(giro-visual)
+import { montarPalco } from './palco-batalha.ts'; // claude---(main-enxuto)
 
 const CORES = [0xe0504a, 0x5a8dee] as const;
 
@@ -50,21 +42,8 @@ const painel = new Painel(dados, new URLSearchParams(location.search).has('paine
 const ids = [...dados.beys.keys()].sort();
 const regras = dados.regras;
 
-const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(window.devicePixelRatio);
-renderer.setSize(window.innerWidth, window.innerHeight);
-document.body.appendChild(renderer.domElement);
+const { renderer, cena, hemi, sol, camera, controles } = montarPalco(); // claude---(main-enxuto)
 const modelos = new Modelos(renderer); // claude---(visao-glb) ambiente só nos materiais do glb
-const cena = new THREE.Scene();
-cena.background = new THREE.Color(0x15171c);
-const hemi = new THREE.HemisphereLight(0xffffff, 0x334455, 1.2); // claude---(vfx) o look mexe na intensidade
-cena.add(hemi);
-const sol = new THREE.DirectionalLight(0xffffff, 1.5);
-sol.position.set(0.3, 1, 0.2);
-cena.add(sol);
-const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.005, 10);
-const controles = new OrbitControls(camera, renderer.domElement);
-controles.target.set(0, 0.02, 0);
 // claude---(batalha-lab) câmera na proporção do raio de saída (no BB-10 dá os 0,42 m de antes)
 const enquadrar = (): void => { camera.position.set(0, 2.27 * estadio.raio, 2.27 * estadio.raio); };
 enquadrar();
