@@ -107,6 +107,14 @@ depois; portão 4 intacto; nenhum teste de energia ganha energia (`manifold-ener
 
 **Registrar (sem consertar):** de onde vêm os 84–100% de jn especulativo no bey × bey.
 
-- [ ] testes vermelhos; correção; testes focados verdes; commit
-- [ ] `diag:coice` P × L e L × L depois (antes = `58c30b5`, já medido)
-- [ ] `replays:regerar`; `npm run medir -- portao` (uma vez); vazão estrita pela fila
+- [x] testes vermelhos; correção; testes focados verdes; commit (`66102f2`)
+- [x] `diag:coice` P × L depois (antes = `58c30b5`)
+- [x] `replays:regerar` (o portão fica com o coordenador, no merge)
+
+**Como ficou (decisões do coordenador):** quina × quina dá normal horizontal (sem diferença de um lado só, que media o
+degrau de faixas de 1 mm); quina de A com a face de P passando dela dá a normal da face de P, medida para o lado em
+que ela segue (`src/sim/normal-contato.ts`); face de A, a central de sempre. As cenas de `bloco.test.ts` e
+`moagem.test.ts` dependiam do artefato e foram trocadas (motivo no comentário de cada uma). P × L, 20 sementes:
+jn·|n_y| em "vizinho fora do contorno" 12% → 7% (último 0,5 s: 27% → 15%); em "dy no teto" 42% → 44% (77% → 74%:
+o teto que sobra é o degrau real com as duas vizinhas, fora do escopo); vy máx médio 0,834 → 0,815 m/s, maior
+2,164 → 1,899; altura máx média 51 → 45 mm; ring-outs 7 → 8.
