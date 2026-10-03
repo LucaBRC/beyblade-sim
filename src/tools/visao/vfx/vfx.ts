@@ -1,7 +1,8 @@
 // claude---(vfx)
 // A camada de VFX da batalha, do lado do three: junta o núcleo (fatos → partículas, relógio do render), as
 // camadas instanciadas, o palco do look, o bloom, o tremor e a sobreposição de tela. O render só LÊ os fatos
-// e as poses; não escreve no sim. Teclas (ligadas no main): V troca o look, Q a qualidade, I dispara um impacto de teste.
+// e as poses; não escreve no sim. Teclas (ligadas no main): V troca o look, Q a qualidade, I dispara um impacto de teste,
+// T (claude---(rastro-visao)) troca a fonte do rastro (centro de massa · ponto da ponta).
 
 import * as THREE from 'three';
 import { DT } from '../../../sim/mundo.ts';
@@ -14,6 +15,8 @@ import { NucleoVfx } from './nucleo.ts';
 import type { Nivel, LimiaresVfx } from './niveis.ts';
 import { NIVEIS } from './niveis.ts';
 import { Palco } from './palco.ts';
+import { CADA_PONTO, ROTULO, outraFonte, pontoDoRastro } from './rastro-fonte.ts'; // claude---(rastro-visao)
+import type { FonteRastro } from './rastro-fonte.ts';
 import { PosProcesso } from './posprocesso.ts';
 import { Sobreposicao } from './sobreposicao.ts';
 import { Tremor } from './tremor.ts';
@@ -30,6 +33,7 @@ export class Vfx {
   look = 0;
   qualidade = 0;
   nivelTeste: Nivel = 0;
+  fonte: FonteRastro = 'cm'; // claude---(rastro-visao)
   private readonly o: OpcoesVfx;
   private readonly camadas: CamadaInstanciada[];
   private readonly palco: Palco;
@@ -87,6 +91,12 @@ export class Vfx {
     this.aplicarLook();
   }
 
+  /** Troca a fonte do rastro (T). Limpa as linhas: a trajetória do CM e a da ponta não se emendam. */
+  alternarFonte(): void { // claude---(rastro-visao)
+    this.fonte = outraFonte(this.fonte);
+    this.rastros.forEach((r) => r.limpar());
+  }
+
   /** Impacto de demonstração no centro do estádio; cada toque sobe um nível (toque → fortíssimo → toque…). */
   testeImpacto(): void {
     const ch = this.contexto?.chao;
@@ -96,12 +106,13 @@ export class Vfx {
 
   /** Depois de `ciclo.quadro`: escreve as camadas, os rastros de linha, o tremor, as luzes e a tela. */
   aposCiclo(dtReal: number): void {
-    const n = this.nucleo, s = n.sinais, d = n.poses.d;
+    const n = this.nucleo, s = n.sinais, ch = this.contexto?.chao;
+    const altura = (x: number, z: number): number => (ch ? ch.altura(x, z) : 0); // claude---(rastro-visao)
     for (let t = this.ultimoTickRastro + 1; t <= n.tickRender; t++) {
-      if (t % 8 !== 0) continue;
+      if (t % CADA_PONTO !== 0) continue; // claude---(rastro-visao) cada ponto é a média da janela (rastro-fonte.ts)
       this.rastros.forEach((r, lado) => {
-        const k = n.poses.indice(t, lado);
-        if (d[k + 10] === 1) r.adicionar(d[k + 7] as number, d[k + 8] as number, d[k + 9] as number);
+        const p = pontoDoRastro(n.poses, t, lado, this.fonte, altura);
+        if (p) r.adicionar(p.x, p.y, p.z);
       });
     }
     this.ultimoTickRastro = Math.max(this.ultimoTickRastro, n.tickRender);
@@ -143,7 +154,7 @@ export class Vfx {
   rotulo(): string {
     const c = this.nucleo.camadas, vivas = c.faiscas.n + c.brilhos.n + c.aneis.n + c.fumacas.n;
     const atraso = Math.max(0, this.nucleo.poses.ultimo * DT - this.nucleo.relogio.tRender);
-    return `look ${LOOKS[this.look]!.nome} (V) · qualidade ${QUALIDADES[this.qualidade]!.nome} (Q) · ${vivas} partículas · ` +
+    return `look ${LOOKS[this.look]!.nome} (V) · rastro ${ROTULO[this.fonte]} (T) · qualidade ${QUALIDADES[this.qualidade]!.nome} (Q) · ${vivas} partículas · ` +
       `próximo impacto de teste (I): ${NIVEIS[this.nivelTeste]}${this.nucleo.relogio.congelado > 0 ? ' · HITSTOP' : atraso > 0.001 ? ` · render ${(atraso * 1000).toFixed(0)} ms atrás` : ''}`;
   }
 

@@ -6,6 +6,7 @@
 // claude---(vfx) V troca o look (realista · transmissão · transmissão + anime) · Q qualidade · I impacto de teste · C marcas de choque.
 // claude---(batalha-lab) E troca o estádio (BB-10 · laboratório; ?estadio=lab abre no lab, e os sliders do lab também
 // leem a URL: altura, inclinacao, aberturas, largura, raio).
+// claude---(rastro-visao) T troca a fonte do rastro (centro de massa · ponto da ponta; ?rastro=ponta abre na ponta).
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -23,6 +24,7 @@ import { BeyVisual, Modelos } from './modelos-batalha.ts'; // claude---(visao-gl
 import type { ModoVisual } from './modelos-batalha.ts';
 import { Ciclo } from './vfx/ciclo.ts'; // claude---(vfx)
 import { limiaresDe } from './vfx/niveis.ts';
+import { fonteDaUrl } from './vfx/rastro-fonte.ts'; // claude---(rastro-visao)
 import { Vfx } from './vfx/vfx.ts';
 import { Painel } from './painel.ts'; // claude---(painel)
 
@@ -81,6 +83,7 @@ cena.add(...marcadores, choques.grupo);
 if (!dados.vfx) throw new Error('data/vfx/impactos.ts não carregou: ' + dados.erros.join('; '));
 const vfx = new Vfx({ cena, camera, renderer, hemi, sol, limiares: limiaresDe(dados.vfx), cores: CORES, dtContato: CADA_CONTATO * DT });
 vfx.nucleo.aoEvento = (ev) => { if (ev.tipo === 'choque') choques.adicionar({ x: ev.x, y: ev.y, z: ev.z }, { x: ev.nx, y: ev.ny, z: ev.nz }, ev.tick * DT); };
+vfx.fonte = fonteDaUrl(location.search); // claude---(rastro-visao)
 const ciclo = new Ciclo();
 
 const indices: [number, number] = [0, Math.min(1, ids.length - 1)];
@@ -117,6 +120,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyV') vfx.proximoLook(); // claude---(vfx)
   else if (e.code === 'KeyQ') vfx.proximaQualidade();
   else if (e.code === 'KeyI') vfx.testeImpacto();
+  else if (e.code === 'KeyT') vfx.alternarFonte(); // claude---(rastro-visao)
   else if (e.code === 'KeyM') { modo = modo === 'modelo' ? 'contorno' : 'modelo'; for (const v of visuais) v.definirModo(modo); } // claude---(visao-glb)
   else if (e.code === 'KeyC') choques.grupo.visible = !choques.grupo.visible;
   else if (e.code === 'KeyE') { // claude---(batalha-lab)
