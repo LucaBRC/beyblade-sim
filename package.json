@@ -24,6 +24,7 @@
     "replays:regerar": "node src/tools/node/regerar-replays.ts",
     "trava:fidelidade": "node src/tools/node/travar-fidelidade.ts",
     "sfx": "node pipeline/sfx.ts",
+    "sfx:propostas": "node src/tools/sfx-propostas/gerar.ts",
     "pipeline:geometria": "node pipeline/medir-malhas.ts",
     "pipeline:estadio": "node pipeline/gerar-estadio.ts",
     "pipeline:contornos": "node pipeline/medir-contornos.ts",
