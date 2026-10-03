@@ -50,3 +50,7 @@ não valem como medida do passo real (medido numa árvore com só `.md` alterado
   cache de shader; `--patch gpu.js` mede a GPU (timer query); `--patch-cedo compila.js` lista programa de shader novo por quadro;
   `--perfil x.cpuprofile --passo-perfil N` (−1 = desde a carga). Pega o cadeado da fila. Depois de editar `src/tools/visao`, reinicie o
   vite antes dos patches: com o `?t=` do HMR o `import()` do patch pega outra instância do módulo e não mede nada.
+- <!-- claude---(vfx-opus) --> `impactos-arcade.ts` (`npm run medir -- vfx:impactos-arcade [--de N --pares 2 --sementes 6 --saida lote.json]`):
+  a distribuição dos choques na batalha COM a camada arcade, pelo `novaRodada`/`avancar` da visão; um registro por choque (impulso livre e com teto)
+  para juntar os lotes e fundir as rajadas. `folhas/`: Edge headless por CDP (`cdp.ts`; o Chromium do Playwright falha aqui), `capturar.ts` salva as
+  folhas da demo das direções de VFX e `custo.ts` mede a GPU de cada direção (pega o cadeado da fila). Suba antes `npx vite --port 5182 --strictPort`.
