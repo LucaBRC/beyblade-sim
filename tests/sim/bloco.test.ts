@@ -114,7 +114,8 @@ describe('solução em bloco do manifold', () => {
 
 
 // claude---(restituicao-rapier) Cruzado com o Rapier: ContactConstraintNormalPart::solve_mlcp_two_constraints (dimforge/rapier, Apache-2.0,
-// src/dynamics/solver/contact_constraint/contact_constraint_element.rs, commit 28d0ba9, linhas 302–369), caminho de bloco com
+// src/dynamics/solver/contact_constraint/contact_constraint_element.rs, commit 28d0ba9, linhas 302–369);
+// os esperados vêm de docs/referencias/tarefa8/ (ref.mjs e gerar.mjs; o LEIA-ME.md de lá diz como reproduzir), caminho de bloco com
 // cfm = 1. Dois pontos no mesmo corpo contra o chão (b = null), normais (0,1,0), z = 0:
 // K_ij = 1/m + x_i·x_j/I1 (montada aqui, independente de bloco.ts); com vn = 0 e jn = 0, c = −alvo.
 // Os esperados vieram de um porte do algoritmo do Rapier em Node (4 candidatos: ambos, só 0, só 1, nenhum),

@@ -8,7 +8,7 @@ import { faixa, fonte, num } from '../../src/content/autoria.ts';
 import type { Valor } from '../../src/content/autoria.ts';
 import { esquemaEstadio, esquemaFisica } from '../../src/content/esquemas.ts';
 import { esquemaEstadioLab } from '../../src/content/esquema-lab.ts';
-import { validarModulos } from '../../src/content/carregar.ts';
+import { resolver, validarModulos } from '../../src/content/carregar.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { modulosMinimos } from './fixtures.ts';
 import lab from '../../data/estadios/lab-padrao.ts';
@@ -27,7 +27,7 @@ function confere(aplicar: (e: Valor) => { success: boolean; error?: { issues: Ar
     expect(aplicar(forma(0.9)).success).toBe(true);
     const ruim = aplicar(forma(0.91));
     expect(ruim.success).toBe(false);
-    expect(mensagens(ruim)[0]).toMatch(/restituição deve ser ≤ 0\.9/);
+    expect(mensagens(ruim)[0]).toMatch(/restituição deve ser ≤ 0,9, mas o (valor|máximo da faixa) é 0,91 \(numa faixa quem conta é o máximo/);
   }
 }
 
@@ -65,7 +65,15 @@ describe('teto de 0,9 na restituição', () => {
     m['/data/fisica.ts'] = { default: { ...fis(), restituicao: faixa(0.3, 0.91, F) } };
     const d = validarModulos(m);
     expect(d.fisica).toBeNull();
-    expect(d.erros[0]).toMatch(/^data\/fisica\.ts → restituicao: restituição deve ser ≤ 0\.9/);
+    expect(d.erros[0]).toMatch(/^data\/fisica\.ts → restituicao: restituição deve ser ≤ 0,9, mas o máximo da faixa é 0,91/);
+  });
+
+  it('um tuning de 0,95 numa faixa de restituição é recusado pelo carregador (a faixa não passa de 0,9)', async () => {
+    const d = await carregarDadosNode();
+    const chave = 'fisica.restituicao', par = 'fisica.materiais.metal-metal.restituicao';
+    expect(() => resolver(d.fisica!.restituicao, chave, { [chave]: 0.95 })).toThrow(/tuning 'fisica\.restituicao' = 0\.95 fora da faixa/);
+    expect(() => resolver(d.fisica!.materiais['metal-metal'].restituicao, par, { [par]: 0.95 })).toThrow(/fora da faixa/);
+    expect(resolver(d.fisica!.restituicao, chave, { [chave]: 0.4 })).toBe(0.4); // dentro da faixa continua valendo
   });
 
   it('os dados atuais carregam sem erro e nenhum passa de 0,9 (o teto não muda o hash)', async () => {
