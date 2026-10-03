@@ -47,7 +47,7 @@ O valor efetivo é o do `tuning/`, se houver, ou o meio da faixa.
 **Bey novo** (com peças que já existem):
 1. Um arquivo em `beys/<id>.ts`, copiando um existente: `id` igual ao nome, as 5 peças (`face`, `clearWheel`, `metalWheel`, `track`, `tip`) por id, `alturaDaRoda`.
 2. `npm run catalogo` (a `alturaDaRoda` entra no catálogo e o teste `tests/content/catalogo.test.ts` falha sem isso).
-3. `tests/content/dados-reais.test.ts` confere a lista exata dos beys (10 em 03-10-2026): acrescente o novo. A visão de batalha e a bancada o acham sozinhas.
+3. `tests/content/dados-reais.test.ts` confere a lista exata dos beys (11 em 03-10-2026, com o Big Bang Pegasis F:D; claude---(sistema-4d)): acrescente o novo. A visão de batalha e a bancada o acham sozinhas.
 
 **Peça nova:**
 1. Um arquivo em `parts/<tipo>/<id>.ts` (massa com fonte; `geometria` aponta para `data/geometria/<id>.gerado.ts`).
@@ -64,8 +64,10 @@ O valor efetivo é o do `tuning/`, se houver, ou o meio da faixa.
 A pilha não tem track (a ponta fica com o fundo em 0 e a roda no `alturaDaRoda`, que é o hR em que a roda encosta no fundo: folga 0
 pela pilha, como o track encosta na roda). O contorno de colisão do fundo entra só acima de `contornoAcimaDe` (abaixo é a ponta, que toca pelo
 modelo de `src/sim/tips/`). Na `pipeline/fontes.ts`, a fonte leva `fundo4d: true` para o `pipeline:contornos` gerar o contorno dela.
-Bey sem track com ponta comum, ou fundo 4D com track, é erro de carga em `pecas.track`. Hoje há o contorno e a geometria do `bo-x-d`, mas nenhum
-bey 4D: as rodas 4D do dump (MW_Diablo, MW_Cosmic_m) são as versões HWS ocas do Beyblade: Evolution e não passam na densidade.
+Bey sem track com ponta comum, ou fundo 4D com track, é erro de carga em `pecas.track`. Bey 4D hoje: o Big Bang Pegasis F:D (o F:D não tem malha
+no dump: é a do X:D escalada para a medida da Beywiki, `escalarPara` em `pipeline/fontes.ts`). As rodas 4D do dump (MW_Diablo, MW_Cosmic_m) têm
+~36% a menos de volume que o zamak pede; a Cosmic passou pela regra 9 (exceção de densidade só dela em `tests/pipeline/geometrias.test.ts`, a forma
+bate com as outras rodas); a Diablo (10,5 g/cm³) não, e o Diablo Nemesis X:D fica de fora (o `bo-x-d` já tem geometria e contorno).
 
 <!-- claude---(sistema-4d) -->
 **Troca de ponta pelo giro** (F:D): na ponta, `troca: { abaixoDe: faixaRpm(...), ponta: { forma, raio, atrito, raioGiro } }`; abaixo do limiar

@@ -27,8 +27,8 @@ function folga(id: string, a: PecaDaPilha, b: PecaDaPilha, k: number): number {
 }
 
 describe('pilha por assento: beys reais', () => {
-  it('as 49 geometrias têm perfil gerado', () => { // claude---(sistema-4d)
-    expect(dados.geometrias.size).toBe(49);
+  it('as 53 geometrias têm perfil gerado', () => { // claude---(sistema-4d)
+    expect(dados.geometrias.size).toBe(53);
     for (const g of dados.geometrias.values()) expect(g.perfil, g.id).toBeDefined();
   });
 

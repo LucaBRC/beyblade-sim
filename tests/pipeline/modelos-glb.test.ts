@@ -27,10 +27,11 @@ describe('scripts dos modelos', () => {
 
 describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
   // claude---(pilha-assento) a altura esperada é a da pilha do content (pilhaDoBey), a mesma que compilarBey usa
-  it('as 5 peças (4 no fundo 4D), na ordem e na altura de compilar-bey.ts, para os 10 beys', async () => { // claude---(sistema-4d)
+  it('as 5 peças (4 no fundo 4D), na ordem e na altura de compilar-bey.ts, para os 11 beys', async () => { // claude---(sistema-4d)
     const dados = await carregarDadosNode();
     const ids = idsDosBeys();
     expect([...ids].sort()).toEqual([ // claude---(earth-eagle)
+      'big-bang-pegasis-f-d', // claude---(sistema-4d)
       'dark-bull-h145sd', 'dark-wolf-df145fs', 'earth-eagle-145wd', 'flame-libra-t125es', 'flame-sagittario-c145s', 'galaxy-pegasus-w105r2f',
       'meteo-l-drago-lw105lf', 'ray-unicorno-d125cs', 'rock-leone-145wb', 'storm-pegasus-105rf']);
     for (const id of ids) {
