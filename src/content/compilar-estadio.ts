@@ -3,6 +3,7 @@
 import { resolver } from './carregar.ts'; // claude---(estadio-real)
 import type { Dados } from './carregar.ts';
 import { relevoRessalto, validarRessalto } from './crista.ts'; // claude---(crista-ressalto)
+import type { Ressalto } from '../core/ressalto.ts'; // claude---(crista-normal)
 
 export interface EstadioCompilado {
   n: number;
@@ -12,6 +13,8 @@ export interface EstadioCompilado {
   origem: number;
   /** n·n alturas em m; índice = iz·n + ix */
   alturas: Float64Array;
+  /** claude---(crista-normal) a crista em m, JÁ SOMADA em `alturas`; o chão tira dos nós e soma a analítica na consulta */
+  ressalto?: Ressalto;
 }
 
 export function compilarEstadio(id: string, dados: Dados): EstadioCompilado {
@@ -42,5 +45,8 @@ export function compilarEstadio(id: string, dados: Dados): EstadioCompilado {
     const relevo = crista ? relevoRessalto(Math.hypot(x, z), crista) : 0; // claude---(crista-ressalto)
     alturas[i] = (vista.getUint16(i * 2, true) * grade.unidadeMm + relevo) * k;
   }
-  return { n: grade.n, passo: grade.passoMm * k, origem: grade.origemMm * k, alturas };
+  return {
+    n: grade.n, passo: grade.passoMm * k, origem: grade.origemMm * k, alturas,
+    ...(crista ? { ressalto: { raio: crista.raio * k, altura: crista.altura * k, flancoDentro: crista.flancoDentro * k, flancoFora: crista.flancoFora * k } } : {}), // claude---(crista-normal)
+  };
 }

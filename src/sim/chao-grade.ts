@@ -1,9 +1,13 @@
 // claude---(sim-chao)
 // Chão a partir de uma grade de alturas: altura bilinear; normal bilinear dos gradientes dos nós
 // (diferença central), que é contínua entre células. Fora da grade o chão está 1 m abaixo.
+// claude---(crista-normal) Com `ressalto`, chão composto: a grade guarda a base lisa e a crista (mais estreita que a
+// grade) entra analítica na altura e na normal, pela mesma fórmula; sem ele, os bits de sempre.
 
 import { UP, ZERO } from '../core/vec3.ts';
 import type { Vec3 } from '../core/vec3.ts';
+import { relevoRessalto } from '../core/ressalto.ts'; // claude---(crista-normal)
+import type { Ressalto, RelevoComDerivada } from '../core/ressalto.ts';
 import type { Chao, AmostraChao } from './chao.ts';
 
 export interface Grade {
@@ -15,6 +19,9 @@ export interface Grade {
   readonly origem: number;
   /** alturas, m */
   readonly alturas: Float64Array;
+  /** claude---(crista-normal) presente = este relevo JÁ está somado em `alturas` (m). O chão o tira dos nós e o soma
+   * analítico na consulta, com a derivada exata. Quem troca `alturas` de uma grade com ressalto tem de manter a regra. */
+  readonly ressalto?: Ressalto;
 }
 
 export const FORA_DA_GRADE = -1;
@@ -23,7 +30,22 @@ export const FORA_DA_GRADE = -1;
 // Caminho quente sem alocação de célula/temporários; mesma ordem das operações em ponto flutuante do
 // código anterior, então os bits são idênticos (tests/sim/chao-bits.test.ts).
 export function criarChaoGrade(g: Grade): Chao {
-  const { n, passo, origem, alturas } = g;
+  const { n, passo, origem, ressalto } = g;
+  // claude---(crista-normal) sem ressalto, o vetor vivo de sempre (bits idênticos); com ele, a base lisa (alturas − relevo)
+  const alturas = ressalto ? semRessalto(g, ressalto) : g.alturas;
+  const rel: RelevoComDerivada = { valor: 0, deriv: 0 };
+  const rDentro = ressalto ? Math.max(0, ressalto.raio - ressalto.flancoDentro) : 0;
+  const rFora = ressalto ? ressalto.raio + ressalto.flancoFora : 0;
+  const r2Dentro = rDentro * rDentro, r2Fora = rFora * rFora;
+  /** relevo em (x, z) em `rel` (deriv já dividida por r); false fora do anel, sem sqrt */
+  function noAnel(x: number, z: number): boolean {
+    const r2 = x * x + z * z;
+    if (!(r2 > r2Dentro && r2 < r2Fora)) return false;
+    const r = Math.sqrt(r2);
+    relevoRessalto(r, ressalto as Ressalto, rel);
+    rel.deriv /= r;
+    return true;
+  }
   const gx = new Float64Array(n * n);
   const gz = new Float64Array(n * n);
   const h = (ix: number, iz: number): number =>
@@ -50,7 +72,8 @@ export function criarChaoGrade(g: Grade): Chao {
       if (!(u >= 0 && w >= 0 && u <= n - 1 && w <= n - 1)) return FORA_DA_GRADE;
       const ix = Math.min(n - 2, Math.floor(u));
       const iz = Math.min(n - 2, Math.floor(w));
-      return bilinear(alturas, iz * n + ix, u - ix, w - iz);
+      const hb = bilinear(alturas, iz * n + ix, u - ix, w - iz);
+      return ressalto && noAnel(x, z) ? hb + rel.valor : hb; // claude---(crista-normal)
     },
     normal(x, z): Vec3 {
       const u = (x - origem) / passo;
@@ -60,7 +83,9 @@ export function criarChaoGrade(g: Grade): Chao {
       const iz = Math.min(n - 2, Math.floor(w));
       const i = iz * n + ix, fx = u - ix, fz = w - iz;
       // (−bx, 1, −bz) normalizado como `norm`: dot em (x·x + y·y) + z·z, escala por 1/l
-      const nx = -bilinear(gx, i, fx, fz), nz = -bilinear(gz, i, fx, fz);
+      let bx = bilinear(gx, i, fx, fz), bz = bilinear(gz, i, fx, fz);
+      if (ressalto && noAnel(x, z)) { bx += rel.deriv * x; bz += rel.deriv * z; } // claude---(crista-normal)
+      const nx = -bx, nz = -bz;
       const l = Math.sqrt(nx * nx + 1 * 1 + nz * nz);
       if (!(l > 0)) return ZERO;
       const k = 1 / l;
@@ -77,11 +102,30 @@ export function criarChaoGrade(g: Grade): Chao {
       const ix = Math.min(n - 2, Math.floor(u));
       const iz = Math.min(n - 2, Math.floor(w));
       const i = iz * n + ix, fx = u - ix, fz = w - iz;
-      const nx = -bilinear(gx, i, fx, fz), nz = -bilinear(gz, i, fx, fz);
+      // claude---(crista-normal) o anel é consultado uma vez e vale para a altura e para a normal
+      const dentro = ressalto ? noAnel(x, z) : false;
+      let bx = bilinear(gx, i, fx, fz), bz = bilinear(gz, i, fx, fz);
+      if (dentro) { bx += rel.deriv * x; bz += rel.deriv * z; }
+      const nx = -bx, nz = -bz;
       const l = Math.sqrt(nx * nx + 1 * 1 + nz * nz);
-      saida.altura = bilinear(alturas, i, fx, fz);
+      const hb = bilinear(alturas, i, fx, fz);
+      saida.altura = dentro ? hb + rel.valor : hb;
       if (l > 0) { const k = 1 / l; saida.nx = nx * k; saida.ny = 1 * k; saida.nz = nz * k; }
       else { saida.nx = 0; saida.ny = 0; saida.nz = 0; }
     },
   };
+}
+
+// claude---(crista-normal)
+/** Cópia das alturas sem o relevo em cada nó (o resíduo da escala em ponto flutuante é ~1e-19 m). */
+function semRessalto(g: Grade, c: Ressalto): Float64Array {
+  const base = new Float64Array(g.alturas);
+  const t: RelevoComDerivada = { valor: 0, deriv: 0 };
+  for (let iz = 0; iz < g.n; iz++) {
+    for (let ix = 0; ix < g.n; ix++) {
+      const x = g.origem + ix * g.passo, z = g.origem + iz * g.passo;
+      base[iz * g.n + ix] = (base[iz * g.n + ix] as number) - relevoRessalto(Math.sqrt(x * x + z * z), c, t).valor;
+    }
+  }
+  return base;
 }
