@@ -20,8 +20,9 @@ real (a linha "divergências sombra × real" tem que dar 0; se não der, a sombr
 memória). Pasta própria porque o `rastro.ts` daqui é outro que o da `diag-rf` acima. `baumgarte.ts`, `beys.ts`, `normais.ts`, `perfil.ts`,
 `contorno.ts` e `disco-borda.ts` respondem uma pergunta cada (cabeçalho de cada um); `fila-diag.ts` pega o cadeado da fila comum.
 **Atenção, a sombra está velha:** no commit `5c540e8`, `node src/tools/diag/saida/saida.ts solo storm-pegasus-105rf 1 --teto 1` dá
-"divergências sombra × real: 551" em 2000 ticks. `sombra-impulsos.ts` copia o laço de antes do atrito em bloco e do contato macio (não importa
-`atrito-bloco.ts`, `preparar.ts` nem `restituir.ts`). Até ser atualizada, o `ΔE` e o Baumgarte que ela imprime não valem como medida do passo real.
+"divergências sombra × real: 551" em 2000 ticks. O passo real usa `resolverManifold` por padrão (manifold e bloco ligados), e `sombra-impulsos.ts` imita o laço de `impulsos.ts` sem importar
+`atrito-bloco.ts`, `preparar.ts`, `restituir.ts` nem `bloco.ts`. A causa da divergência não foi isolada. Até ser atualizada, o `ΔE` e o Baumgarte que ela imprime
+não valem como medida do passo real (medido numa árvore com só `.md` alterados).
 
 <!-- claude---(trig) -->
 ## trig-* (trilha `trig`, Tarefa 10a)

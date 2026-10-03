@@ -34,7 +34,7 @@ Sem comando próprio: `replay.ts` (o formato do replay e `rodarReplay`), `node/c
 
 ## Os botões
 
-A bancada e a visão não têm parâmetro de física próprio: leem `data/` pelo `content`. O que elas definem é o cenário:
+A bancada e a visão não têm parâmetro de física próprio: leem `data/` pelo `content`. Todos os números de `data/`, com unidade humana: [`docs/parametros.md`](../../docs/parametros.md). O que elas definem é o cenário:
 `bancada/lancamentos.ts` (quatro estilos de lançamento, posição, perturbação pelo PRNG), `CADA_CONTATO` em `visao/batalha.ts` (10 ticks) e as
 opções de linha de comando de cada script (veja o cabeçalho do arquivo). Para mudar a física, veja `data/LEIA-ME.md`.
 
