@@ -9,6 +9,8 @@ import type { Pressao } from '../contensou.ts';
 export interface ContatoPonta {
   /** ponto de aplicação do impulso, mundo */
   readonly ponto: Vec3;
+  /** claude---(crista-normal) onde o chão é tocado, se difere do ponto (ponta plana: o fundo do disco); só saída */
+  readonly tocado?: Vec3;
   /** normal do chão, apontando para cima */
   readonly normal: Vec3;
   /** penetração ao longo da normal (> 0), m */

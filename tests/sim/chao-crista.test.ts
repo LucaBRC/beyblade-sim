@@ -65,8 +65,10 @@ describe('chão do BB-10 na crista', () => {
   });
 
   // D4c nas sementes que o master reprova (duelo P × L, 6000 ticks, como o fatos-contato.test.ts:67)
-  for (const semente of [13, 14, 16, 24]) {
-    it(`D4c, semente ${semente}: normal do fato ponta-chão a ≤ 15° da normal do chão`, () => {
+  // claude---(crista-normal) medido no ponto TOCADO: o `ponto` da ponta plana é o centro de pressão (centro + raio·t, o braço
+  // do impulso); com t < 1 ele cai do outro lado do pé da crista (r ≈ 122,3 contra 122,8 mm, 23°), longe de onde a normal sai
+  for (const semente of [11, 13, 14, 16, 24]) {
+    it(`D4c, semente ${semente}: normal do fato ponta-chão a ≤ 15° da normal do chão no ponto tocado`, () => {
       const specs = [banc.spec('storm-pegasus-105rf'), banc.spec('meteo-l-drago-lw105lf')] as const;
       const m = criarMundo({ chao: banc.chao, beys: [...specs], semente, materiais: banc.materiais, arena: banc.arena, fatosContato: { cada: 1 } });
       for (const c of comandosDeLancamento(banc, specs, semente)) enfileirar(m, c);
@@ -74,11 +76,28 @@ describe('chão do BB-10 na crista', () => {
       while (m.tick < 6000) {
         for (const f of passo(m) as Fato[]) {
           if (f.tipo !== 'contato' || f.par !== 'ponta-chao') continue;
-          const nc = banc.chao.normal(f.ponto.x, f.ponto.z);
+          const nc = banc.chao.normal(f.tocado.x, f.tocado.z);
           pior = Math.min(pior, f.normal.x * nc.x + f.normal.y * nc.y + f.normal.z * nc.z);
         }
       }
       expect(pior, `pior ${graus(pior)}°`).toBeGreaterThanOrEqual(COS_15);
     }, 120_000);
   }
+
+  // claude---(crista-normal) o tocado da ponta plana é o fundo do disco; nos pares sem esse conceito, o próprio ponto
+  it('fato contato: tocado ≠ ponto na ponta plana inclinada; = ponto no bey × bey e na roda', () => {
+    const specs = [banc.spec('storm-pegasus-105rf'), banc.spec('meteo-l-drago-lw105lf')] as const;
+    const m = criarMundo({ chao: banc.chao, beys: [...specs], semente: 13, materiais: banc.materiais, arena: banc.arena, fatosContato: { cada: 1 } });
+    for (const c of comandosDeLancamento(banc, specs, 13)) enfileirar(m, c);
+    let separados = 0, outros = 0;
+    while (m.tick < 6000) {
+      for (const f of passo(m) as Fato[]) {
+        if (f.tipo !== 'contato') continue;
+        if (f.par === 'ponta-chao') { if (f.tocado.x !== f.ponto.x || f.tocado.z !== f.ponto.z) separados++; }
+        else { outros++; expect(f.tocado).toBe(f.ponto); }
+      }
+    }
+    expect(separados).toBeGreaterThan(0);
+    expect(outros).toBeGreaterThan(0);
+  }, 120_000);
 });

@@ -91,9 +91,9 @@ describe('fato contato', () => {
       }
       // claude---(pilha-assento) D4c: a normal da ponta sai do chão sem depender da trajetória (normal.y > 0,5 caía no lábio a 64°).
       // Medido (disco.ts da disco-chao, 60 000 ticks): pior 9,89° em 69 327 fatos (tick 949, crista, r = 125,3 mm); não cai ao
-      // arredondamento: o ponto do fato é centro + raio·t, não o tocado, e a normal do disco perde a parte na tangente do giro.
-      if (c.par === 'ponta-chao') {
-        const nc = banc.chao.normal(c.ponto.x, c.ponto.z);
+      // arredondamento: a normal do disco perde a parte na tangente do giro. claude---(crista-normal) no TOCADO, não no ponto
+      if (c.par === 'ponta-chao') { // (centro de pressão, centro + raio·t: na crista exata cai do outro lado do pé dela)
+        const nc = banc.chao.normal(c.tocado.x, c.tocado.z);
         expect(c.normal.y).toBeGreaterThan(0);
         expect(c.normal.x * nc.x + c.normal.y * nc.y + c.normal.z * nc.z).toBeGreaterThanOrEqual(COS_15);
       }
