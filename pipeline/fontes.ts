@@ -56,7 +56,7 @@ export const FONTES: readonly Fonte[] = [
   parte('bo-es', 'BO_ES'),
   RF,
   // claude---(beys-novos) peças de Dark Wolf, Flame Sagittario, Dark Bull, Galaxy Pegasus e Ray Unicorno (Ray Striker);
-  // do Earth Eagle, só a roda, a clear wheel e a ponta: a Face Bolt Eagle não tem massa na Fandom nem na Beywiki
+  // claude---(earth-eagle) e do Earth Eagle (a face entra junto das outras faces)
   parte('mw-earth', 'MW_Earth'),
   parte('mw-dark', 'MW_Dark'),
   parte('mw-galaxy', 'MW_Galaxy'),
@@ -73,6 +73,7 @@ export const FONTES: readonly Fonte[] = [
   parte('fo-sagittario', 'FO_Sagittario'),
   parte('fo-bull', 'FO_Bull'),
   parte('fo-unicorno', 'FO_Striker_baku'),
+  parte('fo-eagle', 'FO_Eagle'), // claude---(earth-eagle) sem massa publicada: 1 g, a regra do dono para toda face
   parte('tr-df145', 'TR_DF145'),
   parte('tr-c145', 'TR_C145'),
   parte('tr-h145', 'TR_H145'),

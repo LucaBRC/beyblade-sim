@@ -26,11 +26,11 @@ describe('dados reais do slice', () => {
     expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id)).toEqual(['cw-l-drago-ii']);
   });
 
-  it.skipIf(!prontas)('carrega sem erros e os 9 beys compilam dentro das faixas físicas', async () => { // claude---(beys-novos)
+  it.skipIf(!prontas)('carrega sem erros e os 10 beys compilam dentro das faixas físicas', async () => { // claude---(earth-eagle)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros).toEqual([]);
-    expect([...dados.beys.keys()].sort()).toEqual([ // claude---(beys-novos)
-      'dark-bull-h145sd', 'dark-wolf-df145fs', 'flame-libra-t125es', 'flame-sagittario-c145s', 'galaxy-pegasus-w105r2f',
+    expect([...dados.beys.keys()].sort()).toEqual([ // claude---(earth-eagle)
+      'dark-bull-h145sd', 'dark-wolf-df145fs', 'earth-eagle-145wd', 'flame-libra-t125es', 'flame-sagittario-c145s', 'galaxy-pegasus-w105r2f',
       'meteo-l-drago-lw105lf', 'ray-unicorno-d125cs', 'rock-leone-145wb', 'storm-pegasus-105rf']);
 
     const linhas = ['bey | m g | I3 kg·m² | I1 kg·m² | l mm | raio mm | base mm'];

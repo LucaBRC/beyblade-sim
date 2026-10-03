@@ -51,6 +51,7 @@ O valor efetivo é o do `tuning/`, se houver, ou o meio da faixa.
 
 **Peça nova:**
 1. Um arquivo em `parts/<tipo>/<id>.ts` (massa com fonte; `geometria` aponta para `data/geometria/<id>.gerado.ts`).
+   Face sem peso publicado usa 1 g, a regra do dono (03-10-2026: toda Face Bolt tem o mesmo tamanho); a nota de `parts/faces/eagle.ts` é o modelo. <!-- claude---(earth-eagle) -->
 2. A malha entra em `FONTES` de `pipeline/fontes.ts`, e `npm run pipeline:geometria` gera `geometria/<id>.gerado.ts` (precisa do acervo em
    `D:\beyblade\acervo`, ou da variável `BEY_ACERVO`).
 3. Roda de metal, clear wheel e track pedem também `npm run pipeline:contornos` (`contornos/<id>.gerado.ts`). Sem contorno gerado o `content`
