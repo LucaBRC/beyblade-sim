@@ -24,6 +24,12 @@ const MASSA_G: Record<string, number> = {
   'fo-eagle': 1.0, // claude---(earth-eagle) sem massa publicada: 1 g, a regra do dono para toda face
   'tr-df145': 1.7, 'tr-c145': 3.2, 'tr-h145': 4.0, 'tr-w105': 1.1, 'tr-d125': 1.7,
   'bo-wd': 0.8, 'bo-fs': 0.6, 'bo-s': 0.6, 'bo-sd': 0.6, 'bo-r2f': 0.8, 'bo-cs': 0.8,
+  // claude---(beys-lote-b) Gravity Destroyer, Hades Kerbecs, Vulcan Horuseus, Storm Aquario, Thermal Lacerta (Fandom, como data/parts)
+  'fo-destroyer': 1.0, 'fo-kerbecs': 1.0, 'fo-horuseus': 1.11, 'fo-aquario': 1.0, 'fo-lacerta': 1.0,
+  'cw-destroyer': 2.7, 'cw-kerbecs': 3.5, 'cw-horuseus': 3.0, 'cw-aquario': 3.3, 'cw-lacerta': 2.9,
+  'mw-hades': 39.6, 'mw-vulcan': 33.1, 'mw-thermal': 30.4,
+  'tr-ad145': 2.8, 'tr-bd145': 8.0, 'tr-100': 1.0, 'tr-wa130': 2.3,
+  'bo-ds': 0.7, 'bo-d': 0.7, 'bo-hf-s': 0.9, 'bo-hf': 0.6,
 };
 
 // claude---(massa-aberta) Sem exceção para o MW_Storm: o centroide (-0,97, -0,52) mm vinha da divergência sobre
@@ -48,7 +54,7 @@ const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  it('a lista cobre as 46 peças com massa conhecida', () => { // claude---(earth-eagle)
+  it('a lista cobre as 67 peças com massa conhecida', () => { // claude---(beys-lote-b)
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 

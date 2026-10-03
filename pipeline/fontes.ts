@@ -85,6 +85,31 @@ export const FONTES: readonly Fonte[] = [
   parte('bo-sd', 'BO_SD'),
   parte('bo-r2f', 'BO_R2F'),
   parte('bo-cs', 'BO_CS'),
+  // claude---(beys-lote-b) Gravity Destroyer AD145WD, Hades Kerbecs BD145DS, Vulcan Horuseus 145D, Storm Aquario 100HF/S e
+  // Thermal Lacerta WA130HF (WD, 145 e Storm já estão acima). Peças com modo (BD145, HF/S) ficam na pose da malha.
+  // Sem o MW_Gravity: yMin −3,056 mm passa do piso de −3 mm de tests/pipeline/geometrias.test.ts (a borda desce na pose do
+  // dump); deslocar só em y pede preparar, e o manifesto-bey.ts lê qualquer preparar como recentrar (caixa em x e z).
+  parte('fo-destroyer', 'FO_Destroyer'),
+  parte('fo-kerbecs', 'FO_Kerbecs'),
+  parte('fo-horuseus', 'FO_Horuseus'),
+  parte('fo-aquario', 'FO_Aquario'),
+  parte('fo-lacerta', 'FO_Lacerta'),
+  parte('cw-destroyer', 'CW_Destroyer'),
+  parte('cw-kerbecs', 'CW_Kerbecs'),
+  parte('cw-horuseus', 'CW_Horuseus'),
+  parte('cw-aquario', 'CW_Aquario'),
+  parte('cw-lacerta', 'CW_Lacerta'),
+  parte('mw-hades', 'MW_Hades'),
+  parte('mw-vulcan', 'MW_Vulcan'),
+  parte('mw-thermal', 'MW_Thermal'),
+  parte('tr-ad145', 'TR_AD145'),
+  parte('tr-bd145', 'TR_BD145'),
+  parte('tr-100', 'TR_100'),
+  parte('tr-wa130', 'TR_WA130'),
+  parte('bo-ds', 'BO_DS'),
+  parte('bo-d', 'BO_D'),
+  parte('bo-hf-s', 'BO_HF_S_HF'), // HF/S no modo HF (o de ataque; o bey é de ataque): a afiada recolhida, rente à face
+  parte('bo-hf', 'BO_HF'),
 ];
 
 /**
