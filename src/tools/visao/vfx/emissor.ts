@@ -43,33 +43,38 @@ export class Emissor {
     else this.estadio(ev, s);
   }
 
+  // claude---(vfx-gemini)
   /** Choque bey × bey: a receita do par de materiais na escala do nível. */
   impacto(ev: Evento, nivel: Nivel, s: Sinais): void {
     const a = this.alvo, L = a.look, p = NIVEL[nivel]!, c = CLASSE[classeDe(ev.materiais)];
-    faiscas(a, ev, contar(a, p.faiscas * c.faiscas * L.faiscas), p.velocidade * L.velocidade, p.vida, p.comprimento, false);
+    const corBase: readonly [number, number, number] = [p.corFaisca[0] * c.corFaisca[0], p.corFaisca[1] * c.corFaisca[1], p.corFaisca[2] * c.corFaisca[2]];
+    faiscas(a, ev, contar(a, p.faiscas * c.faiscas * L.faiscas), p.velocidade * L.velocidade, p.vida * c.vidaFaisca, p.comprimento * c.compFaisca, false, corBase);
     if (p.flash > 0) flash(a, ev, p.flash * c.flash * L.flash, 0.06 + 0.02 * nivel, 1);
     if (p.aneis > 0) aneis(a, ev, Math.max(1, Math.round(p.aneis * c.aneis)), p.anelRaio * (0.7 + 0.3 * L.anel), L.anel);
     fumacas(a, ev, contar(a, p.fumaca * c.fumaca * L.fumaca), p.fumacaTam, 0.55);
     this.sinais(ev, s, p.hitstop, p.tremor * L.tremor, p.clarao * L.clarao, nivel === 4 && L.anime, nivel / 4);
   }
 
+  // claude---(vfx-gemini)
   /** Saiu do estádio: o clarão, com a cor do bey que saiu. */
   private ringOut(ev: Evento, s: Sinais): void {
-    const a = this.alvo, L = a.look;
-    faiscas(a, ev, contar(a, 260 * L.faiscas), 0.9 * L.velocidade, 0.4, 0.008, true);
+    const a = this.alvo, L = a.look, cor = NIVEL[4]!.corFaisca; // Usa cor do nível fortíssimo
+    faiscas(a, ev, contar(a, 260 * L.faiscas), 0.9 * L.velocidade, 0.4, 0.008, true, cor);
     flash(a, ev, 0.028 * L.flash, 0.16, 1.2);
     aneis(a, ev, 2, 0.07, L.anel);
     fumacas(a, ev, contar(a, 10), 0.006, 0.6);
     this.sinais(ev, s, 0.07, 0.003 * L.tremor, L.clarao, L.anime, 1);
   }
 
+  // claude---(vfx-gemini)
   /** Metal × metal em contato que continua: faíscas de atrito enquanto desliza. */
   private atrito(ev: Evento): void {
     if (ev.materiais[0] !== 'metal' || ev.materiais[1] !== 'metal' || ev.deslizamento < this.lim.deslizamentoMinimo) return;
     const a = this.alvo, p = NIVEL[classificar(ev.magnitude, this.lim.impulsoBeyBey)]!;
-    faiscas(a, ev, contar(a, p.faiscas * 0.12 * a.look.faiscas), p.velocidade * 0.7 * a.look.velocidade, p.vida * 0.7, p.comprimento * 0.8, false);
+    faiscas(a, ev, contar(a, p.faiscas * 0.12 * a.look.faiscas), p.velocidade * 0.7 * a.look.velocidade, p.vida * 0.7, p.comprimento * 0.8, false, p.corFaisca);
   }
 
+  // claude---(vfx-gemini)
   /** Ponta ou roda no estádio: poeira contínua enquanto desliza; batida forte (roda) ganha faíscas e tremor. */
   private estadio(ev: Evento, s: Sinais): void {
     const a = this.alvo, nivel = classificar(ev.magnitude, this.lim.forcaEstadio), min = this.lim.deslizamentoMinimo;
@@ -82,7 +87,7 @@ export class Emissor {
     fumacas(a, ev, n, 0.0015 + 0.0007 * nivel, borracha ? 0.28 : 0.75);
     if (ev.materiais[0] === 'metal' && nivel >= 2) {
       const p = NIVEL[nivel]!;
-      faiscas(a, ev, contar(a, p.faiscas * 0.15 * a.look.faiscas), p.velocidade * 0.6 * a.look.velocidade, p.vida * 0.6, p.comprimento * 0.7, false);
+      faiscas(a, ev, contar(a, p.faiscas * 0.15 * a.look.faiscas), p.velocidade * 0.6 * a.look.velocidade, p.vida * 0.6, p.comprimento * 0.7, false, p.corFaisca);
     }
     if (nivel >= 3) s.tremor = Math.max(s.tremor, 0.0004 * (nivel - 2) * a.look.tremor);
   }

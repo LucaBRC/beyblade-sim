@@ -31,6 +31,7 @@ export function contar(a: Alvo, x: number): number {
   return f + (alea(a) < v - f ? 1 : 0);
 }
 
+// claude---(vfx-gemini)
 /** Zera o molde no ponto do evento. */
 function base(a: Alvo, ev: Evento): Molde {
   const m = a.molde;
@@ -39,16 +40,18 @@ function base(a: Alvo, ev: Evento): Molde {
   return m;
 }
 
-/** Cor quente puxada para a cor do bey `lado` conforme a tinta do look; `forca` 0..1 escala a tinta. */
-function pintar(a: Alvo, lado: number, forca: number, brilho: number): void {
-  const m = a.molde, cor = a.cores[lado] ?? QUENTE, t = Math.min(1, a.look.tinta * forca);
-  m.r = (QUENTE[0] * (1 - t) + cor[0] * t) * brilho;
-  m.g = (QUENTE[1] * (1 - t) + cor[1] * t) * brilho;
-  m.b = (QUENTE[2] * (1 - t) + cor[2] * t) * brilho;
+// claude---(vfx-gemini)
+/** Cor base puxada para a cor do bey `lado` conforme a tinta do look; `forca` 0..1 escala a tinta. */
+function pintar(a: Alvo, lado: number, forca: number, brilho: number, corBase: Cor3 = QUENTE): void {
+  const m = a.molde, cor = a.cores[lado] ?? corBase, t = Math.min(1, a.look.tinta * forca);
+  m.r = (corBase[0] * (1 - t) + cor[0] * t) * brilho;
+  m.g = (corBase[1] * (1 - t) + cor[1] * t) * brilho;
+  m.b = (corBase[2] * (1 - t) + cor[2] * t) * brilho;
 }
 
+// claude---(vfx-gemini)
 /** Faíscas: riscos que sobem em leque (ou para todo lado, na explosão) e caem com arrasto e gravidade. */
-export function faiscas(a: Alvo, ev: Evento, n: number, vel: number, vida: number, comp: number, esfera: boolean, lado = ev.a): void {
+export function faiscas(a: Alvo, ev: Evento, n: number, vel: number, vida: number, comp: number, esfera: boolean, corBase: Cor3 = QUENTE, lado = ev.a): void {
   const m = base(a, ev);
   for (let i = 0; i < n; i++) {
     const z = alea(a) * 2 - 1, f = alea(a) * 2 * Math.PI, r = Math.sqrt(1 - z * z);
@@ -58,7 +61,7 @@ export function faiscas(a: Alvo, ev: Evento, n: number, vel: number, vida: numbe
     m.vida = vida * (0.6 + alea(a) * 0.8);
     m.tam0 = comp * (0.6 + alea(a) * 0.8);
     m.arrasto = 7; m.grav = 5; m.quica = 0.3;
-    pintar(a, lado, alea(a), a.look.brilho * (0.6 + alea(a) * 0.4));
+    pintar(a, lado, alea(a), a.look.brilho * (0.6 + alea(a) * 0.4), corBase);
     a.camadas.faiscas.emitir(m);
   }
 }

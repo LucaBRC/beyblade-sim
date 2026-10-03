@@ -42,7 +42,13 @@ export class CamadaInstanciada {
       let tam = (d[o + C.tam0] as number) + ((d[o + C.tam1] as number) - (d[o + C.tam0] as number)) * t;
       const f = this.aditiva ? 1 - t : 1;
       if (!this.aditiva && t > 0.6) tam *= (1 - t) / 0.4;
-      cor[i * 3] = (d[o + C.r] as number) * f; cor[i * 3 + 1] = (d[o + C.g] as number) * f; cor[i * 3 + 2] = (d[o + C.b] as number) * f;
+      // claude---(vfx-gemini)
+      let fR = f, fG = f, fB = f;
+      if (this.aditiva && this.modo === 'faisca') {
+        fB *= Math.max(0, 1 - t * 2.0); // Azul some na primeira metade
+        fG *= Math.max(0, 1 - t * 0.8); // Verde cai mais rápido que vermelho
+      }
+      cor[i * 3] = (d[o + C.r] as number) * fR; cor[i * 3 + 1] = (d[o + C.g] as number) * fG; cor[i * 3 + 2] = (d[o + C.b] as number) * fB;
       const k = i * 16;
       mat[k + 12] = d[o + C.x] as number; mat[k + 13] = d[o + C.y] as number; mat[k + 14] = d[o + C.z] as number; mat[k + 15] = 1;
       mat[k + 3] = mat[k + 7] = mat[k + 11] = 0;
