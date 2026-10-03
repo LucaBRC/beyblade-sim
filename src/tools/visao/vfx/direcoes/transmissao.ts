@@ -2,7 +2,8 @@
 // Direção B, "transmissão realista": o que uma câmera de TV pegaria num estádio de verdade. Faíscas físicas (riscos finos
 // e quentes, com gravidade e quique no piso, esfriando do branco ao laranja), um ponto quente de 1 quadro no choque,
 // poeira de plástico mal visível, borracha que solta pó escuro, marcas de raspão no piso como rastro. Sem anel, sem
-// estrela, sem cor de bey nos efeitos. Bloom só no que passa de 4,5 (as faíscas: o L-Drago branco sob o sol chega perto de 2): o estádio e os beys não brilham.
+// estrela, sem cor de bey nos efeitos. Sem bloom: medido, o bloom custa 3,6 a 4,0 ms de GPU na GTX 1060 (a 1900×990), mais da
+// metade do quadro de 164 Hz. O brilho da faísca é um halo aditivo desenhado (disco suave), de custo desprezível.
 
 import type { Nivel } from '../niveis.ts';
 import type { Cor3 } from '../receitas.ts';
@@ -12,6 +13,8 @@ import { CURVA, FORMA } from './particulas.ts';
 import type { Pincel } from './pincel.ts';
 
 const QUENTE: Cor3 = [1, 0.55, 0.16];
+/** a faísca pintada (mistura normal): amarelo-laranja saturado aparece no estádio claro, o branco aditivo sumia */
+const FAISCA: Cor3 = [1, 0.7, 0.18];
 const PO_PLASTICO: Cor3 = [0.86, 0.87, 0.9];
 const PO_BORRACHA: Cor3 = [0.2, 0.19, 0.2];
 const CIMA = { nx: 0, ny: 1, nz: 0 };
@@ -22,18 +25,19 @@ const TREMOR = [0, 0, 0, 0.0005, 0.0011];
 
 /** Faíscas de verdade: rápidas, finas, caem e quicam; o miolo branco é o metal incandescente. */
 function faiscas(p: Pincel, l: Lance, n: number, vel: number, vida = 0.32): void {
-  p.leque(l, l, n, { vel, vida, comp: 0.007, larg: 0.0005, abertura: 1.3, subida: 0.25, cor: vezes(QUENTE, 9), a: 1,
-    nucleo: 0.9, grav: 9.8, arrasto: 2.2, quica: 0.35, curva: CURVA.linear, variacao: 1 });
+  p.leque(l, l, n, { vel, vida, comp: 0.008, larg: 0.0008, abertura: 1.3, subida: 0.25, cor: FAISCA, a: 1,
+    nucleo: 0.35, grav: 9.8, arrasto: 2.2, quica: 0.35, curva: CURVA.linear, variacao: 1 }, p.materia);
 }
 
 function pontoQuente(p: Pincel, l: Lance, r: number): void {
-  p.estrela(l, r * 0.6, r, 0.05, vezes(QUENTE, 10), 1, 0, 1, FORMA.disco, CURVA.estalo, p.luz);
+  p.estrela(l, r * 0.5, r, 0.05, [1, 0.92, 0.6], 1, 0, 1, FORMA.disco, CURVA.estalo, p.frente);
+  p.estrela(l, r * 1.5, r * 3.2, 0.09, vezes(QUENTE, 0.9), 0.45, 0, 0, FORMA.disco, CURVA.estalo, p.luz); // o halo (bloom falso)
 }
 
 export const TRANSMISSAO: Direcao = {
   sigla: 'B',
   nome: 'B · transmissão realista',
-  palco: { fundo: 0x0e1014, hemi: 1.15, sol: 1.6, bloom: { forca: 0.8, raio: 0.2, limiar: 4.5 } },
+  palco: { fundo: 0x0e1014, hemi: 1.15, sol: 1.6, bloom: null },
   fita: { aditiva: false, largura: 0.0026, cauda: 0.0012, vida: 1.8, vCheia: 0.5, alfa: 0.32, queda: 1.2, sobe: 0.0003, cor: [0.16, 0.16, 0.19], brilho: 1 },
   fitaNoPiso: true,
 

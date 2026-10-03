@@ -3,7 +3,8 @@
 // propósito (os dois beys andando, poeira contínua, um choque forte a cada 0,4 s, fortíssimo a cada 1,2 s, borracha,
 // raspão de parede e um ring-out a cada 2 s), muito mais densa que uma batalha real. Mede por quadro o tempo de GPU do
 // render (EXT_disjoint_timer_query_webgl2, como src/tools/diag/quadros/gpu.js) e o JS do VFX (motor + escrita dos
-// buffers). `0` = sem direção: a linha de base do estádio e dos beys. Resultado em window.__resultado.
+// buffers). Pareado: os quadros alternam com e sem a direção (camadas e bloom) na mesma página, e o custo é a diferença
+// das medianas; o clock da GPU varia mais entre rodadas que a diferença entre as direções. Resultado em window.__resultado.
 
 import type * as THREE from 'three';
 import type { PosProcesso } from '../vfx/posprocesso.ts';
@@ -17,6 +18,8 @@ export interface Medicao {
   readonly renderer: THREE.WebGLRenderer; readonly pos: PosProcesso; readonly motor: MotorDirecoes; readonly tela: TelaDirecoes;
   readonly camera: THREE.PerspectiveCamera; readonly posar: (t: number) => void; readonly andar: (t: number) => void;
   readonly olhar: () => void; readonly cenas: readonly Cena[]; readonly direcao: string;
+  /** liga (true) ou desliga a direção no quadro: camadas visíveis e bloom */
+  readonly ligar: (sim: boolean) => void;
 }
 
 const QUADROS = 900, PASSO = 1 / 120;
@@ -28,7 +31,7 @@ export async function medirGpu(o: Medicao): Promise<void> {
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const gpuNome = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : '?';
   o.camera.position.set(0, 0.42, 0.42); o.camera.lookAt(0, 0.02, 0);
-  const gpu: number[] = [], js: number[] = [], pend: WebGLQuery[] = [];
+  const gpu: number[] = [], sem: number[] = [], js: number[] = [], pend: [WebGLQuery, boolean][] = [];
   let t = 0, maxVivas = 0, prox = 0.2;
   const k = 1 / Math.sqrt(1.25);
   await new Promise<void>((fim) => {
@@ -46,25 +49,27 @@ export async function medirGpu(o: Medicao): Promise<void> {
       }
       for (let i = 0; i < 6; i++) o.motor.evento(evento('contato', t, -0.16, 0.05, 0.03 + i * 0.002, [1, 0.2, 0], 'roda-chao', ['metal', 'plastico'], 0, -1, 2), 1);
       o.andar(t);
+      const com = q % 2 === 0;
       o.tela.escrever(t, o.camera, innerHeight);
+      o.ligar(com);
       js.push(performance.now() - a);
       maxVivas = Math.max(maxVivas, o.motor.luz.n + o.motor.materia.n + o.motor.frente.n);
       const qq = ext ? gl.createQuery() : null;
       if (qq && ext) gl.beginQuery(ext.TIME_ELAPSED_EXT, qq);
       o.pos.render();
-      if (qq && ext) { gl.endQuery(ext.TIME_ELAPSED_EXT); pend.push(qq); }
-      while (ext && pend.length && gl.getQueryParameter(pend[0]!, gl.QUERY_RESULT_AVAILABLE)) {
-        const p = pend.shift()!;
-        if (!gl.getParameter(ext.GPU_DISJOINT_EXT) && q > 60) gpu.push(gl.getQueryParameter(p, gl.QUERY_RESULT) / 1e6);
+      if (qq && ext) { gl.endQuery(ext.TIME_ELAPSED_EXT); pend.push([qq, com]); }
+      while (ext && pend.length && gl.getQueryParameter(pend[0]![0], gl.QUERY_RESULT_AVAILABLE)) {
+        const [p, c] = pend.shift()!;
+        if (!gl.getParameter(ext.GPU_DISJOINT_EXT) && q > 60) (c ? gpu : sem).push(gl.getQueryParameter(p, gl.QUERY_RESULT) / 1e6);
         gl.deleteQuery(p);
       }
       if (++q < QUADROS) requestAnimationFrame(quadro); else fim();
     };
     requestAnimationFrame(quadro);
   });
-  const g = [...gpu].sort((x, y) => x - y), j = [...js.slice(60)].sort((x, y) => x - y);
+  const g = [...gpu].sort((x, y) => x - y), b = [...sem].sort((x, y) => x - y), j = [...js.slice(60)].sort((x, y) => x - y);
   const r = { direcao: o.direcao, gpuNome, tela: `${innerWidth}x${innerHeight}`, quadros: g.length, gpuP50: r2(pc(g, 0.5)), gpuP95: r2(pc(g, 0.95)), gpuP99: r2(pc(g, 0.99)),
-    gpuMax: r2(g[g.length - 1] ?? 0), jsP50: r2(pc(j, 0.5)), jsP99: r2(pc(j, 0.99)), particulasMax: maxVivas, semTimer: !ext };
+    gpuMax: r2(g[g.length - 1] ?? 0), baseP50: r2(pc(b, 0.5)), baseP95: r2(pc(b, 0.95)), deltaP50: r2(pc(g, 0.5) - pc(b, 0.5)), deltaP95: r2(pc(g, 0.95) - pc(b, 0.95)), jsP50: r2(pc(j, 0.5)), jsP99: r2(pc(j, 0.99)), particulasMax: maxVivas, semTimer: !ext };
   (window as unknown as { __resultado: unknown }).__resultado = r;
   (document.getElementById('saida') as HTMLDivElement).textContent = JSON.stringify(r, null, 1);
 }

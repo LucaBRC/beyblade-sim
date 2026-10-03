@@ -91,7 +91,8 @@ function andar(ate: number): void {
   }
 }
 
-if (medir) await medirGpu({ renderer, pos, motor, tela, camera, posar, andar: (x: number) => andar(x), olhar, cenas: TODAS, direcao: sigla });
+if (medir) await medirGpu({ renderer, pos, motor, tela, camera, posar, andar: (x: number) => andar(x), olhar, cenas: TODAS, direcao: sigla,
+  ligar: (sim) => { if (!sim) tela.esconder(); pos.configurar(sim ? direcao?.palco.bloom ?? null : null); } });
 else {
   const folha = document.getElementById('folha') as HTMLCanvasElement, g = folha.getContext('2d')!;
   const TOPO = 56;
