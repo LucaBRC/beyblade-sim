@@ -41,6 +41,7 @@ const UNIDADES: Record<string, string> = {
   atrito: '1', atritoInterno: '1', restituicao: '1', escoamento: 'm/s', arFormato: '1', escala: '1',
   anguloTransicaoFlat: 'rad', lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1',
   pontosRingOut: 'pontos', pontosSleepOut: 'pontos', pontosParaVencer: 'pontos',
+  E: 'Pa', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', // claude---(f2b-ligar) contato macio
 };
 export function unidadeDe(campo: string): string {
   const u = UNIDADES[campo];
@@ -59,6 +60,10 @@ function efetivosDasCompilacoes(dados: Dados): Map<string, number> {
     for (const id of dados.estadios.keys()) compilarArena(id, dados);
     for (const e of dados.laboratorios.values()) compilarEstadioLab(e, dados.tuning); // claude---(arena-lab)
     if (dados.fisica) compilarMateriais(dados);
+    // claude---(f2b-ligar) o contato macio vem desligado (contatoMacio.ligado = false): as chaves dele contam como usadas
+    // pela compilação com ele ligado, a que o resolve quando o botão vira
+    const cm = dados.fisica?.contatoMacio;
+    if (dados.fisica && cm && !cm.ligado) compilarMateriais({ ...dados, fisica: { ...dados.fisica, contatoMacio: { ...cm, ligado: true } } });
     if (dados.arcade) compilarLancador(dados);
   } finally {
     observarResolucoes(null);
@@ -157,6 +162,12 @@ export function listarParametros(dados: Dados): Parametro[] {
     if (dados.arcade) add('fisica.lancadorRpm', f.lancadorRpm, 'arcade', 'data/arcade.ts', 'lancadorRpm', ['arcade.lancador.rpmMax']);
     else add('fisica.lancadorRpm', f.lancadorRpm, 'fisica', 'data/fisica.ts', 'lancadorRpm');
     for (const [chave, p] of Object.entries(f.materiais)) par(`fisica.materiais.${chave}`, p, 'materiais', 'data/fisica.ts');
+    // claude---(f2b-ligar) contato macio: elasticidade por material e o choque de referência (compilar-materiais.ts)
+    for (const [mat, el] of Object.entries(f.elasticidade ?? {})) {
+      add(`fisica.elasticidade.${mat}.E`, el.E, 'materiais', 'data/fisica.ts', 'E');
+      add(`fisica.elasticidade.${mat}.nu`, el.nu, 'materiais', 'data/fisica.ts', 'nu');
+    }
+    for (const [campo, x] of Object.entries(f.contatoMacio ?? {})) if (typeof x !== 'boolean') add(`fisica.contatoMacio.${campo}`, x, 'materiais', 'data/fisica.ts', campo);
   }
   if (dados.arcade) {
     add('arcade.lancador.forcaMin', dados.arcade.lancador.forcaMin, 'arcade', 'data/arcade.ts', 'forcaMin');

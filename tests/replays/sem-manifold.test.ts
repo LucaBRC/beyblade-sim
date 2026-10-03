@@ -7,6 +7,9 @@
 //    provada até 5741b45 (a base da crista em ressalto).
 // 3) claude---(coice-falso) normal bey × bey vértice × face, sobre o master 7c95b0f: regerada com manifold e warm start
 //    desligados e saiu igual bit a bit; o replay com manifold também ficou igual ao do master.
+// claude---(f2b-ligar) 4) atrito em bloco (atrito-bloco.ts), integrado com a coice-falso em trilha/integra2: regerada; com o grampo radial de volta no lugar do
+//    atritoDisco, o merge reproduz o arquivo da crista em ressalto bit a bit (o atrito é a única diferença). O contato
+//    macio vem desligado nos dados (contatoMacio.ligado = false).
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

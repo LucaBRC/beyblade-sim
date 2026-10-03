@@ -5,6 +5,7 @@ import { TIPOS_FONTE } from './autoria.ts';
 import type { Faixa, Fonte, Medida, Valor } from './autoria.ts';
 import type { AlturasGeradas, ContornoGerado, Geometria } from './formatos-gerados.ts';
 import type { ChavePar } from '../sim/materiais.ts'; // claude---(content-1b)
+import { esquemasMacio } from './esquema-macio.ts'; // claude---(f2b-ligar)
 import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, ParMaterial, Regras, Tip, Track } from './tipos.ts';
 
 const texto = z.string().min(1);
@@ -95,6 +96,7 @@ export const esquemaFisica: z.ZodType<Fisica> = z.strictObject({
   anguloTransicaoFlat: esquemaValor,
   lancadorRpm: esquemaValor,
   materiais: z.strictObject(Object.fromEntries(CHAVES_PAR.map((c) => [c, esquemaParMaterial])) as Record<ChavePar, z.ZodType<ParMaterial>>), // claude---(content-1b)
+  ...esquemasMacio(esquemaValor), // claude---(f2b-ligar) elasticidade e contatoMacio, opcionais
 });
 
 // claude---(content-1b) pontos inteiros >= 0 (para vencer, >= 1)

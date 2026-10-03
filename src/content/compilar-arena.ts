@@ -3,7 +3,7 @@
 import type { Arena, Saida } from '../sim/arena.ts';
 import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
-import { compilarPar } from './compilar-materiais.ts';
+import { compilarPar, comMacio } from './compilar-materiais.ts'; // claude---(f2b-ligar) comMacio
 import type { Material } from '../sim/bey-spec.ts';
 import type { ParContato } from '../sim/materiais.ts';
 import { compilarEstadio } from './compilar-estadio.ts';
@@ -46,7 +46,8 @@ export function compilarArena(id: string, dados: Dados): Arena {
   saidas.sort((a, b) => a.angulo - b.angulo);
   // claude---(arena-contato) chave do tuning: estadios.<id>.contato.<material>.atrito|restituicao
   const contato = Object.fromEntries((['metal', 'plastico', 'borracha'] as const).map((mat) => {
-    return [mat, compilarPar(estadio.contato[mat], `estadios.${id}.contato.${mat}`, dados.tuning)];
+    // claude---(f2b-ligar) o estádio é plástico (ABS): a borracha do contorno contra ele é par macio
+    return [mat, comMacio(compilarPar(estadio.contato[mat], `estadios.${id}.contato.${mat}`, dados.tuning), mat, 'plastico', dados)];
   })) as Record<Material, ParContato>;
   // claude---(estadio-real) margem em mm reais, que cresce com a escala como o resto da grade
   const margem = resolver(estadio.margemFora, `estadios.${id}.margemFora`, dados.tuning) * estadio.escala.si;

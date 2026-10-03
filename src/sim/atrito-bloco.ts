@@ -31,26 +31,62 @@ const ITERACOES = 12;
 /** |k12| até isto × (K11 + K22) é arredondamento do rotate(q) (bey em pé girando dá ~1e-18), não acoplamento: vira 0 */
 const RUIDO_K12 = 1e-12;
 
+// claude---(f2b-ligar) guardas (revisão do Codex Astra): K escalada por uma potência de 2 perto do traço (exata: os bits
+// do Newton não mudam), determinante relativo guardado e a saída verificável: não finita, ou com energia na métrica de
+// K maior que a do grampo radial (folga de arredondamento FOLGA_ENERGIA), devolve o grampo radial.
+/** determinante de K relativo a k11·k22 abaixo disto: K singular demais para inverter, vai o grampo radial */
+const DET_RELATIVO = 1e-12;
+/** folga relativa na comparação de energia com o grampo radial (empate de arredondamento não troca a saída) */
+const FOLGA_ENERGIA = 1e-9;
+const P64 = 18446744073709551616; // 2⁶⁴
+const M64 = 1 / P64;
+
+/** Potência de 2 s com x·s em [0,5; 2) (x > 0 finito; senão 1). Multiplicar por ela é exato. Laços com teto. */
+function escalaPotencia2(x: number): number {
+  if (!(x > 0 && x < Infinity)) return 1;
+  let s = 1;
+  for (let i = 0; i < 40 && x * s >= P64; i++) s *= M64;
+  for (let i = 0; i < 40 && x * s < M64; i++) s *= P64;
+  for (let i = 0; i < 70 && x * s >= 2; i++) s *= 0.5;
+  for (let i = 0; i < 70 && x * s < 0.5; i++) s *= 2;
+  return s;
+}
+
+/** ½(j − a)ᵀK(j − a) */
+function energiaK(k11: number, k12: number, k22: number, a1: number, a2: number, j1: number, j2: number): number {
+  const d1 = j1 - a1, d2 = j2 - a2;
+  return 0.5 * (k11 * d1 * d1 + 2 * k12 * d1 * d2 + k22 * d2 * d2);
+}
+
+/** j se ele é finito e não perde em energia para o grampo g; senão g. */
+function verificada(k11: number, k12: number, k22: number, a1: number, a2: number, j: [number, number], g: [number, number]): [number, number] {
+  const ej = energiaK(k11, k12, k22, a1, a2, j[0], j[1]), eg = energiaK(k11, k12, k22, a1, a2, g[0], g[1]);
+  return ej - eg <= FOLGA_ENERGIA * eg ? j : g; // NaN em j cai aqui no g
+}
+
 /**
  * Ponto do disco |j| ≤ r mais perto de a na métrica de K: argmin ½(j − a)ᵀK(j − a).
- * a no disco → a exato; r ≤ 0 → 0.
+ * a no disco → a exato; r ≤ 0 → 0. `iteracoes` só para o teste das guardas.
  */
-export function projetarDiscoK(K: Tangente2, a1: number, a2: number, r: number): [number, number] {
+export function projetarDiscoK(K: Tangente2, a1: number, a2: number, r: number, iteracoes = ITERACOES): [number, number] {
   if (!(r > 0)) return [0, 0];
-  if (a1 * a1 + a2 * a2 <= r * r) return [a1, a2];
-  const { k11, k12, k22 } = K;
+  const na2 = a1 * a1 + a2 * a2;
+  if (na2 <= r * r) return [a1, a2];
+  const fr = r / Math.sqrt(na2), radial: [number, number] = [a1 * fr, a2 * fr]; // claude---(f2b-ligar)
+  const e = escalaPotencia2(K.k11 + K.k22), k11 = K.k11 * e, k12 = K.k12 * e, k22 = K.k22 * e;
+  if (!(k11 * k22 - k12 * k12 > DET_RELATIVO * k11 * k22)) return radial;
   const b1 = k11 * a1 + k12 * a2, b2 = k12 * a1 + k22 * a2; // K·a
   // j(λ) = (K + λI)⁻¹·b; |j| cai de |a| (λ = 0) a 0; |j(λ)| ≤ |b|/λ, então |b|/r já fica dentro
   let lo = 0, hi = Math.sqrt(b1 * b1 + b2 * b2) / r;
   let lam = 0, j1 = a1, j2 = a2;
-  for (let i = 0; i < ITERACOES; i++) {
+  for (let i = 0; i < iteracoes; i++) {
     const d11 = k11 + lam, d22 = k22 + lam, det = d11 * d22 - k12 * k12;
     j1 = (d22 * b1 - k12 * b2) / det;
     j2 = (d11 * b2 - k12 * b1) / det;
     const q = j1 * j1 + j2 * j2, nj = Math.sqrt(q);
     if (nj > r) lo = lam;
     else hi = lam;
-    // φ' = −jᵀ(K + λI)⁻¹j / |j|³; passo de Newton λ ← λ − φ/φ'
+    // φ' = −jᵀ(K + λI)⁻¹j / |j|³; passo de Newton λ ← λ − φ/φ' (passo não finito ou fora do intervalo: bisseção)
     const y1 = (d22 * j1 - k12 * j2) / det, y2 = (d11 * j2 - k12 * j1) / det;
     const s = j1 * y1 + j2 * y2;
     let novo = lam + ((1 / r - 1 / nj) * q * nj) / s;
@@ -61,8 +97,10 @@ export function projetarDiscoK(K: Tangente2, a1: number, a2: number, r: number):
   const d11 = k11 + lam, d22 = k22 + lam, det = d11 * d22 - k12 * k12;
   j1 = (d22 * b1 - k12 * b2) / det;
   j2 = (d11 * b2 - k12 * b1) / det;
-  const f = r / Math.sqrt(j1 * j1 + j2 * j2);
-  return [j1 * f, j2 * f];
+  const q = j1 * j1 + j2 * j2;
+  if (!(q > 0 && q < Infinity)) return radial; // claude---(f2b-ligar)
+  const f = r / Math.sqrt(q);
+  return verificada(k11, k12, k22, a1, a2, [j1 * f, j2 * f], radial);
 }
 
 /**
@@ -74,24 +112,29 @@ export function atritoDisco(
   j1: number, j2: number, vt1: number, vt2: number, m1: number, m2: number, k12: number, r: number,
 ): [number, number] {
   if (k12 !== 0 && Math.abs(k12) <= RUIDO_K12 * (1 / m1 + 1 / m2)) k12 = 0;
+  // claude---(f2b-ligar) o grampo radial de antes (j* por componente): a saída verificável das guardas
+  let g1 = j1 - m1 * vt1, g2 = j2 - m2 * vt2;
+  const modulo = Math.sqrt(g1 * g1 + g2 * g2);
+  if (modulo > r) {
+    g1 *= r / modulo;
+    g2 *= r / modulo;
+  }
+  if (k12 === 0 && m1 === m2) return [g1, g2];
+  const k11 = 1 / m1, k22 = 1 / m2;
   let a1: number, a2: number;
   if (k12 === 0) {
     a1 = j1 - m1 * vt1;
     a2 = j2 - m2 * vt2;
   } else {
-    const k11 = 1 / m1, k22 = 1 / m2, det = k11 * k22 - k12 * k12;
+    const det = k11 * k22 - k12 * k12;
+    if (!(det > DET_RELATIVO * k11 * k22)) return [g1, g2]; // claude---(f2b-ligar) K singular: o grampo
     a1 = j1 - (k22 * vt1 - k12 * vt2) / det;
     a2 = j2 - (k11 * vt2 - k12 * vt1) / det;
   }
-  if (k12 === 0 && m1 === m2) {
-    const modulo = Math.sqrt(a1 * a1 + a2 * a2);
-    if (modulo > r) {
-      a1 *= r / modulo;
-      a2 *= r / modulo;
-    }
-    return [a1, a2];
-  }
-  return projetarDiscoK({ k11: 1 / m1, k12, k22: 1 / m2 }, a1, a2, r);
+  const j = projetarDiscoK({ k11, k12, k22 }, a1, a2, r);
+  if (!(j[0] - j[0] === 0 && j[1] - j[1] === 0)) return [g1, g2]; // claude---(f2b-ligar) não finito
+  const e = escalaPotencia2(k11 + k22);
+  return verificada(k11 * e, k12 * e, k22 * e, a1, a2, j, [g1, g2]);
 }
 
 /** Efeito de um impulso unitário em d na velocidade relativa do ponto (lado de um corpo). */
@@ -104,3 +147,7 @@ export function acoplamentoTangente(a: Corpo, b: Corpo | null, rA: Vec3, rB: Vec
   const k = (e: Vec3, d: Vec3) => lado(a, rA, e, d) + (b ? lado(b, rB, e, d) : 0);
   return { k11: k(t1, t1), k12: k(t1, t2), k22: k(t2, t2) };
 }
+
+// claude---(f2b-ligar) só o k12, para o preparar (o k11 e o k22 a passada já tem: 1/m1 e 1/m2). Bit a bit o k12 de acoplamentoTangente.
+export const acoplamentoK12 = (a: Corpo, b: Corpo | null, rA: Vec3, rB: Vec3, t1: Vec3, t2: Vec3): number =>
+  lado(a, rA, t1, t2) + (b ? lado(b, rB, t1, t2) : 0);

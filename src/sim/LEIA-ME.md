@@ -3,6 +3,8 @@ Física do bey: corpo rígido a 2 kHz; contatos ponta × chão, contorno × chã
 num laço único de impulsos (`impulsos.ts`); rotação livre exata. Emite fatos (`lancou`, `parou`, `saiu`, `choque` e, se ligado, `contato`).
 <!-- claude---(contensou) -->
 Na ponta, o atrito de deslizar e o de girar são acoplados (Contensou, `contensou.ts`): girando muito mais rápido do que desliza, a ponta quase não freia a translação.
+<!-- claude---(f2b-ligar) -->
+Atrito de Coulomb em bloco (`atrito-bloco.ts`, Moreau 1988): na passada, o impulso tangente é o que minimiza a energia no disco |jt| ≤ μ·jn·F̂, na métrica da K tangente inteira (`Preparado.k12`). A projeção radial de antes criava energia com K anisotrópica (ponta inclinada, bey × bey). Em pé no plano é bit a bit a radial. O `preparar` mora em `preparar.ts`; a passada são três funções exportadas (`passadaNormal`, `passadaAtrito`, `passadaGiro`), e `tests/sim/atrito-energia.test.ts` roda as mesmas em cenas reais.
 Depende de: `core`. Nunca importa `three`, `content` nem `tools`. Só conhece os contratos (`bey-spec.ts`,
 `materiais.ts`, `arena.ts`, `comandos.ts`).
 Entrada só pela fila de comandos (`comandos.ts`); saída só por fatos e pelo estado lido.
