@@ -9,10 +9,16 @@
       html, body { margin: 0; height: 100%; overflow: hidden; background: #15171c; }
       #hud { position: fixed; top: 12px; left: 12px; color: #e8e8e8; font: 13px/1.5 Consolas, monospace;
              white-space: pre; background: rgba(0, 0, 0, 0.45); padding: 8px 12px; border-radius: 6px; }
+      /* claude---(batalha-lab) sliders do laboratório (só no modo lab, tecla E) */
+      #painel-lab { position: fixed; bottom: 12px; right: 12px; width: 260px; color: #e8e8e8; font: 12px/1.4 Consolas, monospace; z-index: 10;
+                    background: rgba(0, 0, 0, 0.55); padding: 10px 12px; border-radius: 6px; display: none; flex-direction: column; gap: 6px; }
+      #painel-lab label { display: flex; flex-direction: column; }
+      #painel-lab button { margin-top: 4px; padding: 6px; font: inherit; cursor: pointer; }
     </style>
   </head>
   <body>
     <div id="hud">carregando…</div>
+    <div id="painel-lab"></div>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>

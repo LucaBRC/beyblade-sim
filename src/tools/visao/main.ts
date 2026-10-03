@@ -4,16 +4,20 @@
 // Shift+1–4 bey azul · L câmera lenta (×0,1).
 // claude---(visao-glb) M alterna o modelo (.glb) e o contorno da física (?modo=contorno abre no contorno).
 // claude---(vfx) V troca o look (realista · transmissão · transmissão + anime) · Q qualidade · I impacto de teste · C marcas de choque.
+// claude---(batalha-lab) E troca o estádio (BB-10 · laboratório; ?estadio=lab abre no lab, e os sliders do lab também
+// leem a URL: altura, inclinacao, aberturas, largura, raio).
 
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { carregarDadosNavegador } from '../../content/dados-navegador.ts';
-import { compilarEstadio } from '../../content/compilar-estadio.ts';
+import type { Dados } from '../../content/carregar.ts';
 import { DT } from '../../sim/mundo.ts';
-import { CADA_CONTATO, criarContexto, novaRodada } from './batalha.ts';
+import { CADA_CONTATO, novaRodada } from './batalha.ts';
 import type { Rodada } from './batalha.ts';
 import { Choques } from './choques.ts';
-import { malhaEstadio } from './cena.ts';
+import { descartarEstadio, montarEstadio } from './estadio-visao.ts'; // claude---(batalha-lab)
+import type { ModoEstadio } from './estadio-visao.ts';
+import { montarPainel, valoresDaUrl } from './lab/painel.ts';
 import { textoHud } from './hud.ts';
 import { BeyVisual, Modelos } from './modelos-batalha.ts'; // claude---(visao-glb)
 import type { ModoVisual } from './modelos-batalha.ts';
@@ -28,7 +32,13 @@ const dados = carregarDadosNavegador();
 const hud = document.getElementById('hud') as HTMLDivElement;
 hud.style.zIndex = '10'; // claude---(vfx) fica por cima da sobreposição de tela
 if (dados.erros.length > 0) console.warn('dados com erro:\n' + dados.erros.join('\n'));
-let ctx = criarContexto(dados); // claude---(painel) let: o painel recompila com o tuning em memória
+// claude---(batalha-lab) o estádio (e o contexto da rodada) sai de montarEstadio; o painel F1 recompila com o tuning em memória
+const busca = new URLSearchParams(location.search);
+let modoEstadio: ModoEstadio = busca.get('estadio') === 'lab' ? 'lab' : 'bb10';
+let valoresLab = valoresDaUrl(location.search);
+let dadosAtuais: Dados = dados;
+let estadio = montarEstadio(modoEstadio, dados, valoresLab);
+let ctx = estadio.ctx;
 const painel = new Painel(dados, new URLSearchParams(location.search).has('painel')); // claude---(painel) F1
 const ids = [...dados.beys.keys()].sort();
 const regras = dados.regras;
@@ -46,11 +56,23 @@ const sol = new THREE.DirectionalLight(0xffffff, 1.5);
 sol.position.set(0.3, 1, 0.2);
 cena.add(sol);
 const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.005, 10);
-camera.position.set(0, 0.42, 0.42);
 const controles = new OrbitControls(camera, renderer.domElement);
 controles.target.set(0, 0.02, 0);
-let malha = malhaEstadio(compilarEstadio('bb10', dados)); // claude---(painel) let
-cena.add(malha);
+// claude---(batalha-lab) câmera na proporção do raio de saída (no BB-10 dá os 0,42 m de antes)
+const enquadrar = (): void => { camera.position.set(0, 2.27 * estadio.raio, 2.27 * estadio.raio); };
+enquadrar();
+cena.add(...estadio.malhas);
+const painelLab = document.getElementById('painel-lab') as HTMLDivElement;
+const mostrarPainelLab = (): void => { painelLab.style.display = modoEstadio === 'lab' ? 'flex' : 'none'; };
+/** Troca as malhas e o contexto pelo estádio do modo atual, com o Dados do painel F1. */
+function remontarEstadio(d: Dados): void {
+  dadosAtuais = d;
+  const novo = montarEstadio(modoEstadio, d, valoresLab);
+  descartarEstadio(cena, estadio);
+  estadio = novo;
+  ctx = estadio.ctx;
+  cena.add(...estadio.malhas);
+}
 const marcadores = CORES.map(() => new THREE.Mesh(new THREE.SphereGeometry(0.0015), new THREE.MeshBasicMaterial({ color: 0x33ff88 })));
 const choques = new Choques();
 choques.grupo.visible = false; // claude---(vfx) as marcas de choque viraram depuração (C): o VFX é o que aparece
@@ -75,14 +97,7 @@ let semente = Number(new URLSearchParams(location.search).get('semente') ?? seme
 
 function lancar(repetir = false): void {
   // claude---(painel) valor mexido no painel vale daqui: recompila o content (contexto e malha do estádio) antes de lançar
-  painel.aplicar((d) => {
-    ctx = criarContexto(d);
-    const nova = malhaEstadio(compilarEstadio('bb10', d));
-    cena.remove(malha);
-    malha.geometry.dispose();
-    malha = nova;
-    cena.add(malha);
-  });
+  painel.aplicar(remontarEstadio); // claude---(batalha-lab)
   if (!repetir) semente = sementeNova();
   rodada = novaRodada(ctx, ids[indices[0]] as string, ids[indices[1]] as string, semente);
   for (const b of beys) cena.remove(b);
@@ -104,6 +119,13 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyI') vfx.testeImpacto();
   else if (e.code === 'KeyM') { modo = modo === 'modelo' ? 'contorno' : 'modelo'; for (const v of visuais) v.definirModo(modo); } // claude---(visao-glb)
   else if (e.code === 'KeyC') choques.grupo.visible = !choques.grupo.visible;
+  else if (e.code === 'KeyE') { // claude---(batalha-lab)
+    modoEstadio = modoEstadio === 'bb10' ? 'lab' : 'bb10';
+    remontarEstadio(dadosAtuais);
+    enquadrar();
+    mostrarPainelLab();
+    lancar(true);
+  }
   else if (/^Digit[1-9]$/.test(e.code) && Number(e.code.slice(5)) <= ids.length) {
     indices[e.shiftKey ? 1 : 0] = Number(e.code.slice(5)) - 1;
     lancar();
@@ -130,7 +152,8 @@ function quadro(agora: number): void {
     if (c.contato) m.position.set(c.contato.ponto.x, c.contato.ponto.y, c.contato.ponto.z);
   });
   choques.atualizar(vfx.tRender);
-  hud.textContent = textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo }) + painel.linhaHud(); // claude---(painel)
+  // claude---(batalha-lab) a primeira linha do HUD diz o estádio
+  hud.textContent = `${estadio.rotulo} · E troca o estádio\n` + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo }) + painel.linhaHud(); // claude---(painel)
   vfx.antesDeControles();
   controles.update();
   vfx.depoisDeControles();
@@ -138,5 +161,8 @@ function quadro(agora: number): void {
   requestAnimationFrame(quadro);
 }
 
+// claude---(batalha-lab) sliders do lab: mudar recompila o estádio e relança com a mesma semente
+montarPainel(painelLab, valoresLab, (v) => { valoresLab = v; remontarEstadio(dadosAtuais); lancar(true); });
+mostrarPainelLab();
 lancar(true); // claude---(visao-glb) a primeira rodada usa a semente de partida (aleatória ou ?semente=N)
 requestAnimationFrame(quadro);
