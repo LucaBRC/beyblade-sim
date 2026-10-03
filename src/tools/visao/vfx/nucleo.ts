@@ -129,15 +129,24 @@ export class NucleoVfx {
     this.aoEvento?.(ev);
   }
 
+  // claude---(vfx-gemini)
+  /** intensidade do giro normalizada por corpo (0 a 1) */
+  readonly giroNormal: number[] = [0, 0];
+
   /** Rastro de giro na borda da roda, na pose do tick que o render mostra. */
   private girar(dt: number): void {
     this.corpos.forEach((c, lado) => {
-      if (!c.ativo) return;
+      if (!c.ativo) {
+        this.giroNormal[lado] = 0;
+        return;
+      }
       const d = this.poses.d, o = this.poses.indice(this.tickRender, lado), q = this.q, p = this.p;
       p.x = d[o] as number; p.y = d[o + 1] as number; p.z = d[o + 2] as number;
       q.x = d[o + 3] as number; q.y = d[o + 4] as number; q.z = d[o + 5] as number; q.w = d[o + 6] as number;
       const s = c.spec;
-      this.emissor.rastro(lado, p, q, s.roda.raio, s.roda.alturaBase + 0.003 - s.l, s.sentido, Math.min(1, Math.abs(giro(c)) / this.omegaRef), dt);
+      const g = Math.min(1, Math.abs(giro(c)) / this.omegaRef);
+      this.giroNormal[lado] = g;
+      this.emissor.rastro(lado, p, q, s.roda.raio, s.roda.alturaBase + 0.003 - s.l, s.sentido, g, dt);
     });
   }
 }
