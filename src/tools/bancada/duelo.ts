@@ -18,7 +18,7 @@ import type { Chao } from '../../sim/chao.ts';
 import { criarChaoGrade } from '../../sim/chao-grade.ts';
 import type { Comando, Fato, LaunchParams } from '../../sim/comandos.ts';
 import type { TabelaMateriais } from '../../sim/materiais.ts';
-import { criarMundo, enfileirar, passo, DT } from '../../sim/mundo.ts';
+import { criarMundo, enfileirar, passo } from '../../sim/mundo.ts';
 import type { Mundo } from '../../sim/mundo.ts';
 import { lancamento, perturbar } from './lancamentos.ts';
 import type { Estilo } from './lancamentos.ts';
@@ -61,6 +61,7 @@ export interface OpcoesDuelo {
   readonly perturbar?: boolean;
   /** chamado depois de cada passo, com os fatos dele (telemetria das métricas de fidelidade) */
   readonly aoPasso?: (m: Mundo, fatos: readonly Fato[]) => void;
+  readonly dt?: number; // claude---(passo-configuravel) s por tick; padrão DT (2 kHz)
 }
 
 export interface Duelo {
@@ -87,11 +88,11 @@ export function comandosDeLancamento(
 /** a e b: id do bey ou um BeySpec pronto (variantes sintéticas da fidelidade). */
 export function rodarDuelo(banc: Bancada, a: string | BeySpec, b: string | BeySpec, semente: number, op: OpcoesDuelo = {}): Duelo {
   const specs = [a, b].map((x) => (typeof x === 'string' ? banc.spec(x) : x)) as [BeySpec, BeySpec];
-  const mundo = criarMundo({ chao: banc.chao, beys: specs, semente, materiais: banc.materiais, arena: banc.arena });
+  const mundo = criarMundo({ chao: banc.chao, beys: specs, semente, materiais: banc.materiais, arena: banc.arena, ...(op.dt ? { dt: op.dt } : {}) }); // claude---(passo-configuravel)
   // claude---(replay-duelo) os comandos saem de comandosDeLancamento, a mesma função que o replay de duelo grava
   for (const c of comandosDeLancamento(banc, specs, semente, op)) enfileirar(mundo, c);
   const fatos: Fato[] = [];
-  const teto = (op.tetoSegundos ?? 300) / DT;
+  const teto = (op.tetoSegundos ?? 300) / mundo.dt; // claude---(passo-configuravel)
   let resultado: ResultadoRodada | null = null;
   while (mundo.tick < teto && !resultado) {
     const novos = passo(mundo);
@@ -120,12 +121,12 @@ export interface Solo {
 /** Lança do lado 0, como na bancada de duelo, até parar, sair ou bater no teto. */
 export function rodarSolo(banc: Bancada, bey: string | BeySpec, semente: number, op: OpcoesSolo = {}): Solo {
   const spec = typeof bey === 'string' ? banc.spec(bey) : bey;
-  const mundo = criarMundo({ chao: banc.chao, beys: [spec], semente, materiais: banc.materiais, arena: banc.arena });
+  const mundo = criarMundo({ chao: banc.chao, beys: [spec], semente, materiais: banc.materiais, arena: banc.arena, ...(op.dt ? { dt: op.dt } : {}) }); // claude---(passo-configuravel)
   const base = lancamento(spec, 0, op.estilo ?? 'normal', banc.omegaLancador);
   const params = op.params ?? (op.perturbar === false ? base : perturbar(base, criarPrng(semente)));
   enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: 0, params });
   const fatos: Fato[] = [];
-  const teto = (op.tetoSegundos ?? 300) / DT;
+  const teto = (op.tetoSegundos ?? 300) / mundo.dt; // claude---(passo-configuravel)
   let fim: Fato | null = null;
   while (mundo.tick < teto && !fim) {
     const novos = passo(mundo);

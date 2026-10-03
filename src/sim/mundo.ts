@@ -62,6 +62,7 @@ export interface Mundo {
   /** contadores do bloco do manifold (singulares, sem solução, resíduo; fora do hash) */
   readonly diagnostico: DiagnosticoBloco;
   readonly fatosContato?: FatosContato; // claude---(fatos-contato) ausente: sem o fato 'contato'
+  readonly dt: number; // claude---(passo-configuravel) s por tick
 }
 
 export interface OpcoesMundo {
@@ -74,12 +75,14 @@ export interface OpcoesMundo {
   /** claude---(manifold) padrão: CONTATO_PADRAO (manifold ligado, warm start desligado) */
   readonly contato?: Partial<ConfigContato>;
   readonly fatosContato?: FatosContato; // claude---(fatos-contato) só saída: não muda o estado nem o hash; desligado por padrão
+  readonly dt?: number; // claude---(passo-configuravel) s; padrão DT (2 kHz)
 }
 
 export function criarMundo(opcoes: OpcoesMundo): Mundo {
   validarFatosContato(opcoes.fatosContato); // claude---(fatos-contato)
+  const dt = opcoes.dt ?? DT; if (!(dt > 0 && dt <= 1 / 500)) throw new Error(`dt ${dt}: tem de estar em (0, 1/500] s`); // claude---(passo-configuravel)
   return {
-    tick: 0, corpos: opcoes.beys.map(criarCorpo), chao: opcoes.chao, fila: [], prng: criarPrng(opcoes.semente),
+    tick: 0, dt, corpos: opcoes.beys.map(criarCorpo), chao: opcoes.chao, fila: [], prng: criarPrng(opcoes.semente),
     materiais: opcoes.materiais ?? tabelaUniforme({ atrito: 0, restituicao: 0 }), arena: opcoes.arena ?? null,
     emContato: new Set(), contato: configContato(opcoes.contato), cacheContatos: new Map(), ultimoPasso: null, diagnostico: novoDiagnostico(), // claude---(manifold)
     ...(opcoes.fatosContato ? { fatosContato: opcoes.fatosContato } : {}), // claude---(fatos-contato)
@@ -121,17 +124,16 @@ export function passo(m: Mundo): Fato[] {
     fatos.push({ tick: m.tick, tipo: 'lancou', corpo: cmd.corpo });
   }
   const ativos = m.corpos.filter((c) => c.ativo);
-  for (const c of ativos) c.v = v(c.v.x, c.v.y - GRAVIDADE * DT, c.v.z);
-
+  for (const c of ativos) c.v = v(c.v.x, c.v.y - GRAVIDADE * m.dt, c.v.z);
   // contatos de todos os corpos: a ponta primeiro (com um corpo só, a ordem do 1A)
   // claude---(manifold) coleta em contatos-passo.ts; com warm start, os grupos começam do impulso guardado
   // claude---(fatos-contato) rótulos no índice dos contatos, só no tick em que o fato sai
   const emitir = m.fatosContato !== undefined && m.tick % m.fatosContato.cada === 0;
-  const coleta = coletarContatos(m, ativos, DT, emitir);
+  const coleta = coletarContatos(m, ativos, m.dt, emitir);
   const { contatos, indicePonta } = coleta;
   let impulsos: number[], aquecimento: readonly (Aquecimento | null)[] = [];
-  if (m.contato.manifold || m.contato.warmStart) ({ impulsos, cache: m.cacheContatos, aquecimento } = resolverManifold(contatos, coleta.grupos, m.cacheContatos, m.contato, DT, m.diagnostico));
-  else impulsos = resolverContatos(contatos, DT);
+  if (m.contato.manifold || m.contato.warmStart) ({ impulsos, cache: m.cacheContatos, aquecimento } = resolverManifold(contatos, coleta.grupos, m.cacheContatos, m.contato, m.dt, m.diagnostico));
+  else impulsos = resolverContatos(contatos, m.dt);
   m.ultimoPasso = { coleta, impulsos, aquecimento };
   const agora = new Set<number>();
   for (const p of coleta.pares) {
@@ -147,16 +149,16 @@ export function passo(m: Mundo): Fato[] {
   }
   m.emContato = agora;
   // claude---(fatos-contato) o único ponto de extração: depois do solver, antes de integrar (um fato por ponto ativo)
-  if (emitir) fatos.push(...fatosDeContato(m.tick, contatos, impulsos, coleta.rotulos, m.corpos, DT));
+  if (emitir) fatos.push(...fatosDeContato(m.tick, contatos, impulsos, coleta.rotulos, m.corpos, m.dt));
 
   m.corpos.forEach((c, i) => {
     if (!c.ativo) return;
     const ip = indicePonta.get(c);
     const kp = ip === undefined ? null : (contatos[ip] as ContatoImpulso);
-    c.contato = kp ? { ponto: kp.ponto, normal: kp.normal, N: (impulsos[ip as number] as number) / DT } : null;
-    aplicarArrasto(c, DT);
-    c.p = add(c.p, scale(c.v, DT));
-    c.q = fluxoLivre(c.q, c.L, c.spec.I1, c.spec.I3, DT);
+    c.contato = kp ? { ponto: kp.ponto, normal: kp.normal, N: (impulsos[ip as number] as number) / m.dt } : null;
+    aplicarArrasto(c, m.dt);
+    c.p = add(c.p, scale(c.v, m.dt));
+    c.q = fluxoLivre(c.q, c.L, c.spec.I1, c.spec.I3, m.dt);
     if (m.arena && foraDaArena(m.arena, c.p.x, c.p.z)) {
       c.ativo = false;
       fatos.push({ tick: m.tick, tipo: 'saiu', corpo: i, saida: saidaNoAngulo(m.arena, Math.atan2(c.p.z, c.p.x)) });
@@ -183,6 +185,7 @@ export function hashMundo(m: Mundo): string {
   // claude---(sim-beys) vazio no solo: os hashes do 1A não mudam
   numeros.push(...[...m.emContato].sort((x, y) => x - y));
   if (m.contato.warmStart) numeros.push(...numerosDoCache(m.cacheContatos)); // claude---(manifold) estado entre ticks
+  if (m.dt !== DT) numeros.push(m.dt); // claude---(passo-configuravel) os replays a 2 kHz não mudam
   return hashNumeros(numeros);
 }
 
@@ -194,4 +197,3 @@ export const inclinacao = (c: Corpo): number => {
 
 /** Ponto mais baixo do fundo da ponta no mundo (para trilhas). */
 export const fundoDaPonta = (c: Corpo) => add(c.p, rotate(c.q, v(0, -c.spec.l, 0)));
-
