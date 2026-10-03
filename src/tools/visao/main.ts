@@ -4,6 +4,7 @@
 // Shift+1–9 bey azul (os 9 primeiros da lista) · L câmera lenta (×0,1). claude---(docs-divergencias)
 // claude---(visao-glb) M alterna o modelo (.glb) e o contorno da física (?modo=contorno abre no contorno).
 // claude---(vfx) V troca o look (realista · transmissão · transmissão + anime) · Q qualidade · I impacto de teste · C marcas de choque.
+// claude---(sfx-gemini) N liga/desliga o som · - e = volume (o áudio só começa depois do primeiro clique ou tecla; sons em public/sfx, npm run sfx).
 // claude---(batalha-lab) E troca o estádio (BB-10 · laboratório; ?estadio=lab abre no lab, e os sliders do lab também
 // leem a URL: altura, inclinacao, aberturas, largura, raio).
 // claude---(rastro-visao) T troca a fonte do rastro (centro de massa · ponto da ponta; ?rastro=ponta abre na ponta).
@@ -28,6 +29,7 @@ import type { ModoVisual } from './modelos-batalha.ts';
 import { Ciclo } from './vfx/ciclo.ts'; // claude---(vfx)
 import { limiaresDe } from './vfx/niveis.ts';
 import { fonteDaUrl } from './vfx/rastro-fonte.ts'; // claude---(rastro-visao)
+import { Sfx } from './sfx/sfx.ts'; // claude---(sfx-gemini)
 import { Vfx } from './vfx/vfx.ts';
 import { Painel } from './painel.ts'; // claude---(painel)
 
@@ -87,7 +89,8 @@ cena.add(...marcadores, choques.grupo);
 // claude---(vfx) os rastros de linha agora são do Vfx (alimentados no tempo do render)
 if (!dados.vfx) throw new Error('data/vfx/impactos.ts não carregou: ' + dados.erros.join('; '));
 const vfx = new Vfx({ cena, camera, renderer, hemi, sol, limiares: limiaresDe(dados.vfx), cores: CORES, dtContato: CADA_CONTATO * DT });
-vfx.nucleo.aoEvento = (ev) => { if (ev.tipo === 'choque') choques.adicionar({ x: ev.x, y: ev.y, z: ev.z }, { x: ev.nx, y: ev.ny, z: ev.nz }, ev.tick * DT); };
+const sfx = new Sfx(limiaresDe(dados.vfx), window); // claude---(sfx-gemini)
+vfx.nucleo.aoEvento = (ev) => { sfx.aoEvento(ev); if (ev.tipo === 'choque') choques.adicionar({ x: ev.x, y: ev.y, z: ev.z }, { x: ev.nx, y: ev.ny, z: ev.nz }, ev.tick * DT); }; // claude---(sfx-gemini)
 vfx.fonte = fonteDaUrl(location.search); // claude---(rastro-visao)
 const ciclo = new Ciclo();
 
@@ -120,6 +123,7 @@ function lancar(repetir = false): void {
   choques.limpar();
   ciclo.reiniciar(); // claude---(vfx)
   vfx.novaRodada(rodada, ctx);
+  sfx.novaRodada(rodada, ctx.omegaLancador); // claude---(sfx-gemini)
 }
 
 window.addEventListener('keydown', (e) => {
@@ -145,6 +149,7 @@ window.addEventListener('keydown', (e) => {
     indices[e.shiftKey ? 1 : 0] = Number(e.code.slice(5)) - 1;
     lancar();
   }
+  else sfx.tecla(e.code); // claude---(sfx-gemini)
 });
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -160,6 +165,7 @@ function quadro(agora: number): void {
   anterior = agora;
   (sessao ?? ciclo).quadro(real, lento ? 0.1 : 1, pausado, rodada, ctx, vfx.nucleo); // claude---(replay-visao) o replay anda até o último tick
   vfx.aposCiclo(real);
+  sfx.quadro(rodada, pausado, vfx.tRender); // claude---(sfx-gemini)
   vfx.aplicarPoses(beys);
   rodada.mundo.corpos.forEach((c, lado) => {
     const m = marcadores[lado]!;
@@ -168,7 +174,7 @@ function quadro(agora: number): void {
   });
   choques.atualizar(vfx.tRender);
   // claude---(batalha-lab) a primeira linha do HUD diz o estádio; claude---(replay-visao) no replay, a conferência
-  hud.textContent = (sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo }) + painel.linhaHud(); // claude---(painel)
+  hud.textContent = (sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo }) + painel.linhaHud() + sfx.linhaHud(); // claude---(sfx-gemini)
   vfx.antesDeControles();
   controles.update();
   vfx.depoisDeControles();
