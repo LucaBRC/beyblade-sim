@@ -12,15 +12,16 @@ import type { Corpo } from '../../../sim/corpo.ts';
 import { eixo } from '../../../sim/corpo.ts';
 import { GIRO_PURO } from '../../../sim/contensou.ts';
 import { MODELOS } from '../../../sim/tips/index.ts';
+import { fracaoCentroPressao } from '../../../sim/tips/disco.ts'; // claude---(ponta-johnson)
 import type { TipModel } from '../../../sim/tips/tipo.ts';
 
 function pontoNaBorda(c: Corpo, centro: Vec3, n: Vec3): { ponto: Vec3; borda: Vec3; t: number } {
-  const { raio: a, anguloTransicao } = c.spec.ponta;
+  const { raio: a } = c.spec.ponta;
   const u = eixo(c);
   const lateral = sub(n, scale(u, dot(n, u)));
   const s = len(lateral);
   const paraBorda = s > 1e-12 ? scale(lateral, -a / s) : scale(lateral, 0);
-  const t = Math.min(1, s / Math.sin(anguloTransicao));
+  const t = fracaoCentroPressao(c.spec.ponta, c.spec.massa, s); // claude---(ponta-johnson) a lei do disco.ts
   return { ponto: add(centro, scale(paraBorda, t)), borda: add(centro, paraBorda), t };
 }
 

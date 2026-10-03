@@ -9,6 +9,7 @@ import type { Geometria } from './formatos-gerados.ts';
 import { contornoDoBey } from './contorno-bey.ts'; // claude---(content-1b)
 import { arFormato, coeficienteDoAr } from './arrasto-ar.ts'; // claude---(ar-geometrico)
 import { pilhaDasGeometrias } from './pilha-bey.ts'; // claude---(pilha-assento)
+import { rigidezInclinacao } from './rigidez-ponta.ts'; // claude---(ponta-johnson)
 
 interface Contribuicao { m: number; yc: number; I3: number; I1: number }
 
@@ -74,6 +75,7 @@ export function compilarBey(id: string, dados: Dados): BeySpec {
 
   const t = tip.p;
   const chaveTip = (campo: string) => `tips.${t.id}.${campo}`;
+  const raioPonta = resolver(t.raio, chaveTip('raio'), tuning); // claude---(ponta-johnson) o k usa o raio
   return {
     id: bey.id,
     nome: bey.nome,
@@ -81,10 +83,11 @@ export function compilarBey(id: string, dados: Dados): BeySpec {
     massa, I1, I3, l,
     ponta: {
       forma: t.forma,
-      raio: resolver(t.raio, chaveTip('raio'), tuning),
+      raio: raioPonta,
       atrito: resolver(t.atrito, chaveTip('atrito'), tuning),
       raioGiro: resolver(t.raioGiro, chaveTip('raioGiro'), tuning),
-      anguloTransicao: resolver(fisica.anguloTransicaoFlat, 'fisica.anguloTransicaoFlat', tuning),
+      // claude---(ponta-johnson) k = (4/3)·E*·a³ da punção plana inclinada (rigidez-ponta.ts); aposenta o anguloTransicao
+      rigidezInclinacao: rigidezInclinacao(fisica, t.forma, raioPonta, tuning),
       solta: t.solta ?? false,
       // claude---(content-1b) eixo interno só vale na ponta solta; sem dado, 0
       atritoInterno: t.solta && t.atritoInterno ? resolver(t.atritoInterno, chaveTip('atritoInterno'), tuning) : 0,

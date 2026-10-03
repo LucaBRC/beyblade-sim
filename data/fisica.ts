@@ -1,5 +1,5 @@
 // claude---(dados-slice)
-import { faixa, faixaGraus, faixaMm, fisica, fonte } from '../src/content/autoria.ts'; // claude---(f2b-ligar) faixaMm
+import { faixa, faixaMm, fisica, fonte } from '../src/content/autoria.ts'; // claude---(f2b-ligar) faixaMm; claude---(ponta-johnson) sem faixaGraus
 import arcade from './arcade.ts'; // claude---(catalogo)
 import type { Faixa } from '../src/content/autoria.ts';
 
@@ -18,7 +18,8 @@ export default fisica({
   // claude---(ar-geometrico) disco liso de Cochran (src/content/arrasto-ar.ts) × este multiplicador de lâminas e borda
   arFormato: faixa(1, 8, fonte('design', 'multiplicador de formato sobre o disco liso (limite inferior)', 'sem medida: lâminas e borda; a calibração escolhe')),
   restituicao: faixa(0.1, 0.4, fonte('estimativa', 'plástico e borracha contra a tigela')),
-  anguloTransicaoFlat: faixaGraus(1, 3, fonte('estimativa', 'inclinação em que a flat apoia só na borda')),
+  // claude---(ponta-johnson) anguloTransicaoFlat aposentado: a transição face → borda da ponta plana sai da elasticidade
+  // abaixo (k = (4/3)·E*·a³, punção plana inclinada; src/content/rigidez-ponta.ts)
   lancadorRpm: arcade.lancador.rpmMax, // claude---(catalogo) a fonte de verdade é data/arcade.ts (faixaRpm 4000–5500, WBO)
   // claude---(content-1b) seis pares de materiais (chaves de ChavePar em src/sim/materiais.ts)
   materiais: {

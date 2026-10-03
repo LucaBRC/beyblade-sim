@@ -96,8 +96,7 @@ const CHAVES_PAR: readonly ChavePar[] = [
 export const esquemaFisica: z.ZodType<Fisica> = z.strictObject({
   arFormato: esquemaValor, // claude---(ar-geometrico)
   restituicao: restituicaoDePar, // claude---(restituicao-rapier) ponta × estádio
-  anguloTransicaoFlat: esquemaValor,
-  lancadorRpm: esquemaValor,
+  lancadorRpm: esquemaValor, // claude---(ponta-johnson) sem anguloTransicaoFlat (aposentado)
   materiais: z.strictObject(Object.fromEntries(CHAVES_PAR.map((c) => [c, esquemaParMaterial])) as Record<ChavePar, z.ZodType<ParMaterial>>), // claude---(content-1b)
   ...esquemasMacio(esquemaValor), // claude---(f2b-ligar) elasticidade e contatoMacio, opcionais
 });

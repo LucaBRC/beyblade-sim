@@ -28,12 +28,15 @@ describe('manifold: desligado e determinismo', () => {
   // claude---(coice-falso) claude---(f2b-ligar) pin de regressão da integração (trilha/integra2): normal bey × bey do par
   // (coice-falso, rodada 2) + atrito em bloco (f2b-ligar). Só a coice: 5cc6a401 / ef66a603; só o atrito: 4b366543 / a87a4f44;
   // só a disco-chao: 2db63792 / 5210a87d.
+  // claude---(ponta-johnson) física nova de propósito: a ponta plana com o centro de pressão de Johnson (k = (4/3)·E*·a³).
+  // Antes, b9961adc / b751737f. Com a lei antiga equivalente em memória (k = a·m·g/sen 2°) a cena dá 89a1d60f / 9411f465:
+  // a fórmula equivalente arredonda diferente de s/sen θt, então não volta bit a bit (medido uma vez, sem 2ª tentativa).
   it('manifold e warm start desligados: o hash é o do sim sem manifold (master + coice-falso + atrito em bloco)', () => {
     const m = cenaHashDesligado({ manifold: false, warmStart: false });
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('b9961adc');
+    expect(hashMundo(m)).toBe('9e25661e');
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('b751737f');
+    expect(hashMundo(m)).toBe('4281e1d4');
   });
 
   it('padrão (manifold ligado, warm start desligado): duas execuções dão o mesmo hash, e o manifold muda o resultado', () => {

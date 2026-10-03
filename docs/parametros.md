@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **134** parâmetros (beys 42, materiais 24, estadio 50, fisica 3, regras 3, vfx 9, arcade 3).
+Total: **133** parâmetros (beys 42, materiais 24, estadio 50, fisica 2, regras 3, vfx 9, arcade 3).
 
 ## Beys e peças
 
@@ -150,7 +150,6 @@ Coeficientes globais (`data/fisica.ts`).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
-| `fisica.anguloTransicaoFlat` | 0.0349066 | rad | 2 ° [1–3] | [0.0174533, 0.0523599] | estimativa: inclinação em que a flat apoia só na borda | `data/fisica.ts` | sim |
 | `fisica.arFormato` | 2.82843 | – | — | [1, 8] | design: multiplicador de formato sobre o disco liso (limite inferior) | `data/fisica.ts` | sim |
 | `fisica.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: plástico e borracha contra a tigela | `data/fisica.ts` | sim |
 
