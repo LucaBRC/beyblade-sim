@@ -26,6 +26,8 @@ export interface PecaDoManifesto {
   /** o STL imprimível precisa de recentrar (x e z pelo centro da caixa, base em y = 0) */
   readonly recentrar: boolean;
   readonly malhaBorracha?: string;
+  /** claude---(modelos-novos) escala em torno do eixo de giro (h: x e z; v: y), para a fonte com `preparar` por escala (o F:D, malha do X:D) */
+  readonly escala?: { readonly h: number; readonly v: number };
   /**
    * deslocamento em y que leva a peça do quadro dela ao quadro do bey (y = 0 no fundo da ponta), m. claude---(beys-lote-b)
    * "quadro dela" = o do arquivo cru (com recentrar, se marcado): para fonte com baseNoZero, soma a translação.
@@ -51,6 +53,17 @@ function alturaDaRoda(texto: string, id: string): number {
   const calibrado = readdirSync(join(RAIZ, 'data/tuning')).some((f) => readFileSync(join(RAIZ, 'data/tuning', f), 'utf8').includes(`${id}.alturaDaRoda`));
   if (calibrado) throw new Error(`${id}: há calibração de alturaDaRoda em data/tuning; este manifesto só sabe o meio da faixa`);
   return mm / 1000;
+}
+
+/**
+ * claude---(modelos-novos) Fonte de OBJ com `preparar` (o F:D: a malha do X:D escalada só na física) vira a escala que o
+ * Blender aplica à malha crua, para o glb ter o tamanho da física (27,78 mm, não os 37,8 do X:D). A escala sai da razão
+ * das caixas (preparada ÷ crua), a mesma em x e z (`escalarPara`); o y vai em `v`. Sem `preparar`, nada.
+ */
+function escalaDaPeca(f: Fonte): { escala?: { h: number; v: number } } {
+  if (!f.preparar || f.origem.endsWith('.stl')) return {};
+  const a = limites(carregarTriangulos(f)), b = limites(carregarTriangulos({ id: f.id, origem: f.origem }));
+  return { escala: { h: (a.max[0] - a.min[0]) / (b.max[0] - b.min[0]), v: (a.max[1] - a.min[1]) / (b.max[1] - b.min[1]) } };
 }
 
 export function manifestoDoBey(id: string): ManifestoDoBey {
@@ -85,7 +98,8 @@ export function manifestoDoBey(id: string): ManifestoDoBey {
   return {
     bey: id,
     pecas: categorias.map((c, i) => ({
-      id: ids[c]!, categoria: c, arquivo: join(ACERVO, fontes[i]!.origem), recentrar: fontes[i]!.preparar !== undefined && fontes[i]!.origem.endsWith('.stl'), // claude---(integra-modelos) a escala do F:D saiu: ele tem malha própria
+      id: ids[c]!, categoria: c, arquivo: join(ACERVO, fontes[i]!.origem), recentrar: fontes[i]!.preparar !== undefined && fontes[i]!.origem.endsWith('.stl'), // claude---(modelos-novos) OBJ com preparar é escala
+      ...escalaDaPeca(fontes[i]!),
       ...(fontes[i]!.malhaBorracha !== undefined ? { malhaBorracha: fontes[i]!.malhaBorracha } : {}),
       // claude---(pilha-assento) claude---(beys-lote-b) o Blender abre o OBJ cru: a translação do baseNoZero vai junto no dyM
       dyM: ((mm[c] as number) + deslocamentoYMm(fontes[i]!)) / 1000, // claude---(sistema-4d) sem track, não há mm.track nem a categoria

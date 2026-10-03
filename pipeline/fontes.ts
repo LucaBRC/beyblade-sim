@@ -2,8 +2,9 @@
 // Malhas do acervo que viram geometria do jogo (data/geometria/<id>.gerado.ts).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { juntar, lerObj, lerStl, limites, recentrar, transformar } from './malha.ts'; // claude---(beys-lote-b) limites, transformar
+import { juntar, lerObj, lerStl, limites, recentrar, transformar } from './malha.ts'; // claude---(sistema-4d) claude---(beys-lote-b) limites, transformar
 import type { Malha } from './malha.ts';
+import { escalarPara } from './escalar.ts';
 
 export const ACERVO = process.env.BEY_ACERVO ?? 'D:/beyblade/acervo';
 
@@ -31,10 +32,9 @@ export interface Fonte {
 
 const parte = (id: string, pasta: string): Fonte => ({ id, origem: `dump-3ds/obj/parts/${pasta}/${pasta}.obj` });
 
-// claude---(integra-modelos) malha feita no Blender para a física (acervo/modelagem/fisica/<pasta>/<arquivo>.stl): sólido
-// fechado em mm, Y para cima, fundo em y = 0 e eixo de giro em x = z = 0, então entra crua (sem `preparar`). A massa vem
-// do dado (Fandom/Beywiki), nunca do volume da malha; a malha dá forma, contorno, centro e distribuição de inércia.
+// claude---(integra-modelos) malha do Blender para a física (acervo/modelagem/fisica/<pasta>/<arquivo>.stl), crua: mm, Y para cima, fundo em y = 0, eixo em x = z = 0; a massa vem do dado, a malha dá forma, contorno e inércia
 const modelagem = (id: string, pasta: string, arquivo = id): Fonte => ({ id, origem: `modelagem/fisica/${pasta}/${arquivo}.stl` });
+const FD_LARGURA_MM = 27.78, FD_ALTURA_MM = 21.18; // claude---(sistema-4d) F:D pela Beywiki (Big_Bang_Pegasis_F:D): "Full Width 27.78 mm", "Full Height 21.18 mm"
 
 /**
  * A malha imprimível (STL do Thingiverse) já vem com Y para cima e a face de contato embaixo:
@@ -154,12 +154,12 @@ export const FONTES: readonly Fonte[] = [
   parte('fo-nemesis', 'FO_Nemesis'),
   { ...parte('bo-x-d', 'BO_X_D'), fundo4d: true },
   // claude---(sistema-4d) do Big Bang Pegasis F:D: roda Cosmic (MW_Cosmic_m: metal + PC Frame numa malha só, fechada),
-  // Energy Ring e face Pegasis III, e o fundo F:D, que o dump não tem: claude---(integra-modelos) a malha do Blender,
-  // 27,98 × 21,18 mm, sólido de revolução sem os vazios internos (o volume sai maior que o real; a massa é a do dado)
+  // Energy Ring e face Pegasis III, e o fundo F:D, que o dump não tem: a malha do X:D na medida do F:D (escalarPara)
   parte('mw-cosmic', 'MW_Cosmic_m'),
   parte('cw-pegasus-iii', 'CW_Pegasis3'),
   parte('fo-pegasus-iii', 'FO_Pegasus_4D'),
-  { ...modelagem('bo-f-d', 'big-bang-pegasis-f-d', 'fd-completo'), fundo4d: true }, // claude---(integra-modelos)
+  // claude---(integra-modelos) a F:D volta ao X:D escalado: o dono reprovou a F:D do Blender (03-10); entra a do Big Bang refeito
+  { ...parte('bo-f-d', 'BO_X_D'), preparar: (m) => escalarPara(m, FD_LARGURA_MM, FD_ALTURA_MM), fundo4d: true },
   // claude---(integra-modelos) Sol Blaze V145AS, todo feito no Blender (o dump não tem): o bo-as leva a AS inteira (a ponta e o
   // anel solto); o tr-v145 leva a placa do modo na pose da malha
   modelagem('mw-sol', 'sol-blaze'),
@@ -171,8 +171,9 @@ export const FONTES: readonly Fonte[] = [
 
 /**
  * Todos os triângulos da fonte (todos os objetos do OBJ juntos), já preparados, em mm. Com `objeto`,
- * só a malha com esse nome (erro se não existir). O `preparar` roda igual (claude---(integra-modelos) hoje só a RF, STL,
- * tem). Um `recentrar` pela caixa, aplicado só a uma submalha, a deslocaria em relação à peça.
+ * só a malha com esse nome (erro se não existir). O `preparar` roda igual; das fontes de OBJ só o bo-f-d tem
+ * `preparar` (claude---(sistema-4d) a escala sai da caixa da malha inteira, sem `objeto`). Um `recentrar` ou uma escala
+ * pela caixa, aplicados só a uma submalha, a deslocariam em relação à peça.
  */
 export function carregarTriangulos(f: Fonte, objeto?: string): Float64Array {
   let bruto = lerMalhas(f);
