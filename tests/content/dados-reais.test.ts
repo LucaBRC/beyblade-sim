@@ -14,24 +14,30 @@ const alturasProntas = existsSync(join(raiz, 'data', 'estadios', 'bb10.alturas.g
 const mm = (x: number) => x * 1000;
 
 describe('dados reais do slice', () => {
-  it('os 27 contornos gerados carregam; só a L-Drago II tem borracha', async () => { // claude---(beys-novos)
+  it('os 50 contornos gerados carregam; só a L-Drago II e o R145 têm borracha', async () => { // claude---(beys-lote-a) claude---(beys-lote-b)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros.filter((e) => e.startsWith('data/contornos/'))).toEqual([]);
     expect([...dados.contornos.keys()].sort()).toEqual([
-      'cw-bull', 'cw-eagle', 'cw-l-drago-ii', 'cw-leone', 'cw-libra', 'cw-pegasus', 'cw-pegasus-ii', 'cw-sagittario', 'cw-unicorno',
-      'cw-wolf',
-      'mw-dark', 'mw-earth', 'mw-flame', 'mw-galaxy', 'mw-meteo', 'mw-ray', 'mw-rock', 'mw-storm',
-      'tr-105', 'tr-145', 'tr-c145', 'tr-d125', 'tr-df145', 'tr-h145', 'tr-lw105', 'tr-t125', 'tr-w105',
+      'cw-aquario', 'cw-aries', 'cw-bull', 'cw-capricorn', 'cw-destroyer', 'cw-eagle', 'cw-fireblaze', 'cw-horuseus',
+      'cw-kerbecs', 'cw-l-drago-ii', 'cw-lacerta', 'cw-leone', 'cw-libra', 'cw-pegasus', 'cw-pegasus-ii', 'cw-sagittario',
+      'cw-scorpio', 'cw-unicorno', 'cw-wolf', 'cw-zurafa', 'mw-burn', 'mw-dark', 'mw-earth', 'mw-flame', 'mw-galaxy',
+      'mw-gravity', 'mw-hades', 'mw-meteo', 'mw-ray', 'mw-rock', 'mw-storm', 'mw-thermal', 'mw-vulcan', 'tr-100', 'tr-105',
+      'tr-135', 'tr-145', 'tr-ad145', 'tr-bd145', 'tr-c145', 'tr-d125', 'tr-df145', 'tr-ed145', 'tr-h145', 'tr-lw105',
+      'tr-m145', 'tr-r145', 'tr-t125', 'tr-w105', 'tr-wa130',
     ]);
-    expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id)).toEqual(['cw-l-drago-ii']);
+    expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id).sort()).toEqual(['cw-l-drago-ii', 'tr-r145']);
   });
 
-  it.skipIf(!prontas)('carrega sem erros e os 10 beys compilam dentro das faixas físicas', async () => { // claude---(earth-eagle)
+  it.skipIf(!prontas)('carrega sem erros e os 20 beys compilam dentro das faixas físicas', async () => { // claude---(beys-lote-a) claude---(beys-lote-b)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros).toEqual([]);
-    expect([...dados.beys.keys()].sort()).toEqual([ // claude---(earth-eagle)
-      'dark-bull-h145sd', 'dark-wolf-df145fs', 'earth-eagle-145wd', 'flame-libra-t125es', 'flame-sagittario-c145s', 'galaxy-pegasus-w105r2f',
-      'meteo-l-drago-lw105lf', 'ray-unicorno-d125cs', 'rock-leone-145wb', 'storm-pegasus-105rf']);
+    expect([...dados.beys.keys()].sort()).toEqual([
+      'burn-fireblaze-135ms', 'dark-bull-h145sd', 'dark-wolf-df145fs', 'earth-eagle-145wd', 'flame-libra-t125es',
+      'flame-sagittario-c145s', 'galaxy-pegasus-w105r2f', 'gravity-destroyer-ad145wd', 'hades-kerbecs-bd145ds',
+      'meteo-l-drago-lw105lf', 'ray-unicorno-d125cs', 'rock-aries-ed145b', 'rock-leone-145wb', 'rock-scorpio-t125jb',
+      'rock-zurafa-r145wb', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
+      'thermal-lacerta-wa130hf', 'vulcan-horuseus-145d',
+    ]);
 
     const linhas = ['bey | m g | I3 kg·m² | I1 kg·m² | l mm | raio mm | base mm'];
     const casos = [...dados.beys.values()].map((bey) => {
@@ -56,9 +62,13 @@ describe('dados reais do slice', () => {
     for (const { spec, somaPecas } of casos) {
       expect(Math.abs(spec.massa - somaPecas) * 1000).toBeLessThan(0.01);
       expect(spec.massa * 1000).toBeGreaterThan(34);
-      expect(spec.massa * 1000).toBeLessThan(41);
+      // claude---(beys-lote-b) tetos de dado (não de física), subidos com o OK do dono (03-10-2026) para os pesados da saga
+      // Metal: o Hades Kerbecs BD145DS soma 52,8 g pela Fandom (Fusion Wheel - Hades 39,6; Spin Track - Boost Disk 145 8;
+      // Energy Ring - Kerbecs 3,5; Face Bolt - Kerbecs 1; Performance Tip - Defense Spike 0,7) e dá I3 1,73e-5. Teto de
+      // 60 g (era 41) e de I3 2,0e-5 (era 1,5e-5): ~14% de folga sobre o Hades; o I3 de um bey de 60 g com o raio dele seria 1,96e-5.
+      expect(spec.massa * 1000).toBeLessThan(60);
       expect(spec.I3).toBeGreaterThan(6e-6);
-      expect(spec.I3).toBeLessThan(1.5e-5);
+      expect(spec.I3).toBeLessThan(2.0e-5);
       expect(spec.I1).toBeGreaterThan(3e-6);
       expect(spec.I1).toBeLessThan(1.2e-5);
       expect(mm(spec.l)).toBeGreaterThan(14);

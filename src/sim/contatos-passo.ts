@@ -26,7 +26,8 @@ import type { RotuloContato } from './fatos-contato.ts';
 // claude---(arena-lab) parede analítica do estádio de laboratório (só existe num chão criado por chao-lab.ts)
 import { paredeDoChao } from './chao-lab.ts';
 import { contatosParede } from './contato-parede.ts';
-import { escalarGiroPonta, limitarChoque, SEM_ARCADE, type RegrasArcade } from './arcade.ts'; // claude---(arcade-choque)
+import { SEM_ARCADE, type RegrasArcade } from './arcade.ts';
+import { limitarChoque } from './arcade-contatos.ts'; // claude---(arcade-choque)
 
 export interface ParDoPasso extends Grupo {
   readonly i: number;
@@ -70,9 +71,8 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
   const parede = paredeDoChao(m.chao); // claude---(arena-lab) null no BB-10: nada muda
   for (const c of ativos) {
     const ponta = contatoDaPonta(c, m.chao);
-    // claude---(arcade-choque) escala do atrito de giro (sem regra, o mesmo objeto) dentro do push abaixo
     if (ponta) {
-      indicePonta.set(c, contatos.push(escalarGiroPonta(ponta, m.arcade ?? SEM_ARCADE)) - 1);
+      indicePonta.set(c, contatos.push(ponta) - 1);
       if (emitir) rotulos[contatos.length - 1] = { par: 'ponta-chao', materiais: [materialDaPonta(c), 'plastico'] };
     }
     let rodas: ContatoRoda[];
@@ -116,7 +116,7 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
       }
       marcarParMacio(contatos, inicio); // claude---(f2b-ligar)
       limitarChoque(contatos, inicio, m.arcade ?? SEM_ARCADE, dt); // claude---(arcade-choque) sem regras, não faz nada
-      const par ={ chave: i * n + j, i, j, inicio, fim: contatos.length, materiais: pontos.map((p) => p.materiais) };
+      const par = { chave: i * n + j, i, j, inicio, fim: contatos.length, materiais: pontos.map((p) => p.materiais) };
       pares.push(par);
       grupos.push(par);
       if (multi) corrigir.push(pontos.reduce((x, y) => (y.contato.profundidade > x.contato.profundidade ? y : x)).contato);

@@ -36,6 +36,7 @@ import { fatosDeContato, validarFatosContato } from './fatos-contato.ts';
 import type { FatosContato } from './fatos-contato.ts';
 // claude---(arcade-choque) regras arcade (só a batalha liga) e o lançamento fora do mundo
 import { numerosArcade, regrasArcade, type RegrasArcade } from './arcade.ts';
+import { ganchosDeGiro } from './arcade-contatos.ts';
 import { lancar } from './lancar.ts';
 
 export const DT = 1 / 2000;
@@ -123,21 +124,25 @@ export function passo(m: Mundo): Fato[] {
   const emitir = m.fatosContato !== undefined && m.tick % m.fatosContato.cada === 0;
   const coleta = coletarContatos(m, ativos, m.dt, emitir);
   const { contatos, indicePonta } = coleta;
+  // claude---(arcade-choque) só com as regras: o impulso pedido sem teto (VFX) e a devolução do giro (ponta, pancada)
+  const livres = m.arcade.forcaChoque === null ? undefined : ([] as number[]);
+  const extra = { ...(livres ? { livres } : {}), ...ganchosDeGiro(m.arcade) };
   let impulsos: number[], aquecimento: readonly (Aquecimento | null)[] = [];
-  if (m.contato.manifold || m.contato.warmStart) ({ impulsos, cache: m.cacheContatos, aquecimento } = resolverManifold(contatos, coleta.grupos, m.cacheContatos, m.contato, m.dt, m.diagnostico));
-  else impulsos = resolverContatos(contatos, m.dt);
+  if (m.contato.manifold || m.contato.warmStart) ({ impulsos, cache: m.cacheContatos, aquecimento } = resolverManifold(contatos, coleta.grupos, m.cacheContatos, m.contato, m.dt, m.diagnostico, extra));
+  else impulsos = resolverContatos(contatos, m.dt, extra);
   m.ultimoPasso = { coleta, impulsos, aquecimento };
   const agora = new Set<number>();
   for (const p of coleta.pares) {
     // o impulso do par é a soma dos pontos; os materiais, os do ponto que mais empurrou
-    let jn = 0, dominante = p.inicio;
+    let jn = 0, dominante = p.inicio, livre = 0;
     for (let k = p.inicio; k < p.fim; k++) {
       jn += impulsos[k] as number;
+      if (livres) livre += livres[k] as number; // claude---(arcade-choque)
       if ((impulsos[k] as number) > (impulsos[dominante] as number)) dominante = k;
     }
     if (jn <= 0) continue;
     agora.add(p.chave);
-    if (!m.emContato.has(p.chave)) fatos.push({ tick: m.tick, tipo: 'choque', a: p.i, b: p.j, impulso: jn, materiais: p.materiais[dominante - p.inicio]! });
+    if (!m.emContato.has(p.chave)) fatos.push({ tick: m.tick, tipo: 'choque', a: p.i, b: p.j, impulso: jn, ...(livres ? { impulsoLivre: livre } : {}), materiais: p.materiais[dominante - p.inicio]! });
   }
   m.emContato = agora;
   // claude---(fatos-contato) o único ponto de extração: depois do solver, antes de integrar (um fato por ponto ativo)

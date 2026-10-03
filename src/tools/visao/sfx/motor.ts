@@ -1,0 +1,195 @@
+// claude---(sfx-gemini)
+import type { ManifestoSfx } from './manifesto.ts';
+import { type EstadoVolume, ESTADO_VOLUME_INICIAL, calcularGanhoEfetivo } from './volume.ts';
+
+const MAX_VOZES = 24;
+
+export interface ControleLoop {
+  definir(ganho: number, taxa: number): void;
+  parar(): void;
+}
+
+export class MotorSfx {
+  private contexto: AudioContext | null = null;
+  private ganhoMestre: GainNode | null = null;
+  
+  private manifesto: ManifestoSfx | null = null;
+  private buffersBrutos = new Map<string, ArrayBuffer>();
+  private decodificados = new Map<string, AudioBuffer>();
+  
+  private vozesAtivas = new Set<AudioBufferSourceNode>();
+  private decodificando = false;
+  private avisouSemManifesto = false;
+  private estadoVolumeAtual = ESTADO_VOLUME_INICIAL;
+  private carregamentoConcluido = false;
+
+  get pronto(): boolean {
+    return this.contexto !== null && 
+           this.carregamentoConcluido && 
+           this.buffersBrutos.size === 0 && 
+           !this.decodificando;
+  }
+
+  instalarDesbloqueio(alvo: Window): void {
+    const destravar = () => {
+      if (!this.contexto) {
+        this.contexto = new AudioContext();
+        this.ganhoMestre = this.contexto.createGain();
+        this.ganhoMestre.gain.value = calcularGanhoEfetivo(this.estadoVolumeAtual);
+        this.ganhoMestre.connect(this.contexto.destination);
+      }
+      if (this.contexto.state === 'suspended') {
+        this.contexto.resume().catch(() => {});
+      }
+      void this.tentarDecodificarTudo();
+      alvo.removeEventListener('pointerdown', destravar);
+      alvo.removeEventListener('keydown', destravar);
+    };
+    alvo.addEventListener('pointerdown', destravar);
+    alvo.addEventListener('keydown', destravar);
+  }
+
+  async carregar(): Promise<void> {
+    try {
+      const res = await fetch('/sfx/manifesto.json');
+      if (!res.ok) throw new Error('Manifesto não encontrado');
+      this.manifesto = (await res.json()) as ManifestoSfx;
+    } catch {
+      if (!this.avisouSemManifesto) {
+        console.warn('SFX: manifesto não encontrado (rode npm run sfx para ativar o som)');
+        this.avisouSemManifesto = true;
+      }
+      this.carregamentoConcluido = true;
+      return;
+    }
+
+    if (!this.manifesto) {
+      this.carregamentoConcluido = true;
+      return;
+    }
+    
+    const promessas = Object.entries(this.manifesto).map(async ([nome, info]) => {
+      try {
+        const resp = await fetch(info.url);
+        if (resp.ok) {
+          const buffer = await resp.arrayBuffer();
+          this.buffersBrutos.set(nome, buffer);
+        }
+      } catch {
+        console.warn(`SFX: falha ao carregar som ${nome}`);
+      }
+    });
+    
+    await Promise.allSettled(promessas);
+    this.carregamentoConcluido = true;
+    void this.tentarDecodificarTudo();
+  }
+
+  private async tentarDecodificarTudo(): Promise<void> {
+    if (!this.contexto || this.decodificando) return;
+    this.decodificando = true;
+    
+    while (this.buffersBrutos.size > 0) {
+      const [nome, bruto] = this.buffersBrutos.entries().next().value as [string, ArrayBuffer];
+      this.buffersBrutos.delete(nome);
+      try {
+        const audioBuffer = await this.contexto.decodeAudioData(bruto);
+        this.decodificados.set(nome, audioBuffer);
+      } catch (e) {
+        console.warn(`SFX: erro ao decodificar ${nome}`, e);
+      }
+    }
+    
+    this.decodificando = false;
+  }
+
+  definirVolume(estado: EstadoVolume): void {
+    this.estadoVolumeAtual = estado;
+    if (!this.contexto || !this.ganhoMestre) return;
+    const efetivo = calcularGanhoEfetivo(estado);
+    const agora = this.contexto.currentTime;
+    this.ganhoMestre.gain.setTargetAtTime(efetivo, agora, 0.05);
+  }
+
+  tocar(nome: string, params: { volume: number; taxa: number }): void {
+    if (!this.contexto || !this.ganhoMestre || this.vozesAtivas.size >= MAX_VOZES) return;
+    const buffer = this.decodificados.get(nome);
+    const info = this.manifesto?.[nome];
+    if (!buffer || !info) return;
+
+    const fonte = this.contexto.createBufferSource();
+    fonte.buffer = buffer;
+    fonte.playbackRate.value = info.pitch * params.taxa;
+
+    const ganho = this.contexto.createGain();
+    ganho.gain.value = params.volume;
+
+    fonte.connect(ganho);
+    ganho.connect(this.ganhoMestre);
+
+    this.vozesAtivas.add(fonte);
+    fonte.onended = () => {
+      this.vozesAtivas.delete(fonte);
+      fonte.disconnect();
+      ganho.disconnect();
+    };
+
+    fonte.start();
+  }
+
+  loop(nome: string): ControleLoop | null {
+    if (!this.contexto || !this.ganhoMestre) return null;
+    const buffer = this.decodificados.get(nome);
+    const info = this.manifesto?.[nome];
+    if (!buffer || !info) return null;
+
+    const fonte = this.contexto.createBufferSource();
+    fonte.buffer = buffer;
+    fonte.loop = true;
+    
+    const ganho = this.contexto.createGain();
+    ganho.gain.value = 0;
+    fonte.playbackRate.value = info.pitch;
+
+    fonte.connect(ganho);
+    ganho.connect(this.ganhoMestre);
+    
+    this.vozesAtivas.add(fonte);
+    fonte.onended = () => {
+      this.vozesAtivas.delete(fonte);
+      fonte.disconnect();
+      ganho.disconnect();
+    };
+    
+    fonte.start();
+
+    return {
+      definir: (novoGanho: number, novaTaxa: number) => {
+        if (!this.contexto) return;
+        const agora = this.contexto.currentTime;
+        ganho.gain.setTargetAtTime(novoGanho, agora, 0.05);
+        fonte.playbackRate.setTargetAtTime(info.pitch * novaTaxa, agora, 0.05);
+      },
+      parar: () => {
+        if (!this.contexto) return;
+        const agora = this.contexto.currentTime;
+        ganho.gain.setTargetAtTime(0, agora, 0.02);
+        setTimeout(() => {
+          try { fonte.stop(); } catch {}
+        }, 100);
+      }
+    };
+  }
+
+  pararTudo(): void {
+    for (const voz of this.vozesAtivas) {
+      try {
+        voz.stop();
+      } catch {}
+    }
+    this.vozesAtivas.clear();
+  }
+
+  suspender(): void { void this.contexto?.suspend(); }
+  retomar(): void { if (this.contexto?.state === 'suspended') void this.contexto.resume(); }
+}

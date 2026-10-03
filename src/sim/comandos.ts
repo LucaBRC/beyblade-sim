@@ -63,6 +63,9 @@ export type Fato =
    */
   | {
       readonly tick: number; readonly tipo: 'choque'; readonly a: number; readonly b: number;
+      /** claude---(arcade-choque) N·s: com a força do choque arcade, o impulso que a batida pediria sem o teto (o VFX
+       *  classifica por ele); ausente sem a regra (= impulso) */
+      readonly impulsoLivre?: number;
       readonly impulso: number; readonly materiais: readonly [Material, Material];
     }
   // claude---(fatos-contato)

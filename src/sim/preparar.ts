@@ -50,6 +50,9 @@ export interface Preparado { // claude---(manifold) exportado para os ganchos (b
   /** pares com ponto macio: alvo da restituição feita depois das passadas (restituir.ts): −e·vn0 se o ponto se
    *  aproximava (> 0 dispara), senão min(0, −vn0), o teto de Stewart. Fora deles, 0 */
   readonly salto: number;
+  // claude---(arcade-choque) orçamento do par (impulsos.ts): os pontos do par e o impulso normal pedido sem o teto
+  irmaos?: Preparado[];
+  jnLivre: number;
 }
 
 export function velocidadeRelativa(p: Preparado): Vec3 {
@@ -76,7 +79,7 @@ export function preparar(k: ContatoImpulso, dt: number): Preparado {
   const p: Preparado = {
     k, rA, rB, t1, t2, mn: massaEfetiva(n), m1: massaEfetiva(t1), m2: massaEfetiva(t2), mGiro, alvo: 0,
     k12: acoplamentoK12(a, b, rA, rB, t1, t2), // claude---(f2b-ligar)
-    fator: 1, raioGiro: k.raioGiro, jn: 0, j1: 0, j2: 0, js: 0, mac: RIGIDO, salto: 0,
+    fator: 1, raioGiro: k.raioGiro, jn: 0, j1: 0, j2: 0, js: 0, mac: RIGIDO, salto: 0, jnLivre: 0,
   };
 
   const v0 = velocidadeRelativa(p);
@@ -90,7 +93,6 @@ export function preparar(k: ContatoImpulso, dt: number): Preparado {
     fator = f.forca;
     raioGiro = Math.min(k.contensou.raio * f.giro, k.contensou.tetoGiro);
   }
-  if (k.escalaGiro !== undefined) raioGiro *= k.escalaGiro; // claude---(arcade-choque) sem a regra, nada muda
   // claude---(f2b-ligar) ponto macio penetrando: a mola dá o alvo (sem quique nem Baumgarte). Especulativo, rígido com
   // alvo s/h (spec F2b §5.2, como o Box2D); no par com algum ponto macio, nenhum ponto quica no especulativo (senão o
   // metal quica antes de a borracha encostar: tests/sim/macio-especulativo.test.ts)
