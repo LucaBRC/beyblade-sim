@@ -1,0 +1,133 @@
+// claude---(selecao-hud)
+// A ligação da tela de batalha com a seleção (S), a transição de 2 s, o HUD novo e o texto técnico (H). O main.ts só
+// chama: aoLancar a cada rodada, quadro a cada quadro, e respeita `bloqueia` (seleção ou transição abertas = pausa).
+// Parâmetros de URL: ?a=<id>&b=<id> (o par; os dois válidos pulam a seleção), ?selecao=1 (abre mesmo com o par),
+// ?comparar=1 (abre com a comparação Tab), ?tecnico=1 (o texto técnico do H já aberto).
+import type { Dados } from '../../content/carregar.ts';
+import { proximoEstadio } from './ciclo-estadio.ts';
+import type { Rodada } from './batalha.ts';
+import { HudNovo } from './hud/hud-tela.ts';
+import type { ModosDaBatalha } from './modos-visao.ts';
+import { escolhaDaUrl, escolhaDoBey } from './selecao/escolha.ts';
+import type { Escolha } from './selecao/escolha.ts';
+import { Historico } from './selecao/historico.ts';
+import { TelaSelecao } from './selecao/tela.ts';
+import { Transicao } from './selecao/transicao.ts';
+import type { LimiaresVfx } from './vfx/niveis.ts';
+
+export interface LigacaoInterface {
+  readonly dados: Dados;
+  readonly ids: readonly string[];
+  /** [vermelho, azul], o mesmo array das teclas 1–9 e da janela arcade */
+  readonly indices: [number, number];
+  readonly modos: ModosDaBatalha;
+  readonly limiares: LimiaresVfx;
+  readonly hudTexto: HTMLElement;
+  estadioAtual(): string;
+  rotuloEstadio(): string;
+  /** troca o estádio (sem lançar) */
+  irParaEstadio(id: string): void;
+  lancar(repetir?: boolean): void;
+  replay(): boolean;
+  /** digitando num campo (painel F1, sliders): as teclas não são da interface */
+  digitando(e: KeyboardEvent): boolean;
+}
+
+const FIM: Readonly<Record<string, string>> = { 'ring-out': 'ring out', 'sleep-out': 'sleep out', empate: 'empate' };
+
+export class InterfaceBatalha {
+  private readonly l: LigacaoInterface;
+  private readonly busca: URLSearchParams;
+  private readonly hud: HudNovo;
+  private readonly transicao = new Transicao();
+  private readonly historico = new Historico();
+  private tela: TelaSelecao | null = null;
+  private rodada: Rodada | null = null;
+  private registrada: Rodada | null = null;
+  private parDaRodada = '';
+  private numero = 0;
+
+  constructor(l: LigacaoInterface, busca: URLSearchParams) {
+    this.l = l;
+    this.busca = busca;
+    this.hud = new HudNovo(l.limiares);
+    document.body.append(this.hud.raiz, this.transicao.raiz);
+    if (busca.get('tecnico') === '1') document.body.classList.add('tecnico');
+    [busca.get('a'), busca.get('b')].forEach((v, lado) => {
+      const e = escolhaDaUrl(l.dados, v);
+      if (e) l.indices[lado as 0 | 1] = l.ids.indexOf(e.origem);
+    });
+    window.addEventListener('keydown', (e) => this.tecla(e), true); // captura: antes das teclas da batalha
+  }
+
+  /** Seleção ou transição na frente: a batalha fica pausada e sem teclas. */
+  get bloqueia(): boolean { return (this.tela?.aberta ?? false) || this.transicao.ativa; }
+
+  /** Depois da primeira rodada: abre a seleção se a URL não trouxe o par (nunca no replay). */
+  iniciar(): void {
+    if (this.l.replay()) return;
+    const par = escolhaDaUrl(this.l.dados, this.busca.get('a')) && escolhaDaUrl(this.l.dados, this.busca.get('b'));
+    if (!par || this.busca.get('selecao') === '1' || this.busca.get('comparar') === '1') this.abrir(this.busca.get('comparar') === '1');
+  }
+
+  aoLancar(r: Rodada, ids: readonly [string, string]): void {
+    this.rodada = r;
+    const par = `${ids[0]}|${ids[1]}|${this.l.estadioAtual()}`;
+    this.numero = par === this.parDaRodada ? this.numero + 1 : 1;
+    this.parDaRodada = par;
+    this.hud.novaRodada(r, [this.l.dados.beys.get(ids[0])?.tipo ?? null, this.l.dados.beys.get(ids[1])?.tipo ?? null]);
+  }
+
+  quadro(tecnico: string, pausado: boolean, lento: boolean): void {
+    const r = this.rodada;
+    if (!r) return;
+    if (this.l.hudTexto.textContent !== tecnico) this.l.hudTexto.textContent = tecnico;
+    document.body.classList.add('hud-novo');
+    const modos = this.l.replay() ? ['', ''] as const : this.l.modos.nomes(this.l.dados, this.par());
+    this.hud.quadro({ rodada: r, modos, estadio: this.l.rotuloEstadio(), numero: this.numero, placar: null, pontosParaVencer: this.l.dados.regras?.pontosParaVencer ?? 3, pausado, lento });
+    if (r.resultado && this.registrada !== r && !this.l.replay()) {
+      this.registrada = r;
+      const v = r.resultado.vencedor;
+      this.historico.registrar({ escolhas: this.par().map((id) => escolhaDoBey(this.l.dados, id)) as [Escolha, Escolha], estadio: this.l.estadioAtual(),
+        resultado: `${v === null ? 'empate' : v === 0 ? 'vermelho' : 'azul'} · ${FIM[r.resultado.finalizacao]}` });
+    }
+  }
+
+  private par(): [string, string] { return [this.l.ids[this.l.indices[0]]!, this.l.ids[this.l.indices[1]]!]; }
+
+  private abrir(comparar = false): void {
+    this.tela ??= this.criarTela();
+    document.body.append(this.tela.raiz);
+    this.tela.abrir(this.par(), this.l.estadioAtual(), comparar); // lê `indices`: a janela J pode ter trocado o par
+  }
+
+  private criarTela(): TelaSelecao {
+    const estadios = ['bb10'];
+    const labs = [...this.l.dados.laboratorios.keys()];
+    for (let e = proximoEstadio('bb10', labs); e !== 'bb10'; e = proximoEstadio(e, labs)) estadios.push(e);
+    return new TelaSelecao({ dados: this.l.dados, ids: this.l.ids, estadios, modos: this.l.modos, historico: this.historico,
+      confirmar: (par, estadio) => this.confirmar(par, estadio), fechar: () => this.tela?.fechar() });
+  }
+
+  /** LANÇAR: par e estádio, rodada nova (semente nova) e a transição de 2 s por cima, com a batalha pausada. */
+  private confirmar(par: readonly [Escolha, Escolha], estadio: string): void {
+    const tela = this.tela;
+    if (!tela || this.transicao.ativa) return;
+    const modos = tela.nomesDosModos();
+    tela.fechar();
+    par.forEach((e, lado) => { this.l.indices[lado as 0 | 1] = this.l.ids.indexOf(e.origem); }); // hoje o sim compila pelo bey de origem
+    if (estadio !== this.l.estadioAtual()) this.l.irParaEstadio(estadio);
+    this.l.lancar();
+    const f = (e: Escolha) => tela.fichas.get(e.origem)!;
+    this.transicao.mostrar(f(par[0]), f(par[1]), this.l.rotuloEstadio(), modos, () => {});
+  }
+
+  private tecla(e: KeyboardEvent): void {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.code === 'F12' || this.l.digitando(e)) return;
+    const engolir = (): void => { e.preventDefault(); e.stopImmediatePropagation(); };
+    if (this.transicao.ativa) return engolir();
+    if (this.tela?.aberta) { engolir(); this.tela.tecla(e); return; }
+    if (e.code === 'KeyH') { engolir(); document.body.classList.toggle('tecnico'); }
+    else if ((e.code === 'KeyS' || e.code === 'Escape') && !this.l.replay() && this.rodada) { engolir(); this.abrir(); }
+  }
+}

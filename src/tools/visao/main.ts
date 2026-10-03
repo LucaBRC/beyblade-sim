@@ -27,6 +27,7 @@ import { GiroVisual } from './giro-visual.ts'; // claude---(giro-visual)
 import { montarPalco } from './palco-batalha.ts'; // claude---(main-enxuto)
 import { CanalArcade } from './canal-arcade.ts'; // claude---(janela-arcade)
 import { ModosDaBatalha } from './modos-visao.ts'; // claude---(sistema-4d) K / Shift+K ciclam o modo (4D, dual-spin) do vermelho / azul
+import { InterfaceBatalha } from './interface-batalha.ts'; // claude---(selecao-hud) seleção (S), transição, HUD novo e texto técnico (H)
 
 const CORES = [0xe0504a, 0x5a8dee] as const;
 
@@ -93,6 +94,10 @@ const sementeNova = (): number => (crypto.getRandomValues(new Uint32Array(1))[0]
 let semente = Number(new URLSearchParams(location.search).get('semente') ?? sementeNova()); // claude---(visao-glb) ?semente=N repete uma rodada (capturas)
 let sessao: SessaoReplay | null = null; // claude---(replay-visao) ?replay=<nome>
 const canal = new CanalArcade({ painel, ids, indices, lancar, semente: () => semente, replay: () => sessao !== null }, dados); // claude---(janela-arcade) J abre a janela
+// claude---(selecao-hud) troca de estádio da tecla E e da seleção (sem lançar)
+const irParaEstadio = (id: string): void => { modoEstadio = id; remontarEstadio(dadosAtuais); enquadrar(); mostrarPainelLab(); };
+const ui = new InterfaceBatalha({ dados, ids, indices, modos: modos4d, limiares: limiaresDe(dados.vfx), hudTexto: hud, estadioAtual: () => modoEstadio, rotuloEstadio: () => estadio.rotulo,
+  irParaEstadio, lancar, replay: () => sessao !== null, digitando: (e) => painel.digitando(e) }, busca); // claude---(selecao-hud)
 
 function lancar(repetir = false): void {
   if (sessao) { rodada = sessao.nova(); ctx = sessao.ctx; } // claude---(replay-visao) o replay recomeça do zero, com os dados de data/
@@ -112,6 +117,7 @@ function lancar(repetir = false): void {
   vfx.novaRodada(rodada, ctx);
   sfx.novaRodada(rodada); // claude---(sfx-gemini)
   canal.avisar(); // claude---(janela-arcade) par, semente e valores para a janela
+  ui.aoLancar(rodada, nomes as [string, string]); // claude---(selecao-hud)
 }
 
 window.addEventListener('keydown', (e) => {
@@ -128,13 +134,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyC') choques.grupo.visible = !choques.grupo.visible;
   else if (e.code === 'KeyG') giroVisual.ligado = !giroVisual.ligado; // claude---(giro-visual)
   else if (e.code === 'KeyK' && !sessao) { const lado = e.shiftKey ? 1 : 0; if (modos4d.ciclar(lado, dadosAtuais, idsDaRodada()[lado])) lancar(true); } // claude---(sistema-4d)
-  else if (e.code === 'KeyE' && !sessao) { // claude---(batalha-lab) claude---(replay-visao) E e números não valem no replay
-    modoEstadio = proximoEstadio(modoEstadio, [...dadosAtuais.laboratorios.keys()]); // claude---(arenas-codex)
-    remontarEstadio(dadosAtuais);
-    enquadrar();
-    mostrarPainelLab();
-    lancar(true);
-  }
+  else if (e.code === 'KeyE' && !sessao) { irParaEstadio(proximoEstadio(modoEstadio, [...dadosAtuais.laboratorios.keys()])); lancar(true); } // claude---(batalha-lab) claude---(replay-visao) E e números não valem no replay claude---(selecao-hud) irParaEstadio
   else if (/^Digit[1-9]$/.test(e.code) && Number(e.code.slice(5)) <= ids.length && !sessao) { // claude---(replay-visao)
     indices[e.shiftKey ? 1 : 0] = Number(e.code.slice(5)) - 1;
     lancar();
@@ -153,9 +153,9 @@ let anterior = performance.now();
 function quadro(agora: number): void {
   const real = Math.min(0.05, (agora - anterior) / 1000);
   anterior = agora;
-  (sessao ?? ciclo).quadro(real, (lento ? 0.1 : 1) * (rodada.velocidade ?? 1), pausado, rodada, ctx, vfx.nucleo); // claude---(replay-visao) o replay anda até o último tick; claude---(arcade-feel) velocidade do jogo (o replay não tem: 1)
+  (sessao ?? ciclo).quadro(real, (lento ? 0.1 : 1) * (rodada.velocidade ?? 1), pausado || ui.bloqueia, rodada, ctx, vfx.nucleo); // claude---(replay-visao) o replay anda até o último tick; claude---(arcade-feel) velocidade do jogo (o replay não tem: 1)
   vfx.aposCiclo(real);
-  sfx.quadro(rodada, pausado, vfx.tRender); // claude---(sfx-gemini)
+  sfx.quadro(rodada, pausado || ui.bloqueia, vfx.tRender); // claude---(sfx-gemini) claude---(selecao-hud) mudo com a seleção na frente
   vfx.aplicarPoses(beys);
   giroVisual.aplicar(beys, rodada.mundo.corpos, vfx.tRender); // claude---(giro-visual)
   rodada.mundo.corpos.forEach((c, lado) => {
@@ -165,7 +165,7 @@ function quadro(agora: number): void {
   });
   choques.atualizar(vfx.tRender);
   // claude---(batalha-lab) a primeira linha do HUD diz o estádio; claude---(replay-visao) no replay, a conferência
-  hud.textContent = (sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo, modos: sessao ? undefined : modos4d.nomes(dadosAtuais, idsDaRodada()) }) + painel.linhaHud() + sfx.linhaHud() + canal.linhaHud(); // claude---(sfx-gemini) claude---(janela-arcade) claude---(sistema-4d) modos
+  ui.quadro((sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo, modos: sessao ? undefined : modos4d.nomes(dadosAtuais, idsDaRodada()) }) + painel.linhaHud() + sfx.linhaHud() + canal.linhaHud(), pausado, lento); // claude---(selecao-hud) o texto de antes vai para trás do H claude---(sfx-gemini) claude---(janela-arcade) claude---(sistema-4d) modos
   vfx.antesDeControles();
   controles.update();
   vfx.depoisDeControles();
@@ -186,6 +186,7 @@ const nomeReplay = busca.get('replay');
     return Promise.all([aquecida, ...(s ? s.replay.beys : idsDaRodada()).map((id) => modelos.carregar(id))]);
   })
   .then(() => lancar(true)) // claude---(visao-glb) a primeira rodada usa a semente de partida (aleatória ou ?semente=N)
+  .then(() => ui.iniciar()) // claude---(selecao-hud) sem ?a=&b=, abre a seleção
   // claude---(vfx-desempenho) e aquece de novo com os dois beys já na cena (este .then roda depois dos que põem os glb):
   // juntos, o passe de transmissão de um desenha o outro e pede variantes que nenhum gera sozinho (362 ms medidos no 1º quadro)
   .then(() => vfx.aquecer())

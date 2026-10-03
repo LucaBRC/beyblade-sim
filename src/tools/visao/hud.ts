@@ -25,7 +25,7 @@ export function linhaDaPonta(c: Corpo): string {
   const p = pontaAtiva(c), rpm = (w: number): string => ((w * 60) / (2 * Math.PI)).toFixed(0);
   return `  · ponta ${NOME_FORMA[p.forma] ?? p.forma}${p.troca ? ` (troca abaixo de ${rpm(p.troca.abaixoDe)} rpm)` : ''}`;
 }
-const NOME_FORMA: Readonly<Record<string, string>> = { flat: 'plana', afiada: 'afiada', bola: 'bola', borracha: 'BORRACHA' };
+export const NOME_FORMA: Readonly<Record<string, string>> = { flat: 'plana', afiada: 'afiada', bola: 'bola', borracha: 'BORRACHA' }; // claude---(selecao-hud) exportado: a barra do HUD novo usa o mesmo nome
 
 function linhaDoFim(r: Rodada, regras: Regras | null): string {
   if (!regras) return 'sem regras: a rodada não termina sozinha';

@@ -31,12 +31,37 @@ Teclas: **Espaço** pausa · **R** relança (semente nova) · **Shift+R** repete
 aparece na linha do bey no HUD. Bey sem `modos`: K não faz nada. <!-- claude---(sistema-4d) -->
 
 **Ordem das teclas 1–9:** os 9 primeiros ids em ordem alfabética; bey novo antes no alfabeto (ex.: `big-bang-…`, `diablo-…`) empurra os outros e o 10º em diante fica sem tecla. <!-- claude---(sistema-4d) -->
+Todos os beys, inclusive do 10º em diante, estão na **tela de seleção** (abaixo). <!-- claude---(selecao-hud) -->
+
 Com a pausa ligada, **.** avança 1 tick e **Shift+.** avança 10 (na batalha e no replay; o render alcança o sim na hora). <!-- claude---(replay-visao) -->
 
 <!-- claude---(arenas-codex) -->
 Parâmetros de URL: `?semente=N` (repete uma rodada), `?modo=contorno`, `?painel=1` (painel F1 já aberto), `?estadio=lab` (alias de `lab-padrao`)
 ou `?estadio=<id>` (ex.: `lab-stamina`; id desconhecido abre BB-10). Só no `lab-padrao` valem os sliders
 (`?altura=45&inclinacao=90&aberturas=3&largura=16&raio=300&crista=1`, em mm e graus). `?replay=<nome>` abre um replay gravado (abaixo).
+<!-- claude---(selecao-hud) --> `?a=<id>&b=<id>` escolhe o par (ids de `data/beys`; os dois válidos pulam a seleção, id inválido é ignorado),
+`?selecao=1` abre a seleção mesmo com o par, `?comparar=1` abre já na comparação (Tab), `?tecnico=1` abre com o texto técnico (H) à vista.
+
+<!-- claude---(selecao-hud) -->
+**S** (ou **Esc**) abre a tela de seleção · **H** mostra/esconde o texto técnico (o HUD de texto de antes, inteiro: linhas dos beys, tempo, semente,
+fim, look do VFX, painel, som, janela arcade, replay). S não vale no replay.
+
+### Seleção e HUD novo
+
+<!-- claude---(selecao-hud) -->
+- **Abre sozinha** ao entrar sem `?a=` e `?b=`. A grade (mockup `selecao-a`) tem todos os beys de `data/beys` na ordem das teclas 1–9, com tipo,
+  sentido, massa (soma das peças de `data/parts`) e os modos. A seleção produz uma `Escolha` por lado (`selecao/escolha.ts`: as `pecas` mais o id
+  de origem); o editor de combos, quando vier, produz o mesmo tipo.
+- **Teclas na seleção:** clique = 1P, botão direito = 2P · **WASD** move o 1P, **setas** o 2P · **1–9** / **Shift+1–9** como na batalha · **Q** / **P**
+  aleatório 1P / 2P · **K** / **Shift+K** modo · **E** estádio · **Tab** comparação 1P × 2P (mockup `selecao-c`) · **R** revanche · **X** trocar lados ·
+  **Enter** (ou Espaço) LANÇAR · **Esc** volta à batalha sem lançar. O rodapé (mockup `selecao-e`) tem os estádios, a revanche, trocar lados e as
+  últimas partidas da sessão (em memória; clique repete com semente nova).
+- **LANÇAR** monta a rodada e mostra a transição de 2 s (clima do mockup `selecao-d`) com a batalha pausada; depois a rodada anda.
+- **HUD novo** (mockup `extra-hud`, `hud/`): barra de giro por bey na escala de 5500 rpm (escolha de design, `ESCALA_RPM` em `hud/marcas.ts`) com
+  a marca da troca de ponta lida da spec compilada (F:D a 2500 rpm vem de `data/parts/tips/f-d.ts`; o X:D no Ultimate Balance marca a cadeia dele),
+  rodada (os losangos do placar acendem quando houver modo de partida; hoje não há), tempo, feed de choques e saídas (dos `rodada.fatos`, nível pelo
+  mesmo critério do VFX) e a chamada "FORTE!" no máximo a cada 6 s de batalha (`hud/chamada.ts`).
+- **Imagens:** a foto do `.glb` (`fotos-beys.ts`) quando o modelo existe; até ela chegar, ou sem `.glb`, um retrato gerado (`selecao/retratos.ts`).
 
 ### Replay na batalha
 
@@ -75,7 +100,10 @@ e a compilação usa o dado original com tuning (veja `src/tools/painel/LEIA-ME.
 | `ciclo-estadio.ts` | ciclo puro de ids e seleção por URL, com o alias `lab` → `lab-padrao` | <!-- claude---(arenas-codex) -->
 | `cena.ts`, `contorno-malha.ts`, `choques.ts` | estádio em grade, bey pelo contorno da física, marcas de choque |
 | `modelos-batalha.ts` | bey bonito em `.glb` (`public/modelos/`, gerado por `npm run pipeline:modelos`; não versionado) |
-| `hud.ts` | texto do HUD: nomes, rpm, placar da rodada, fato que encerrou |
+| `hud.ts` | texto técnico do HUD (tecla H): nomes, rpm, placar da rodada, fato que encerrou |
+| `interface-batalha.ts` | a ligação com a seleção (S), a transição, o HUD novo e o H; lê `?a`, `?b`, `?selecao`, `?comparar`, `?tecnico` <!-- claude---(selecao-hud) --> |
+| `selecao/` | tela de seleção: `escolha.ts` (o tipo da escolha), `ficha.ts` (números do cartão), `historico.ts` (revanche, trocar lados), `tela.ts` (estado e teclas), `grade.ts`, `lado.ts`, `comparacao.ts`, `rodape.ts`, `transicao.ts`, `retratos.ts` e o CSS <!-- claude---(selecao-hud) --> |
+| `hud/` | HUD novo: `marcas.ts` (escala e marcas de troca), `chamada.ts` (limite de frequência), `eventos.ts` (feed), `barra-lado.ts`, `hud-tela.ts`, `hud.css` <!-- claude---(selecao-hud) --> |
 | `modos-visao.ts` | o modo escolhido de cada lado (K / Shift+K), sobre as funções puras de `content/modos-bey.ts` <!-- claude---(sistema-4d) --> |
 | `replay-visao.ts` | `?replay=<nome>`: carga do JSON, sessão (montagem do `rodarReplay`, conferência dos hashes, fim) e o avanço tick a tick da pausa |
 | `painel.ts`, `painel-estilo.ts` | painel F1 (Tweakpane), ver `src/tools/painel/LEIA-ME.md` |
