@@ -66,6 +66,9 @@ export const FONTES: readonly Fonte[] = [
   parte('cw-sagittario', 'CW_Sagittario'),
   parte('cw-bull', 'CW_Bull'),
   parte('cw-unicorno', 'CW_Striker'),
+  // a mesma malha do cw-pegasus: o manifesto dos modelos acha a geometria pelo id da peça (cw- + id), então o
+  // Energy Ring Pegasus II não pode apontar para a geometria 'cw-pegasus'
+  parte('cw-pegasus-ii', 'CW_Pegasus2'),
   parte('fo-wolf', 'FO_Wolf'),
   parte('fo-sagittario', 'FO_Sagittario'),
   parte('fo-bull', 'FO_Bull'),
