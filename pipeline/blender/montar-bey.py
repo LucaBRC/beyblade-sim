@@ -84,7 +84,12 @@ def montar_peca(peca, variante, bey):
     mtl_arq = os.path.splitext(peca["arquivo"])[0] + ".mtl"
     mtl = materiais.lerp_mtl(mtl_arq) if os.path.exists(mtl_arq) else {}
     objetos = importar(peca)
-    extra = paleta.da_peca(bey, peca["id"])  # claude---(cores-reais)
+    if peca.get("escala"):  # claude---(modelos-novos) F:D: malha do X:D na medida da física; em torno do eixo (origem)
+        h, v = peca["escala"]["h"], peca["escala"]["v"]
+        for o in objetos:  # Blender: x, y = plano horizontal (x e z do OBJ); z = altura (y do OBJ)
+            for vert in o.data.vertices:
+                vert.co.x *= h; vert.co.y *= h; vert.co.z *= v
+    extra =paleta.da_peca(bey, peca["id"])  # claude---(cores-reais)
     for o in objetos:
         limpar(o)
         nome_mtl = o.data.materials[0].name.split(".")[0] if o.data.materials else peca["id"]

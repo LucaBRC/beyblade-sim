@@ -67,7 +67,10 @@ def main():
     cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     bpy.context.collection.objects.link(cam)
     cam.data.lens, cam.data.sensor_width = 85, 36
-    az, el, dist = math.radians(30), math.radians(30), 0.205  # câmera à frente, 30 graus à esquerda e 30 acima
+    # claude---(modelos-novos) az e el opcionais (graus, 3o e 4o argumento depois da escala): vista de lado/de baixo para conferir a montagem
+    az = math.radians(float(extra[2])) if len(extra) > 2 else math.radians(30)
+    el = math.radians(float(extra[3])) if len(extra) > 3 else math.radians(30)
+    dist = 0.205  # câmera à frente, 30 graus à esquerda e 30 acima (padrão)
     cam.location = centro + Vector((-math.sin(az) * math.cos(el), -math.cos(az) * math.cos(el), math.sin(el))) * dist
     cam.rotation_euler = (centro - cam.location).to_track_quat("-Z", "Y").to_euler()
     sc.camera = cam

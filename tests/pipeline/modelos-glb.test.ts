@@ -76,6 +76,21 @@ describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
   });
 });
 
+// claude---(modelos-novos) o F:D é a malha do X:D escalada só na física: o manifesto leva a escala para o Blender
+describe.skipIf(!temAcervo)('manifesto: escala do F:D', () => {
+  it('só o bo-f-d tem escala (27,78 mm de largura, 21,18 de altura) e não é recentrado', () => {
+    const fd = manifestoDoBey('big-bang-pegasis-f-d').pecas.find((p) => p.id === 'bo-f-d')!;
+    const f = FONTES.find((x) => x.id === 'bo-f-d')!;
+    const cru = limites(carregarTriangulos({ id: f.id, origem: f.origem }));
+    expect(fd.recentrar).toBe(false);
+    expect(Math.max(cru.max[0] - cru.min[0], cru.max[2] - cru.min[2]) * fd.escala!.h).toBeCloseTo(27.78, 6);
+    expect((cru.max[1] - cru.min[1]) * fd.escala!.v).toBeCloseTo(21.18, 6);
+    for (const id of idsDosBeys().filter((b) => b !== 'big-bang-pegasis-f-d')) {
+      expect(manifestoDoBey(id).pecas.every((p) => p.escala === undefined), id).toBe(true);
+    }
+  });
+});
+
 describe('glb gerado', () => {
   it.skipIf(!existsSync(GLB))('cabeçalho glTF binário válido, 5 nós nomeados e pilha em metros', () => {
     const b = readFileSync(GLB);
