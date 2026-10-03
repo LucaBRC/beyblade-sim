@@ -5,13 +5,15 @@
 import * as THREE from 'three';
 import type { Grade } from '../../sim/chao-grade.ts';
 
-/** Malha do estádio amostrada a cada `salto` nós da grade, colorida pela altura. */
-export function malhaEstadio(g: Grade, salto = 2): THREE.Mesh {
+/** Malha do estádio amostrada a cada `salto` nós da grade, colorida pela altura.
+ * claude---(pos-rodada) `semBase`: tira os triângulos com os três vértices na altura mínima (a grade em volta do estádio, onde
+ * a mesa aparece). */
+export function malhaEstadio(g: Grade, salto = 2, semBase = false): THREE.Mesh {
   const lado = Math.floor((g.n - 1) / salto) + 1;
   const pos = new Float32Array(lado * lado * 3);
   const cor = new Float32Array(lado * lado * 3);
-  let hMax = 0;
-  for (const h of g.alturas) hMax = Math.max(hMax, h);
+  let hMax = 0, hMin = Infinity; // claude---(pos-rodada) hMin
+  for (const h of g.alturas) { hMax = Math.max(hMax, h); hMin = Math.min(hMin, h); }
   for (let j = 0; j < lado; j++) {
     for (let i = 0; i < lado; i++) {
       const k = j * lado + i;
@@ -25,7 +27,9 @@ export function malhaEstadio(g: Grade, salto = 2): THREE.Mesh {
   for (let j = 0; j < lado - 1; j++) {
     for (let i = 0; i < lado - 1; i++) {
       const a = j * lado + i;
-      indices.push(a, a + lado, a + 1, a + 1, a + lado, a + lado + 1);
+      const base = (k: number): boolean => semBase && (pos[k * 3 + 1] as number) <= Math.fround(hMin); // claude---(pos-rodada)
+      if (!(base(a) && base(a + lado) && base(a + 1))) indices.push(a, a + lado, a + 1);
+      if (!(base(a + 1) && base(a + lado) && base(a + lado + 1))) indices.push(a + 1, a + lado, a + lado + 1);
     }
   }
   const geo = new THREE.BufferGeometry();

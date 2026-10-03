@@ -63,6 +63,13 @@ fim, look do VFX, painel, som, janela arcade, replay). S não vale no replay.
   mesmo critério do VFX) e a chamada "FORTE!" no máximo a cada 6 s de batalha (`hud/chamada.ts`).
 - **Imagens:** a foto do `.glb` (`fotos-beys.ts`) quando o modelo existe; até ela chegar, ou sem `.glb`, um retrato gerado (`selecao/retratos.ts`).
 
+<!-- claude---(pos-rodada) -->
+**Fim da rodada no BB-10 (pós-rodada):** o estádio fica numa mesa de madeira (1,2 × 0,8 m, chão da sala 0,75 m abaixo) e a câmera
+abre para mostrá-la. A rodada não congela no resultado: o bey que sai voa por cima da parede, cai na mesa e para; no sleep-out o
+perdedor para; o vencedor continua girando até parar sozinho ou até **R**. O resultado é registrado uma vez e aparece na faixa
+do `aviso-resultado.ts`. Quem decide é o mundo: `Ciclo` (`vfx/ciclo.ts`) e o passo a passo só seguem depois do resultado se
+`rodada.mundo.posRodada` existe. Nos laboratórios (sem mesa) e no replay, o fim é o de antes. Física em `src/sim/LEIA-ME.md` (`posRodada`).
+
 ### Replay na batalha
 
 <!-- claude---(replay-visao) -->
@@ -104,6 +111,8 @@ e a compilação usa o dado original com tuning (veja `src/tools/painel/LEIA-ME.
 | `interface-batalha.ts` | a ligação com a seleção (S), a transição, o HUD novo e o H; lê `?a`, `?b`, `?selecao`, `?comparar`, `?tecnico` <!-- claude---(selecao-hud) --> |
 | `selecao/` | tela de seleção: `escolha.ts` (o tipo da escolha), `ficha.ts` (números do cartão), `historico.ts` (revanche, trocar lados), `tela.ts` (estado e teclas), `grade.ts`, `lado.ts`, `comparacao.ts`, `rodape.ts`, `transicao.ts`, `retratos.ts` e o CSS <!-- claude---(selecao-hud) --> |
 | `hud/` | HUD novo: `marcas.ts` (escala e marcas de troca), `chamada.ts` (limite de frequência), `eventos.ts` (feed), `barra-lado.ts`, `hud-tela.ts`, `hud.css` <!-- claude---(selecao-hud) --> |
+| `aviso-resultado.ts` | a faixa de vitória por cima da cena (quem venceu e por quê), sem pausar; `main.ts` chama `mostrarAviso(rodada)` por quadro <!-- claude---(pos-rodada) --> |
+| `mesa-visao.ts` | a mesa de madeira (textura procedural em `CanvasTexture`), os pés e o chão da sala, da `Mesa` do contexto <!-- claude---(pos-rodada) --> |
 | `modos-visao.ts` | o modo escolhido de cada lado (K / Shift+K), sobre as funções puras de `content/modos-bey.ts` <!-- claude---(sistema-4d) --> |
 | `replay-visao.ts` | `?replay=<nome>`: carga do JSON, sessão (montagem do `rodarReplay`, conferência dos hashes, fim) e o avanço tick a tick da pausa |
 | `painel.ts`, `painel-estilo.ts` | painel F1 (Tweakpane), ver `src/tools/painel/LEIA-ME.md` |

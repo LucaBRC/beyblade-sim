@@ -12,6 +12,7 @@ import { criarChaoLab } from '../../sim/chao-lab.ts';
 import { criarContexto } from './batalha.ts';
 import type { Contexto } from './batalha.ts';
 import { malhaEstadio } from './cena.ts';
+import { malhaMesa } from './mesa-visao.ts'; // claude---(pos-rodada)
 import { malhaParede, malhaPiso } from './lab/malha-lab.ts';
 import { variante } from './lab/painel.ts';
 import type { ValoresLab } from './lab/painel.ts';
@@ -31,7 +32,8 @@ export interface EstadioVisao {
 export function montarEstadio(modo: ModoEstadio, dados: Dados, v: ValoresLab): EstadioVisao {
   if (modo === 'bb10') {
     const ctx = criarContexto(dados);
-    return { ctx, malhas: [malhaEstadio(compilarEstadio('bb10', dados))], raio: ctx.arena.raioFora, rotulo: 'BB-10' };
+    const mesa = ctx.mesa ? [malhaMesa(ctx.mesa)] : []; // claude---(pos-rodada) a mesa de madeira em volta
+    return { ctx, malhas: [malhaEstadio(compilarEstadio('bb10', dados), 2, mesa.length > 0), ...mesa], raio: ctx.arena.raioFora, rotulo: 'BB-10' };
   }
   // claude---(arenas-codex) As outras arenas usam seu dado original e o tuning, sem os sliders.
   const base = dados.laboratorios.get(modo);

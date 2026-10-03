@@ -19,13 +19,14 @@ export class Ciclo {
 
   /** Um quadro. `escala`: 1 normal, 0,1 câmera lenta. Devolve quantos ticks o sim andou. */
   quadro(dtReal: number, escala: number, pausado: boolean, rodada: Rodada, ctx: Contexto, nucleo: NucleoVfx): number {
-    if (!pausado && !rodada.resultado) this.acumulado += dtReal * escala;
+    const fim = () => rodada.resultado !== null && !rodada.mundo.posRodada; // claude---(pos-rodada) com a mesa, o sim segue depois do resultado
+    if (!pausado && !fim()) this.acumulado += dtReal * escala;
     let ticks = 0;
-    for (; this.acumulado >= DT && ticks < MAX_TICKS_POR_QUADRO && !rodada.resultado; ticks++) {
+    for (; this.acumulado >= DT && ticks < MAX_TICKS_POR_QUADRO && !fim(); ticks++) {
       this.acumulado -= DT;
       nucleo.aoTick(rodada, avancar(rodada, ctx));
     }
-    if (rodada.resultado) this.acumulado = 0; // congela: a rodada acabou
+    if (fim()) this.acumulado = 0; // congela: a rodada acabou
     nucleo.quadro(dtReal, pausado ? 0 : escala, rodada.mundo.tick * DT);
     return ticks;
   }

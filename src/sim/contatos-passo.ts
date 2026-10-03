@@ -28,6 +28,7 @@ import { paredeDoChao } from './chao-lab.ts';
 import { contatosParede } from './contato-parede.ts';
 import { SEM_ARCADE, type RegrasArcade } from './arcade.ts';
 import { limitarChoque, tracionarPonta } from './arcade-contatos.ts'; // claude---(arcade-choque) claude---(arcade-feel)
+import { naMadeira, naMesa, type PosRodada } from './mesa.ts'; // claude---(pos-rodada)
 
 export interface ParDoPasso extends Grupo {
   readonly i: number;
@@ -58,6 +59,7 @@ export interface CenaDoPasso {
   readonly arena: Arena | null;
   readonly contato: ConfigContato;
   readonly arcade?: RegrasArcade; // claude---(arcade-choque) ausente = sem regras
+  readonly posRodada?: PosRodada | null; // claude---(pos-rodada) com a mesa, o par da madeira fora do estádio
 }
 
 export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: number, emitir = false): ContatosDoPasso {
@@ -70,7 +72,9 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
   const n = m.corpos.length;
   const parede = paredeDoChao(m.chao); // claude---(arena-lab) null no BB-10: nada muda
   for (const c of ativos) {
-    const ponta = contatoDaPonta(c, m.chao);
+    const mesa = m.posRodada?.mesa; // claude---(pos-rodada)
+    const k = contatoDaPonta(c, m.chao);
+    const ponta = k && mesa && naMesa(mesa, k.ponto.x, k.ponto.z) ? naMadeira(k, mesa.contato[materialDaPonta(c)]) : k;
     if (ponta) {
       indicePonta.set(c, contatos.push(tracionarPonta(ponta, m.arcade ?? SEM_ARCADE)) - 1); // claude---(arcade-feel) sem regra, o mesmo
       if (emitir) rotulos[contatos.length - 1] = { par: 'ponta-chao', materiais: [materialDaPonta(c), 'plastico'] };
@@ -82,7 +86,8 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
     const inicio = contatos.length;
     // claude---(arena-contato) sem arena (testes), o par do material com plástico
     for (const roda of rodas) {
-      contatos.push(contatoDoContorno(c, roda, m.arena?.contato[roda.material] ?? parDe(m.materiais, roda.material, 'plastico')));
+      const madeira = mesa && naMesa(mesa, roda.ponto.x, roda.ponto.z) ? mesa.contato[roda.material] : undefined; // claude---(pos-rodada)
+      contatos.push(contatoDoContorno(c, roda, madeira ?? m.arena?.contato[roda.material] ?? parDe(m.materiais, roda.material, 'plastico')));
       if (emitir) rotulos[contatos.length - 1] = { par: 'roda-chao', materiais: [roda.material, 'plastico'] };
     }
     marcarParMacio(contatos, inicio); // claude---(f2b-ligar)
