@@ -43,12 +43,13 @@ export default {
   // claude---(arcade-feel) só a batalha aplica (src/sim/arcade-estabilidade.ts); valor de partida em data/tuning/arcade.ts
   estabilidade: {
     // Quanto o bey se endireita sozinho, 1/s: o eixo volta para a vertical e o balanço (precessão) some. Na física
-    // pura, os 10° do lançamento ficam a batalha inteira (p50 5–7° aos 10 s). Com 1: 3° em 1 s e 1° em 2 s; com 2:
-    // 1,4° em 1 s; com 4: em pé em 0,5 s. Age inteira acima de 300 rad/s e some com o giro: no fim da vida o bey bamboleia
-    // e tomba como antes. Efeito colateral, medido com 1,5 (média da velocidade em 0–3 s, 3 sementes): as pontas de
-    // ataque andam mais (Storm 0,68 → 0,84 m/s, L-Drago 0,76 → 0,99, Galaxy 0,83 → 0,92), mas o stamina em pé estaciona
-    // no centro (Rock Leone em 3–10 s: 0,10 → 0,00 m/s). A tração não compensa isso (ver ponta.tracao).
-    firmeza: faixa(0, 6, fonte('design', 'arcade: o bey inclina e balança menos (pedido dele em 03-10-2026)', 'medida: 10 beys sozinhos, p50 da inclinação aos 1 s: 9° sem; 3° com 1; 1,4° com 2')),
+    // pura, os 10° do lançamento ficam a batalha inteira (p50 5–7° aos 10 s). 10 beys sozinhos, p50 da inclinação aos
+    // 1 s / 2 s: sem, 9° / 7°; com 0,5, 6° / 3°; com 1, 3° / 1°; com 1,5, 2° / 0,5°. Age inteira acima de 300 rad/s e some
+    // com o giro: no fim da vida o bey bamboleia e tomba como antes.
+    // O preço: o bey em pé não desenha a flor, e a batalha para. Velocidade média dos 2 beys de 3 a 10 s (4 pares,
+    // p50): 0,25 m/s sem; 0,09 com 0,5; 0,006 com 1; 0,001 com 1,5 (os dois estacionam no centro). As pontas de
+    // ataque sozinhas até andam mais em pé (Storm 0–3 s: 0,68 → 0,84 m/s com 1,5); o stamina para. A tração não compensa.
+    firmeza: faixa(0, 6, fonte('design', 'arcade: o bey inclina e balança menos (pedido dele em 03-10-2026)', 'medida: p50 da inclinação aos 1 s, 9° sem, 6° com 0,5, 2° com 1,5; a batalha para acima de 1')),
   },
   ponta: {
     // Quanto a ponta agarra o chão para andar (multiplica o atrito de translação da ponta; o atrito de giro dela fica).

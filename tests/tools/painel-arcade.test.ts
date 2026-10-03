@@ -91,8 +91,9 @@ describe('textos do hover', () => {
     expect(botoesArcade([p])[0]).toMatchObject({ nome: 'arcade.inventada.agora', descricao: SEM_DESCRICAO });
   });
 
-  it('os cinco textos do dono, com o giro por pancada já pronto para a chave nova', () => {
-    expect(Object.keys(TEXTOS)).toEqual(['arcade.choque.forca', 'arcade.giro.ar', 'arcade.giro.ponta', 'arcade.giro.pancada', 'fisica.lancadorRpm']);
+  it('os oito textos do dono, na ordem da janela', () => { // claude---(arcade-feel) velocidade, firmeza e tração
+    expect(Object.keys(TEXTOS)).toEqual(['arcade.choque.forca', 'arcade.giro.ar', 'arcade.giro.ponta', 'arcade.giro.pancada',
+      'arcade.jogo.velocidade', 'arcade.estabilidade.firmeza', 'arcade.ponta.tracao', 'fisica.lancadorRpm']);
     expect(TEXTOS['arcade.choque.forca']!.nome).toBe('Porrada do choque');
     expect(TEXTOS['arcade.giro.pancada']!.descricao).toMatch(/^Quanto do giro que um bey perde numa batida/);
     expect(DICAS_BOTOES.relancar).toBe('mesmos beys, semente nova');

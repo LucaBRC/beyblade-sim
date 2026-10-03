@@ -26,6 +26,19 @@ export const TEXTOS: Readonly<Record<string, Texto>> = {
     nome: 'Giro: perda por pancada',
     descricao: 'Quanto do giro que um bey perde numa batida ele perde de verdade. 1 = tudo (a física). 0,5 = metade do que a batida tiraria volta. Menor = as batidas drenam menos giro: as partidas duram mais e terminam mais por ring out do que por giro zerado. Não muda o empurrão nem quem recua, e não mexe no giro que um bey rouba do outro.',
   },
+  // claude---(arcade-feel) os três botões da sensação de giro, com a medida de 03-10-2026
+  'arcade.jogo.velocidade': {
+    nome: 'Velocidade do jogo',
+    descricao: 'Segundos de batalha por segundo na tela. 1 = tempo real; 1,25 = tudo 25% mais rápido, por igual (movimento, giro e batidas). Não muda a física, só o ritmo da tela; o replay roda sempre em 1.',
+  },
+  'arcade.estabilidade.firmeza': {
+    nome: 'Firmeza (bey em pé)',
+    descricao: 'Quão rápido o bey endireita depois do lançamento, enquanto gira alto (some com o giro: no fim ele bamboleia como antes). 0 = a física: os 10° do lançamento ficam quase a batalha inteira. 0,5: 6° em 1 s. 1,5: 2° em 1 s. O preço: em pé, o bey não desenha a flor e a batalha para; com 1 ou mais os dois estacionam no centro.',
+  },
+  'arcade.ponta.tracao': {
+    nome: 'Tração da ponta',
+    descricao: 'Quanto a ponta agarra o chão para andar. 1 = a física. Medido: mais tração não acelerou nenhum bey (em pé, girando rápido, a ponta agarrando mais freia mais) e custa giro (Storm aos 10 s: 282 → 184 rad/s com 2).',
+  },
   'fisica.lancadorRpm': {
     nome: 'Rpm do lançador',
     descricao: 'Giro máximo no lançamento (o puxão mais forte). Mais rpm: o bey dura mais e as batidas ficam mais fortes, porque a borda gira mais rápido. Este não é salvo pela janela (vale só até recarregar).',
