@@ -19,3 +19,10 @@ Ver: `npm run dev` → `/src/tools/visao/`. Teclas: **V** troca o look (1 realis
   cena, os passes do bloom e cada glb (`compileAsync`, variantes de tela e de alvo HDR) e desenha uma vez cada caminho sem culling (o
   ANGLE só gera o shader D3D no 1º desenho). O composer nasce na carga. Efeito novo com material novo não precisa de nada: o aquecimento
   percorre a cena inteira. Medir: `node src/tools/diag/quadros/quadros.ts` (ver `src/tools/diag/LEIA-ME.md`).
+- <!-- claude---(vfx-opus) --> **Direções de arte (`direcoes/`, proposta de 03-10-2026, o dono escolhe uma):** A anime limpo (cel), B transmissão
+  realista, C grafismo de transmissão. A tecla **V** passa pelos 3 looks antigos e depois por A, B e C; o padrão não mudou. Com uma direção ativa,
+  `nucleo.desvio` manda os eventos ao `motor.ts` (puro: nível, rajada de 30 ms fundida, deslize, voo e pouso, parede com respiro) em vez do emissor
+  antigo; `ponte.ts` copia as poses do tick de render; `tela-direcoes.ts` desenha 3 camadas de `sprites.ts` (luz aditiva, matéria normal, frente sem
+  profundidade; a forma sai do shader: disco, risco, anel, estrela, lasca) e a fita de rastro (`fita.ts`, opacidade proporcional à velocidade).
+  Direção nova = um arquivo com a interface de `direcao.ts` + uma linha em `direcoes/index.ts`. `?limiares=a,b,c,d` troca só nas direções os limiares
+  do impulso (prova da proposta, sem gravar `data/`). Demo e folhas: `../vfx-demo/` e `src/tools/diag/folhas/`.

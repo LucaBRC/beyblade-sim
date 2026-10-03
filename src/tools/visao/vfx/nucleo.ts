@@ -36,6 +36,8 @@ export class NucleoVfx {
   hitstops = 0;
   /** claude---(sem-hitstop) desligado por padrão: o dono achou ruim a tela congelar no impacto mais forte (03-10-2026) */
   hitstopLigado = false;
+  /** claude---(vfx-opus) com uma direção de arte ativa (direcoes/ponte.ts), os eventos vão para ela e não para o emissor antigo */
+  desvio: ((ev: Evento) => void) | null = null;
   look = 0;
   private readonly lim: LimiaresVfx;
   private fila: Evento[] = [];
@@ -98,6 +100,9 @@ export class NucleoVfx {
           tipo: 'contato', tick: f.tick, x: f.ponto.x, y: f.ponto.y, z: f.ponto.z, nx: f.normal.x, ny: f.normal.y, nz: f.normal.z,
           magnitude: f.par === 'bey-bey' ? f.forca * DT : f.forca, par: f.par, materiais: f.materiais, deslizamento: f.deslizamento, a: f.a, b: f.b,
         });
+      } else if (f.tipo === 'parou') { // claude---(vfx-opus) sleep-out: só as direções desenham
+        const c = mundo.corpos[f.corpo]!;
+        this.fila.push({ tipo: 'parou', tick: f.tick, x: c.p.x, y: c.p.y, z: c.p.z, nx: 0, ny: 1, nz: 0, magnitude: 0, par: 'saiu', materiais: ['metal', 'metal'], deslizamento: 0, a: f.corpo, b: -1 });
       } else if (f.tipo === 'saiu') {
         const c = mundo.corpos[f.corpo]!;
         // claude---(vfx-gemini)
@@ -126,7 +131,7 @@ export class NucleoVfx {
     }
     if (this.cabeca > 64) { this.fila.splice(0, this.cabeca); this.cabeca = 0; }
     this.tickRender = Math.floor(tR / DT + 1e-9);
-    if (dt > 0) {
+    if (dt > 0 && !this.desvio) { // claude---(vfx-opus) a direção ativa tem rastro e lançamento próprios
       this.girar(dt);
       // claude---(vfx-gemini)
       this.lancamento.processar(this, dt);
@@ -136,7 +141,7 @@ export class NucleoVfx {
   }
 
   private despachar(ev: Evento): void {
-    this.emissor.processar(ev, this.sinais);
+    if (this.desvio) this.desvio(ev); else this.emissor.processar(ev, this.sinais); // claude---(vfx-opus)
     if (this.sinais.hitstop > 0) {
       if (this.hitstopLigado && this.relogio.congelar(this.sinais.hitstop, this.tSim)) this.hitstops++; // claude---(sem-hitstop)
       this.sinais.hitstop = 0;

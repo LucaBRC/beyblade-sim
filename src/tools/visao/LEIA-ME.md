@@ -139,3 +139,7 @@ Mudar o look ou a qualidade do VFX é em `vfx/` (`looks.ts`, `QUALIDADES`).
 
 A visão roda o sim no navegador: é onde o `Math.sin/cos/atan2` do motor do navegador entraria no estado. Desde `358dcc9` o sim, o core e o
 content não chamam nenhuma (`src/sim/LEIA-ME.md`, "Determinismo"). <!-- claude---(docs-v1) --> O que a visão em si calcula (poses, malhas, câmera) não volta para o sim.
+
+<!-- claude---(vfx-opus) -->
+`/src/tools/visao/vfx-demo/?direcao=A|B|C&cena=<id>` monta a folha de 8 quadros de um efeito sobre o BB-10 e os .glb (roteiro em `cenas.ts` e
+`cenas-movimento.ts`, sem o sim); `?medir=A|B|C|0&cena=rastro` mede o custo de GPU (`medir.ts`). Precisa de `public/modelos/` (copie do master).

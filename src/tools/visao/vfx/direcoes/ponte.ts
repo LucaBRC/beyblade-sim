@@ -1,0 +1,73 @@
+// claude---(vfx-opus)
+// A ponte entre a batalha (vfx.ts, nucleo.ts) e as direções: com uma direção ativa, o núcleo desvia os eventos para o
+// motor (em vez do emissor antigo), a ponte copia as poses do tick de render para o motor e desenha a tela das direções.
+// Os efeitos antigos (emissor, rastro de faíscas, lançamento, luzes de palco, linhas de rastro) ficam desligados.
+// ?limiares=a,b,c,d troca SÓ AQUI os limiares do impulso (leve, médio, forte, fortíssimo, N·s), para provar a proposta
+// sem gravar nada em data/vfx/impactos.ts.
+
+import * as THREE from 'three';
+import { DT } from '../../../../sim/mundo.ts';
+import { LOOKS } from '../looks.ts';
+import type { Look } from '../looks.ts';
+import type { LimiaresVfx } from '../niveis.ts';
+import type { NucleoVfx } from '../nucleo.ts';
+import type { Cor3 } from '../receitas.ts';
+import type { Direcao } from './direcao.ts';
+import { DIRECOES } from './index.ts';
+import { MotorDirecoes } from './motor.ts';
+import { TelaDirecoes } from './tela-direcoes.ts';
+
+/** janela da velocidade dos beys, em ticks (10 ms) */
+const JANELA_V = 20;
+
+export function limiaresDaUrl(busca: string, base: LimiaresVfx): LimiaresVfx {
+  const v = new URLSearchParams(busca).get('limiares')?.split(',').map(Number);
+  if (!v || v.length !== 4 || v.some((x) => !(x > 0))) return base;
+  return { ...base, impulsoBeyBey: { leve: v[0]!, medio: v[1]!, forte: v[2]!, fortissimo: v[3]! } };
+}
+
+/** O look que o palco e o bloom do vfx.ts entendem, a partir da direção (os campos de efeito antigo zerados). */
+export const lookDe = (d: Direcao): Look => ({
+  ...LOOKS[0]!, nome: d.nome, fundo: d.palco.fundo, hemi: d.palco.hemi, sol: d.palco.sol, bloom: d.palco.bloom, luzes: 0, rastroGiro: 0, anime: false, aura: 0,
+});
+
+export class PonteDirecoes {
+  readonly motor: MotorDirecoes;
+  readonly tela: TelaDirecoes;
+  private readonly nucleo: NucleoVfx;
+  private tAnterior = 0;
+
+  constructor(cena: THREE.Scene, nucleo: NucleoVfx, lim: LimiaresVfx, cores: readonly Cor3[], dtContato: number) {
+    this.nucleo = nucleo;
+    this.motor = new MotorDirecoes(limiaresDaUrl(typeof location === 'undefined' ? '' : location.search, lim), cores, dtContato);
+    this.tela = new TelaDirecoes(cena, this.motor, cores);
+  }
+
+  /** Índice de look da batalha → direção (os primeiros são os LOOKS antigos). */
+  ativar(look: number): Direcao | null {
+    const d = DIRECOES[look - LOOKS.length] ?? null;
+    this.motor.direcao = d;
+    this.nucleo.desvio = d ? (ev) => this.motor.evento(ev) : null;
+    if (!d) this.tela.esconder();
+    return d;
+  }
+
+  novaRodada(): void { this.motor.novaRodada(); this.tela.limpar(); this.tAnterior = 0; }
+
+  /** Depois de `ciclo.quadro`: poses do tick de render → motor → tela. Devolve o tremor pedido, m. */
+  quadro(camera: THREE.PerspectiveCamera, alturaTela: number): number {
+    const n = this.nucleo, d = n.poses.d, t = n.relogio.tRender, dt = Math.max(0, t - this.tAnterior);
+    if (!this.motor.direcao) { this.tela.esconder(); return 0; }
+    this.tAnterior = t;
+    this.motor.poses.forEach((p, lado) => {
+      const k = n.poses.indice(n.tickRender, lado), k0 = n.poses.indice(n.tickRender - JANELA_V, lado);
+      const passou = Math.max(1, Math.min(JANELA_V, n.tickRender - n.poses.primeiro)) * DT;
+      p.x = d[k]!; p.y = d[k + 1]!; p.z = d[k + 2]!; p.px = d[k + 7]!; p.py = d[k + 8]!; p.pz = d[k + 9]!;
+      p.vx = (d[k]! - d[k0]!) / passou; p.vz = (d[k + 2]! - d[k0 + 2]!) / passou; p.ativo = d[k + 10]! > 0;
+    });
+    const altura = n.altura ?? ((): number => 0);
+    this.motor.quadro(dt, t, altura);
+    this.tela.escrever(t, camera, alturaTela);
+    return this.motor.tirarTremor();
+  }
+}

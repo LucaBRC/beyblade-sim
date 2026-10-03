@@ -24,6 +24,9 @@ import { Tremor } from './tremor.ts';
 // claude---(vfx-gemini)
 import { Aura } from './aura.ts';
 import { aquecerVfx } from './aquecer.ts'; // claude---(vfx-desempenho)
+import { DIRECOES } from './direcoes/index.ts'; // claude---(vfx-opus) as direções de arte entram depois dos 3 looks na tecla V
+import { PonteDirecoes, lookDe } from './direcoes/ponte.ts';
+import type { Look } from './looks.ts';
 
 export interface OpcoesVfx {
   readonly cena: THREE.Scene; readonly camera: THREE.PerspectiveCamera; readonly renderer: THREE.WebGLRenderer;
@@ -45,6 +48,7 @@ export class Vfx {
   private readonly tela = new Sobreposicao();
   private readonly tremor = new Tremor();
   private readonly auras: Aura[]; // claude---(vfx-gemini)
+  private readonly ponte: PonteDirecoes; // claude---(vfx-opus)
   private readonly ponto = new THREE.Vector3();
   private readonly aplicado = new THREE.Vector3();
   private ultimoTickRastro = 0;
@@ -69,6 +73,7 @@ export class Vfx {
     this.pos = new PosProcesso(o.renderer, o.cena, o.camera);
     // claude---(vfx-gemini)
     this.auras = o.cores.map((cor) => new Aura(cor));
+    this.ponte = new PonteDirecoes(o.cena, this.nucleo, o.limiares, this.nucleo.emissor.alvo.cores, o.dtContato); // claude---(vfx-opus)
     o.cena.add(...this.camadas.map((x) => x.malha), ...this.rastros.map((r) => r.linha), ...this.auras.map((a) => a.raiz));
     this.aplicarLook();
     this.nucleo.aplicarQualidade(QUALIDADES[0]!);
@@ -81,20 +86,25 @@ export class Vfx {
     this.ultimoTickRastro = 0;
     this.tremor.limpar();
     this.tela.limpar();
+    this.ponte.novaRodada(); // claude---(vfx-opus)
     // claude---(vfx-gemini)
     this.auras.forEach((a, lado) => {
       a.sentido = rodada.mundo.corpos[lado]?.spec.sentido ?? 1;
     });
   }
 
+  /** claude---(vfx-opus) o look atual: um dos 3 antigos ou o de uma direção de arte (o índice passa de LOOKS.length) */
+  private lookAtual(): Look { const d = DIRECOES[this.look - LOOKS.length]; return d ? lookDe(d) : LOOKS[this.look]!; }
+
   private aplicarLook(): void {
-    const l = LOOKS[this.look]!, q = QUALIDADES[this.qualidade]!;
-    this.nucleo.definirLook(this.look);
+    const l = this.lookAtual(), q = QUALIDADES[this.qualidade]!, d = this.ponte.ativar(this.look); // claude---(vfx-opus)
+    this.nucleo.definirLook(d ? 0 : this.look);
+    this.rastros.forEach((r) => { r.linha.visible = !d; });
     this.palco.aplicar(l);
     this.pos.configurar(q.bloom ? l.bloom : null);
   }
 
-  proximoLook(): void { this.look = (this.look + 1) % LOOKS.length; this.aplicarLook(); }
+  proximoLook(): void { this.look = (this.look + 1) % (LOOKS.length + DIRECOES.length); this.aplicarLook(); } // claude---(vfx-opus)
 
   proximaQualidade(): void {
     this.qualidade = (this.qualidade + 1) % QUALIDADES.length;
@@ -128,7 +138,8 @@ export class Vfx {
     }
     this.ultimoTickRastro = Math.max(this.ultimoTickRastro, n.tickRender);
     for (const c of this.camadas) c.escrever();
-    if (s.tremor > 0) this.tremor.adicionar(s.tremor);
+    const tremorDirecao = this.ponte.quadro(this.o.camera, window.innerHeight); // claude---(vfx-opus)
+    if (s.tremor > 0 || tremorDirecao > 0) this.tremor.adicionar(Math.max(s.tremor, tremorDirecao));
     if (s.luz > 0) this.palco.acender(s.luz, s.lx, s.ly, s.lz);
     if (s.clarao > 0 || s.anime > 0) {
       this.ponto.set(s.lx, s.ly, s.lz).project(this.o.camera);
@@ -140,7 +151,7 @@ export class Vfx {
     this.palco.passo(dtReal);
     this.tela.passo(dtReal);
     // claude---(vfx-gemini)
-    const lookAura = LOOKS[this.look]!.aura ?? 0;
+    const lookAura = this.lookAtual().aura; // claude---(vfx-opus)
     this.auras.forEach((a, lado) => a.atualizar(dtReal, n.giroNormal[lado] ?? 0, lookAura));
   }
 
@@ -169,7 +180,7 @@ export class Vfx {
 
   /** claude---(vfx-desempenho) shaders compilados e desenhados uma vez antes do 1º uso (aquecer.ts); com objeto, um glb que chegou */
   aquecer(objeto?: THREE.Object3D): Promise<void> {
-    return aquecerVfx(this.o, this.pos, [...this.camadas.map((c) => c.malha), ...this.auras.map((a) => a.malha)], objeto);
+    return aquecerVfx(this.o, this.pos, [...this.camadas.map((c) => c.malha), ...this.auras.map((a) => a.malha), ...this.ponte.tela.preparar()], objeto); // claude---(vfx-opus)
   }
 
   render(): void { this.pos.render(); }
@@ -179,7 +190,7 @@ export class Vfx {
   rotulo(): string {
     const c = this.nucleo.camadas, vivas = c.faiscas.n + c.brilhos.n + c.aneis.n + c.fumacas.n;
     const atraso = Math.max(0, this.nucleo.poses.ultimo * DT - this.nucleo.relogio.tRender);
-    return `look ${LOOKS[this.look]!.nome} (V) · rastro ${ROTULO[this.fonte]} (T) · qualidade ${QUALIDADES[this.qualidade]!.nome} (Q) · ${vivas} partículas · ` +
+    return `look ${this.lookAtual().nome} (V) · rastro ${ROTULO[this.fonte]} (T) · qualidade ${QUALIDADES[this.qualidade]!.nome} (Q) · ${vivas} partículas · ` +
       `próximo impacto de teste (I): ${NIVEIS[this.nivelTeste]}${this.nucleo.relogio.congelado > 0 ? ' · HITSTOP' : atraso > 0.001 ? ` · render ${(atraso * 1000).toFixed(0)} ms atrás` : ''}`;
   }
 
