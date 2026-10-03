@@ -71,6 +71,8 @@ cena.add(...marcadores, choques.grupo);
 // claude---(vfx) os rastros de linha agora são do Vfx (alimentados no tempo do render)
 if (!dados.vfx) throw new Error('data/vfx/impactos.ts não carregou: ' + dados.erros.join('; '));
 const vfx = new Vfx({ cena, camera, renderer, hemi, sol, limiares: limiaresDe(dados.vfx), cores: CORES, dtContato: CADA_CONTATO * DT });
+modelos.preparar = (o) => vfx.aquecer(o); // claude---(vfx-desempenho) shaders do glb compilados antes de ele aparecer
+const aquecida = vfx.aquecer(); // claude---(vfx-desempenho) cena e bloom, em paralelo com o carregamento
 const sfx = new Sfx(limiaresDe(dados.vfx), window); // claude---(sfx-gemini)
 vfx.nucleo.aoEvento = (ev) => { sfx.aoEvento(ev); if (ev.tipo === 'choque') choques.adicionar({ x: ev.x, y: ev.y, z: ev.z }, { x: ev.nx, y: ev.ny, z: ev.nz }, ev.tick * DT); }; // claude---(sfx-gemini)
 vfx.fonte = fonteDaUrl(location.search); // claude---(rastro-visao)
@@ -180,6 +182,10 @@ const nomeReplay = busca.get('replay');
   .then((s) => {
     sessao = s;
     if (s) { s.nova(); trocarEstadio(estadioDoReplay(s)); enquadrar(); painelLab.style.display = 'none'; } // sem sliders mesmo com ?estadio=lab
+    // claude---(vfx-desempenho) a 1ª rodada espera os shaders da cena e os dois glb dela: sem trava de compilação no começo
+    return Promise.all([aquecida, ...(s ? s.replay.beys : idsDaRodada()).map((id) => modelos.carregar(id))]);
+  })
+  .then(() => {
     lancar(true); // claude---(visao-glb) a primeira rodada usa a semente de partida (aleatória ou ?semente=N)
     requestAnimationFrame(quadro);
   })

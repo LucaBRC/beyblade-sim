@@ -23,6 +23,7 @@ import { Tremor } from './tremor.ts';
 
 // claude---(vfx-gemini)
 import { Aura } from './aura.ts';
+import { aquecer, cenaDosMateriais, subirTexturas } from './aquecer.ts'; // claude---(vfx-desempenho)
 
 export interface OpcoesVfx {
   readonly cena: THREE.Scene; readonly camera: THREE.PerspectiveCamera; readonly renderer: THREE.WebGLRenderer;
@@ -164,6 +165,17 @@ export class Vfx {
   depoisDeControles(): void {
     this.aplicado.set(this.tremor.dx, this.tremor.dy, this.tremor.dz);
     this.o.camera.position.add(this.aplicado);
+  }
+
+  /**
+   * claude---(vfx-desempenho) Compila os shaders antes do 1º uso (aquecer.ts). Sem objeto: a cena inteira (camadas, aura,
+   * rastros e estádio, mesmo invisíveis: o compile do three percorre tudo) e os passes do bloom. Com objeto: um glb que chegou.
+   */
+  async aquecer(objeto?: THREE.Object3D): Promise<void> {
+    const { renderer, camera, cena } = this.o;
+    if (objeto) { subirTexturas(renderer, objeto); await aquecer(renderer, camera, cena, this.pos.alvo, objeto); return; }
+    await aquecer(renderer, camera, cena, this.pos.alvo, cena);
+    await aquecer(renderer, camera, cena, this.pos.alvo, cenaDosMateriais(this.pos.materiais()));
   }
 
   render(): void { this.pos.render(); }
