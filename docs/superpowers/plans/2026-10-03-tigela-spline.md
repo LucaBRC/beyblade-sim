@@ -79,8 +79,9 @@ Trajetórias divergem (caos): compara-se a distribuição das 10 corridas, nunca
   anel 5 fica no desfoque do vinco de 70°. Informativo: até o poliedro, 760 µm no meridiano dos vértices e 1121 µm no meio
   das facetas (um perfil convexo pelos vértices fica abaixo das cordas).
 - (a) × (b), sem crista, a 0,1 mm (máximos). Raio 97–154 mm, |Δn| / |Δ²n|: antes 6,7e-3 / 2,6e-3; (a) 10 µm 2,6e-3 / 9,5e-4;
-  (a) 2 µm 2,3e-3 / 2,8e-4; (b) 2,3e-3 / 2,4e-5. Circunferência 100–155 mm, |Δ²n|: antes 1,2e-3; (a) 10 µm 1,4e-3;
-  (a) 2 µm 3,1e-4; (b) 2,6e-7. Vazão (s de CPU, duelo do portão): antes 9 623, (a) 9 985, (b) protótipo 6 016 ticks/s.
+  (a) 2 µm 2,3e-3 / 2,8e-4; (b) 2,3e-3 / 2,4e-5. Circunferência, |Δ²n|: nos raios do `tigela-normal.test` (100, 110, 145
+  e 150 mm) antes 2,09e-3 e (a) 2 µm 3,07e-4; no scratch (100, 110, 130, 145 e 155 mm) antes 1,2e-3, (a) 10 µm 1,4e-3,
+  (a) 2 µm 3,1e-4, (b) 2,6e-7. Vazão (s de CPU, duelo do portão): antes 9 623, (a) 9 985, (b) protótipo 6 016 ticks/s.
   Escolha: (a) com 2 µm.
 - Detector: a ponta circula o CM a ~60 Hz com ~1,4 mm de raio também no disco plano; o resíduo da ponta (W21) no disco
   plano dá 728–860 µm rms em todas as variantes, e nenhuma mudança de chão o move além do ruído. Normal no ponto da ponta,
