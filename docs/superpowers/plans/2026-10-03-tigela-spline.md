@@ -64,3 +64,24 @@ Trajetórias divergem (caos): compara-se a distribuição das 10 corridas, nunca
 3. Salto de normal ao longo do raio, r de 97 a 157 mm (o vinco de 162 mm fica, e o desfoque o espalha 3σ para dentro),
    fora da crista: |Δn| ≤ limite justificado pela curvatura máxima do perfil × 0,1 mm com margem para a grade, e |Δ²n|
    ≤ limite que reprova o mapa atual. Tem de falhar no mapa de hoje antes de passar.
+
+## Resultado (03-10-2026)
+
+> **Física parada antes do commit.** O mapa novo (gancho no `alturas-bb10.ts`, unidade de 2 µm, replays e âncora regerados)
+> passa nos testes da trilha, mas reprova o `tests/sim/fatos-contato.test.ts` na semente 7 (15,37° contra o limite de 15°).
+> O pior caso fica sempre no pico e no pé da crista (r de 122 a 125,5 mm), onde a normal da grade de 1 mm erra até 18,5° em
+> relação à analítica nos DOIS mapas (antigo 18,48°, novo 18,67°). Nas sementes 1–25, o master passa de 15° em 4 (13, 14,
+> 16 e 24) e o mapa novo em 5 (7, 9, 17, 22 e 23): no master a semente 7 passa por sorte de trajetória. Decisão do principal.
+> Commitado só o ajuste do perfil (`pipeline/perfil-tigela.ts`, `pipeline/nnls.ts`, `perfilBb10`), que não muda o mapa.
+
+- Perfil escolhido pela regra: ra = 90 mm, 19 segmentos (3,79 mm). Desvio nos anéis: 54,4 / −7,5 / 0,9 / 2,9 / −1,8 µm
+  (máx 54,4, RMS 24,6). No mapa final (desfocado e quantizado), anéis 1–4: máx 69,1 µm, RMS 43,7 µm (antes 334 e 206); o
+  anel 5 fica no desfoque do vinco de 70°. Informativo: até o poliedro, 760 µm no meridiano dos vértices e 1121 µm no meio
+  das facetas (um perfil convexo pelos vértices fica abaixo das cordas).
+- (a) × (b), sem crista, a 0,1 mm (máximos). Raio 97–154 mm, |Δn| / |Δ²n|: antes 6,7e-3 / 2,6e-3; (a) 10 µm 2,6e-3 / 9,5e-4;
+  (a) 2 µm 2,3e-3 / 2,8e-4; (b) 2,3e-3 / 2,4e-5. Circunferência 100–155 mm, |Δ²n|: antes 1,2e-3; (a) 10 µm 1,4e-3;
+  (a) 2 µm 3,1e-4; (b) 2,6e-7. Vazão (s de CPU, duelo do portão): antes 9 623, (a) 9 985, (b) protótipo 6 016 ticks/s.
+  Escolha: (a) com 2 µm.
+- Detector: a ponta circula o CM a ~60 Hz com ~1,4 mm de raio também no disco plano; o resíduo da ponta (W21) no disco
+  plano dá 728–860 µm rms em todas as variantes, e nenhuma mudança de chão o move além do ruído. Normal no ponto da ponta,
+  no piso fora da crista: |Δ²n| p99 3,6e-3 → 1,9e-3.
