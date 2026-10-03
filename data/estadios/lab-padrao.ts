@@ -8,7 +8,8 @@ import { estadioLab, faixa, faixaGraus, faixaMm, fonte } from '../../src/content
 const lab = (nota: string) => fonte('design', 'estádio de laboratório paramétrico (trilha arena-lab)', nota);
 const ESCOAMENTO_PLASTICO = faixa(0.05, 0.5, fonte('estimativa', 'plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza'));
 // o mesmo plástico do BB-10 (data/estadios/bb10.ts), com as mesmas faixas: só a geometria muda
-const plastico = {
+// claude---(arenas-codex) Contato compartilhado pelos laboratórios; valores originais intactos.
+export const plastico = {
   metal: { atrito: faixa(0.02, 0.45, fonte('design', 'arcade: borda desliza; real aço × ABS 0,2–0,45')), restituicao: faixa(0.3, 0.6, fonte('literatura', 'aço × ABS/POM')), escoamento: ESCOAMENTO_PLASTICO },
   plastico: { atrito: faixa(0.02, 0.5, fonte('design', 'arcade: borda desliza; real ABS × ABS 0,25–0,5')), restituicao: faixa(0.3, 0.6, fonte('estimativa', 'plástico duro contra plástico duro')), escoamento: ESCOAMENTO_PLASTICO },
   borracha: { atrito: faixa(0.05, 1.2, fonte('design', 'arcade: borda desliza; real borracha × plástico 0,6–1,2')), restituicao: faixa(0.1, 0.4, fonte('estimativa', 'borracha amortece o impacto')) },

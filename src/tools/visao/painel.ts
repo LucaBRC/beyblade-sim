@@ -59,6 +59,16 @@ export class Painel {
   /** Há valor novo que a rodada em curso ainda não usa? */
   pendente(): boolean { return this.estado.precisaAplicar(); }
 
+  // claude---(janela-arcade) a janela arcade (canal-arcade.ts) mexe neste mesmo estado: vale na próxima rodada, como um slider do F1
+  /** Muda uma chave (SI), como o slider do F1; `false` se nada mudou ou se a chave não é calibrável. */
+  mudar(chave: string, si: number): boolean {
+    if (!this.estado.mudar(chave, si)) return false;
+    this.atualizarTudo();
+    return true;
+  }
+  valorDe(chave: string): number | undefined { return this.estado.valorDe(chave); }
+  alterada(chave: string): boolean { return this.estado.alterada(chave); }
+
   /**
    * Recompila com o tuning em memória (`compilar` recebe o `Dados` novo). Se a compilação falhar, o que não foi salvo
    * é descartado, o content volta ao tuning de disco e o painel mostra o motivo. Devolve a mensagem de erro, ou null.
@@ -87,9 +97,10 @@ export class Painel {
     return `\nF1 painel · ALTERADO (NÃO SALVO): ${n} parâmetro${n > 1 ? 's' : ''}${this.estado.precisaAplicar() ? ' · R relança com eles' : ' · em uso nesta rodada'}`;
   }
 
-  private dizer(texto: string): void {
+  private dizer(texto: string): string { // claude---(janela-arcade) devolve o texto (o salvar o repassa à janela)
     this.mensagem = texto;
     if (this.status) this.status.textContent = texto;
+    return texto;
   }
 
   private montar(): void {
@@ -144,8 +155,9 @@ export class Painel {
     }
   }
 
-  private async salvar(): Promise<void> {
-    const pedidos = [...this.estado.pendentes()];
+  /** Salva os alterados (claude---(janela-arcade) só os que passam no `filtro`) e devolve o texto do resultado, que também vai ao status. */
+  async salvar(filtro: (chave: string) => boolean = () => true): Promise<string> {
+    const pedidos = [...this.estado.pendentes()].filter(([chave]) => filtro(chave));
     if (pedidos.length === 0) return this.dizer('nada alterado para salvar');
     const linhas: string[] = [];
     let salvos = 0;
@@ -163,6 +175,6 @@ export class Painel {
         return this.dizer('sem rota de salvar: só funciona com `vite` em dev (npm run dev), no localhost');
       }
     }
-    this.dizer(`${salvos} de ${pedidos.length} salvo${salvos === 1 ? '' : 's'}\n${linhas.join('\n')}`);
+    return this.dizer(`${salvos} de ${pedidos.length} salvo${salvos === 1 ? '' : 's'}\n${linhas.join('\n')}`);
   }
 }

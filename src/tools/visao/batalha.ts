@@ -6,6 +6,8 @@ import type { Dados } from '../../content/carregar.ts';
 import { resolver } from '../../content/carregar.ts';
 import { compilarArena } from '../../content/compilar-arena.ts';
 import { compilarBey } from '../../content/compilar-bey.ts';
+import { compilarArcade, comArcade } from '../../content/compilar-arcade.ts'; // claude---(arcade-choque)
+import type { ArcadeDaBatalha } from '../../content/compilar-arcade.ts'; // claude---(janela-arcade)
 import { compilarEstadio } from '../../content/compilar-estadio.ts';
 import { compilarMateriais } from '../../content/compilar-materiais.ts';
 import type { Vec3 } from '../../core/vec3.ts';
@@ -67,12 +69,15 @@ export function criarContexto(dados: Dados, estadio = 'bb10'): Contexto {
 /**
  * Rodada nova: bey `vermelho` (lado 0) e bey `azul` (lado 1), lançamento normal perturbado pela semente
  * (posição, ângulo, direção, força, giro e fase da roda), na mesma ordem da bancada (rodarDuelo).
+ * claude---(janela-arcade) `arcade`: a camada da rodada; ARCADE_NEUTRO = a física pura (botão da janela arcade).
  */
 export function novaRodada(
-  ctx: Contexto, vermelho: string, azul: string, semente: number, modos: readonly [string?, string?] = [], // claude---(sistema-4d) o modo de cada lado (K)
+  ctx: Contexto, vermelho: string, azul: string, semente: number, arcade: ArcadeDaBatalha = compilarArcade(ctx.dados),
+  modos: readonly [string?, string?] = [], // claude---(sistema-4d) o modo de cada lado (K)
 ): Rodada {
-  const specs: [BeySpec, BeySpec] = [compilarBey(vermelho, ctx.dados, modos[0]), compilarBey(azul, ctx.dados, modos[1])];
-  const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO } }); // claude---(vfx)
+  // claude---(arcade-choque) só a batalha liga a camada arcade (data/arcade.ts); o replay roda a física pura
+  const specs: [BeySpec, BeySpec] = [comArcade(compilarBey(vermelho, ctx.dados, modos[0]), arcade), comArcade(compilarBey(azul, ctx.dados, modos[1]), arcade)];
+  const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras }); // claude---(vfx)
   const prng = criarPrng(semente);
   specs.forEach((spec, lado) =>
     enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }),
@@ -90,7 +95,7 @@ export function avancar(r: Rodada, ctx: Contexto): Choque[] {
   for (const f of fatos) {
     if (f.tipo !== 'choque') continue;
     const k = contatoEntreBeys(mundo.corpos[f.a]!, mundo.corpos[f.b]!, mundo.materiais, DT);
-    if (k) choques.push({ ponto: k.contato.ponto, normal: k.contato.normal, tick: f.tick, impulso: f.impulso, materiais: f.materiais, a: f.a, b: f.b }); // claude---(vfx)
+    if (k) choques.push({ ponto: k.contato.ponto, normal: k.contato.normal, tick: f.tick, impulso: f.impulsoLivre ?? f.impulso, materiais: f.materiais, a: f.a, b: f.b }); // claude---(vfx)
   }
   if (ctx.dados.regras) r.resultado = resultadoDaRodada(r.fatos, ctx.dados.regras);
   return choques;

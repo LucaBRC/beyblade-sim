@@ -28,6 +28,7 @@ export default {
 | Arquivo | Quem escreve | O que tem |
 |---|---|---|
 | `crista-bb10.ts` | à mão | altura e flancos da Tornado Ridge do BB-10 (`estadios.bb10.crista.*`), com a fonte de cada um no comentário |
+| `arcade.ts` | à mão ou pelo painel F1 | <!-- claude---(arcade-choque) --> os dois botões da batalha: `arcade.choque.forca` (N) e `arcade.giro.ar` |
 | `calibracao.ts` | `npm run calibrar` (Fase E, 03-10-2026, `fe97724`, perda 0) | as 13 chaves de `TODAS` em `src/tools/calibrar/calibrar.ts`: ar, atrito do contorno na tigela e atrito/raioGiro das pontas. <!-- claude---(calibracao) -->
 
 ## Como mudar um valor

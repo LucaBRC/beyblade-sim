@@ -1,0 +1,88 @@
+<!doctype html>
+<!-- claude---(janela-arcade) a janela dos botões arcade: abre ao lado da batalha (tecla J) e fala com ela pelo BroadcastChannel -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Botões arcade · Beyblade</title>
+    <style>
+      :root {
+        --fundo: #0f1115; --cartao: #171a21; --borda: #262b35; --texto: #e6e8ec; --fraco: #8b93a3;
+        --destaque: #7aa2f7; --ambar: #ffb04a; --vermelho: #e0504a; --azul: #5a8dee;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; background: var(--fundo); color: var(--texto); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; }
+      header { display: flex; align-items: baseline; gap: 16px; padding: 18px 24px 6px; }
+      header h1 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: 0.2px; }
+      .conexao { color: var(--fraco); font-size: 13px; }
+      .conexao.ok { color: #9ece6a; }
+      .conexao.fora { color: var(--ambar); }
+      main { display: grid; grid-template-columns: minmax(340px, 440px) 1fr; gap: 18px; padding: 12px 24px 24px; align-items: start; }
+      @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+      .cartao { background: var(--cartao); border: 1px solid var(--borda); border-radius: 12px; padding: 16px 18px; }
+      .cartao h2 { margin: 0 0 12px; font-size: 13px; font-weight: 600; color: var(--fraco); text-transform: uppercase; letter-spacing: 1px; }
+      .linha { padding: 10px 0 8px; border-bottom: 1px solid var(--borda); }
+      .linha:last-child { border-bottom: 0; }
+      .topo { display: flex; align-items: baseline; gap: 8px; }
+      .nome { font-weight: 500; }
+      .valor { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--destaque); font-weight: 600; }
+      .marca { display: none; font-size: 11px; color: var(--ambar); border: 1px solid var(--ambar); border-radius: 4px; padding: 0 5px; }
+      .linha.alterado .marca { display: inline; }
+      .slider { width: 100%; margin: 8px 0 2px; accent-color: var(--destaque); cursor: pointer; }
+      .faixa { display: flex; justify-content: space-between; font-size: 11px; color: var(--fraco); font-variant-numeric: tabular-nums; }
+      .acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+      .acoes button { background: #222734; color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; padding: 9px 10px;
+        font: inherit; cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+      .acoes button:hover { background: #2a3040; border-color: #3a4152; }
+      .acoes #salvar { border-color: #3d5a8a; }
+      .acoes #fisica-pura.ligado { background: #3a2a14; border-color: var(--ambar); color: var(--ambar); }
+      #status { margin: 12px 0 0; min-height: 1.4em; color: var(--fraco); font: 12px/1.5 Consolas, monospace; white-space: pre-wrap; }
+      .legenda { margin: -6px 0 10px; color: var(--fraco); font-size: 12px; }
+      .legenda b.v { color: var(--vermelho); } .legenda b.a { color: var(--azul); }
+      .grupo h3 { margin: 14px 0 8px; font-size: 13px; font-weight: 600; color: var(--fraco); }
+      .grupo:first-of-type h3 { margin-top: 0; }
+      .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
+      .bey { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 8px 10px; background: #1d212a; color: var(--texto);
+        border: 2px solid transparent; border-radius: 10px; font: inherit; cursor: pointer; transition: border-color 0.12s, background 0.12s; }
+      .bey:hover { background: #232835; }
+      .bey.vermelho { border-color: var(--vermelho); }
+      .bey.azul { border-color: var(--azul); }
+      .bey.vermelho.azul { border-color: var(--vermelho) var(--azul) var(--azul) var(--vermelho); }
+      .foto { width: 100%; aspect-ratio: 1; border-radius: 8px; background: #14171d center / contain no-repeat; }
+      .foto.carregando { background-image: radial-gradient(circle, #232835 30%, transparent 31%); }
+      .foto.sem-foto { background-image: radial-gradient(circle, #2a2f3b 38%, #20242d 39%, #20242d 46%, transparent 47%); }
+      .nome-bey { font-size: 12px; text-align: center; line-height: 1.25; }
+      #dica { position: fixed; z-index: 10; max-width: 360px; padding: 10px 12px; background: #0b0d11; border: 1px solid #333a48; border-radius: 8px;
+        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45); pointer-events: none; opacity: 0; transition: opacity 0.08s; font-size: 13px; }
+      #dica.visivel { opacity: 1; }
+      #dica strong { display: block; margin-bottom: 4px; }
+      #dica p { margin: 0; color: #c8ccd4; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Botões arcade</h1>
+      <span id="conexao" class="conexao">procurando a batalha…</span>
+    </header>
+    <main>
+      <section class="cartao">
+        <h2>Botões da batalha</h2>
+        <div id="sliders"></div>
+        <div class="acoes">
+          <button id="relancar" type="button">Relançar</button>
+          <button id="repetir" type="button">Repetir semente</button>
+          <button id="salvar" type="button">Salvar</button>
+          <button id="fisica-pura" type="button">Física pura</button>
+        </div>
+        <pre id="status">os valores valem a partir da próxima rodada</pre>
+      </section>
+      <section class="cartao">
+        <h2>Beys</h2>
+        <p class="legenda">clique: <b class="v">vermelho</b> · botão direito: <b class="a">azul</b> · a batalha relança com o par</p>
+        <div id="beys"></div>
+      </section>
+    </main>
+    <div id="dica"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

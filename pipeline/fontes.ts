@@ -2,7 +2,7 @@
 // Malhas do acervo que viram geometria do jogo (data/geometria/<id>.gerado.ts).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { juntar, lerObj, lerStl, limites, recentrar, transformar } from './malha.ts'; // claude---(sistema-4d) limites, transformar
+import { juntar, lerObj, lerStl, limites, recentrar, transformar } from './malha.ts'; // claude---(sistema-4d) claude---(beys-lote-b) limites, transformar
 import type { Malha } from './malha.ts';
 
 export const ACERVO = process.env.BEY_ACERVO ?? 'D:/beyblade/acervo';
@@ -14,24 +14,28 @@ export interface Fonte {
   /** ajuste aplicado depois da leitura (eixo de giro = Y, base em yMin, centrada em x=z=0) */
   readonly preparar?: (m: Malha) => Malha;
   /**
-   * Nome (`o` do OBJ) da malha que é a borracha da peça. Só a L-Drago II tem: a Fandom (Energy Ring -
+   * Nome (`o` do OBJ) da malha que é a borracha da peça. A L-Drago II: a Fandom (Energy Ring -
    * L-Drago II) diz que a borracha "cobre a maior parte da circunferência"; no dump, a malha 1A é a camada de fora.
+   * claude---(beys-lote-a) E o track R145 (as 3 asas de borracha dura, a malha 0A).
    */
   readonly malhaBorracha?: string;
   /** claude---(sistema-4d) fundo 4D (ponta que inclui o track): gera contorno também (o de mw-, cw- e tr- já sai sempre) */
   readonly fundo4d?: boolean;
+  /**
+   * claude---(beys-lote-b) só translação em y, que leva o yMin da peça inteira a 0; x e z ficam (a origem do dump é o
+   * eixo de giro). Não é `preparar`: o manifesto-bey.ts lê `preparar` como recentrar (caixa em x e z) e soma esta
+   * translação ao dyM, porque o Blender abre o OBJ cru. Só o MW_Gravity tem (yMin −3,056 mm na pose do dump).
+   */
+  readonly baseNoZero?: true;
 }
 
 const parte = (id: string, pasta: string): Fonte => ({ id, origem: `dump-3ds/obj/parts/${pasta}/${pasta}.obj` });
 
 // claude---(sistema-4d) F:D (Final Drive) da Beywiki (Big_Bang_Pegasis_F:D): "Full Width 27.78 mm", "Full Height 21.18 mm"
-const FD_LARGURA_MM = 27.78;
-const FD_ALTURA_MM = 21.18;
+const FD_LARGURA_MM = 27.78, FD_ALTURA_MM = 21.18;
 
-/**
- * claude---(sistema-4d) Escala a malha (em torno da origem, que é o eixo de giro) para a largura (maior extensão em x ou z)
- * e a altura (yMax − yMin) dadas; mesma escala em x e z. Serve ao F:D, que usa a forma do X:D (outro fundo 4D) por falta de malha.
- */
+// claude---(sistema-4d) Escala a malha (em torno da origem, o eixo de giro) para a largura (maior extensão em x ou z) e a altura
+// (yMax − yMin) dadas; mesma escala em x e z. Serve ao F:D, que usa a forma do X:D (outro fundo 4D) por falta de malha.
 export function escalarPara(m: Malha, larguraMm: number, alturaMm: number): Malha {
   const { min, max } = limites(m.triangulos);
   const sh = larguraMm / Math.max(max[0] - min[0], max[2] - min[2]);
@@ -102,6 +106,54 @@ export const FONTES: readonly Fonte[] = [
   parte('bo-sd', 'BO_SD'),
   parte('bo-r2f', 'BO_R2F'),
   parte('bo-cs', 'BO_CS'),
+  // claude---(beys-lote-a) peças de Rock Aries, Storm Capricorn, Rock Scorpio, Burn Fireblaze e Rock Zurafa. TR_M145 e BO_MS
+  // têm exceção documentada em tests/pipeline/geometrias.test.ts (centroide fora do eixo; aço + plástico)
+  parte('mw-burn', 'MW_Burn'),
+  parte('cw-aries', 'CW_Aries'),
+  parte('cw-capricorn', 'CW_Capricorn'),
+  parte('cw-scorpio', 'CW_Scorpio'),
+  parte('cw-fireblaze', 'CW_Fireblaze'),
+  parte('cw-zurafa', 'CW_Zurafa'),
+  parte('fo-aries', 'FO_Aries'),
+  parte('fo-capricorn', 'FO_Capricorn'),
+  parte('fo-scorpio', 'FO_Scorpio'),
+  parte('fo-fireblaze', 'FO_Fireblaze'),
+  parte('fo-zurafa', 'FO_Zurafa'),
+  parte('tr-ed145', 'TR_ED145'),
+  parte('tr-m145', 'TR_M145'),
+  parte('tr-135', 'TR_135'),
+  // as 3 asas de borracha dura (Fandom, Spin Track - Rubber 145): no dump, a malha 0A (y 3,67 a 7,51 mm, raio até 19,98);
+  // a 1A é o corpo (até 15,40 mm)
+  { ...parte('tr-r145', 'TR_R145'), malhaBorracha: 'mesh1_TR_R1450A_Mat' },
+  parte('bo-b', 'BO_B'),
+  parte('bo-q', 'BO_Q'),
+  parte('bo-jb', 'BO_JB'),
+  parte('bo-ms', 'BO_MS'),
+  // claude---(beys-lote-b) Gravity Destroyer AD145WD, Hades Kerbecs BD145DS, Vulcan Horuseus 145D, Storm Aquario 100HF/S e
+  // Thermal Lacerta WA130HF (WD, 145 e Storm já estão acima). Peças com modo (Gravity, BD145, HF/S) ficam na pose da malha.
+  // O MW_Gravity desce a −3,056 mm (a borda, na pose do dump): entra com baseNoZero, só translação em y.
+  { ...parte('mw-gravity', 'MW_Gravity'), baseNoZero: true },
+  parte('fo-destroyer', 'FO_Destroyer'),
+  parte('fo-kerbecs', 'FO_Kerbecs'),
+  parte('fo-horuseus', 'FO_Horuseus'),
+  parte('fo-aquario', 'FO_Aquario'),
+  parte('fo-lacerta', 'FO_Lacerta'),
+  parte('cw-destroyer', 'CW_Destroyer'),
+  parte('cw-kerbecs', 'CW_Kerbecs'),
+  parte('cw-horuseus', 'CW_Horuseus'),
+  parte('cw-aquario', 'CW_Aquario'),
+  parte('cw-lacerta', 'CW_Lacerta'),
+  parte('mw-hades', 'MW_Hades'),
+  parte('mw-vulcan', 'MW_Vulcan'),
+  parte('mw-thermal', 'MW_Thermal'),
+  parte('tr-ad145', 'TR_AD145'),
+  parte('tr-bd145', 'TR_BD145'),
+  parte('tr-100', 'TR_100'),
+  parte('tr-wa130', 'TR_WA130'),
+  parte('bo-ds', 'BO_DS'),
+  parte('bo-d', 'BO_D'),
+  parte('bo-hf-s', 'BO_HF_S_HF'), // HF/S no modo HF (o de ataque; o bey é de ataque): a afiada recolhida, rente à face
+  parte('bo-hf', 'BO_HF'),
   // claude---(sistema-4d) do Diablo Nemesis X:D: clear wheel Nemesis (a de 38 mm, como as outras 4D; a CW_Nemesis_X tem
   // 46 mm), face e o fundo X:D (ponta e track numa peça). A roda MW_Diablo do dump (Beyblade: Evolution) é a versão HWS
   // oca (Fandom, Fusion Wheel - Diablo, Trivia): 4,9 cm³ para 51,4 g dá 10,5 g/cm³, fora do zamak; fica de fora
@@ -123,12 +175,24 @@ export const FONTES: readonly Fonte[] = [
  * pela caixa, aplicados só a uma submalha, a deslocariam em relação à peça.
  */
 export function carregarTriangulos(f: Fonte, objeto?: string): Float64Array {
-  const caminho = join(ACERVO, f.origem);
-  let bruto = f.origem.endsWith('.stl') ? [lerStl(readFileSync(caminho))] : lerObj(readFileSync(caminho, 'utf8'));
+  let bruto = lerMalhas(f);
   if (objeto !== undefined) {
     bruto = bruto.filter((m) => m.nome === objeto);
     if (bruto.length === 0) throw new Error(`${f.id}: objeto '${objeto}' não existe em ${f.origem}`);
   }
   const malha: Malha = { nome: f.id, triangulos: juntar(bruto) };
-  return (f.preparar ? f.preparar(malha) : malha).triangulos;
+  const pronta = (f.preparar ? f.preparar(malha) : malha).triangulos;
+  // claude---(beys-lote-b) a translação da peça inteira, também quando só uma submalha é pedida
+  const dy = deslocamentoYMm(f);
+  return dy === 0 ? pronta : transformar({ nome: f.id, triangulos: pronta }, (x, y, z) => [x, y + dy, z]).triangulos;
+}
+
+function lerMalhas(f: Fonte): Malha[] {
+  const caminho = join(ACERVO, f.origem);
+  return f.origem.endsWith('.stl') ? [lerStl(readFileSync(caminho))] : lerObj(readFileSync(caminho, 'utf8'));
+}
+
+/** claude---(beys-lote-b) translação em y (mm) do `baseNoZero`: −yMin da peça inteira crua; 0 sem a marca. */
+export function deslocamentoYMm(f: Fonte): number {
+  return f.baseNoZero ? -limites(juntar(lerMalhas(f))).min[1] : 0;
 }

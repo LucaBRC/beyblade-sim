@@ -9,6 +9,7 @@ diagnósticos, catálogo e a infraestrutura de trabalho com vários agentes. Fic
 - Importa tudo de `src/` (core, sim, content, game). **Ninguém importa `tools`.**
 - Node: `tools/` em geral pode usar `node:*`. A visão (`src/tools/visao/`) roda no navegador: `three` e `tweakpane` sim, `node:` não.
   A página de determinismo (`src/tools/determinismo/`) também roda no navegador, sem pacote algum, e lê `tests/replays/*.json` por `import.meta.glob`.
+  A janela arcade (`src/tools/painel-arcade/`) roda no navegador sem pacote: o `three` das fotos fica em `visao/fotos-beys.ts`. <!-- claude---(janela-arcade) -->
 - Regras em `tests/arquitetura/fronteiras.ts` (as pastas `visao` e `determinismo` têm regra própria).
 
 ## Mapa (comando → pasta)
@@ -18,6 +19,7 @@ diagnósticos, catálogo e a infraestrutura de trabalho com vários agentes. Fic
 | `npm run solo -- <bey> [--segundos N …]` | `bancada/solo.ts` | um bey sozinho no BB-10, até parar |
 | `npm run bench -- <a> <b> [-n 200]` | `bancada/bench.ts` | N sementes do mesmo duelo (medida pesada: `npm run medir -- bench …`) |
 | `npm run dev` | `visao/` | tela de batalha, laboratório e painel F1: ver `visao/LEIA-ME.md` |
+| `npm run dev` + **J** na batalha | `painel-arcade/` | janela dos botões arcade, ao lado da batalha (`painel-arcade/LEIA-ME.md`) <!-- claude---(janela-arcade) --> |
 | `npm run catalogo` | `catalogo/` | gera `docs/parametros.md` a partir de `data/` |
 | `npm run replays:regerar` | `node/regerar-replays.ts` | refaz `tests/replays/*.json` (só quando a física mudou de propósito) |
 | `npm run determinismo:navegador` | `determinismo/` | roda os replays no navegador e confere os hashes |

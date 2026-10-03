@@ -26,6 +26,8 @@ import type { RotuloContato } from './fatos-contato.ts';
 // claude---(arena-lab) parede analítica do estádio de laboratório (só existe num chão criado por chao-lab.ts)
 import { paredeDoChao } from './chao-lab.ts';
 import { contatosParede } from './contato-parede.ts';
+import { SEM_ARCADE, type RegrasArcade } from './arcade.ts';
+import { limitarChoque } from './arcade-contatos.ts'; // claude---(arcade-choque)
 
 export interface ParDoPasso extends Grupo {
   readonly i: number;
@@ -55,6 +57,7 @@ export interface CenaDoPasso {
   readonly materiais: TabelaMateriais;
   readonly arena: Arena | null;
   readonly contato: ConfigContato;
+  readonly arcade?: RegrasArcade; // claude---(arcade-choque) ausente = sem regras
 }
 
 export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: number, emitir = false): ContatosDoPasso {
@@ -112,6 +115,7 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
         if (emitir) rotulos[contatos.length - 1] = { par: 'bey-bey', materiais: p.materiais };
       }
       marcarParMacio(contatos, inicio); // claude---(f2b-ligar)
+      limitarChoque(contatos, inicio, m.arcade ?? SEM_ARCADE, dt); // claude---(arcade-choque) sem regras, não faz nada
       const par = { chave: i * n + j, i, j, inicio, fim: contatos.length, materiais: pontos.map((p) => p.materiais) };
       pares.push(par);
       grupos.push(par);

@@ -8,7 +8,7 @@
 
 import { sub, len, dot, scale } from '../core/vec3.ts';
 import type { Vec3 } from '../core/vec3.ts';
-import type { Aquecimento, ContatoImpulso, Preparado } from './impulsos.ts';
+import type { Aquecimento, ContatoImpulso, GanchosLaco, Preparado } from './impulsos.ts';
 import { resolverContatos } from './impulsos.ts';
 import type { ConfigContato } from './manifold.ts';
 import { resolverBloco, residuo, novoDiagnostico } from './bloco.ts';
@@ -98,7 +98,7 @@ function tetosDeSeparacao(contatos: readonly ContatoImpulso[], grupos: readonly 
  */
 export function resolverManifold(
   contatos: readonly ContatoImpulso[], grupos: readonly Grupo[], cache: CacheContatos, cfg: ConfigContato, dt: number,
-  diag: DiagnosticoBloco = novoDiagnostico(),
+  diag: DiagnosticoBloco = novoDiagnostico(), extra: Pick<GanchosLaco, 'livres' | 'depois'> = {}, // claude---(arcade-choque)
 ): { impulsos: number[]; cache: CacheContatos; aquecimento: readonly (Aquecimento | null)[] } {
   const inicio: (Aquecimento | null)[] = contatos.map(() => null);
   if (cfg.warmStart) {
@@ -122,9 +122,10 @@ export function resolverManifold(
     for (const g of emBloco) resolverBloco(ps.slice(g.inicio, g.fim), diag);
   };
   const fim: Aquecimento[] = [];
-  const impulsos = resolverContatos(contatos, dt, { ...(cfg.warmStart ? { inicio, fim } : {}), ...(emBloco.length || tetos.size ? { antes } : {}) });
+  const impulsos = resolverContatos(contatos, dt, { ...(cfg.warmStart ? { inicio, fim } : {}), ...(emBloco.length || tetos.size ? { antes } : {}), ...extra });
   // o bloco roda uma vez, antes das passadas; o resíduo no fim confere o que as passadas (atrito) deixaram
-  for (const g of emBloco) diag.residuoMaximo = Math.max(diag.residuoMaximo, residuo(preparados.slice(g.inicio, g.fim)));
+  // claude---(arcade-choque) grupo com orçamento: o ponto preso no teto ainda se aproxima de propósito, não é resíduo
+  for (const g of emBloco) if (!contatos[g.inicio]!.tetoPar) diag.residuoMaximo = Math.max(diag.residuoMaximo, residuo(preparados.slice(g.inicio, g.fim)));
   if (!cfg.warmStart) return { impulsos, cache, aquecimento: inicio };
   const novo = new Map<number, Guardado[]>();
   for (const g of grupos) {

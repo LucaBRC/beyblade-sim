@@ -15,8 +15,21 @@ export interface Arcade {
     /** fração de rpmMax no puxão mais forte, adimensional */
     readonly forcaMax: Faixa;
   };
+  // claude---(arcade-choque) só a batalha aplica (compilar-arcade.ts); ausente = a física pura
+  /** choque bey × bey: força normal máxima do par, N (src/sim/arcade.ts) */
+  readonly choque?: { readonly forca: Faixa };
+  /** giro: multiplicador do arrasto do ar de cada bey, adimensional (1 = a física; menor = o giro dura mais) */
+  readonly giro?: {
+    readonly ar: Faixa;
+    /** multiplicador do atrito de giro da ponta */
+    readonly ponta?: Faixa;
+    /** fração da perda de giro por batida bey × bey que fica */
+    readonly pancada?: Faixa;
+  };
 }
 
 export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   lancador: z.strictObject({ rpmMax: esquemaValor, forcaMin: esquemaFaixa, forcaMax: esquemaFaixa }),
+  choque: z.strictObject({ forca: esquemaFaixa }).optional(), // claude---(arcade-choque)
+  giro: z.strictObject({ ar: esquemaFaixa, ponta: esquemaFaixa.optional(), pancada: esquemaFaixa.optional() }).optional(), // claude---(arcade-choque)
 });

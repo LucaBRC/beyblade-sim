@@ -35,7 +35,7 @@ function carregar(modos: unknown = MODOS, extraTip: object = {}): Dados {
       ...extraTip,
     })),
     '/data/beys/bm.ts': mod(bey({
-      id: 'bm', nome: 'BM', sentido: 'direita', alturaDaRoda: mm(15, F), modos: modos as ModoBey[],
+      id: 'bm', nome: 'BM', sentido: 'direita', tipo: 'ataque', fonteTipo: F, alturaDaRoda: mm(15, F), modos: modos as ModoBey[],
       pecas: { face: 'f1', clearWheel: 'cw1', metalWheel: 'mw1', track: 't1', tip: 'x' },
     })),
   });

@@ -5,6 +5,9 @@ export default bey({
   id: 'flame-sagittario-c145s',
   nome: 'Flame Sagittario C145S',
   sentido: 'direita',
+  // claude---(janela-arcade) tipo oficial pela Beywiki (wikitext pela API do MediaWiki, 03-10-2026)
+  tipo: 'stamina',
+  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Flame_Sagittario_C145S', 'Type=Stamina (infobox)'),
   pecas: { face: 'sagittario', clearWheel: 'sagittario', metalWheel: 'flame', track: 'c145', tip: 's' },
   // sem STL do bey montado: o hR que põe a ponta dentro do track tanto quanto nos 3 beys com STL
   alturaDaRoda: faixaMm(17.83, 18.43, fonte('estimativa', 'encaixe ponta × track dos beys com STL',

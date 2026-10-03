@@ -1,6 +1,6 @@
 // claude---(batalha-lab)
-// O estádio da visão de batalha: o BB-10 (mapa de altura) ou o laboratório (chão analítico, mexido pelos sliders
-// de lab/painel.ts). Devolve o contexto da rodada e as malhas; o VFX só lê `ctx.chao.altura`, então serve aos dois.
+// claude---(arenas-codex) BB-10 (grade) ou qualquer laboratório carregado (chão analítico).
+// Só o lab-padrao recebe sliders de lab/painel.ts. Devolve contexto, malhas e rótulo do HUD.
 
 import * as THREE from 'three';
 import type { Dados } from '../../content/carregar.ts';
@@ -16,7 +16,8 @@ import { malhaParede, malhaPiso } from './lab/malha-lab.ts';
 import { variante } from './lab/painel.ts';
 import type { ValoresLab } from './lab/painel.ts';
 
-export type ModoEstadio = 'bb10' | 'lab';
+// claude---(arenas-codex) 'bb10' ou o id de um dado em dados.laboratorios.
+export type ModoEstadio = string;
 
 export interface EstadioVisao {
   readonly ctx: Contexto;
@@ -32,20 +33,26 @@ export function montarEstadio(modo: ModoEstadio, dados: Dados, v: ValoresLab): E
     const ctx = criarContexto(dados);
     return { ctx, malhas: [malhaEstadio(compilarEstadio('bb10', dados))], raio: ctx.arena.raioFora, rotulo: 'BB-10' };
   }
-  const base = dados.laboratorios.get('lab-padrao');
-  if (!base) throw new Error('data/estadios/lab-padrao.ts não carregou: ' + dados.erros.join('; '));
-  const lab = compilarEstadioLab(variante(base, v), dados.tuning);
+  // claude---(arenas-codex) As outras arenas usam seu dado original e o tuning, sem os sliders.
+  const base = dados.laboratorios.get(modo);
+  if (!base) throw new Error(`data/estadios/${modo}.ts não carregou: ` + dados.erros.join('; '));
+  const lab = compilarEstadioLab(modo === 'lab-padrao' ? variante(base, v) : base, dados.tuning);
   const chao = criarChaoLab(lab.parametros);
   const ctx: Contexto = {
     dados, chao, materiais: compilarMateriais(dados), arena: lab.arena,
     omegaLancador: dados.fisica ? resolver(dados.fisica.lancadorRpm, 'fisica.lancadorRpm', dados.tuning) : 500,
   };
   const parede = malhaParede(chao);
+  // claude---(arenas-codex) Altura da parede-base; blocos são segmentos adicionais mais altos.
+  const altura = Math.round((lab.parametros.parede?.segmentos[0]?.altura ?? 0) * 1000);
+  const rotulo = modo === 'lab-padrao'
+    ? `laboratório · parede ${v.altura} mm a ${v.inclinacao}° · ${v.aberturas} aberturas de ${v.largura}° · piso ${v.raio} mm${v.crista ? '' : ' · sem crista'}`
+    : `${base.nome} · parede ${altura} mm · ${lab.arena.saidas.length} saídas · piso ${Math.round(lab.parametros.perfil.raioPiso * 1000)} mm`;
   return {
     ctx,
     malhas: [malhaPiso(chao, lab.arena.raioFora + 0.03), ...(parede ? [parede] : [])],
     raio: lab.arena.raioFora,
-    rotulo: `laboratório · parede ${v.altura} mm a ${v.inclinacao}° · ${v.aberturas} aberturas de ${v.largura}° · piso ${v.raio} mm${v.crista ? '' : ' · sem crista'}`,
+    rotulo, // claude---(arenas-codex)
   };
 }
 

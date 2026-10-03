@@ -9,6 +9,7 @@ import type { Dados } from './carregar.ts';
 import { compilarArena } from './compilar-arena.ts';
 import { compilarBey } from './compilar-bey.ts';
 import { compilarLancador } from './compilar-lancador.ts';
+import { compilarArcade } from './compilar-arcade.ts'; // claude---(arcade-choque)
 import { compilarMateriais } from './compilar-materiais.ts';
 import { compilarEstadioLab } from './compilar-lab.ts'; // claude---(arena-lab)
 import type { ParMaterial } from './tipos.ts';
@@ -41,7 +42,7 @@ export interface Parametro {
 const UNIDADES: Record<string, string> = {
   massa: 'kg', raio: 'm', raioGiro: 'm', raioInterno: 'm', altura: 'm', flancoDentro: 'm', flancoFora: 'm', alturaDaRoda: 'm', margemFora: 'm', // claude---(crista-ressalto)
   atrito: '1', atritoInterno: '1', restituicao: '1', escoamento: 'm/s', arFormato: '1', escala: '1',
-  lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1', // claude---(ponta-johnson) sem anguloTransicaoFlat
+  lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1', forca: 'N', ar: '1', ponta: '1', pancada: '1', // claude---(ponta-johnson) sem anguloTransicaoFlat; claude---(arcade-choque) forca, ar
   pontosRingOut: 'pontos', pontosSleepOut: 'pontos', pontosParaVencer: 'pontos',
   E: 'Pa', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', // claude---(f2b-ligar) contato macio
 };
@@ -66,7 +67,7 @@ function efetivosDasCompilacoes(dados: Dados): Map<string, number> {
     // pela compilação com ele ligado, a que o resolve quando o botão vira
     const cm = dados.fisica?.contatoMacio;
     if (dados.fisica && cm && !cm.ligado) compilarMateriais({ ...dados, fisica: { ...dados.fisica, contatoMacio: { ...cm, ligado: true } } });
-    if (dados.arcade) compilarLancador(dados);
+    if (dados.arcade) { compilarLancador(dados); compilarArcade(dados); } // claude---(arcade-choque)
   } finally {
     observarResolucoes(null);
   }
@@ -170,6 +171,10 @@ export function listarParametros(dados: Dados): Parametro[] {
   if (dados.arcade) {
     add('arcade.lancador.forcaMin', dados.arcade.lancador.forcaMin, 'arcade', 'data/arcade.ts', 'forcaMin');
     add('arcade.lancador.forcaMax', dados.arcade.lancador.forcaMax, 'arcade', 'data/arcade.ts', 'forcaMax');
+    if (dados.arcade.choque) add('arcade.choque.forca', dados.arcade.choque.forca, 'arcade', 'data/arcade.ts', 'forca'); // claude---(arcade-choque)
+    if (dados.arcade.giro) add('arcade.giro.ar', dados.arcade.giro.ar, 'arcade', 'data/arcade.ts', 'ar'); // claude---(arcade-choque)
+    if (dados.arcade.giro?.ponta) add('arcade.giro.ponta', dados.arcade.giro.ponta, 'arcade', 'data/arcade.ts', 'ponta');
+    if (dados.arcade.giro?.pancada) add('arcade.giro.pancada', dados.arcade.giro.pancada, 'arcade', 'data/arcade.ts', 'pancada');
   }
   if (dados.regras) {
     for (const [campo, v] of Object.entries(dados.regras)) addCru(`regras.${campo}`, v, 'regras', 'data/regras.ts', unidadeDe(campo), null);

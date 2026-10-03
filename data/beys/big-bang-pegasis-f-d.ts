@@ -6,6 +6,9 @@ export default bey({
   id: 'big-bang-pegasis-f-d',
   nome: 'Big Bang Pegasis F:D',
   sentido: 'direita',
+  // claude---(janela-arcade) tipo oficial pela Beywiki (a página do Big Bang redireciona para a da Hasbro)
+  tipo: 'ataque',
+  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Cosmic_Pegasus_F:D', 'Type=Attack (infobox)'),
   // fundo 4D: o F:D faz o papel do track (sem track); a troca SF → borracha está na ponta (data/parts/tips/f-d.ts)
   pecas: { face: 'pegasus-iii', clearWheel: 'pegasus-iii', metalWheel: 'cosmic', tip: 'f-d' },
   // o hR em que a roda encosta no F:D (folga 0 com a erosão do assento)

@@ -24,6 +24,18 @@ const MASSA_G: Record<string, number> = {
   'fo-eagle': 1.0, // claude---(earth-eagle) sem massa publicada: 1 g, a regra do dono para toda face
   'tr-df145': 1.7, 'tr-c145': 3.2, 'tr-h145': 4.0, 'tr-w105': 1.1, 'tr-d125': 1.7,
   'bo-wd': 0.8, 'bo-fs': 0.6, 'bo-s': 0.6, 'bo-sd': 0.6, 'bo-r2f': 0.8, 'bo-cs': 0.8,
+  // claude---(beys-lote-a) peças de Rock Aries, Storm Capricorn, Rock Scorpio, Burn Fireblaze e Rock Zurafa (Fandom)
+  'mw-burn': 31.5,
+  'cw-aries': 2.7, 'cw-capricorn': 3.0, 'cw-scorpio': 2.5, 'cw-fireblaze': 2.9, 'cw-zurafa': 2.9,
+  'fo-aries': 1.0, 'fo-capricorn': 1.0, 'fo-scorpio': 1.0, 'fo-fireblaze': 1.0, 'fo-zurafa': 1.0,
+  'tr-ed145': 3.6, 'tr-m145': 4.2, 'tr-135': 1.4, 'tr-r145': 4.7,
+  'bo-b': 0.6, 'bo-q': 0.6, 'bo-jb': 0.6, 'bo-ms': 1.3,
+  // claude---(beys-lote-b) Gravity Destroyer, Hades Kerbecs, Vulcan Horuseus, Storm Aquario, Thermal Lacerta (Fandom, como data/parts)
+  'fo-destroyer': 1.0, 'fo-kerbecs': 1.0, 'fo-horuseus': 1.11, 'fo-aquario': 1.0, 'fo-lacerta': 1.0,
+  'cw-destroyer': 2.7, 'cw-kerbecs': 3.5, 'cw-horuseus': 3.0, 'cw-aquario': 3.3, 'cw-lacerta': 2.9,
+  'mw-gravity': 33.8, 'mw-hades': 39.6, 'mw-vulcan': 33.1, 'mw-thermal': 30.4,
+  'tr-ad145': 2.8, 'tr-bd145': 8.0, 'tr-100': 1.0, 'tr-wa130': 2.3,
+  'bo-ds': 0.7, 'bo-d': 0.7, 'bo-hf-s': 0.9, 'bo-hf': 0.6,
   // claude---(sistema-4d) do Diablo Nemesis X:D (massas de data/parts: o X:D da Fandom; a clear wheel, Beywiki; a face, 1 g)
   'cw-nemesis': 3.23, 'fo-nemesis': 1.0, 'bo-x-d': 7.2,
   // claude---(sistema-4d) do Big Bang Pegasis F:D (Fandom, as de data/parts)
@@ -45,6 +57,24 @@ const TETO_DENSIDADE: Record<string, number> = {
   // move o I3 e o I1 do bey menos de 1,1%
   'bo-f-d': 1.95,
 };
+
+/**
+ * claude---(beys-lote-a) Submalhas de aço de peça mista. Metal Sharp: a ponta MS1 (cinza, sem recoloração A/B/C no dump;
+ * 0,088 cm³) entra no corpo de plástico MS0a; volume total 0,700 cm³. Com o aço a 7,85 g/cm³ a ponta pesa 0,69 g e o
+ * plástico fica com 0,61 g em 0,61 cm³ (0,99 g/cm³); todo como plástico daria 1,86 g/cm³, acima do teto de 1,6.
+ * aproximação (regra 9): no jogo a massa de 1,3 g fica uniforme no volume todo (o content usa uma densidade por peça), o
+ * que tira o aço do fundo; a inércia da ponta é desprezível diante da roda (~1e-8 contra ~1e-5 kg·m²).
+ */
+const MALHAS_DE_ACO: Record<string, readonly string[]> = { 'bo-ms': ['mesh1_BO_MS1_Mat'] };
+const RHO_ACO = 7.85; // g/cm³, aço carbono
+
+/**
+ * claude---(beys-lote-a) Exceção só do M145 (decisão do dono, 03-10-2026: "pode deixar o storm simétrico"; regra 9 do
+ * docs/agentes/LEIA-ME.md). aproximação: centroide medido em z = 0,895 mm (os conectores da ponta ficam fora do centro, no
+ * modo de salto), arredondado para 0 no jogo: o compilar-bey.ts trata o bey como corpo de revolução e ignora o desvio
+ * horizontal do centroide, então a excentricidade some do sim.
+ */
+const TOLERANCIA_CENTRO: Record<string, number> = { 'tr-m145': 0.9e-3 };
 
 // claude---(massa-aberta) Sem exceção para o MW_Storm: o centroide (-0,97, -0,52) mm vinha da divergência sobre
 // malha aberta; pelo voxel todos ficam a menos de 0,05 mm de x = z = 0, bem dentro dos 0,5 mm.
@@ -68,7 +98,7 @@ const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  it('a lista cobre as 53 peças com massa conhecida', () => { // claude---(sistema-4d)
+  it('a lista cobre as 94 peças com massa conhecida', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 
@@ -76,7 +106,9 @@ describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
     describe(f.id, () => {
       it('densidade plausível para o material', async () => { // claude---(massa-aberta)
         const g = await medida(f.id); // claude---(massa-aberta)
-        const rho = MASSA_G[f.id]! / (g.volume * 1e6); // g/cm³
+        // claude---(beys-lote-a) peça mista: o aço conta com a densidade dele e o resto (volume total − aço) passa no critério do plástico
+        const aco = MALHAS_DE_ACO[f.id]?.reduce((v, obj) => v + geometriaDe(f, carregarTriangulos(f, obj)).volume * 1e6, 0) ?? 0;
+        const rho = (MASSA_G[f.id]! - aco * RHO_ACO) / (g.volume * 1e6 - aco); // g/cm³
         const metal = f.id.startsWith('mw-');
         expect(rho).toBeGreaterThanOrEqual(metal ? 4.5 : 0.7);
         expect(rho).toBeLessThanOrEqual(TETO_DENSIDADE[f.id] ?? (metal ? 7.5 : 1.6)); // claude---(sistema-4d)
@@ -84,7 +116,7 @@ describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
 
       it('eixo de giro é Y: centroide perto de x=z=0, base em yMin≈0 e y dentro da caixa', async () => { // claude---(massa-aberta)
         const g = await medida(f.id); // claude---(massa-aberta)
-        const tol = 0.5e-3; // claude---(massa-aberta)
+        const tol = TOLERANCIA_CENTRO[f.id] ?? 0.5e-3; // claude---(massa-aberta) claude---(beys-lote-a) exceção só do M145
         expect(Math.abs(g.centro.x)).toBeLessThan(tol);
         expect(Math.abs(g.centro.z)).toBeLessThan(tol);
         expect(g.yMin).toBeGreaterThanOrEqual(-3e-3);

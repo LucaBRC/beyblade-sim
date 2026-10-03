@@ -184,4 +184,15 @@ describe('contornoDoBey: beys reais', () => {
     expect(fracao).toBeGreaterThanOrEqual(0.6);
     expect(fracao).toBeLessThanOrEqual(0.85);
   });
+
+  // claude---(beys-lote-a) as asas de borracha do R145 (y 3 a 8 mm no quadro da peça) chegam ao contorno do bey
+  it('Rock Zurafa: borracha em toda a volta, só na altura das asas do R145', () => {
+    const { dy } = pecasDoBey('rock-zurafa-r145wb');
+    const f = compilarBey('rock-zurafa-r145wb', dados).contorno;
+    expect(fracaoComBorracha(f)).toBe(1);
+    for (const x of f.filter((s) => s.materiais.includes('borracha'))) {
+      expect(x.y0).toBeGreaterThanOrEqual(dy.track! + 0.003 - 1e-9);
+      expect(x.y1).toBeLessThanOrEqual(dy.track! + 0.009 + 1e-9);
+    }
+  });
 });

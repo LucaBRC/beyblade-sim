@@ -10,6 +10,7 @@ import { esquemasMacio } from './esquema-macio.ts'; // claude---(f2b-ligar)
 import { esquemaRestituicao } from './esquema-restituicao.ts'; // claude---(restituicao-rapier)
 import { esquemaPonta } from './esquema-ponta.ts'; // claude---(sistema-4d)
 import { esquemaModos } from './esquema-modos.ts'; // claude---(sistema-4d)
+import { TIPOS_BEY } from './tipos.ts'; // claude---(janela-arcade)
 import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, ParMaterial, Regras, Tip, Track } from './tipos.ts';
 
 const texto = z.string().min(1);
@@ -61,7 +62,7 @@ export const esquemaFace: z.ZodType<Face> = z.strictObject(pecaBase);
 export const esquemaBey: z.ZodType<Bey> = z.strictObject({
   id: texto,
   nome: texto,
-  sentido: z.enum(['direita', 'esquerda']),
+  sentido: z.enum(['direita', 'esquerda']), tipo: z.enum(TIPOS_BEY), fonteTipo: esquemaFonte, // claude---(janela-arcade)
   pecas: z.strictObject({ face: texto, clearWheel: texto, metalWheel: texto, track: texto.optional(), tip: texto }), // claude---(sistema-4d) sem track: fundo 4D
   alturaDaRoda: esquemaValor,
   modos: esquemaModos(esquemaValor), // claude---(sistema-4d) esquema-modos.ts

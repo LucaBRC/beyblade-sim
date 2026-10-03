@@ -20,7 +20,7 @@ function dados(troca: ContatoDaPonta['troca']) {
     ...modulosMinimos(),
     '/data/parts/tips/fd.ts': mod(tip({ id: 'fd', nome: 'FD', massa: g(CILINDROS.tip.gramas, F), geometria: CILINDROS.tip.id, ...contato('flat', 1), troca })),
     '/data/beys/bfd.ts': mod(bey({
-      id: 'bfd', nome: 'BFD', sentido: 'direita', alturaDaRoda: mm(15, F),
+      id: 'bfd', nome: 'BFD', sentido: 'direita', tipo: 'ataque', fonteTipo: F, alturaDaRoda: mm(15, F),
       pecas: { face: 'f1', clearWheel: 'cw1', metalWheel: 'mw1', track: 't1', tip: 'fd' },
     })),
   });

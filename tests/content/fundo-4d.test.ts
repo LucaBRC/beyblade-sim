@@ -21,7 +21,7 @@ function modulos(opcoes: { fundo4d: boolean; comTrack: boolean }): Record<string
       ...(opcoes.fundo4d ? { fundo4d: { contornoAcimaDe: mm(3, F) } } : {}),
     })),
     '/data/beys/b4d.ts': mod(bey({
-      id: 'b4d', nome: 'B4D', sentido: 'direita', alturaDaRoda: mm(21, F),
+      id: 'b4d', nome: 'B4D', sentido: 'direita', tipo: 'ataque', fonteTipo: F, alturaDaRoda: mm(21, F),
       pecas: { face: 'f1', clearWheel: 'cw1', metalWheel: 'mw1', tip: 'x4d', ...(opcoes.comTrack ? { track: 't1' } : {}) },
     })),
   };

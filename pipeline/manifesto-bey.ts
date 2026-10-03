@@ -6,7 +6,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ACERVO, FONTES, carregarTriangulos } from './fontes.ts';
+import { ACERVO, FONTES, carregarTriangulos, deslocamentoYMm } from './fontes.ts'; // claude---(beys-lote-b) deslocamentoYMm
 import { limites } from './malha.ts';
 import { perfilDaMalha } from './perfil.ts'; // claude---(pilha-assento)
 import { decodificarPerfil } from '../src/core/assento.ts'; // claude---(pilha-assento)
@@ -25,7 +25,10 @@ export interface PecaDoManifesto {
   /** o STL imprimível precisa de recentrar (x e z pelo centro da caixa, base em y = 0) */
   readonly recentrar: boolean;
   readonly malhaBorracha?: string;
-  /** deslocamento em y que leva a peça do quadro dela ao quadro do bey (y = 0 no fundo da ponta), m */
+  /**
+   * deslocamento em y que leva a peça do quadro dela ao quadro do bey (y = 0 no fundo da ponta), m. claude---(beys-lote-b)
+   * "quadro dela" = o do arquivo cru (com recentrar, se marcado): para fonte com baseNoZero, soma a translação.
+   */
   readonly dyM: number;
 }
 
@@ -83,7 +86,8 @@ export function manifestoDoBey(id: string): ManifestoDoBey {
     pecas: categorias.map((c, i) => ({
       id: ids[c]!, categoria: c, arquivo: join(ACERVO, fontes[i]!.origem), recentrar: fontes[i]!.preparar !== undefined,
       ...(fontes[i]!.malhaBorracha !== undefined ? { malhaBorracha: fontes[i]!.malhaBorracha } : {}),
-      dyM: (mm[c] as number) / 1000, // claude---(pilha-assento) claude---(sistema-4d) sem track, não há mm.track nem a categoria
+      // claude---(pilha-assento) claude---(beys-lote-b) o Blender abre o OBJ cru: a translação do baseNoZero vai junto no dyM
+      dyM: ((mm[c] as number) + deslocamentoYMm(fontes[i]!)) / 1000, // claude---(sistema-4d) sem track, não há mm.track nem a categoria
     })),
   };
 }

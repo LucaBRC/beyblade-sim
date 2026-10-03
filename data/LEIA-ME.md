@@ -15,12 +15,12 @@ O `content` lê estes arquivos, valida e compila para o `sim`; o `sim` nunca os 
 
 | Pasta ou arquivo | O que tem |
 |---|---|
-| `beys/<id>.ts` | um bey: `sentido`, as 5 peças por id e `alturaDaRoda` |
+| `beys/<id>.ts` | um bey: `sentido`, `tipo` oficial (`ataque`, `defesa`, `stamina`, `equilibrio`) com `fonteTipo`, as 5 peças por id e `alturaDaRoda` | <!-- claude---(janela-arcade) -->
 | `parts/{faces,clear-wheels,metal-wheels,tracks,tips}/<id>.ts` | uma peça: massa (com fonte), `geometria`, e na ponta `forma`, `raio`, `atrito`, `raioGiro`; no track, a `altura` |
 | `estadios/<id>.ts` | estádio em grade (BB-10): escala, margem de saída, crista, contato do contorno |
 | `estadios/lab-<id>.ts` | estádio de laboratório paramétrico (perfil, cristas, parede, aberturas, blocos) |
 | `fisica.ts` | restituição, ar (`arFormato`), ângulo de transição da ponta plana, pares de materiais, contato macio |
-| `arcade.ts` | os botões de jogo do lançador (giro máximo, força do puxão) |
+| `arcade.ts` | os botões de jogo: lançador (giro máximo, força do puxão); força do choque bey × bey e escala do ar, que só a batalha aplica <!-- claude---(arcade-choque) --> |
 | `regras.ts` | pontos de ring-out e sleep-out, pontos para vencer |
 | `vfx/impactos.ts` | limiares dos níveis de impacto do VFX |
 | `tuning/` | calibração (uma chave → um valor); ver `tuning/LEIA-ME.md` |
@@ -32,6 +32,11 @@ Todo número físico tem `fonte(tipo, ref, nota?)`. Os tipos: `beywiki`, `fandom
 `medicao`, `estimativa` e `design` (escolha de jogo, fora da faixa real). Medida única: `g`, `mm`, `num`. Incerto: `faixa(min, max)`,
 `faixaMm`, `faixaGraus`, `faixaRpm`. Sempre SI por baixo; os auxiliares convertem. Todo valor estimado precisa ser faixa.
 O valor efetivo é o do `tuning/`, se houver, ou o meio da faixa.
+
+**Diferenças minúsculas arredondam para a física do jogo** (regra do dono, 03-10-2026). Excentricidade de décimos de mm,
+peça mista que um teste não previa, malha centésimos abaixo de um piso: o bey entra com o valor que o modelo representa.
+A exceção vale só para a peça e leva um comentário `aproximação:` com o medido e o arredondado. A regra completa é a 9 de
+`docs/agentes/LEIA-ME.md`. <!-- claude---(regra-arredondar) -->
 
 ## Os botões
 
@@ -45,7 +50,7 @@ O valor efetivo é o do `tuning/`, se houver, ou o meio da faixa.
 ## Como estender
 
 **Bey novo** (com peças que já existem):
-1. Um arquivo em `beys/<id>.ts`, copiando um existente: `id` igual ao nome, as 5 peças (`face`, `clearWheel`, `metalWheel`, `track`, `tip`) por id, `alturaDaRoda`.
+1. Um arquivo em `beys/<id>.ts`, copiando um existente: `id` igual ao nome, as 5 peças (`face`, `clearWheel`, `metalWheel`, `track`, `tip`) por id, `alturaDaRoda` e o `tipo` com a fonte (a página da Beywiki, `beyblade.fandom.com`). <!-- claude---(janela-arcade) -->
 2. `npm run catalogo` (a `alturaDaRoda` entra no catálogo e o teste `tests/content/catalogo.test.ts` falha sem isso).
 3. `tests/content/dados-reais.test.ts` confere a lista exata dos beys (11 em 03-10-2026, com o Big Bang Pegasis F:D; claude---(sistema-4d)): acrescente o novo. A visão de batalha e a bancada o acham sozinhas.
 
