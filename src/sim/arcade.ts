@@ -1,46 +1,42 @@
 // claude---(arcade-choque)
 // Regras arcade que o sim aplica (decisão dele em 03-10-2026: "vamos testar o arcade primeiro"). Sem elas, a física
 // pura: a bancada, a calibração, a fidelidade e os replays rodam sem regras; quem liga é a batalha (src/tools/visao/).
-// Hoje são duas. A força máxima do choque bey × bey: O impulso normal do par num passo fica ≤ forcaChoque·dt, dividido
-// igual pelos pontos do par. O atrito (μ·jn), o Δv e o ΔL saem do mesmo jn, então o choque fica mais macio por inteiro
-// (cortar só a velocidade depois do passo deixava a perda de giro do choque cheio e os beys grudavam). O choque deixa de
-// ser instantâneo: dura ~J/F, e nesse tempo a roda gira e o ponto sai do flanco do dente. Em N: não depende do dt.
-// E a escala do atrito de giro da ponta (giroPonta): multiplica o raio de giro do tick (o torque μ·N·raioGiro que gasta o
-// giro no chão); o atrito de translação da ponta (como ela anda) não muda.
+// Este arquivo é o contrato (o content conhece); onde cada regra entra no passo: arcade-contatos.ts. São três:
+// - forcaChoque (N): o impulso normal somado dos pontos do par bey × bey num passo fica ≤ F·dt. O atrito (μ·jn), o Δv e
+//   o ΔL saem do mesmo jn, então a batida fica mais macia por inteiro (cortar só a velocidade depois do passo deixava a
+//   perda de giro da batida cheia e os beys grudavam). O que o teto não aplica vira sobreposição, que a correção de
+//   posição desfaz (sem virar energia): a sequência de contato dura poucos ticks e as rodas entram ~0,2 mm a 75 N
+//   (~5 mm a 25 N, por isso a faixa não desce tanto).
+// - giroPonta: do giro que o contato da ponta tira num passo (todo o atrito dela, não só o μ·N·raioGiro), só esta
+//   fração fica; o resto volta. Como a ponta anda não muda.
+// - giroPancada: o mesmo para o contato bey × bey (a batida). O empurrão e o roubo de giro ficam físicos.
 // Por quê: vault claude/beyblade/fisica/primeiro-choque.
-import type { ContatoImpulso } from './impulsos.ts';
 
 export interface RegrasArcade {
   /** N: força normal máxima do par bey × bey; null = sem teto (a física pura) */
   readonly forcaChoque: number | null;
-  /** multiplicador do torque de atrito de giro da ponta no chão; null = 1 (a física pura) */
+  /** fração do giro tirado pelo contato da ponta que fica (1 = todo, a física); null = 1 */
   readonly giroPonta: number | null;
+  /** fração da perda de giro por batida bey × bey que fica (1 = toda, a física); null = 1 */
+  readonly giroPancada: number | null;
 }
 
-export const SEM_ARCADE: RegrasArcade = { forcaChoque: null, giroPonta: null };
+export const SEM_ARCADE: RegrasArcade = { forcaChoque: null, giroPonta: null, giroPancada: null };
 
 export function regrasArcade(sobre: Partial<RegrasArcade> = {}): RegrasArcade {
   const r = { ...SEM_ARCADE, ...sobre };
   if (r.forcaChoque !== null && !(r.forcaChoque > 0 && Number.isFinite(r.forcaChoque))) {
     throw new Error(`forcaChoque ${r.forcaChoque}: tem de ser > 0 e finita (ou null, sem teto)`);
   }
-  if (r.giroPonta !== null && !(r.giroPonta > 0 && Number.isFinite(r.giroPonta))) {
-    throw new Error(`giroPonta ${r.giroPonta}: tem de ser > 0 e finito (ou null, a física pura)`);
+  if (r.giroPonta !== null && !(r.giroPonta >= 0 && r.giroPonta <= 1)) {
+    throw new Error(`giroPonta ${r.giroPonta}: tem de estar em [0, 1] (ou null, a física pura)`);
+  }
+  if (r.giroPancada !== null && !(r.giroPancada >= 0 && r.giroPancada <= 1)) {
+    throw new Error(`giroPancada ${r.giroPancada}: tem de estar em [0, 1] (ou null, a física pura)`);
   }
   return r;
 }
 
-/** Põe o teto do impulso normal nos pontos do par, os contatos [inicio, fim da lista) (troca o objeto de cada ponto). */
-export function limitarChoque(contatos: ContatoImpulso[], inicio: number, regras: RegrasArcade, dt: number): void {
-  if (regras.forcaChoque === null || contatos.length <= inicio) return;
-  const teto = (regras.forcaChoque * dt) / (contatos.length - inicio);
-  for (let i = inicio; i < contatos.length; i++) contatos[i] = { ...(contatos[i] as ContatoImpulso), tetoNormal: teto };
-}
-
-/** O contato da ponta com a escala do atrito de giro (o mesmo objeto sem a regra). */
-export const escalarGiroPonta = (k: ContatoImpulso, regras: RegrasArcade): ContatoImpulso =>
-  regras.giroPonta === null ? k : { ...k, escalaGiro: regras.giroPonta };
-
 /** Os números das regras que entram no hash; vazio sem regras (os hashes da física pura não mudam). */
 export const numerosArcade = (r: RegrasArcade): number[] =>
-  r.forcaChoque === null && r.giroPonta === null ? [] : [r.forcaChoque ?? -1, r.giroPonta ?? -1];
+  r.forcaChoque === null && r.giroPonta === null && r.giroPancada === null ? [] : [r.forcaChoque ?? -1, r.giroPonta ?? -1, r.giroPancada ?? -1];

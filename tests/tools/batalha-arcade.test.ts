@@ -1,0 +1,29 @@
+// claude---(arcade-choque) quem liga a camada arcade: só a batalha; o replay (e a bancada) rodam a física pura
+import { describe, it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { compilarArcade } from '../../src/content/compilar-arcade.ts';
+import { compilarBey } from '../../src/content/compilar-bey.ts';
+import { criarContexto, novaRodada } from '../../src/tools/visao/batalha.ts';
+import { montarMundoDoReplay, type Replay } from '../../src/tools/replay.ts';
+import { SEM_ARCADE } from '../../src/sim/arcade.ts';
+
+const dados = await carregarDadosNode();
+
+describe('camada arcade: quem liga', () => {
+  it('a batalha liga: as regras do data/arcade.ts e o ar escalado', () => {
+    const a = compilarArcade(dados);
+    expect(a.regras.forcaChoque).not.toBeNull();
+    const r = novaRodada(criarContexto(dados), 'storm-pegasus-105rf', 'rock-leone-145wb', 1);
+    expect(r.mundo.arcade).toEqual(a.regras);
+    expect(r.specs[0].ar.c).toBe(compilarBey('storm-pegasus-105rf', dados).ar.c * a.escalaAr);
+  });
+
+  it('o replay roda a física pura', () => {
+    const replay = JSON.parse(readFileSync(fileURLToPath(new URL('../replays/duelo-pegasus-ldrago.json', import.meta.url)), 'utf8')) as Replay;
+    const m = montarMundoDoReplay(replay, dados);
+    expect(m.arcade).toEqual(SEM_ARCADE);
+    expect(m.corpos[0]!.spec.ar.c).toBe(compilarBey(replay.beys[0]!, dados).ar.c);
+  });
+});

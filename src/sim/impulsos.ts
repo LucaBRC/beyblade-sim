@@ -58,17 +58,22 @@ export interface ContatoImpulso {
   readonly macio?: DescricaoMacia;
   /** claude---(f2b-ligar) o par de corpos tem algum ponto macio: nenhum ponto dele quica no especulativo (alvo s/h) */
   readonly parMacio?: boolean;
-  /** claude---(arcade-choque) teto do impulso normal acumulado no passo, N·s (arcade.ts); sem = sem teto */
-  readonly tetoNormal?: number;
-  /** claude---(arcade-choque) multiplica o raio de giro do tick (só a ponta; arcade.ts); sem = 1 */
-  readonly escalaGiro?: number;
+  /** claude---(arcade-choque) orçamento do par no passo, N·s (o mesmo objeto nos pontos do par; arcade-contatos.ts) */
+  readonly tetoPar?: { readonly teto: number };
 }
 
 /** Normal da passada: impulso acumulado ≥ 0 até a velocidade-alvo. claude---(f2b-ligar) com o soft step do ponto
  * (RIGIDO: bit a bit o max(0, jn + mn·(alvo − vn)) de antes). */
 export function passadaNormal(p: Preparado): void {
   const j = impulsoNormalMacio(p.jn, p.mn, dot(velocidadeRelativa(p), p.k.normal), p.alvo, p.mac);
-  const novoJn = p.k.tetoNormal === undefined ? j : Math.min(j, p.k.tetoNormal); // claude---(arcade-choque)
+  let novoJn = j;
+  // claude---(arcade-choque) cada ponto só pega o que os outros pontos do par deixaram do orçamento; jnLivre = o pedido
+  if (p.irmaos) {
+    let outros = 0;
+    for (const q of p.irmaos) if (q !== p) outros += q.jn;
+    novoJn = Math.min(j, Math.max(0, (p.k.tetoPar as { teto: number }).teto - outros));
+    p.jnLivre = j;
+  }
   aplicar(p, scale(p.k.normal, novoJn - p.jn));
   p.jn = novoJn;
 }
@@ -106,12 +111,15 @@ function passada(p: Preparado): void {
  * claude---(manifold) ganchos (sem ganchos, o laço de antes): ver GanchosLaco no fim do arquivo. */
 export function resolverContatos(contatos: readonly ContatoImpulso[], dt: number, ganchos: GanchosLaco = {}): number[] {
   const preparados = contatos.map((k) => preparar(k, dt));
+  ligarIrmaos(preparados); // claude---(arcade-choque) sem orçamento, nada
   const { inicio, antes, fim } = ganchos; // claude---(manifold)
   if (inicio) preparados.forEach((p, i) => aquecer(p, inicio[i] ?? null)); // claude---(manifold)
   antes?.(preparados); // claude---(manifold)
   for (let it = 0; it < ITERACOES; it++) for (const p of preparados) passada(p);
   restituir(preparados); // claude---(f2b-ligar) só age nos pares com ponto macio (salto > 0)
   if (fim) for (const p of preparados) fim.push({ jn: p.jn, jt: add(scale(p.t1, p.j1), scale(p.t2, p.j2)) }); // claude---(manifold)
+  if (ganchos.livres) for (const p of preparados) ganchos.livres.push(p.irmaos ? p.jnLivre : p.jn); // claude---(arcade-choque)
+  ganchos.depois?.(preparados); // claude---(arcade-choque)
   return preparados.map((p) => p.jn);
 }
 
@@ -138,6 +146,21 @@ export interface GanchosLaco {
   readonly antes?: (preparados: readonly Preparado[]) => void;
   /** recebe o impulso final de cada contato, na ordem dos contatos */
   readonly fim?: Aquecimento[];
+  /** claude---(arcade-choque) recebe o impulso normal que cada contato pediu sem o orçamento do par (o VFX do choque) */
+  readonly livres?: number[];
+  /** claude---(arcade-choque) chamado com todos os contatos resolvidos, antes de integrar (as regras de giro) */
+  readonly depois?: (preparados: readonly Preparado[]) => void;
+}
+
+// claude---(arcade-choque) os pontos com o mesmo objeto tetoPar se enxergam (ordem dos contatos: determinístico)
+function ligarIrmaos(preparados: readonly Preparado[]): void {
+  const grupos = new Map<object, Preparado[]>();
+  for (const p of preparados) {
+    if (!p.k.tetoPar) continue;
+    const g = grupos.get(p.k.tetoPar);
+    if (g) g.push(p); else grupos.set(p.k.tetoPar, [p]);
+  }
+  for (const g of grupos.values()) for (const p of g) p.irmaos = g;
 }
 
 /** Começa o contato do impulso dado: a tangente vai para a base desta normal; a passada limita depois. */

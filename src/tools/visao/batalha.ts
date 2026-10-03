@@ -91,7 +91,7 @@ export function avancar(r: Rodada, ctx: Contexto): Choque[] {
   for (const f of fatos) {
     if (f.tipo !== 'choque') continue;
     const k = contatoEntreBeys(mundo.corpos[f.a]!, mundo.corpos[f.b]!, mundo.materiais, DT);
-    if (k) choques.push({ ponto: k.contato.ponto, normal: k.contato.normal, tick: f.tick, impulso: f.impulso, materiais: f.materiais, a: f.a, b: f.b }); // claude---(vfx)
+    if (k) choques.push({ ponto: k.contato.ponto, normal: k.contato.normal, tick: f.tick, impulso: f.impulsoLivre ?? f.impulso, materiais: f.materiais, a: f.a, b: f.b }); // claude---(vfx)
   }
   if (ctx.dados.regras) r.resultado = resultadoDaRodada(r.fatos, ctx.dados.regras);
   return choques;

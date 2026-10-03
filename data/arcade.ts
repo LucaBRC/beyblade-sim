@@ -34,5 +34,8 @@ export default {
     // Multiplica o torque de atrito de giro da ponta no chão (1 = a física; menor = a ponta gasta menos giro). Não mexe no
     // atrito que faz a ponta andar. É o que mata as pontas de ataque: Galaxy R2F sozinho morre a 19 s (29 s sem ar).
     ponta: faixa(0.2, 1, fonte('design', 'arcade: a ponta gasta menos giro (pedido dele em 03-10-2026: o Galaxy de ponta de borracha morre rápido)', 'Galaxy W105R2F sozinho: 19 s com tudo, 29 s sem ar')),
+    // Da queda do giro numa batida bey × bey, a fração que fica (1 = a física; 0,5 = metade volta). Não muda o empurrão
+    // nem o giro que um bey rouba do outro (só devolve perda).
+    pancada: faixa(0, 1, fonte('design', 'arcade: as batidas drenam menos giro (pedido dele em 03-10-2026)', 'só devolve giro ao longo do eixo; empurrão e recuo ficam físicos')),
   },
 };
