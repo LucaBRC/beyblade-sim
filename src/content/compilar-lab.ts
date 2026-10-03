@@ -54,7 +54,7 @@ export function compilarEstadioLab(e: EstadioLab, tuning: Record<string, number>
   const raioPiso = r(e.raioPiso, 'raioPiso');
   const p = e.perfil;
   const perfil = p.tipo === 'plano' ? { raioDisco: 0, tangente: 0, concordancia: raioPiso, raioPiso }
-    : { raioDisco: p.tipo === 'disco' ? r(p.raioDisco, 'perfil.raioDisco') : 0, tangente: Math.tan(r(p.inclinacao, 'perfil.inclinacao')), concordancia: r(p.concordancia, 'perfil.concordancia'), raioPiso };
+    : { raioDisco: p.tipo === 'disco' ? r(p.raioDisco, 'perfil.raioDisco') : 0, tangente: tan(r(p.inclinacao, 'perfil.inclinacao')), concordancia: r(p.concordancia, 'perfil.concordancia'), raioPiso };
   const cristas = (e.cristas ?? []).map((c, i): CristaCompilada => {
     const k = `cristas.${i}`;
     return {

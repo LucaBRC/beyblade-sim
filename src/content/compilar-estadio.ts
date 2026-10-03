@@ -4,6 +4,7 @@ import { resolver } from './carregar.ts'; // claude---(estadio-real)
 import type { Dados } from './carregar.ts';
 import { relevoRessalto, validarRessalto } from './crista.ts'; // claude---(crista-ressalto)
 import type { Ressalto } from '../core/ressalto.ts'; // claude---(crista-normal)
+import { hypot } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria
 
 export interface EstadioCompilado {
   n: number;
@@ -42,7 +43,7 @@ export function compilarEstadio(id: string, dados: Dados): EstadioCompilado {
   const alturas = new Float64Array(grade.n * grade.n);
   for (let i = 0; i < alturas.length; i++) {
     const x = grade.origemMm + (i % grade.n) * grade.passoMm, z = grade.origemMm + Math.floor(i / grade.n) * grade.passoMm;
-    const relevo = crista ? relevoRessalto(Math.hypot(x, z), crista) : 0; // claude---(crista-ressalto)
+    const relevo = crista ? relevoRessalto(hypot(x, z), crista) : 0; // claude---(crista-ressalto)
     alturas[i] = (vista.getUint16(i * 2, true) * grade.unidadeMm + relevo) * k;
   }
   return {
