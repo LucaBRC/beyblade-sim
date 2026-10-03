@@ -56,5 +56,6 @@ com junction do `node_modules`).
 ## Exceções de determinismo
 
 As ferramentas não entram na regra 7 (rodam só em desenvolvimento), mas **a página de determinismo e a visão rodam o sim no navegador**:
-é lá que uma diferença de `Math.sin/cos/atan2` entre motores apareceria. As chamadas que ainda sobram no laço estão em
-`src/sim/LEIA-ME.md`, `src/core/LEIA-ME.md` e `src/content/LEIA-ME.md`. `src/tools/diag/trig-args.ts` e `trig-comparar.ts` as medem.
+é lá que uma diferença de `Math.sin/cos/atan2` entre motores apareceria. Desde `358dcc9` o laço não tem nenhuma (trig própria,
+`src/sim/LEIA-ME.md`, "Determinismo"); a página `determinismo/` confere os 6 replays no Chrome. `src/tools/diag/trig-comparar.ts` mede o
+erro da trig própria. <!-- claude---(docs-v1) -->

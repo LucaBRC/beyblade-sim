@@ -64,5 +64,5 @@ Mudar o look ou a qualidade do VFX é em `vfx/` (`looks.ts`, `QUALIDADES`).
 
 ## Exceção de determinismo
 
-A visão roda o sim no navegador: é onde o `Math.sin/cos/atan2` do motor do navegador entraria no estado. A lista do que ainda sobra no laço está em
-`src/sim/LEIA-ME.md` (e `src/core`, `src/content`). O que a visão em si calcula (poses, malhas, câmera) não volta para o sim.
+A visão roda o sim no navegador: é onde o `Math.sin/cos/atan2` do motor do navegador entraria no estado. Desde `358dcc9` o sim, o core e o
+content não chamam nenhuma (`src/sim/LEIA-ME.md`, "Determinismo"). <!-- claude---(docs-v1) --> O que a visão em si calcula (poses, malhas, câmera) não volta para o sim.

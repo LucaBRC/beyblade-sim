@@ -62,23 +62,11 @@ As regras (`data/regras.ts`) não se compilam: `Dados.regras` já é o formato d
   (contrato) e o modelo em `src/sim/tips/`.
 - Erro de dado sempre sai como `arquivo → campo: mensagem` em `Dados.erros`; peça sem geometria, bey sem peça e estádio sem alturas saem do mapa com erro.
 
-## Exceções de determinismo
+<!-- claude---(docs-v1) -->
+## Determinismo
 
 O `content` roda no Node e no navegador. O replay do BB-10 grava só os ids (`beys`, `estadio`) e **compila de novo em cada motor**
-(`src/tools/replay.ts`), então as chamadas abaixo entram no estado do sim. O replay do laboratório grava o `LaboratorioCompilado`
-pronto (`replay.lab`): nele a trig de `compilar-lab.ts` roda só quando alguém regera o replay. Levantado no commit `eef32a5`
-(comando de refazer: veja `src/sim/LEIA-ME.md`, "Exceções de determinismo"). Nenhuma está no laço do tick; todas rodam na compilação.
-
-| Arquivo:linha | Chamada | O que calcula |
-|---|---|---|
-| `compilar-arena.ts:29` | `Math.cos`, `Math.sin` | 720 pontos do anel que acha as saídas do BB-10 |
-| `medir-parede.ts:55` | `Math.cos`, `Math.sin` | varredura radial da parede |
-| `compilar-estadio.ts:42` | `Math.hypot` | raio de cada célula, para somar a crista em ressalto |
-| `compilar-lab.ts:32` | `cos`, `sin` (7 chamadas) | setores das aberturas e dos blocos |
-| `compilar-lab.ts:36` | `cos`, `sin`, `tan`, `tan` | entalhe da crista |
-| `compilar-lab.ts:41` | `Math.sin`, `Math.cos` | inclinação da parede (90° sai exato, sem chamada) |
-| `compilar-lab.ts:53` | `Math.tan` | declive do perfil do piso |
-| `compilar-bey.ts:62` | `** 2` (potência) | quadrado no teorema dos eixos paralelos; `x * x` evitaria a potência |
-
-Fora da lista, de propósito: `Math.PI` (em `autoria.ts`, `esquema-lab.ts` e outros), `%`, `abs`, `sqrt`, `min`, `max`, `round`.
-A troca pela trig própria (`src/core/trig/`) é a Tarefa 10b.
+(`src/tools/replay.ts`), então a compilação entra no estado do sim. Por isso o content também usa só `src/core/trig/` (anel das
+saídas em `compilar-arena.ts`, varredura da parede em `medir-parede.ts`, raio da crista em `compilar-estadio.ts`, setores e
+inclinações em `compilar-lab.ts`), desde o merge `358dcc9`; o teste `tests/arquitetura/sem-transcendentais.test.ts` barra `Math` transcendental.
+Fora da regra, de propósito: `Math.PI` (em `autoria.ts`, `esquema-lab.ts` e outros), `%`, `abs`, `sqrt`, `min`, `max`, `round` e `** 2`.

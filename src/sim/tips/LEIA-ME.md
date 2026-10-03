@@ -38,3 +38,8 @@ em e/a, com e = min(a, k·s/(m·g)); s é a falta de apoio (no plano, o seno da 
 (e = a/3, θt = N/(4·E*·a²)); daí ao teto, linear (aproximação). O raio do contato vai de a a raioGiro/(2/3) em e/a, sem
 degrau. Plástico duro: e = a com s ~ 2e-5; RF (borracha): com s ~ 4e-3 (~0,25°). O k e o braço da borda usam o mesmo
 `raio`. O cone rápido de ~4,7° (sen θ* = (I1/I3)·a/l) é física da quina rígida e fica.
+<!-- claude---(docs-v1) -->
+Raio da ponta plana (`PontaSpec.raio`, dado em `data/parts/tips/`): é o **fim da face plana** (a_face), não o raio externo da peça. É ele que
+entra no k de Johnson, no braço da borda e na perda de giro em pé (μN·(2/3)·a). LF 2,66 mm (dump `BO_LF`, 2,4–2,8 por azimute; o
+fundo é uma estrela de 6 pontas), RF faixa 1,73–2,05 mm (duas malhas STL; sem medida física, meio 1,89). O raio externo (LF 3,0;
+RF 2,65) só desenha a peça.
