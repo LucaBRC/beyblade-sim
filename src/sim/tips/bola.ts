@@ -8,8 +8,8 @@ import type { TipModel } from './tipo.ts';
 import { GIRO_PURO } from '../contensou.ts';
 
 export const bola: TipModel = {
-  contato(c, chao) {
-    const { raio: R, raioGiro } = c.spec.ponta;
+  contato(c, chao, ponta = c.spec.ponta) { // claude---(sistema-4d) a ponta ativa
+    const { raio: R, raioGiro } = ponta;
     const centro = add(c.p, rotate(c.q, v(0, -c.spec.l + R, 0)));
     const n = chao.normal(centro.x, centro.z);
     const distancia = (centro.y - chao.altura(centro.x, centro.z)) * n.y;

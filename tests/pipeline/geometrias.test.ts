@@ -36,6 +36,26 @@ const MASSA_G: Record<string, number> = {
   'mw-gravity': 33.8, 'mw-hades': 39.6, 'mw-vulcan': 33.1, 'mw-thermal': 30.4,
   'tr-ad145': 2.8, 'tr-bd145': 8.0, 'tr-100': 1.0, 'tr-wa130': 2.3,
   'bo-ds': 0.7, 'bo-d': 0.7, 'bo-hf-s': 0.9, 'bo-hf': 0.6,
+  // claude---(sistema-4d) do Diablo Nemesis X:D (massas de data/parts: o X:D da Fandom; a clear wheel, Beywiki; a face, 1 g)
+  'cw-nemesis': 3.23, 'fo-nemesis': 1.0, 'bo-x-d': 7.2,
+  // claude---(sistema-4d) do Big Bang Pegasis F:D (Fandom, as de data/parts)
+  'mw-cosmic': 41.8, 'cw-pegasus-iii': 3.2, 'fo-pegasus-iii': 1.0, 'bo-f-d': 5.9,
+};
+
+/**
+ * claude---(sistema-4d) Exceções ao teto de densidade (7,5 no metal, 1,6 no plástico), só destas peças (regra 9 do
+ * docs/agentes/LEIA-ME.md: diferença minúscula de bey novo arredonda para a física do jogo). O sim usa a massa publicada e
+ * só a forma da malha (sólido uniforme): a densidade não entra na conta.
+ */
+const TETO_DENSIDADE: Record<string, number> = {
+  // aproximação: medido 8,20 g/cm³ (41,8 g em 5,095 cm³), teto 7,5. A malha MW_Cosmic_m tem uns 36% a menos do volume que o
+  // zamak das 8 rodas (5,75–6,67 g/cm³) pede (metal 39,3 g + PC Frame 2,5 g ≈ 8,0 cm³), mas a forma bate: I3/(V·R²) =
+  // 0,584, dentro das 8 rodas (0,551–0,624). Com a massa da Fandom, o I3 sai da forma, que o sim enxerga igual
+  'mw-cosmic': 8.25,
+  // aproximação: medido 1,92 g/cm³ (5,9 g em 3,073 cm³), teto 1,6. O F:D não tem malha: é o X:D escalado (pipeline/fontes.ts).
+  // No Big Bang o F:D é 2,72% do I3 e 8,70% do I1 (só ~3,6% do eixo próprio, onde a forma pesa): um erro de 30% na forma
+  // move o I3 e o I1 do bey menos de 1,1%
+  'bo-f-d': 1.95,
 };
 
 /**
@@ -78,7 +98,7 @@ const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  it('a lista cobre as 87 peças com massa conhecida', () => { // claude---(beys-lote-a) claude---(beys-lote-b)
+  it('a lista cobre as 94 peças com massa conhecida', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 
@@ -91,7 +111,7 @@ describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
         const rho = (MASSA_G[f.id]! - aco * RHO_ACO) / (g.volume * 1e6 - aco); // g/cm³
         const metal = f.id.startsWith('mw-');
         expect(rho).toBeGreaterThanOrEqual(metal ? 4.5 : 0.7);
-        expect(rho).toBeLessThanOrEqual(metal ? 7.5 : 1.6);
+        expect(rho).toBeLessThanOrEqual(TETO_DENSIDADE[f.id] ?? (metal ? 7.5 : 1.6)); // claude---(sistema-4d)
       });
 
       it('eixo de giro é Y: centroide perto de x=z=0, base em yMin≈0 e y dentro da caixa', async () => { // claude---(massa-aberta)

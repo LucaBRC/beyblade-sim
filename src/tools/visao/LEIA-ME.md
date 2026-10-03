@@ -26,6 +26,10 @@ Teclas: **Espaço** pausa · **R** relança (semente nova) · **Shift+R** repete
 **E** cicla BB-10 → lab-padrao → demais laboratórios carregados → BB-10 · **F1** painel de parâmetros · **J** janela dos botões arcade (`canal-arcade.ts`) ·
 **V**, **Q**, **I** efeitos (ver `vfx/LEIA-ME.md`) · **T** fonte do rastro · **G** giro visual × ângulo verdadeiro · **N** mudo, **-** e **=** volume (ver `sfx/LEIA-ME.md`).
 <!-- claude---(arenas-codex) claude---(main-enxuto) claude---(janela-arcade) as teclas saíram do cabeçalho do main.ts -->
+**K** / **Shift+K** cicla o modo do bey vermelho / azul (4D: frame e ponta; dual-spin: o lado) e relança com a mesma semente; o nome do modo
+aparece na linha do bey no HUD. Bey sem `modos`: K não faz nada. <!-- claude---(sistema-4d) -->
+
+**Ordem das teclas 1–9:** os 9 primeiros ids em ordem alfabética; bey novo antes no alfabeto (ex.: `big-bang-…`, `diablo-…`) empurra os outros e o 10º em diante fica sem tecla. <!-- claude---(sistema-4d) -->
 Com a pausa ligada, **.** avança 1 tick e **Shift+.** avança 10 (na batalha e no replay; o render alcança o sim na hora). <!-- claude---(replay-visao) -->
 
 <!-- claude---(arenas-codex) -->
@@ -71,6 +75,7 @@ e a compilação usa o dado original com tuning (veja `src/tools/painel/LEIA-ME.
 | `cena.ts`, `contorno-malha.ts`, `choques.ts` | estádio em grade, bey pelo contorno da física, marcas de choque |
 | `modelos-batalha.ts` | bey bonito em `.glb` (`public/modelos/`, gerado por `npm run pipeline:modelos`; não versionado) |
 | `hud.ts` | texto do HUD: nomes, rpm, placar da rodada, fato que encerrou |
+| `modos-visao.ts` | o modo escolhido de cada lado (K / Shift+K), sobre as funções puras de `content/modos-bey.ts` <!-- claude---(sistema-4d) --> |
 | `replay-visao.ts` | `?replay=<nome>`: carga do JSON, sessão (montagem do `rodarReplay`, conferência dos hashes, fim) e o avanço tick a tick da pausa |
 | `painel.ts`, `painel-estilo.ts` | painel F1 (Tweakpane), ver `src/tools/painel/LEIA-ME.md` |
 | `canal-arcade.ts`, `fotos-beys.ts` | o lado da batalha da janela arcade (canal, tecla J, física pura, Salvar pelo F1) e as fotos `.glb` dos cartões dela <!-- claude---(janela-arcade) --> |

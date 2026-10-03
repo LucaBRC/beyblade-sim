@@ -22,13 +22,13 @@ beforeAll(async () => {
 function folga(id: string, a: PecaDaPilha, b: PecaDaPilha, k: number): number {
   const { geos } = geometriasDoBey(id, dados);
   const dy = pilhaDoBey(id, dados);
-  const f = folgaMinima(erodir(mapaDaPeca(geos[a]), k), erodir(mapaDaPeca(geos[b]), k));
-  return f + (dy[b] - dy[a]) * 1000;
+  const f = folgaMinima(erodir(mapaDaPeca(geos[a]!), k), erodir(mapaDaPeca(geos[b]!), k)); // claude---(sistema-4d) track opcional
+  return f + (dy[b]! - dy[a]!) * 1000;
 }
 
 describe('pilha por assento: beys reais', () => {
-  it('as 87 geometrias têm perfil gerado', () => { // claude---(beys-lote-a) claude---(beys-lote-b)
-    expect(dados.geometrias.size).toBe(87);
+  it('as 94 geometrias têm perfil gerado', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
+    expect(dados.geometrias.size).toBe(94);
     for (const g of dados.geometrias.values()) expect(g.perfil, g.id).toBeDefined();
   });
 
@@ -57,7 +57,9 @@ describe('pilha por assento: beys reais', () => {
 
   it('track × roda, roda × clear wheel e (clear wheel ou roda) × face encostam: folga 0 com a erosão do assento', () => {
     for (const id of dados.beys.keys()) {
-      expect(folga(id, 'track', 'roda', EROSAO_CELULAS), id).toBeCloseTo(0, 6);
+      // claude---(sistema-4d) fundo 4D: a ponta faz o papel do track (o hR do dado a põe encostada na roda)
+      const temTrack = dados.beys.get(id)!.pecas.track !== undefined;
+      expect(folga(id, temTrack ? 'track' : 'ponta', 'roda', EROSAO_CELULAS), id).toBeCloseTo(0, temTrack ? 6 : 2);
       expect(folga(id, 'roda', 'clearWheel', EROSAO_CELULAS), id).toBeCloseTo(0, 6);
       const face = Math.min(folga(id, 'clearWheel', 'face', EROSAO_CELULAS), folga(id, 'roda', 'face', EROSAO_CELULAS));
       expect(face, id).toBeCloseTo(0, 6);
@@ -66,6 +68,7 @@ describe('pilha por assento: beys reais', () => {
 
   it('nada flutua: a ponta entra no track (folga crua negativa) em todos os beys', () => {
     for (const id of dados.beys.keys()) {
+      if (dados.beys.get(id)!.pecas.track === undefined) continue; // claude---(sistema-4d) fundo 4D: não há track
       const f = folga(id, 'ponta', 'track', 0);
       console.log(`${id}: ponta × track, folga crua ${f.toFixed(2)} mm`);
       expect(f, id).toBeLessThan(0);

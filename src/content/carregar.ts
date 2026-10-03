@@ -9,6 +9,7 @@ import type { Arcade } from './arcade.ts'; // claude---(catalogo)
 import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, Regras, Tip, Track } from './tipos.ts';
 import type { EstadioLab } from './tipos-lab.ts'; // claude---(arena-lab)
 import { esquemaEstadioLab } from './esquema-lab.ts';
+import { errosDoBey } from './referencias-bey.ts'; // claude---(sistema-4d)
 
 export interface Dados {
   tips: Map<string, Tip>;
@@ -154,15 +155,10 @@ function conferirReferencias(a: Achados, erros: string[]): void {
     erros.push(formatar(arquivo, 'alturas', `alturas '${valor.alturas}' não existem`));
     a.estadios.delete(id);
   }
-  const campos = [
-    ['face', 'faces'], ['clearWheel', 'clearWheels'], ['metalWheel', 'metalWheels'], ['track', 'tracks'], ['tip', 'tips'],
-  ] as const;
-  for (const [id, { arquivo, valor }] of a.beys) {
-    const quebradas = campos.filter(([campo, mapa]) => !a[mapa].has(valor.pecas[campo]));
-    for (const [campo] of quebradas) {
-      erros.push(formatar(arquivo, `pecas.${campo}`, `peça '${valor.pecas[campo]}' não existe`));
-    }
-    if (quebradas.length > 0) a.beys.delete(id);
+  for (const [id, { arquivo, valor }] of a.beys) { // claude---(sistema-4d) as regras em referencias-bey.ts
+    const quebras = errosDoBey(valor, (mapa, pid) => a[mapa].has(pid), (pid) => a.tips.get(pid)?.valor);
+    for (const [campo, msg] of quebras) erros.push(formatar(arquivo, campo, msg));
+    if (quebras.length > 0) a.beys.delete(id);
   }
 }
 

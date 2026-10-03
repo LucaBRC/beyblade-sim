@@ -110,7 +110,8 @@ describe('contornoDoBey: beys reais', () => {
   function pecasDoBey(id: string) {
     const bey = dados.beys.get(id)!;
     const geo = (mapa: Map<string, { geometria: string }>, pid: string) => dados.geometrias.get(mapa.get(pid)!.geometria)!;
-    const tr = geo(dados.tracks, bey.pecas.track);
+    // claude---(sistema-4d) o bey de fundo 4D não tem track: a peça de baixo do contorno é a ponta
+    const tr = bey.pecas.track !== undefined ? geo(dados.tracks, bey.pecas.track) : geo(dados.tips, bey.pecas.tip);
     const mw = geo(dados.metalWheels, bey.pecas.metalWheel);
     const cw = geo(dados.clearWheels, bey.pecas.clearWheel);
     const hR = resolver(bey.alturaDaRoda, `${id}.alturaDaRoda`, dados.tuning);
@@ -121,7 +122,7 @@ describe('contornoDoBey: beys reais', () => {
   it('Storm Pegasus: faixas contíguas de 1 mm, de baixo da track ao topo da clear wheel', () => {
     const { tr, mw, hR, dy, topo } = pecasDoBey('storm-pegasus-105rf');
     const f = compilarBey('storm-pegasus-105rf', dados).contorno;
-    expect(f[0]!.y0).toBeCloseTo(tr.yMin + dy.track, 9);
+    expect(f[0]!.y0).toBeCloseTo(tr.yMin + dy.track!, 9);
     expect(f[0]!.y0).toBeLessThan(hR);
     expect(f.at(-1)!.y1).toBeCloseTo(topo, 9);
     for (let i = 1; i < f.length; i++) expect(f[i]!.y0).toBe(f[i - 1]!.y1);
@@ -190,8 +191,8 @@ describe('contornoDoBey: beys reais', () => {
     const f = compilarBey('rock-zurafa-r145wb', dados).contorno;
     expect(fracaoComBorracha(f)).toBe(1);
     for (const x of f.filter((s) => s.materiais.includes('borracha'))) {
-      expect(x.y0).toBeGreaterThanOrEqual(dy.track + 0.003 - 1e-9);
-      expect(x.y1).toBeLessThanOrEqual(dy.track + 0.009 + 1e-9);
+      expect(x.y0).toBeGreaterThanOrEqual(dy.track! + 0.003 - 1e-9);
+      expect(x.y1).toBeLessThanOrEqual(dy.track! + 0.009 + 1e-9);
     }
   });
 });

@@ -2,7 +2,7 @@
 // Malhas do acervo que viram geometria do jogo (data/geometria/<id>.gerado.ts).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { juntar, lerObj, lerStl, limites, recentrar, transformar } from './malha.ts'; // claude---(beys-lote-b) limites, transformar
+import { juntar, lerObj, lerStl, limites, recentrar, transformar } from './malha.ts'; // claude---(sistema-4d) claude---(beys-lote-b) limites, transformar
 import type { Malha } from './malha.ts';
 
 export const ACERVO = process.env.BEY_ACERVO ?? 'D:/beyblade/acervo';
@@ -19,6 +19,8 @@ export interface Fonte {
    * claude---(beys-lote-a) E o track R145 (as 3 asas de borracha dura, a malha 0A).
    */
   readonly malhaBorracha?: string;
+  /** claude---(sistema-4d) fundo 4D (ponta que inclui o track): gera contorno também (o de mw-, cw- e tr- já sai sempre) */
+  readonly fundo4d?: boolean;
   /**
    * claude---(beys-lote-b) só translação em y, que leva o yMin da peça inteira a 0; x e z ficam (a origem do dump é o
    * eixo de giro). Não é `preparar`: o manifesto-bey.ts lê `preparar` como recentrar (caixa em x e z) e soma esta
@@ -28,6 +30,18 @@ export interface Fonte {
 }
 
 const parte = (id: string, pasta: string): Fonte => ({ id, origem: `dump-3ds/obj/parts/${pasta}/${pasta}.obj` });
+
+// claude---(sistema-4d) F:D (Final Drive) da Beywiki (Big_Bang_Pegasis_F:D): "Full Width 27.78 mm", "Full Height 21.18 mm"
+const FD_LARGURA_MM = 27.78, FD_ALTURA_MM = 21.18;
+
+// claude---(sistema-4d) Escala a malha (em torno da origem, o eixo de giro) para a largura (maior extensão em x ou z) e a altura
+// (yMax − yMin) dadas; mesma escala em x e z. Serve ao F:D, que usa a forma do X:D (outro fundo 4D) por falta de malha.
+export function escalarPara(m: Malha, larguraMm: number, alturaMm: number): Malha {
+  const { min, max } = limites(m.triangulos);
+  const sh = larguraMm / Math.max(max[0] - min[0], max[2] - min[2]);
+  const sy = alturaMm / (max[1] - min[1]);
+  return transformar(m, (x, y, z) => [x * sh, y * sy, z * sh]);
+}
 
 /**
  * A malha imprimível (STL do Thingiverse) já vem com Y para cima e a face de contato embaixo:
@@ -140,12 +154,25 @@ export const FONTES: readonly Fonte[] = [
   parte('bo-d', 'BO_D'),
   parte('bo-hf-s', 'BO_HF_S_HF'), // HF/S no modo HF (o de ataque; o bey é de ataque): a afiada recolhida, rente à face
   parte('bo-hf', 'BO_HF'),
+  // claude---(sistema-4d) do Diablo Nemesis X:D: clear wheel Nemesis (a de 38 mm, como as outras 4D; a CW_Nemesis_X tem
+  // 46 mm), face e o fundo X:D (ponta e track numa peça). A roda MW_Diablo do dump (Beyblade: Evolution) é a versão HWS
+  // oca (Fandom, Fusion Wheel - Diablo, Trivia): 4,9 cm³ para 51,4 g dá 10,5 g/cm³, fora do zamak; fica de fora
+  parte('cw-nemesis', 'CW_Nemesis'),
+  parte('fo-nemesis', 'FO_Nemesis'),
+  { ...parte('bo-x-d', 'BO_X_D'), fundo4d: true },
+  // claude---(sistema-4d) do Big Bang Pegasis F:D: roda Cosmic (MW_Cosmic_m: metal + PC Frame numa malha só, fechada),
+  // Energy Ring e face Pegasis III, e o fundo F:D, que o dump não tem: a malha do X:D na medida do F:D (escalarPara)
+  parte('mw-cosmic', 'MW_Cosmic_m'),
+  parte('cw-pegasus-iii', 'CW_Pegasis3'),
+  parte('fo-pegasus-iii', 'FO_Pegasus_4D'),
+  { ...parte('bo-f-d', 'BO_X_D'), preparar: (m) => escalarPara(m, FD_LARGURA_MM, FD_ALTURA_MM), fundo4d: true },
 ];
 
 /**
  * Todos os triângulos da fonte (todos os objetos do OBJ juntos), já preparados, em mm. Com `objeto`,
- * só a malha com esse nome (erro se não existir). O `preparar` roda igual; hoje as fontes de OBJ não têm
- * `preparar`, mas se algum dia tiverem `recentrar`, recentrar só uma submalha a deslocaria em relação à peça.
+ * só a malha com esse nome (erro se não existir). O `preparar` roda igual; das fontes de OBJ só o bo-f-d tem
+ * `preparar` (claude---(sistema-4d) a escala sai da caixa da malha inteira, sem `objeto`). Um `recentrar` ou uma escala
+ * pela caixa, aplicados só a uma submalha, a deslocariam em relação à peça.
  */
 export function carregarTriangulos(f: Fonte, objeto?: string): Float64Array {
   let bruto = lerMalhas(f);

@@ -62,8 +62,10 @@ export function manifestoDoBey(id: string): ManifestoDoBey {
     return v;
   };
   // o id do dado vira o id da geometria (fontes.ts): fo-/cw-/mw-/tr-/bo- + id da peça
-  const ids: Record<Categoria, string> = {
-    ponta: `bo-${peca('tip')}`, track: `tr-${peca('track')}`, roda: `mw-${peca('metalWheel')}`,
+  // claude---(sistema-4d) bey de fundo 4D (sem track): 4 peças, a ponta é o fundo inteiro
+  const temTrack = /track:\s*'/.test(bloco);
+  const ids: Partial<Record<Categoria, string>> = {
+    ponta: `bo-${peca('tip')}`, ...(temTrack ? { track: `tr-${peca('track')}` } : {}), roda: `mw-${peca('metalWheel')}`,
     clearWheel: `cw-${peca('clearWheel')}`, face: `fo-${peca('face')}`,
   };
   const categorias = Object.keys(ids) as Categoria[];
@@ -82,10 +84,10 @@ export function manifestoDoBey(id: string): ManifestoDoBey {
   return {
     bey: id,
     pecas: categorias.map((c, i) => ({
-      id: ids[c], categoria: c, arquivo: join(ACERVO, fontes[i]!.origem), recentrar: fontes[i]!.preparar !== undefined,
+      id: ids[c]!, categoria: c, arquivo: join(ACERVO, fontes[i]!.origem), recentrar: fontes[i]!.preparar !== undefined,
       ...(fontes[i]!.malhaBorracha !== undefined ? { malhaBorracha: fontes[i]!.malhaBorracha } : {}),
       // claude---(pilha-assento) claude---(beys-lote-b) o Blender abre o OBJ cru: a translação do baseNoZero vai junto no dyM
-      dyM: (mm[c] + deslocamentoYMm(fontes[i]!)) / 1000,
+      dyM: ((mm[c] as number) + deslocamentoYMm(fontes[i]!)) / 1000, // claude---(sistema-4d) sem track, não há mm.track nem a categoria
     })),
   };
 }

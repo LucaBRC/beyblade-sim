@@ -9,6 +9,13 @@ import type { MapaDeAltura } from './assento.ts';
 
 export const PECAS_DA_PILHA = ['ponta', 'track', 'roda', 'clearWheel', 'face'] as const;
 export type PecaDaPilha = typeof PECAS_DA_PILHA[number];
+// claude---(sistema-4d) o fundo 4D (X:D, F:D) é ponta e track numa peça só: a pilha dele não tem track
+/** As peças que todo bey tem; o track é opcional. */
+export type PecaFixa = Exclude<PecaDaPilha, 'track'>;
+/** Uma entrada por peça; sem `track`, o bey tem fundo 4D. */
+export type EntradasDaPilha<T> = Readonly<Record<PecaFixa, T>> & { readonly track?: T };
+/** Deslocamento de cada peça; `track` só existe se o bey tem track. */
+export type DeslocamentosDaPilha = Record<PecaFixa, number> & { track?: number };
 
 /**
  * claude---(pilha-assento) Raio a partir do qual o fundo da roda é a borda, mm. hR da fonte = fundo da borda da roda
@@ -43,11 +50,11 @@ export interface EntradaDaPilha {
 /** Deslocamento em y (mm) que leva cada peça do quadro dela ao quadro do bey (y = 0 no fundo da ponta). */
 export function pilhaPorAssento(
   hRmm: number,
-  p: Readonly<Record<PecaDaPilha, EntradaDaPilha>>,
+  p: EntradasDaPilha<EntradaDaPilha>,
   k: number = EROSAO_CELULAS,
-): Record<PecaDaPilha, number> {
-  const e = (c: PecaDaPilha) => erodir(p[c].mapa, k);
-  const track = e('track'), roda = e('roda'), cw = e('clearWheel'), face = e('face');
+): DeslocamentosDaPilha {
+  const e = (c: PecaFixa) => erodir(p[c].mapa, k);
+  const roda = e('roda'), cw = e('clearWheel'), face = e('face');
   const folga = (baixo: MapaDeAltura, cima: MapaDeAltura, nome: string): number => {
     const f = folgaMinima(baixo, cima);
     if (f === Infinity) throw new Error(`pilha: ${nome} sem célula em comum`);
@@ -58,9 +65,11 @@ export function pilhaPorAssento(
   // a face pode não ter célula comum com uma das duas (folga +∞ → −∞ aqui, e o max ignora)
   const dyFace = Math.max(dyCw - folgaMinima(cw, face), dyRoda - folgaMinima(roda, face));
   if (dyFace === -Infinity) throw new Error('pilha: face sem célula em comum com a clearWheel nem com a roda');
+  const ponta = -p.ponta.yMinMm;
+  if (!p.track) return { ponta, roda: dyRoda, clearWheel: dyCw, face: dyFace }; // claude---(sistema-4d) fundo 4D
   return {
-    ponta: -p.ponta.yMinMm,
-    track: dyRoda + folga(track, roda, 'track × roda'),
+    ponta,
+    track: dyRoda + folga(erodir(p.track.mapa, k), roda, 'track × roda'),
     roda: dyRoda,
     clearWheel: dyCw,
     face: dyFace,

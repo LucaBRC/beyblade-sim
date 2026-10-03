@@ -73,9 +73,12 @@ export function criarContexto(dados: Dados, estadio = 'bb10'): Contexto {
  * (posição, ângulo, direção, força, giro e fase da roda), na mesma ordem da bancada (rodarDuelo).
  * claude---(janela-arcade) `arcade`: a camada da rodada; ARCADE_NEUTRO = a física pura (botão da janela arcade).
  */
-export function novaRodada(ctx: Contexto, vermelho: string, azul: string, semente: number, arcade: ArcadeDaBatalha = compilarArcade(ctx.dados)): Rodada {
+export function novaRodada(
+  ctx: Contexto, vermelho: string, azul: string, semente: number, arcade: ArcadeDaBatalha = compilarArcade(ctx.dados),
+  modos: readonly [string?, string?] = [], // claude---(sistema-4d) o modo de cada lado (K)
+): Rodada {
   // claude---(arcade-choque) só a batalha liga a camada arcade (data/arcade.ts); o replay roda a física pura
-  const specs: [BeySpec, BeySpec] = [comArcade(compilarBey(vermelho, ctx.dados), arcade), comArcade(compilarBey(azul, ctx.dados), arcade)];
+  const specs: [BeySpec, BeySpec] = [comArcade(compilarBey(vermelho, ctx.dados, modos[0]), arcade), comArcade(compilarBey(azul, ctx.dados, modos[1]), arcade)];
   const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras }); // claude---(vfx)
   const prng = criarPrng(semente);
   specs.forEach((spec, lado) =>

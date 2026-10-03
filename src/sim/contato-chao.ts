@@ -14,14 +14,16 @@ import type { ContatoImpulso } from './impulsos.ts';
 import type { ParContato } from './materiais.ts';
 import { MODELOS } from './tips/index.ts';
 import { raioGiroEfetivo, tetoGiro } from './ponta-solta.ts';
+import { pontaAtiva } from './ponta-ativa.ts'; // claude---(sistema-4d)
 
 export function contatoDaPonta(c: Corpo, chao: Chao): ContatoImpulso | null {
-  const k = MODELOS[c.spec.ponta.forma].contato(c, chao);
+  const p = pontaAtiva(c); // claude---(sistema-4d) a ponta da troca pelo giro; sem troca, c.spec.ponta
+  const k = MODELOS[p.forma].contato(c, chao, p);
   if (!k) return null;
   return {
     a: c, b: null, ponto: k.ponto, tocado: k.tocado, normal: k.normal, profundidade: k.profundidade, // claude---(crista-normal) tocado (só saída)
-    atrito: c.spec.ponta.atrito, restituicao: c.spec.restituicao, raioGiro: raioGiroEfetivo(c.spec.ponta, k.raioGiro),
-    contensou: { raio: k.raioContato, pressao: k.pressao, tetoGiro: tetoGiro(c.spec.ponta) }, // claude---(contensou)
+    atrito: p.atrito, restituicao: c.spec.restituicao, raioGiro: raioGiroEfetivo(p, k.raioGiro),
+    contensou: { raio: k.raioContato, pressao: k.pressao, tetoGiro: tetoGiro(p) }, // claude---(contensou)
   };
 }
 

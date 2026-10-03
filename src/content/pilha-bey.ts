@@ -1,33 +1,38 @@
 // claude---(pilha-assento)
 // A pilha das 5 peças de um bey por assento (src/core/pilha-do-bey.ts), a partir das geometrias de data/. Em m.
+// claude---(sistema-4d) bey de fundo 4D (sem track): 4 peças, a ponta é o fundo inteiro
 import { PASSO_PERFIL_MM, decodificarPerfil, mapaDeCilindro } from '../core/assento.ts';
 import type { MapaDeAltura } from '../core/assento.ts';
-import { PECAS_DA_PILHA, pilhaPorAssento } from '../core/pilha-do-bey.ts';
-import type { EntradaDaPilha, PecaDaPilha } from '../core/pilha-do-bey.ts';
+import { pilhaPorAssento } from '../core/pilha-do-bey.ts';
+import type { DeslocamentosDaPilha, EntradaDaPilha, EntradasDaPilha } from '../core/pilha-do-bey.ts';
 import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
 import type { Geometria } from './formatos-gerados.ts';
 
-export type { PecaDaPilha } from '../core/pilha-do-bey.ts';
+export type { PecaDaPilha, DeslocamentosDaPilha } from '../core/pilha-do-bey.ts';
 
 /** Topo e fundo por célula (mm): o perfil gerado ou, sem ele, um cilindro de raioMax (como o contorno sem dado). */
 export function mapaDaPeca(geo: Geometria): MapaDeAltura {
   return geo.perfil ? decodificarPerfil(geo.perfil) : mapaDeCilindro(geo.raioMax * 1000, geo.yMin * 1000, geo.yMax * 1000, PASSO_PERFIL_MM);
 }
 
+const entradaDe = (g: Geometria): EntradaDaPilha => ({ yMinMm: g.yMin * 1000, mapa: mapaDaPeca(g) });
+
 /** Deslocamento em y (m) de cada peça, do quadro dela ao quadro do bey; hR = fundo da borda da roda (r ≥ 16 mm) acima do
- * fundo da ponta (m). */
-export function pilhaDasGeometrias(hR: number, geos: Readonly<Record<PecaDaPilha, Geometria>>): Record<PecaDaPilha, number> {
-  const entrada = {} as Record<PecaDaPilha, EntradaDaPilha>;
-  for (const c of PECAS_DA_PILHA) entrada[c] = { yMinMm: geos[c].yMin * 1000, mapa: mapaDaPeca(geos[c]) };
+ * fundo da ponta (m). Sem `track` nas geometrias (fundo 4D), sem `track` na saída. */
+export function pilhaDasGeometrias(hR: number, geos: EntradasDaPilha<Geometria>): DeslocamentosDaPilha {
+  const entrada = {
+    ponta: entradaDe(geos.ponta), roda: entradaDe(geos.roda), clearWheel: entradaDe(geos.clearWheel), face: entradaDe(geos.face),
+    ...(geos.track ? { track: entradaDe(geos.track) } : {}),
+  };
   const mm = pilhaPorAssento(hR * 1000, entrada);
-  const dy = {} as Record<PecaDaPilha, number>;
-  for (const c of PECAS_DA_PILHA) dy[c] = mm[c] / 1000;
+  const dy: DeslocamentosDaPilha = { ponta: mm.ponta / 1000, roda: mm.roda / 1000, clearWheel: mm.clearWheel / 1000, face: mm.face / 1000 };
+  if (mm.track !== undefined) dy.track = mm.track / 1000;
   return dy;
 }
 
-/** As geometrias das 5 peças do bey (erro claro se faltar alguma) e o hR resolvido com o tuning. */
-export function geometriasDoBey(id: string, dados: Dados): { hR: number; geos: Record<PecaDaPilha, Geometria> } {
+/** As geometrias das peças do bey (erro claro se faltar alguma) e o hR resolvido com o tuning. */
+export function geometriasDoBey(id: string, dados: Dados): { hR: number; geos: EntradasDaPilha<Geometria> } {
   const bey = dados.beys.get(id);
   if (!bey) throw new Error(`bey '${id}' não existe (ou foi recusado; ver Dados.erros)`);
   const geo = (mapa: ReadonlyMap<string, { geometria: string }>, pid: string): Geometria => {
@@ -41,14 +46,15 @@ export function geometriasDoBey(id: string, dados: Dados): { hR: number; geos: R
   return {
     hR: resolver(bey.alturaDaRoda, `${bey.id}.alturaDaRoda`, dados.tuning),
     geos: {
-      ponta: geo(dados.tips, p.tip), track: geo(dados.tracks, p.track), roda: geo(dados.metalWheels, p.metalWheel),
+      ponta: geo(dados.tips, p.tip), roda: geo(dados.metalWheels, p.metalWheel),
       clearWheel: geo(dados.clearWheels, p.clearWheel), face: geo(dados.faces, p.face),
+      ...(p.track !== undefined ? { track: geo(dados.tracks, p.track) } : {}),
     },
   };
 }
 
 /** A pilha do bey `id` (m), a mesma que compilarBey usa. */
-export function pilhaDoBey(id: string, dados: Dados): Record<PecaDaPilha, number> {
+export function pilhaDoBey(id: string, dados: Dados): DeslocamentosDaPilha {
   const { hR, geos } = geometriasDoBey(id, dados);
   return pilhaDasGeometrias(hR, geos);
 }

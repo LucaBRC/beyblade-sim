@@ -18,6 +18,8 @@ export const HASH_A_CADA = 1000;
 
 export interface Replay {
   readonly beys: readonly string[];
+  /** claude---(sistema-4d) o modo de cada bey (no índice de `beys`; null ou ausente = o padrão). Ausente: os replays de antes */
+  readonly modos?: readonly (string | null)[];
   readonly estadio: string;
   readonly semente: number;
   readonly comandos: readonly Comando[];
@@ -36,7 +38,7 @@ export function montarMundoDoReplay(
 ): Mundo {
   const mundo = criarMundo({
     chao: r.lab ? criarChaoLab(r.lab.parametros) : criarChaoGrade(compilarEstadio(r.estadio, dados)), // claude---(arena-lab)
-    beys: r.beys.map((id) => compilarBey(id, dados)),
+    beys: r.beys.map((id, i) => compilarBey(id, dados, r.modos?.[i] ?? undefined)), // claude---(sistema-4d) o modo escolhido
     semente: r.semente,
     // claude---(replay-1b) a física completa: pares de materiais e arena (saídas, raio de fora)
     materiais: compilarMateriais(dados),

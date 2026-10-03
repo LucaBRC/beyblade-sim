@@ -28,11 +28,16 @@ function linhaDoFim(r: Rodada, regras: Regras | null): string {
     `encerrou: ${descreverFato(fato)}\nR recomeça`;
 }
 
-export function textoHud(r: Rodada, regras: Regras | null, estado: { pausado: boolean; lento: boolean; indices: readonly [number, number]; total: number; vfx?: string; visual?: string }): string {
+export function textoHud(r: Rodada, regras: Regras | null, estado: {
+  pausado: boolean; lento: boolean; indices: readonly [number, number]; total: number; vfx?: string; visual?: string;
+  /** claude---(sistema-4d) nome do modo de cada lado ('' = o bey não tem modos) */
+  modos?: readonly [string, string];
+}): string {
   const linha = (lado: 0 | 1): string => {
     const c = r.mundo.corpos[lado]!;
     const rpm = c.ativo ? (Math.abs(giro(c)) * 60) / (2 * Math.PI) : 0;
-    return `${LADO[lado].padEnd(8)} [${estado.indices[lado] + 1}] ${c.spec.nome}  ${rpm.toFixed(0)} rpm${c.ativo ? '' : '  (eliminado)'}`;
+    const modo = estado.modos?.[lado] ? `  · modo ${estado.modos[lado]} (${lado === 0 ? 'K' : 'Shift+K'})` : ''; // claude---(sistema-4d)
+    return `${LADO[lado].padEnd(8)} [${estado.indices[lado] + 1}] ${c.spec.nome}  ${rpm.toFixed(0)} rpm${c.ativo ? '' : '  (eliminado)'}${modo}`;
   };
   return [
     linha(0),

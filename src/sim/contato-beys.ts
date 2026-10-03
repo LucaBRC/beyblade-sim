@@ -21,6 +21,7 @@ import { normalDoContato } from './normal-contato.ts'; // claude---(coice-falso)
 import type { ContatoImpulso } from './impulsos.ts';
 import type { TabelaMateriais } from './materiais.ts';
 import { parDe } from './materiais.ts';
+import { atritoComFrame } from './frame-livre.ts'; // claude---(sistema-4d)
 
 /** folga máxima de um contato especulativo, m (cobre ~6 m/s de aproximação a 2 kHz) */
 export const MARGEM = 0.003;
@@ -109,7 +110,8 @@ export function contatoEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais,
   const par = parDe(materiais, mats[0], mats[1]);
   return {
     contato: {
-      a, b, ponto: k.ponto, normal, profundidade: k.profundidade, atrito: par.atrito, restituicao: par.restituicao, raioGiro: 0, correcaoNaPosicao: true,
+      a, b, ponto: k.ponto, normal, profundidade: k.profundidade, restituicao: par.restituicao, raioGiro: 0, correcaoNaPosicao: true,
+      atrito: atritoComFrame(par.atrito, a, mats[0], b, mats[1]), // claude---(sistema-4d) frame livre (frame-livre.ts); sem ele, par.atrito
       ...(par.escoamento === undefined ? {} : { escoamento: par.escoamento }), // claude---(restituicao-velocidade)
       ...(par.macio ? { macio: par.macio } : {}), // claude---(f2b-ligar) par macio (borracha × ABS ou zamak)
     },

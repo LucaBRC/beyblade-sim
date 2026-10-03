@@ -23,6 +23,7 @@ import type { ContatoBeys } from './contato-beys.ts';
 import { AMOSTRAS, JANELA, MARGEM, faixaNaAltura, tamanhoDe } from './contato-beys.ts';
 import type { TabelaMateriais } from './materiais.ts';
 import { parDe } from './materiais.ts';
+import { atritoComFrame } from './frame-livre.ts'; // claude---(sistema-4d)
 import type { Candidato, ConfigContato } from './manifold.ts';
 import { escolher, ganha } from './manifold.ts';
 
@@ -142,7 +143,8 @@ function contatoDe(k: Amostra, a: Corpo, b: Corpo, materiais: TabelaMateriais): 
   const par = parDe(materiais, mats[0], mats[1]);
   return {
     contato: {
-      a, b, ponto: add(k.ponto, scale(normalA, profundidade / 2)), normal, profundidade, atrito: par.atrito,
+      a, b, ponto: add(k.ponto, scale(normalA, profundidade / 2)), normal, profundidade,
+      atrito: atritoComFrame(par.atrito, a, mats[0], b, mats[1]), // claude---(sistema-4d) frame livre (frame-livre.ts); sem ele, par.atrito
       restituicao: par.restituicao, raioGiro: 0, correcaoNaPosicao: true,
       ...(par.escoamento === undefined ? {} : { escoamento: par.escoamento }),
       ...(par.macio ? { macio: par.macio } : {}), // claude---(f2b-ligar) par macio (borracha × ABS ou zamak)

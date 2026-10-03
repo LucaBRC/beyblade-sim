@@ -28,14 +28,14 @@ describe('scripts dos modelos', () => {
 
 describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
   // claude---(pilha-assento) a altura esperada é a da pilha do content (pilhaDoBey), a mesma que compilarBey usa
-  it('as 5 peças, na ordem e na altura de compilar-bey.ts, para os 20 beys', async () => { // claude---(beys-lote-a) claude---(beys-lote-b)
+  it('as 5 peças (4 no fundo 4D), na ordem e na altura de compilar-bey.ts, para os 21 beys', async () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
     const dados = await carregarDadosNode();
     const ids = idsDosBeys();
     expect([...ids].sort()).toEqual([
-      'burn-fireblaze-135ms', 'dark-bull-h145sd', 'dark-wolf-df145fs', 'earth-eagle-145wd', 'flame-libra-t125es',
-      'flame-sagittario-c145s', 'galaxy-pegasus-w105r2f', 'gravity-destroyer-ad145wd', 'hades-kerbecs-bd145ds',
-      'meteo-l-drago-lw105lf', 'ray-unicorno-d125cs', 'rock-aries-ed145b', 'rock-leone-145wb', 'rock-scorpio-t125jb',
-      'rock-zurafa-r145wb', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
+      'big-bang-pegasis-f-d', 'burn-fireblaze-135ms', 'dark-bull-h145sd', 'dark-wolf-df145fs', 'earth-eagle-145wd',
+      'flame-libra-t125es', 'flame-sagittario-c145s', 'galaxy-pegasus-w105r2f', 'gravity-destroyer-ad145wd',
+      'hades-kerbecs-bd145ds', 'meteo-l-drago-lw105lf', 'ray-unicorno-d125cs', 'rock-aries-ed145b', 'rock-leone-145wb',
+      'rock-scorpio-t125jb', 'rock-zurafa-r145wb', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
       'thermal-lacerta-wa130hf', 'vulcan-horuseus-145d',
     ]);
     for (const id of ids) {
@@ -46,10 +46,10 @@ describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
       };
       const p = bey.pecas;
       const dy = pilhaDoBey(id, dados);
-      const esperado = [
-        [g('tips', p.tip).id, dy.ponta], [g('tracks', p.track).id, dy.track], [g('metalWheels', p.metalWheel).id, dy.roda],
-        [g('clearWheels', p.clearWheel).id, dy.clearWheel], [g('faces', p.face).id, dy.face],
-      ] as const;
+      const esperado: (readonly [string, number])[] = [ // claude---(sistema-4d) fundo 4D: sem o track
+        [g('tips', p.tip).id, dy.ponta], ...(p.track !== undefined ? [[g('tracks', p.track).id, dy.track!] as const] : []),
+        [g('metalWheels', p.metalWheel).id, dy.roda], [g('clearWheels', p.clearWheel).id, dy.clearWheel], [g('faces', p.face).id, dy.face],
+      ];
       const m = manifestoDoBey(id);
       expect(m.pecas.map((x) => x.id)).toEqual(esperado.map((e) => e[0]));
       // claude---(beys-lote-b) o Blender abre o OBJ cru: a fonte com baseNoZero leva a translação dela no dyM

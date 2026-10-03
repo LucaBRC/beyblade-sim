@@ -26,6 +26,7 @@ import { Painel } from './painel.ts'; // claude---(painel)
 import { GiroVisual } from './giro-visual.ts'; // claude---(giro-visual)
 import { montarPalco } from './palco-batalha.ts'; // claude---(main-enxuto)
 import { CanalArcade } from './canal-arcade.ts'; // claude---(janela-arcade)
+import { ModosDaBatalha } from './modos-visao.ts'; // claude---(sistema-4d) K / Shift+K ciclam o modo (4D, dual-spin) do vermelho / azul
 
 const CORES = [0xe0504a, 0x5a8dee] as const;
 
@@ -75,6 +76,8 @@ vfx.nucleo.aoEvento = (ev) => { sfx.aoEvento(ev); if (ev.tipo === 'choque') choq
 vfx.fonte = fonteDaUrl(location.search); // claude---(rastro-visao)
 const ciclo = new Ciclo();
 const indices: [number, number] = [0, Math.min(1, ids.length - 1)];
+const modos4d = new ModosDaBatalha(); // claude---(sistema-4d)
+const idsDaRodada = (): [string, string] => [ids[indices[0]] as string, ids[indices[1]] as string];
 let rodada: Rodada;
 let beys: THREE.Group[] = [];
 const giroVisual = new GiroVisual(); // claude---(giro-visual) o giro como o olho vê (G alterna)
@@ -95,7 +98,7 @@ function lancar(repetir = false): void {
     // claude---(painel) valor mexido no painel vale daqui: recompila o content (contexto e malha do estádio) antes de lançar
     painel.aplicar(remontarEstadio); // claude---(batalha-lab)
     if (!repetir) semente = sementeNova();
-    rodada = novaRodada(ctx, ids[indices[0]] as string, ids[indices[1]] as string, semente, canal.arcade()); // claude---(janela-arcade) física pura
+    rodada = novaRodada(ctx, ...idsDaRodada(), semente, canal.arcade(), modos4d.para(idsDaRodada())); // claude---(janela-arcade) física pura claude---(sistema-4d) modo de cada lado
   }
   const nomes = sessao ? sessao.replay.beys : [ids[indices[0]], ids[indices[1]]]; // claude---(replay-visao)
   for (const b of beys) cena.remove(b);
@@ -122,6 +125,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyM') { modo = modo === 'modelo' ? 'contorno' : 'modelo'; for (const v of visuais) v.definirModo(modo); } // claude---(visao-glb)
   else if (e.code === 'KeyC') choques.grupo.visible = !choques.grupo.visible;
   else if (e.code === 'KeyG') giroVisual.ligado = !giroVisual.ligado; // claude---(giro-visual)
+  else if (e.code === 'KeyK' && !sessao) { const lado = e.shiftKey ? 1 : 0; if (modos4d.ciclar(lado, dadosAtuais, idsDaRodada()[lado])) lancar(true); } // claude---(sistema-4d)
   else if (e.code === 'KeyE' && !sessao) { // claude---(batalha-lab) claude---(replay-visao) E e números não valem no replay
     modoEstadio = proximoEstadio(modoEstadio, [...dadosAtuais.laboratorios.keys()]); // claude---(arenas-codex)
     remontarEstadio(dadosAtuais);
@@ -159,7 +163,7 @@ function quadro(agora: number): void {
   });
   choques.atualizar(vfx.tRender);
   // claude---(batalha-lab) a primeira linha do HUD diz o estádio; claude---(replay-visao) no replay, a conferência
-  hud.textContent = (sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo }) + painel.linhaHud() + sfx.linhaHud() + canal.linhaHud(); // claude---(sfx-gemini) claude---(janela-arcade)
+  hud.textContent = (sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo, modos: sessao ? undefined : modos4d.nomes(dadosAtuais, idsDaRodada()) }) + painel.linhaHud() + sfx.linhaHud() + canal.linhaHud(); // claude---(sfx-gemini) claude---(janela-arcade) claude---(sistema-4d) modos
   vfx.antesDeControles();
   controles.update();
   vfx.depoisDeControles();

@@ -30,7 +30,7 @@ contorno × chão (e × parede, no laboratório) e bey × bey resolvidos juntos 
 |---|---|
 | mundo, comandos, fatos | `mundo.ts`, `lancar.ts`, `arcade.ts`, `arcade-contatos.ts`, `arcade-estabilidade.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
 | chão e estádio | `chao.ts` (plano), `chao-grade.ts` (mapa de altura do BB-10), `chao-lab.ts` + `perfil-lab.ts` + `parede-lab.ts` (laboratório analítico), `arena.ts` |
-| contatos | `contato-chao.ts` (ponta, contorno), `contato-roda-chao.ts`, `contato-parede.ts`, `contato-beys.ts`, `contorno.ts`, `normal-contato.ts`, `tips/` |
+| contatos | `contato-chao.ts` (ponta, contorno), `ponta-ativa.ts` (troca pelo giro), `contato-roda-chao.ts`, `contato-parede.ts`, `contato-beys.ts`, `contorno.ts`, `normal-contato.ts`, `tips/` |
 | manifold (vários pontos) | `manifold.ts` (config e escolha), `manifold-beys.ts`, `manifold-roda.ts`, `warm-start.ts`, `bloco.ts` |
 | solver | `impulsos.ts` (laço), `preparar.ts` (massas efetivas, alvo), `atrito-bloco.ts`, `contensou.ts`, `restituir.ts`, `ponta-solta.ts` |
 | contato macio (desligado) | `macio.ts`, `macio-par.ts`, `restituir.ts` |
@@ -47,6 +47,7 @@ está em [`docs/parametros.md`](../../docs/parametros.md) (gerado por `npm run c
 | O que chega | Vem de | Efeito |
 |---|---|---|
 | `BeySpec` (massa, I1, I3, `l`, contorno, `ponta`, `ar`, `restituicao`) | `data/beys/`, `data/parts/`, `data/fisica.ts` | o bey |
+| `BeySpec` no modo escolhido (`sentido`, `ponta`, `escalaAtritoMetal`) <!-- claude---(sistema-4d) --> | `modos` em `data/beys/` (`compilarBey(id, dados, modo)`) | escolha antes do lançamento; o replay guarda o modo |
 | `TabelaMateriais` (atrito, restituição, escoamento, `macio` por par) | `data/fisica.ts` | bey × bey e roda × chão |
 | `Arena` (`raioFora`, `saidas`, `contato` por material) | `data/estadios/` | saída e contato do contorno com o estádio |
 | `Chao` (grade ou laboratório) | `data/estadios/` | altura e normal |
@@ -125,6 +126,18 @@ um fato por ponto ativo do manifold).
 - Todo teste novo de física que compare com fórmula fechada vai em `tests/sim/`; portão analítico que falhar: pare e reporte.
 
 ## Detalhes de modelo
+
+<!-- claude---(sistema-4d) -->
+**Troca de ponta pelo giro** (F:D; a cadeia do X:D no Ultimate Balance): `PontaSpec.troca = { abaixoDe, ponta }` (rad/s; `ponta` pode trocar de novo).
+`pontaAtiva(c)` (`ponta-ativa.ts`) desce a cadeia enquanto |giro| < `abaixoDe` (no limiar exato fica a de cima). Sem estado: o mecanismo
+centrífugo é reversível, então nada entra no `Corpo` nem no `hashMundo`. Quem lê a ponta usa a ativa: `contatoDaPonta` (`contato-chao.ts`) a acha
+uma vez e a passa ao modelo de `tips/` (forma, raio, `raioGiro`, rigidez), ao atrito, ao `raioGiroEfetivo` e ao `tetoGiro`; `materialDaPonta`
+(`fatos-contato.ts`) também. Sem `troca`, devolve `c.spec.ponta` antes de qualquer conta: os replays de hoje não mudam um bit.
+Limites: massa, inércia e `l` são os do bey em toda ponta da cadeia (a F:D publicada fica 1,53 mm mais alta em SF que na borracha:
+21,18 contra 19,65 mm, Beywiki); sem histerese, perto do limiar a ponta pode alternar de um tick para o outro.
+**Frame livre** (Diablo no Ultimate Balance, pelo modo): `BeySpec.escalaAtritoMetal` escala o atrito do choque bey × bey nos ângulos de metal
+desse bey (`frame-livre.ts`, chamado em `contato-beys.ts` e `manifold-beys.ts`). É uma aproximação sem estado: o frame que gira solto com a batida
+não passa o tranco tangente ao corpo; a normal e a restituição não mudam. Sem o campo, o atrito do par passa sem conta.
 
 <!-- claude---(contensou) -->
 Na ponta, o atrito de deslizar e o de girar são acoplados (Contensou, `contensou.ts`): girando muito mais rápido do que desliza, a ponta quase não freia a translação.

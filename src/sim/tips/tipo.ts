@@ -5,6 +5,7 @@ import type { Vec3 } from '../../core/vec3.ts';
 import type { Chao } from '../chao.ts';
 import type { Corpo } from '../corpo.ts';
 import type { Pressao } from '../contensou.ts';
+import type { PontaSpec } from '../bey-spec.ts'; // claude---(sistema-4d)
 
 export interface ContatoPonta {
   /** ponto de aplicação do impulso, mundo */
@@ -24,5 +25,6 @@ export interface ContatoPonta {
 }
 
 export interface TipModel {
-  contato(c: Corpo, chao: Chao): ContatoPonta | null;
+  /** claude---(sistema-4d) `ponta`: a ativa (ponta-ativa.ts), que o contato-chao.ts passa; ausente, c.spec.ponta */
+  contato(c: Corpo, chao: Chao, ponta?: PontaSpec): ContatoPonta | null;
 }

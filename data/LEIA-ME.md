@@ -52,7 +52,7 @@ A exceção vale só para a peça e leva um comentário `aproximação:` com o m
 **Bey novo** (com peças que já existem):
 1. Um arquivo em `beys/<id>.ts`, copiando um existente: `id` igual ao nome, as 5 peças (`face`, `clearWheel`, `metalWheel`, `track`, `tip`) por id, `alturaDaRoda` e o `tipo` com a fonte (a página da Beywiki, `beyblade.fandom.com`). <!-- claude---(janela-arcade) -->
 2. `npm run catalogo` (a `alturaDaRoda` entra no catálogo e o teste `tests/content/catalogo.test.ts` falha sem isso).
-3. `tests/content/dados-reais.test.ts` confere a lista exata dos beys (10 em 03-10-2026): acrescente o novo. A visão de batalha e a bancada o acham sozinhas.
+3. `tests/content/dados-reais.test.ts` confere a lista exata dos beys (11 em 03-10-2026, com o Big Bang Pegasis F:D; claude---(sistema-4d)): acrescente o novo. A visão de batalha e a bancada o acham sozinhas.
 
 **Peça nova:**
 1. Um arquivo em `parts/<tipo>/<id>.ts` (massa com fonte; `geometria` aponta para `data/geometria/<id>.gerado.ts`).
@@ -63,6 +63,27 @@ A exceção vale só para a peça e leva um comentário `aproximação:` com o m
    usa um cilindro com o raio máximo: uma aproximação grossa do contorno.
 4. `npm run catalogo`. Três testes fixam a lista de peças e mudam junto: `tests/pipeline/geometrias.test.ts` (`MASSA_G`, a massa real de cada id de `FONTES`),
    `tests/pipeline/contorno.test.ts` (a lista `RODAS`: rodas, clear wheels e tracks) e `tests/content/dados-reais.test.ts` (a lista dos contornos e a dos beys). claude---(earth-eagle) as contagens ficam nas listas dos testes, não aqui. Os de `tests/pipeline/` pulam sem o acervo.
+
+<!-- claude---(sistema-4d) -->
+**Fundo 4D** (X:D, F:D: ponta e track numa peça só): a ponta ganha `fundo4d: { contornoAcimaDe }` e o bey fica **sem `track`** em `pecas`.
+A pilha não tem track (a ponta fica com o fundo em 0 e a roda no `alturaDaRoda`, que é o hR em que a roda encosta no fundo: folga 0
+pela pilha, como o track encosta na roda). O contorno de colisão do fundo entra só acima de `contornoAcimaDe` (abaixo é a ponta, que toca pelo
+modelo de `src/sim/tips/`). Na `pipeline/fontes.ts`, a fonte leva `fundo4d: true` para o `pipeline:contornos` gerar o contorno dela.
+Bey sem track com ponta comum, ou fundo 4D com track, é erro de carga em `pecas.track`. Bey 4D hoje: o Big Bang Pegasis F:D (o F:D não tem malha
+no dump: é a do X:D escalada para a medida da Beywiki, `escalarPara` em `pipeline/fontes.ts`). As rodas 4D do dump (MW_Diablo, MW_Cosmic_m) têm
+~36% a menos de volume que o zamak pede; a Cosmic passou pela regra 9 (exceção de densidade só dela em `tests/pipeline/geometrias.test.ts`, a forma
+bate com as outras rodas); a Diablo (10,5 g/cm³) não, e o Diablo Nemesis X:D fica de fora (o `bo-x-d` já tem geometria e contorno).
+
+<!-- claude---(sistema-4d) -->
+**Troca de ponta pelo giro** (F:D): na ponta, `troca: { abaixoDe: faixaRpm(...), ponta: { forma, raio, atrito, raioGiro } }`; abaixo do limiar
+(|giro|) o contato é o da `ponta` de dentro, que pode ter a sua própria `troca` (cadeia; cada limiar menor que o de cima). Massa, malha e `l` são os da peça.
+Chaves de tuning: `tips.<id>.troca.abaixoDe` e `tips.<id>.troca.ponta.<campo>`. Sem número publicado para o limiar, a faixa é `design`.
+
+**Modos** (4D e dual-spin, escolhidos antes do lançamento): no bey, `modos: [{ id, nome, ponta?, sentido?, frameLivre? }]`, o primeiro é o padrão.
+`ponta` é uma das `variantes` da peça ponta (`variantes: { <nome>: { forma, raio, atrito, raioGiro, troca? } }`, chaves `tips.<id>.variantes.<nome>.<campo>`);
+`sentido` troca o lado (dual-spin); `frameLivre` (faixa `design`, chave `<bey>.modos.<id>.frameLivre`) escala o atrito dos choques no metal do bey
+(frame que gira solto). O mundo recebe a spec compilada no modo (`compilarBey(id, dados, modo)`), o replay guarda `modos`, e a visão cicla com **K**.
+A inversão do frame (outra malha) não existe: as rodas 4D do dump são uma malha só.
 
 **Ponta de forma nova** (que o sim ainda não conhece): além do arquivo da peça, uma `forma` nova em `FormaPonta` (`src/sim/bey-spec.ts`), no enum de
 `src/content/esquemas.ts` e um modelo em `src/sim/tips/` (ver o LEIA-ME de lá). Ponta de forma que já existe (`flat`, `borracha`, `bola`, `afiada`) é só o arquivo.

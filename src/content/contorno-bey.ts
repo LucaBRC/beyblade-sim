@@ -16,19 +16,28 @@ export const FATIA_DO_BEY = 1e-3;
 const EPS = 1e-9;
 
 export interface PecasDoContorno {
-  readonly track: PecaDoContorno;
+  /** claude---(sistema-4d) ausente no bey de fundo 4D */
+  readonly track?: PecaDoContorno;
   /** roda de metal */
   readonly roda: PecaDoContorno;
   readonly clearWheel: PecaDoContorno;
+  /** claude---(sistema-4d) fundo 4D (a ponta que inclui o track): entra só das fatias com y0 ≥ acimaDe (m, quadro da malha) */
+  readonly fundo4d?: PecaDoContorno & { readonly acimaDe: number };
 }
 
 // claude---(pilha-assento) os deslocamentos vêm da pilha (content/pilha-bey.ts), não de uma regra fixa aqui
 /** Deslocamento em y (m) de cada peça, do quadro dela ao quadro do bey (y = 0 no fundo da ponta). */
 export interface DeslocamentosDoContorno {
-  readonly track: number;
+  readonly track?: number; // claude---(sistema-4d)
   readonly roda: number;
   readonly clearWheel: number;
+  /** claude---(sistema-4d) o da ponta */
+  readonly fundo4d?: number;
 }
+
+/** claude---(sistema-4d) As fatias acima de `corte` (m, quadro do bey); a que cruza o corte começa nele. */
+const acimaDoCorte = (fatias: readonly FaixaContorno[], corte: number): FaixaContorno[] =>
+  fatias.filter((f) => f.y1 > corte + EPS).map((f) => (f.y0 >= corte ? f : { ...f, y0: corte }));
 
 /**
  * Faixas do bey de baixo para cima, contíguas, de 1 mm (a última termina no topo).
@@ -42,15 +51,19 @@ export function contornoDoBey(
   dy: DeslocamentosDoContorno,
   dados: Pick<Dados, 'contornos'>,
 ): FaixaContorno[] {
-  const { track, roda, clearWheel } = pecas;
-  const ns = [track, roda, clearWheel].flatMap((p) => dados.contornos.get(p.id)?.n ?? []);
+  const { track, roda, clearWheel, fundo4d } = pecas;
+  // claude---(sistema-4d) o track e o fundo 4D são opcionais (um ou outro); a ordem das peças é a de antes
+  const presentes = [track, roda, clearWheel, fundo4d].filter((p): p is PecaDoContorno => p !== undefined);
+  const ns = presentes.flatMap((p) => dados.contornos.get(p.id)?.n ?? []);
   const n = ns[0] ?? AMOSTRAS_CILINDRO;
   if (ns.some((x) => x !== n)) {
     throw new Error(`contorno do bey: as peças precisam ter o mesmo n (achei ${[...new Set(ns)].join(' e ')})`);
   }
 
   const fatias = [
-    ...fatiasDaPeca(track, dy.track, 'plastico', dados.contornos, n),
+    ...(track ? fatiasDaPeca(track, dy.track ?? 0, 'plastico', dados.contornos, n) : []),
+    // claude---(sistema-4d) abaixo do corte é a ponta, que toca pelo modelo dela (tips/): fora do contorno
+    ...(fundo4d ? acimaDoCorte(fatiasDaPeca(fundo4d, dy.fundo4d ?? 0, 'plastico', dados.contornos, n), fundo4d.acimaDe + (dy.fundo4d ?? 0)) : []),
     ...fatiasDaPeca(roda, dy.roda, 'metal', dados.contornos, n),
     ...fatiasDaPeca(clearWheel, dy.clearWheel, 'plastico', dados.contornos, n),
   ];
