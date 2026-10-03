@@ -82,7 +82,7 @@ function maisFundo(P: Corpo, A: Corpo, dt: number): Achado | null {
       const varrida = raioVarrido(fa, phi, janelaA) - rho;
       if (varrida <= -MARGEM || (melhor && varrida <= melhor.varrida)) continue;
       // claude---(normal-3d) normal com a inclinação do perfil de A ali; a profundidade vai ao longo dela
-      const n = normalDoContato(A, P, q.y + A.spec.l, phi, f, theta); // claude---(coice-falso) vértice × face
+      const n = normalDoContato(A, P, q.y + A.spec.l, phi, q.x, q.z, f, theta); // claude---(coice-falso) vértice × face
       const radial = (n.x * q.x + n.z * q.z) / (rho || 1);
       melhor = {
         varrida, profundidade: (raioNoAngulo(fa, phi) - rho) * radial, ponto, normal: rotate(A.q, v(n.x, n.y, n.z)),

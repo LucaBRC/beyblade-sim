@@ -107,7 +107,7 @@ function maximosLocais(g: readonly (Amostra | null)[]): Amostra[] {
 /** Fator da normal na radial: profundidade na normal = (r − ρ) · fator (como em contato-beys.ts). */
 function fatorNormal(k: Amostra, a: Corpo, b: Corpo): { n: Vec3; radial: number } {
   const A = k.ladoB ? a : b, P = k.ladoB ? b : a;
-  const n = normalDoContato(A, P, k.q.y + A.spec.l, k.phi, k.f, k.theta); // claude---(coice-falso) vértice × face
+  const n = normalDoContato(A, P, k.q.y + A.spec.l, k.phi, k.q.x, k.q.z, k.f, k.theta); // claude---(coice-falso) vértice × face
   return { n: v(n.x, n.y, n.z), radial: (n.x * k.q.x + n.z * k.q.z) / (k.rho || 1) };
 }
 
