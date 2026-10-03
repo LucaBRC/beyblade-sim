@@ -33,7 +33,7 @@ export function montarEstadio(modo: ModoEstadio, dados: Dados, v: ValoresLab): E
   if (modo === 'bb10') {
     const ctx = criarContexto(dados);
     const mesa = ctx.mesa ? [malhaMesa(ctx.mesa)] : []; // claude---(pos-rodada) a mesa de madeira em volta
-    return { ctx, malhas: [malhaEstadio(compilarEstadio('bb10', dados)), ...mesa], raio: ctx.arena.raioFora, rotulo: 'BB-10' };
+    return { ctx, malhas: [malhaEstadio(compilarEstadio('bb10', dados), 2, mesa.length > 0), ...mesa], raio: ctx.arena.raioFora, rotulo: 'BB-10' };
   }
   // claude---(arenas-codex) As outras arenas usam seu dado original e o tuning, sem os sliders.
   const base = dados.laboratorios.get(modo);

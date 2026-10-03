@@ -22,15 +22,19 @@ function madeira(): THREE.CanvasTexture {
     const y0 = alea() * c.height, amp = 2 + alea() * 6, fase = alea() * 6.28, claro = alea() < 0.5;
     g.strokeStyle = claro ? `rgba(196,140,88,${0.12 + alea() * 0.2})` : `rgba(70,40,20,${0.12 + alea() * 0.25})`;
     g.lineWidth = 0.6 + alea() * 2.2;
-    g.beginPath();
-    for (let x = 0; x <= c.width; x += 16) {
-      const y = y0 + amp * Math.sin(x / 90 + fase) + 1.5 * Math.sin(x / 23 + fase * 2);
-      if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+    // períodos que dividem a largura e cópia a ±altura: a textura emenda sem costura nas duas direções
+    for (const dy of [-c.height, 0, c.height]) {
+      g.beginPath();
+      for (let x = 0; x <= c.width; x += 16) {
+        const u = (2 * Math.PI * x) / c.width;
+        const y = y0 + dy + amp * Math.sin(2 * u + fase) + 1.5 * Math.sin(11 * u + fase * 2);
+        if (x === 0) g.moveTo(x, y); else g.lineTo(x, y);
+      }
+      g.stroke();
     }
-    g.stroke();
   }
   for (let i = 0; i < 6; i++) { // nós
-    const x = alea() * c.width, y = alea() * c.height;
+    const x = 60 + alea() * (c.width - 120), y = 40 + alea() * (c.height - 80);
     for (let k = 6; k > 0; k--) {
       g.strokeStyle = `rgba(60,34,16,${0.25})`;
       g.beginPath(); g.ellipse(x, y, 5 * k, 2.2 * k, 0, 0, 6.2832); g.stroke();

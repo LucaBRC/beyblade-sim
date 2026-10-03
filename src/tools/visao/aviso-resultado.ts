@@ -35,7 +35,7 @@ export function mostrarAviso(r: Rodada): void {
   const t = textoAviso(r);
   if (!faixa) {
     faixa = document.createElement('div');
-    faixa.style.cssText = 'position:fixed;top:7%;left:50%;transform:translateX(-50%);z-index:11;pointer-events:none;text-align:center;' +
+    faixa.style.cssText = 'position:fixed;bottom:9%;left:50%;transform:translateX(-50%);z-index:11;pointer-events:none;text-align:center;' +
       'font:600 15px system-ui,sans-serif;color:#ddd;background:rgba(10,12,16,0.55);padding:10px 26px;border-radius:10px;transition:opacity .4s;opacity:0';
     document.body.appendChild(faixa);
   }
