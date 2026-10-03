@@ -57,8 +57,8 @@ regera os replays; dado novo regera o catálogo (`npm run catalogo`).
 
 ## Portões que são do dono (perguntar uma vez, juntos)
 
-**Decididos em 03-10:** A **sim** (chão composto), B **sim** (moagem a 0,5 N), C: sem paquímetro, a RF espera a pesquisa do
-Gemini; a LF muda já.
+**Decididos em 03-10:** A **sim** (chão composto), B **sim** (moagem a 0,5 N), C: RF = 1,9 mm estimado (meio das duas malhas;
+sem medida física, decisão dele); a LF vai a 2,66 mm.
 
 - **Portão A, conserto da crista (Tarefa 1):** o padrão proposto é o chão composto (crista analítica sobre a grade). Sem o
   sim dele, só os passos 1–2 da Tarefa 1 (testes vermelhos) rodam; o conserto espera. Se ele escolher outra forma
@@ -513,13 +513,12 @@ depois do merge, pela fila: `npm run medir -- fidelidade` só os comportamentos 
   raio: mm(2.66, fonte('dump-3ds', 'BO_LF', 'claude---(raio-face) a_face: fim da face plana (2,4–2,8 por azimute; o fundo é estrela de 6 pontas; o STL concorda). O raio externo era 3,0')),
 ```
 
-- [ ] **Passo 2 (portão C): RF.** Só com a decisão dele. Sem medida, fica 2,775. Com a faixa das duas malhas:
+- [ ] **Passo 2 (portão C, decidido 03-10): RF = 1,9 mm.** Sem paquímetro e sem fonte que meça a face, ele pediu um
+  valor estimado. O meio das duas malhas, fixo (não faixa: um dado geométrico não vira botão da calibração):
 
 ```ts
-  raio: faixaMm(1.73, 2.05, fonte('stl', 'malhas Hjekydell (1,73) e WeldedMetal (2,05)', 'claude---(raio-face) a_face; raio externo 2,65 nos dois projetos; sem paquímetro')),
+  raio: mm(1.9, fonte('estimativa', 'malhas Hjekydell (1,73) e WeldedMetal (2,05, arco da borda 0,6 mm)', 'claude---(raio-face) a_face, meio das duas malhas; raio externo 2,65 nelas e 5,55/2 na Fandom; sem medida física (decisão do dono, 03-10)')),
 ```
-
-Com medida dele: `mm(<valor>, fonte('medicao', 'paquímetro do dono', 'claude---(raio-face) a_face'))`.
 
 - [ ] **Passo 3: testes de content e da ponta.**
 
