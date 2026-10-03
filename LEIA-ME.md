@@ -82,10 +82,9 @@ Cada pasta tem um `LEIA-ME.md` com o que faz, do que depende, os botões e como 
 <!-- claude---(leia-mes) -->
 ## Determinismo entre Node e navegador
 
-O sim roda nos dois, e o replay precisa dar o mesmo hash. `Math.sin/cos/atan2/...` pode diferir em 1 ulp entre versões do V8, então no caminho
-quente do `src/sim` só valem `+ − × ÷` e `Math.sqrt`. A trigonometria própria está pronta em `src/core/trig/` (Tarefa 10a), mas as chamadas
-antigas ainda não foram trocadas (Tarefa 10b). A lista do que sobra, com arquivo:linha: `src/sim/LEIA-ME.md` ("Exceções de determinismo"),
-`src/core/LEIA-ME.md` (`quat.ts`, que está no laço do tick) e `src/content/LEIA-ME.md` (compilação).
+O sim roda nos dois, e o replay precisa dar o mesmo hash. `Math.sin/cos/atan2/...` pode diferir em 1 ulp entre versões do V8, então
+`src/sim`, `src/core` e `src/content` não usam transcendental do `Math`: seno, cosseno, arco e hipotenusa vêm de `src/core/trig/` (porte do
+fdlibm). O teste `tests/arquitetura/sem-transcendentais.test.ts` barra chamada nova; os 6 replays dão o mesmo hash no Node e no Chrome. <!-- claude---(docs-v1) -->
 
 <!-- claude---(infra-agentes) -->
 **Vários agentes:** papéis, regras das trilhas, fila de medição e formato dos relatórios em `docs/agentes/LEIA-ME.md`;

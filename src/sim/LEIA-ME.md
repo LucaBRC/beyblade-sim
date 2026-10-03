@@ -156,49 +156,17 @@ Chão composto (`chao-grade.ts`): a grade com `ressalto` (a Tornado Ridge, em m,
 Velocidade (Node 24, 02-10-2026; medida da época, não refeita): 2 beys em contato contínuo ~26 mil ticks/s (13× o tempo real);
 lançados no BB-10 ~50 mil ticks/s; 1 bey sozinho bem mais. O piso do `npm run portao` é 10 mil ticks/s.
 
-## Exceções de determinismo
+<!-- claude---(docs-v1) -->
+## Determinismo
 
-Regra 7 do `docs/agentes/LEIA-ME.md`: no `src/sim`, código novo só com `+ − × ÷` e `Math.sqrt` no caminho quente. O `Math.sin/cos/atan2/...`
-pode diferir em 1 ulp entre versões do V8 e quebrar o replay no navegador. A trig própria já existe (`src/core/trig/`, Tarefa 10a)
-e a troca no laço é a Tarefa 10b. **Até lá, estas chamadas sobram.** Levantadas no commit `eef32a5` com:
+Regra 7 do `docs/agentes/LEIA-ME.md`. O `Math.sin/cos/atan2/...` pode diferir em 1 ulp entre versões do V8 e quebrar o replay no
+navegador, então `src/sim`, `src/core` e `src/content` não chamam **nenhuma** transcendental do `Math` nem `**` com expoente não inteiro.
+Seno, cosseno, arco e hipotenusa vêm de `src/core/trig/` (`senCos`, `atan2`, `acos`, `hypot`, `hypot3`...). As 56 chamadas antigas
+saíram no merge `358dcc9` (Tarefa 7 do plano da reta final), inclusive as tabelas `COS`/`SEN` de 32 amostras e as constantes de módulo
+(`INCLINACAO_MAXIMA`, `NORMAL_MINIMA`). O teste `tests/arquitetura/sem-transcendentais.test.ts` percorre a árvore do TypeScript e barra chamada nova
+(um scanner de texto perdia o código entre template literals). Conferido: os 6 replays dão o mesmo hash no Node e no Chrome
+(`src/tools/determinismo/`).
 
-```
-grep -rnE "Math\.(sin|cos|tan|atan2?|asin|acos|hypot|exp|log|pow|cbrt)\(|[^/*] \*\* " src/sim src/core src/content --include=*.ts | grep -vE "^[^:]+:[0-9]+:\s*(//|\*|/\*)"
-```
-
-(40 linhas de saída em `eef32a5`, todas nas tabelas abaixo, em `src/core/LEIA-ME.md` ou em `src/content/LEIA-ME.md`; o `**` pega `preparar.ts:97` e `compilar-bey.ts:62`.)
-
-(o gancho `src/tools/diag/trig-args-gancho.ts` troca o mesmo conjunto de funções; ele não vê o `**` não inteiro.
-`node src/tools/diag/trig-args.ts` mede o |arg| máximo de cada ponto.) Os números de linha envelhecem: refaça o grep.
-Os do `src/core` estão em `src/core/LEIA-ME.md` e os do `src/content` em `src/content/LEIA-ME.md`.
-
-**A cada tick ou a cada contato (caminho quente):**
-
-| Arquivo:linha | Chamada | Quando |
-|---|---|---|
-| `mundo.ts:192` | `Math.acos` | `inclinacao()`, 1× por corpo ativo por tick (teste de tombo) |
-| `arena.ts:37` | `Math.hypot` | `foraDaArena`, 1× por corpo por tick (com arena) |
-| `preparar.ts:97` | `** 0.25` (pow não inteiro) | contato com `escoamento` e `−vn0 > escoamento` (choque forte) |
-| `tips/disco.ts:39` | `Math.sin` | ponta plana ou de borracha, 1× por contato (seno do ângulo de transição; é constante por bey) |
-| `manifold-beys.ts:61,63,68,72,73` | `hypot`, `atan2`, `cos`+`sin`, `atan2`, `hypot` | bey × bey, caminho padrão (manifold ligado): fase larga e 17 amostras por faixa e par |
-| `manifold-roda.ts:68,77` | `Math.atan2` | roda × estádio (manifold): por candidato (`:68`) e por ponto escolhido (`:77`) |
-| `contato-beys.ts:67,69,74,78,81` | `hypot`, `atan2`, `cos`+`sin`, `atan2`, `hypot` | o mesmo, com o manifold desligado (`manifold: false`; replays `sem-manifold/`) |
-| `contato-roda-chao.ts:79` | `Math.atan2` | roda × estádio, manifold desligado |
-| `contorno.ts:136,148` | `cos`+`sin`, `hypot` | `normalComInclinacao`, por ponto (e uma 2ª vez na quina de A, `normal-contato.ts:49`) |
-| `contorno.ts:59,61` | `cos`+`sin`, `hypot` | `normalNoAngulo`: sem chamador fora dos testes; não está no laço |
-
-**Uma vez por evento:**
-
-| Arquivo:linha | Chamada | Quando |
-|---|---|---|
-| `mundo.ts:97,98` | `cos`, `sin`, `sin`, `cos` | comando `lancar` |
-| `mundo.ts:101` | `fromAxisAngle` (`sin`+`cos`, em `core/quat.ts:39-40`) | `lancar` com `fase` |
-| `mundo.ts:162` | `Math.atan2` | fato `saiu` (acha a saída) |
-
-**No carregamento do módulo (tabelas e constantes; o resultado pode diferir entre motores):**
-`contato-roda-chao.ts:18,19` e `manifold-roda.ts:25,26` (tabelas `COS` e `SEN` de 32 amostras), `contorno.ts:70` (`Math.tan`,
-`INCLINACAO_MAXIMA`), `warm-start.ts:49` (`Math.cos`, `NORMAL_MINIMA`).
-
-**Já sem `Math` transcendental:** `chao-lab.ts`, `perfil-lab.ts`, `parede-lab.ts`, `contato-parede.ts` (usam `trig-poli.ts`: `cosPoli`,
-`senPoli`, `atan2Poli`, `circuloPoli`). Fora da lista, de propósito: `Math.PI`, `Math.imul`, `round`, `abs`, `min`, `max`, `sqrt` e `%`.
-`contensou.ts`, `macio.ts` e `macio-par.ts` só usam `Math.PI` e `sqrt`.
+Fora da regra, de propósito: `Math.PI`, `imul`, `round`, `abs`, `min`, `max`, `sqrt`, `%` e `**` com expoente inteiro.
+Custo conhecido: `senCos` devolve um objeto novo por chamada; se a vazão apertar, é o primeiro lugar a olhar.
+`src/tools/diag/trig-args.ts` e o gancho `trig-args-gancho.ts` mediam o |arg| do `Math` antigo (o maior no sim é ~6,3).

@@ -35,20 +35,12 @@ da pilha, com os números medidos, está em `pipeline/LEIA-ME.md`.
 Função nova num arquivo pequeno (≤ 200 linhas), com teste em `tests/core/`. Se for entrar no caminho quente do `sim`, só `+ − × ÷`
 e `Math.sqrt` (regra 7 de `docs/agentes/LEIA-ME.md`); para seno, cosseno, arco ou hipotenusa use o `trig/` abaixo.
 
-## Exceção de determinismo
+<!-- claude---(docs-v1) -->
+## Determinismo
 
-O core ainda tem duas chamadas `Math` transcendentais, e **elas estão no laço mais quente do sim**
-(levantado no commit `eef32a5`; o comando de refazer e as demais exceções estão em `src/sim/LEIA-ME.md`):
+Todo o core é igual bit a bit no Node e no navegador, inclusive o `quat.ts`: o `fromAxisAngle` usa `senCos` do `trig/` desde o
+merge `358dcc9`. O teste `tests/arquitetura/sem-transcendentais.test.ts` barra transcendental do `Math` aqui, no sim e no content.
 
-| Arquivo:linha | Chamada | Quem chama |
-|---|---|---|
-| `quat.ts:39` | `Math.sin(angulo / 2)` | `fromAxisAngle`: `fluxo-livre.ts:20,21` (2× por corpo por tick), `mundo.ts:101` (lançar com fase) e `fromTo` com vetores opostos (`quat.ts:49`) |
-| `quat.ts:40` | `Math.cos(angulo / 2)` | idem |
-
-Ou seja, "determinístico" vale para `vec3`, `prng`, `hash`, `assento` e `pilha-do-bey`. O `quat.ts` fica de fora até a Tarefa 10b
-trocar essas duas linhas por `senCos` do `trig/`. Nenhum arquivo de `src/` (fora de `tools/diag`) importa o `trig/` ainda.
-
-<!-- claude---(trig) -->
 ## trig/
 Trigonometria própria, igual bit a bit no Node e no navegador (o `Math.sin/cos/atan2/...` difere em até 1 ulp entre
 versões do V8): `sen`, `cos`, `senCos` (uma redução só, mesmo bit que as duas separadas), `tan`, `atan`, `atan2`,
@@ -65,5 +57,5 @@ versões do V8): `sen`, `cos`, `senCos` (uma redução só, mesmo bit que as dua
   (`src/tools/diag/trig-comparar.ts`).
 - **Limite:** a redução de faixa vale para |x| < 1647099 (~2²⁰·π/2); acima disso, finito, sen/cos/tan lançam
   `RangeError` (não há Payne–Hanek; o maior |arg| medido no sim é ~6,3). NaN e ±Inf dão NaN.
-- **Como usar:** `import { senCos, atan2, hypot } from '../core/trig/index.ts'`. A troca nas chamadas do sim é a Tarefa 10b
-  (a lista do que falta trocar está em `src/sim/LEIA-ME.md`, `src/content/LEIA-ME.md` e acima).
+- **Como usar:** `import { senCos, atan2, hypot } from '../core/trig/index.ts'`. O sim, o core e o content já usam só ela
+  (`tests/arquitetura/sem-transcendentais.test.ts`). <!-- claude---(docs-v1) -->

@@ -35,9 +35,9 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido.
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Sem push.
 6. **Replays:** mudou a física de propósito → `npm run replays:regerar` e commit junto. No merge, conflito
    em `tests/replays/*.json` se resolve regerando no master, nunca à mão.
-7. **Determinismo Node × navegador:** no código novo do `src/sim`, só `+ − × ÷` e `Math.sqrt` no caminho
-   quente. Nada de `Math.pow`, `sin`, `cos`, `exp`, `atan2` novos sem combinar (o resultado pode diferir
-   entre motores de JS e quebrar o replay no navegador).
+7. **Determinismo Node × navegador:** em `src/sim`, `src/core` e `src/content`, nenhuma transcendental do `Math` (`sin`, `cos`,
+   `atan2`, `hypot`, `pow`, `exp`...) nem `**` não inteiro: use `src/core/trig/` (o teste `tests/arquitetura/sem-transcendentais.test.ts` barra).
+   O resultado do `Math` pode diferir entre motores de JS e quebrar o replay no navegador. <!-- claude---(docs-v1) -->
 8. **Teto:** nenhum comando acima de 600 s; no máximo 2 tentativas por abordagem. Nada de download sem
    o briefing autorizar.
 
