@@ -53,10 +53,7 @@ const TETO_DENSIDADE: Record<string, number> = {
   // zamak das 8 rodas (5,75–6,67 g/cm³) pede (metal 39,3 g + PC Frame 2,5 g ≈ 8,0 cm³), mas a forma bate: I3/(V·R²) =
   // 0,584, dentro das 8 rodas (0,551–0,624). Com a massa da Fandom, o I3 sai da forma, que o sim enxerga igual
   'mw-cosmic': 8.25,
-  // aproximação: medido 1,92 g/cm³ (5,9 g em 3,073 cm³), teto 1,6. O F:D não tem malha: é o X:D escalado (pipeline/fontes.ts).
-  // No Big Bang o F:D é 2,72% do I3 e 8,70% do I1 (só ~3,6% do eixo próprio, onde a forma pesa): um erro de 30% na forma
-  // move o I3 e o I1 do bey menos de 1,1%
-  'bo-f-d': 1.95,
+  // claude---(integra-modelos) o bo-f-d saiu daqui: com a malha do Blender (6,743 cm³) dá 0,875 g/cm³, dentro do plástico
   // claude---(diablo) aproximação: medido 10,48 g/cm³ (51,4 g em 4,9 cm³), teto 7,5. A MW_Diablo do dump é a versão HWS oca
   // (Fandom, Fusion Wheel - Diablo, Trivia), com o mesmo déficit de ~36% de volume da Cosmic; a forma bate com as rodas de
   // track (I3/(V·R²) 0,576 em 0,551–0,624). Entrou com o OK do dono (03-10-2026)

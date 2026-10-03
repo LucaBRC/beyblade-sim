@@ -18,10 +18,10 @@ describe.skipIf(!prontas)('Big Bang Pegasis F:D (dados reais)', () => {
     const s = compilarBey('big-bang-pegasis-f-d', dados);
     expect(s.massa * 1000).toBeCloseTo(1.0 + 3.2 + 41.8 + 5.9, 9);
     expect(s.ponta.forma).toBe('flat');
-    expect(s.ponta.raio * 1000).toBeCloseTo(1.01, 9);
+    expect(s.ponta.raio * 1000).toBeCloseTo(1.075, 9); // claude---(integra-modelos) SF da malha do Blender (fd-sf.stl)
     expect(rpm(s.ponta.troca!.abaixoDe)).toBeCloseTo(2500, 6); // claude---(fd-2500)
     expect(s.ponta.troca!.ponta.forma).toBe('borracha');
-    expect(s.ponta.troca!.ponta.raio * 1000).toBeCloseTo(1.905, 9);
+    expect(s.ponta.troca!.ponta.raio * 1000).toBeCloseTo(4.425, 9); // claude---(integra-modelos) anel da borracha (fd-borracha.stl)
     expect(s.ponta.troca!.ponta.troca).toBeUndefined();
   });
 });

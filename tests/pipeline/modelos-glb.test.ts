@@ -76,18 +76,17 @@ describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
   });
 });
 
-// claude---(modelos-novos) o F:D é a malha do X:D escalada só na física: o manifesto leva a escala para o Blender
-describe.skipIf(!temAcervo)('manifesto: escala do F:D', () => {
-  it('só o bo-f-d tem escala (27,78 mm de largura, 21,18 de altura) e não é recentrado', () => {
+// claude---(integra-modelos) o F:D tem malha própria (Blender, STL na medida): entra crua, sem escala nem recentrar
+describe.skipIf(!temAcervo)('manifesto: F:D da malha do Blender', () => {
+  it('o bo-f-d não é recentrado e a malha crua já tem 27,98 × 21,18 mm, com o fundo em y = 0', () => {
     const fd = manifestoDoBey('big-bang-pegasis-f-d').pecas.find((p) => p.id === 'bo-f-d')!;
     const f = FONTES.find((x) => x.id === 'bo-f-d')!;
-    const cru = limites(carregarTriangulos({ id: f.id, origem: f.origem }));
+    const { min, max } = limites(carregarTriangulos(f));
     expect(fd.recentrar).toBe(false);
-    expect(Math.max(cru.max[0] - cru.min[0], cru.max[2] - cru.min[2]) * fd.escala!.h).toBeCloseTo(27.78, 6);
-    expect((cru.max[1] - cru.min[1]) * fd.escala!.v).toBeCloseTo(21.18, 6);
-    for (const id of idsDosBeys().filter((b) => b !== 'big-bang-pegasis-f-d')) {
-      expect(manifestoDoBey(id).pecas.every((p) => p.escala === undefined), id).toBe(true);
-    }
+    expect(f.preparar).toBeUndefined();
+    expect(Math.max(max[0] - min[0], max[2] - min[2])).toBeCloseTo(27.98, 1);
+    expect(max[1] - min[1]).toBeCloseTo(21.18, 2);
+    expect(min[1]).toBeCloseTo(0, 6);
   });
 });
 
