@@ -5,6 +5,9 @@ import { join } from 'node:path';
 import { ACERVO } from './fontes.ts';
 import { lerObj } from './malha.ts';
 import { codificarUint16, desfocar, rasterizarAlturas } from './estadio.ts';
+import type { Malha } from './malha.ts';
+import { aneisDaMalha, escolherPerfil } from './perfil-tigela.ts'; // claude---(tigela-spline)
+import type { PerfilTigela } from './perfil-tigela.ts';
 import type { AlturasGeradas } from '../src/content/formatos-gerados.ts';
 
 export const ORIGEM_BB10 = 'dump-3ds/obj/stadium/bb_1/bb_1.obj';
@@ -13,6 +16,16 @@ export const GRADE_BB10 = { n: 451, passo: 1, origem: -225 };
 const INCLUIR = ['mesh0', 'mesh1', 'mesh2', 'mesh3', 'mesh4', 'mesh6', 'mesh13'];
 const SIGMA_MM = 1.5;
 const UNIDADE_MM = 0.01;
+// claude---(tigela-spline) a tigela de revolução: disco plano (mesh0) e 5 anéis de 32 vértices (mesh2, mesh4)
+const MALHAS_TIGELA = ['mesh2', 'mesh4'];
+const MALHA_DISCO = 'mesh0';
+const doTipo = (malhas: readonly Malha[], nomes: readonly string[]) => malhas.filter((m) => nomes.includes(m.nome.split('_')[0]!));
+
+/** claude---(tigela-spline) Perfil radial C2 da tigela, ajustado nos vértices dos anéis (pipeline/perfil-tigela.ts). */
+export function perfilBb10(todas: readonly Malha[]): PerfilTigela {
+  const z0 = aneisDaMalha(doTipo(todas, [MALHA_DISCO]))[0]!.y;
+  return escolherPerfil(aneisDaMalha(doTipo(todas, MALHAS_TIGELA)), z0);
+}
 // claude---(estadio-real) Escala da malha: a do dump, sem fator. O jogo (Beyblade Evolution, 3DS) está em mm reais:
 // conferido nas peças do mesmo dump (TR_105 = 10,50 mm, TR_145 = 14,49, TR_T125 = 12,53, erro ≤ 0,06 mm; rodas de 45,8 a
 // 48,0 mm; ponta de 16,5 mm), e o bb_1 vem do mesmo jogo. O "34 cm" da Beywiki/Fandom (Beystadium Attack Type) não diz como foi
