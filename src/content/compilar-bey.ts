@@ -1,5 +1,6 @@
 // claude---(content-compilar-bey)
 // Empilha as 5 peças de um bey no quadro do bey (y = 0 no fundo da ponta) e produz o BeySpec.
+// claude---(pilha-assento) a pilha vem de pilha-bey.ts (assento por célula)
 import type { BeySpec } from '../sim/bey-spec.ts';
 import type { Medida } from './autoria.ts';
 import { resolver } from './carregar.ts';
@@ -7,6 +8,7 @@ import type { Dados } from './carregar.ts';
 import type { Geometria } from './formatos-gerados.ts';
 import { contornoDoBey } from './contorno-bey.ts'; // claude---(content-1b)
 import { arFormato, coeficienteDoAr } from './arrasto-ar.ts'; // claude---(ar-geometrico)
+import { pilhaDasGeometrias } from './pilha-bey.ts'; // claude---(pilha-assento)
 
 interface Contribuicao { m: number; yc: number; I3: number; I1: number }
 
@@ -43,14 +45,15 @@ export function compilarBey(id: string, dados: Dados): BeySpec {
 
   const tuning = dados.tuning;
   const hR = resolver(bey.alturaDaRoda, `${bey.id}.alturaDaRoda`, tuning);
-  const mwTopo = hR + (mw.geo.yMax - mw.geo.yMin);
-  const cwTopo = mwTopo + (cw.geo.yMax - cw.geo.yMin) / 2;
+  // claude---(pilha-assento) pilha por assento (core/pilha-do-bey.ts): ponta no chão, roda no hR, track sobe até a
+  // roda, clear wheel e face descem até encostar
+  const dy = pilhaDasGeometrias(hR, { ponta: tip.geo, track: track.geo, roda: mw.geo, clearWheel: cw.geo, face: face.geo });
   const partes = [
-    contribuicao(tip.p.massa, tip.geo, -tip.geo.yMin), // fundo em 0
-    contribuicao(track.p.massa, track.geo, hR - track.geo.yMax), // topo em hR
-    contribuicao(mw.p.massa, mw.geo, hR - mw.geo.yMin), // base em hR
-    contribuicao(cw.p.massa, cw.geo, mwTopo - (cw.geo.yMin + cw.geo.yMax) / 2), // centrada no topo da roda
-    contribuicao(face.p.massa, face.geo, cwTopo - face.geo.yMax), // topo no topo da clear wheel (o parafuso desce pelo centro)
+    contribuicao(tip.p.massa, tip.geo, dy.ponta),
+    contribuicao(track.p.massa, track.geo, dy.track),
+    contribuicao(mw.p.massa, mw.geo, dy.roda),
+    contribuicao(cw.p.massa, cw.geo, dy.clearWheel),
+    contribuicao(face.p.massa, face.geo, dy.face),
   ];
 
   const massa = partes.reduce((s, c) => s + c.m, 0);
@@ -65,7 +68,7 @@ export function compilarBey(id: string, dados: Dados): BeySpec {
       roda: { id: mw.p.geometria, geo: mw.geo },
       clearWheel: { id: cw.p.geometria, geo: cw.geo },
     },
-    { hR, mwTopo },
+    { track: dy.track, roda: dy.roda, clearWheel: dy.clearWheel }, // claude---(pilha-assento)
     dados,
   );
 

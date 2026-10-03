@@ -1,13 +1,17 @@
 // claude---(modelos-glb)
 // Manifesto de um bey para o Blender: as 5 peças (do fundo para o topo), com o caminho da malha e o deslocamento
-// em y (m) que as põe na pilha da física. A pilha repete a de src/content/compilar-bey.ts (o pipeline não pode importar
-// o content); tests/pipeline/modelos-glb.test.ts confere as duas contra o content.
+// em y (m) que as põe na pilha da física. claude---(pilha-assento) A pilha é a mesma função de src/content/compilar-bey.ts
+// (src/core/pilha-do-bey.ts, com o perfil por célula de pipeline/perfil.ts); tests/pipeline/modelos-glb.test.ts confere.
 // A origem de cada peça é a do dump (eixo de giro); só a ponta RF, do STL, é recentrada (como em fontes.ts).
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ACERVO, FONTES, carregarTriangulos } from './fontes.ts';
 import { limites } from './malha.ts';
+import { perfilDaMalha } from './perfil.ts'; // claude---(pilha-assento)
+import { decodificarPerfil } from '../src/core/assento.ts'; // claude---(pilha-assento)
+import { pilhaPorAssento } from '../src/core/pilha-do-bey.ts'; // claude---(pilha-assento)
+import type { EntradaDaPilha } from '../src/core/pilha-do-bey.ts'; // claude---(pilha-assento)
 
 const RAIZ = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 
@@ -27,20 +31,6 @@ export interface PecaDoManifesto {
 
 export interface ManifestoDoBey { readonly bey: string; readonly pecas: readonly PecaDoManifesto[] }
 
-interface Extensao { yMin: number; yMax: number }
-
-/** Mesma conta de compilar-bey.ts: ponta no fundo, track sob a roda, roda na altura hR, clear wheel e face em cima. */
-export function empilhar(hR: number, e: Record<Categoria, Extensao>): Record<Categoria, number> {
-  const mwTopo = hR + (e.roda.yMax - e.roda.yMin);
-  const cwTopo = mwTopo + (e.clearWheel.yMax - e.clearWheel.yMin) / 2;
-  return {
-    ponta: -e.ponta.yMin,
-    track: hR - e.track.yMax,
-    roda: hR - e.roda.yMin,
-    clearWheel: mwTopo - (e.clearWheel.yMin + e.clearWheel.yMax) / 2,
-    face: cwTopo - e.face.yMax,
-  };
-}
 
 const PASTA_BEYS = join(RAIZ, 'data/beys');
 
@@ -79,18 +69,19 @@ export function manifestoDoBey(id: string): ManifestoDoBey {
     if (!f) throw new Error(`${id}: sem fonte para '${ids[c]}' em pipeline/fontes.ts`);
     return f;
   });
-  const extensao = {} as Record<Categoria, Extensao>;
+  // claude---(pilha-assento) cada peça entra com o yMin e o perfil por célula da malha (mm), como no content
+  const entrada = {} as Record<Categoria, EntradaDaPilha>;
   categorias.forEach((c, i) => {
-    const l = limites(carregarTriangulos(fontes[i]!));
-    extensao[c] = { yMin: l.min[1] / 1000, yMax: l.max[1] / 1000 };
+    const tri = carregarTriangulos(fontes[i]!);
+    entrada[c] = { yMinMm: limites(tri).min[1], mapa: decodificarPerfil(perfilDaMalha(tri)) };
   });
-  const dy = empilhar(alturaDaRoda(texto, id), extensao);
+  const mm = pilhaPorAssento(alturaDaRoda(texto, id) * 1000, entrada);
   return {
     bey: id,
     pecas: categorias.map((c, i) => ({
       id: ids[c], categoria: c, arquivo: join(ACERVO, fontes[i]!.origem), recentrar: fontes[i]!.preparar !== undefined,
       ...(fontes[i]!.malhaBorracha !== undefined ? { malhaBorracha: fontes[i]!.malhaBorracha } : {}),
-      dyM: dy[c],
+      dyM: mm[c] / 1000, // claude---(pilha-assento)
     })),
   };
 }
