@@ -76,4 +76,10 @@ export interface BeySpec {
   readonly ar: { readonly c: number };
   /** restituição ponta × estádio */
   readonly restituicao: number;
+  /**
+   * claude---(sistema-4d) frame que gira solto (Diablo no Ultimate Balance, escolhido pelo modo): o atrito dos choques
+   * bey × bey nos ângulos de metal deste bey é escalado por este fator (aproximação: o frame livre gira com a batida em
+   * vez de passar o tranco tangente ao corpo). Ausente: nada muda (frame-livre.ts devolve o atrito do par sem conta).
+   */
+  readonly escalaAtritoMetal?: number;
 }

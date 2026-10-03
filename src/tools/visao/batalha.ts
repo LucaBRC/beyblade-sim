@@ -68,8 +68,10 @@ export function criarContexto(dados: Dados, estadio = 'bb10'): Contexto {
  * Rodada nova: bey `vermelho` (lado 0) e bey `azul` (lado 1), lançamento normal perturbado pela semente
  * (posição, ângulo, direção, força, giro e fase da roda), na mesma ordem da bancada (rodarDuelo).
  */
-export function novaRodada(ctx: Contexto, vermelho: string, azul: string, semente: number): Rodada {
-  const specs: [BeySpec, BeySpec] = [compilarBey(vermelho, ctx.dados), compilarBey(azul, ctx.dados)];
+export function novaRodada(
+  ctx: Contexto, vermelho: string, azul: string, semente: number, modos: readonly [string?, string?] = [], // claude---(sistema-4d) o modo de cada lado (K)
+): Rodada {
+  const specs: [BeySpec, BeySpec] = [compilarBey(vermelho, ctx.dados, modos[0]), compilarBey(azul, ctx.dados, modos[1])];
   const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO } }); // claude---(vfx)
   const prng = criarPrng(semente);
   specs.forEach((spec, lado) =>

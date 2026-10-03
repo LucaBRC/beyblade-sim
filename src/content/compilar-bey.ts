@@ -11,6 +11,7 @@ import { contornoDoBey } from './contorno-bey.ts'; // claude---(content-1b)
 import { arFormato, coeficienteDoAr } from './arrasto-ar.ts'; // claude---(ar-geometrico)
 import { pilhaDasGeometrias } from './pilha-bey.ts'; // claude---(pilha-assento)
 import { compilarContatoPonta } from './compilar-ponta.ts'; // claude---(sistema-4d)
+import { modoDoBey } from './modos-bey.ts'; // claude---(sistema-4d)
 
 interface Contribuicao { m: number; yc: number; I3: number; I1: number }
 
@@ -26,9 +27,11 @@ function contribuicao(massa: Medida, geo: Geometria, dy: number): Contribuicao {
   return { m, yc: geo.centro.y + dy, I3: densidade * yy, I1: (densidade * (xx + zz)) / 2 };
 }
 
-export function compilarBey(id: string, dados: Dados): BeySpec {
+/** claude---(sistema-4d) `modo`: um dos `modos` do bey (modos-bey.ts); ausente, o primeiro. Bey sem modos: a spec de sempre. */
+export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
   const bey = dados.beys.get(id);
   if (!bey) throw new Error(`bey '${id}' não existe (ou foi recusado; ver Dados.erros)`);
+  const m = modoDoBey(bey, modo); // claude---(sistema-4d)
   const fisica = dados.fisica;
   if (!fisica) throw new Error('data/fisica.ts ausente ou inválido (ver Dados.erros)');
 
@@ -78,12 +81,20 @@ export function compilarBey(id: string, dados: Dados): BeySpec {
     dados,
   );
 
+  // claude---(sistema-4d) o modo troca o sentido, a ponta (uma variante da peça; massa e malha ficam) e o frame livre
+  const sentido = m?.sentido ?? bey.sentido;
+  const variante = m?.ponta !== undefined ? tip.p.variantes?.[m.ponta] : undefined;
+  if (m?.ponta !== undefined && !variante) throw new Error(`bey '${id}', modo '${m.id}': a ponta '${tip.p.id}' não tem a variante '${m.ponta}'`);
+  const ponta = variante && m?.ponta !== undefined
+    ? compilarContatoPonta(variante, `tips.${tip.p.id}.variantes.${m.ponta}`, fisica, tuning)
+    : compilarContatoPonta(tip.p, `tips.${tip.p.id}`, fisica, tuning); // claude---(sistema-4d) compilar-ponta.ts
   return {
     id: bey.id,
     nome: bey.nome,
-    sentido: bey.sentido === 'direita' ? 1 : -1,
+    sentido: sentido === 'direita' ? 1 : -1,
     massa, I1, I3, l,
-    ponta: compilarContatoPonta(tip.p, `tips.${tip.p.id}`, fisica, tuning), // claude---(sistema-4d) compilar-ponta.ts
+    ponta,
+    ...(m?.frameLivre ? { escalaAtritoMetal: resolver(m.frameLivre, `${bey.id}.modos.${m.id}.frameLivre`, tuning) } : {}),
     roda: { raio: mw.geo.raioMax, alturaBase: hR },
     contorno,
     ar: { c: coeficienteDoAr(contorno, arFormato(fisica, tuning)) }, // claude---(ar-geometrico)

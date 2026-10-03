@@ -9,6 +9,7 @@ import { esquemaPerfil } from './esquema-perfil.ts'; // claude---(pilha-assento)
 import { esquemasMacio } from './esquema-macio.ts'; // claude---(f2b-ligar)
 import { esquemaRestituicao } from './esquema-restituicao.ts'; // claude---(restituicao-rapier)
 import { esquemaPonta } from './esquema-ponta.ts'; // claude---(sistema-4d)
+import { esquemaModos } from './esquema-modos.ts'; // claude---(sistema-4d)
 import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, ParMaterial, Regras, Tip, Track } from './tipos.ts';
 
 const texto = z.string().min(1);
@@ -63,6 +64,7 @@ export const esquemaBey: z.ZodType<Bey> = z.strictObject({
   sentido: z.enum(['direita', 'esquerda']),
   pecas: z.strictObject({ face: texto, clearWheel: texto, metalWheel: texto, track: texto.optional(), tip: texto }), // claude---(sistema-4d) sem track: fundo 4D
   alturaDaRoda: esquemaValor,
+  modos: esquemaModos(esquemaValor), // claude---(sistema-4d) esquema-modos.ts
 });
 
 const restituicaoDePar = esquemaRestituicao(esquemaValor); // claude---(restituicao-rapier) teto de 0,9 em todo lugar com restituição

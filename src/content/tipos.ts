@@ -55,6 +55,21 @@ export interface Bey {
   };
   /** altura da base da roda de metal acima do fundo da ponta */
   readonly alturaDaRoda: Valor;
+  /** claude---(sistema-4d) modos escolhidos antes do lançamento (4D, dual-spin); o primeiro é o padrão */
+  readonly modos?: readonly ModoBey[];
+}
+
+// claude---(sistema-4d) um modo troca peças ou parâmetros do bey; o mundo recebe a spec já compilada nele
+export interface ModoBey {
+  readonly id: string;
+  /** o que o HUD mostra */
+  readonly nome: string;
+  /** variante da ponta (`Tip.variantes`); ausente: o contato da própria peça */
+  readonly ponta?: string;
+  /** sentido de giro neste modo (dual-spin, ex. Gravity Destroyer); ausente: o do bey */
+  readonly sentido?: 'direita' | 'esquerda';
+  /** frame que gira solto (Diablo no Ultimate Balance): escala do atrito dos choques bey × bey nos ângulos de metal */
+  readonly frameLivre?: Valor;
 }
 
 /** Tornado Ridge: crista anelar em ressalto, subida curta por dentro e descida longa por fora (ver crista.ts). */

@@ -30,6 +30,7 @@ import { limiaresDe } from './vfx/niveis.ts';
 import { fonteDaUrl } from './vfx/rastro-fonte.ts'; // claude---(rastro-visao)
 import { Vfx } from './vfx/vfx.ts';
 import { Painel } from './painel.ts'; // claude---(painel)
+import { ModosDaBatalha } from './modos-visao.ts'; // claude---(sistema-4d) K / Shift+K ciclam o modo (4D, dual-spin) do vermelho / azul
 
 const CORES = [0xe0504a, 0x5a8dee] as const;
 
@@ -92,6 +93,8 @@ vfx.fonte = fonteDaUrl(location.search); // claude---(rastro-visao)
 const ciclo = new Ciclo();
 
 const indices: [number, number] = [0, Math.min(1, ids.length - 1)];
+const modos4d = new ModosDaBatalha(); // claude---(sistema-4d)
+const idsDaRodada = (): [string, string] => [ids[indices[0]] as string, ids[indices[1]] as string];
 let rodada: Rodada;
 let beys: THREE.Group[] = [];
 let visuais: BeyVisual[] = []; // claude---(visao-glb)
@@ -110,7 +113,7 @@ function lancar(repetir = false): void {
     // claude---(painel) valor mexido no painel vale daqui: recompila o content (contexto e malha do estádio) antes de lançar
     painel.aplicar(remontarEstadio); // claude---(batalha-lab)
     if (!repetir) semente = sementeNova();
-    rodada = novaRodada(ctx, ids[indices[0]] as string, ids[indices[1]] as string, semente);
+    rodada = novaRodada(ctx, ...idsDaRodada(), semente, modos4d.para(idsDaRodada())); // claude---(sistema-4d) com o modo de cada lado
   }
   const nomes = sessao ? sessao.replay.beys : [ids[indices[0]], ids[indices[1]]]; // claude---(replay-visao)
   for (const b of beys) cena.remove(b);
@@ -134,6 +137,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyT') vfx.alternarFonte(); // claude---(rastro-visao)
   else if (e.code === 'KeyM') { modo = modo === 'modelo' ? 'contorno' : 'modelo'; for (const v of visuais) v.definirModo(modo); } // claude---(visao-glb)
   else if (e.code === 'KeyC') choques.grupo.visible = !choques.grupo.visible;
+  else if (e.code === 'KeyK' && !sessao) { const lado = e.shiftKey ? 1 : 0; if (modos4d.ciclar(lado, dadosAtuais, idsDaRodada()[lado])) lancar(true); } // claude---(sistema-4d)
   else if (e.code === 'KeyE' && !sessao) { // claude---(batalha-lab) claude---(replay-visao) E e números não valem no replay
     modoEstadio = modoEstadio === 'bb10' ? 'lab' : 'bb10';
     remontarEstadio(dadosAtuais);
@@ -168,7 +172,7 @@ function quadro(agora: number): void {
   });
   choques.atualizar(vfx.tRender);
   // claude---(batalha-lab) a primeira linha do HUD diz o estádio; claude---(replay-visao) no replay, a conferência
-  hud.textContent = (sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo }) + painel.linhaHud(); // claude---(painel)
+  hud.textContent = (sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo, modos: sessao ? undefined : modos4d.nomes(dadosAtuais, idsDaRodada()) }) + painel.linhaHud(); // claude---(painel) claude---(sistema-4d) modos
   vfx.antesDeControles();
   controles.update();
   vfx.depoisDeControles();

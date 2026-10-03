@@ -1,7 +1,7 @@
 // claude---(sistema-4d) as folhas numéricas das pontas no catálogo (saiu de parametros.ts): o contato, a troca pelo
 // giro (recursiva), as variantes e o corte do contorno do fundo 4D. As chaves são as que compilar-ponta.ts resolve.
 import type { Valor } from './autoria.ts';
-import type { ContatoDaPonta, Tip } from './tipos.ts';
+import type { Bey, ContatoDaPonta, Tip } from './tipos.ts';
 
 /** `add(chave, valor, campo, unidade?)`: o `add` de parametros.ts com bloco e arquivo já fixados. */
 export type AdicionarFolha = (chave: string, v: Valor, campo: string, unidade?: string) => void;
@@ -17,6 +17,11 @@ export function folhasDoContato(base: string, t: ContatoDaPonta, add: AdicionarF
     add(`${base}.troca.abaixoDe`, t.troca.abaixoDe, 'abaixoDe', 'rad/s');
     folhasDoContato(`${base}.troca.ponta`, t.troca.ponta, add);
   }
+}
+
+/** As folhas dos modos de um bey (hoje só o frame livre; a chave é a que compilar-bey.ts resolve). */
+export function folhasDosModos(beyId: string, b: Bey, add: AdicionarFolha): void {
+  for (const m of b.modos ?? []) if (m.frameLivre) add(`${beyId}.modos.${m.id}.frameLivre`, m.frameLivre, 'frameLivre', '1');
 }
 
 /** As folhas da peça ponta (sem a massa, que o laço das peças lista). */

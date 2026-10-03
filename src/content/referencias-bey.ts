@@ -20,5 +20,10 @@ export function errosDoBey(bey: Bey, existe: (mapa: MapaDePecas, id: string) => 
   const quatroD = ponta(bey.pecas.tip)?.fundo4d !== undefined;
   if (bey.pecas.track === undefined && !quatroD) erros.push(['pecas.track', `sem track, a ponta '${bey.pecas.tip}' precisa ser um fundo 4D (fundo4d)`]);
   if (bey.pecas.track !== undefined && quatroD) erros.push(['pecas.track', `a ponta '${bey.pecas.tip}' é um fundo 4D (inclui o track): tire o track`]);
+  // claude---(sistema-4d) o modo que troca de ponta aponta para uma variante que a ponta tem
+  const variantes = ponta(bey.pecas.tip)?.variantes ?? {};
+  (bey.modos ?? []).forEach((m, i) => {
+    if (m.ponta !== undefined && !Object.hasOwn(variantes, m.ponta)) erros.push([`modos.${i}.ponta`, `a ponta '${bey.pecas.tip}' não tem a variante '${m.ponta}'`]);
+  });
   return erros;
 }

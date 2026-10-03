@@ -12,7 +12,8 @@ import { compilarLancador } from './compilar-lancador.ts';
 import { compilarMateriais } from './compilar-materiais.ts';
 import { compilarEstadioLab } from './compilar-lab.ts'; // claude---(arena-lab)
 import type { ParMaterial } from './tipos.ts';
-import { folhasDaPonta } from './parametros-ponta.ts'; // claude---(sistema-4d)
+import { folhasDaPonta, folhasDosModos } from './parametros-ponta.ts'; // claude---(sistema-4d)
+import { modosParaCompilar } from './modos-bey.ts'; // claude---(sistema-4d)
 
 export const BLOCOS = ['beys', 'materiais', 'estadio', 'fisica', 'regras', 'vfx', 'arcade'] as const;
 export type Bloco = (typeof BLOCOS)[number];
@@ -57,7 +58,7 @@ function efetivosDasCompilacoes(dados: Dados): Map<string, number> {
   const vistos = new Map<string, number>();
   observarResolucoes((chave, v) => vistos.set(chave, v));
   try {
-    for (const id of dados.beys.keys()) compilarBey(id, dados);
+    for (const [id, b] of dados.beys) for (const modo of modosParaCompilar(b)) compilarBey(id, dados, modo); // claude---(sistema-4d) cada modo
     for (const id of dados.estadios.keys()) compilarArena(id, dados);
     for (const e of dados.laboratorios.values()) compilarEstadioLab(e, dados.tuning); // claude---(arena-lab)
     if (dados.fisica) compilarMateriais(dados);
@@ -104,7 +105,10 @@ export function listarParametros(dados: Dados): Parametro[] {
   }
   // claude---(sistema-4d) contato, troca, variantes e fundo 4D em parametros-ponta.ts
   for (const [id, t] of dados.tips) folhasDaPonta(id, t, (k, v, campo, u) => add(k, v, 'beys', `data/parts/tips/${id}.ts`, campo, [], u ?? unidadeDe(campo)));
-  for (const [id, b] of dados.beys) add(`${id}.alturaDaRoda`, b.alturaDaRoda, 'beys', `data/beys/${id}.ts`, 'alturaDaRoda');
+  for (const [id, b] of dados.beys) {
+    add(`${id}.alturaDaRoda`, b.alturaDaRoda, 'beys', `data/beys/${id}.ts`, 'alturaDaRoda');
+    folhasDosModos(id, b, (k, v, campo, u) => add(k, v, 'beys', `data/beys/${id}.ts`, campo, [], u ?? unidadeDe(campo))); // claude---(sistema-4d)
+  }
 
   for (const [id, e] of dados.estadios) {
     const arq = `data/estadios/${id}.ts`, base = `estadios.${id}`;

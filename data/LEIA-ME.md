@@ -67,6 +67,17 @@ modelo de `src/sim/tips/`). Na `pipeline/fontes.ts`, a fonte leva `fundo4d: true
 Bey sem track com ponta comum, ou fundo 4D com track, é erro de carga em `pecas.track`. Hoje há o contorno e a geometria do `bo-x-d`, mas nenhum
 bey 4D: as rodas 4D do dump (MW_Diablo, MW_Cosmic_m) são as versões HWS ocas do Beyblade: Evolution e não passam na densidade.
 
+<!-- claude---(sistema-4d) -->
+**Troca de ponta pelo giro** (F:D): na ponta, `troca: { abaixoDe: faixaRpm(...), ponta: { forma, raio, atrito, raioGiro } }`; abaixo do limiar
+(|giro|) o contato é o da `ponta` de dentro, que pode ter a sua própria `troca` (cadeia; cada limiar menor que o de cima). Massa, malha e `l` são os da peça.
+Chaves de tuning: `tips.<id>.troca.abaixoDe` e `tips.<id>.troca.ponta.<campo>`. Sem número publicado para o limiar, a faixa é `design`.
+
+**Modos** (4D e dual-spin, escolhidos antes do lançamento): no bey, `modos: [{ id, nome, ponta?, sentido?, frameLivre? }]`, o primeiro é o padrão.
+`ponta` é uma das `variantes` da peça ponta (`variantes: { <nome>: { forma, raio, atrito, raioGiro, troca? } }`, chaves `tips.<id>.variantes.<nome>.<campo>`);
+`sentido` troca o lado (dual-spin); `frameLivre` (faixa `design`, chave `<bey>.modos.<id>.frameLivre`) escala o atrito dos choques no metal do bey
+(frame que gira solto). O mundo recebe a spec compilada no modo (`compilarBey(id, dados, modo)`), o replay guarda `modos`, e a visão cicla com **K**.
+A inversão do frame (outra malha) não existe: as rodas 4D do dump são uma malha só.
+
 **Ponta de forma nova** (que o sim ainda não conhece): além do arquivo da peça, uma `forma` nova em `FormaPonta` (`src/sim/bey-spec.ts`), no enum de
 `src/content/esquemas.ts` e um modelo em `src/sim/tips/` (ver o LEIA-ME de lá). Ponta de forma que já existe (`flat`, `borracha`, `bola`, `afiada`) é só o arquivo.
 
