@@ -14,8 +14,9 @@ export interface Fonte {
   /** ajuste aplicado depois da leitura (eixo de giro = Y, base em yMin, centrada em x=z=0) */
   readonly preparar?: (m: Malha) => Malha;
   /**
-   * Nome (`o` do OBJ) da malha que é a borracha da peça. Só a L-Drago II tem: a Fandom (Energy Ring -
+   * Nome (`o` do OBJ) da malha que é a borracha da peça. A L-Drago II: a Fandom (Energy Ring -
    * L-Drago II) diz que a borracha "cobre a maior parte da circunferência"; no dump, a malha 1A é a camada de fora.
+   * claude---(beys-lote-a) E o track R145 (as 3 asas de borracha dura, a malha 0A).
    */
   readonly malhaBorracha?: string;
 }
@@ -85,6 +86,29 @@ export const FONTES: readonly Fonte[] = [
   parte('bo-sd', 'BO_SD'),
   parte('bo-r2f', 'BO_R2F'),
   parte('bo-cs', 'BO_CS'),
+  // claude---(beys-lote-a) peças de Rock Aries, Storm Capricorn, Rock Scorpio, Burn Fireblaze e Rock Zurafa. TR_M145 e BO_MS
+  // têm exceção documentada em tests/pipeline/geometrias.test.ts (centroide fora do eixo; aço + plástico)
+  parte('mw-burn', 'MW_Burn'),
+  parte('cw-aries', 'CW_Aries'),
+  parte('cw-capricorn', 'CW_Capricorn'),
+  parte('cw-scorpio', 'CW_Scorpio'),
+  parte('cw-fireblaze', 'CW_Fireblaze'),
+  parte('cw-zurafa', 'CW_Zurafa'),
+  parte('fo-aries', 'FO_Aries'),
+  parte('fo-capricorn', 'FO_Capricorn'),
+  parte('fo-scorpio', 'FO_Scorpio'),
+  parte('fo-fireblaze', 'FO_Fireblaze'),
+  parte('fo-zurafa', 'FO_Zurafa'),
+  parte('tr-ed145', 'TR_ED145'),
+  parte('tr-m145', 'TR_M145'),
+  parte('tr-135', 'TR_135'),
+  // as 3 asas de borracha dura (Fandom, Spin Track - Rubber 145): no dump, a malha 0A (y 3,67 a 7,51 mm, raio até 19,98);
+  // a 1A é o corpo (até 15,40 mm)
+  { ...parte('tr-r145', 'TR_R145'), malhaBorracha: 'mesh1_TR_R1450A_Mat' },
+  parte('bo-b', 'BO_B'),
+  parte('bo-q', 'BO_Q'),
+  parte('bo-jb', 'BO_JB'),
+  parte('bo-ms', 'BO_MS'),
 ];
 
 /**
