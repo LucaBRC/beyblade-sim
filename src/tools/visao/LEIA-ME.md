@@ -37,6 +37,13 @@ Parâmetros de URL: `?semente=N` (repete uma rodada), `?modo=contorno`, `?painel
 ou `?estadio=<id>` (ex.: `lab-stamina`; id desconhecido abre BB-10). Só no `lab-padrao` valem os sliders
 (`?altura=45&inclinacao=90&aberturas=3&largura=16&raio=300&crista=1`, em mm e graus). `?replay=<nome>` abre um replay gravado (abaixo).
 
+<!-- claude---(pos-rodada) -->
+**Fim da rodada no BB-10 (pós-rodada):** o estádio fica numa mesa de madeira (1,2 × 0,8 m, chão da sala 0,75 m abaixo) e a câmera
+abre para mostrá-la. A rodada não congela no resultado: o bey que sai voa por cima da parede, cai na mesa e para; no sleep-out o
+perdedor para; o vencedor continua girando até parar sozinho ou até **R**. O resultado é registrado uma vez e aparece na faixa
+do `aviso-resultado.ts`. Quem decide é o mundo: `Ciclo` (`vfx/ciclo.ts`) e o passo a passo só seguem depois do resultado se
+`rodada.mundo.posRodada` existe. Nos laboratórios (sem mesa) e no replay, o fim é o de antes. Física em `src/sim/LEIA-ME.md` (`posRodada`).
+
 ### Replay na batalha
 
 <!-- claude---(replay-visao) -->
@@ -75,6 +82,8 @@ e a compilação usa o dado original com tuning (veja `src/tools/painel/LEIA-ME.
 | `cena.ts`, `contorno-malha.ts`, `choques.ts` | estádio em grade, bey pelo contorno da física, marcas de choque |
 | `modelos-batalha.ts` | bey bonito em `.glb` (`public/modelos/`, gerado por `npm run pipeline:modelos`; não versionado) |
 | `hud.ts` | texto do HUD: nomes, rpm, placar da rodada, fato que encerrou |
+| `aviso-resultado.ts` | a faixa de vitória por cima da cena (quem venceu e por quê), sem pausar; `main.ts` chama `mostrarAviso(rodada)` por quadro <!-- claude---(pos-rodada) --> |
+| `mesa-visao.ts` | a mesa de madeira (textura procedural em `CanvasTexture`), os pés e o chão da sala, da `Mesa` do contexto <!-- claude---(pos-rodada) --> |
 | `modos-visao.ts` | o modo escolhido de cada lado (K / Shift+K), sobre as funções puras de `content/modos-bey.ts` <!-- claude---(sistema-4d) --> |
 | `replay-visao.ts` | `?replay=<nome>`: carga do JSON, sessão (montagem do `rodarReplay`, conferência dos hashes, fim) e o avanço tick a tick da pausa |
 | `painel.ts`, `painel-estilo.ts` | painel F1 (Tweakpane), ver `src/tools/painel/LEIA-ME.md` |

@@ -21,15 +21,15 @@ contorno × chão (e × parede, no laboratório) e bey × bey resolvidos juntos 
    depois bey × bey, par a par.
 4. Solver: `resolverContatos` (um ponto por par) ou `resolverManifold` (vários pontos, `warm-start.ts`), sobre `impulsos.ts`.
 5. Fatos `choque` (1º tick de cada contato bey × bey) e, se ligado, `contato`.
-6. Por corpo: arrasto do ar → posição → rotação livre (`fluxo-livre.ts`) → saiu da arena? → parou (sem giro ou tombou)?
+6. Por corpo: arrasto do ar → posição → rotação livre (`fluxo-livre.ts`) → saiu da arena? → parou (sem giro ou tombou)? (`fim-corpo.ts`; claude---(pos-rodada))
 7. Correção de posição (`corrigirPosicoes`) e `tick++`.
 
 ## Mapa dos arquivos
 
 | Assunto | Arquivos |
 |---|---|
-| mundo, comandos, fatos | `mundo.ts`, `lancar.ts`, `arcade.ts`, `arcade-contatos.ts`, `arcade-estabilidade.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
-| chão e estádio | `chao.ts` (plano), `chao-grade.ts` (mapa de altura do BB-10), `chao-lab.ts` + `perfil-lab.ts` + `parede-lab.ts` (laboratório analítico), `arena.ts` |
+| mundo, comandos, fatos | `mundo.ts`, `fim-corpo.ts`, `lancar.ts`, `arcade.ts`, `arcade-contatos.ts`, `arcade-estabilidade.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
+| chão e estádio | `mesa.ts` (mesa em volta e pós-rodada; claude---(pos-rodada)), `chao.ts` (plano), `chao-grade.ts` (mapa de altura do BB-10), `chao-lab.ts` + `perfil-lab.ts` + `parede-lab.ts` (laboratório analítico), `arena.ts` |
 | contatos | `contato-chao.ts` (ponta, contorno), `ponta-ativa.ts` (troca pelo giro), `contato-roda-chao.ts`, `contato-parede.ts`, `contato-beys.ts`, `contorno.ts`, `normal-contato.ts`, `tips/` |
 | manifold (vários pontos) | `manifold.ts` (config e escolha), `manifold-beys.ts`, `manifold-roda.ts`, `warm-start.ts`, `bloco.ts` |
 | solver | `impulsos.ts` (laço), `preparar.ts` (massas efetivas, alvo), `atrito-bloco.ts`, `contensou.ts`, `restituir.ts`, `ponta-solta.ts` |
@@ -53,7 +53,22 @@ está em [`docs/parametros.md`](../../docs/parametros.md) (gerado por `npm run c
 | `Chao` (grade ou laboratório) | `data/estadios/` | altura e normal |
 | `omega` do `LaunchParams` | `data/arcade.ts` (lançador) | giro do lançamento |
 
-**2. Opções do mundo (`OpcoesMundo`).** `contato` (parcial de `ConfigContato`, abaixo), `fatosContato` e `arcade`.
+**2. Opções do mundo (`OpcoesMundo`).** `contato` (parcial de `ConfigContato`, abaixo), `fatosContato`, `arcade` e `posRodada`.
+
+<!-- claude---(pos-rodada) -->
+`posRodada` (`{ mesa: Mesa }`, contrato em `arena.ts`, o que faz em `mesa.ts`): padrão ausente = a física de sempre (quem sai
+congela, nada entra no passo nem no hash). Só a batalha liga, e só no BB-10 (o content compila a mesa de `data/fisica.ts` em
+`compilar-mesa.ts`; a bancada, a calibração, a fidelidade e os replays rodam sem). Ligada:
+- **Chão composto** (`chaoComMesa`): dentro de `raioEstadio` o chão do estádio, nos mesmos bits; fora, o tampo plano (y = `altura`,
+  a base do estádio) no retângulo de 1,2 × 0,8 m centrado nele e, fora do retângulo, o chão da sala 0,75 m abaixo. Recusa chão
+  com parede analítica (laboratório: a parede sumiria do `paredeDoChao`).
+- **Madeira:** fora do estádio a ponta e o contorno usam o par madeira × material do bey (`naMadeira`, em `contatos-passo.ts`).
+- **Quem sai:** o fato `saiu` sai uma vez, no mesmo tick de sem a opção, e o corpo continua ativo (voa, cai na mesa, quica, rola).
+  O corpo já fora não emite mais nada (nem `parou`); apoiado, v e L caem a `AMORTECIMENTO_FORA` = 3/s (o modelo rígido não tem
+  resistência ao rolamento: sem isso o bey deitado rola na borda por dezenas de segundos) e ele dorme (`ativo = false`) quando
+  |v| < 2 cm/s e |ω| < 2 rad/s, ou no teto de 30 s depois da saída. O vencedor segue as regras de sempre (para por giro ou tombo).
+- **Hash:** os números da mesa e cada corpo fora com o tick da saída (`numerosPosRodada`).
+- Limite: a borda do tampo é um degrau no campo de altura; um bey caído logo abaixo dela veria o tampo como penetração.
 
 <!-- claude---(arcade-choque) -->
 `arcade` (parcial de `RegrasArcade`, `arcade.ts`): regras de jogo que o sim aplica. Padrão `SEM_ARCADE` = a física pura;
