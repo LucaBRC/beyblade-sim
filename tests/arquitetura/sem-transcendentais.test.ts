@@ -20,17 +20,23 @@ function arquivos(p: string): string[] {
   });
 }
 
+// claude---(troca-trig) pela árvore, não pelo scanner: o scanner sozinho não volta ao modo de template depois de um
+// `${...}`, e o código entre dois template literals sumia (escaparam mundo.ts:100,101,164,195, medir-parede.ts:55,
+// compilar-estadio.ts:45 e compilar-lab.ts:57). Pega também Math['sin'] e o `**=`.
 export function violacoes(texto: string): string[] {
-  const sc = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, texto);
+  const fonte = ts.createSourceFile('x.ts', texto, ts.ScriptTarget.Latest, true);
   const erros: string[] = [];
-  const linha = () => texto.slice(0, sc.getTokenStart()).split('\n').length;
-  let antes2 = '', antes1 = '';
-  for (let tok = sc.scan(); tok !== K.EndOfFileToken; tok = sc.scan()) {
-    const txt = sc.getTokenText();
-    if (tok === K.Identifier && antes1 === '.' && antes2 === 'Math' && PROIBIDAS.has(txt)) erros.push(`${linha()}: Math.${txt}`);
-    if (antes1 === '**' && !(tok === K.NumericLiteral && /^\d+$/.test(txt))) erros.push(`${linha()}: ** ${txt}`);
-    antes2 = antes1; antes1 = txt;
-  }
+  const linha = (n: ts.Node) => fonte.getLineAndCharacterOfPosition(n.getStart(fonte)).line + 1;
+  const ehMath = (e: ts.Expression) => ts.isIdentifier(e) && e.text === 'Math';
+  const visitar = (n: ts.Node): void => {
+    if (ts.isPropertyAccessExpression(n) && ehMath(n.expression) && PROIBIDAS.has(n.name.text)) erros.push(`${linha(n)}: Math.${n.name.text}`);
+    if (ts.isElementAccessExpression(n) && ehMath(n.expression) && ts.isStringLiteralLike(n.argumentExpression)
+      && PROIBIDAS.has(n.argumentExpression.text)) erros.push(`${linha(n)}: Math.${n.argumentExpression.text}`);
+    if (ts.isBinaryExpression(n) && (n.operatorToken.kind === K.AsteriskAsteriskToken || n.operatorToken.kind === K.AsteriskAsteriskEqualsToken)
+      && !(ts.isNumericLiteral(n.right) && /^\d+$/.test(n.right.text))) erros.push(`${linha(n.operatorToken)}: ** ${n.right.getText(fonte)}`);
+    ts.forEachChild(n, visitar);
+  };
+  visitar(fonte);
   return erros;
 }
 
@@ -38,6 +44,11 @@ describe('sem transcendentais no laço', () => {
   it('o detector pega Math.sin, Math.hypot e ** 0.25, e deixa ** 2 e Math.sqrt', () => {
     expect(violacoes('const a = Math.sin(x) + Math.hypot(a, b) + y ** 0.25;')).toHaveLength(3);
     expect(violacoes('const a = Math.sqrt(x) + y ** 2; // Math.sin no comentário')).toHaveLength(0);
+  });
+  // claude---(troca-trig) o furo do scanner: entre dois template literals com `${}` o código sumia
+  it('o detector vê o código entre template literals, Math[\'cos\'] e **=', () => {
+    expect(violacoes('const s = `a ${x} b`;\nconst c = Math.cos(y);\nconst t = `${z}`;')).toEqual(['2: Math.cos']);
+    expect(violacoes("const a = Math['sin'](x); b **= 0.5; const s = '** 0.5 Math.tan';")).toEqual(['1: Math.sin', '1: ** 0.5']);
   });
   for (const pasta of PASTAS) {
     it(`${pasta}: nenhuma`, () => {
