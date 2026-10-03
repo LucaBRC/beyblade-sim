@@ -96,7 +96,7 @@ const ciclo = new Ciclo();
 const indices: [number, number] = [0, Math.min(1, ids.length - 1)];
 let rodada: Rodada;
 let beys: THREE.Group[] = [];
-const giroVisual = new GiroVisual(cena); // claude---(giro-visual) o giro como o olho vê (G alterna)
+const giroVisual = new GiroVisual(); // claude---(giro-visual) o giro como o olho vê (G alterna)
 let visuais: BeyVisual[] = []; // claude---(visao-glb)
 let modo: ModoVisual = new URLSearchParams(location.search).get('modo') === 'contorno' ? 'contorno' : 'modelo';
 let pausado = false;
