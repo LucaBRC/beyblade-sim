@@ -57,9 +57,8 @@ export class Sfx {
 
     if (ev.tipo === 'choque' || ev.tipo === 'teste') {
       if (podeTocar(this.ultimoChoque, agora, COOLDOWN.choque)) {
-        this.ultimoChoque = agora;
         const disparos = disparosDoChoque(ev.magnitude, ev.materiais, this.lim.impulsoBeyBey, this.rodizioChoque);
-        if (disparos.length > 0) this.rodizioChoque++;
+        if (disparos.length > 0) { this.rodizioChoque++; this.ultimoChoque = agora; } // claude---(sfx-revisao) só arma se tocou
         for (const d of disparos) this.motor.tocar(d.nome, d);
       }
     } else if (ev.tipo === 'contato') {
