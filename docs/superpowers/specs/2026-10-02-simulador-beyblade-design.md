@@ -62,7 +62,7 @@ tests/       unidade, determinismo, fidelidade, replays de referência
 
 1. **Fila de comandos por tick.** Toda influência externa entra no sim por uma fila de comandos (lançamento, impulso do especial). A fila é gravada no replay; nada fura o sim.
 2. **O sim emite fatos, o game pontua.** O sim diz "parou de girar" ou "saiu pela saída 2"; o game decide "sleep out, 1 ponto". Trocar a regra de pontuação não toca na física.
-3. **Determinismo na mesma máquina e no mesmo navegador.** **[emenda]** Sem trig própria nem lint de `Math.sin`: isso só importaria para jogo online ou troca de replay entre máquinas, que estão fora do escopo. Se um dia entrarem, a trig própria e o lint voltam.
+3. **Determinismo na mesma máquina e no mesmo navegador.** **[emenda]** Sem trig própria nem lint de `Math.sin`: isso só importaria para jogo online ou troca de replay entre máquinas, que estão fora do escopo. Se um dia entrarem, a trig própria e o lint voltam. **[emenda 03-10-2026]** Voltaram: o Node (V8 13.6) e o Chrome (V8 15.4) diferem em 1 ulp no `Math.sin/cos/atan2`, e a página de determinismo divergia no tick 5. Ver §11, "Física v1.0".
    - o sim não usa `Math.random` nem relógio: a aleatoriedade vem do PRNG com semente;
    - `sim/` não pode importar `three`;
    - o render nunca escreve no estado do sim.
@@ -362,7 +362,7 @@ Cada subprojeto ganha um plano próprio (`writing-plans`) e é implementado e ve
 
 O 1B (bey × bey, roda × chão, arena, ES, bancada e calibração) divergiu da spec e do plano nos pontos abaixo. Cada item diz o que estava escrito, o que foi feito, por quê e em que commit. O plano `2026-10-02-subprojeto-1b-batalha-e-calibracao.md` traz as divergências 1 a 5 na seção "Antes de começar"; aqui elas ficam reunidas, com as que apareceram depois. Revisada contra o código em 02-10-2026, no commit `479226c`. **[emenda]**
 
-**Em andamento:** um lote de física está em execução e vai mudar esta seção de novo: atrito acoplado na ponta (efeito Contensou), arrasto do ar geométrico, estádio na escala real com a Tornado Ridge, contato com vários pontos e warm start, fatos de contato.
+**Física v1.0 (03-10-2026):** o lote de física máxima e os planos `2026-10-02-fisica-v1.md` e `2026-10-03-fisica-v1-reta-final.md` mudaram vários itens abaixo; o que vale hoje está na subseção "Física v1.0", no fim. Os itens antigos ficam como registro.
 
 ### Contorno e contato
 
@@ -406,7 +406,43 @@ O 1B (bey × bey, roda × chão, arena, ES, bancada e calibração) divergiu da 
 - **Alvos com fonte:** Pegasus sozinho de 20 a 69 s e Rock Leone de 150 a 300 s. **Alvos de jogo:** L-Drago (20–69 s), Libra (60–200 s) e nenhum bey se eliminando sozinho no lançamento normal, para os quatro (`4e77def`).
 - **Calibrador em paralelo (além do plano).** As medidas rodam em `worker_threads` (padrão: núcleos − 1; `--workers 0` é o serial). O resultado é idêntico ao serial, porque as decisões entram na mesma ordem. `--rapido` é uma versão reduzida (1 chave, 2 iterações, teto 30 s) que só grava em `--saida <arq>`. O plano previa 3 arquivos em `calibrar/`; ficaram 8 (`718b294`).
 - **Métrica do comportamento 2 trocada, por decisão dele.** O plano fixava as métricas antes da calibração. A antiga contava em quantos choques a L-Drago ganhava giro e não reagia ao atrito (21%, 33% e 24% com μ 0,05, 0,35 e 0,9). A nova pede ganho médio de giro por choque com borracha maior que 0 e pelo menos 2× o do controle de metal (`479226c`).
-- **Nenhuma calibração foi gravada.** `npm run calibrar` grava `data/tuning/calibracao.ts`, mas esse arquivo não existe: em `data/tuning/` só há o `LEIA-ME.md`, e o git não mostra resultado commitado (nem no `master`). Sem ele, o dado usa o ponto médio de cada faixa (`resolver`, em `src/content/carregar.ts`). Os replays regerados no `4e77def` usam "os novos pontos médios".
+- **[superado em 03-10-2026: a calibração da Fase E foi gravada, ver "Física v1.0"]** **Nenhuma calibração foi gravada.** `npm run calibrar` grava `data/tuning/calibracao.ts`, mas esse arquivo não existe: em `data/tuning/` só há o `LEIA-ME.md`, e o git não mostra resultado commitado (nem no `master`). Sem ele, o dado usa o ponto médio de cada faixa (`resolver`, em `src/content/carregar.ts`). Os replays regerados no `4e77def` usam "os novos pontos médios".
+
+### Física v1.0 (03-10-2026)
+
+Decisão dele em 02-10: arcade com física boa. Primeiro a melhor física possível; depois os ajustes de jogo como dado. Tag `fisica-congelada-v1` (`fe97724`), calibração única em `4a504d4`, tag `fisica-v1.0` no fechamento.
+
+**Contato e atrito**
+- **Atrito acoplado na ponta (efeito Contensou)** pelas séries de Leine & Glocker 2003, com u = |v|/(|ω|a) calculado uma vez por passo (`60a637a`). Pressão uniforme na ponta plana e de Hertz na bola.
+- **Arrasto do ar pela geometria** (disco laminar de Cochran, M = 1,935·ρ·√ν·ω^1,5·r⁴) com o multiplicador `fisica.arFormato` (design, 1–8), no lugar de k1/k2 (`f7012f2`).
+- **Manifold de até 3 pontos por par** (bey × bey e roda × estádio), resolvidos em bloco (LCP), sem ganho de energia (`386f224`). Atrito em bloco (Moreau) ligado; o contato macio (Soft Step) existe mas fica **desligado**, porque o especulativo rígido não deixa a borracha comprimir (`bcc3b8f`, `a3df0b0`). Warm start desligado.
+- **Restituição conferida contra o Rapier** e teto e ≤ 0,9 (`40226d2`). O oráculo MuJoCo (`963469e`) bate com a conta analítica a 1e-13 nos choques; o MuJoCo se afasta no choque de mesmo sentido (e = 1,06: o contato macio dele cria energia).
+- **Normal do degrau do contorno** ("dy no teto"): cada lado é classificado pelas faixas vizinhas; os dois lados concordando, a diferença central de sempre; só um íngreme, a inclinação do lado liso; os dois íngremes e discordando, quina (`6735f65`, `6183159`).
+
+**Ponta e chão**
+- **Ponta plana contra o chão real** (borda e face amostradas, não o plano tangente no centro) (`df753d5`). Centro de pressão pela **lei de Johnson** da punção plana inclinada: M = (4/3)·E*·a³·θ, descola em θt = N/(4·a²·E*) (`9bc3d60`).
+- **Raio da ponta = fim da face plana** (a_face): LF 2,66 mm (dump), RF faixa 1,73–2,05 mm (duas malhas STL, sem medida física; decisão dele) (`c612fa1`).
+- **Estádio em mm reais** (BB-10 de 34 cm) com a **Tornado Ridge** em ressalto (`e432359`, `5e7d505`). **Chão composto:** a grade guarda a base lisa e soma o relevo analítico da crista na consulta; a normal na crista erra ≤ 5° (antes 12–20°) e o D4c é medido no ponto tocado (o fato `contato` ganhou `tocado`) (`dadc25d`).
+- **Massa por voxel** com número de enrolamento nas malhas abertas (`3b33e0d`); **peças na altura real da montagem** (pilha por assento) (`a3df0b0`).
+
+**Determinismo**
+- **Trigonometria própria** (porte do FreeBSD msun/fdlibm) em `src/core/trig` (`54a380c`). As 56 chamadas do `Math` saíram do sim, do core e do content (`358dcc9`); o teste `tests/arquitetura/sem-transcendentais.test.ts` percorre a árvore do TypeScript e barra chamada nova. Os 6 replays dão o mesmo hash no Node e no Chrome headless.
+- **Passo configurável** (`m.dt`, padrão 1/2000; o hash só inclui o dt fora do padrão) (`7b5188a`). **Convergência:** o 1º choque bey × bey é caótico (1 ppm no dt muda o coice em até 10×), mas a média do coice sobre 30 sementes é a mesma a 2, 8 e 16 kHz (5,12 / 5,29 / 5,02 ×10⁻² N·s). O passo da v1.0 fica em 2 kHz. Ferramenta: `src/tools/diag/passo/`.
+
+**Fatos, customização e ferramentas**
+- **Fato `contato` contínuo e comando `impulso`**, fora do hash (`4bb27bb`); camada de VFX por percentil dos fatos (`0e05a1c`; limiares refeitos na Fase E, `a5f5cf9`).
+- **Catálogo de parâmetros gerado** (`docs/parametros.md`, `npm run catalogo`) e `data/arcade.ts` (`77f68df`); painel F1 ao vivo com Salvar (`6e03578`); LEIA-ME de cada bloco (`7e3382f`, `fe97724`); arena de laboratório paramétrica (`df753d5`); modelos `.glb` na batalha (`8446e6f`).
+- **Visualizador de replay** (Tarefa 13): `?replay=<nome>` na batalha, com o hash conferido ao vivo a cada 1000 ticks; `.` e `Shift+.` avançam 1 e 10 ticks com a pausa (`879afc1`).
+
+**Fase E (medida em `4a504d4`)**
+- Vazão estrita 11 547 ticks/s (piso 10 000).
+- **Calibração única:** perda 0,133 → 0,000; mudaram o atrito do metal na tigela (0,0375) e a WB (μ 0,1075, raioGiro 0,089 mm); o resto ficou no ponto de partida. Alvos: Pegasus sozinho 43,8 s, Leone 160,3 s, L-Drago 51,2 s, Libra 95,3 s, nenhum autoKO.
+- **Fidelidade: passam 3 de 16** (3, 9, 21). Nenhum foi alvo de calibração; cada falha é achado com decisão dele (tabela no relatório do vault, `fisica/fidelidade-resultados`). As principais: a borracha não comprime (2), a WB não centraliza (12), o eixo da ES nunca limita com o raioGiro de design (16), a RF freia antes da saída (18), Pegasus × L-Drago 84–17% (23, antes 74–26), e o 15 mede uma premissa que não vale para roda alta.
+- Bancada P×L (200): mediana 28,0 s, 30% ring out. Variedade (20 sementes por par): nenhum 20–0 (o mais desigual, P×Leone, 16–4).
+
+**Conteúdo depois do congelamento:** 5 beys novos sem 4D, com as 25 peças do dump (`898e4ae`): Dark Wolf DF145FS, Flame Sagittario C145S, Dark Bull H145SD, Galaxy Pegasus W105R2F e Ray Unicorno D125CS. Os gimmicks dos tracks (asas, chifres, garras, disco livre) ficam rígidos. As pontas novas não têm alvo de calibração e ficam no meio da faixa. O Earth Eagle 145WD espera a massa da face Eagle, que nenhuma fonte publica.
+
+**Fica para a v1.1:** inércia completa; borracha que comprime (especulativo macio ou sub-passos no choque); o que ele decidir sobre cada comportamento que falha.
 
 ### Resolvido desde o rascunho
 
@@ -422,6 +458,6 @@ Achados no código e no git; não afirmo que sejam divergências até ele confer
   - 3, 9, 21, 22 e 23 não concluíram: o `duelo.fid.ts` roda 200 duelos antes do primeiro teste e não os terminou em 590 s, rodando sozinho; o `giro.fid.ts` foi cortado no teste 3.
 
   Como medida solta (não é o teste), `npm run bench` com 30 sementes de Pegasus × L-Drago deu 73% × 27%, mediana de 13,1 s, 40% ring out e 60% sleep out, sem teto nem empate.
-- **Determinismo no navegador.** O critério do 1B (§9) inclui `npm run determinismo:navegador`. Esta revisão não o rodou; `npm test` cobre só o Node.
+- **[resolvido em 03-10-2026]** **Determinismo no navegador.** O critério do 1B (§9) inclui `npm run determinismo:navegador`. Esta revisão não o rodou; `npm test` cobre só o Node. Hoje os 6 replays dão o mesmo hash no Chrome headless (ver "Física v1.0").
 - **Detecção bey × bey.** A §4 diz "colisão varrida (CCD)". O `a2712cf` usa fase larga pelos centros e contorno com raio varrido por ±|ω|·dt, com contato especulativo até 3 mm (`MARGEM`, que cobre ~6 m/s de aproximação a 2 kHz). É varredura só na rotação, não no movimento do centro.
 - **Roda × chão e roda × parede sem varredura.** A §9 diz "roda × parede (CCD)". O contato do contorno com o chão só existe com penetração (`fundo > 0`): não há margem especulativa nem varredura (`src/sim/contato-roda-chao.ts`).
