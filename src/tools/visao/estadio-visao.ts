@@ -45,7 +45,7 @@ export function montarEstadio(modo: ModoEstadio, dados: Dados, v: ValoresLab): E
     ctx,
     malhas: [malhaPiso(chao, lab.arena.raioFora + 0.03), ...(parede ? [parede] : [])],
     raio: lab.arena.raioFora,
-    rotulo: `laboratório · parede ${v.altura} mm a ${v.inclinacao}° · ${v.aberturas} aberturas de ${v.largura}° · piso ${v.raio} mm`,
+    rotulo: `laboratório · parede ${v.altura} mm a ${v.inclinacao}° · ${v.aberturas} aberturas de ${v.largura}° · piso ${v.raio} mm${v.crista ? '' : ' · sem crista'}`,
   };
 }
 

@@ -13,15 +13,15 @@ const base = dados.laboratorios.get('lab-padrao')!;
 
 describe('painel do laboratório', () => {
   it('URL: padrão, valor lido e limite do slider', () => {
-    expect(valoresDaUrl('')).toEqual({ altura: 45, inclinacao: 90, aberturas: 3, largura: 16, raio: 300, semente: 1 });
+    expect(valoresDaUrl('')).toEqual({ altura: 45, inclinacao: 90, aberturas: 3, largura: 16, raio: 300, crista: 1, semente: 1 });
     const v = valoresDaUrl('?altura=12&aberturas=6&raio=9999&largura=abc');
     expect(v).toMatchObject({ altura: 12, aberturas: 6, raio: 400, largura: 16 });
   });
 
   it('os extremos dos sliders dão estádios válidos que compilam', () => {
     let casos = 0;
-    for (const altura of [5, 120]) for (const inclinacao of [45, 90]) for (const aberturas of [0, 1, 6]) for (const largura of [6, 50]) for (const raio of [150, 400]) {
-      const e = variante(base, { altura, inclinacao, aberturas, largura, raio, semente: 1 });
+    for (const altura of [5, 120]) for (const inclinacao of [45, 90]) for (const aberturas of [0, 1, 6]) for (const largura of [6, 50]) for (const raio of [150, 400]) for (const crista of [0, 1]) {
+      const e = variante(base, { altura, inclinacao, aberturas, largura, raio, crista, semente: 1 });
       const r = esquemaEstadioLab.safeParse(e);
       expect(r.success, `${JSON.stringify({ altura, inclinacao, aberturas, largura, raio })}: ${r.error?.message}`).toBe(true);
       const lab = compilarEstadioLab(e, dados.tuning);
@@ -35,8 +35,9 @@ describe('painel do laboratório', () => {
         expect(d).toBeGreaterThanOrEqual(sa.largura / 2);
       }
       expect(lab.parametros.perfil.raioPiso).toBeCloseTo(raio / 1000, 12);
+      expect(lab.parametros.cristas.length > 0).toBe(crista === 1 && (base.cristas ?? []).length > 0); // claude---(batalha-lab)
       casos++;
     }
-    expect(casos).toBe(48);
+    expect(casos).toBe(96);
   });
 });

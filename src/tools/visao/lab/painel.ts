@@ -1,7 +1,7 @@
 // claude---(arena-lab)
 // Painel de sliders do estádio de laboratório:
-// - altura da parede, inclinação da face, número e largura das aberturas, raio do piso e semente;
-// - o valor inicial vem da URL (?altura=45&inclinacao=90&aberturas=3&largura=16&raio=300&semente=1), que é o
+// - altura da parede, inclinação da face, número e largura das aberturas, raio do piso, crista (liga/desliga) e semente;
+// - o valor inicial vem da URL (?altura=45&inclinacao=90&aberturas=3&largura=16&raio=300&crista=1&semente=1), que é o
 //   que deixa capturar uma configuração sem clicar;
 // - `variante` aplica os valores sobre o lab-padrao e devolve um EstadioLab válido (o bloco fica mais alto que
 //   a parede e no meio de um trecho de parede, e a crista e o disco cabem no piso).
@@ -15,10 +15,11 @@ export interface ValoresLab {
   aberturas: number;
   /** graus */ largura: number;
   /** mm */ raio: number;
+  /** claude---(batalha-lab) 1 põe a crista do lab-padrao, 0 tira */ crista: number;
   semente: number;
 }
 
-interface Controle { chave: keyof ValoresLab; rotulo: string; min: number; max: number; passo: number; padrao: number }
+interface Controle { chave: keyof ValoresLab; rotulo: string; min: number; max: number; passo: number; padrao: number; liga?: true }
 
 const CONTROLES: readonly Controle[] = [
   { chave: 'altura', rotulo: 'altura da parede (mm)', min: 5, max: 120, passo: 1, padrao: 45 },
@@ -26,6 +27,7 @@ const CONTROLES: readonly Controle[] = [
   { chave: 'aberturas', rotulo: 'aberturas', min: 0, max: 6, passo: 1, padrao: 3 },
   { chave: 'largura', rotulo: 'largura das aberturas (°)', min: 6, max: 50, passo: 1, padrao: 16 },
   { chave: 'raio', rotulo: 'raio do piso (mm)', min: 150, max: 400, passo: 5, padrao: 300 },
+  { chave: 'crista', rotulo: 'crista', min: 0, max: 1, passo: 1, padrao: 1, liga: true }, // claude---(batalha-lab) caixa de marcar
   { chave: 'semente', rotulo: 'semente', min: 1, max: 99, passo: 1, padrao: 1 },
 ];
 
@@ -63,7 +65,7 @@ export function variante(base: EstadioLab, v: ValoresLab): EstadioLab {
     ...(resto.blocos ? { blocos: blocosNaParede(resto.blocos, v, altura) } : {}),
   };
   const perfil = base.perfil.tipo === 'disco' ? { ...base.perfil, raioDisco: so(0.08 * Math.min(1, escala)) } : base.perfil;
-  const cristas = (base.cristas ?? []).map((c) => ({ ...c, raio: so(0.19 * escala) }));
+  const cristas = v.crista ? (base.cristas ?? []).map((c) => ({ ...c, raio: so(0.19 * escala) })) : []; // claude---(batalha-lab)
   return { ...base, raioPiso: so(raio), perfil, cristas, parede };
 }
 
@@ -74,6 +76,17 @@ export function montarPainel(onde: HTMLElement, inicial: ValoresLab, aoMudar: (v
     const linha = document.createElement('label');
     const texto = document.createElement('span');
     const entrada = document.createElement('input');
+    if (c.liga) { // claude---(batalha-lab) liga/desliga: caixa de marcar ao lado do rótulo
+      entrada.type = 'checkbox';
+      entrada.checked = v[c.chave] === 1;
+      texto.textContent = c.rotulo;
+      linha.style.flexDirection = 'row';
+      linha.style.gap = '6px';
+      entrada.addEventListener('change', () => { v[c.chave] = entrada.checked ? 1 : 0; aoMudar({ ...v }); });
+      linha.append(entrada, texto);
+      onde.append(linha);
+      continue;
+    }
     entrada.type = 'range';
     entrada.min = String(c.min); entrada.max = String(c.max); entrada.step = String(c.passo);
     entrada.value = String(v[c.chave]);
