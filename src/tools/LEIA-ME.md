@@ -28,7 +28,7 @@ diagnósticos, catálogo e a infraestrutura de trabalho com vários agentes. Fic
 | `npm run trava:fidelidade` | `node/travar-fidelidade.ts` | hash dos limites de `tests/fidelidade/` (só com o OK do dono) |
 | `npm run portao` / `medir` / `trilha` | `portao/`, `fila/` + `carimbo/`, `trilha/` | trabalho com vários agentes (`docs/agentes/LEIA-ME.md`) |
 
-Sem comando próprio: `replay.ts` (o formato do replay e `rodarReplay`), `node/carregar-dados.ts` (carrega `data/` no Node), `bancada/duelo.ts`,
+Sem comando próprio: `replay.ts` (o formato do replay, `rodarReplay` e `montarMundoDoReplay`, a montagem que a visão também usa em `?replay=<nome>`), <!-- claude---(replay-visao) --> `node/carregar-dados.ts` (carrega `data/` no Node), `bancada/duelo.ts`,
 `bancada/lab.ts` e `bancada/lancamentos.ts` (o que `solo` e `bench` usam; `lab.ts` é a bancada no estádio de laboratório), `diag/` (scripts
 `node src/tools/diag/<arquivo>.ts`, ver `diag/LEIA-ME.md`) e `painel/` (a rota de Salvar do F1, ver `painel/LEIA-ME.md`).
 

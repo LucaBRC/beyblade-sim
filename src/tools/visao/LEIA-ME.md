@@ -23,9 +23,27 @@ depuração e vitrine: **só lê o sim, nunca escreve nele**. Roda com `npm run 
 Teclas: **Espaço** pausa · **R** relança (semente nova) · **Shift+R** repete a semente · **1–9** bey vermelho · **Shift+1–9** bey azul
 (na ordem alfabética dos ids de `data/beys/`) · **L** câmera lenta (×0,1) · **M** modelo `.glb` ou contorno da física · **C** marcas de choque ·
 **E** troca BB-10 ↔ laboratório · **F1** painel de parâmetros · **V**, **Q**, **I** efeitos (ver `vfx/LEIA-ME.md`).
+Com a pausa ligada, **.** avança 1 tick e **Shift+.** avança 10 (na batalha e no replay; o render alcança o sim na hora). <!-- claude---(replay-visao) -->
 
 Parâmetros de URL: `?semente=N` (repete uma rodada), `?modo=contorno`, `?painel=1` (painel F1 já aberto), `?estadio=lab` (abre no laboratório) e,
-no laboratório, os sliders (`?altura=45&inclinacao=90&aberturas=3&largura=16&raio=300&crista=1`, em mm e graus).
+no laboratório, os sliders (`?altura=45&inclinacao=90&aberturas=3&largura=16&raio=300&crista=1`, em mm e graus). `?replay=<nome>` abre um replay
+gravado (abaixo). <!-- claude---(replay-visao) -->
+
+### Replay na batalha
+
+<!-- claude---(replay-visao) -->
+`/src/tools/visao/?replay=duelo-pegasus-ldrago` abre `tests/replays/duelo-pegasus-ldrago.json` (`?replay=sem-manifold/duelo-pegasus-ldrago`, a subpasta). O
+nome passa por `^[a-z0-9/-]+$` antes do `fetch('/tests/replays/<nome>.json')`: o Vite serve o JSON cru, e um arquivo que não existe volta como o
+`index.html` do fallback de SPA (a visão confere o tipo e diz "não encontrado"). Só replays de 2 beys (os `solo-*` não abrem).
+
+- **Mesma montagem do Node:** o mundo sai de `montarMundoDoReplay` (`src/tools/replay.ts`), a mesma função do `rodarReplay`; os comandos entram pela
+  fila no tick deles. A pasta `sem-manifold/` liga `{ manifold: false, warmStart: false }`, como o teste dela (o formato do replay não guarda isso).
+- **Conferência ao vivo:** cada tick passa pelo `avancar` da batalha (o caminho do laço de quadro). Em todo tick com hash gravado (a cada `HASH_A_CADA`
+  e no último) a visão calcula `hashMundo` e compara: o HUD mostra `tick N · hash ok (k/total)` ou `DIVERGIU no tick N (gravado …, obtido …)`. Os fatos
+  de contato do VFX ficam ligados: são só saída, fora do hash.
+- **Fim:** o replay anda até o último tick (o fim da rodada pelas regras não para nada) e mostra `FIM DO REPLAY` com o placar. **R** recomeça; os
+  números, a tecla **E**, os sliders e o painel F1 não valem no replay (mudariam o resultado).
+- Teste sem tela: `tests/tools/replay-visao.test.ts` (os 3 replays de duelo inteiros pelo caminho da visão).
 
 ### Laboratório na batalha
 
@@ -44,6 +62,7 @@ Os sliders reescrevem os valores em `variante`; o resto vem de `data/` e do tuni
 | `cena.ts`, `contorno-malha.ts`, `choques.ts` | estádio em grade, bey pelo contorno da física, marcas de choque |
 | `modelos-batalha.ts` | bey bonito em `.glb` (`public/modelos/`, gerado por `npm run pipeline:modelos`; não versionado) |
 | `hud.ts` | texto do HUD: nomes, rpm, placar da rodada, fato que encerrou |
+| `replay-visao.ts` | `?replay=<nome>`: carga do JSON, sessão (montagem do `rodarReplay`, conferência dos hashes, fim) e o avanço tick a tick da pausa |
 | `painel.ts`, `painel-estilo.ts` | painel F1 (Tweakpane), ver `src/tools/painel/LEIA-ME.md` |
 | `lab/` | `main.ts` (tela do laboratório sozinho), `painel.ts` (sliders e `variante`), `malha-lab.ts` (piso e parede) |
 | `modelos/` | vitrine `.glb` |

@@ -10,7 +10,7 @@ import { compilarMateriais } from '../content/compilar-materiais.ts';
 import { criarChaoGrade } from '../sim/chao-grade.ts';
 import type { Comando } from '../sim/comandos.ts';
 import { criarMundo, enfileirar, hashMundo, passo } from '../sim/mundo.ts';
-import type { OpcoesMundo } from '../sim/mundo.ts';
+import type { Mundo, OpcoesMundo } from '../sim/mundo.ts'; // claude---(replay-visao) Mundo
 import { criarChaoLab } from '../sim/chao-lab.ts'; // claude---(arena-lab)
 import type { LaboratorioCompilado } from '../content/compilar-lab.ts';
 
@@ -29,9 +29,11 @@ export interface Replay {
   readonly hashes: readonly { readonly tick: number; readonly hash: string }[];
 }
 
-/** Roda o replay e devolve os hashes (no mesmo formato de Replay.hashes).
- * claude---(manifold) `contato`: manifold e warm start (padrão do mundo: ligados). */
-export function rodarReplay(r: Omit<Replay, 'hashes'>, dados: Dados, contato?: OpcoesMundo['contato']): { tick: number; hash: string }[] {
+/** claude---(replay-visao) O mundo do replay, com os comandos já na fila (cada um entra no tick dele): a mesma montagem
+ * para `rodarReplay` (Node) e a visão (navegador). `fatosContato` é só saída (não muda o estado nem o hash). */
+export function montarMundoDoReplay(
+  r: Omit<Replay, 'hashes'>, dados: Dados, contato?: OpcoesMundo['contato'], fatosContato?: OpcoesMundo['fatosContato'],
+): Mundo {
   const mundo = criarMundo({
     chao: r.lab ? criarChaoLab(r.lab.parametros) : criarChaoGrade(compilarEstadio(r.estadio, dados)), // claude---(arena-lab)
     beys: r.beys.map((id) => compilarBey(id, dados)),
@@ -40,8 +42,16 @@ export function rodarReplay(r: Omit<Replay, 'hashes'>, dados: Dados, contato?: O
     materiais: compilarMateriais(dados),
     arena: r.lab ? r.lab.arena : compilarArena(r.estadio, dados),
     ...(contato ? { contato } : {}), // claude---(manifold)
+    ...(fatosContato ? { fatosContato } : {}), // claude---(replay-visao)
   });
   for (const c of r.comandos) enfileirar(mundo, c);
+  return mundo;
+}
+
+/** Roda o replay e devolve os hashes (no mesmo formato de Replay.hashes).
+ * claude---(manifold) `contato`: manifold e warm start (padrão do mundo: ligados). */
+export function rodarReplay(r: Omit<Replay, 'hashes'>, dados: Dados, contato?: OpcoesMundo['contato']): { tick: number; hash: string }[] {
+  const mundo = montarMundoDoReplay(r, dados, contato); // claude---(replay-visao)
   const hashes: { tick: number; hash: string }[] = [];
   while (mundo.tick < r.ticks) {
     passo(mundo);

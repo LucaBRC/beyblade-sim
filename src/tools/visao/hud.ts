@@ -41,6 +41,7 @@ export function textoHud(r: Rodada, regras: Regras | null, estado: { pausado: bo
     linhaDoFim(r, regras),
     ...(estado.vfx ? [estado.vfx] : []), // claude---(vfx) look, qualidade, partículas, hitstop
     ...(estado.visual ? [`visual: ${estado.visual === 'modelo' ? 'modelo (.glb)' : 'contorno da física'} (M)`] : []), // claude---(visao-glb)
-    `Espaço pausa · R relança (semente nova) · Shift+R repete · 1–${estado.total} vermelho · Shift+1–${estado.total} azul · L lento · M modelo/contorno · V look · Q qualidade · I impacto de teste · C marcas`,
+    // claude---(replay-visao) . e Shift+. avançam 1 e 10 ticks com a pausa
+    `Espaço pausa · . avança 1 tick (pausado) · Shift+. avança 10 · R relança (semente nova) · Shift+R repete · 1–${estado.total} vermelho · Shift+1–${estado.total} azul · L lento · M modelo/contorno · V look · Q qualidade · I impacto de teste · C marcas`,
   ].join('\n');
 }
