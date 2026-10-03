@@ -23,7 +23,8 @@ import type { Corpo } from './corpo.ts';
 import { aplicarArrasto } from './contato-chao.ts';
 import { fluxoLivre } from './fluxo-livre.ts';
 // claude---(manifold) a coleta dos contatos foi para contatos-passo.ts; manifold e warm start por flag
-import { coletarContatos } from './contatos-passo.ts';
+import { coletarContatos, paresComImpulso } from './contatos-passo.ts';
+import { ajustarPosicoes, numerosDuracao, subpassosBeys } from './subpassos-beys.ts'; // claude---(contato-duracao)
 import type { ContatosDoPasso } from './contatos-passo.ts';
 import { configContato } from './manifold.ts';
 import type { ConfigContato } from './manifold.ts';
@@ -122,6 +123,7 @@ export function passo(m: Mundo): Fato[] {
   // claude---(manifold) coleta em contatos-passo.ts; com warm start, os grupos começam do impulso guardado
   // claude---(fatos-contato) rótulos no índice dos contatos, só no tick em que o fato sai
   const emitir = m.fatosContato !== undefined && m.tick % m.fatosContato.cada === 0;
+  const dur = m.contato.duracao ? subpassosBeys(m.corpos, m.materiais, m.contato, m.dt) : null; // claude---(contato-duracao)
   const coleta = coletarContatos(m, ativos, m.dt, emitir);
   const { contatos, indicePonta } = coleta;
   // claude---(arcade-choque) só com as regras: o impulso pedido sem teto (VFX) e a devolução do giro (ponta, pancada)
@@ -132,17 +134,11 @@ export function passo(m: Mundo): Fato[] {
   else impulsos = resolverContatos(contatos, m.dt, extra);
   m.ultimoPasso = { coleta, impulsos, aquecimento };
   const agora = new Set<number>();
-  for (const p of coleta.pares) {
-    // o impulso do par é a soma dos pontos; os materiais, os do ponto que mais empurrou
-    let jn = 0, dominante = p.inicio, livre = 0;
-    for (let k = p.inicio; k < p.fim; k++) {
-      jn += impulsos[k] as number;
-      if (livres) livre += livres[k] as number; // claude---(arcade-choque)
-      if ((impulsos[k] as number) > (impulsos[dominante] as number)) dominante = k;
-    }
-    if (jn <= 0) continue;
+  const pares = paresComImpulso(coleta, impulsos, livres); // claude---(contato-duracao) a conta de antes, em contatos-passo.ts
+  if (dur) pares.push(...dur.pares);
+  for (const p of pares) {
     agora.add(p.chave);
-    if (!m.emContato.has(p.chave)) fatos.push({ tick: m.tick, tipo: 'choque', a: p.i, b: p.j, impulso: jn, ...(livres ? { impulsoLivre: livre } : {}), materiais: p.materiais[dominante - p.inicio]! });
+    if (!m.emContato.has(p.chave)) fatos.push({ tick: m.tick, tipo: 'choque', a: p.i, b: p.j, impulso: p.jn, ...(p.livre !== undefined ? { impulsoLivre: p.livre } : {}), materiais: p.materiais });
   }
   m.emContato = agora;
   // claude---(fatos-contato) o único ponto de extração: depois do solver, antes de integrar (um fato por ponto ativo)
@@ -168,6 +164,7 @@ export function passo(m: Mundo): Fato[] {
       fatos.push({ tick: m.tick, tipo: 'parou', corpo: i, motivo });
     }
   });
+  if (dur) ajustarPosicoes(dur); // claude---(contato-duracao)
   corrigirPosicoes(coleta.corrigir);
   m.tick++;
   return fatos;
@@ -184,6 +181,7 @@ export function hashMundo(m: Mundo): string {
   if (m.contato.warmStart) numeros.push(...numerosDoCache(m.cacheContatos)); // claude---(manifold) estado entre ticks
   if (m.dt !== DT) numeros.push(m.dt); // claude---(passo-configuravel) os replays a 2 kHz não mudam
   numeros.push(...numerosArcade(m.arcade)); // claude---(arcade-choque) vazio sem regras
+  if (m.contato.duracao) numeros.push(...numerosDuracao(m.contato.duracao)); // claude---(contato-duracao) desligado: nada
   return hashNumeros(numeros);
 }
 

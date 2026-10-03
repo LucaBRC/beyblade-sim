@@ -101,7 +101,8 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
   // claude---(sim-beys) bey × bey, depois dos contatos com o chão
   const pares: ParDoPasso[] = [];
   const corrigir = multi ? contatos.slice() : contatos;
-  for (let i = 0; i < n; i++) {
+  const nPares = m.contato.duracao ? 0 : n; // claude---(contato-duracao) com duração, o par se resolve nos subpassos (subpassos-beys.ts)
+  for (let i = 0; i < nPares; i++) {
     for (let j = i + 1; j < n; j++) {
       const a = m.corpos[i] as Corpo, b = m.corpos[j] as Corpo;
       if (!a.ativo || !b.ativo) continue;
@@ -123,6 +124,31 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
     }
   }
   return { contatos, indicePonta, tocaRoda, pares, grupos, corrigir, rotulos };
+}
+
+// claude---(contato-duracao) os pares com impulso no passo (o impulso do par é a soma dos pontos; os materiais, os do ponto
+// que mais empurrou), para o fato 'choque' e o emContato do mundo. Saiu do mundo.ts sem mudar a conta.
+export interface ParComImpulso {
+  readonly chave: number;
+  readonly i: number;
+  readonly j: number;
+  readonly jn: number;
+  readonly livre?: number;
+  readonly materiais: readonly [Material, Material];
+}
+
+export function paresComImpulso(coleta: ContatosDoPasso, impulsos: readonly number[], livres?: readonly number[]): ParComImpulso[] {
+  const out: ParComImpulso[] = [];
+  for (const p of coleta.pares) {
+    let jn = 0, dominante = p.inicio, livre = 0;
+    for (let k = p.inicio; k < p.fim; k++) {
+      jn += impulsos[k] as number;
+      if (livres) livre += livres[k] as number; // claude---(arcade-choque)
+      if ((impulsos[k] as number) > (impulsos[dominante] as number)) dominante = k;
+    }
+    if (jn > 0) out.push({ chave: p.chave, i: p.i, j: p.j, jn, ...(livres ? { livre } : {}), materiais: p.materiais[dominante - p.inicio]! });
+  }
+  return out;
 }
 
 // claude---(f2b-ligar) par com algum ponto macio: todos os pontos dele levam parMacio (sem quique especulativo, preparar.ts)

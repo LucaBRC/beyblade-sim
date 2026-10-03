@@ -5,6 +5,8 @@
 // (ângulo a menos de separacaoAngular E altura a menos de separacaoAltura). Os empates se desfazem pela
 // ordem do candidato, então a escolha não depende de nada além da geometria.
 
+import type { ChavePar } from './materiais.ts'; // claude---(contato-duracao)
+
 export interface ConfigContato {
   /** vários pontos por par (bey × bey e roda × estádio); false = o ponto mais fundo, como antes */
   readonly manifold: boolean;
@@ -27,17 +29,32 @@ export interface ConfigContato {
   readonly raioCasamento: number;
   /** solução em bloco da normal dos grupos de 2+ pontos (bloco.ts): em todo passo, ou só sem warm start casado */
   readonly bloco: 'sempre' | 'choque';
+  /** claude---(contato-duracao) bey × bey com duração (Hertz + Hunt–Crossley em subpassos, subpassos-beys.ts); null = rígido */
+  readonly duracao: ConfigDuracao | null;
+}
+
+// claude---(contato-duracao)
+/** O contato bey × bey com duração. Ligado, o par sai do laço rígido do tick e se resolve em subpassos. */
+export interface ConfigDuracao {
+  /** subpasso, s (fixo no tempo: o tick tem round(dt/passo) subpassos) */
+  readonly passo: number;
+  /** raio efetivo da quina no ponto, m (o R* de Hertz) */
+  readonly raio: number;
+  /** E* por par de materiais, Pa (Johnson 1985, eq. 4.22) */
+  readonly modulos: Readonly<Record<ChavePar, number>>;
 }
 
 export const CONTATO_PADRAO: ConfigContato = {
   manifold: true, warmStart: false, maxPontos: 3, separacaoAngular: 0.2, separacaoAltura: 0.002, janelaProfundidade: 0.0005,
-  fatorWarmStart: 1, raioCasamento: 0.001, bloco: 'sempre',
+  fatorWarmStart: 1, raioCasamento: 0.001, bloco: 'sempre', duracao: null, // claude---(contato-duracao)
 };
 
 export function configContato(sobre: Partial<ConfigContato> = {}): ConfigContato {
   const c = { ...CONTATO_PADRAO, ...sobre };
   if (!(c.fatorWarmStart >= 0 && c.fatorWarmStart <= 1)) throw new Error(`fatorWarmStart ${c.fatorWarmStart} fora de [0, 1]`);
   if (!(c.maxPontos >= 1)) throw new Error(`maxPontos ${c.maxPontos} < 1`);
+  const d = c.duracao; // claude---(contato-duracao)
+  if (d && !(d.passo > 0 && d.raio > 0 && Object.values(d.modulos).every((x) => x > 0))) throw new Error('duracao: passo, raio e E* têm de ser > 0');
   return c;
 }
 
