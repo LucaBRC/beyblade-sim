@@ -1,6 +1,6 @@
 // claude---(painel)
 import { describe, it, expect } from 'vitest';
-import { listarParametros } from '../../src/content/parametros.ts';
+import { BLOCOS, listarParametros } from '../../src/content/parametros.ts';
 import type { Parametro } from '../../src/content/parametros.ts';
 import { humano } from '../../src/tools/catalogo/gerar-catalogo.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
@@ -78,7 +78,8 @@ describe('montagem das pastas a partir do catálogo', () => {
   });
 
   it('agrupa pela chave sem o último trecho e mantém a ordem dos blocos do catálogo', () => {
-    expect(pastas.map((p) => p.bloco)).toEqual(['beys', 'materiais', 'estadio', 'fisica', 'regras', 'vfx', 'arcade']);
+    expect(pastas.map((p) => p.bloco)).toEqual(BLOCOS.filter((b) => catalogo.some((p) => p.bloco === b)));
+    expect(pastas.slice(0, 3).map((p) => p.bloco)).toEqual(['beys', 'materiais', 'estadio']);
     const crista = pastas.find((p) => p.bloco === 'estadio')!.grupos.find((g) => g.nome === 'estadios.bb10.crista')!;
     expect(crista.controles.map((c) => c.chave)).toEqual(['estadios.bb10.crista.altura', 'estadios.bb10.crista.largura', 'estadios.bb10.crista.raio']);
   });

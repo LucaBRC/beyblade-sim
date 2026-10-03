@@ -22,7 +22,8 @@ export interface Controle {
 export interface Grupo { nome: string; controles: Controle[] }
 export interface Pasta { bloco: Bloco; titulo: string; grupos: Grupo[] }
 
-const TITULOS: Record<Bloco, string> = {
+/** Bloco novo no catálogo sem título aqui aparece com o próprio nome (não quebra o tsc nem o painel). */
+const TITULOS: Record<string, string> = {
   beys: 'Beys e peças', materiais: 'Materiais', estadio: 'Estádio', fisica: 'Física', regras: 'Regras', vfx: 'VFX', arcade: 'Arcade',
 };
 
@@ -79,7 +80,7 @@ export function montarPastas(parametros: readonly Parametro[]): Pasta[] {
       lista.push(controleDe(p));
       grupos.set(nome, lista);
     }
-    return { bloco, titulo: TITULOS[bloco], grupos: [...grupos].map(([nome, controles]) => ({ nome, controles })) };
+    return { bloco, titulo: TITULOS[bloco] ?? bloco, grupos: [...grupos].map(([nome, controles]) => ({ nome, controles })) };
   }).filter((pasta) => pasta.grupos.length > 0);
 }
 
