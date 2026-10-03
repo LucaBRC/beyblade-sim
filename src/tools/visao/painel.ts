@@ -1,0 +1,168 @@
+// claude---(painel)
+// Painel F1 da batalha (Tweakpane): um slider por parâmetro calibrável do catálogo, em unidade humana, com a fonte no
+// tooltip. Mudar vale na próxima rodada (R/Shift+R/1–4): `aplicar` recompila o content com o tuning em memória.
+// "Salvar" manda cada alteração para a rota local do Vite (src/tools/painel/plugin-vite.ts), que grava em data/tuning/.
+import { Pane } from 'tweakpane';
+import type { Dados } from '../../content/carregar.ts';
+import { listarParametros } from '../../content/parametros.ts';
+import { EstadoPainel } from '../painel/estado.ts';
+import { contarControles, fmt, montarPastas } from '../painel/modelo.ts';
+import type { Controle, Pasta } from '../painel/modelo.ts';
+import { ESTILO } from './painel-estilo.ts';
+
+// O Tweakpane 4.0.5 declara os tipos sobre `@tweakpane/core`, que não está instalado (só o pacote `tweakpane`, MIT):
+// aqui vai o pedaço da API que o painel usa, e o `Pane` é visto por ele.
+interface Ligacao { refresh(): void; element: HTMLElement; on(ev: 'change', f: (e: { value: number }) => void): unknown }
+interface Pasta_ {
+  addBinding(o: object, k: string, p: object): Ligacao;
+  addFolder(p: { title: string; expanded: boolean }): Pasta_;
+  addButton(p: { title: string }): { on(ev: 'click', f: () => void): unknown };
+}
+interface Ligado { c: Controle; obj: { v: number }; ligacao: Ligacao }
+
+export class Painel {
+  private readonly estado: EstadoPainel;
+  private readonly pastas: Pasta[];
+  private readonly ligados = new Map<string, Ligado>();
+  private raiz: HTMLDivElement | null = null;
+  private status: HTMLDivElement | null = null;
+  private aberto = false;
+  private mensagem = '';
+  private readonly dados: Dados;
+
+  constructor(dados: Dados, abrir = false) {
+    this.dados = dados;
+    const catalogo = listarParametros(dados);
+    this.estado = new EstadoPainel(catalogo, dados.tuning);
+    this.pastas = montarPastas(catalogo);
+    window.addEventListener('keydown', (e) => {
+      if (e.code !== 'F1') return;
+      e.preventDefault(); // o Chrome abriria a ajuda
+      this.alternar();
+    });
+    if (abrir) this.alternar();
+  }
+
+  /** Os atalhos da batalha não valem enquanto o dono digita num campo do painel. */
+  digitando(e: KeyboardEvent): boolean {
+    const alvo = e.target;
+    if (!(alvo instanceof Element)) return false;
+    return alvo.tagName === 'INPUT' || alvo.tagName === 'TEXTAREA' || (this.raiz?.contains(alvo) ?? false);
+  }
+
+  alternar(): void {
+    this.aberto = !this.aberto;
+    if (this.aberto && !this.raiz) this.montar();
+    if (this.raiz) this.raiz.style.display = this.aberto ? 'block' : 'none';
+  }
+
+  /** Há valor novo que a rodada em curso ainda não usa? */
+  pendente(): boolean { return this.estado.precisaAplicar(); }
+
+  /**
+   * Recompila com o tuning em memória (`compilar` recebe o `Dados` novo). Se a compilação falhar, o que não foi salvo
+   * é descartado, o content volta ao tuning de disco e o painel mostra o motivo. Devolve a mensagem de erro, ou null.
+   */
+  aplicar(compilar: (dados: Dados) => void): string | null {
+    if (!this.estado.precisaAplicar()) return null;
+    try {
+      compilar(this.estado.dados(this.dados));
+      this.estado.marcarAplicado();
+      return null;
+    } catch (e) {
+      const motivo = e instanceof Error ? e.message : String(e);
+      this.estado.descartar();
+      compilar(this.estado.dados(this.dados));
+      this.estado.marcarAplicado();
+      this.atualizarTudo();
+      this.dizer(`não compilou, alterações descartadas: ${motivo}`);
+      return motivo;
+    }
+  }
+
+  /** A linha do HUD: o atalho e, se houver, o aviso de que há valor mexido e não salvo. */
+  linhaHud(): string {
+    const n = this.estado.pendentes().size;
+    if (n === 0) return '\nF1 painel de parâmetros';
+    return `\nF1 painel · ALTERADO (NÃO SALVO): ${n} parâmetro${n > 1 ? 's' : ''}${this.estado.precisaAplicar() ? ' · R relança com eles' : ' · em uso nesta rodada'}`;
+  }
+
+  private dizer(texto: string): void {
+    this.mensagem = texto;
+    if (this.status) this.status.textContent = texto;
+  }
+
+  private montar(): void {
+    const estilo = document.createElement('style');
+    estilo.textContent = ESTILO;
+    document.head.appendChild(estilo);
+    this.raiz = document.createElement('div');
+    this.raiz.id = 'painel-f1';
+    this.status = document.createElement('div');
+    this.status.className = 'painel-status';
+    this.raiz.appendChild(this.status);
+    document.body.appendChild(this.raiz);
+
+    const n = contarControles(this.pastas);
+    const pane = new Pane({ container: this.raiz, title: `Parâmetros (F1) · ${n.ajustaveis} ajustáveis, ${n.somenteLeitura} só leitura` }) as unknown as Pasta_;
+    pane.addButton({ title: 'Salvar alterados em data/tuning/' }).on('click', () => void this.salvar());
+    pane.addButton({ title: 'Descartar alterações' }).on('click', () => { this.estado.descartar(); this.atualizarTudo(); this.dizer('alterações descartadas (R aplica)'); });
+    for (const pasta of this.pastas) {
+      const f = pane.addFolder({ title: pasta.titulo, expanded: false });
+      for (const grupo of pasta.grupos) {
+        const sub = f.addFolder({ title: grupo.nome, expanded: false });
+        for (const c of grupo.controles) this.ligar(sub, c);
+      }
+    }
+    this.dizer(this.mensagem || 'Mexa nos sliders e aperte R: a rodada nova usa os valores. Salvar grava no arquivo de tuning.');
+  }
+
+  private ligar(pasta: Pasta_, c: Controle): void {
+    const obj = { v: c.valorHumano };
+    const f = c.faixa;
+    const ligacao = pasta.addBinding(obj, 'v', f ? { label: c.rotulo, min: f.min, max: f.max, step: f.passo } : { label: c.rotulo, readonly: true, format: (x: number) => fmt(x) });
+    ligacao.element.title = c.dica;
+    if (f) {
+      ligacao.on('change', (ev) => {
+        const si = ev.value <= f.min ? f.minSi : ev.value >= f.max ? f.maxSi : ev.value / c.fator;
+        if (this.estado.mudar(c.chave, si)) this.marcar(c.chave);
+      });
+    }
+    this.ligados.set(c.chave, { c, obj, ligacao });
+  }
+
+  private marcar(chave: string): void {
+    this.ligados.get(chave)?.ligacao.element.classList.toggle('painel-alterado', this.estado.alterada(chave));
+  }
+
+  private atualizarTudo(): void {
+    for (const [chave, l] of this.ligados) {
+      if (!l.c.faixa) continue;
+      l.obj.v = (this.estado.valorDe(chave) ?? 0) * l.c.fator;
+      l.ligacao.refresh();
+      this.marcar(chave);
+    }
+  }
+
+  private async salvar(): Promise<void> {
+    const pedidos = [...this.estado.pendentes()];
+    if (pedidos.length === 0) return this.dizer('nada alterado para salvar');
+    const linhas: string[] = [];
+    let salvos = 0;
+    for (const [chave, valor] of pedidos) {
+      try {
+        const r = await fetch('/__painel/salvar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chave, valor }) });
+        const j = (await r.json()) as { ok: boolean; erro?: string; arquivo?: string; catalogo?: string };
+        if (j.ok) {
+          this.estado.marcarSalvo(chave);
+          this.marcar(chave);
+          salvos++;
+          linhas.push(`salvo ${chave} em ${j.arquivo}${j.catalogo && j.catalogo !== 'regenerado' ? ` (catálogo: ${j.catalogo})` : ''}`);
+        } else linhas.push(`RECUSADO ${chave}: ${j.erro}`);
+      } catch {
+        return this.dizer('sem rota de salvar: só funciona com `vite` em dev (npm run dev), no localhost');
+      }
+    }
+    this.dizer(`${salvos} de ${pedidos.length} salvo${salvos === 1 ? '' : 's'}\n${linhas.join('\n')}`);
+  }
+}

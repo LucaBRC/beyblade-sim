@@ -1,0 +1,49 @@
+<!-- claude---(painel) -->
+# Painel F1 (parâmetros ao vivo + Salvar)
+
+Na tela de batalha (`npm run dev`, `/src/tools/visao/`), **F1** abre um painel Tweakpane montado de `listarParametros`
+(o catálogo, `docs/parametros.md`): uma pasta por bloco, um slider por parâmetro com faixa (em rpm, mm, g ou °, com a
+chave, a fonte e a faixa no tooltip) e só leitura para medida única e número cru. `?painel=1` na URL abre já aberto.
+
+## Como funciona
+
+- **Ao vivo = recompilar e relançar.** Mexer num slider só altera o tuning em memória (só a chave mexida; nunca o valor de
+  todos os sliders). `R`, `Shift+R` ou `1–4` recompilam o content com ele (`criarContexto` e a malha do estádio) e lançam.
+  Não muda nada no meio do tick, então o determinismo e os replays não mudam. O HUD mostra "ALTERADO (NÃO SALVO)".
+- **Compilação que falha** (combinação inválida de valores): o que não foi salvo é descartado, o content volta ao tuning de
+  disco e o painel mostra o motivo.
+- **Salvar** manda cada alteração para `POST /__painel/salvar` (plugin do Vite, só `vite serve`, só localhost, mesma
+  origem). O servidor aceita só chave calibrável do catálogo com valor dentro da faixa (sem tolerância) e reescreve **só a
+  linha** da chave no arquivo de `data/tuning/` que já a tem (`reescreverTuning`: comentários, `fonte` e CRLF ficam).
+  Depois regera `docs/parametros.md` num processo filho (senão `tests/content/catalogo.test.ts` ficaria vermelho).
+
+## Limites (de propósito ou por enquanto)
+
+- **Só chave que já tem arquivo de tuning salva.** Hoje é só a crista do BB-10 (`data/tuning/crista-bb10.ts`: `altura`, `flancoDentro`, `flancoFora`). Para qualquer
+  outra o Salvar recusa e diz o arquivo que seria (`data/tuning/<bloco>.ts`); crie o arquivo e a chave à mão (número literal,
+  uma chave por linha) e ela passa a salvar. O painel nunca cria arquivo.
+- **O Salvar grava sem compilar a combinação.** Cada chave é validada sozinha contra a faixa; uma combinação inválida só
+  aparece ao relançar. Aperte **R antes de Salvar** para ver se a rodada compila.
+- **O comentário ao lado do valor não é atualizado.** A nota "WBO: 2,12 mm" fica junto do valor novo; revise à mão.
+- **Janela de 3 s sem recarregar.** O Vite recarregaria a página ao mudar `data/tuning/*` (o glob de `data/` não aceita HMR) e
+  você perderia o que ainda não salvou. O plugin segura esse recarregamento por 3 s, só para o arquivo que o próprio Salvar
+  escreveu. Edição à mão em `data/` continua recarregando.
+- **Mudou faixa ou chave em `data/` (ou criou chave nova de tuning)? Reinicie o vite.** O plugin guarda o catálogo para
+  validar (a faixa não muda na sessão); a página também lê o catálogo ao carregar.
+- **Combinação inválida na crista:** a compilação recusa subida íngreme demais (ex.: `altura` no máximo com o `flancoDentro` de hoje). O painel descarta, avisa e volta ao tuning de disco.
+- **Os números do estádio de laboratório (`estadios.lab-padrao.*`) aparecem, mas a batalha usa só o `bb10`:** mexer neles não muda a tela de batalha. Faixa sem folga (min = max, como os ângulos fixos do lab) fica só leitura.
+- Medidas únicas, números crus (regras, VFX) e os `*.gerado.ts` ficam só leitura ou fora do painel.
+
+## Arquivos
+
+| Arquivo | O quê |
+|---|---|
+| `tuning-texto.ts` | texto + chave + valor → texto (puro) |
+| `modelo.ts` | catálogo → pastas e controles em unidade humana (puro) |
+| `estado.ts` | o que foi mexido e não salvo (puro) |
+| `salvar.ts` | valida contra o catálogo e grava em `data/tuning/` |
+| `rota-salvar.ts` | manipulador HTTP e códigos (403, 405, 415, 400, 422, 500, 200) |
+| `plugin-vite.ts` | pendura a rota no Vite, segura o HMR, regera o catálogo |
+| `../visao/painel.ts` | a interface Tweakpane (navegador) |
+
+Plano: `docs/superpowers/plans/2026-10-02-painel.md`.
