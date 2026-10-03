@@ -15,6 +15,12 @@ regera os replays; dado novo regera o catálogo (`npm run catalogo`).
 
 **Tech Stack:** TypeScript 6 (Node 24 roda `.ts`), Vitest 5, zod 4. Física própria em `src/sim/`, 2 kHz.
 
+> **Concluído em 03-10-2026 (tag `fisica-v1.0`, `8e3eb1f`).** T0–T7 no master; T5: a convergência mostrou o 1º choque caótico
+> e a média igual a 2/8/16 kHz, então o `convergencia.fid.ts` (critério por semente) não entrou e o passo fica em 2 kHz.
+> Fase E: calibração `4a504d4`, fidelidade 3/16 (achados para o dono), vazão estrita 11 547, determinismo Chrome ok,
+> VFX `a5f5cf9`. Fase F: replay `879afc1`, LEIA-MEs `fe97724`, emenda §11 `8e3eb1f`. Beys novos `898e4ae`.
+> As partes de código das Tarefas 3, 4 e 7 ficaram desatualizadas (o que entrou está nos merges). <!-- claude---(plano-reta-final) -->
+
 ---
 
 ## Regras para os agentes (copiadas: agentes não leem o vault)
