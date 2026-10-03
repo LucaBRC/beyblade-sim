@@ -2,7 +2,7 @@
 // Malhas do acervo que viram geometria do jogo (data/geometria/<id>.gerado.ts).
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { juntar, lerObj, lerStl, recentrar } from './malha.ts';
+import { juntar, lerObj, lerStl, limites, recentrar, transformar } from './malha.ts'; // claude---(beys-lote-b) limites, transformar
 import type { Malha } from './malha.ts';
 
 export const ACERVO = process.env.BEY_ACERVO ?? 'D:/beyblade/acervo';
@@ -18,6 +18,12 @@ export interface Fonte {
    * L-Drago II) diz que a borracha "cobre a maior parte da circunferência"; no dump, a malha 1A é a camada de fora.
    */
   readonly malhaBorracha?: string;
+  /**
+   * claude---(beys-lote-b) só translação em y, que leva o yMin da peça inteira a 0; x e z ficam (a origem do dump é o
+   * eixo de giro). Não é `preparar`: o manifesto-bey.ts lê `preparar` como recentrar (caixa em x e z) e soma esta
+   * translação ao dyM, porque o Blender abre o OBJ cru. Só o MW_Gravity tem (yMin −3,056 mm na pose do dump).
+   */
+  readonly baseNoZero?: true;
 }
 
 const parte = (id: string, pasta: string): Fonte => ({ id, origem: `dump-3ds/obj/parts/${pasta}/${pasta}.obj` });
@@ -86,9 +92,9 @@ export const FONTES: readonly Fonte[] = [
   parte('bo-r2f', 'BO_R2F'),
   parte('bo-cs', 'BO_CS'),
   // claude---(beys-lote-b) Gravity Destroyer AD145WD, Hades Kerbecs BD145DS, Vulcan Horuseus 145D, Storm Aquario 100HF/S e
-  // Thermal Lacerta WA130HF (WD, 145 e Storm já estão acima). Peças com modo (BD145, HF/S) ficam na pose da malha.
-  // Sem o MW_Gravity: yMin −3,056 mm passa do piso de −3 mm de tests/pipeline/geometrias.test.ts (a borda desce na pose do
-  // dump); deslocar só em y pede preparar, e o manifesto-bey.ts lê qualquer preparar como recentrar (caixa em x e z).
+  // Thermal Lacerta WA130HF (WD, 145 e Storm já estão acima). Peças com modo (Gravity, BD145, HF/S) ficam na pose da malha.
+  // O MW_Gravity desce a −3,056 mm (a borda, na pose do dump): entra com baseNoZero, só translação em y.
+  { ...parte('mw-gravity', 'MW_Gravity'), baseNoZero: true },
   parte('fo-destroyer', 'FO_Destroyer'),
   parte('fo-kerbecs', 'FO_Kerbecs'),
   parte('fo-horuseus', 'FO_Horuseus'),
@@ -118,12 +124,24 @@ export const FONTES: readonly Fonte[] = [
  * `preparar`, mas se algum dia tiverem `recentrar`, recentrar só uma submalha a deslocaria em relação à peça.
  */
 export function carregarTriangulos(f: Fonte, objeto?: string): Float64Array {
-  const caminho = join(ACERVO, f.origem);
-  let bruto = f.origem.endsWith('.stl') ? [lerStl(readFileSync(caminho))] : lerObj(readFileSync(caminho, 'utf8'));
+  let bruto = lerMalhas(f);
   if (objeto !== undefined) {
     bruto = bruto.filter((m) => m.nome === objeto);
     if (bruto.length === 0) throw new Error(`${f.id}: objeto '${objeto}' não existe em ${f.origem}`);
   }
   const malha: Malha = { nome: f.id, triangulos: juntar(bruto) };
-  return (f.preparar ? f.preparar(malha) : malha).triangulos;
+  const pronta = (f.preparar ? f.preparar(malha) : malha).triangulos;
+  // claude---(beys-lote-b) a translação da peça inteira, também quando só uma submalha é pedida
+  const dy = deslocamentoYMm(f);
+  return dy === 0 ? pronta : transformar({ nome: f.id, triangulos: pronta }, (x, y, z) => [x, y + dy, z]).triangulos;
+}
+
+function lerMalhas(f: Fonte): Malha[] {
+  const caminho = join(ACERVO, f.origem);
+  return f.origem.endsWith('.stl') ? [lerStl(readFileSync(caminho))] : lerObj(readFileSync(caminho, 'utf8'));
+}
+
+/** claude---(beys-lote-b) translação em y (mm) do `baseNoZero`: −yMin da peça inteira crua; 0 sem a marca. */
+export function deslocamentoYMm(f: Fonte): number {
+  return f.baseNoZero ? -limites(juntar(lerMalhas(f))).min[1] : 0;
 }

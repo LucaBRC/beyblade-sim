@@ -27,7 +27,7 @@ const MASSA_G: Record<string, number> = {
   // claude---(beys-lote-b) Gravity Destroyer, Hades Kerbecs, Vulcan Horuseus, Storm Aquario, Thermal Lacerta (Fandom, como data/parts)
   'fo-destroyer': 1.0, 'fo-kerbecs': 1.0, 'fo-horuseus': 1.11, 'fo-aquario': 1.0, 'fo-lacerta': 1.0,
   'cw-destroyer': 2.7, 'cw-kerbecs': 3.5, 'cw-horuseus': 3.0, 'cw-aquario': 3.3, 'cw-lacerta': 2.9,
-  'mw-hades': 39.6, 'mw-vulcan': 33.1, 'mw-thermal': 30.4,
+  'mw-gravity': 33.8, 'mw-hades': 39.6, 'mw-vulcan': 33.1, 'mw-thermal': 30.4,
   'tr-ad145': 2.8, 'tr-bd145': 8.0, 'tr-100': 1.0, 'tr-wa130': 2.3,
   'bo-ds': 0.7, 'bo-d': 0.7, 'bo-hf-s': 0.9, 'bo-hf': 0.6,
 };
@@ -54,7 +54,7 @@ const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  it('a lista cobre as 67 peças com massa conhecida', () => { // claude---(beys-lote-b)
+  it('a lista cobre as 68 peças com massa conhecida', () => { // claude---(beys-lote-b)
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 

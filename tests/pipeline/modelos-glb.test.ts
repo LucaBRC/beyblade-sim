@@ -5,7 +5,8 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ACERVO } from '../../pipeline/fontes.ts';
+import { ACERVO, FONTES, carregarTriangulos, deslocamentoYMm } from '../../pipeline/fontes.ts'; // claude---(beys-lote-b)
+import { limites } from '../../pipeline/malha.ts'; // claude---(beys-lote-b)
 import { manifestoDoBey, idsDosBeys } from '../../pipeline/manifesto-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { pilhaDoBey } from '../../src/content/pilha-bey.ts'; // claude---(pilha-assento)
@@ -27,13 +28,14 @@ describe('scripts dos modelos', () => {
 
 describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
   // claude---(pilha-assento) a altura esperada é a da pilha do content (pilhaDoBey), a mesma que compilarBey usa
-  it('as 5 peças, na ordem e na altura de compilar-bey.ts, para os 13 beys', async () => { // claude---(beys-lote-b)
+  it('as 5 peças, na ordem e na altura de compilar-bey.ts, para os 15 beys', async () => { // claude---(beys-lote-b)
     const dados = await carregarDadosNode();
     const ids = idsDosBeys();
     expect([...ids].sort()).toEqual([ // claude---(earth-eagle)
       'dark-bull-h145sd', 'dark-wolf-df145fs', 'earth-eagle-145wd', 'flame-libra-t125es', 'flame-sagittario-c145s', 'galaxy-pegasus-w105r2f',
       'meteo-l-drago-lw105lf', 'ray-unicorno-d125cs', 'rock-leone-145wb', 'storm-pegasus-105rf',
       'storm-aquario-100hf-s', 'thermal-lacerta-wa130hf', 'vulcan-horuseus-145d', // claude---(beys-lote-b)
+      'gravity-destroyer-ad145wd', 'hades-kerbecs-bd145ds',
     ].sort());
     for (const id of ids) {
       const bey = dados.beys.get(id)!;
@@ -49,8 +51,27 @@ describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
       ] as const;
       const m = manifestoDoBey(id);
       expect(m.pecas.map((x) => x.id)).toEqual(esperado.map((e) => e[0]));
-      m.pecas.forEach((x, i) => expect(x.dyM, `${id} ${x.id}`).toBeCloseTo(esperado[i]![1], 6));
+      // claude---(beys-lote-b) o Blender abre o OBJ cru: a fonte com baseNoZero leva a translação dela no dyM
+      const desloc = (pid: string): number => deslocamentoYMm(FONTES.find((f) => f.id === pid)!) / 1000;
+      m.pecas.forEach((x, i) => expect(x.dyM, `${id} ${x.id}`).toBeCloseTo(esperado[i]![1] + desloc(x.id), 6));
     }
+  });
+
+  // claude---(beys-lote-b) a translação só em y do MW_Gravity não mexe nas outras peças nem em x e z
+  it('baseNoZero: só o mw-gravity; yMin vai a 0, x e z ficam; as outras fontes saem idênticas ao arquivo cru', () => {
+    expect(FONTES.filter((f) => f.baseNoZero).map((f) => f.id)).toEqual(['mw-gravity']);
+    for (const f of FONTES.filter((x) => !x.baseNoZero)) expect(deslocamentoYMm(f), f.id).toBe(0);
+    const g = FONTES.find((f) => f.id === 'mw-gravity')!;
+    const cru = carregarTriangulos({ id: g.id, origem: g.origem });
+    const pronto = carregarTriangulos(g);
+    expect(deslocamentoYMm(g)).toBeCloseTo(3.0556, 4); // MW_Gravity: yMin −3,0556 mm na pose do dump
+    expect(limites(pronto).min[1]).toBeCloseTo(0, 12);
+    expect(pronto).toHaveLength(cru.length);
+    for (let i = 0; i < cru.length; i += 3) {
+      expect(pronto[i]).toBe(cru[i]);
+      expect(pronto[i + 2]).toBe(cru[i + 2]);
+    }
+    expect(manifestoDoBey('gravity-destroyer-ad145wd').pecas.find((p) => p.id === 'mw-gravity')!.recentrar).toBe(false);
   });
 });
 

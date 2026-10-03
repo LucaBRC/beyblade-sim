@@ -88,9 +88,9 @@ const temAcervo = existsSync(ACERVO);
 const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id));
 
 describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
-  it('há 39 peças com contorno: 11 rodas de metal, 15 clear wheels, 13 tracks', () => { // claude---(beys-lote-b)
-    expect(RODAS).toHaveLength(39);
-    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(11);
+  it('há 40 peças com contorno: 12 rodas de metal, 15 clear wheels, 13 tracks', () => { // claude---(beys-lote-b)
+    expect(RODAS).toHaveLength(40);
+    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(12);
     expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(15);
   });
 

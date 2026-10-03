@@ -14,7 +14,7 @@ const alturasProntas = existsSync(join(raiz, 'data', 'estadios', 'bb10.alturas.g
 const mm = (x: number) => x * 1000;
 
 describe('dados reais do slice', () => {
-  it('os 39 contornos gerados carregam; só a L-Drago II tem borracha', async () => { // claude---(beys-lote-b)
+  it('os 40 contornos gerados carregam; só a L-Drago II tem borracha', async () => { // claude---(beys-lote-b)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros.filter((e) => e.startsWith('data/contornos/'))).toEqual([]);
     expect([...dados.contornos.keys()].sort()).toEqual([
@@ -24,19 +24,20 @@ describe('dados reais do slice', () => {
       'tr-105', 'tr-145', 'tr-c145', 'tr-d125', 'tr-df145', 'tr-h145', 'tr-lw105', 'tr-t125', 'tr-w105',
       // claude---(beys-lote-b)
       'cw-aquario', 'cw-destroyer', 'cw-horuseus', 'cw-kerbecs', 'cw-lacerta',
-      'mw-hades', 'mw-thermal', 'mw-vulcan',
+      'mw-gravity', 'mw-hades', 'mw-thermal', 'mw-vulcan',
       'tr-100', 'tr-ad145', 'tr-bd145', 'tr-wa130',
     ].sort());
     expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id)).toEqual(['cw-l-drago-ii']);
   });
 
-  it.skipIf(!prontas)('carrega sem erros e os 13 beys compilam dentro das faixas físicas', async () => { // claude---(beys-lote-b)
+  it.skipIf(!prontas)('carrega sem erros e os 15 beys compilam dentro das faixas físicas', async () => { // claude---(beys-lote-b)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros).toEqual([]);
     expect([...dados.beys.keys()].sort()).toEqual([ // claude---(earth-eagle)
       'dark-bull-h145sd', 'dark-wolf-df145fs', 'earth-eagle-145wd', 'flame-libra-t125es', 'flame-sagittario-c145s', 'galaxy-pegasus-w105r2f',
       'meteo-l-drago-lw105lf', 'ray-unicorno-d125cs', 'rock-leone-145wb', 'storm-pegasus-105rf',
       'storm-aquario-100hf-s', 'thermal-lacerta-wa130hf', 'vulcan-horuseus-145d', // claude---(beys-lote-b)
+      'gravity-destroyer-ad145wd', 'hades-kerbecs-bd145ds',
     ].sort());
 
     const linhas = ['bey | m g | I3 kg·m² | I1 kg·m² | l mm | raio mm | base mm'];
@@ -62,9 +63,13 @@ describe('dados reais do slice', () => {
     for (const { spec, somaPecas } of casos) {
       expect(Math.abs(spec.massa - somaPecas) * 1000).toBeLessThan(0.01);
       expect(spec.massa * 1000).toBeGreaterThan(34);
-      expect(spec.massa * 1000).toBeLessThan(41);
+      // claude---(beys-lote-b) tetos de dado (não de física), subidos com o OK do dono (03-10-2026) para os pesados da saga
+      // Metal: o Hades Kerbecs BD145DS soma 52,8 g pela Fandom (Fusion Wheel - Hades 39,6; Spin Track - Boost Disk 145 8;
+      // Energy Ring - Kerbecs 3,5; Face Bolt - Kerbecs 1; Performance Tip - Defense Spike 0,7) e dá I3 1,73e-5. Teto de
+      // 60 g (era 41) e de I3 2,0e-5 (era 1,5e-5): ~14% de folga sobre o Hades; o I3 de um bey de 60 g com o raio dele seria 1,96e-5.
+      expect(spec.massa * 1000).toBeLessThan(60);
       expect(spec.I3).toBeGreaterThan(6e-6);
-      expect(spec.I3).toBeLessThan(1.5e-5);
+      expect(spec.I3).toBeLessThan(2.0e-5);
       expect(spec.I1).toBeGreaterThan(3e-6);
       expect(spec.I1).toBeLessThan(1.2e-5);
       expect(mm(spec.l)).toBeGreaterThan(14);
