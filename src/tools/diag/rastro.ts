@@ -15,6 +15,7 @@ import { resolverContatos } from '../../sim/impulsos.ts';
 import type { ContatoImpulso } from '../../sim/impulsos.ts';
 import { fatoresContensou } from '../../sim/contensou.ts';
 import { MODELOS } from '../../sim/tips/index.ts';
+import { fracaoCentroPressao } from '../../sim/tips/disco.ts'; // claude---(ponta-johnson)
 import type { Mundo } from '../../sim/mundo.ts';
 import { passo, fundoDaPonta, DT, GRAVIDADE } from '../../sim/mundo.ts';
 import type { Arena } from '../../sim/arena.ts';
@@ -133,7 +134,7 @@ export function rastrearTick(m: Mundo, arena: Arena): Tick {
     const noCorpo = rotate(conj(c.q), rA);
     const s = len(sub(n0, scale(u, dot(n0, u))));
     ponta = {
-      t: c.spec.ponta.forma === 'bola' || c.spec.ponta.forma === 'afiada' ? NaN : Math.min(1, s / Math.sin(c.spec.ponta.anguloTransicao)),
+      t: c.spec.ponta.forma === 'bola' || c.spec.ponta.forma === 'afiada' ? NaN : fracaoCentroPressao(c.spec.ponta, c.spec.massa, s), // claude---(ponta-johnson)
       desloc: rt(offset), deslocMod: len(tang(offset)), bordaX: offset.x, bordaZ: offset.z,
       corpoRaio: Math.hypot(noCorpo.x, noCorpo.z), corpoAltura: noCorpo.y,
       desliz: rt(vsPre), deslizMod, deCm: rt(tang(vPre)),

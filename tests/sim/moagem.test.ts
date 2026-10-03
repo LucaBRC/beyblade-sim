@@ -8,12 +8,15 @@
 // horizontal nas faixas de cima e de baixo (a face vertical do dente; antes 60° pelo raio 0 de fora do contorno), o
 // ponto único em fase 1 a 0,2 e 0,5 N leva um coice de dente e os dois se afastam de 44 para ~124 mm (116 e 167 ticks
 // com impulso em 2000; no manifold, 385 a 921). Achado registrado, fora do escopo: com a normal de 60° ele não aparecia.
+// claude---(ponta-johnson) Cena trocada de novo (03-10, OK do dono): com a lei de Johnson (θt = N/(4a²E*)) os dentes a
+// 0,2 N descolam no cone e a cena deixa de moer (682/622 → 47/41 ticks com impulso); a 0,5 N dá 309/252. O piso de 200
+// não mudou: o teste confere que a cena mói, não a força.
 import { describe, it, expect } from 'vitest';
 import { rodarMoagem } from './apoio-manifold.ts';
 
 describe('moagem (medida)', () => {
   it('dois beys apertados por 1 s: registra o desvio-padrão da penetração com e sem warm start', () => {
-    const cenas = [[1, 0], [1, 1], [2, 0], [2, 1]] as const, fracas = [[0.2, 0], [0.2, 1], [0.5, 0], [0.5, 1]] as const;
+    const cenas = [[1, 0], [1, 1], [2, 0], [2, 1]] as const, fracas = [[0.5, 0], [0.5, 1]] as const; // claude---(ponta-johnson)
     const medir = (contato: Parameters<typeof rodarMoagem>[0], cs: readonly (readonly [number, number])[] = cenas) =>
       cs.map(([F, fase]) => rodarMoagem(contato, F, fase));
     const sem = medir({}), com = medir({ warmStart: true }), um = medir({ manifold: false, warmStart: false });
@@ -21,6 +24,6 @@ describe('moagem (medida)', () => {
     for (const r of [...sem, ...com, ...um, ...semFraca, ...comFraca]) expect(r.ticksComImpulso).toBeGreaterThan(200);
     const fmt = (rs: typeof sem) => rs.map((r) => `${r.dp.toFixed(1)}/${r.dpDelta.toFixed(1)}`).join(' ');
     process.stdout.write(`[moagem] dp/dpΔ µm. Um ponto: ${fmt(um)} | manifold: ${fmt(sem)} | manifold + warm start: ${fmt(com)}` +
-      ` | F 0,2/0,5 N, manifold: ${fmt(semFraca)} | manifold + warm start: ${fmt(comFraca)}\n`);
+      ` | F 0,5 N, manifold: ${fmt(semFraca)} | manifold + warm start: ${fmt(comFraca)}\n`);
   });
 });

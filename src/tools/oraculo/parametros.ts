@@ -7,6 +7,7 @@ import { compilarBey } from '../../content/compilar-bey.ts';
 import { contornoDeCilindros } from '../../content/contorno-bey.ts';
 import type { Dados } from '../../content/carregar.ts';
 import type { BeySpec, PontaSpec } from '../../sim/bey-spec.ts';
+import { GRAVIDADE } from '../../sim/mundo.ts'; // claude---(ponta-johnson)
 
 export const BEY_DO_ORACULO = 'storm-pegasus-105rf';
 
@@ -55,6 +56,12 @@ export function corpoDoOraculo(dados: Dados): CorpoDoOraculo {
 /** O que vai para o oraculo/parametros.json. */
 export const parametrosDoOraculo = (dados: Dados) => ({ bey: BEY_DO_ORACULO, corpo: corpoDoOraculo(dados), cenarios: CENARIOS });
 
+// claude---(ponta-johnson) a lei antiga da ponta plana, t = s/sen θt, é a de agora (t = k·s/(m·g·a), src/sim/tips/disco.ts)
+// com k = a·m·g/sen θt: os cenários do oráculo ficam com a mesma ponta de antes
+/** Rigidez de inclinação que reproduz um ângulo de transição antigo θt (rad), para a ponta de raio a e o corpo de massa m. */
+export const rigidezEquivalente = (a: number, massa: number, anguloTransicao: number): number =>
+  (a * massa * GRAVIDADE) / Math.sin(anguloTransicao);
+
 /** Spec com o corpo do oráculo, sem ar, sem quique na ponta, com a ponta dada. */
 export function specDoOraculo(corpo: CorpoDoOraculo, ponta: Partial<PontaSpec> & Pick<PontaSpec, 'forma' | 'raio' | 'atrito'>,
   sentido: 1 | -1 = 1): BeySpec {
@@ -68,7 +75,8 @@ export function specDoOraculo(corpo: CorpoDoOraculo, ponta: Partial<PontaSpec> &
     ar: { c: 0 }, // claude---(oraculo-mujoco) sem ar (formato do ar geométrico)
     restituicao: 0,
     ponta: {
-      raioGiro: 0, anguloTransicao: (2 * Math.PI) / 180, solta: false, atritoInterno: 0, raioInterno: 0,
+      raioGiro: 0, solta: false, atritoInterno: 0, raioInterno: 0,
+      rigidezInclinacao: rigidezEquivalente(ponta.raio, corpo.massa, (2 * Math.PI) / 180), // claude---(ponta-johnson) os 2° de antes
       ...ponta,
     },
   };

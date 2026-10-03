@@ -30,8 +30,12 @@ export interface PontaSpec {
   readonly atrito: number;
   /** raio efetivo do atrito de giro (torque máx = atrito·N·raioGiro). Na flat é o valor de borda. m */
   readonly raioGiro: number;
-  /** flat/borracha: inclinação em que o apoio passa do disco inteiro para a borda. rad */
-  readonly anguloTransicao: number;
+  // claude---(ponta-johnson) substitui o anguloTransicao (mistura linear até 2°)
+  /**
+   * flat/borracha: rigidez de inclinação da face, k = (4/3)·E*·a³ (punção plana circular inclinada; Johnson 1985, cap. 5).
+   * O centro de pressão fica a e = min(a, k·s/(m·g)) do eixo (s: seno da inclinação). N·m/rad. Bola e afiada: não usam.
+   */
+  readonly rigidezInclinacao: number;
   /** ponta que gira solta (ES) num eixo interno */
   readonly solta: boolean;
   /**

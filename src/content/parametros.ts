@@ -39,7 +39,7 @@ export interface Parametro {
 const UNIDADES: Record<string, string> = {
   massa: 'kg', raio: 'm', raioGiro: 'm', raioInterno: 'm', altura: 'm', flancoDentro: 'm', flancoFora: 'm', alturaDaRoda: 'm', margemFora: 'm', // claude---(crista-ressalto)
   atrito: '1', atritoInterno: '1', restituicao: '1', escoamento: 'm/s', arFormato: '1', escala: '1',
-  anguloTransicaoFlat: 'rad', lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1',
+  lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1', // claude---(ponta-johnson) sem anguloTransicaoFlat
   pontosRingOut: 'pontos', pontosSleepOut: 'pontos', pontosParaVencer: 'pontos',
   E: 'Pa', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', // claude---(f2b-ligar) contato macio
 };
@@ -157,7 +157,6 @@ export function listarParametros(dados: Dados): Parametro[] {
   if (f) {
     add('fisica.arFormato', f.arFormato, 'fisica', 'data/fisica.ts', 'arFormato');
     add('fisica.restituicao', f.restituicao, 'fisica', 'data/fisica.ts', 'restituicao');
-    add('fisica.anguloTransicaoFlat', f.anguloTransicaoFlat, 'fisica', 'data/fisica.ts', 'anguloTransicaoFlat');
     // o giro do lançador mora em data/arcade.ts (fisica.ts aponta para ele); a chave do tuning continua a de fisica
     if (dados.arcade) add('fisica.lancadorRpm', f.lancadorRpm, 'arcade', 'data/arcade.ts', 'lancadorRpm', ['arcade.lancador.rpmMax']);
     else add('fisica.lancadorRpm', f.lancadorRpm, 'fisica', 'data/fisica.ts', 'lancadorRpm');

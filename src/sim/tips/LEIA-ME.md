@@ -30,3 +30,11 @@ Rodada 2: cada amostra é uma consulta só ao chão (`amostrarChao`: altura e no
 sem alocar); replays iguais bit a bit. Micro-bench de `disco.contato` em 6 742 poses de dois duelos (máquina carregada, medianas
 de 9 repetições intercaladas): antigo 0,33 µs, rodada 1 5,70 µs, rodada 2 4,13 µs. A normal sem a tangente do giro tem guarda:
 se quase toda a normal do chão estiver na tangente (|resto|² ≤ 1e-12, só em chão degenerado), vale a normal crua.
+<!-- claude---(ponta-johnson) -->
+Transição face → borda (`disco.ts`, `fracaoCentroPressao`): a face é uma punção plana circular rígida inclinada sobre um
+semi-espaço elástico (Johnson 1985, Contact Mechanics, cap. 5). M = k·θ com k = (4/3)·E*·a³ (`PontaSpec.rigidezInclinacao`,
+do content: E* do par material da ponta × estádio, `src/content/rigidez-ponta.ts`). O ponto vai do centro ao ponto tocado
+em e/a, com e = min(a, k·s/(m·g)); s é a falta de apoio (no plano, o seno da inclinação). Exato até a face descolar
+(e = a/3, θt = N/(4·E*·a²)); daí ao teto, linear (aproximação). O raio do contato vai de a a raioGiro/(2/3) em e/a, sem
+degrau. Plástico duro: e = a com s ~ 2e-5; RF (borracha): com s ~ 4e-3 (~0,25°). O k e o braço da borda usam o mesmo
+`raio`. O cone rápido de ~4,7° (sen θ* = (I1/I3)·a/l) é física da quina rígida e fica.

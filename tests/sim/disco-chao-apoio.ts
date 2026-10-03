@@ -11,11 +11,12 @@ import { criarCorpo, eixo } from '../../src/sim/corpo.ts';
 import type { Corpo } from '../../src/sim/corpo.ts';
 import type { ContatoPonta } from '../../src/sim/tips/tipo.ts';
 import { GIRO_PURO } from '../../src/sim/contensou.ts';
+import { GRAVIDADE } from '../../src/sim/mundo.ts'; // claude---(ponta-johnson)
 import { specTeste } from './apoio.ts';
 
 /** O disco.contato de antes da trilha disco-chao (normal e altura no centro, plano tangente dali). */
 export function discoAntigo(c: Corpo, chao: Chao): ContatoPonta | null {
-  const { raio: a, raioGiro, anguloTransicao } = c.spec.ponta;
+  const { raio: a, raioGiro, rigidezInclinacao } = c.spec.ponta;
   const u = eixo(c);
   const centro = sub(c.p, scale(u, c.spec.l));
   const n = chao.normal(centro.x, centro.z);
@@ -25,7 +26,8 @@ export function discoAntigo(c: Corpo, chao: Chao): ContatoPonta | null {
   const noChao = v(centro.x, chao.altura(centro.x, centro.z), centro.z);
   const profundidade = -dot(sub(add(centro, paraBorda), noChao), n);
   if (profundidade <= 0) return null;
-  const t = Math.min(1, s / Math.sin(anguloTransicao));
+  // claude---(ponta-johnson) a mesma lei de apoio do disco.ts de agora (o teste confere a busca do fundo, não a mistura)
+  const t = Math.min(1, (rigidezInclinacao * s) / (c.spec.massa * GRAVIDADE * a));
   const raioContato = a * (1 - t) + (raioGiro / GIRO_PURO.uniforme) * t;
   return { ponto: add(centro, scale(paraBorda, t)), normal: n, profundidade, raioGiro: GIRO_PURO.uniforme * raioContato, raioContato, pressao: 'uniforme' };
 }

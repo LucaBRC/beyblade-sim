@@ -78,12 +78,12 @@ export interface Fisica {
   /** multiplicador do arrasto de disco liso (lâminas e borda), ≥ 1 */ // claude---(ar-geometrico)
   readonly arFormato: Valor;
   readonly restituicao: Valor;
-  readonly anguloTransicaoFlat: Valor;
+  // claude---(ponta-johnson) anguloTransicaoFlat aposentado: a ponta plana usa a elasticidade (rigidez-ponta.ts)
   readonly lancadorRpm: Valor;
   // claude---(content-1b) coeficientes por par de materiais (bey × bey e roda × estádio)
   readonly materiais: Readonly<Record<ChavePar, ParMaterial>>;
   // claude---(f2b-ligar) contato macio (borracha × ABS e × zamak): ausentes = todos os pares rígidos
-  /** módulo de Young (Pa) e Poisson de cada material */
+  /** módulo de Young (Pa) e Poisson de cada material. claude---(ponta-johnson) a ponta plana precisa dela (k da inclinação) */
   readonly elasticidade?: Readonly<Record<Material, Elasticidade>>;
   readonly contatoMacio?: ContatoMacio;
 }

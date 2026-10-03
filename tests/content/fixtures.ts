@@ -1,6 +1,6 @@
 // claude---(content-fixtures-teste)
 // Conjunto mínimo válido em memória: cilindros analíticos no lugar das malhas reais.
-import { bey, clearWheel, estadio, face, faixa, faixaGraus, faixaMm, fisica, fonte, g, metalWheel, mm, num, tip, track } from '../../src/content/autoria.ts';
+import { bey, clearWheel, estadio, face, faixa, faixaMm, fisica, fonte, g, metalWheel, mm, num, tip, track } from '../../src/content/autoria.ts'; // claude---(ponta-johnson) sem faixaGraus
 import type { Geometria } from '../../src/content/formatos-gerados.ts';
 
 const F = fonte('medicao', 'teste');
@@ -70,12 +70,16 @@ export function modulosMinimos(): Record<string, unknown> {
   const e = fonte('estimativa', 'teste');
   m['/data/fisica.ts'] = mod(fisica({
     arFormato: faixa(1, 8, e), restituicao: faixa(0.1, 0.4, e),
-    anguloTransicaoFlat: faixaGraus(1, 3, e), lancadorRpm: faixa(400, 600, e),
+    lancadorRpm: faixa(400, 600, e),
     // claude---(content-1b)
     materiais: {
       'metal-metal': par(0.2, 0.5, 0.3, 0.7), 'metal-plastico': par(0.2, 0.45, 0.3, 0.6),
       'metal-borracha': par(0.6, 1.2, 0.1, 0.4), 'plastico-plastico': par(0.25, 0.5, 0.3, 0.6),
       'plastico-borracha': par(0.6, 1.2, 0.1, 0.4), 'borracha-borracha': par(0.6, 1.2, 0.1, 0.4),
+    },
+    // claude---(ponta-johnson) a rigidez de inclinação da ponta plana sai do E* do par ponta × estádio
+    elasticidade: {
+      plastico: { E: num(3e9, F), nu: num(0.4, F) }, borracha: { E: num(6e6, F), nu: num(0.5, F) }, metal: { E: num(90e9, F), nu: num(0.3, F) },
     },
   }));
   return m;

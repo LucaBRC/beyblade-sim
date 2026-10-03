@@ -4,12 +4,13 @@
 // F/(μN) = m·|Δv|/(dt·μN) e M/(μN·a) = |ΔL_vertical|/(dt·μN·a), com N do próprio tick.
 // Média numa janela em que u anda menos que derivaMax. O ângulo de transição vai para 45° para a
 // ponta ficar no modelo de disco cheio (o pião inclina um pouco com o atrito no pé).
+// claude---(ponta-johnson) os 45° entram como a rigidez de inclinação equivalente (rigidezEquivalente, parametros.ts)
 
 import { v as vetor } from '../../core/vec3.ts';
 import { criarChaoPlano } from '../../sim/chao.ts';
 import { eixo, giro, inercia } from '../../sim/corpo.ts';
 import { criarMundo, enfileirar, passo, DT } from '../../sim/mundo.ts';
-import { CENARIOS, specDoOraculo } from './parametros.ts';
+import { CENARIOS, specDoOraculo, rigidezEquivalente } from './parametros.ts'; // claude---(ponta-johnson)
 import type { CorpoDoOraculo } from './parametros.ts';
 
 export interface PontoContensou {
@@ -26,7 +27,7 @@ export interface PontoContensou {
 export function nossoContensouPonto(corpo: CorpoDoOraculo, u: number, v: number, omega: number = CENARIOS.contensou.omega): PontoContensou {
   const C = CENARIOS.contensou;
   const a = C.raio;
-  const spec = specDoOraculo(corpo, { forma: 'flat', raio: a, atrito: C.atrito, raioGiro: (2 / 3) * a, anguloTransicao: Math.PI / 4 });
+  const spec = specDoOraculo(corpo, { forma: 'flat', raio: a, atrito: C.atrito, raioGiro: (2 / 3) * a, rigidezInclinacao: rigidezEquivalente(a, corpo.massa, Math.PI / 4) });
   const m = criarMundo({ chao: criarChaoPlano(), beys: [spec], semente: 1 });
   enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0, direcao: 0, velocidade: 0, omega: C.omega, alturaQueda: 0 } });
   const c = m.corpos[0]!;

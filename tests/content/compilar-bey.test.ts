@@ -52,7 +52,8 @@ describe('compilarBey', () => {
     expect(s.ponta.raio).toBeCloseTo(0.003, 12);
     expect(s.ponta.atrito).toBeCloseTo(0.275, 12);
     expect(s.ponta.raioGiro).toBeCloseTo(0.0003, 12);
-    expect(s.ponta.anguloTransicao).toBeCloseTo((2 * Math.PI) / 180, 12);
+    // claude---(ponta-johnson) k = (4/3)·E*·a³, E* do par plástico × plástico da fixture (E 3 GPa, ν 0,4)
+    expect(s.ponta.rigidezInclinacao).toBeCloseTo((4 / 3) * (3e9 / (2 * (1 - 0.16))) * 0.003 ** 3, 9);
     expect(s.ponta.solta).toBe(false);
     // claude---(ar-geometrico) c = 1,935·ρ·√ν·r⁴·arFormato, r = 23 mm, arFormato = √8 (média geométrica de [1, 8]); detalhes em arrasto-ar.test.ts
     expect(s.ar.c).toBeCloseTo(1.935 * 1.204 * Math.sqrt(1.516e-5) * 0.023 ** 4 * Math.sqrt(8), 18);

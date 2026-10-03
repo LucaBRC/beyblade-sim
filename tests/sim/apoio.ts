@@ -3,9 +3,15 @@
 
 import type { BeySpec, PontaSpec } from '../../src/sim/bey-spec.ts';
 import { contornoDeCilindros } from '../../src/content/contorno-bey.ts';
+import { moduloEfetivoPonta } from '../../src/content/rigidez-ponta.ts'; // claude---(ponta-johnson)
+import fisica from '../../data/fisica.ts'; // claude---(ponta-johnson)
+
+// claude---(ponta-johnson) E* do plástico × plástico do data/fisica.ts (meio das faixas, sem tuning): ~1,73 GPa
+const E_PLASTICO = moduloEfetivoPonta(fisica, 'flat', {});
 
 export function specTeste(sobre: Partial<Omit<BeySpec, 'ponta'>> & { ponta?: Partial<PontaSpec> } = {}): BeySpec {
   const { ponta, ...resto } = sobre;
+  const raio = ponta?.raio ?? 0.0005; // claude---(ponta-johnson) o k padrão sai do raio já trocado: k = (4/3)·E*·a³
   return {
     id: 'teste',
     nome: 'Teste',
@@ -24,7 +30,7 @@ export function specTeste(sobre: Partial<Omit<BeySpec, 'ponta'>> & { ponta?: Par
       raio: 0.0005,
       atrito: 1,
       raioGiro: 0,
-      anguloTransicao: (2 * Math.PI) / 180,
+      rigidezInclinacao: (4 / 3) * E_PLASTICO * raio * raio * raio, // claude---(ponta-johnson)
       solta: false,
       atritoInterno: 0,
       raioInterno: 0,

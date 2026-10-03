@@ -35,7 +35,7 @@ const f = (x: number, d = 1) => (Number.isFinite(x) ? x.toFixed(d) : String(x));
 console.log(`${rotulo(carimbar())} ${bey}${variante === 'dado' ? '' : ` [${variante}]`}${centro15 ? ' [do centro a 15°]' : ''} semente ${semente}, janela ${f(de * DT, 2)}–${f(ate * DT, 2)} s, ` +
   `${ticks.length} ticks; hash igual ao rodarSolo: ${mesmo}; I3 ${spec.I3.toExponential(3)} kg·m², m ${(spec.massa * 1000).toFixed(1)} g, ` +
   `ponta ${spec.ponta.forma} a ${(spec.ponta.raio * 1000).toFixed(3)} mm μ ${spec.ponta.atrito.toFixed(2)} raioGiro ${(spec.ponta.raioGiro * 1000).toFixed(3)} mm ` +
-  `transição ${f((spec.ponta.anguloTransicao * 180) / Math.PI, 2)}°`);
+  `k ${f(spec.ponta.rigidezInclinacao, 3)} N·m/rad`); // claude---(ponta-johnson) no lugar do ângulo de transição
 if (!mesmo) throw new Error('a corrida do diagnóstico não é a do rodarSolo');
 
 if (cada > 0) {
