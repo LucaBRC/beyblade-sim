@@ -22,22 +22,24 @@ export interface PecasDoContorno {
   readonly clearWheel: PecaDoContorno;
 }
 
-/** hR = base da roda acima do fundo da ponta; mwTopo = hR + altura da roda (m). */
-export interface AlturasDoContorno {
-  readonly hR: number;
-  readonly mwTopo: number;
+// claude---(pilha-assento) os deslocamentos vêm da pilha (content/pilha-bey.ts), não de uma regra fixa aqui
+/** Deslocamento em y (m) de cada peça, do quadro dela ao quadro do bey (y = 0 no fundo da ponta). */
+export interface DeslocamentosDoContorno {
+  readonly track: number;
+  readonly roda: number;
+  readonly clearWheel: number;
 }
 
 /**
  * Faixas do bey de baixo para cima, contíguas, de 1 mm (a última termina no topo).
- * Deslocamentos: track com o topo em hR, roda de metal com a base em hR, clear wheel centrada em mwTopo.
+ * Cada peça entra com o seu deslocamento (os da pilha de compilarBey). claude---(pilha-assento)
  * Em cada faixa e ângulo vale o maior raio entre as fatias das peças que a tocam, com o material dele.
  * Altura sem nenhuma peça: raio 0 e material `plastico` (o sim ignora raio 0; o material é só um valor válido).
  * Todas as peças com contorno gerado precisam ter o mesmo n; peça sem contorno vira cilindro nesse n.
  */
 export function contornoDoBey(
   pecas: PecasDoContorno,
-  alturas: AlturasDoContorno,
+  dy: DeslocamentosDoContorno,
   dados: Pick<Dados, 'contornos'>,
 ): FaixaContorno[] {
   const { track, roda, clearWheel } = pecas;
@@ -48,9 +50,9 @@ export function contornoDoBey(
   }
 
   const fatias = [
-    ...fatiasDaPeca(track, alturas.hR - track.geo.yMax, 'plastico', dados.contornos, n),
-    ...fatiasDaPeca(roda, alturas.hR - roda.geo.yMin, 'metal', dados.contornos, n),
-    ...fatiasDaPeca(clearWheel, alturas.mwTopo - (clearWheel.geo.yMin + clearWheel.geo.yMax) / 2, 'plastico', dados.contornos, n),
+    ...fatiasDaPeca(track, dy.track, 'plastico', dados.contornos, n),
+    ...fatiasDaPeca(roda, dy.roda, 'metal', dados.contornos, n),
+    ...fatiasDaPeca(clearWheel, dy.clearWheel, 'plastico', dados.contornos, n),
   ];
   const base = Math.min(...fatias.map((f) => f.y0));
   const topo = Math.max(...fatias.map((f) => f.y1));

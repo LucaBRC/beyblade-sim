@@ -12,6 +12,7 @@ import type { Vec3 } from '../core/vec3.ts';
 import type { Corpo } from './corpo.ts';
 import { aplicarImpulso, inversaInercia, velocidadeNoPonto } from './corpo.ts';
 import type { Preparado } from './impulsos.ts';
+import { RIGIDO, cfmMacio } from './macio.ts'; // claude---(f2b-ligar)
 
 /** determinante relativo abaixo disso: o subconjunto é singular demais (pontos redundantes), pula */
 const SINGULAR = 1e-9;
@@ -78,10 +79,13 @@ function resolverSistema(M: number[][], r: number[]): number[] | null {
  * Resolve a parte normal do grupo `ps` (mesmo par de corpos) e aplica a diferença. false: nenhum conjunto
  * serviu, e nada foi aplicado (o grupo fica com as passadas do laço).
  */
-export function resolverBloco(ps: readonly Preparado[], diag: DiagnosticoBloco = novoDiagnostico()): boolean {
+export function resolverBloco(todos: readonly Preparado[], diag: DiagnosticoBloco = novoDiagnostico()): boolean {
   diag.grupos++;
+  // claude---(f2b-ligar) o macio penetrando soma γ = cfmMacio na diagonal (no sistema e na checagem w ≥ 0):
+  // (K + Γ)·x = −c é o ponto fixo das passadas macias. O macio especulativo é rígido (RIGIDO, γ = 0)
+  const ps = todos;
   const n = ps.length;
-  const K = ps.map((pi) => ps.map((pj) => acoplamento(pi, pj)));
+  const K = ps.map((pi, i) => ps.map((pj, j) => (i === j && pi.mac !== RIGIDO ? acoplamento(pi, pj) + cfmMacio(pi.mac, pi.mn) : acoplamento(pi, pj))));
   const x0 = ps.map((p) => p.jn);
   // w = c + K·x, com c = vn − K·x0 − alvo
   const c = ps.map((p, i) => vn(p) - (K[i] as number[]).reduce((s, kij, j) => s + kij * (x0[j] as number), 0) - p.alvo);
@@ -113,7 +117,7 @@ export function resolverBloco(ps: readonly Preparado[], diag: DiagnosticoBloco =
 export function residuo(ps: readonly Preparado[]): number {
   let r = 0;
   for (const p of ps) {
-    const w = vn(p) - p.alvo;
+    const w = vn(p) - p.alvo + (p.mac !== RIGIDO ? cfmMacio(p.mac, p.mn) * p.jn : 0); // claude---(f2b-ligar) o γ·x do macio
     r = Math.max(r, p.jn > 0 ? Math.abs(w) : -w);
   }
   return r;

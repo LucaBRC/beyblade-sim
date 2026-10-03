@@ -12,6 +12,7 @@ const carregar = (extra: Record<string, unknown> = {}): Dados => {
 };
 
 // Valores esperados à mão: cada cilindro empilhado a partir de hR = 15 mm.
+// claude---(pilha-assento) pilha por assento: a clear wheel e a face descem até encostar (fundo no topo da de baixo)
 const hR = 0.015;
 const C = CILINDROS;
 const pecas = [
@@ -19,8 +20,8 @@ const pecas = [
   { c: C.tip, yc: C.tip.altura / 2 },
   { c: C.track, yc: hR - C.track.altura / 2 },
   { c: C.mw, yc: hR + C.mw.altura / 2 },
-  { c: C.cw, yc: hR + C.mw.altura }, // centro da cw no topo da roda
-  { c: C.face, yc: hR + C.mw.altura + C.cw.altura / 2 - C.face.altura / 2 }, // topo da face no topo da cw
+  { c: C.cw, yc: hR + C.mw.altura + C.cw.altura / 2 }, // fundo da cw no topo da roda
+  { c: C.face, yc: hR + C.mw.altura + C.cw.altura + C.face.altura / 2 }, // fundo da face no topo da cw
 ];
 const massa = (c: { gramas: number }) => c.gramas / 1000;
 const M = pecas.reduce((s, p) => s + massa(p.c), 0);

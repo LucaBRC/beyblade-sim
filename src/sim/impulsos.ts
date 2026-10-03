@@ -2,31 +2,29 @@
 // Laço único de impulsos sequenciais (estilo Box2D/Catto) para todos os contatos do tick: ponta × chão,
 // contorno × chão e bey × bey. Primeiro prepara todos (massas efetivas e velocidade-alvo, com o estado
 // do começo do tick); depois, em ITERACOES passadas, cada contato aplica normal → atrito de Coulomb em
-// disco (|jt| ≤ μ·jn) → atrito de giro (|js| ≤ μ·jn·raioGiro). Os impulsos são acumulados e limitados.
+// disco (|jt| ≤ μ·jn; em bloco, na métrica de K) → atrito de giro (|js| ≤ μ·jn·raioGiro). Os impulsos são acumulados e limitados.
 // claude---(contensou) na ponta, os dois limites vêm acoplados (Contensou): |jt| ≤ μ·jn·F̂(u) e |js| ≤ μ·jn·a·M̂(u),
 // com u calculado uma vez no preparar, com as velocidades do começo do tick (dentro das iterações o limite
 // perseguiria a si mesmo). Sem `contensou` (roda, contorno, bey × bey), F̂ = 1 e o raioGiro de sempre.
-// Com um contato só no chão, as contas são as mesmas do 1A, na mesma ordem (o portão é bit a bit).
-//
-// Velocidade-alvo na normal:
-//  - penetrando (profundidade ≥ 0): quique (restituição acima de 5 cm/s) ou correção de Baumgarte
-//    acima da folga, com a velocidade de correção limitada (não injeta energia num choque fundo);
-//  - especulativo (profundidade < 0, ainda há folga): pode aproximar até fechar a folga no tick; se
-//    vem rápido o bastante para fechar e quicar, quica já.
+// Com um contato só no chão, as contas são as mesmas do 1A, na mesma ordem, menos o atrito em bloco (claude---(f2b-ligar)):
+// com K tangente anisotrópica (ponta inclinada) ele muda bits; em pé no plano é bit a bit o grampo radial.
+// claude---(f2b-ligar) preparar, Preparado e constantes em preparar.ts; a passada em três partes exportadas
+// (normal, atrito, giro), para o teste de energia rodar o mesmo código.
 
-import { add, sub, scale, dot, cross, baseTangente } from '../core/vec3.ts';
+import { add, sub, scale, dot } from '../core/vec3.ts';
 import type { Vec3 } from '../core/vec3.ts';
 import type { Corpo } from './corpo.ts';
-import { aplicarImpulso, inversaInercia, omega, velocidadeNoPonto } from './corpo.ts';
-import { fatoresContensou } from './contensou.ts';
+import { omega } from './corpo.ts';
 import type { Pressao } from './contensou.ts';
+import { BETA, FOLGA, aplicar, preparar, velocidadeRelativa } from './preparar.ts';
+import type { Preparado } from './preparar.ts';
+import { atritoDisco } from './atrito-bloco.ts'; // claude---(f2b-ligar)
+import { restituir } from './restituir.ts'; // claude---(f2b-ligar)
+import { impulsoNormalMacio } from './macio.ts'; // claude---(f2b-ligar)
+import type { DescricaoMacia } from './materiais.ts';
+export type { Preparado } from './preparar.ts'; // claude---(f2b-ligar) o bloco.ts e o warm-start.ts importam daqui
 
 const ITERACOES = 4;
-const BETA = 0.2;
-const FOLGA = 0.00002;
-const LIMIAR_QUIQUE = 0.05;
-/** teto da velocidade de correção da penetração, m/s */
-const CORRECAO_MAXIMA = 1;
 
 export interface ContatoImpulso {
   readonly a: Corpo;
@@ -53,100 +51,48 @@ export interface ContatoImpulso {
   // claude---(contensou)
   /** ponta: raio do contato (m), pressão e teto do raio de giro (ponta solta). Liga o atrito de Contensou */
   readonly contensou?: { readonly raio: number; readonly pressao: Pressao; readonly tetoGiro: number };
+  // claude---(f2b-ligar)
+  /** par macio (borracha × ABS ou zamak): mola-amortecedor na normal (soft step); sem = rígido, como antes */
+  readonly macio?: DescricaoMacia;
+  /** claude---(f2b-ligar) o par de corpos tem algum ponto macio: nenhum ponto dele quica no especulativo (alvo s/h) */
+  readonly parMacio?: boolean;
 }
 
-export interface Preparado { // claude---(manifold) exportado para os ganchos (bloco.ts)
-  readonly k: ContatoImpulso;
-  readonly rA: Vec3;
-  readonly rB: Vec3;
-  readonly t1: Vec3;
-  readonly t2: Vec3;
-  readonly mn: number;
-  readonly m1: number;
-  readonly m2: number;
-  readonly mGiro: number;
-  /** velocidade-alvo na normal, m/s. claude---(manifold) mutável: o manifold limita o alvo dos pontos que separam (warm-start.ts) */
-  alvo: number;
-  /** F̂ (1 sem Contensou) e o raio de giro do tick (a·M̂, ou o raioGiro do contato) */ // claude---(contensou)
-  readonly fator: number;
-  readonly raioGiro: number;
-  jn: number;
-  j1: number;
-  j2: number;
-  js: number;
-}
-
-function velocidadeRelativa(p: Preparado): Vec3 {
-  const va = velocidadeNoPonto(p.k.a, p.rA);
-  return p.k.b ? sub(va, velocidadeNoPonto(p.k.b, p.rB)) : va;
-}
-
-function aplicar(p: Preparado, J: Vec3): void {
-  aplicarImpulso(p.k.a, p.rA, J);
-  if (p.k.b) aplicarImpulso(p.k.b, p.rB, scale(J, -1));
-}
-
-function preparar(k: ContatoImpulso, dt: number): Preparado {
-  const { a, b, normal: n } = k;
-  const rA = sub(k.ponto, a.p);
-  const rB = b ? sub(k.ponto, b.p) : rA;
-  const [t1, t2] = baseTangente(n);
-  const massaEfetiva = (d: Vec3): number => {
-    const ladoA = 1 / a.spec.massa + dot(d, cross(inversaInercia(a, cross(rA, d)), rA));
-    return b ? 1 / (ladoA + (1 / b.spec.massa + dot(d, cross(inversaInercia(b, cross(rB, d)), rB)))) : 1 / ladoA;
-  };
-  const giroA = dot(n, inversaInercia(a, n));
-  const mGiro = b ? 1 / (giroA + dot(n, inversaInercia(b, n))) : 1 / giroA;
-  const p: Preparado = {
-    k, rA, rB, t1, t2, mn: massaEfetiva(n), m1: massaEfetiva(t1), m2: massaEfetiva(t2), mGiro, alvo: 0,
-    fator: 1, raioGiro: k.raioGiro, jn: 0, j1: 0, j2: 0, js: 0,
-  };
-
-  const v0 = velocidadeRelativa(p);
-  const vn0 = dot(v0, n);
-  // claude---(contensou) u = |v tangente| / (|ω·n|·a), uma vez por tick
-  let fator = 1, raioGiro = k.raioGiro;
-  if (k.contensou) {
-    const tx = v0.x - n.x * vn0, ty = v0.y - n.y * vn0, tz = v0.z - n.z * vn0;
-    const w = b ? sub(omega(a), omega(b)) : omega(a);
-    const f = fatoresContensou(k.contensou.pressao, Math.sqrt(tx * tx + ty * ty + tz * tz), Math.abs(dot(w, n)) * k.contensou.raio);
-    fator = f.forca;
-    raioGiro = Math.min(k.contensou.raio * f.giro, k.contensou.tetoGiro);
-  }
-  // claude---(restituicao-velocidade) choque forte deforma e quica menos
-  const e = k.escoamento !== undefined && -vn0 > k.escoamento ? k.restituicao * (k.escoamento / -vn0) ** 0.25 : k.restituicao;
-  const quique = vn0 < -LIMIAR_QUIQUE ? -e * vn0 : 0;
-  const alvo = k.profundidade >= 0
-    ? k.correcaoNaPosicao ? quique : Math.max(quique, Math.min(CORRECAO_MAXIMA, (BETA / dt) * Math.max(0, k.profundidade - FOLGA)))
-    : quique > 0 && vn0 * dt < k.profundidade ? quique : k.profundidade / dt;
-  return { ...p, alvo, fator, raioGiro };
-}
-
-function passada(p: Preparado): void {
-  const { a, b, normal: n, atrito: mu } = p.k;
-  const novoJn = Math.max(0, p.jn + p.mn * (p.alvo - dot(velocidadeRelativa(p), n)));
-  aplicar(p, scale(n, novoJn - p.jn));
+/** Normal da passada: impulso acumulado ≥ 0 até a velocidade-alvo. claude---(f2b-ligar) com o soft step do ponto
+ * (RIGIDO: bit a bit o max(0, jn + mn·(alvo − vn)) de antes). */
+export function passadaNormal(p: Preparado): void {
+  const novoJn = impulsoNormalMacio(p.jn, p.mn, dot(velocidadeRelativa(p), p.k.normal), p.alvo, p.mac);
+  aplicar(p, scale(p.k.normal, novoJn - p.jn));
   p.jn = novoJn;
+}
 
+/** Atrito de Coulomb no disco |jt| ≤ μ·jn·F̂. claude---(f2b-ligar) em bloco: o j que minimiza a energia no disco, na
+ * métrica da K tangente inteira (Moreau 1988; atrito-bloco.ts); a projeção radial de antes criava energia com K
+ * anisotrópica. Com k12 = 0 (ou ruído) e m1 = m2, bit a bit o grampo radial. */
+export function passadaAtrito(p: Preparado): void {
   const vc = velocidadeRelativa(p);
-  let a1 = p.j1 - p.m1 * dot(vc, p.t1);
-  let a2 = p.j2 - p.m2 * dot(vc, p.t2);
-  const modulo = Math.sqrt(a1 * a1 + a2 * a2);
-  const limiteT = mu * p.jn * p.fator; // claude---(contensou) F̂ = 1 sem Contensou: o mesmo número de antes
-  if (modulo > limiteT) {
-    a1 *= limiteT / modulo;
-    a2 *= limiteT / modulo;
-  }
+  const limiteT = p.k.atrito * p.jn * p.fator; // claude---(contensou) F̂ = 1 sem Contensou: o mesmo número de antes
+  const [a1, a2] = atritoDisco(p.j1, p.j2, dot(vc, p.t1), dot(vc, p.t2), p.m1, p.m2, p.k12, limiteT);
   aplicar(p, add(scale(p.t1, a1 - p.j1), scale(p.t2, a2 - p.j2)));
   p.j1 = a1;
   p.j2 = a2;
+}
 
-  const limite = mu * p.jn * p.raioGiro; // claude---(contensou)
+/** Atrito de giro em torno da normal, |js| ≤ μ·jn·raioGiro. */ // claude---(f2b-ligar)
+export function passadaGiro(p: Preparado): void {
+  const { a, b, normal: n } = p.k;
+  const limite = p.k.atrito * p.jn * p.raioGiro; // claude---(contensou)
   const w = b ? sub(omega(a), omega(b)) : omega(a);
   const novoJs = Math.max(-limite, Math.min(limite, p.js - p.mGiro * dot(w, n)));
   a.L = add(a.L, scale(n, novoJs - p.js));
   if (b) b.L = sub(b.L, scale(n, novoJs - p.js));
   p.js = novoJs;
+}
+
+function passada(p: Preparado): void {
+  passadaNormal(p);
+  passadaAtrito(p);
+  passadaGiro(p);
 }
 
 /** Resolve os contatos juntos e devolve o impulso normal de cada um no passo, N·s.
@@ -157,15 +103,16 @@ export function resolverContatos(contatos: readonly ContatoImpulso[], dt: number
   if (inicio) preparados.forEach((p, i) => aquecer(p, inicio[i] ?? null)); // claude---(manifold)
   antes?.(preparados); // claude---(manifold)
   for (let it = 0; it < ITERACOES; it++) for (const p of preparados) passada(p);
+  restituir(preparados); // claude---(f2b-ligar) só age nos pares com ponto macio (salto > 0)
   if (fim) for (const p of preparados) fim.push({ jn: p.jn, jt: add(scale(p.t1, p.j1), scale(p.t2, p.j2)) }); // claude---(manifold)
   return preparados.map((p) => p.jn);
 }
 
-/** Correção de penetração na posição (contatos com correcaoNaPosicao): separa os dois ao longo da
+/** Correção de penetração na posição (contatos com correcaoNaPosicao, menos os macios): separa os dois ao longo da
  * normal, β da penetração acima da folga, dividido pelo inverso das massas. Chamar depois de integrar. */
 export function corrigirPosicoes(contatos: readonly ContatoImpulso[]): void {
   for (const k of contatos) {
-    if (!k.correcaoNaPosicao || k.profundidade <= FOLGA) continue;
+    if (!k.correcaoNaPosicao || k.profundidade <= FOLGA || k.macio) continue; // claude---(f2b-ligar) a penetração do macio é física
     const ia = 1 / k.a.spec.massa, ib = k.b ? 1 / k.b.spec.massa : 0;
     const d = (BETA * (k.profundidade - FOLGA)) / (ia + ib);
     k.a.p = add(k.a.p, scale(k.normal, d * ia));

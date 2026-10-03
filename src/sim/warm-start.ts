@@ -14,6 +14,7 @@ import type { ConfigContato } from './manifold.ts';
 import { resolverBloco, residuo, novoDiagnostico } from './bloco.ts';
 import type { DiagnosticoBloco } from './bloco.ts';
 import { velocidadeNoPonto } from './corpo.ts';
+import { RIGIDO } from './macio.ts'; // claude---(f2b-ligar)
 
 /** Pontos de um par no passo: contatos[inicio, fim) da lista do passo. */
 export interface Grupo {
@@ -113,7 +114,10 @@ export function resolverManifold(
   let preparados: readonly Preparado[] = [];
   const antes = (ps: readonly Preparado[]): void => {
     preparados = ps;
-    for (const [i, teto] of tetos) { const p = ps[i] as Preparado; p.alvo = Math.min(p.alvo, teto); }
+    for (const [i, teto] of tetos) {
+      const p = ps[i] as Preparado;
+      if (p.mac === RIGIDO) p.alvo = Math.min(p.alvo, teto); // claude---(f2b-ligar) o teto cortaria a mola no rebote
+    }
     for (const g of emBloco) resolverBloco(ps.slice(g.inicio, g.fim), diag);
   };
   const fim: Aquecimento[] = [];

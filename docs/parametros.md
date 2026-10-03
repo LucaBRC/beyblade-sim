@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **125** parâmetros (beys 42, materiais 15, estadio 50, fisica 3, regras 3, vfx 9, arcade 3).
+Total: **134** parâmetros (beys 42, materiais 24, estadio 50, fisica 3, regras 3, vfx 9, arcade 3).
 
 ## Beys e peças
 
@@ -62,6 +62,15 @@ Atrito, restituição e escoamento por par de materiais (`data/fisica.ts`): bey 
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
+| `fisica.contatoMacio.massaReferencia` | 0.0125 | kg | 12.5 g [5–20] | [0.005, 0.02] | estimativa: massa efetiva normal no ponto do choque bey × bey | `data/fisica.ts` | sim |
+| `fisica.contatoMacio.raioBorracha` | 0.0065 | m | 6.5 mm [3–10] | [0.003, 0.01] | estimativa: raio local da borracha da roda | `data/fisica.ts` | sim |
+| `fisica.contatoMacio.vReferencia` | 1.25 | m/s | — | [0.5, 2] | estimativa: velocidade relativa normal de um choque típico bey × bey | `data/fisica.ts` | sim |
+| `fisica.elasticidade.borracha.E` | 6500000 | Pa | — | [3600000, 9400000] | literatura: Gent 1958, Rubber Chem. Technol. 31:896 | `data/fisica.ts` | sim |
+| `fisica.elasticidade.borracha.nu` | 0.495 | – | — | [0.49, 0.5] | literatura: Gent & Lindley 1959, Proc. Inst. Mech. Eng. 173:111 | `data/fisica.ts` | sim |
+| `fisica.elasticidade.metal.E` | 90500000000 | Pa | — | [85000000000, 96000000000] | estimativa: AZoM "Grade Zamak 3": 96 GPa | `data/fisica.ts` | sim |
+| `fisica.elasticidade.metal.nu` | 0.285 | – | — | [0.27, 0.3] | literatura: AZoM "Grade Zamak 3" | `data/fisica.ts` | sim |
+| `fisica.elasticidade.plastico.E` | 2950000000 | Pa | — | [2000000000, 3900000000] | literatura: MakeItFrom ABS e POM-C | `data/fisica.ts` | sim |
+| `fisica.elasticidade.plastico.nu` | 0.385 | – | — | [0.35, 0.42] | estimativa: ABS e POM, fichas comerciais | `data/fisica.ts` | sim |
 | `fisica.materiais.borracha-borracha.atrito` | 0.9 | – | — | [0.6, 1.2] | literatura: atrito de Coulomb borracha × plástico/metal, seco | `data/fisica.ts` | sim |
 | `fisica.materiais.borracha-borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto; ordem de grandeza | `data/fisica.ts` | sim |
 | `fisica.materiais.metal-borracha.atrito` | 0.9 | – | — | [0.6, 1.2] | literatura: atrito de Coulomb borracha × plástico/metal, seco | `data/fisica.ts` | sim |

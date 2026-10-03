@@ -15,6 +15,18 @@ import type { Geometria } from '../src/content/formatos-gerados.ts';
 const num = (x: number): string => String(Number(x.toPrecision(12)));
 const vec = (o: Record<string, number>): string => `{ ${Object.entries(o).map(([k, v]) => `${k}: ${num(v)}`).join(', ')} }`;
 
+// claude---(pilha-assento) o perfil por célula vai junto (base64 numa linha por canal)
+function perfil(g: Geometria): string {
+  const p = g.perfil;
+  if (!p) return '';
+  return `
+  perfil: {
+    passoMm: ${num(p.passoMm)}, i0: ${p.i0}, j0: ${p.j0}, nx: ${p.nx}, nz: ${p.nz}, baseMm: ${num(p.baseMm)}, unidadeMm: ${num(p.unidadeMm)},
+    topo: '${p.topo}',
+    fundo: '${p.fundo}',
+  },`;
+}
+
 function codigo(g: Geometria): string {
   // claude---(massa-aberta) metodo, passoMm e malhaHash entram no arquivo
   return `// gerado por pipeline/medir-malhas.ts — não editar à mão
@@ -30,7 +42,7 @@ export default {
   yMax: ${num(g.yMax)},
   raioMax: ${num(g.raioMax)},
   metodo: '${g.metodo}',${g.passoMm === undefined ? '' : `\n  passoMm: ${num(g.passoMm)},`}
-  malhaHash: '${g.malhaHash}',
+  malhaHash: '${g.malhaHash}',${perfil(g)}
 } satisfies Geometria;
 `;
 }

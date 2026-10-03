@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { ACERVO } from '../../pipeline/fontes.ts';
 import { manifestoDoBey, idsDosBeys } from '../../pipeline/manifesto-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
-import { resolver } from '../../src/content/carregar.ts';
+import { pilhaDoBey } from '../../src/content/pilha-bey.ts'; // claude---(pilha-assento)
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const temAcervo = existsSync(ACERVO);
@@ -26,6 +26,7 @@ describe('scripts dos modelos', () => {
 });
 
 describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
+  // claude---(pilha-assento) a altura esperada é a da pilha do content (pilhaDoBey), a mesma que compilarBey usa
   it('as 5 peças, na ordem e na altura de compilar-bey.ts, para os 4 beys', async () => {
     const dados = await carregarDadosNode();
     const ids = idsDosBeys();
@@ -37,14 +38,10 @@ describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
         return { id: peca.geometria, geo: dados.geometrias.get(peca.geometria)! };
       };
       const p = bey.pecas;
-      const ponta = g('tips', p.tip), track = g('tracks', p.track), mw = g('metalWheels', p.metalWheel);
-      const cw = g('clearWheels', p.clearWheel), face = g('faces', p.face);
-      const hR = resolver(bey.alturaDaRoda, `${id}.alturaDaRoda`, dados.tuning);
-      const mwTopo = hR + (mw.geo.yMax - mw.geo.yMin);
-      const cwTopo = mwTopo + (cw.geo.yMax - cw.geo.yMin) / 2;
+      const dy = pilhaDoBey(id, dados);
       const esperado = [
-        [ponta.id, -ponta.geo.yMin], [track.id, hR - track.geo.yMax], [mw.id, hR - mw.geo.yMin],
-        [cw.id, mwTopo - (cw.geo.yMin + cw.geo.yMax) / 2], [face.id, cwTopo - face.geo.yMax],
+        [g('tips', p.tip).id, dy.ponta], [g('tracks', p.track).id, dy.track], [g('metalWheels', p.metalWheel).id, dy.roda],
+        [g('clearWheels', p.clearWheel).id, dy.clearWheel], [g('faces', p.face).id, dy.face],
       ] as const;
       const m = manifestoDoBey(id);
       expect(m.pecas.map((x) => x.id)).toEqual(esperado.map((e) => e[0]));
@@ -67,12 +64,13 @@ describe('glb gerado', () => {
       accessors: { min: number[]; max: number[] }[];
     };
     expect(j.nodes.map((x) => x.name).sort()).toEqual(['bo-rf', 'cw-pegasus', 'fo-pegasus', 'mw-storm', 'tr-105']);
-    // y no mundo da roda de metal = translação do nó + faixa do POSITION: base em hR = 15 mm, topo 8,12 mm acima.
+    // y no mundo da roda de metal = translação do nó + faixa do POSITION: a borda em hR = 15 mm e o cubo (yMin) 0,50 mm
+    // abaixo, em 14,5 mm (claude---(pilha-assento): hR da fonte = fundo da borda); topo 8,12 mm acima do cubo.
     const mw = j.nodes.find((x) => x.name === 'mw-storm')!;
     const acc = j.meshes[mw.mesh!]!.primitives.map((p) => j.accessors[p.attributes.POSITION]!);
     const y0 = Math.min(...acc.map((a) => a.min[1]!)) + (mw.translation?.[1] ?? 0);
     const y1 = Math.max(...acc.map((a) => a.max[1]!)) + (mw.translation?.[1] ?? 0);
-    expect(y0).toBeCloseTo(0.015, 5);
-    expect(y1).toBeCloseTo(0.015 + 0.0081, 4);
+    expect(y0).toBeCloseTo(0.0145, 5);
+    expect(y1).toBeCloseTo(0.0145 + 0.0081, 4);
   });
 });

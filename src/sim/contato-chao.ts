@@ -30,6 +30,7 @@ export function contatoDoContorno(c: Corpo, k: ContatoRoda, par: ParContato): Co
     a: c, b: null, ponto: k.ponto, normal: k.normal, profundidade: k.profundidade,
     atrito: par.atrito, restituicao: par.restituicao, raioGiro: 0,
     ...(par.escoamento === undefined ? {} : { escoamento: par.escoamento }), // claude---(restituicao-velocidade)
+    ...(par.macio ? { macio: par.macio } : {}), // claude---(f2b-ligar) borracha do contorno × estádio (ABS)
   };
 }
 

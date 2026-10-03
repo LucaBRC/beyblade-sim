@@ -65,6 +65,14 @@ describe('soft step (b2MakeSoft)', () => {
     expect(passoMacio(0, z, h)).toEqual(RIGIDO); // hertz == 0 no Box2D: rígido sem bias
   });
 
+  // claude---(f2b-ligar) caso fixo contra o b2MakeSoft do Box2D v3.1.1 (src/solver.h), números conferidos à parte
+  it('b2MakeSoft com ω = 2π·30, ζ = 0,7, h = 1/2000: a1 = 1,4942478; a2 = 0,1408295; a3 = 0,8765551', () => {
+    const w = 2 * Math.PI * 30, m = passoMacio(w, 0.7, 1 / 2000);
+    expect(w / m.taxaBias).toBeCloseTo(1.4942478, 6);
+    expect(m.escalaMassa / m.escalaImpulso).toBeCloseTo(0.1408295, 6);
+    expect(m.escalaImpulso).toBeCloseTo(0.8765551, 6);
+  });
+
   it('penetração de equilíbrio = m·g/k (1 e 4 passadas, com e sem warm start)', () => {
     const m = 0.04, k = 2.5e4, h = 1 / 2000, w = Math.sqrt(k / m);
     const mac = passoMacio(w, 0.5, h);

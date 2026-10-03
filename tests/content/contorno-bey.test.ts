@@ -11,6 +11,7 @@ import { fatiasDaPeca } from '../../src/content/contorno-peca.ts';
 import type { ContornoGerado } from '../../src/content/formatos-gerados.ts';
 import type { FaixaContorno } from '../../src/sim/bey-spec.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { pilhaDoBey } from '../../src/content/pilha-bey.ts'; // claude---(pilha-assento)
 import { CILINDROS, geometriaCilindro } from './fixtures.ts';
 
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
@@ -22,6 +23,12 @@ const pecasSinteticas = () => ({
   clearWheel: { id: C.cw.id, geo: geometriaCilindro(C.cw) },
 });
 const semContornos = { contornos: new Map<string, ContornoGerado>() };
+// claude---(pilha-assento) contornoDoBey recebe os deslocamentos; aqui, os do empilhamento sintético (track com o topo
+// em hR, roda com a base em hR, clear wheel centrada em mwTopo)
+const deslocamentos = (hR: number, mwTopo: number) => {
+  const p = pecasSinteticas();
+  return { track: hR - p.track.geo.yMax, roda: hR - p.roda.geo.yMin, clearWheel: mwTopo - (p.clearWheel.geo.yMin + p.clearWheel.geo.yMax) / 2 };
+};
 
 /** Fração dos ângulos com alguma amostra `borracha` (em qualquer faixa). */
 function fracaoComBorracha(faixas: readonly FaixaContorno[]): number {
@@ -36,7 +43,7 @@ describe('contornoDoBey: empilhamento (sintético)', () => {
   const mwTopo = hR + 0.006;
 
   it('sem contornos gerados cai nos cilindros de raioMax, em fatias de 1 mm contíguas', () => {
-    const f = contornoDoBey(pecasSinteticas(), { hR, mwTopo }, semContornos);
+    const f = contornoDoBey(pecasSinteticas(), deslocamentos(hR, mwTopo), semContornos);
     // da base da track (hR − 10,5 mm) ao topo da clear wheel (mwTopo + 1 mm)
     expect(f[0]!.y0).toBeCloseTo(hR - 0.0105, 12);
     expect(f.at(-1)!.y1).toBeCloseTo(mwTopo + 0.001, 12);
@@ -57,7 +64,7 @@ describe('contornoDoBey: empilhamento (sintético)', () => {
 
   it('altura sem nenhuma peça vira raio 0 com material plastico', () => {
     // clear wheel 3 mm acima da roda: a altura [hR + 6 mm, hR + 8 mm) fica vazia
-    const f = contornoDoBey(pecasSinteticas(), { hR, mwTopo: mwTopo + 0.003 }, semContornos);
+    const f = contornoDoBey(pecasSinteticas(), deslocamentos(hR, mwTopo + 0.003), semContornos);
     for (let i = 1; i < f.length; i++) expect(f[i]!.y0).toBe(f[i - 1]!.y1); // sem buracos na lista
     const vazias = f.filter((x) => x.raios.every((r) => r === 0));
     expect(vazias.length).toBeGreaterThanOrEqual(1);
@@ -71,7 +78,7 @@ describe('contornoDoBey: empilhamento (sintético)', () => {
       [C.mw.id, { id: C.mw.id, origem: 't', n: 128, faixas: faixa(128) }],
       [C.cw.id, { id: C.cw.id, origem: 't', n: 64, faixas: faixa(64) }],
     ]);
-    expect(() => contornoDoBey(pecasSinteticas(), { hR, mwTopo }, { contornos })).toThrow(/mesmo n/);
+    expect(() => contornoDoBey(pecasSinteticas(), deslocamentos(hR, mwTopo), { contornos })).toThrow(/mesmo n/);
   });
 
   it('um contorno gerado de n = 128 numa peça põe as outras (cilindro) em 128 amostras', () => {
@@ -81,7 +88,7 @@ describe('contornoDoBey: empilhamento (sintético)', () => {
       id: C.mw.id, origem: 't', n: 128,
       faixas: [{ y0: geo.yMin, y1: geo.yMax, raios }],
     }]]);
-    const f = contornoDoBey(pecasSinteticas(), { hR, mwTopo }, { contornos });
+    const f = contornoDoBey(pecasSinteticas(), deslocamentos(hR, mwTopo), { contornos });
     for (const x of f) {
       expect(x.raios).toHaveLength(128);
       expect(x.materiais).toHaveLength(128);
@@ -99,7 +106,7 @@ describe('contornoDoBey: beys reais', () => {
     expect(dados.erros).toEqual([]);
   });
 
-  /** Geometrias de cada peça e as alturas, como o compilarBey as acha. */
+  /** Geometrias de cada peça e a pilha, como o compilarBey as acha. claude---(pilha-assento) */
   function pecasDoBey(id: string) {
     const bey = dados.beys.get(id)!;
     const geo = (mapa: Map<string, { geometria: string }>, pid: string) => dados.geometrias.get(mapa.get(pid)!.geometria)!;
@@ -107,16 +114,16 @@ describe('contornoDoBey: beys reais', () => {
     const mw = geo(dados.metalWheels, bey.pecas.metalWheel);
     const cw = geo(dados.clearWheels, bey.pecas.clearWheel);
     const hR = resolver(bey.alturaDaRoda, `${id}.alturaDaRoda`, dados.tuning);
-    const mwTopo = hR + (mw.yMax - mw.yMin);
-    return { tr, mw, cw, hR, mwTopo, cwTopo: mwTopo + (cw.yMax - cw.yMin) / 2 };
+    const dy = pilhaDoBey(id, dados);
+    return { tr, mw, cw, hR, dy, topo: Math.max(mw.yMax + dy.roda, cw.yMax + dy.clearWheel) };
   }
 
   it('Storm Pegasus: faixas contíguas de 1 mm, de baixo da track ao topo da clear wheel', () => {
-    const { tr, mw, hR, cwTopo } = pecasDoBey('storm-pegasus-105rf');
+    const { tr, mw, hR, dy, topo } = pecasDoBey('storm-pegasus-105rf');
     const f = compilarBey('storm-pegasus-105rf', dados).contorno;
-    expect(f[0]!.y0).toBeCloseTo(hR - (tr.yMax - tr.yMin), 9);
+    expect(f[0]!.y0).toBeCloseTo(tr.yMin + dy.track, 9);
     expect(f[0]!.y0).toBeLessThan(hR);
-    expect(f.at(-1)!.y1).toBeCloseTo(cwTopo, 9);
+    expect(f.at(-1)!.y1).toBeCloseTo(topo, 9);
     for (let i = 1; i < f.length; i++) expect(f[i]!.y0).toBe(f[i - 1]!.y1);
     for (const x of f.slice(0, -1)) expect(x.y1 - x.y0).toBeCloseTo(0.001, 9);
     for (const x of f) {
@@ -147,9 +154,9 @@ describe('contornoDoBey: beys reais', () => {
     expect(fracao).toBeLessThan(0.85);
 
     // toda amostra borracha do bey tem, na clear wheel, uma faixa com borracha no mesmo ângulo e raio
-    const { mw, cw, mwTopo } = pecasDoBey(id);
+    const { mw, cw, dy: pilha } = pecasDoBey(id);
     expect(mw.id).not.toBe(cw.id);
-    const dy = mwTopo - (cw.yMin + cw.yMax) / 2;
+    const dy = pilha.clearWheel;
     const gerado = dados.contornos.get(cw.id)!;
     for (const x of f) {
       for (let k = 0; k < x.raios.length; k++) {

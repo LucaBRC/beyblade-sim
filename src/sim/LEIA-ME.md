@@ -3,6 +3,8 @@ Física do bey: corpo rígido a 2 kHz; contatos ponta × chão, contorno × chã
 num laço único de impulsos (`impulsos.ts`); rotação livre exata. Emite fatos (`lancou`, `parou`, `saiu`, `choque` e, se ligado, `contato`).
 <!-- claude---(contensou) -->
 Na ponta, o atrito de deslizar e o de girar são acoplados (Contensou, `contensou.ts`): girando muito mais rápido do que desliza, a ponta quase não freia a translação.
+<!-- claude---(f2b-ligar) -->
+Atrito de Coulomb em bloco (`atrito-bloco.ts`, Moreau 1988): na passada, o impulso tangente é o que minimiza a energia no disco |jt| ≤ μ·jn·F̂, na métrica da K tangente inteira (`Preparado.k12`). A projeção radial de antes criava energia com K anisotrópica (ponta inclinada, bey × bey). Em pé no plano é bit a bit a radial. O `preparar` mora em `preparar.ts`; a passada são três funções exportadas (`passadaNormal`, `passadaAtrito`, `passadaGiro`), e `tests/sim/atrito-energia.test.ts` roda as mesmas em cenas reais.
 Depende de: `core`. Nunca importa `three`, `content` nem `tools`. Só conhece os contratos (`bey-spec.ts`,
 `materiais.ts`, `arena.ts`, `comandos.ts`).
 Entrada só pela fila de comandos (`comandos.ts`); saída só por fatos e pelo estado lido.
@@ -35,6 +37,13 @@ Regras do manifold (rodada 3, claude---(manifold)):
   faixas a face real é horizontal e a normal sai a 60°. Nos 20 duelos P × L, 18% dos pontos com impulso
   estão no teto. A profundidade na normal ((r − ρ)·cos) é a mesma que o laço usa, então janela e solver
   concordam; a aproximação do degrau é do modelo de contato, não do manifold.
+- claude---(coice-falso) Normal do par bey × bey (`normal-contato.ts`, chamada por `contato-beys.ts` e
+  `manifold-beys.ts`): face de A (perfil a ±1,5 mm dos dois lados, ou a faixa colada quando o ±1,5 mm cai fora) dá
+  a normal de A; quina de A (o perfil acaba ali) contra face de P (as duas faixas coladas, por índice) dá a da face
+  de P, invertida, se tiver componente na radial de A (senão a de A); quina × quina dá a de A horizontal. Antes, o
+  raio 0 de fora do contorno dava uma rampa de 60° nas faixas de borda. Trocar a ordem dos corpos só troca o sinal
+  (`tests/sim/normal-par.test.ts`). Trigonometria a mais no caminho quente (para a Tarefa 10b): na quina de A, a
+  normal de P chama `normalComInclinacao` (`contorno.ts`: Math.cos, Math.sin e Math.hypot) uma vez a mais por ponto.
 - Warm start ligado: o cache entra no `hashMundo` (é estado entre ticks); desligado, o hash é o de antes.
 - Trigonometria nova no caminho quente (mesmo padrão do contato antigo; conferir no determinismo do navegador):
   `manifold-beys.ts` `grade` (Math.atan2 ×2, Math.cos, Math.sin e Math.hypot ×2 por amostra, como
