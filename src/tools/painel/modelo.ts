@@ -52,7 +52,9 @@ function dicaDe(p: Parametro, unidade: string, fator: number): string {
     [p.chave, ...p.aliases].join(' = '),
     `fonte: ${f ? `${f.tipo}: ${f.ref}${f.nota ? ` (${f.nota})` : ''}` : 'sem fonte no dado'}`,
     `origem: ${p.arquivo}`,
-    p.faixa ? `faixa: ${fmt(p.faixa.min * fator)} a ${fmt(p.faixa.max * fator)}${u}` : p.bloco === 'regras' ? 'número cru: só leitura' : 'medida única: só leitura',
+    p.faixa && p.faixa.max > p.faixa.min ? `faixa: ${fmt(p.faixa.min * fator)} a ${fmt(p.faixa.max * fator)}${u}`
+      : p.faixa ? `faixa sem folga (min = max = ${fmt(p.faixa.min * fator)}${u}): fixo, só leitura`
+      : p.bloco === 'regras' ? 'número cru: só leitura' : 'medida única: só leitura',
     `valor atual (SI): ${fmt(p.valor)} ${p.unidade === '1' ? '' : p.unidade}`.trimEnd(),
   ].join('\n');
 }
@@ -60,7 +62,8 @@ function dicaDe(p: Parametro, unidade: string, fator: number): string {
 export function controleDe(p: Parametro): Controle {
   const { unidade, fator } = unidadeHumana(p.unidade);
   const curto = p.chave.slice(p.chave.lastIndexOf('.') + 1);
-  const faixa = p.faixa && p.calibravel
+  // faixa degenerada (min = max, ex.: ângulo fixo do lab) não tem o que arrastar: só leitura
+  const faixa = p.faixa && p.calibravel && p.faixa.max > p.faixa.min
     ? { min: p.faixa.min * fator, max: p.faixa.max * fator, passo: passoDe((p.faixa.max - p.faixa.min) * fator), minSi: p.faixa.min, maxSi: p.faixa.max }
     : null;
   return {

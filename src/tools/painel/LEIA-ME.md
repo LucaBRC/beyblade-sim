@@ -19,7 +19,7 @@ chave, a fonte e a faixa no tooltip) e só leitura para medida única e número 
 
 ## Limites (de propósito ou por enquanto)
 
-- **Só chave que já tem arquivo de tuning salva.** Hoje é só a crista do BB-10 (`data/tuning/crista-bb10.ts`). Para qualquer
+- **Só chave que já tem arquivo de tuning salva.** Hoje é só a crista do BB-10 (`data/tuning/crista-bb10.ts`: `altura`, `flancoDentro`, `flancoFora`). Para qualquer
   outra o Salvar recusa e diz o arquivo que seria (`data/tuning/<bloco>.ts`); crie o arquivo e a chave à mão (número literal,
   uma chave por linha) e ela passa a salvar. O painel nunca cria arquivo.
 - **O Salvar grava sem compilar a combinação.** Cada chave é validada sozinha contra a faixa; uma combinação inválida só
@@ -30,6 +30,8 @@ chave, a fonte e a faixa no tooltip) e só leitura para medida única e número 
   escreveu. Edição à mão em `data/` continua recarregando.
 - **Mudou faixa ou chave em `data/` (ou criou chave nova de tuning)? Reinicie o vite.** O plugin guarda o catálogo para
   validar (a faixa não muda na sessão); a página também lê o catálogo ao carregar.
+- **Combinação inválida na crista:** a compilação recusa subida íngreme demais (ex.: `altura` no máximo com o `flancoDentro` de hoje). O painel descarta, avisa e volta ao tuning de disco.
+- **Os números do estádio de laboratório (`estadios.lab-padrao.*`) aparecem, mas a batalha usa só o `bb10`:** mexer neles não muda a tela de batalha. Faixa sem folga (min = max, como os ângulos fixos do lab) fica só leitura.
 - Medidas únicas, números crus (regras, VFX) e os `*.gerado.ts` ficam só leitura ou fora do painel.
 
 ## Arquivos

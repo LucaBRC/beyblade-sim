@@ -21,7 +21,8 @@ describe('montagem das pastas a partir do catálogo', () => {
 
   it('conta: ajustáveis = parâmetros com faixa, só leitura = os outros; regras e VFX só leitura, materiais, física e arcade ajustáveis', () => {
     expect(dados.erros).toEqual([]);
-    const comFaixa = catalogo.filter((p) => p.faixa !== null).length;
+    const comFolga = (p: Parametro): boolean => p.faixa !== null && p.faixa.max > p.faixa.min; // faixa min = max (ângulo fixo do lab) não tem o que arrastar
+    const comFaixa = catalogo.filter(comFolga).length;
     expect(contarControles(pastas)).toEqual({ total: catalogo.length, ajustaveis: comFaixa, somenteLeitura: catalogo.length - comFaixa });
     expect(comFaixa).toBeGreaterThan(0);
     const leitura = (bloco: string): boolean[] => pastas.find((p) => p.bloco === bloco)!.grupos.flatMap((g) => g.controles.map((c) => c.somenteLeitura));
@@ -34,7 +35,7 @@ describe('montagem das pastas a partir do catálogo', () => {
   it('só leitura = sem faixa (medida única, número cru); com faixa = slider com min < max', () => {
     for (const p of catalogo) {
       const c = por(p.chave);
-      expect(c.somenteLeitura).toBe(p.faixa === null);
+      expect(c.somenteLeitura).toBe(p.faixa === null || p.faixa.max <= p.faixa.min);
       if (c.faixa) expect(c.faixa.min).toBeLessThan(c.faixa.max);
     }
     expect(por('regras.pontosParaVencer').somenteLeitura).toBe(true);
@@ -46,7 +47,8 @@ describe('montagem das pastas a partir do catálogo', () => {
     for (const p of catalogo) {
       const c = por(p.chave);
       if (humano(p) === '—') { expect(c.fator).toBe(1); continue; }
-      const faixa = c.faixa ? ` [${fmt(c.faixa.min)}–${fmt(c.faixa.max)}]` : '';
+      // a faixa de controle vem do modelo; a sem folga (min = max) não é slider, mas o catálogo a mostra igual
+      const faixa = p.faixa ? ` [${fmt(c.faixa ? c.faixa.min : p.faixa.min * c.fator)}–${fmt(c.faixa ? c.faixa.max : p.faixa.max * c.fator)}]` : '';
       expect(`${fmt(c.valorHumano)} ${c.unidade}${faixa}`).toBe(humano(p));
     }
   });

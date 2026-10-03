@@ -5,7 +5,7 @@ import { createServer } from 'node:http';
 import type { Server } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { listarParametros } from '../../src/content/parametros.ts';
 import type { Parametro } from '../../src/content/parametros.ts';
@@ -19,6 +19,7 @@ const faixaDe = (chave: string): { min: number; max: number } => catalogo.find((
 const ALTURA = 'estadios.bb10.crista.altura';
 const OUTRA = 'fisica.arFormato';
 const ARQ = 'fixture.ts';
+const NL = /\r?\n/;
 const meio = (chave: string): number => { const f = faixaDe(chave); return (f.min + f.max) / 2; };
 const FIXTURE = [
   '// fixture do teste: não é o tuning real',
@@ -50,6 +51,24 @@ describe('salvarTuning (a lógica do Salvar, sem HTTP)', () => {
     expect(D[mudadas[0]!]).toBe(A[mudadas[0]!]!.replace('0.0021,', `${valor},`));
     expect(arquivo()).toContain('// fonte: nota qualquer (2,1 mm)');
     expect(arquivo()).toContain(`'${OUTRA}': 2.5, // outra chave`);
+  });
+
+  it('as chaves novas da crista (flancoDentro, flancoFora) salvam num fixture que copia o formato do tuning real, sem tocar no real', () => {
+    const copia = readFileSync(fileURLToPath(new URL('../../data/tuning/crista-bb10.ts', import.meta.url)), 'utf8');
+    rmSync(join(raiz, 'data', 'tuning', ARQ)); // o fixture padrão também tem a chave da altura e ganharia (ordem alfabética)
+    escrever(copia, 'crista-bb10.ts');
+    const antes = arquivo('crista-bb10.ts');
+    for (const sufixo of ['flancoDentro', 'flancoFora', 'altura']) {
+      const chave = `estadios.bb10.crista.${sufixo}`;
+      expect(catalogo.find((p) => p.chave === chave)?.calibravel, chave).toBe(true);
+      const valor = meio(chave);
+      expect(salvarTuning(raiz, catalogo, chave, valor), chave).toMatchObject({ ok: true, valor, arquivo: 'data/tuning/crista-bb10.ts' });
+      const linha = arquivo('crista-bb10.ts').split(NL).find((l) => l.includes(`'${chave}'`))!;
+      expect(linha.startsWith(`  '${chave}': ${valor},`), linha).toBe(true);
+      expect(linha).toContain('//'); // o comentário da linha continua lá
+    }
+    expect(arquivo('crista-bb10.ts').split(NL).length).toBe(antes.split(NL).length);
+    expect(readFileSync(fileURLToPath(new URL('../../data/tuning/crista-bb10.ts', import.meta.url)), 'utf8')).toBe(copia); // o real não mudou
   });
 
   it('o arquivo salvo carrega e dá o valor novo como efetivo (a ida e volta pelo Node)', async () => {

@@ -84,13 +84,23 @@ describe('EstadoPainel', () => {
 describe('o tuning em memória chega à compilação (a base do "ao vivo")', () => {
   it('compilar com estado.dados() muda a crista; o Dados original e o estado sem alteração compilam igual ao de hoje', async () => {
     const { compilarEstadio } = await import('../../src/content/compilar-estadio.ts');
-    const maxima = (d: typeof dados): number => compilarEstadio('bb10', d).alturas.reduce((m, h) => m + h, 0); // soma das alturas: a crista mais alta soma mais
+    const somaAlturas = (d: typeof dados): number => compilarEstadio('bb10', d).alturas.reduce((m, h) => m + h, 0); // soma das alturas: a crista mais baixa soma menos
     const chave = 'estadios.bb10.crista.altura';
     const f = catalogo.find((p) => p.chave === chave)!.faixa!;
     const e = novo();
-    expect(maxima(e.dados(dados))).toBe(maxima(dados)); // sem mexer: igual
-    e.mudar(chave, f.max);
-    expect(maxima(e.dados(dados))).toBeGreaterThan(maxima(dados));
-    expect(maxima(dados)).toBe(maxima(novo().dados(dados))); // o original não foi tocado
+    expect(somaAlturas(e.dados(dados))).toBe(somaAlturas(dados)); // sem mexer: igual
+    e.mudar(chave, f.min); // f.max não compila com o flancoDentro de hoje (subida íngreme demais): ver o teste abaixo
+    expect(somaAlturas(e.dados(dados))).toBeLessThan(somaAlturas(dados));
+    expect(somaAlturas(dados)).toBe(somaAlturas(novo().dados(dados))); // o original não foi tocado
+  });
+
+  it('combinação que não compila (altura máxima com o flanco de hoje) lança na compilação: o caso que o painel descarta e avisa', async () => {
+    const { compilarEstadio } = await import('../../src/content/compilar-estadio.ts');
+    const chave = 'estadios.bb10.crista.altura';
+    const e = novo();
+    e.mudar(chave, catalogo.find((p) => p.chave === chave)!.faixa!.max);
+    expect(() => compilarEstadio('bb10', e.dados(dados))).toThrow(/flancoDentro/);
+    e.descartar();
+    expect(() => compilarEstadio('bb10', e.dados(dados))).not.toThrow();
   });
 });
