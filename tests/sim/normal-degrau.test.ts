@@ -3,7 +3,7 @@
 // teto de 60°) e a normal subia a 60°: o "dy no teto", ~40% do Σjn·|n_y| no último 0,5 s antes da saída (P × L).
 import { describe, it, expect } from 'vitest';
 import type { FaixaContorno } from '../../src/sim/bey-spec.ts';
-import { normalNoPonto, normalNaFace } from '../../src/sim/contorno.ts';
+import { normalNoPonto, normalNaFace, normalComInclinacao, raioNoAngulo } from '../../src/sim/contorno.ts';
 import { specTeste } from './apoio.ts';
 
 const N = 64;
@@ -34,4 +34,21 @@ describe('normal num degrau do contorno', () => {
     // normal ∝ (1, −dr/dy, 0) = (1, 2/3, 0) em θ = 0
     expect(n.y / n.x).toBeCloseTo(2 / 3, 12);
   });
+
+  // cone liso íngreme: os dois lados concordam (mesmo sinal), então a diferença central de hoje no teto de 60°, bit a
+  // bit; a classificação pela distância de 1,5 mm (1 mm de um lado, 2 mm do outro) virava face rebaixada ou quina
+  const faixaEm = (c: FaixaContorno[], y: number) => c.find((f) => y >= f.y0 && y < f.y1) as FaixaContorno;
+  for (const [m, razoes] of [[1.4, [1.4, 1.4, Math.sqrt(3)]], [2.0, [Math.sqrt(3), Math.sqrt(3), Math.sqrt(3)]]] as const) {
+    it(`cone liso dr/dy = −${m}: a normal de hoje, bit a bit`, () => {
+      const c = faixas(0.012, 0.001, 12, (y) => 0.026 - m * (y - 0.012));
+      const cone = specTeste({ contorno: c });
+      [0.0175, 0.018, 0.0185].forEach((y, k) => {
+        const rs = raioNoAngulo(faixaEm(c, y + 0.0015), 0), rd = raioNoAngulo(faixaEm(c, y - 0.0015), 0);
+        const hoje = normalComInclinacao(faixaEm(c, y), 0, (rs - rd) / (2 * 0.0015));
+        const n = normalNoPonto(cone, y, 0);
+        expect([n.x, n.y, n.z]).toEqual([hoje.x, hoje.y, hoje.z]);
+        expect(n.y / n.x).toBeCloseTo(razoes[k] as number, 3);
+      });
+    });
+  }
 });

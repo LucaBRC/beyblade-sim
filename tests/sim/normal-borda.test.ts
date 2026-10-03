@@ -73,9 +73,11 @@ describe('normal na borda do contorno: cone de dr/dy = −0,5 (n_y = 0,5/√1,25
   });
 });
 
-describe('normal na borda do contorno: o degrau com os dois vizinhos não muda (fora do escopo)', () => {
-  it('degrau de 22 para 10 mm entre faixas com vizinhos dos dois lados: continua no teto de 60°', () => {
+// claude---(degrau-contorno) o degrau com os dois vizinhos ficava no teto de 60° (fora do escopo da coice-falso); a
+// trilha degrau-contorno o resolveu: a parede do degrau não é a face, e a normal é a do lado liso
+describe('normal na borda do contorno: o degrau com os dois vizinhos usa a face do lado liso', () => {
+  it('degrau de 22 para 10 mm entre faixas com vizinhos dos dois lados: normal horizontal', () => {
     const degrau = specTeste({ contorno: contorno(8, 0.015, (y) => (y < 0.019 ? 0.022 : 0.01)) });
-    expect(normalNoPonto(degrau, 0.0185, 0.3).y).toBeCloseTo(Math.sin(Math.PI / 3), 9);
+    expect(Math.abs(normalNoPonto(degrau, 0.0185, 0.3).y)).toBeLessThan(1e-12);
   });
 });
