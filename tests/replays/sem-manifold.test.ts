@@ -6,8 +6,8 @@
 //    desligados; protege o caminho sem manifold de mudanças futuras do solver. A equivalência com o master 3b33e0d foi
 //    provada até 5741b45 (a base da crista em ressalto).
 // claude---(f2b-ligar) 3) atrito em bloco (atrito-bloco.ts): regerada no merge; com o grampo radial de volta no lugar do
-//    atritoDisco, o merge reproduz o arquivo da crista em ressalto bit a bit (o atrito é a única diferença). Roda sem o
-//    contato macio (sem a elasticidade de data/fisica.ts, nenhum par é macio): o macio muda o duelo de propósito.
+//    atritoDisco, o merge reproduz o arquivo da crista em ressalto bit a bit (o atrito é a única diferença). O contato
+//    macio vem desligado nos dados (contatoMacio.ligado = false).
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -19,8 +19,6 @@ describe('âncora sem manifold (regerada na crista em ressalto)', () => {
   it('manifold e warm start desligados: o duelo Pegasus × L-Drago reproduz a âncora regerada em "Tornado Ridge em ressalto" bit a bit', async () => {
     const replay = JSON.parse(readFileSync(fileURLToPath(new URL('./sem-manifold/duelo-pegasus-ldrago.json', import.meta.url)), 'utf8')) as Replay;
     const dados = await carregarDadosNode();
-    const { elasticidade: _, ...rigida } = dados.fisica!; // claude---(f2b-ligar) sem pares macios
-    dados.fisica = rigida;
     expect(primeiraDivergencia(replay.hashes, rodarReplay(replay, dados, { manifold: false, warmStart: false }))).toBeNull();
   });
 });

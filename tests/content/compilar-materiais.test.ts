@@ -5,6 +5,7 @@ import { validarModulos } from '../../src/content/carregar.ts';
 import type { ChavePar } from '../../src/sim/materiais.ts';
 import { modulosMinimos } from './fixtures.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts'; // claude---(f2b-ligar)
+import { comMacioLigado } from '../../src/tools/diag/f2b/ligar-macio.ts';
 import { compilarArena } from '../../src/content/compilar-arena.ts';
 
 const CHAVES: ChavePar[] = [
@@ -42,7 +43,11 @@ describe('compilarMateriais', () => {
 
   // claude---(f2b-ligar)
   it('contato macio: só borracha × plástico e borracha × metal (e a borracha contra o estádio) levam a descrição; sem elasticidade, nenhum', async () => {
-    const d = await carregarDadosNode();
+    const padrao = await carregarDadosNode();
+    // desligado por padrão (contatoMacio.ligado = false): nenhum par macio, nem no estádio
+    expect(Object.values(compilarMateriais(padrao)).some((p) => p.macio)).toBe(false);
+    expect(compilarArena('bb10', padrao).contato.borracha.macio).toBeUndefined();
+    const d = comMacioLigado(padrao);
     const t = compilarMateriais(d);
     const macios = (Object.keys(t) as ChavePar[]).filter((k) => t[k].macio).sort();
     expect(macios).toEqual(['metal-borracha', 'plastico-borracha']);

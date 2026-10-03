@@ -96,6 +96,8 @@ export interface Elasticidade {
 
 /** o choque de referência que dá a rigidez da mola do par macio (src/sim/macio-par.ts) */
 export interface ContatoMacio {
+  /** claude---(f2b-ligar) false = todos os pares rígidos (o padrão: a mola não age no choque, plano f2b-ligar) */
+  readonly ligado: boolean;
   /** velocidade normal, m/s */
   readonly vReferencia: Valor;
   /** massa efetiva normal, kg */

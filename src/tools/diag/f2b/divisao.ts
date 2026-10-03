@@ -1,16 +1,18 @@
 // claude---(f2b-ligar)
 // Divisão de carga borracha × metal (spec F2b, "borracha carrega parte do impulso com dentes alinhados"): Pegasus ×
 // L-Drago em pé, giros opostos, um contra o outro a 0,5 m/s, 12 × 12 fases das rodas (a cena de
-// tests/tools/manifold-borracha.test.ts). Variantes: 'rigido' (a tabela sem `macio`) e 'macio' (a dos dados).
+// tests/tools/manifold-borracha.test.ts). Variantes: 'rigido' (o padrão dos dados) e 'macio' (com o macio ligado).
 // Uso: node src/tools/diag/f2b/divisao.ts [rigido] [macio]   (TICKS=40 por cena; F=0 N de aperto entre os dois)
 import { carregarDadosNode } from '../../node/carregar-dados.ts';
+import { comMacioLigado } from './ligar-macio.ts';
 import { criarBancada } from '../../bancada/duelo.ts';
 import { criarChaoPlano } from '../../../sim/chao.ts';
 import { criarMundo, enfileirar, passo, DT } from '../../../sim/mundo.ts';
 import type { Corpo } from '../../../sim/corpo.ts';
 import type { ChavePar, ParContato, TabelaMateriais } from '../../../sim/materiais.ts';
 
-const banc = criarBancada(await carregarDadosNode());
+const dados = await carregarDadosNode();
+const banc = criarBancada(dados), bancMacio = criarBancada(comMacioLigado(dados)); // o padrão é rígido
 const P = banc.spec('storm-pegasus-105rf'), L = banc.spec('meteo-l-drago-lw105lf');
 const FASES = 12;
 const TICKS = Number(process.env['TICKS'] ?? 40);
@@ -74,6 +76,6 @@ const mm = (x: number): string => `${(1000 * x).toFixed(3)} mm`;
 console.log(`TICKS ${TICKS}, F ${F} N`);
 console.log('| variante | ticks c/ borracha perto | com impulso | Σjn borracha/par (perto) | idem, todos | borracha com prof > 0 | borracha mais funda | metal mais fundo | borracha à frente do metal |');
 for (const variante of process.argv.slice(2).length ? process.argv.slice(2) : ['rigido', 'macio']) {
-  const r = varrer(variante === 'rigido' ? semMacio(banc.materiais) : banc.materiais);
+  const r = varrer(variante === 'rigido' ? semMacio(banc.materiais) : bancMacio.materiais);
   console.log(`| ${variante} | ${r.perto} | ${r.comImpulso} | ${pct(r.frac)} | ${pct(r.fracTodos)} | ${r.nPenetra}/${r.nB} | ${mm(r.maxB)} | ${mm(r.maxM)} | ${r.frente} ticks |`);
 }

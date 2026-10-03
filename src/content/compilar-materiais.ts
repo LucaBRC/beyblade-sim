@@ -34,7 +34,7 @@ export function compilarMateriais(dados: Dados): TabelaMateriais {
 export function descricaoMacia(a: Material, b: Material, dados: Dados): DescricaoMacia | undefined {
   const outro = a === 'borracha' ? b : b === 'borracha' ? a : null;
   const el = dados.fisica?.elasticidade, cm = dados.fisica?.contatoMacio;
-  if (!el || !cm || (outro !== 'plastico' && outro !== 'metal')) return undefined;
+  if (!el || !cm || !cm.ligado || (outro !== 'plastico' && outro !== 'metal')) return undefined; // claude---(f2b-ligar) ligado
   const r = (v: Parameters<typeof resolver>[0], chave: string) => resolver(v, chave, dados.tuning);
   const lado = (m: Material) => {
     const nu = r(el[m].nu, `fisica.elasticidade.${m}.nu`);

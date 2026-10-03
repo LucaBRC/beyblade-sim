@@ -10,9 +10,10 @@ import { resolverContatos } from '../../../sim/impulsos.ts';
 import type { ParContato } from '../../../sim/materiais.ts';
 import { compilarMateriais } from '../../../content/compilar-materiais.ts';
 import { carregarDadosNode } from '../../node/carregar-dados.ts';
+import { comMacioLigado } from './ligar-macio.ts';
 import { criarBancada } from '../../bancada/duelo.ts';
 
-const dados = await carregarDadosNode();
+const dados = comMacioLigado(await carregarDadosNode()); // o padrão é rígido
 const base = compilarMateriais(dados)['plastico-borracha'];
 const spec = criarBancada(dados).spec('meteo-l-drago-lw105lf');
 const ALTURA = 0.02, FASES = 8;

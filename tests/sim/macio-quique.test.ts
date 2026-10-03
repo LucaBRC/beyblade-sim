@@ -17,6 +17,7 @@ import { resolverContatos } from '../../src/sim/impulsos.ts';
 import type { ParContato } from '../../src/sim/materiais.ts';
 import { compilarMateriais } from '../../src/content/compilar-materiais.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { comMacioLigado } from '../../src/tools/diag/f2b/ligar-macio.ts'; // claude---(f2b-ligar) desligado por padrão
 import { specTeste } from './apoio.ts';
 
 const ALTURA = 0.02;
@@ -47,7 +48,7 @@ function quique(par: ParContato, massa: number, fase: number, comG: boolean, esp
 }
 
 describe('contato macio: quique pelo solver real com o par plastico-borracha dos dados', async () => {
-  const base = compilarMateriais(await carregarDadosNode())['plastico-borracha'];
+  const base = compilarMateriais(comMacioLigado(await carregarDadosNode()))['plastico-borracha'];
   const casos = [true, false].flatMap((esp) => [0.1, 0.25, 0.4].flatMap((e) => [0.04, 0.0125].flatMap((m) =>
     [false, true].map((g) => [esp ? 'com especulativo' : 'sem especulativo', e, m * 1000, g ? 'com g' : 'sem g'] as const))));
   it.each(casos)('%s, e = %s, %s g, %s: e medido = e do par ±3% (média de 8 fases)', (esp, e, gramas, g) => {

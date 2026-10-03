@@ -57,6 +57,9 @@ export default fisica({
     },
   },
   contatoMacio: {
+    // claude---(f2b-ligar) desligado por padrão (decisão do coordenador, rodada 3): com o especulativo rígido em s/h a
+    // borracha para na superfície antes de comprimir, e a mola não muda o choque (docs/superpowers/plans/2026-10-02-f2b-ligar.md)
+    ligado: false,
     vReferencia: faixa(0.5, 2, fonte('estimativa', 'velocidade relativa normal de um choque típico bey × bey')),
     massaReferencia: faixa(0.005, 0.02, fonte('estimativa', 'massa efetiva normal no ponto do choque bey × bey', 'massa reduzida ~20 g; o braço do ponto baixa (spec F2b §2)')),
     raioBorracha: faixaMm(3, 10, fonte('estimativa', 'raio local da borracha da roda', 'medir na malha, junto com a espessura')),

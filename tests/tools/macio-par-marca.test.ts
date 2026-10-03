@@ -3,12 +3,15 @@
 // quique especulativo); par sem ponto macio, nenhum. Cena Pegasus × L-Drago, dentes alinhados (src/tools/diag/f2b/).
 import { describe, it, expect } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { comMacioLigado } from '../../src/tools/diag/f2b/ligar-macio.ts';
 import { criarBancada } from '../../src/tools/bancada/duelo.ts';
 import { criarChaoPlano } from '../../src/sim/chao.ts';
 import { criarMundo, enfileirar, passo } from '../../src/sim/mundo.ts';
-import type { ChavePar, ParContato, TabelaMateriais } from '../../src/sim/materiais.ts';
+import type { TabelaMateriais } from '../../src/sim/materiais.ts';
 
-const banc = criarBancada(await carregarDadosNode());
+const dados = await carregarDadosNode();
+const banc = criarBancada(comMacioLigado(dados)); // claude---(f2b-ligar) o macio ligado na cena
+const padrao = criarBancada(dados);
 const P = banc.spec('storm-pegasus-105rf'), L = banc.spec('meteo-l-drago-lw105lf');
 
 function varrer(materiais: TabelaMateriais) {
@@ -39,12 +42,8 @@ describe('contatos-passo: marca parMacio por par', () => {
     expect(r.erradas).toBe(0);
   });
 
-  it('sem macio na tabela: nenhum ponto marcado', () => {
-    const sem = Object.fromEntries(Object.entries(banc.materiais).map(([k, p]) => {
-      const { macio: _, ...resto } = p;
-      return [k, resto];
-    })) as Record<ChavePar, ParContato>;
-    const r = varrer(sem);
+  it('com o padrão dos dados (macio desligado): nenhum ponto marcado', () => {
+    const r = varrer(padrao.materiais);
     expect(r.paresMacios).toBe(0);
     expect(r.paresRigidos).toBeGreaterThan(0);
     expect(r.erradas).toBe(0);

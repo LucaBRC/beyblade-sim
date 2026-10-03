@@ -60,6 +60,10 @@ function efetivosDasCompilacoes(dados: Dados): Map<string, number> {
     for (const id of dados.estadios.keys()) compilarArena(id, dados);
     for (const e of dados.laboratorios.values()) compilarEstadioLab(e, dados.tuning); // claude---(arena-lab)
     if (dados.fisica) compilarMateriais(dados);
+    // claude---(f2b-ligar) o contato macio vem desligado (contatoMacio.ligado = false): as chaves dele contam como usadas
+    // pela compilação com ele ligado, a que o resolve quando o botão vira
+    const cm = dados.fisica?.contatoMacio;
+    if (dados.fisica && cm && !cm.ligado) compilarMateriais({ ...dados, fisica: { ...dados.fisica, contatoMacio: { ...cm, ligado: true } } });
     if (dados.arcade) compilarLancador(dados);
   } finally {
     observarResolucoes(null);
@@ -163,7 +167,7 @@ export function listarParametros(dados: Dados): Parametro[] {
       add(`fisica.elasticidade.${mat}.E`, el.E, 'materiais', 'data/fisica.ts', 'E');
       add(`fisica.elasticidade.${mat}.nu`, el.nu, 'materiais', 'data/fisica.ts', 'nu');
     }
-    for (const [campo, x] of Object.entries(f.contatoMacio ?? {})) add(`fisica.contatoMacio.${campo}`, x, 'materiais', 'data/fisica.ts', campo);
+    for (const [campo, x] of Object.entries(f.contatoMacio ?? {})) if (typeof x !== 'boolean') add(`fisica.contatoMacio.${campo}`, x, 'materiais', 'data/fisica.ts', campo);
   }
   if (dados.arcade) {
     add('arcade.lancador.forcaMin', dados.arcade.lancador.forcaMin, 'arcade', 'data/arcade.ts', 'forcaMin');
