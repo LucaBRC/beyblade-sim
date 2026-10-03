@@ -28,6 +28,7 @@ export default {
 | Arquivo | Quem escreve | O que tem |
 |---|---|---|
 | `crista-bb10.ts` | à mão | altura e flancos da Tornado Ridge do BB-10 (`estadios.bb10.crista.*`), com a fonte de cada um no comentário |
+| `calibracao.ts` | `npm run calibrar` (Fase E, 03-10-2026, `fe97724`, perda 0) | as 13 chaves de `TODAS` em `src/tools/calibrar/calibrar.ts`: ar, atrito do contorno na tigela e atrito/raioGiro das pontas. <!-- claude---(calibracao) -->
 | `calibracao.ts` | `npm run medir -- calibrar` (não existe até alguém rodar) | as chaves que a calibração move (`fisica.arFormato`, atrito do estádio, atrito e `raioGiro` das pontas, `tips.es.atritoInterno`); não editar à mão |
 
 ## Como mudar um valor

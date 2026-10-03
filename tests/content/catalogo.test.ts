@@ -4,6 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { faixa, fonte } from '../../src/content/autoria.ts';
 import type { Dados } from '../../src/content/carregar.ts';
 import { chavesResolvidas, listarParametros, unidadeDe } from '../../src/content/parametros.ts';
+import { arFormato } from '../../src/content/arrasto-ar.ts'; // claude---(calibracao)
 import { CAMINHO_CATALOGO, gerarCatalogo } from '../../src/tools/catalogo/gerar-catalogo.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 
@@ -37,11 +38,13 @@ describe('catálogo de parâmetros', () => {
     expect(chavesResolvidas(dados).filter((c) => !chaves.includes(c))).toEqual([]);
   });
 
-  it('o valor efetivo vem do tuning; o arFormato sem tuning é a média geométrica; faixa sem uso é marcada', async () => {
+  it('o valor efetivo vem do tuning; o arFormato vem do tuning e, sem ele, é a média geométrica; faixa sem uso é marcada', async () => {
     const dados = await carregarDadosNode();
     const por = new Map(listarParametros(dados).map((p) => [p.chave, p]));
     expect(por.get('estadios.bb10.crista.altura')).toMatchObject({ valor: 0.00212, tuning: true, calibravel: true, unidade: 'm' });
-    expect(por.get('fisica.arFormato')!.valor).toBe(Math.sqrt(8));
+    // claude---(calibracao) a calibração da Fase E gravou o arFormato (4,5); sem tuning ele seria a média geométrica da faixa 1–8
+    expect(por.get('fisica.arFormato')).toMatchObject({ valor: 4.5, tuning: true });
+    expect(arFormato(dados.fisica, {})).toBe(Math.sqrt(8));
     expect(por.get('fisica.lancadorRpm')).toMatchObject({ bloco: 'arcade', aliases: ['arcade.lancador.rpmMax'] });
     expect(por.get('estadios.bb10.escala')).toMatchObject({ aliases: [], calibravel: false });
     expect(por.get('regras.pontosParaVencer')).toMatchObject({ valor: 3, fonte: null });
