@@ -31,7 +31,7 @@ chave, a fonte e a faixa no tooltip) e só leitura para medida única e número 
 - **Mudou faixa ou chave em `data/` (ou criou chave nova de tuning)? Reinicie o vite.** O plugin guarda o catálogo para
   validar (a faixa não muda na sessão); a página também lê o catálogo ao carregar.
 - **Combinação inválida na crista:** a compilação recusa subida íngreme demais (ex.: `altura` no máximo com o `flancoDentro` de hoje). O painel descarta, avisa e volta ao tuning de disco.
-- **Os números do estádio de laboratório (`estadios.lab-padrao.*`) aparecem, mas a batalha usa só o `bb10`:** mexer neles não muda a tela de batalha. Faixa sem folga (min = max, como os ângulos fixos do lab) fica só leitura.
+- **Os números do estádio de laboratório (`estadios.lab-padrao.*`) só valem com o laboratório na tela** (tecla **E**, ou `?estadio=lab`): `montarEstadio` (`visao/estadio-visao.ts`) recompila o lab com o tuning em memória. No modo BB-10 mexer neles não muda nada. Os que os sliders do lab fixam (altura e inclinação da parede, aberturas, blocos, raio do piso, disco, raio da crista; veja `variante` em `visao/lab/painel.ts`) viram faixa de um valor só na variante: mexer neles no F1 faz a compilação falhar (`tuning '…' = x fora da faixa [v, v]`, medido com `parede.altura` = 42 mm contra 45 mm) e o painel descarta; use o slider do lab. Valem no F1 os demais (inclinação e concordância do piso, altura e largura da crista, entalhe, espessura da parede, contato). Faixa sem folga (min = max, como os ângulos fixos do lab) fica só leitura. <!-- claude---(leia-mes) -->
 - Medidas únicas, números crus (regras, VFX) e os `*.gerado.ts` ficam só leitura ou fora do painel.
 
 ## Arquivos
