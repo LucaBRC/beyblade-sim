@@ -27,12 +27,14 @@ describe('scripts dos modelos', () => {
 
 describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
   // claude---(pilha-assento) a altura esperada é a da pilha do content (pilhaDoBey), a mesma que compilarBey usa
-  it('as 5 peças, na ordem e na altura de compilar-bey.ts, para os 10 beys', async () => { // claude---(earth-eagle)
+  it('as 5 peças, na ordem e na altura de compilar-bey.ts, para os 13 beys', async () => { // claude---(beys-lote-b)
     const dados = await carregarDadosNode();
     const ids = idsDosBeys();
     expect([...ids].sort()).toEqual([ // claude---(earth-eagle)
       'dark-bull-h145sd', 'dark-wolf-df145fs', 'earth-eagle-145wd', 'flame-libra-t125es', 'flame-sagittario-c145s', 'galaxy-pegasus-w105r2f',
-      'meteo-l-drago-lw105lf', 'ray-unicorno-d125cs', 'rock-leone-145wb', 'storm-pegasus-105rf']);
+      'meteo-l-drago-lw105lf', 'ray-unicorno-d125cs', 'rock-leone-145wb', 'storm-pegasus-105rf',
+      'storm-aquario-100hf-s', 'thermal-lacerta-wa130hf', 'vulcan-horuseus-145d', // claude---(beys-lote-b)
+    ].sort());
     for (const id of ids) {
       const bey = dados.beys.get(id)!;
       const g = (tipo: 'tips' | 'tracks' | 'metalWheels' | 'clearWheels' | 'faces', pid: string) => {
