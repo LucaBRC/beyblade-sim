@@ -18,6 +18,8 @@ describe('camada arcade: quem liga', () => {
     const r = novaRodada(criarContexto(dados), 'storm-pegasus-105rf', 'rock-leone-145wb', 1);
     expect(r.mundo.arcade).toEqual(a.regras);
     expect(r.specs[0].ar.c).toBe(compilarBey('storm-pegasus-105rf', dados).ar.c * a.escalaAr);
+    expect(r.velocidade).toBe(a.velocidade); // claude---(arcade-feel) segundos de sim por segundo real
+    expect(a.velocidade).toBeGreaterThan(1);
   });
 
   it('o replay roda a física pura', () => {

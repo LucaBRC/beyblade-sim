@@ -44,6 +44,8 @@ export interface Rodada {
   ultimos: readonly Fato[];
   /** null enquanto ninguém foi eliminado (ou se não há regras) */
   resultado: ResultadoRodada | null;
+  /** claude---(arcade-feel) segundos de sim por segundo real (arcade.jogo.velocidade); ausente = 1 (o replay) */
+  readonly velocidade?: number;
 }
 
 // claude---(vfx) o choque leva o que o VFX precisa dos fatos: impulso, materiais e os corpos
@@ -82,7 +84,7 @@ export function novaRodada(
   specs.forEach((spec, lado) =>
     enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }),
   );
-  return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null }; // claude---(vfx)
+  return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade }; // claude---(vfx) claude---(arcade-feel)
 }
 
 /** Avança um tick. Devolve os choques do tick (o ponto é recalculado logo depois do passo). */

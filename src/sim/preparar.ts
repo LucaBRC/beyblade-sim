@@ -90,7 +90,7 @@ export function preparar(k: ContatoImpulso, dt: number): Preparado {
     const tx = v0.x - n.x * vn0, ty = v0.y - n.y * vn0, tz = v0.z - n.z * vn0;
     const w = b ? sub(omega(a), omega(b)) : omega(a);
     const f = fatoresContensou(k.contensou.pressao, Math.sqrt(tx * tx + ty * ty + tz * tz), Math.abs(dot(w, n)) * k.contensou.raio);
-    fator = f.forca;
+    fator = k.tracao === undefined ? f.forca : f.forca * k.tracao; // claude---(arcade-feel) tração da ponta (só a batalha)
     raioGiro = Math.min(k.contensou.raio * f.giro, k.contensou.tetoGiro);
   }
   // claude---(f2b-ligar) ponto macio penetrando: a mola dá o alvo (sem quique nem Baumgarte). Especulativo, rígido com

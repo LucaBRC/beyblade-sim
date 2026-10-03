@@ -42,7 +42,7 @@ export interface Parametro {
 const UNIDADES: Record<string, string> = {
   massa: 'kg', raio: 'm', raioGiro: 'm', raioInterno: 'm', altura: 'm', flancoDentro: 'm', flancoFora: 'm', alturaDaRoda: 'm', margemFora: 'm', // claude---(crista-ressalto)
   atrito: '1', atritoInterno: '1', restituicao: '1', escoamento: 'm/s', arFormato: '1', escala: '1',
-  lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1', forca: 'N', ar: '1', ponta: '1', pancada: '1', // claude---(ponta-johnson) sem anguloTransicaoFlat; claude---(arcade-choque) forca, ar
+  lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1', forca: 'N', ar: '1', ponta: '1', pancada: '1', firmeza: '1/s', tracao: '1', velocidade: '1', // claude---(ponta-johnson) sem anguloTransicaoFlat; claude---(arcade-choque) forca, ar; claude---(arcade-feel) firmeza
   pontosRingOut: 'pontos', pontosSleepOut: 'pontos', pontosParaVencer: 'pontos',
   E: 'Pa', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', // claude---(f2b-ligar) contato macio
 };
@@ -171,10 +171,8 @@ export function listarParametros(dados: Dados): Parametro[] {
   if (dados.arcade) {
     add('arcade.lancador.forcaMin', dados.arcade.lancador.forcaMin, 'arcade', 'data/arcade.ts', 'forcaMin');
     add('arcade.lancador.forcaMax', dados.arcade.lancador.forcaMax, 'arcade', 'data/arcade.ts', 'forcaMax');
-    if (dados.arcade.choque) add('arcade.choque.forca', dados.arcade.choque.forca, 'arcade', 'data/arcade.ts', 'forca'); // claude---(arcade-choque)
-    if (dados.arcade.giro) add('arcade.giro.ar', dados.arcade.giro.ar, 'arcade', 'data/arcade.ts', 'ar'); // claude---(arcade-choque)
-    if (dados.arcade.giro?.ponta) add('arcade.giro.ponta', dados.arcade.giro.ponta, 'arcade', 'data/arcade.ts', 'ponta');
-    if (dados.arcade.giro?.pancada) add('arcade.giro.pancada', dados.arcade.giro.pancada, 'arcade', 'data/arcade.ts', 'pancada');
+    // claude---(arcade-choque) claude---(arcade-feel) os botões da batalha (choque, giro, estabilidade...): arcade.<grupo>.<campo>
+    for (const [grupo, campos] of Object.entries(dados.arcade)) if (grupo !== 'lancador') for (const [campo, x] of Object.entries(campos ?? {})) if (x) add(`arcade.${grupo}.${campo}`, x as Valor, 'arcade', 'data/arcade.ts', campo);
   }
   if (dados.regras) {
     for (const [campo, v] of Object.entries(dados.regras)) addCru(`regras.${campo}`, v, 'regras', 'data/regras.ts', unidadeDe(campo), null);
