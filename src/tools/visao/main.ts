@@ -4,8 +4,8 @@
 // Shift+1–9 bey azul (os 9 primeiros da lista) · L câmera lenta (×0,1). claude---(docs-divergencias)
 // claude---(visao-glb) M alterna o modelo (.glb) e o contorno da física (?modo=contorno abre no contorno).
 // claude---(vfx) V troca o look (realista · transmissão · transmissão + anime) · Q qualidade · I impacto de teste · C marcas de choque.
-// claude---(batalha-lab) E troca o estádio (BB-10 · laboratório; ?estadio=lab abre no lab, e os sliders do lab também
-// leem a URL: altura, inclinacao, aberturas, largura, raio).
+// claude---(arenas-codex) E cicla BB-10 · lab-padrao · demais laboratórios (?estadio=lab ou ?estadio=<id> abre direto);
+// os sliders do lab-padrao também leem a URL: altura, inclinacao, aberturas, largura, raio.
 // claude---(rastro-visao) T troca a fonte do rastro (centro de massa · ponto da ponta; ?rastro=ponta abre na ponta).
 // claude---(replay-visao) com a pausa, . avança 1 tick e Shift+. avança 10. ?replay=<nome> abre tests/replays/<nome>.json,
 // confere os hashes gravados ao vivo e para no último tick (R recomeça; números, E e o painel F1 não valem no replay).
@@ -20,6 +20,7 @@ import type { Rodada } from './batalha.ts';
 import { Choques } from './choques.ts';
 import { descartarEstadio, montarEstadio } from './estadio-visao.ts'; // claude---(batalha-lab)
 import type { EstadioVisao, ModoEstadio } from './estadio-visao.ts';
+import { proximoEstadio, estadioDaUrl } from './ciclo-estadio.ts'; // claude---(arenas-codex)
 import { SessaoReplay, carregarReplay, estadioDoReplay, passoAPasso } from './replay-visao.ts'; // claude---(replay-visao)
 import { montarPainel, valoresDaUrl } from './lab/painel.ts';
 import { textoHud } from './hud.ts';
@@ -39,7 +40,7 @@ hud.style.zIndex = '10'; // claude---(vfx) fica por cima da sobreposição de te
 if (dados.erros.length > 0) console.warn('dados com erro:\n' + dados.erros.join('\n'));
 // claude---(batalha-lab) o estádio (e o contexto da rodada) sai de montarEstadio; o painel F1 recompila com o tuning em memória
 const busca = new URLSearchParams(location.search);
-let modoEstadio: ModoEstadio = busca.get('estadio') === 'lab' ? 'lab' : 'bb10';
+let modoEstadio: ModoEstadio = estadioDaUrl(busca.get('estadio'), [...dados.laboratorios.keys()]); // claude---(arenas-codex)
 let valoresLab = valoresDaUrl(location.search);
 let dadosAtuais: Dados = dados;
 let estadio = montarEstadio(modoEstadio, dados, valoresLab);
@@ -68,7 +69,7 @@ const enquadrar = (): void => { camera.position.set(0, 2.27 * estadio.raio, 2.27
 enquadrar();
 cena.add(...estadio.malhas);
 const painelLab = document.getElementById('painel-lab') as HTMLDivElement;
-const mostrarPainelLab = (): void => { painelLab.style.display = modoEstadio === 'lab' ? 'flex' : 'none'; };
+const mostrarPainelLab = (): void => { painelLab.style.display = modoEstadio === 'lab-padrao' ? 'flex' : 'none'; }; // claude---(arenas-codex)
 /** Troca as malhas e o contexto pelo estádio do modo atual, com o Dados do painel F1. */
 function remontarEstadio(d: Dados): void {
   dadosAtuais = d;
@@ -135,7 +136,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyM') { modo = modo === 'modelo' ? 'contorno' : 'modelo'; for (const v of visuais) v.definirModo(modo); } // claude---(visao-glb)
   else if (e.code === 'KeyC') choques.grupo.visible = !choques.grupo.visible;
   else if (e.code === 'KeyE' && !sessao) { // claude---(batalha-lab) claude---(replay-visao) E e números não valem no replay
-    modoEstadio = modoEstadio === 'bb10' ? 'lab' : 'bb10';
+    modoEstadio = proximoEstadio(modoEstadio, [...dadosAtuais.laboratorios.keys()]); // claude---(arenas-codex)
     remontarEstadio(dadosAtuais);
     enquadrar();
     mostrarPainelLab();
