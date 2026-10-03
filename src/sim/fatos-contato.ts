@@ -47,7 +47,8 @@ export function fatosDeContato(
     const w = k.b ? sub(omega(k.a), omega(k.b)) : omega(k.a);
     fatos.push({
       tick, tipo: 'contato', a: corpos.indexOf(k.a), b: k.b ? corpos.indexOf(k.b) : -1, par: rotulo.par,
-      ponto: k.ponto, normal: k.normal, forca: jn / dt, deslizamento: len(tangencial), giroRelativo: dot(w, k.normal),
+      ponto: k.ponto, tocado: k.tocado ?? k.ponto, // claude---(crista-normal) onde a superfície é tocada
+      normal: k.normal, forca: jn / dt, deslizamento: len(tangencial), giroRelativo: dot(w, k.normal),
       materiais: rotulo.materiais,
     });
   });

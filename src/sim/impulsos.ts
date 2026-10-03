@@ -32,6 +32,8 @@ export interface ContatoImpulso {
   readonly b: Corpo | null;
   /** ponto de aplicação, mundo */
   readonly ponto: Vec3;
+  /** claude---(crista-normal) onde a superfície é tocada, se difere do ponto (ponta plana); só saída (fato), o solver não lê */
+  readonly tocado?: Vec3;
   /** normal unitária, de b (ou do chão) para a */
   readonly normal: Vec3;
   /** > 0: penetração; < 0: folga (contato especulativo). m */
