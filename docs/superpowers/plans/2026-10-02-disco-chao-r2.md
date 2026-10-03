@@ -58,27 +58,40 @@ master: `alturaENormal` calcula a célula uma vez) e `tests/fidelidade/*.ts`.
 
 Em chão côncavo a sagita empurra t para a borda: num disco nivelado na tigela de raio R,
 s = sagita/a ≈ a/(2R) e t = a/(2R·sen θt). Medir, sem mudar a fórmula:
-- [ ] perfil do BB-10: onde estão os vincos e quanto da diferença d_máx − d_centro é par (curvatura) e quanto é ímpar
+- [x] perfil do BB-10: onde estão os vincos e quanto da diferença d_máx − d_centro é par (curvatura) e quanto é ímpar
   (inclinação, inclusive a incoerência entre a normal e a altura da grade);
-- [ ] nos ticks de contato do Pegasus solo (sementes 1 e 2, até 12 s): fração com t > 0,1 que vem da parte par,
+- [x] nos ticks de contato do Pegasus solo (sementes 1 e 2, até 12 s): fração com t > 0,1 que vem da parte par,
   Δ médio do raioGiro;
-- [ ] contrafactual só em memória (script fora do repositório, `MODELOS.flat`/`borracha` trocados): métrica pelo
+- [x] contrafactual só em memória (script fora do repositório, `MODELOS.flat`/`borracha` trocados): métrica pelo
   antípoda, s = (d_máx − d_oposto)/(2a), igual a sen θ no plano e sem a parte par. Entregar como proposta.
 
 ## Passo 5: vazão (item 5)
 
-- [ ] `npm run medir -- portao --vazao-estrita` na linha de base (ou no Passo 1, se já estiver commitado).
+- [x] `npm run medir -- portao --vazao-estrita` na linha de base (ou no Passo 1, se já estiver commitado).
   Critério: ≥ 11 932 ticks/s. Conferir com 1/(1/13 932 + 2·Δ), Δ do micro-bench por chamada (2 chamadas por tick).
-- [ ] Se estourar, plano B nesta ordem, cada um com o harness de poses refeito no scratchpad contra a
+- [ ] (não precisou) Se estourar, plano B nesta ordem, cada um com o harness de poses refeito no scratchpad contra a
   `referenciaDensa` (erro p99 e máximo, toque perdido): (a) borda 16 → 8 direções com uma bissecção a mais;
   (b) anel 8 → 4. "Face só quando a borda não toca" fica de fora: quebra os casos do flanco (0,22 mm) e do anel,
   em que a face é mais funda que uma borda que também toca. Mudou a amostragem: replays regerados.
 
 ## Passo 6: física antes × depois e fechamento
 
-- [ ] Pegasus solo, sementes 1 e 2, até 12 s, com `src/tools/diag/diag-rf.ts`: "antes" = disco antigo trocado em
+- [x] Pegasus solo, sementes 1 e 2, até 12 s, com `src/tools/diag/diag-rf.ts`: "antes" = disco antigo trocado em
   memória (flat e borracha), "depois" = esta rodada. Penetração (p99, máx), picos de N, pêndulo (r mín/máx).
-- [ ] `npm run replays:regerar` (se mudou algo), `npm run portao` verde.
+- [x] `npm run replays:regerar` (nada mudou: a rodada 2 dá os mesmos bits), `npm run portao` verde.
+
+## Resultados (d04d331)
+
+- Vazão: portão estrito pela fila 10 604 ticks/s com a máquina a 100% (vitest levou 288 s); não comparável aos 13 932 do
+  master parado. A/B no mesmo processo (duelo da vazão, ponta antiga × atual, 5 pares intercalados): razão mediana 0,895
+  (0,845–1,026) → ~12 470 no master parado. Micro-bench: Δ = 3,8 µs por chamada → 1/(1/13 932 + 2·Δ) ≈ 12 590. Dentro
+  do orçamento (≥ 11 932); plano B não aplicado. Pronto se precisar: anel 8 → 4 (harness de 10 694 poses: mesmo erro
+  p99 0,61 µm, mesmo máximo, mesmo toque perdido, −4 consultas por chamada).
+- Sagita: no BB-10 a parte par de d_máx − d_centro vem dos vincos do dump (r ≈ 95, 115, 135, 150 mm; 25–75 µm) e a ímpar
+  inclui a incoerência normal × altura da grade (até ~0,7°). Disco rente à normal local ali: t = 0,3–1,0. No Pegasus solo
+  (sementes 1 e 2) o disco anda inclinado bem acima de 2° da normal local: t_r1 − t_ímpar > 0,1 em 1,0–2,9% dos ticks de
+  contato, Δ raioGiro médio −7 a −15 µm (borda 0,26 mm, cheio 1,85 mm). O contrafactual do antípoda diverge depois de
+  ~3 s (caos), então o efeito no fim da corrida não se separa com 2 sementes.
 
 ## Critério de saída
 
