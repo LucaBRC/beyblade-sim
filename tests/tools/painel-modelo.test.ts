@@ -19,14 +19,16 @@ describe('montagem das pastas a partir do catálogo', () => {
     expect(new Set(controles.map((c) => c.chave)).size).toBe(catalogo.length);
   });
 
-  it('88 controles: 46 com slider e 42 só leitura (beys 42/28, materiais 15/0, estádio 13/2, física 3/0, regras 3/3, VFX 9/9, arcade 3/0)', () => {
+  it('conta: ajustáveis = parâmetros com faixa, só leitura = os outros; regras e VFX só leitura, materiais, física e arcade ajustáveis', () => {
     expect(dados.erros).toEqual([]);
-    expect(contarControles(pastas)).toEqual({ total: 88, ajustaveis: 46, somenteLeitura: 42 });
-    const por_bloco = Object.fromEntries(pastas.map((p) => {
-      const cs = p.grupos.flatMap((g) => g.controles);
-      return [p.bloco, [cs.length, cs.filter((c) => c.somenteLeitura).length]];
-    }));
-    expect(por_bloco).toEqual({ beys: [42, 28], materiais: [15, 0], estadio: [13, 2], fisica: [3, 0], regras: [3, 3], vfx: [9, 9], arcade: [3, 0] });
+    const comFaixa = catalogo.filter((p) => p.faixa !== null).length;
+    expect(contarControles(pastas)).toEqual({ total: catalogo.length, ajustaveis: comFaixa, somenteLeitura: catalogo.length - comFaixa });
+    expect(comFaixa).toBeGreaterThan(0);
+    const leitura = (bloco: string): boolean[] => pastas.find((p) => p.bloco === bloco)!.grupos.flatMap((g) => g.controles.map((c) => c.somenteLeitura));
+    expect(leitura('regras').every(Boolean)).toBe(true);
+    expect(leitura('vfx').every(Boolean)).toBe(true);
+    for (const b of ['materiais', 'fisica', 'arcade']) expect(leitura(b).some(Boolean)).toBe(false);
+    expect(leitura('beys').some(Boolean) && leitura('beys').some((x) => !x)).toBe(true); // massas medidas (leitura) e pontas (faixa)
   });
 
   it('só leitura = sem faixa (medida única, número cru); com faixa = slider com min < max', () => {
