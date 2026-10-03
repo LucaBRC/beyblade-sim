@@ -111,3 +111,49 @@ describe('solução em bloco do manifold', () => {
     expect(comFalha).toEqual(resolverContatos(ref, DT));
   });
 });
+
+
+// claude---(restituicao-rapier) Cruzado com o Rapier: ContactConstraintNormalPart::solve_mlcp_two_constraints (dimforge/rapier, Apache-2.0,
+// src/dynamics/solver/contact_constraint/contact_constraint_element.rs, commit 28d0ba9, linhas 302–369), caminho de bloco com
+// cfm = 1. Dois pontos no mesmo corpo contra o chão (b = null), normais (0,1,0), z = 0:
+// K_ij = 1/m + x_i·x_j/I1 (montada aqui, independente de bloco.ts); com vn = 0 e jn = 0, c = −alvo.
+// Os esperados vieram de um porte do algoritmo do Rapier em Node (4 candidatos: ambos, só 0, só 1, nenhum),
+// conferido contra a enumeração dos conjuntos ativos.
+describe('solução em bloco 2×2 × Rapier (solve_mlcp_two_constraints)', () => {
+  const casos = [
+    { nome: 'ambos ativos', xs: [0.01, -0.01], c: [-1, -1], esperado: [0.02, 0.02], ativos: [0, 1] },
+    { nome: 'ambos ativos, assimétrico', xs: [0.01, -0.02], c: [-1, -2], esperado: [0.028888888888888888, 0.024444444444444446], ativos: [0, 1] },
+    { nome: 'só o ponto 0 (o 1 já fica com w ≥ 0)', xs: [0.01, 0.02], c: [-1, -1], esperado: [0.023999999999999997, 0], ativos: [0] },
+    { nome: 'só o ponto 1', xs: [0.02, 0.01], c: [-1, -1], esperado: [0, 0.023999999999999997], ativos: [1] },
+    { nome: 'nenhum (os dois separando)', xs: [0.01, -0.01], c: [0.5, 0.1], esperado: [0, 0], ativos: [] },
+  ];
+  for (const { nome, xs, c, esperado, ativos } of casos) {
+    it(nome, () => {
+      const a = criarCorpo(specTeste());
+      const ks: ContatoImpulso[] = xs.map((x) => ({
+        a, b: null, ponto: v(x, 0, 0), normal: v(0, 1, 0), profundidade: 0, atrito: 0, restituicao: 0, raioGiro: 0,
+      }));
+      const m = a.spec.massa, I1 = a.spec.I1;
+      const K = xs.map((xi) => xs.map((xj) => 1 / m + (xi * xj) / I1));
+      const diag = novoDiagnostico();
+      let visto = false;
+      resolverContatos(ks, DT, {
+        antes: (ps) => {
+          ps.forEach((p, i) => { p.alvo = -(c[i] as number); }); // vn = 0, então c = vn − alvo
+          expect(resolverBloco(ps, diag)).toBe(true);
+          ps.forEach((p, i) => {
+            expect(Math.abs(p.jn - (esperado[i] as number))).toBeLessThan(1e-12);
+            expect(p.jn > 0).toBe(ativos.includes(i));
+            // complementaridade: w = c + K·x ≥ 0 e x·w = 0
+            const w = (c[i] as number) + (K[i] as number[]).reduce((s, kij, j) => s + kij * (ps[j] as Preparado).jn, 0);
+            expect(w).toBeGreaterThan(-1e-12);
+            expect(Math.abs(p.jn * w)).toBeLessThan(1e-12);
+          });
+          visto = true;
+        },
+      });
+      expect(visto).toBe(true);
+      expect(diag).toMatchObject({ grupos: 1, semSolucao: 0 });
+    });
+  }
+});
