@@ -3,11 +3,11 @@ import { describe, it, expect } from 'vitest';
 import { lerIndiceCsv, SONS_JOGO, SONS_PROCEDURAL } from '../../pipeline/sfx-lista.ts';
 
 describe('sfx-lista', () => {
-  it('tem exatamente 30 sons sem repeticoes', () => {
+  it('tem exatamente 25 sons (claude---(sfx-corte) 30 menos o zumbido e a vitória) sem repeticoes', () => {
     const todos = [...SONS_JOGO, ...SONS_PROCEDURAL];
-    expect(todos).toHaveLength(30);
+    expect(todos).toHaveLength(25);
     const unicos = new Set(todos);
-    expect(unicos.size).toBe(30);
+    expect(unicos.size).toBe(25);
   });
 
   it('le o csv corretamente lidando com aspas', () => {
