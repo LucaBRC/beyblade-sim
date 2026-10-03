@@ -19,8 +19,13 @@ function escrever(texto: string, falhou: boolean): void {
 
 function rodarUm(nome: string, replay: Replay, dados: ReturnType<typeof carregarDadosNavegador>): boolean {
   try {
-    const div = primeiraDivergencia(replay.hashes, rodarReplay(replay, dados));
+    // claude---(electron) publica os hashes reais para comparar Electron × Node, sem mudar a montagem.
+    const hashes = rodarReplay(replay, dados);
+    const div = primeiraDivergencia(replay.hashes, hashes);
     escrever(div ? `${nome}: DIVERGIU no tick ${div.tick}` : `${nome}: ok`, div !== null);
+    const linha = linhas.lastElementChild as HTMLElement;
+    linha.dataset.replay = nome;
+    linha.dataset.hashes = JSON.stringify(hashes);
     return div === null;
   } catch (e) {
     escrever(`${nome}: ERRO ${e instanceof Error ? e.message : String(e)}`, true);
