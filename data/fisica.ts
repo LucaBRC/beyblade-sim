@@ -1,5 +1,6 @@
 // claude---(dados-slice)
-import { faixa, faixaGraus, faixaRpm, fisica, fonte } from '../src/content/autoria.ts';
+import { faixa, faixaGraus, fisica, fonte } from '../src/content/autoria.ts';
+import arcade from './arcade.ts'; // claude---(catalogo)
 import type { Faixa } from '../src/content/autoria.ts';
 
 // claude---(content-1b) um par de materiais: atrito de Coulomb e restituição normal
@@ -18,7 +19,7 @@ export default fisica({
   arFormato: faixa(1, 8, fonte('design', 'multiplicador de formato sobre o disco liso (limite inferior)', 'sem medida: lâminas e borda; a calibração escolhe')),
   restituicao: faixa(0.1, 0.4, fonte('estimativa', 'plástico e borracha contra a tigela')),
   anguloTransicaoFlat: faixaGraus(1, 3, fonte('estimativa', 'inclinação em que a flat apoia só na borda')),
-  lancadorRpm: faixaRpm(4000, 5500, fonte('wbo', 'tacômetro laser WBO; pesquisa-codex')),
+  lancadorRpm: arcade.lancador.rpmMax, // claude---(catalogo) a fonte de verdade é data/arcade.ts (faixaRpm 4000–5500, WBO)
   // claude---(content-1b) seis pares de materiais (chaves de ChavePar em src/sim/materiais.ts)
   materiais: {
     'metal-metal': par(
