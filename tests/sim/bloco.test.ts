@@ -5,10 +5,9 @@
 // a solução tem suporte em 2 pontos e, sem solução, o bloco não aplica nada e o grupo fica com as passadas.
 import { describe, it, expect } from 'vitest';
 import { v, dot, sub } from '../../src/core/vec3.ts';
-import { criarChaoPlano } from '../../src/sim/chao.ts';
+import { fromAxisAngle } from '../../src/core/quat.ts'; // claude---(coice-falso)
 import { criarCorpo, velocidadeNoPonto } from '../../src/sim/corpo.ts';
-import type { Corpo } from '../../src/sim/corpo.ts';
-import { criarMundo, enfileirar, passo, DT } from '../../src/sim/mundo.ts';
+import { DT } from '../../src/sim/mundo.ts';
 import { tabelaUniforme } from '../../src/sim/materiais.ts';
 import { resolverContatos } from '../../src/sim/impulsos.ts';
 import type { ContatoImpulso, Preparado } from '../../src/sim/impulsos.ts';
@@ -16,7 +15,7 @@ import { resolverBloco, novoDiagnostico } from '../../src/sim/bloco.ts';
 import { contatosEntreBeys } from '../../src/sim/manifold-beys.ts';
 import { CONTATO_PADRAO } from '../../src/sim/manifold.ts';
 import { contornoDeCilindros } from '../../src/content/contorno-bey.ts';
-import { specTeste, lancamentoParado } from './apoio.ts';
+import { specTeste } from './apoio.ts';
 
 /** três bordas de 22 mm (15–16, 19–20, 23–24 mm) e cintura de 20 mm, em faixas de 1 mm */
 const TRES = contornoDeCilindros(Array.from({ length: 9 }, (_, k) => {
@@ -26,23 +25,24 @@ const TRES = contornoDeCilindros(Array.from({ length: 9 }, (_, k) => {
 
 const vn = (p: Preparado): number => dot(sub(velocidadeNoPonto(p.k.a, p.rA), velocidadeNoPonto(p.k.b!, p.rB)), p.k.normal);
 
-/** Os 3 pontos penetrando (as três bordas) do primeiro tick em que aparecem, com os corpos desse tick. */
+// claude---(coice-falso) cena trocada na rodada 2 do coice-falso. Antes, dois beys lançados a 6 mm um do outro: os 3
+// pontos penetravam porque as bordas de cima e de baixo tinham normal a 60° (o raio 0 de fora do contorno), que não
+// segura a aproximação horizontal; com a normal horizontal (a face vertical do aro, contorno.ts), o contato
+// especulativo para os dois antes de encostar e os 3 pontos nunca penetram. Agora os corpos são postos à mão: 0,3 mm
+// de sobreposição, b inclinado 0,5° em z (profundidades 0,33, 0,30 e 0,26 mm: quase colineares, normais quase
+// paralelas), 1 m/s um contra o outro. A propriedade é a mesma: 3 pontos ativos, a 3×3 rejeitada, suporte em 2.
+/** Os 3 pontos penetrando (as três bordas), com os corpos deles. */
 function tresPontos(): ContatoImpulso[] {
-  const m = criarMundo({
-    chao: criarChaoPlano(-1), beys: [specTeste({ contorno: TRES }), specTeste({ contorno: TRES })], semente: 1,
-    materiais: tabelaUniforme({ atrito: 0, restituicao: 0.5 }), contato: { manifold: false, warmStart: false },
-  });
-  const base = { ...lancamentoParado(10), alturaQueda: 1, velocidade: 1 };
-  enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { ...base, x: -0.025, direcao: 0 } });
-  enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 1, params: { ...base, x: 0.025, direcao: Math.PI } });
-  passo(m);
-  for (let t = 0; t < 20; t++) {
-    const [a, b] = m.corpos as [Corpo, Corpo];
-    const pontos = contatosEntreBeys(a, b, m.materiais, DT, CONTATO_PADRAO).filter((p) => p.contato.profundidade >= 0);
-    if (pontos.length === 3) return pontos.map((p) => p.contato);
-    passo(m);
-  }
-  throw new Error('os 3 pontos não apareceram');
+  const a = criarCorpo(specTeste({ contorno: TRES })), b = criarCorpo(specTeste({ contorno: TRES }));
+  a.ativo = b.ativo = true;
+  a.p = v(0, 0.1, 0); b.p = v(0.044 - 0.0003, 0.1, 0);
+  b.q = fromAxisAngle(v(0, 0, 1), (0.5 * Math.PI) / 180);
+  a.v = v(1, 0, 0); b.v = v(-1, 0, 0);
+  a.L = v(0, a.spec.I3 * 10, 0); b.L = v(0, b.spec.I3 * 10, 0);
+  const pontos = contatosEntreBeys(a, b, tabelaUniforme({ atrito: 0, restituicao: 0.5 }), DT, CONTATO_PADRAO)
+    .filter((p) => p.contato.profundidade >= 0);
+  if (pontos.length !== 3) throw new Error(`os 3 pontos não apareceram (${pontos.length})`);
+  return pontos.map((p) => p.contato);
 }
 
 /** Os mesmos contatos com cópias dos corpos (mesmo estado): duas soluções do mesmo começo. */
@@ -52,7 +52,7 @@ function copiar(ks: readonly ContatoImpulso[]): ContatoImpulso[] {
 }
 
 describe('solução em bloco do manifold', () => {
-  it('as três bordas (quase colineares: o meio está 0,2 mm para dentro): o conjunto de 3 sai e a solução tem suporte em 2', () => {
+  it('as três bordas (quase colineares: b inclinado 0,5°, normais quase paralelas): o conjunto de 3 sai e a solução tem suporte em 2', () => {
     const diag = novoDiagnostico();
     let testou = false;
     resolverContatos(tresPontos(), DT, {

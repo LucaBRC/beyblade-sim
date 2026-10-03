@@ -24,13 +24,16 @@ const rodar = (m: ReturnType<typeof cenaHashDesligado>, ticks: number) => { for 
 
 describe('manifold: desligado e determinismo', () => {
   // claude---(disco-chao) refeito com a ponta plana contra o chão de verdade (física nova de propósito); com o
-  // disco antigo trocado em memória, esta cena ainda dá 2e939106 / ddb0490c, os do master 3b33e0d
-  it('manifold e warm start desligados: o hash é o do sim sem manifold (master 3b33e0d + disco-chao)', () => {
+  // disco antigo trocado em memória, esta cena ainda dá 2e939106 / ddb0490c, os do master 3b33e0d.
+  // claude---(coice-falso) pin de regressão refeito de novo pela normal bey × bey do par, vértice × face (normal-contato.ts
+  // e a quina em contorno.ts, trilha coice-falso, rodada 2 com as correções do Codex), sobre o master 7c95b0f; com a
+  // disco-chao só: 2db63792 / 5210a87d
+  it('manifold e warm start desligados: o hash é o do sim sem manifold (master 7c95b0f + coice-falso)', () => {
     const m = cenaHashDesligado({ manifold: false, warmStart: false });
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('2db63792');
+    expect(hashMundo(m)).toBe('5cc6a401');
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('5210a87d');
+    expect(hashMundo(m)).toBe('ef66a603');
   });
 
   it('padrão (manifold ligado, warm start desligado): duas execuções dão o mesmo hash, e o manifold muda o resultado', () => {
@@ -40,7 +43,7 @@ describe('manifold: desligado e determinismo', () => {
     rodar(a, 2000);
     rodar(b, 2000);
     expect(hashMundo(a)).toBe(hashMundo(b));
-    expect(hashMundo(a)).not.toBe('5210a87d'); // claude---(disco-chao)
+    expect(hashMundo(a)).not.toBe('ef66a603'); // claude---(disco-chao) claude---(coice-falso) o pin de cima
   });
 
   it('com warm start ligado: duas execuções dão o mesmo hash, diferente do padrão', () => {
