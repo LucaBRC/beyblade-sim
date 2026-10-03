@@ -1,0 +1,48 @@
+// claude---(troca-trig)
+// Nenhuma transcendental do Math nem `**` com expoente não inteiro em src/sim, src/core e src/content: o V8 do Node e o do
+// Chrome diferem em até 1 ulp nelas (plano v1, Tarefa 10). As próprias ficam em src/core/trig.
+import { describe, it, expect } from 'vitest';
+import ts from 'typescript';
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
+const PASTAS = ['src/sim', 'src/core', 'src/content'];
+const PROIBIDAS = new Set(['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'sinh', 'cosh', 'tanh', 'exp', 'expm1',
+  'log', 'log1p', 'log2', 'log10', 'pow', 'cbrt', 'hypot']);
+const K = ts.SyntaxKind;
+
+function arquivos(p: string): string[] {
+  return readdirSync(p).flatMap((n) => {
+    const c = join(p, n);
+    return statSync(c).isDirectory() ? arquivos(c) : c.endsWith('.ts') ? [c] : [];
+  });
+}
+
+export function violacoes(texto: string): string[] {
+  const sc = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, texto);
+  const erros: string[] = [];
+  const linha = () => texto.slice(0, sc.getTokenStart()).split('\n').length;
+  let antes2 = '', antes1 = '';
+  for (let tok = sc.scan(); tok !== K.EndOfFileToken; tok = sc.scan()) {
+    const txt = sc.getTokenText();
+    if (tok === K.Identifier && antes1 === '.' && antes2 === 'Math' && PROIBIDAS.has(txt)) erros.push(`${linha()}: Math.${txt}`);
+    if (antes1 === '**' && !(tok === K.NumericLiteral && /^\d+$/.test(txt))) erros.push(`${linha()}: ** ${txt}`);
+    antes2 = antes1; antes1 = txt;
+  }
+  return erros;
+}
+
+describe('sem transcendentais no laço', () => {
+  it('o detector pega Math.sin, Math.hypot e ** 0.25, e deixa ** 2 e Math.sqrt', () => {
+    expect(violacoes('const a = Math.sin(x) + Math.hypot(a, b) + y ** 0.25;')).toHaveLength(3);
+    expect(violacoes('const a = Math.sqrt(x) + y ** 2; // Math.sin no comentário')).toHaveLength(0);
+  });
+  for (const pasta of PASTAS) {
+    it(`${pasta}: nenhuma`, () => {
+      const erros = arquivos(join(RAIZ, pasta)).flatMap((a) => violacoes(readFileSync(a, 'utf8')).map((e) => `${a.slice(RAIZ.length)}:${e}`));
+      expect(erros).toEqual([]);
+    });
+  }
+});
