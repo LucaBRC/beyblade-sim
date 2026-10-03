@@ -86,8 +86,8 @@ export const FONTES: readonly Fonte[] = [
   parte('bo-sd', 'BO_SD'),
   parte('bo-r2f', 'BO_R2F'),
   parte('bo-cs', 'BO_CS'),
-  // claude---(beys-lote-a) peças de Rock Aries, Storm Capricorn, Rock Scorpio, Burn Fireblaze e Rock Zurafa. Fora: TR_M145
-  // (centroide a 0,90 mm do eixo: conector fora do centro) e BO_MS (aço + plástico, 1,86 g/cm³), barradas pelos testes de geometria
+  // claude---(beys-lote-a) peças de Rock Aries, Storm Capricorn, Rock Scorpio, Burn Fireblaze e Rock Zurafa. TR_M145 e BO_MS
+  // têm exceção documentada em tests/pipeline/geometrias.test.ts (centroide fora do eixo; aço + plástico)
   parte('mw-burn', 'MW_Burn'),
   parte('cw-aries', 'CW_Aries'),
   parte('cw-capricorn', 'CW_Capricorn'),
@@ -100,6 +100,7 @@ export const FONTES: readonly Fonte[] = [
   parte('fo-fireblaze', 'FO_Fireblaze'),
   parte('fo-zurafa', 'FO_Zurafa'),
   parte('tr-ed145', 'TR_ED145'),
+  parte('tr-m145', 'TR_M145'),
   parte('tr-135', 'TR_135'),
   // as 3 asas de borracha dura (Fandom, Spin Track - Rubber 145): no dump, a malha 0A (y 3,67 a 7,51 mm, raio até 19,98);
   // a 1A é o corpo (até 15,40 mm)
@@ -107,6 +108,7 @@ export const FONTES: readonly Fonte[] = [
   parte('bo-b', 'BO_B'),
   parte('bo-q', 'BO_Q'),
   parte('bo-jb', 'BO_JB'),
+  parte('bo-ms', 'BO_MS'),
 ];
 
 /**
