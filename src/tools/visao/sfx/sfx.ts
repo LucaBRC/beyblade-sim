@@ -12,12 +12,14 @@ import {
 } from './mapa.ts';
 import { rpmDe, mixGiro } from './giro.ts';
 import { alimentarRaspao, ganhoRaspao, CANAL_RASPAO_VAZIO, type CanalRaspao } from './raspao.ts';
+import { atualizarParado, ESTADO_PARADO_INICIAL } from './parado.ts';
 import { COOLDOWN } from './config.ts';
 
 export class Sfx {
   private lim: LimiaresVfx;
   private motor = new MotorSfx();
   private estadoVolume = ESTADO_VOLUME_INICIAL;
+  private estadoParado = ESTADO_PARADO_INICIAL;
   
   private rodadaRef: Rodada | null = null;
   private rodizioChoque = 0;
@@ -44,6 +46,10 @@ export class Sfx {
     this.lim = lim;
     this.motor.instalarDesbloqueio(alvo);
     void this.motor.carregar();
+    alvo.document.addEventListener('visibilitychange', () => {
+      if (alvo.document.hidden) this.motor.suspender();
+      else this.motor.retomar();
+    });
   }
 
   aoEvento(ev: Evento): void {
@@ -85,6 +91,7 @@ export class Sfx {
     this.ultimoParede = [undefined, undefined];
     this.canalRaspaoBey = CANAL_RASPAO_VAZIO;
     this.canalRaspaoChao = CANAL_RASPAO_VAZIO;
+    this.estadoParado = ESTADO_PARADO_INICIAL;
     this.rpmReferencia = rpmDe(omegaLancador);
     this.rodadaRef = rodada;
   }
@@ -93,6 +100,10 @@ export class Sfx {
     if (this.rodadaRef !== rodada) {
       this.novaRodada(rodada, 500);
     }
+
+    const agoraParede = performance.now() / 1000;
+    const resParado = atualizarParado(this.estadoParado, rodada.mundo.tick, agoraParede);
+    this.estadoParado = resParado.estado;
 
     const res = fatosNovos(rodada.fatos, this.cursorFatos);
     this.cursorFatos = res.novoCursor;
@@ -113,7 +124,7 @@ export class Sfx {
       if (!this.loopsRaspao.bey) this.loopsRaspao.bey = this.motor.loop('raspao_plastico_loop');
       if (!this.loopsRaspao.chao) this.loopsRaspao.chao = this.motor.loop('raspao_plastico_loop');
       
-      const silenciar = pausado || fim;
+      const silenciar = pausado || fim || resParado.parado;
 
       const gBey = silenciar ? 0 : ganhoRaspao(this.canalRaspaoBey, tRender);
       this.loopsRaspao.bey?.definir(gBey, this.canalRaspaoBey.taxa);

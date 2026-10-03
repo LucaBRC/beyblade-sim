@@ -189,4 +189,7 @@ export class MotorSfx {
     }
     this.vozesAtivas.clear();
   }
+
+  suspender(): void { void this.contexto?.suspend(); }
+  retomar(): void { if (this.contexto?.state === 'suspended') void this.contexto.resume(); }
 }
