@@ -47,7 +47,7 @@ O valor efetivo é o do `tuning/`, se houver, ou o meio da faixa.
 **Bey novo** (com peças que já existem):
 1. Um arquivo em `beys/<id>.ts`, copiando um existente: `id` igual ao nome, as 5 peças (`face`, `clearWheel`, `metalWheel`, `track`, `tip`) por id, `alturaDaRoda`.
 2. `npm run catalogo` (a `alturaDaRoda` entra no catálogo e o teste `tests/content/catalogo.test.ts` falha sem isso).
-3. `tests/content/dados-reais.test.ts` confere a lista exata dos 4 beys: acrescente o novo. A visão de batalha e a bancada o acham sozinhas.
+3. `tests/content/dados-reais.test.ts` confere a lista exata dos beys (10 em 03-10-2026): acrescente o novo. A visão de batalha e a bancada o acham sozinhas.
 
 **Peça nova:**
 1. Um arquivo em `parts/<tipo>/<id>.ts` (massa com fonte; `geometria` aponta para `data/geometria/<id>.gerado.ts`).
@@ -57,7 +57,7 @@ O valor efetivo é o do `tuning/`, se houver, ou o meio da faixa.
 3. Roda de metal, clear wheel e track pedem também `npm run pipeline:contornos` (`contornos/<id>.gerado.ts`). Sem contorno gerado o `content`
    usa um cilindro com o raio máximo: uma aproximação grossa do contorno.
 4. `npm run catalogo`. Três testes fixam a lista de peças e mudam junto: `tests/pipeline/geometrias.test.ts` (`MASSA_G`, a massa real de cada id de `FONTES`),
-   `tests/pipeline/contorno.test.ts` (espera 12 rodas, clear wheels e tracks) e `tests/content/dados-reais.test.ts` (12 contornos e 4 beys). Os de `tests/pipeline/` pulam sem o acervo.
+   `tests/pipeline/contorno.test.ts` (a lista `RODAS`: rodas, clear wheels e tracks) e `tests/content/dados-reais.test.ts` (a lista dos contornos e a dos beys). claude---(earth-eagle) as contagens ficam nas listas dos testes, não aqui. Os de `tests/pipeline/` pulam sem o acervo.
 
 **Ponta de forma nova** (que o sim ainda não conhece): além do arquivo da peça, uma `forma` nova em `FormaPonta` (`src/sim/bey-spec.ts`), no enum de
 `src/content/esquemas.ts` e um modelo em `src/sim/tips/` (ver o LEIA-ME de lá). Ponta de forma que já existe (`flat`, `borracha`, `bola`, `afiada`) é só o arquivo.
