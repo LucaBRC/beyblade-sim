@@ -5,6 +5,9 @@ export default bey({
   id: 'dark-bull-h145sd',
   nome: 'Dark Bull H145SD',
   sentido: 'direita',
+  // claude---(janela-arcade) tipo oficial pela Beywiki (wikitext pela API do MediaWiki, 03-10-2026)
+  tipo: 'equilibrio',
+  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Dark_Bull_H145SD', 'Type = Balance (infobox)'),
   pecas: { face: 'bull', clearWheel: 'bull', metalWheel: 'dark', track: 'h145', tip: 'sd' },
   // sem STL do bey montado: o hR que põe a ponta dentro do track tanto quanto nos 3 beys com STL
   alturaDaRoda: faixaMm(14.45, 15.05, fonte('estimativa', 'encaixe ponta × track dos beys com STL',

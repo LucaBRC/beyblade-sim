@@ -5,6 +5,9 @@ export default bey({
   id: 'galaxy-pegasus-w105r2f',
   nome: 'Galaxy Pegasus W105R2F',
   sentido: 'direita',
+  // claude---(janela-arcade) tipo oficial pela Beywiki (wikitext pela API do MediaWiki, 03-10-2026)
+  tipo: 'ataque',
+  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Galaxy_Pegasus_W105R2F', 'Type=Attack (infobox)'),
   pecas: { face: 'pegasus', clearWheel: 'pegasus-ii', metalWheel: 'galaxy', track: 'w105', tip: 'r2f' },
   // sem STL do bey montado: o hR que põe a ponta dentro do track tanto quanto nos 3 beys com STL
   alturaDaRoda: faixaMm(12.22, 12.81, fonte('estimativa', 'encaixe ponta × track dos beys com STL',

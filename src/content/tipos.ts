@@ -2,7 +2,11 @@
 // Tipos dos arquivos de dados: o que o autor escreve em data/. Valores em SI, com fonte.
 import type { FormaPonta, Material } from '../sim/bey-spec.ts';
 import type { ChavePar } from '../sim/materiais.ts'; // claude---(content-1b)
-import type { Faixa, Medida, Valor } from './autoria.ts'; // claude---(estadio-real)
+import type { Faixa, Fonte, Medida, Valor } from './autoria.ts'; // claude---(estadio-real) claude---(janela-arcade) Fonte
+
+// claude---(janela-arcade) tipo oficial (Takara Tomy, pela Beywiki): agrupa os cartões da janela arcade; não é número
+export const TIPOS_BEY = ['ataque', 'defesa', 'stamina', 'equilibrio'] as const;
+export type TipoBey = (typeof TIPOS_BEY)[number];
 
 interface PecaBase {
   readonly id: string;
@@ -33,6 +37,9 @@ export interface Bey {
   readonly id: string;
   readonly nome: string;
   readonly sentido: 'direita' | 'esquerda';
+  /** claude---(janela-arcade) tipo oficial (Attack, Defense, Stamina, Balance) e de onde veio */
+  readonly tipo: TipoBey;
+  readonly fonteTipo: Fonte;
   /** ids das peças */
   readonly pecas: {
     readonly face: string;
