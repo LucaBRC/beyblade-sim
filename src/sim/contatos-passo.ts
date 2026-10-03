@@ -116,7 +116,7 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
       }
       marcarParMacio(contatos, inicio); // claude---(f2b-ligar)
       limitarChoque(contatos, inicio, m.arcade ?? SEM_ARCADE, dt); // claude---(arcade-choque) sem regras, não faz nada
-      const par ={ chave: i * n + j, i, j, inicio, fim: contatos.length, materiais: pontos.map((p) => p.materiais) };
+      const par = { chave: i * n + j, i, j, inicio, fim: contatos.length, materiais: pontos.map((p) => p.materiais) };
       pares.push(par);
       grupos.push(par);
       if (multi) corrigir.push(pontos.reduce((x, y) => (y.contato.profundidade > x.contato.profundidade ? y : x)).contato);
