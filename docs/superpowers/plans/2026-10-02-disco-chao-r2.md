@@ -82,11 +82,12 @@ s = sagita/a ≈ a/(2R) e t = a/(2R·sen θt). Medir, sem mudar a fórmula:
 
 ## Resultados (d04d331)
 
-- Vazão: portão estrito pela fila 10 604 ticks/s com a máquina a 100% (vitest levou 288 s); não comparável aos 13 932 do
-  master parado. A/B no mesmo processo (duelo da vazão, ponta antiga × atual, 5 pares intercalados): razão mediana 0,895
-  (0,845–1,026) → ~12 470 no master parado. Micro-bench: Δ = 3,8 µs por chamada → 1/(1/13 932 + 2·Δ) ≈ 12 590. Dentro
-  do orçamento (≥ 11 932); plano B não aplicado. Pronto se precisar: anel 8 → 4 (harness de 10 694 poses: mesmo erro
-  p99 0,61 µm, mesmo máximo, mesmo toque perdido, −4 consultas por chamada).
+- Vazão: **estimada dentro do orçamento, não verificada.** O portão estrito pela fila deu 10 604 ticks/s com a máquina a
+  100% (vitest levou 288 s), abaixo de 11 932 e não comparável aos 13 932 do master parado. A/B no mesmo processo (duelo
+  da vazão, ponta antiga × atual, 11 pares intercalados): razão mediana 0,903 (pares de 0,713 a 1,047; meio da faixa
+  0,877–0,956) → ~12 590 no master parado (12 220–13 320). Micro-bench: Δ = 3,8 µs por chamada →
+  1/(1/13 932 + 2·Δ) ≈ 12 590. O estrito precisa do medidor com a máquina parada. Plano B não aplicado; o mais barato
+  seria anel 8 → 4 (mesmo erro no harness de 10 694 poses), mas rende só ~+130 ticks/s e muda os bits: não vale sozinho.
 - Sagita: no BB-10 a parte par de d_máx − d_centro vem dos vincos do dump (r ≈ 95, 115, 135, 150 mm; 25–75 µm) e a ímpar
   inclui a incoerência normal × altura da grade (até ~0,7°). Disco rente à normal local ali: t = 0,3–1,0. No Pegasus solo
   (sementes 1 e 2) o disco anda inclinado bem acima de 2° da normal local: t_r1 − t_ímpar > 0,1 em 1,0–2,9% dos ticks de
