@@ -4,6 +4,7 @@
 
 import type { Material } from './bey-spec.ts';
 import type { ParContato } from './materiais.ts';
+import { hypot } from '../core/trig/index.ts'; // claude---(troca-trig)
 
 export interface Saida {
   /** ângulo do meio da saída, rad (de +x para +z, em torno do centro do estádio) */
@@ -34,4 +35,4 @@ export function saidaNoAngulo(arena: Arena, angulo: number): number | null {
 
 // claude---(sim-arena) a checagem que vira o fato 'saiu'
 /** O centro (x, z) já passou do raio de fora? */
-export const foraDaArena = (arena: Arena, x: number, z: number): boolean => Math.hypot(x, z) > arena.raioFora;
+export const foraDaArena = (arena: Arena, x: number, z: number): boolean => hypot(x, z) > arena.raioFora; // claude---(troca-trig) trig própria

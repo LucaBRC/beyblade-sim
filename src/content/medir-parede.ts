@@ -1,6 +1,7 @@
 // claude---(estadio-real)
 // Mede a parede do estádio no próprio mapa de altura: nada de raio fixo, tudo acompanha a escala da grade.
 import type { EstadioCompilado } from './compilar-estadio.ts';
+import { senCos } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria
 
 /** Passo radial da varredura, em frações do passo da grade (sub-célula, para achar a borda com folga). */
 const PASSO_RADIAL = 0.25;
@@ -52,7 +53,8 @@ export function medirParede(g: EstadioCompilado): Parede {
   for (let j = 0; j <= passos; j++) {
     let m = 0;
     for (let k = 0; k < AMOSTRAS_VOLTA; k++) {
-      m = Math.max(m, alturaNaGrade(g, j * dr * Math.cos(k * dAng), j * dr * Math.sin(k * dAng)));
+      const sc = senCos(k * dAng); // claude---(troca-trig)
+      m = Math.max(m, alturaNaGrade(g, j * dr * sc.cos, j * dr * sc.sen));
     }
     perfil[j] = m;
   }

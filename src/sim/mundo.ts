@@ -3,8 +3,8 @@
 // gravidade em todos → contatos de todos, resolvidos juntos (impulsos.ts) → para cada corpo: arrasto do
 // ar → posição → rotação livre exata → saiu da arena? → parou?
 // claude---(sim-impulsos) as fases separadas deixam os contatos de vários corpos no mesmo laço
-
 import { v, add, scale, dot, UP } from '../core/vec3.ts';
+import { acos, atan2, cos, sen } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria
 import { fromTo, rotate, mul, fromAxisAngle } from '../core/quat.ts';
 import { criarPrng } from '../core/prng.ts';
 import type { Prng } from '../core/prng.ts';
@@ -97,8 +97,8 @@ export function enfileirar(m: Mundo, c: Comando): void {
 }
 
 function lancar(m: Mundo, c: Corpo, p: LaunchParams): void {
-  const d = v(Math.cos(p.direcao), 0, Math.sin(p.direcao));
-  const u = add(scale(d, Math.sin(p.inclinacao)), scale(UP, Math.cos(p.inclinacao)));
+  const d = v(cos(p.direcao), 0, sen(p.direcao)); // claude---(troca-trig)
+  const u = add(scale(d, sen(p.inclinacao)), scale(UP, cos(p.inclinacao)));
   const fundo = v(p.x, m.chao.altura(p.x, p.z) + p.alturaQueda, p.z);
   // claude---(fase-lancamento) a fase gira a roda em torno do próprio eixo antes de inclinar
   c.q = p.fase ? mul(fromTo(UP, u), fromAxisAngle(UP, p.fase)) : fromTo(UP, u);
@@ -161,7 +161,7 @@ export function passo(m: Mundo): Fato[] {
     c.q = fluxoLivre(c.q, c.L, c.spec.I1, c.spec.I3, m.dt);
     if (m.arena && foraDaArena(m.arena, c.p.x, c.p.z)) {
       c.ativo = false;
-      fatos.push({ tick: m.tick, tipo: 'saiu', corpo: i, saida: saidaNoAngulo(m.arena, Math.atan2(c.p.z, c.p.x)) });
+      fatos.push({ tick: m.tick, tipo: 'saiu', corpo: i, saida: saidaNoAngulo(m.arena, atan2(c.p.z, c.p.x)) });
       return;
     }
     const tombou = inclinacao(c) > INCLINACAO_TOMBO && coleta.tocaRoda.has(c);
@@ -192,7 +192,7 @@ export function hashMundo(m: Mundo): string {
 /** Ângulo do eixo com a vertical, rad. */
 export const inclinacao = (c: Corpo): number => {
   const cosseno = Math.max(-1, Math.min(1, dot(eixo(c), UP)));
-  return Math.acos(cosseno);
+  return acos(cosseno); // claude---(troca-trig)
 };
 
 /** Ponto mais baixo do fundo da ponta no mundo (para trilhas). */

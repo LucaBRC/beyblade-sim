@@ -7,6 +7,7 @@ import { compilarPar, comMacio } from './compilar-materiais.ts'; // claude---(f2
 import type { Material } from '../sim/bey-spec.ts';
 import type { ParContato } from '../sim/materiais.ts';
 import { compilarEstadio } from './compilar-estadio.ts';
+import { senCos } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria
 import { FRACAO_DA_PAREDE, alturaNaGrade, medirParede } from './medir-parede.ts'; // claude---(estadio-real)
 
 /** Amostras do anel: 0,5° cada. */
@@ -26,7 +27,10 @@ export function compilarArena(id: string, dados: Dados): Arena {
   const altura = (x: number, z: number): number => alturaNaGrade(grade, x, z);
 
   const passoAngulo = (2 * Math.PI) / AMOSTRAS_ANEL;
-  const anel = Array.from({ length: AMOSTRAS_ANEL }, (_, k) => altura(raio * Math.cos(k * passoAngulo), raio * Math.sin(k * passoAngulo)));
+  const anel = Array.from({ length: AMOSTRAS_ANEL }, (_, k) => {
+    const sc = senCos(k * passoAngulo); // claude---(troca-trig)
+    return altura(raio * sc.cos, raio * sc.sen);
+  });
   const limite = Math.max(...anel) * FRACAO_DA_PAREDE;
   const baixa = anel.map((h) => h < limite);
 

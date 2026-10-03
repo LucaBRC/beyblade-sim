@@ -3,6 +3,7 @@
 
 import { v, cross, dot, add, scale, len } from './vec3.ts';
 import type { Vec3 } from './vec3.ts';
+import { senCos } from './trig/index.ts'; // claude---(troca-trig)
 
 export interface Quat {
   readonly x: number;
@@ -36,8 +37,9 @@ export function rotate(q: Quat, a: Vec3): Vec3 {
 
 /** Rotação de `angulo` rad em torno do eixo unitário `eixo` (regra da mão direita). */
 export function fromAxisAngle(eixo: Vec3, angulo: number): Quat {
-  const s = Math.sin(angulo / 2);
-  return { x: eixo.x * s, y: eixo.y * s, z: eixo.z * s, w: Math.cos(angulo / 2) };
+  const sc = senCos(angulo / 2); // claude---(troca-trig) trig própria: o mesmo bit no Node e no navegador
+  const s = sc.sen;
+  return { x: eixo.x * s, y: eixo.y * s, z: eixo.z * s, w: sc.cos };
 }
 
 /** Menor rotação que leva o unitário a ao unitário b. */

@@ -9,6 +9,8 @@ import { resolver } from './carregar.ts';
 import { compilarPar } from './compilar-materiais.ts';
 import type { ParMaterial } from './tipos.ts';
 import type { EstadioLab, SetoresDado } from './tipos-lab.ts';
+// claude---(troca-trig) trig própria; o `senCos` local (90° exato) fica com o nome, a de src/core/trig vira senCosTrig
+import { cos, tan, senCos as senCosTrig } from '../core/trig/index.ts';
 
 export interface SetorCompilado { mx: number; mz: number; cosMeia: number; ax: number; az: number; bx: number; bz: number }
 export interface SegmentoCompilado { altura: number; setor: SetorCompilado | null }
@@ -29,16 +31,18 @@ const DOIS_PI = 2 * Math.PI;
 /** Setor que começa em `inicio` (rad, de +x para +z) e tem `largura` (0 < largura < 2π). */
 export function setorLab(inicio: number, largura: number): SetorCompilado {
   const meio = inicio + largura / 2, fim = inicio + largura;
-  return { mx: Math.cos(meio), mz: Math.sin(meio), cosMeia: Math.cos(largura / 2), ax: Math.cos(inicio), az: Math.sin(inicio), bx: Math.cos(fim), bz: Math.sin(fim) };
+  const m = senCosTrig(meio), a = senCosTrig(inicio), b = senCosTrig(fim); // claude---(troca-trig)
+  return { mx: m.cos, mz: m.sen, cosMeia: cos(largura / 2), ax: a.cos, az: a.sen, bx: b.cos, bz: b.sen };
 }
 
 export function entalheLab(angulo: number, largura: number, borda: number): EntalheCompilado {
-  return { cx: Math.cos(angulo), cz: Math.sin(angulo), t1: Math.tan(largura / 4), t2: Math.tan((largura / 2 + borda) / 2) };
+  const c = senCosTrig(angulo); // claude---(troca-trig)
+  return { cx: c.cos, cz: c.sen, t1: tan(largura / 4), t2: tan((largura / 2 + borda) / 2) };
 }
 
 /** sen e cos da inclinação; 90° sai exato (1 e 0), sem o 6e-17 do cos(π/2). */
 export function senCos(beta: number): { sen: number; cos: number } {
-  return Math.abs(beta - Math.PI / 2) < 1e-12 ? { sen: 1, cos: 0 } : { sen: Math.sin(beta), cos: Math.cos(beta) };
+  return Math.abs(beta - Math.PI / 2) < 1e-12 ? { sen: 1, cos: 0 } : senCosTrig(beta); // claude---(troca-trig)
 }
 
 const normalizar = (a: number): number => ((a % DOIS_PI) + DOIS_PI) % DOIS_PI;
@@ -50,7 +54,7 @@ export function compilarEstadioLab(e: EstadioLab, tuning: Record<string, number>
   const raioPiso = r(e.raioPiso, 'raioPiso');
   const p = e.perfil;
   const perfil = p.tipo === 'plano' ? { raioDisco: 0, tangente: 0, concordancia: raioPiso, raioPiso }
-    : { raioDisco: p.tipo === 'disco' ? r(p.raioDisco, 'perfil.raioDisco') : 0, tangente: Math.tan(r(p.inclinacao, 'perfil.inclinacao')), concordancia: r(p.concordancia, 'perfil.concordancia'), raioPiso };
+    : { raioDisco: p.tipo === 'disco' ? r(p.raioDisco, 'perfil.raioDisco') : 0, tangente: tan(r(p.inclinacao, 'perfil.inclinacao')), concordancia: r(p.concordancia, 'perfil.concordancia'), raioPiso };
   const cristas = (e.cristas ?? []).map((c, i): CristaCompilada => {
     const k = `cristas.${i}`;
     return {

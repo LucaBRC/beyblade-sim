@@ -94,7 +94,7 @@ export function preparar(k: ContatoImpulso, dt: number): Preparado {
   // alvo s/h (spec F2b §5.2, como o Box2D); no par com algum ponto macio, nenhum ponto quica no especulativo (senão o
   // metal quica antes de a borracha encostar: tests/sim/macio-especulativo.test.ts)
   // claude---(restituicao-velocidade) choque forte deforma e quica menos
-  const e = k.escoamento !== undefined && -vn0 > k.escoamento ? k.restituicao * (k.escoamento / -vn0) ** 0.25 : k.restituicao;
+  const e = k.escoamento !== undefined && -vn0 > k.escoamento ? k.restituicao * Math.sqrt(Math.sqrt(k.escoamento / -vn0)) : k.restituicao; // claude---(troca-trig) raiz 4a sem pow
   const quique = vn0 < -LIMIAR_QUIQUE ? -e * vn0 : 0;
   const salto = k.parMacio ? (quique > 0 ? quique : Math.min(0, -vn0)) : 0; // claude---(f2b-ligar)
   const mola = k.macio ? molaDe(k.macio, dt) : undefined; // sem mola (rígido demais para o passo): segue rígido
