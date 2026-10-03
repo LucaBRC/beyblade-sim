@@ -169,15 +169,15 @@ Limiares dos níveis de impacto (`data/vfx/impactos.ts`); uma fonte só para o g
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
-| `vfx.deslizamentoMinimoMs` | 0.1351 | m/s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.deslizamentoMinimoMs` | 0.154 | m/s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `vfx.forcaEstadio.forte` | 1.561 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `vfx.forcaEstadio.fortissimo` | 16.92 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `vfx.forcaEstadio.leve` | 0.218 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `vfx.forcaEstadio.medio` | 0.2889 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
-| `vfx.impulsoBeyBey.forte` | 0.1091 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
-| `vfx.impulsoBeyBey.fortissimo` | 0.1354 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
-| `vfx.impulsoBeyBey.leve` | 0.01517 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
-| `vfx.impulsoBeyBey.medio` | 0.04437 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.forte` | 0.1202 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.fortissimo` | 0.1343 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.leve` | 0.01199 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.medio` | 0.04567 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 
 ## Arcade
 
@@ -233,15 +233,15 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `estadios.lab-padrao.perfil.raioDisco` | 0.08 | m | 80 mm [60–100] | [0.06, 0.1] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.raioPiso` | 0.3 | m | 300 mm [280–320] | [0.28, 0.32] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
 | `fisica.arFormato` | 4.5 | – | — | [1, 8] | design: multiplicador de formato sobre o disco liso (limite inferior) | `data/fisica.ts` | sim, com tuning |
-| `vfx.deslizamentoMinimoMs` | 0.1351 | m/s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.deslizamentoMinimoMs` | 0.154 | m/s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `vfx.forcaEstadio.forte` | 1.561 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `vfx.forcaEstadio.fortissimo` | 16.92 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `vfx.forcaEstadio.leve` | 0.218 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `vfx.forcaEstadio.medio` | 0.2889 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
-| `vfx.impulsoBeyBey.forte` | 0.1091 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
-| `vfx.impulsoBeyBey.fortissimo` | 0.1354 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
-| `vfx.impulsoBeyBey.leve` | 0.01517 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
-| `vfx.impulsoBeyBey.medio` | 0.04437 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.forte` | 0.1202 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.fortissimo` | 0.1343 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.leve` | 0.01199 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.medio` | 0.04567 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `arcade.lancador.forcaMax` | 1 | – | — | [0.8, 1.2] | design: arcade: puxão mais forte do lançador | `data/arcade.ts` | sim |
 | `arcade.lancador.forcaMin` | 0.6 | – | — | [0.3, 0.9] | design: arcade: puxão mais fraco do lançador | `data/arcade.ts` | sim |
 | `fisica.lancadorRpm`<br>= `arcade.lancador.rpmMax` | 497.419 | rad/s | 4750 rpm [4000–5500] | [418.879, 575.959] | wbo: tacômetro laser WBO; pesquisa-codex | `data/arcade.ts` | sim |
