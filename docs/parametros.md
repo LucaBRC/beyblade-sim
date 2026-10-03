@@ -1,0 +1,191 @@
+<!-- claude---(catalogo) -->
+# Catálogo de parâmetros
+
+> **Gerado por `npm run catalogo`. Não editar.** Para mudar um número, mude o arquivo de origem em `data/` e rode o comando; o teste `tests/content/catalogo.test.ts` falha se este arquivo ficar para trás.
+
+Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
+
+Total: **97** parâmetros (beys 42, materiais 24, estadio 13, fisica 3, regras 3, vfx 9, arcade 3).
+
+## Beys e peças
+
+Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de massa saem das malhas medidas.
+
+| Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
+|---|---|---|---|---|---|---|---|
+| `clearWheels.l-drago-ii.massa` | 0.006 | kg | 6 g | — | fandom: Energy Ring - L-Drago II: https://beyblade.fandom.com/wiki/Energy_Ring_-_L-Drago_II | `data/parts/clear-wheels/l-drago-ii.ts` | não |
+| `clearWheels.leone.massa` | 0.003 | kg | 3 g | — | fandom: Energy Ring - Leone I: https://beyblade.fandom.com/wiki/Energy_Ring_-_Leone_I | `data/parts/clear-wheels/leone.ts` | não |
+| `clearWheels.libra.massa` | 0.003 | kg | 3 g | — | fandom: Energy Ring - Libra: https://beyblade.fandom.com/wiki/Energy_Ring_-_Libra | `data/parts/clear-wheels/libra.ts` | não |
+| `clearWheels.pegasus.massa` | 0.0029 | kg | 2.9 g | — | fandom: Energy Ring - Pegasus I: https://beyblade.fandom.com/wiki/Energy_Ring_-_Pegasus_I | `data/parts/clear-wheels/pegasus.ts` | não |
+| `faces.l-drago.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt L-Drago II: https://beyblade.fandom.com/wiki/Face_Bolt_-_L-Drago_II | `data/parts/faces/l-drago.ts` | não |
+| `faces.leone.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt Leone I: https://beyblade.fandom.com/wiki/Face_Bolt_-_Leone_I | `data/parts/faces/leone.ts` | não |
+| `faces.libra.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt Libra: https://beyblade.fandom.com/wiki/Face_Bolt_-_Libra | `data/parts/faces/libra.ts` | não |
+| `faces.pegasus.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt Pegasus I: https://beyblade.fandom.com/wiki/Face_Bolt_-_Pegasus_I | `data/parts/faces/pegasus.ts` | não |
+| `flame-libra-t125es.alturaDaRoda` | 0.018 | m | 18 mm | — | stl: Flame_Libra.STL | `data/beys/flame-libra-t125es.ts` | não |
+| `metalWheels.flame.massa` | 0.0325 | kg | 32.5 g | — | fandom: Fusion Wheel - Flame: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Flame | `data/parts/metal-wheels/flame.ts` | não |
+| `metalWheels.meteo.massa` | 0.0283 | kg | 28.3 g | — | fandom: Fusion Wheel - Meteo: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Meteo | `data/parts/metal-wheels/meteo.ts` | não |
+| `metalWheels.rock.massa` | 0.0314 | kg | 31.4 g | — | fandom: Fusion Wheel - Rock: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Rock | `data/parts/metal-wheels/rock.ts` | não |
+| `metalWheels.storm.massa` | 0.0304 | kg | 30.4 g | — | fandom: Fusion Wheel - Storm: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Storm | `data/parts/metal-wheels/storm.ts` | não |
+| `meteo-l-drago-lw105lf.alturaDaRoda` | 0.015 | m | 15 mm [14.5–15.5] | [0.0145, 0.0155] | estimativa: sem STL; igual ao Storm | `data/beys/meteo-l-drago-lw105lf.ts` | sim |
+| `rock-leone-145wb.alturaDaRoda` | 0.01575 | m | 15.75 mm [14.5–17] | [0.0145, 0.017] | stl: Rock_Leone.STL | `data/beys/rock-leone-145wb.ts` | sim |
+| `storm-pegasus-105rf.alturaDaRoda` | 0.015 | m | 15 mm | — | stl: thingiverse 6543894 Storm_Pegasus.STL | `data/beys/storm-pegasus-105rf.ts` | não |
+| `tips.es.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/es.ts` | sim |
+| `tips.es.atritoInterno` | 0.175 | – | — | [0.05, 0.3] | literatura: POM × PA, eixo sem rolamento | `data/parts/tips/es.ts` | sim |
+| `tips.es.massa` | 0.001 | kg | 1 g | — | fandom: Performance Tip ES (Eternal Sharp): https://beyblade.fandom.com/wiki/Performance_Tip_-_Eternal_Spike | `data/parts/tips/es.ts` | não |
+| `tips.es.raio` | 0.00075 | m | 0.75 mm [0.5–1] | [0.0005, 0.001] | estimativa: dump: r ≈ 0,7 mm no fundo | `data/parts/tips/es.ts` | sim |
+| `tips.es.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/es.ts` | sim |
+| `tips.es.raioInterno` | 0.001 | m | 1 mm [0.5–1.5] | [0.0005, 0.0015] | estimativa: eixo metálico da ES | `data/parts/tips/es.ts` | sim |
+| `tips.lf.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/lf.ts` | sim |
+| `tips.lf.massa` | 0.0007 | kg | 0.7 g | — | fandom: Performance Tip LF (Left Flat): https://beyblade.fandom.com/wiki/Performance_Tip_-_Left_Flat | `data/parts/tips/lf.ts` | não |
+| `tips.lf.raio` | 0.003 | m | 3 mm | — | dump-3ds: BO_LF | `data/parts/tips/lf.ts` | não |
+| `tips.lf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/lf.ts` | sim |
+| `tips.rf.atrito` | 0.8 | – | — | [0.6, 1] | estimativa: borracha × plástico | `data/parts/tips/rf.ts` | sim |
+| `tips.rf.massa` | 0.0008 | kg | 0.8 g | — | fandom: Performance Tip RF (Rubber Flat): https://beyblade.fandom.com/wiki/Performance_Tip_-_Rubber_Flat | `data/parts/tips/rf.ts` | não |
+| `tips.rf.raio` | 0.002775 | m | 2.775 mm | — | fandom: Performance Tip - Rubber Flat: https://beyblade.fandom.com/wiki/Performance_Tip_-_Rubber_Flat | `data/parts/tips/rf.ts` | não |
+| `tips.rf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/rf.ts` | sim |
+| `tips.wb.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/wb.ts` | sim |
+| `tips.wb.massa` | 0.0006 | kg | 0.6 g | — | fandom: Performance Tip WB (Wide Ball): https://beyblade.fandom.com/wiki/Performance_Tip_-_Wide_Ball | `data/parts/tips/wb.ts` | não |
+| `tips.wb.raio` | 0.0045975 | m | 4.5975 mm [4.475–4.72] | [0.004475, 0.00472] | fandom: Performance Tip - Wide Ball: https://beyblade.fandom.com/wiki/Performance_Tip_-_Wide_Ball | `data/parts/tips/wb.ts` | sim |
+| `tips.wb.raioGiro` | 0.00051 | m | 0.51 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/wb.ts` | sim |
+| `tracks.105.altura` | 0.0105 | m | 10.5 mm | — | dump-3ds: TR_105 | `data/parts/tracks/105.ts` | não |
+| `tracks.105.massa` | 0.0011 | kg | 1.1 g | — | fandom: Spin Track 105: https://beyblade.fandom.com/wiki/Spin_Track_-_105 | `data/parts/tracks/105.ts` | não |
+| `tracks.145.altura` | 0.0145 | m | 14.5 mm | — | dump-3ds: TR_145 | `data/parts/tracks/145.ts` | não |
+| `tracks.145.massa` | 0.0014 | kg | 1.4 g | — | fandom: Spin Track 145: https://beyblade.fandom.com/wiki/Spin_Track_-_145 | `data/parts/tracks/145.ts` | não |
+| `tracks.lw105.altura` | 0.0105 | m | 10.5 mm | — | dump-3ds: TR_LW105 | `data/parts/tracks/lw105.ts` | não |
+| `tracks.lw105.massa` | 0.0015 | kg | 1.5 g | — | fandom: Spin Track Left Wing 105: https://beyblade.fandom.com/wiki/Spin_Track_-_Left_Wing_105 | `data/parts/tracks/lw105.ts` | não |
+| `tracks.t125.altura` | 0.0125 | m | 12.5 mm | — | dump-3ds: TR_T125 | `data/parts/tracks/t125.ts` | não |
+| `tracks.t125.massa` | 0.0017 | kg | 1.7 g | — | fandom: Spin Track Tornado 125: https://beyblade.fandom.com/wiki/Spin_Track_-_Tornado_125 | `data/parts/tracks/t125.ts` | não |
+
+## Materiais
+
+Atrito, restituição e escoamento por par de materiais (`data/fisica.ts`): bey × bey e roda × estádio.
+
+| Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
+|---|---|---|---|---|---|---|---|
+| `fisica.contatoMacio.massaReferencia` | 0.0125 | kg | 12.5 g [5–20] | [0.005, 0.02] | estimativa: massa efetiva normal no ponto do choque bey × bey | `data/fisica.ts` | sim |
+| `fisica.contatoMacio.raioBorracha` | 0.0065 | m | 6.5 mm [3–10] | [0.003, 0.01] | estimativa: raio local da borracha da roda | `data/fisica.ts` | sim |
+| `fisica.contatoMacio.vReferencia` | 1.25 | m/s | — | [0.5, 2] | estimativa: velocidade relativa normal de um choque típico bey × bey | `data/fisica.ts` | sim |
+| `fisica.elasticidade.borracha.E` | 6500000 | Pa | — | [3600000, 9400000] | literatura: Gent 1958, Rubber Chem. Technol. 31:896 | `data/fisica.ts` | sim |
+| `fisica.elasticidade.borracha.nu` | 0.495 | – | — | [0.49, 0.5] | literatura: Gent & Lindley 1959, Proc. Inst. Mech. Eng. 173:111 | `data/fisica.ts` | sim |
+| `fisica.elasticidade.metal.E` | 90500000000 | Pa | — | [85000000000, 96000000000] | estimativa: AZoM "Grade Zamak 3": 96 GPa | `data/fisica.ts` | sim |
+| `fisica.elasticidade.metal.nu` | 0.285 | – | — | [0.27, 0.3] | literatura: AZoM "Grade Zamak 3" | `data/fisica.ts` | sim |
+| `fisica.elasticidade.plastico.E` | 2950000000 | Pa | — | [2000000000, 3900000000] | literatura: MakeItFrom ABS e POM-C | `data/fisica.ts` | sim |
+| `fisica.elasticidade.plastico.nu` | 0.385 | – | — | [0.35, 0.42] | estimativa: ABS e POM, fichas comerciais | `data/fisica.ts` | sim |
+| `fisica.materiais.borracha-borracha.atrito` | 0.9 | – | — | [0.6, 1.2] | literatura: atrito de Coulomb borracha × plástico/metal, seco | `data/fisica.ts` | sim |
+| `fisica.materiais.borracha-borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto; ordem de grandeza | `data/fisica.ts` | sim |
+| `fisica.materiais.metal-borracha.atrito` | 0.9 | – | — | [0.6, 1.2] | literatura: atrito de Coulomb borracha × plástico/metal, seco | `data/fisica.ts` | sim |
+| `fisica.materiais.metal-borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto; ordem de grandeza | `data/fisica.ts` | sim |
+| `fisica.materiais.metal-metal.atrito` | 0.35 | – | — | [0.2, 0.5] | literatura: atrito de Coulomb aço × aço, seco | `data/fisica.ts` | sim |
+| `fisica.materiais.metal-metal.escoamento` | 0.16 | m/s | — | [0.02, 0.3] | literatura: Johnson 1985, Contact Mechanics §11.4 | `data/fisica.ts` | sim |
+| `fisica.materiais.metal-metal.restituicao` | 0.5 | – | — | [0.3, 0.7] | estimativa: choque de aço duro; ordem de grandeza | `data/fisica.ts` | sim |
+| `fisica.materiais.metal-plastico.atrito` | 0.325 | – | — | [0.2, 0.45] | literatura: aço × ABS/POM | `data/fisica.ts` | sim |
+| `fisica.materiais.metal-plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/fisica.ts` | sim |
+| `fisica.materiais.metal-plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/fisica.ts` | sim |
+| `fisica.materiais.plastico-borracha.atrito` | 0.9 | – | — | [0.6, 1.2] | literatura: atrito de Coulomb borracha × plástico/metal, seco | `data/fisica.ts` | sim |
+| `fisica.materiais.plastico-borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto; ordem de grandeza | `data/fisica.ts` | sim |
+| `fisica.materiais.plastico-plastico.atrito` | 0.375 | – | — | [0.25, 0.5] | literatura: atrito de Coulomb ABS × ABS/POM, seco | `data/fisica.ts` | sim |
+| `fisica.materiais.plastico-plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/fisica.ts` | sim |
+| `fisica.materiais.plastico-plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro; ordem de grandeza | `data/fisica.ts` | sim |
+
+## Estádio
+
+Escala, margem de saída, Tornado Ridge e contato do contorno com a tigela (`data/estadios/`).
+
+| Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
+|---|---|---|---|---|---|---|---|
+| `estadios.bb10.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/bb10.ts` | sim |
+| `estadios.bb10.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/bb10.ts` | sim |
+| `estadios.bb10.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/bb10.ts` | sim |
+| `estadios.bb10.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/bb10.ts` | sim |
+| `estadios.bb10.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/bb10.ts` | sim |
+| `estadios.bb10.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/bb10.ts` | sim |
+| `estadios.bb10.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/bb10.ts` | sim |
+| `estadios.bb10.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/bb10.ts` | sim |
+| `estadios.bb10.crista.altura` | 0.00212 | m | 2.12 mm [1.5–3] | [0.0015, 0.003] | design: worldbeyblade.org Thread-The-Tornado-Ridge-height-in-select-stadiums | `data/estadios/bb10.ts` | sim, com tuning |
+| `estadios.bb10.crista.largura` | 0.006 | m | 6 mm [3–9] | [0.003, 0.009] | design: suposição: seção da crista sem fonte | `data/estadios/bb10.ts` | sim, com tuning |
+| `estadios.bb10.crista.raio` | 0.125 | m | 125 mm | — | fandom: Beystadium Attack Type | `data/estadios/bb10.ts` | não |
+| `estadios.bb10.escala` | 1 | – | — | — | dump-3ds: bb_1 | `data/estadios/bb10.ts` | não |
+| `estadios.bb10.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: arcade: margem além da parede até contar como fora | `data/estadios/bb10.ts` | sim |
+
+## Física
+
+Coeficientes globais (`data/fisica.ts`).
+
+| Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
+|---|---|---|---|---|---|---|---|
+| `fisica.anguloTransicaoFlat` | 0.0349066 | rad | 2 ° [1–3] | [0.0174533, 0.0523599] | estimativa: inclinação em que a flat apoia só na borda | `data/fisica.ts` | sim |
+| `fisica.arFormato` | 2.82843 | – | — | [1, 8] | design: multiplicador de formato sobre o disco liso (limite inferior) | `data/fisica.ts` | sim |
+| `fisica.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: plástico e borracha contra a tigela | `data/fisica.ts` | sim |
+
+## Regras
+
+Pontuação da partida (`data/regras.ts`).
+
+| Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
+|---|---|---|---|---|---|---|---|
+| `regras.pontosParaVencer` | 3 | pontos | — | — | **sem fonte no dado** (só no comentário de `data/regras.ts`: spec §5, regras do WBO) | `data/regras.ts` | não |
+| `regras.pontosRingOut` | 1 | pontos | — | — | **sem fonte no dado** (só no comentário de `data/regras.ts`: spec §5, regras do WBO) | `data/regras.ts` | não |
+| `regras.pontosSleepOut` | 1 | pontos | — | — | **sem fonte no dado** (só no comentário de `data/regras.ts`: spec §5, regras do WBO) | `data/regras.ts` | não |
+
+## VFX
+
+Limiares dos níveis de impacto (`data/vfx/impactos.ts`); uma fonte só para o grupo.
+
+| Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
+|---|---|---|---|---|---|---|---|
+| `vfx.deslizamentoMinimoMs` | 0.1351 | m/s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.forcaEstadio.forte` | 1.561 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.forcaEstadio.fortissimo` | 16.92 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.forcaEstadio.leve` | 0.218 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.forcaEstadio.medio` | 0.2889 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.forte` | 0.1091 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.fortissimo` | 0.1354 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.leve` | 0.01517 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.medio` | 0.04437 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+
+## Arcade
+
+Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo existe).
+
+| Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
+|---|---|---|---|---|---|---|---|
+| `arcade.lancador.forcaMax` | 1 | – | — | [0.8, 1.2] | design: arcade: puxão mais forte do lançador | `data/arcade.ts` | sim |
+| `arcade.lancador.forcaMin` | 0.6 | – | — | [0.3, 0.9] | design: arcade: puxão mais fraco do lançador | `data/arcade.ts` | sim |
+| `fisica.lancadorRpm`<br>= `arcade.lancador.rpmMax` | 497.419 | rad/s | 4750 rpm [4000–5500] | [418.879, 575.959] | wbo: tacômetro laser WBO; pesquisa-codex | `data/arcade.ts` | sim |
+
+## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
+
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (23).
+
+| Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
+|---|---|---|---|---|---|---|---|
+| `tips.es.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/es.ts` | sim |
+| `tips.lf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/lf.ts` | sim |
+| `tips.rf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/rf.ts` | sim |
+| `tips.wb.raioGiro` | 0.00051 | m | 0.51 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/wb.ts` | sim |
+| `estadios.bb10.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/bb10.ts` | sim |
+| `estadios.bb10.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/bb10.ts` | sim |
+| `estadios.bb10.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/bb10.ts` | sim |
+| `estadios.bb10.crista.altura` | 0.00212 | m | 2.12 mm [1.5–3] | [0.0015, 0.003] | design: worldbeyblade.org Thread-The-Tornado-Ridge-height-in-select-stadiums | `data/estadios/bb10.ts` | sim, com tuning |
+| `estadios.bb10.crista.largura` | 0.006 | m | 6 mm [3–9] | [0.003, 0.009] | design: suposição: seção da crista sem fonte | `data/estadios/bb10.ts` | sim, com tuning |
+| `estadios.bb10.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: arcade: margem além da parede até contar como fora | `data/estadios/bb10.ts` | sim |
+| `fisica.arFormato` | 2.82843 | – | — | [1, 8] | design: multiplicador de formato sobre o disco liso (limite inferior) | `data/fisica.ts` | sim |
+| `vfx.deslizamentoMinimoMs` | 0.1351 | m/s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.forcaEstadio.forte` | 1.561 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.forcaEstadio.fortissimo` | 16.92 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.forcaEstadio.leve` | 0.218 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.forcaEstadio.medio` | 0.2889 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.forte` | 0.1091 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.fortissimo` | 0.1354 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.leve` | 0.01517 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `vfx.impulsoBeyBey.medio` | 0.04437 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `arcade.lancador.forcaMax` | 1 | – | — | [0.8, 1.2] | design: arcade: puxão mais forte do lançador | `data/arcade.ts` | sim |
+| `arcade.lancador.forcaMin` | 0.6 | – | — | [0.3, 0.9] | design: arcade: puxão mais fraco do lançador | `data/arcade.ts` | sim |
+| `fisica.lancadorRpm`<br>= `arcade.lancador.rpmMax` | 497.419 | rad/s | 4750 rpm [4000–5500] | [418.879, 575.959] | wbo: tacômetro laser WBO; pesquisa-codex | `data/arcade.ts` | sim |
+
+## Lacunas
+
+- **Sem fonte** (3): `regras.pontosParaVencer`, `regras.pontosRingOut`, `regras.pontosSleepOut`.
+- **Escolha de jogo sem faixa** (9): `vfx.deslizamentoMinimoMs`, `vfx.forcaEstadio.forte`, `vfx.forcaEstadio.fortissimo`, `vfx.forcaEstadio.leve`, `vfx.forcaEstadio.medio`, `vfx.impulsoBeyBey.forte`, `vfx.impulsoBeyBey.fortissimo`, `vfx.impulsoBeyBey.leve`, `vfx.impulsoBeyBey.medio`.
+- Medidas únicas (fonte real, sem faixa) não são lacuna: o valor é o medido.
+- Geradas pelo pipeline, fora desta lista: 20 geometrias, 12 contornos, 1 mapa(s) de altura.
