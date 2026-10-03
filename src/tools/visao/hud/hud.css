@@ -1,0 +1,54 @@
+/* claude---(selecao-hud) HUD novo da batalha (mockup extra-hud); o texto técnico de antes (#hud) fica atrás da tecla H */
+#hud-novo { --p1:#e0504a; --p2:#5a8dee; --ata:#ff7a1a; --def:#35d07f; --sta:#ffd23f; --equ:#b06bff; --mut:#9aa0b4;
+  position:fixed; inset:0; z-index:12; pointer-events:none; color:#f4f5fa; font-family:"Segoe UI",sans-serif; display:none; }
+body.hud-novo #hud-novo { display:block; }
+body.hud-novo.em-transicao #hud-novo { display:none; }
+body.hud-novo #hud { display:none; }
+body.hud-novo.tecnico #hud { display:block; top:150px; left:auto; right:16px; max-width:560px; white-space:pre-wrap; font-size:12px; z-index:13; }
+#hud-novo * { box-sizing:border-box; }
+#hud-novo .topo { position:absolute; left:0; top:0; right:0; height:118px; background:linear-gradient(180deg,rgba(0,0,0,.85),rgba(0,0,0,0)); }
+#hud-novo .lado { position:absolute; top:14px; width:calc(50% - 160px); max-width:640px; }
+#hud-novo .l1 { left:24px; } #hud-novo .l2 { right:24px; text-align:right; }
+#hud-novo .nm { font:800 30px/1 Impact,Bahnschrift; font-style:italic; letter-spacing:1px; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-transform:uppercase; }
+#hud-novo .nm small { font:700 15px Bahnschrift; letter-spacing:3px; font-style:normal; color:#ffd23f; margin:0 8px; }
+#hud-novo .l1 .nm { text-shadow:0 0 18px rgba(224,80,74,.6); } #hud-novo .l2 .nm { text-shadow:0 0 18px rgba(90,141,238,.6); }
+#hud-novo .gauge { height:16px; margin-top:9px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.15); position:relative; transform:skewX(-18deg); }
+#hud-novo .gauge i { position:absolute; top:0; bottom:0; }
+#hud-novo .l1 .gauge i { left:0; background:linear-gradient(90deg,#7d1d18,var(--p1),#ff9a8a); }
+#hud-novo .l2 .gauge i { right:0; background:linear-gradient(270deg,#1b3c86,var(--p2),#b5ceff); }
+#hud-novo .gauge .mk { position:absolute; top:-4px; bottom:-4px; width:2px; background:#ffd23f; }
+#hud-novo .gauge .mk span { position:absolute; top:20px; left:-30px; width:60px; text-align:center; font:600 9.5px Bahnschrift; color:#ffd23f; transform:skewX(18deg); }
+#hud-novo .lin { display:flex; align-items:center; gap:8px; margin-top:12px; font:600 12.5px Bahnschrift; }
+#hud-novo .l2 .lin { justify-content:flex-end; }
+#hud-novo .rpm { font:700 22px Bahnschrift; } #hud-novo .rpm small { font-size:12px; color:var(--mut); margin-left:3px; }
+#hud-novo .bd { padding:3px 8px; border:1px solid rgba(255,255,255,.2); background:rgba(0,0,0,.5); letter-spacing:.5px; white-space:nowrap; }
+#hud-novo .bd.y { border-color:#ffd23f; color:#ffd23f; }
+#hud-novo .bd.ataque { background:var(--ata); color:#2a1100; border:0; } #hud-novo .bd.defesa { background:var(--def); color:#06301a; border:0; }
+#hud-novo .bd.stamina { background:var(--sta); color:#2b2200; border:0; } #hud-novo .bd.equilibrio { background:var(--equ); color:#1d0636; border:0; }
+#hud-novo .bd.fora { border-color:#ff6b6b; color:#ff6b6b; }
+#hud-novo .bd:empty { display:none; }
+#hud-novo .mid { position:absolute; left:50%; top:10px; width:300px; margin-left:-150px; text-align:center; }
+#hud-novo .pips { display:flex; justify-content:center; align-items:center; gap:18px; }
+#hud-novo .pp { display:flex; gap:5px; } #hud-novo .pp i { width:20px; height:20px; transform:rotate(45deg); border:2px solid rgba(255,255,255,.4); }
+#hud-novo .pp.a i.on { background:var(--p1); border-color:#ffb3ab; box-shadow:0 0 10px var(--p1); }
+#hud-novo .pp.b i.on { background:var(--p2); border-color:#cfe0ff; box-shadow:0 0 10px var(--p2); }
+#hud-novo .pips b { font:800 26px/1 Impact; font-style:italic; color:#fff; }
+#hud-novo .tempo { font:700 40px/1 Bahnschrift; margin-top:8px; letter-spacing:2px; }
+#hud-novo .tempo small { display:block; font:600 11px Bahnschrift; letter-spacing:3px; color:var(--mut); margin-top:4px; }
+#hud-novo .fim { margin-top:10px; font:800 22px Impact,Bahnschrift; font-style:italic; letter-spacing:2px; color:#ffd23f; text-shadow:0 2px 0 #000; }
+#hud-novo .fim small { display:block; font:600 11.5px Bahnschrift; font-style:normal; letter-spacing:1px; color:#e4e6ec; }
+#hud-novo .feed { position:absolute; left:24px; top:170px; width:310px; }
+#hud-novo .ev { display:flex; align-items:center; gap:8px; padding:6px 10px; margin-bottom:5px; background:linear-gradient(90deg,rgba(0,0,0,.7),rgba(0,0,0,0)); font:600 13px Bahnschrift; border-left:3px solid #8a92b8; }
+#hud-novo .ev em { font:11px "Segoe UI"; font-style:normal; color:var(--mut); }
+#hud-novo .ev small { margin-left:auto; font:11px Consolas; color:var(--mut); }
+#hud-novo .ev.n4, #hud-novo .ev.n3 { border-color:#ffd23f; } #hud-novo .ev.n2 { border-color:#ff9a3a; opacity:.9; } #hud-novo .ev.n1 { border-color:#8a92b8; opacity:.7; }
+#hud-novo .ev.sai { border-color:#ff6b6b; } #hud-novo .ev.fimr { border-color:#8a92b8; opacity:.6; }
+#hud-novo .call { position:absolute; left:52%; top:36%; transform:rotate(-8deg); font:900 64px/1 Impact,Bahnschrift; font-style:italic; letter-spacing:4px; color:#fff;
+  -webkit-text-stroke:3px #1a0a00; text-shadow:5px 5px 0 #ff8a1a,0 0 40px rgba(255,200,60,.8); opacity:0; }
+#hud-novo .call small { display:block; font:700 15px Bahnschrift; letter-spacing:3px; -webkit-text-stroke:0; color:#ffd23f; text-shadow:none; margin-top:4px; font-style:normal; }
+#hud-novo .call.on { animation:hud-call 1.3s ease-out forwards; }
+@keyframes hud-call { 0% { opacity:0; transform:rotate(-8deg) scale(1.6); } 12% { opacity:1; transform:rotate(-8deg) scale(1); } 75% { opacity:1; } 100% { opacity:0; transform:rotate(-8deg) scale(.96); } }
+#hud-novo .rodl { position:absolute; left:16px; bottom:12px; font:12px Consolas; color:#aab0c4; background:rgba(6,7,14,.72); padding:5px 9px; border-radius:4px; }
+#hud-novo .rodl b { color:#cfd3e0; font-weight:400; }
+#hud-novo .rodr { position:absolute; right:16px; bottom:12px; background:rgba(6,7,14,.72); padding:5px 9px; border-radius:4px; display:flex; gap:6px; align-items:center; font:12px "Segoe UI"; color:#c3c8d8; }
+#hud-novo kbd { font:600 10.5px "Segoe UI"; background:rgba(29,34,52,.85); border:1px solid #3a4160; border-bottom-width:2px; border-radius:3px; padding:1px 6px; color:#e4e6ec; }

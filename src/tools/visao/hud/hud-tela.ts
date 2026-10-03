@@ -1,0 +1,130 @@
+// claude---(selecao-hud)
+// O HUD novo da batalha (mockup extra-hud): barras de giro, placar em losangos (só com modo de partida; hoje só a
+// rodada), tempo, feed de eventos, chamada de impacto com limite de frequência e atalhos. Lê a rodada; não escreve nela.
+import type { TipoBey } from '../../../content/tipos.ts';
+import type { Placar } from '../../../game/placar.ts';
+import { DT } from '../../../sim/mundo.ts';
+import type { Rodada } from '../batalha.ts';
+import { el, texto } from '../selecao/dom.ts';
+import type { LimiaresVfx } from '../vfx/niveis.ts';
+import { BarraLado } from './barra-lado.ts';
+import { LimiteChamada } from './chamada.ts';
+import { LeitorDeFatos } from './eventos.ts';
+import type { EventoHud } from './eventos.ts';
+
+export interface QuadroHud {
+  readonly rodada: Rodada;
+  /** nome do modo (K) de cada lado; '' sem modos */
+  readonly modos: readonly [string, string];
+  readonly estadio: string;
+  /** número da rodada com este par */
+  readonly numero: number;
+  /** placar da partida; null = sem modo de partida (o centro mostra só a rodada) */
+  readonly placar: Placar | null;
+  readonly pontosParaVencer: number;
+  readonly pausado: boolean;
+  readonly lento: boolean;
+}
+
+const LADO = ['VERMELHO', 'AZUL'] as const;
+const FEED_MAX = 4;
+const FIM: Readonly<Record<string, string>> = { 'ring-out': 'ring out', 'sleep-out': 'sleep out', empate: 'empate' };
+
+export class HudNovo {
+  readonly raiz: HTMLDivElement;
+  private readonly barras: [BarraLado, BarraLado] = [new BarraLado(0), new BarraLado(1)];
+  private readonly pips: HTMLDivElement;
+  private readonly tempo: HTMLDivElement;
+  private readonly relogio: HTMLSpanElement;
+  private readonly sub: HTMLElement;
+  private readonly fim: HTMLDivElement;
+  private readonly feed: HTMLDivElement;
+  private readonly call: HTMLDivElement;
+  private readonly rodl: HTMLDivElement;
+  private readonly leitor: LeitorDeFatos;
+  private readonly chamada = new LimiteChamada();
+  private eventos: { e: EventoHud; classe: string }[] = [];
+  private fimVisto = false;
+  private chavePips = '';
+
+  constructor(limiares: LimiaresVfx) {
+    this.leitor = new LeitorDeFatos(limiares);
+    this.raiz = el('div');
+    this.raiz.id = 'hud-novo';
+    const topo = el('div', 'topo');
+    const mid = el('div', 'mid');
+    this.pips = el('div', 'pips');
+    this.tempo = el('div', 'tempo');
+    this.sub = el('small');
+    this.relogio = el('span');
+    this.tempo.append(this.relogio, this.sub);
+    this.fim = el('div', 'fim');
+    mid.append(this.pips, this.tempo, this.fim);
+    topo.append(this.barras[0].raiz, mid, this.barras[1].raiz);
+    this.feed = el('div', 'feed');
+    this.call = el('div', 'call');
+    this.rodl = el('div', 'rodl');
+    const rodr = el('div', 'rodr');
+    rodr.innerHTML = '<kbd>Espaço</kbd> pausa <kbd>R</kbd> relança <kbd>L</kbd> lento <kbd>J</kbd> ajustes <kbd>S</kbd> seleção <kbd>H</kbd> mais atalhos';
+    this.raiz.append(topo, this.feed, this.call, this.rodl, rodr);
+  }
+
+  /** Rodada nova: nomes, marcas, feed e chamada recomeçam (o resultado da anterior fica apagado no feed). */
+  novaRodada(r: Rodada, tipos: readonly [TipoBey | null, TipoBey | null]): void {
+    r.specs.forEach((s, lado) => this.barras[lado as 0 | 1].novaRodada(s, tipos[lado] ?? null));
+    this.leitor.reiniciar();
+    this.chamada.novaRodada();
+    this.eventos = this.eventos.filter((x) => x.classe === 'fimr').slice(0, 1);
+    this.fimVisto = false;
+    this.call.classList.remove('on');
+    this.desenharFeed();
+  }
+
+  quadro(q: QuadroHud): void {
+    const { rodada: r } = q;
+    r.mundo.corpos.forEach((c, lado) => this.barras[lado as 0 | 1].quadro(c, q.modos[lado as 0 | 1], r.mundo.tick));
+    this.desenharPips(q);
+    const t = r.mundo.tick * DT;
+    texto(this.relogio, `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`);
+    texto(this.sub, [r.velocidade && r.velocidade !== 1 ? `×${r.velocidade.toFixed(2).replace('.', ',')}` : '', q.estadio,
+      q.pausado ? 'PAUSA' : '', q.lento ? '×0,1' : ''].filter(Boolean).join(' · '));
+    const novos = this.leitor.novos(r.fatos);
+    for (const e of novos) {
+      this.eventos.unshift({ e, classe: e.nivel === null ? 'sai' : `n${e.nivel}` });
+      if (e.nivel !== null && this.chamada.pedir(e.t, e.nivel)) this.chamar(e);
+    }
+    const res = r.resultado;
+    if (res && !this.fimVisto) {
+      this.fimVisto = true;
+      const quem = res.vencedor === null ? 'EMPATE' : `${LADO[res.vencedor]} VENCE`;
+      this.eventos.unshift({ e: { t: res.tick * DT, texto: `Rodada ${q.numero}: ${quem} · ${FIM[res.finalizacao]}`, detalhe: '', nivel: null }, classe: 'fimr' });
+      this.fim.innerHTML = `${quem}<small>${FIM[res.finalizacao]} · ${(res.tick * DT).toFixed(1).replace('.', ',')} s · R relança · Shift+R repete</small>`;
+    } else if (!res) texto(this.fim, '');
+    if (novos.length > 0 || (res && this.eventos[0]?.classe === 'fimr')) this.desenharFeed();
+    texto(this.rodl, `semente ${r.semente} · tick ${r.mundo.tick} · Shift+R repete esta rodada`);
+  }
+
+  private desenharPips(q: QuadroHud): void {
+    const chave = `${q.numero}|${q.placar?.pontos.join(',') ?? '-'}`;
+    if (chave === this.chavePips) return;
+    this.chavePips = chave;
+    const pp = (lado: 0 | 1): string => q.placar === null ? '' : `<div class="pp ${lado === 0 ? 'a' : 'b'}">${Array.from({ length: q.pontosParaVencer },
+      (_, i) => `<i class="${i < q.placar!.pontos[lado] ? 'on' : ''}"></i>`).join('')}</div>`;
+    this.pips.innerHTML = `${pp(0)}<b>RODADA<br>${q.numero}</b>${pp(1)}`;
+  }
+
+  private chamar(e: EventoHud): void {
+    this.call.innerHTML = `${e.nivel === 4 ? 'FORTÍSSIMO!' : 'FORTE!'}<small>CHOQUE ${e.detalhe.toUpperCase()}</small>`;
+    this.call.classList.remove('on');
+    void this.call.offsetWidth; // reinicia a animação
+    this.call.classList.add('on');
+  }
+
+  private chaveFeed = '';
+  private desenharFeed(): void {
+    this.eventos.length = Math.min(this.eventos.length, FEED_MAX);
+    const html = this.eventos.map(({ e, classe }) => `<div class="ev ${classe}">${e.texto}${e.detalhe ? ` <em>${e.detalhe}</em>` : ''}
+      <small>${e.t.toFixed(1).replace('.', ',')} s</small></div>`).join('');
+    if (html !== this.chaveFeed) { this.chaveFeed = html; this.feed.innerHTML = html; }
+  }
+}
