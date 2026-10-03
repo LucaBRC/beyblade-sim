@@ -63,7 +63,7 @@ Mudar um contrato é mudar a arquitetura: faça num commit próprio e rode `npm 
 | ver todos os números | `docs/parametros.md` | só leitura (gerado); `npm run catalogo` regera |
 | calibrar um número dentro da faixa | `data/tuning/` ou o painel F1 da tela de batalha | 1 linha (chave da faixa → valor em SI) |
 | bey novo | `data/beys/` | 1 arquivo (com peças que já existem) + `npm run catalogo` + a lista de `tests/content/dados-reais.test.ts` |
-| peça nova | `data/parts/<tipo>/` | 1 arquivo + entrada em `FONTES` de `pipeline/fontes.ts` + `npm run pipeline:geometria` (e `pipeline:contornos` para roda, clear wheel e track) + `npm run catalogo` |
+| peça nova | `data/parts/<tipo>/` | 1 arquivo + entrada em `FONTES` de `pipeline/fontes.ts` + `npm run pipeline:geometria` (e `pipeline:contornos` para roda, clear wheel e track) + `npm run catalogo` + as listas fixas de `tests/pipeline/geometrias.test.ts`, `tests/pipeline/contorno.test.ts` e `tests/content/dados-reais.test.ts` |
 | ponta de forma que já existe (`flat`, `borracha`, `bola`, `afiada`) | `data/parts/tips/` | 1 arquivo |
 | ponta de forma nova | `src/sim/tips/` | modelo + 1 linha em `tips/index.ts` + `FormaPonta` em `sim/bey-spec.ts` (contrato) + enum `forma` em `content/esquemas.ts` + teste |
 | estádio novo | `data/estadios/` | grade: arquivo + mapa de altura gerado (hoje `pipeline:estadio` só gera o do BB-10); laboratório: `lab-<id>.ts` paramétrico |
