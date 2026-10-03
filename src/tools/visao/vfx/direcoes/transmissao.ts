@@ -43,8 +43,9 @@ export const TRANSMISSAO: Direcao = {
 
   choque(p, l, n: Nivel) {
     if (l.classe === 'borracha') { // borracha: pó escuro e farelo; nenhum brilho
-      p.nuvens(l, l, 2 + 3 * n, 0.004 + 0.0012 * n, 0.08 + 0.04 * n, 0.5, PO_BORRACHA, 0.32);
-      p.leque(l, l, 2 * n, { vel: 0.5, vida: 0.35, comp: 0.0012, larg: 0.0009, abertura: 1.2, subida: 0.4, cor: PO_BORRACHA, a: 0.9,
+      p.nuvens(l, l, 3 + 3 * n, 0.006 + 0.002 * n, 0.1 + 0.05 * n, 0.7, PO_BORRACHA, 0.55); // claude---(vfx-opus) mais legível
+      p.nuvens(l, l, 2 + n, 0.009 + 0.002 * n, 0.06 + 0.03 * n, 0.9, PO_PLASTICO, 0.3);
+      p.leque(l, l, 3 * n, { vel: 0.6, vida: 0.45, comp: 0.0016, larg: 0.0013, abertura: 1.2, subida: 0.4, cor: PO_BORRACHA, a: 1,
         forma: FORMA.disco, grav: 9.8, arrasto: 1, quica: 0.25, dureza: 1 }, p.materia);
       return TREMOR[n]! * 0.6;
     }
