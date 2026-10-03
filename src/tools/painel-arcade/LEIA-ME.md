@@ -1,0 +1,45 @@
+<!-- claude---(janela-arcade) -->
+# painel-arcade
+
+A janela dos botões arcade da batalha, numa aba ou num monitor ao lado: sliders com hover, botões de ação e os cartões
+dos beys por tipo. A tela do jogo fica limpa. É ferramenta de desenvolvimento, como a visão.
+
+## Abrir
+
+1. `npm run dev` e a batalha em `/src/tools/visao/`.
+2. Na batalha, a tecla **J** abre a janela (`window.open`, sempre a mesma aba). Também dá para abrir `/src/tools/painel-arcade/`
+   direto, **no mesmo endereço da batalha** (o `BroadcastChannel` só liga abas da mesma origem: `localhost` e `127.0.0.1` não se falam).
+
+Sem a batalha aberta, o topo da janela avisa em cerca de 1 s. Se a batalha abrir depois, a janela liga sozinha no primeiro lançamento.
+
+## Como funciona
+
+- **Canal:** `BroadcastChannel('beyblade-arcade')`. O protocolo (montar e ler, só SI) está em `protocolo.ts`. O lado da batalha é
+  `src/tools/visao/canal-arcade.ts`.
+- **Um dono só do estado:** os valores entram no mesmo estado do painel F1 (`Painel.mudar`). A janela manda só a chave que o dono
+  arrastou e mostra o que a batalha devolve: ao abrir, a cada lançamento e depois de salvar. Os valores valem a partir da próxima
+  rodada. **Relançar** e **Repetir semente** relançam, e escolher um bey relança com o par e semente nova.
+- **Física pura:** a próxima rodada usa `ARCADE_NEUTRO` (`novaRodada(..., arcade)`). Não mexe no `fisica.lancadorRpm`, que é do
+  lançador e não da camada arcade. No replay, a troca de par e a física pura não valem.
+- **Salvar:** a batalha faz o POST em `/__painel/salvar` (o Salvar do F1), uma chave por vez, só das chaves arcade alteradas e nunca
+  do `fisica.lancadorRpm`. Chave sem linha em `data/tuning/` volta recusada, com o motivo na janela.
+- **Sliders:** toda chave do bloco `arcade` do catálogo (`listarParametros`) com faixa ajustável, que já inclui `fisica.lancadorRpm`.
+  A faixa, o valor e a unidade saem de lá, e a conversão é a do F1 (`controleDe`). Chave nova aparece sozinha.
+- **Textos:** `textos.ts` guarda o nome, o hover de cada chave e as dicas dos botões. Chave sem texto mostra o nome da chave e
+  "sem descrição ainda".
+- **Cartões:** os beys de `data/beys/`, agrupados pelo campo `tipo` (oficial, pela Beywiki). A foto é renderizada uma vez de
+  `public/modelos/<id>.glb` (`src/tools/visao/fotos-beys.ts`: um renderer offscreen, guardado como dataURL). Sem o `.glb`
+  (`npm run pipeline:modelos`), o cartão fica com uma silhueta.
+
+## Arquivos
+
+| Arquivo | O que faz |
+|---|---|
+| `index.html`, `main.ts` | a página e a ligação de tudo |
+| `protocolo.ts` | mensagens do canal (puro) |
+| `modelo.ts` | sliders a partir do catálogo, conversão humano ↔ SI, grupos por tipo (puro) |
+| `textos.ts` | nomes e hovers (puro) |
+| `sliders.ts`, `cartoes.ts`, `dica.ts` | o DOM: cartão de sliders, cartões dos beys, balão do hover |
+
+O `three` não entra nesta pasta (o bloco `tools` não tem pacote de navegador). A foto mora em `src/tools/visao/fotos-beys.ts`.
+Testes: `tests/tools/painel-arcade.test.ts` (protocolo, sliders, textos, grupos) e `tests/tools/canal-arcade.test.ts` (o lado da batalha).

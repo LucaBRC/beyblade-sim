@@ -17,12 +17,13 @@ depuração e vitrine: **só lê o sim, nunca escreve nele**. Roda com `npm run 
 | `/src/tools/visao/` | batalha: dois beys no BB-10 (ou no laboratório, tecla **E**), HUD, VFX, painel F1 |
 | `/src/tools/visao/lab/` | laboratório sozinho: dois beys no `lab-padrao` mexido por sliders |
 | `/src/tools/visao/modelos/` | vitrine dos 4 beys em `.glb`; não usa o sim |
+| `/src/tools/painel-arcade/` | janela dos botões arcade (tecla **J** na batalha), em outra aba ou monitor: `src/tools/painel-arcade/LEIA-ME.md` <!-- claude---(janela-arcade) --> |
 
 ### Batalha (`main.ts`)
 
 Teclas: **Espaço** pausa · **R** relança (semente nova) · **Shift+R** repete a semente · **1–9** bey vermelho · **Shift+1–9** bey azul
 (na ordem alfabética dos ids de `data/beys/`) · **L** câmera lenta (×0,1) · **M** modelo `.glb` ou contorno da física · **C** marcas de choque ·
-**E** troca BB-10 ↔ laboratório · **F1** painel de parâmetros · **V**, **Q**, **I** efeitos (ver `vfx/LEIA-ME.md`).
+**E** troca BB-10 ↔ laboratório · **F1** painel de parâmetros · **J** janela dos botões arcade (`canal-arcade.ts`) · **V**, **Q**, **I** efeitos (ver `vfx/LEIA-ME.md`). <!-- claude---(janela-arcade) -->
 Com a pausa ligada, **.** avança 1 tick e **Shift+.** avança 10 (na batalha e no replay; o render alcança o sim na hora). <!-- claude---(replay-visao) -->
 
 Parâmetros de URL: `?semente=N` (repete uma rodada), `?modo=contorno`, `?painel=1` (painel F1 já aberto), `?estadio=lab` (abre no laboratório) e,
@@ -64,6 +65,7 @@ Os sliders reescrevem os valores em `variante`; o resto vem de `data/` e do tuni
 | `hud.ts` | texto do HUD: nomes, rpm, placar da rodada, fato que encerrou |
 | `replay-visao.ts` | `?replay=<nome>`: carga do JSON, sessão (montagem do `rodarReplay`, conferência dos hashes, fim) e o avanço tick a tick da pausa |
 | `painel.ts`, `painel-estilo.ts` | painel F1 (Tweakpane), ver `src/tools/painel/LEIA-ME.md` |
+| `canal-arcade.ts`, `fotos-beys.ts` | o lado da batalha da janela arcade (canal, tecla J, física pura, Salvar pelo F1) e as fotos `.glb` dos cartões dela <!-- claude---(janela-arcade) --> |
 | `lab/` | `main.ts` (tela do laboratório sozinho), `painel.ts` (sliders e `variante`), `malha-lab.ts` (piso e parede) |
 | `modelos/` | vitrine `.glb` |
 | `vfx/` | efeitos vindos dos fatos do sim (`vfx/LEIA-ME.md`) |
