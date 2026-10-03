@@ -32,7 +32,7 @@ describe('montagem dos estádios sem DOM ou WebGL', () => {
 
   it('BB-10 continua em grade e um id não carregado dá erro explícito', () => {
     const e = montarEstadio('bb10', dados, sliders);
-    try { expect(e.rotulo).toBe('BB-10'); expect(e.malhas).toHaveLength(1); }
+    try { expect(e.rotulo).toBe('BB-10'); expect(e.malhas).toHaveLength(2); } // claude---(pos-rodada) o estádio e a mesa
     finally { descartarEstadio(new Scene(), e); }
     expect(() => montarEstadio('lab-ausente', dados, sliders)).toThrow(/lab-ausente.*não carregou/);
   });

@@ -15,6 +15,7 @@ import { proximoEstadio, estadioDaUrl } from './ciclo-estadio.ts'; // claude---(
 import { SessaoReplay, carregarReplay, estadioDoReplay, passoAPasso } from './replay-visao.ts'; // claude---(replay-visao)
 import { montarPainel, valoresDaUrl } from './lab/painel.ts';
 import { textoHud } from './hud.ts';
+import { mostrarAviso } from './aviso-resultado.ts'; // claude---(pos-rodada)
 import { BeyVisual, Modelos } from './modelos-batalha.ts'; // claude---(visao-glb)
 import type { ModoVisual } from './modelos-batalha.ts';
 import { Ciclo } from './vfx/ciclo.ts'; // claude---(vfx)
@@ -48,7 +49,7 @@ const regras = dados.regras;
 const { renderer, cena, hemi, sol, camera, controles } = montarPalco(); // claude---(main-enxuto)
 const modelos = new Modelos(renderer); // claude---(visao-glb) ambiente só nos materiais do glb
 // claude---(batalha-lab) câmera na proporção do raio de saída (no BB-10 dá os 0,42 m de antes)
-const enquadrar = (): void => { camera.position.set(0, 2.27 * estadio.raio, 2.27 * estadio.raio); };
+const enquadrar = (): void => { const k = estadio.ctx.mesa ? 2.9 : 2.27; camera.position.set(0, k * estadio.raio, k * estadio.raio); }; // claude---(pos-rodada) abre para a mesa
 enquadrar();
 cena.add(...estadio.malhas);
 const painelLab = document.getElementById('painel-lab') as HTMLDivElement;
@@ -166,6 +167,7 @@ function quadro(agora: number): void {
   choques.atualizar(vfx.tRender);
   // claude---(batalha-lab) a primeira linha do HUD diz o estádio; claude---(replay-visao) no replay, a conferência
   hud.textContent = (sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo, modos: sessao ? undefined : modos4d.nomes(dadosAtuais, idsDaRodada()) }) + painel.linhaHud() + sfx.linhaHud() + canal.linhaHud(); // claude---(sfx-gemini) claude---(janela-arcade) claude---(sistema-4d) modos
+  mostrarAviso(rodada); // claude---(pos-rodada) vitória registrada sem congelar
   vfx.antesDeControles();
   controles.update();
   vfx.depoisDeControles();

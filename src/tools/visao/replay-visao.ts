@@ -128,7 +128,7 @@ export class SessaoReplay {
 export function avancarTicks(n: number, rodada: Rodada, ctx: Contexto, alvo: AlvoTick, sessao?: SessaoReplay): number {
   const teto = sessao ? Math.min(n, sessao.restante(rodada)) : n;
   let feitos = 0;
-  for (; feitos < teto && (sessao || !rodada.resultado); feitos++) {
+  for (; feitos < teto && (sessao || !rodada.resultado || rodada.mundo.posRodada); feitos++) { // claude---(pos-rodada) com a mesa, segue depois do fim
     alvo.aoTick(rodada, avancar(rodada, ctx));
     sessao?.conferir(rodada);
   }

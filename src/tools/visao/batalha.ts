@@ -10,6 +10,8 @@ import { compilarArcade, comArcade } from '../../content/compilar-arcade.ts'; //
 import type { ArcadeDaBatalha } from '../../content/compilar-arcade.ts'; // claude---(janela-arcade)
 import { compilarEstadio } from '../../content/compilar-estadio.ts';
 import { compilarMateriais } from '../../content/compilar-materiais.ts';
+import { compilarMesa } from '../../content/compilar-mesa.ts'; // claude---(pos-rodada)
+import type { Mesa } from '../../sim/mesa.ts';
 import type { Vec3 } from '../../core/vec3.ts';
 import { resultadoDaRodada } from '../../game/placar.ts';
 import type { ResultadoRodada } from '../../game/placar.ts';
@@ -32,6 +34,8 @@ export interface Contexto {
   readonly arena: Arena;
   /** giro do lançador, rad/s */
   readonly omegaLancador: number;
+  /** claude---(pos-rodada) a mesa em volta do estádio (só o BB-10); com ela, a rodada liga a pós-rodada. Ausente: congela no fim */
+  readonly mesa?: Mesa | null;
 }
 
 export interface Rodada {
@@ -64,6 +68,7 @@ export function criarContexto(dados: Dados, estadio = 'bb10'): Contexto {
     materiais: compilarMateriais(dados),
     arena: compilarArena(estadio, dados),
     omegaLancador: dados.fisica ? resolver(dados.fisica.lancadorRpm, 'fisica.lancadorRpm', dados.tuning) : 500,
+    mesa: compilarMesa(estadio, dados), // claude---(pos-rodada)
   };
 }
 
@@ -79,7 +84,7 @@ export function novaRodada(
 ): Rodada {
   // claude---(arcade-choque) só a batalha liga a camada arcade (data/arcade.ts); o replay roda a física pura
   const specs: [BeySpec, BeySpec] = [comArcade(compilarBey(vermelho, ctx.dados, modos[0]), arcade), comArcade(compilarBey(azul, ctx.dados, modos[1]), arcade)];
-  const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras }); // claude---(vfx)
+  const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras, ...(ctx.mesa ? { posRodada: { mesa: ctx.mesa } } : {}) }); // claude---(vfx) claude---(pos-rodada)
   const prng = criarPrng(semente);
   specs.forEach((spec, lado) =>
     enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }),
@@ -99,6 +104,6 @@ export function avancar(r: Rodada, ctx: Contexto): Choque[] {
     const k = contatoEntreBeys(mundo.corpos[f.a]!, mundo.corpos[f.b]!, mundo.materiais, DT);
     if (k) choques.push({ ponto: k.contato.ponto, normal: k.contato.normal, tick: f.tick, impulso: f.impulsoLivre ?? f.impulso, materiais: f.materiais, a: f.a, b: f.b }); // claude---(vfx)
   }
-  if (ctx.dados.regras) r.resultado = resultadoDaRodada(r.fatos, ctx.dados.regras);
+  if (ctx.dados.regras && !r.resultado) r.resultado = resultadoDaRodada(r.fatos, ctx.dados.regras); // claude---(pos-rodada) registrado uma vez
   return choques;
 }
