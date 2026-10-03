@@ -21,7 +21,11 @@ export function folhasDoContato(base: string, t: ContatoDaPonta, add: AdicionarF
 
 /** As folhas dos modos de um bey (hoje só o frame livre; a chave é a que compilar-bey.ts resolve). */
 export function folhasDosModos(beyId: string, b: Bey, add: AdicionarFolha): void {
-  for (const m of b.modos ?? []) if (m.frameLivre) add(`${beyId}.modos.${m.id}.frameLivre`, m.frameLivre, 'frameLivre', '1');
+  if (b.clearWheelSobARoda) add(`${beyId}.clearWheelSobARoda`, b.clearWheelSobARoda, 'clearWheelSobARoda'); // claude---(integra-stl) roda 4D em duas peças
+  for (const m of b.modos ?? []) {
+    if (m.frameLivre) add(`${beyId}.modos.${m.id}.frameLivre`, m.frameLivre, 'frameLivre', '1');
+    if (m.giroDaRoda) add(`${beyId}.modos.${m.id}.giroDaRoda`, m.giroDaRoda, 'giroDaRoda', 'rad'); // claude---(integra-stl)
+  }
 }
 
 /** As folhas da peça ponta (sem a massa, que o laço das peças lista). */

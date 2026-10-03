@@ -62,6 +62,8 @@ export interface Bey {
   };
   /** altura da base da roda de metal acima do fundo da ponta */
   readonly alturaDaRoda: Valor;
+  /** claude---(integra-stl) roda 4D com o core no lugar da clear wheel (L-Drago Destroy): o fundo do core fica tanto abaixo do da roda */
+  readonly clearWheelSobARoda?: Valor;
   /** claude---(sistema-4d) modos escolhidos antes do lançamento (4D, dual-spin); o primeiro é o padrão */
   readonly modos?: readonly ModoBey[];
 }
@@ -77,6 +79,8 @@ export interface ModoBey {
   readonly sentido?: 'direita' | 'esquerda';
   /** frame que gira solto (Diablo no Ultimate Balance): escala do atrito dos choques bey × bey nos ângulos de metal */
   readonly frameLivre?: Valor;
+  /** claude---(integra-stl) frame girado no eixo (L-Drago Destroy no Absorção), rad no sentido de θ do contorno; múltiplo de 2π/n */
+  readonly giroDaRoda?: Valor;
 }
 
 /** Tornado Ridge: crista anelar em ressalto, subida curta por dentro e descida longa por fora (ver crista.ts). */

@@ -52,6 +52,7 @@ export function pilhaPorAssento(
   hRmm: number,
   p: EntradasDaPilha<EntradaDaPilha>,
   k: number = EROSAO_CELULAS,
+  clearWheelSobARodaMm?: number, // claude---(integra-stl) core de roda 4D: o fundo dele fica tanto abaixo do fundo da roda
 ): DeslocamentosDaPilha {
   const e = (c: PecaFixa) => erodir(p[c].mapa, k);
   const roda = e('roda'), cw = e('clearWheel'), face = e('face');
@@ -61,7 +62,9 @@ export function pilhaPorAssento(
     return f;
   };
   const dyRoda = hRmm - fundoDaBorda(p.roda.mapa); // claude---(pilha-assento) borda no hR
-  const dyCw = dyRoda - folga(roda, cw, 'roda × clearWheel');
+  // claude---(integra-stl) o core encaixa no frame (as malhas se sobrepõem no encaixe): a posição vem da montagem, não do assento
+  const dyCw = clearWheelSobARodaMm === undefined ? dyRoda - folga(roda, cw, 'roda × clearWheel')
+    : dyRoda + p.roda.yMinMm - p.clearWheel.yMinMm - clearWheelSobARodaMm;
   // a face pode não ter célula comum com uma das duas (folga +∞ → −∞ aqui, e o max ignora)
   const dyFace = Math.max(dyCw - folgaMinima(cw, face), dyRoda - folgaMinima(roda, face));
   if (dyFace === -Infinity) throw new Error('pilha: face sem célula em comum com a clearWheel nem com a roda');

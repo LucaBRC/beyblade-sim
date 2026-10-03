@@ -11,6 +11,7 @@ export function esquemaModos(valor: z.ZodType<Valor>) {
     ponta: z.string().min(1).optional(),
     sentido: z.enum(['direita', 'esquerda']).optional(),
     frameLivre: valor.optional(),
+    giroDaRoda: valor.optional(), // claude---(integra-stl)
   });
   return z.array(modo).min(1)
     .refine((ms) => new Set(ms.map((m) => m.id)).size === ms.length, { message: 'ids de modo repetidos' })
