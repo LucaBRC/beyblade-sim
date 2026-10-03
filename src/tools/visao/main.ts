@@ -184,7 +184,7 @@ const nomeReplay = busca.get('replay');
 (nomeReplay === null ? Promise.resolve(null) : carregarReplay(nomeReplay).then((r) => new SessaoReplay(nomeReplay, r, dados)))
   .then((s) => {
     sessao = s;
-    if (s) { s.nova(); trocarEstadio(estadioDoReplay(s)); enquadrar(); }
+    if (s) { s.nova(); trocarEstadio(estadioDoReplay(s)); enquadrar(); painelLab.style.display = 'none'; } // sem sliders mesmo com ?estadio=lab
     lancar(true); // claude---(visao-glb) a primeira rodada usa a semente de partida (aleatória ou ?semente=N)
     requestAnimationFrame(quadro);
   })
