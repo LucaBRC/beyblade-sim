@@ -36,7 +36,7 @@ function grade(p: readonly (readonly [number, number])[], h: number): Map<string
 }
 
 /** Distância de cada ponto de `a` ao mais próximo de `b` (cortada em `alcance`). */
-function distancias(a: readonly (readonly [number, number])[], b: readonly (readonly [number, number])[], alcance: number): number[] {
+export function distancias(a: readonly (readonly [number, number])[], b: readonly (readonly [number, number])[], alcance: number): number[] {
   const g = grade(b, alcance);
   return a.map((p) => {
     const i = Math.round(p[0] / alcance), j = Math.round(p[1] / alcance);

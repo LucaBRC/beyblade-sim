@@ -20,4 +20,4 @@ Os STL/3MF de fã estão em `acervo/assets-usuario` (inventário em `INVENTARIO.
   modelos (corpo mais baixo, z → y) pela mesma medida da quina; SVG em `mockups-arte/quina/assets` · `plano.ts` planaridade da face · `rf-comparar.ts` as três malhas de RF lado a lado ·
   `estadio-assets.ts` perfil radial dos estádios na grade do `bb10` (+ `png.ts`, PNG sem dependência).
 - Achado: os modelos copiam as peças do dump 3DS (vértices iguais a < 0,001 mm; o `inserto` LF é o `BO_LF`/`BO_R2F`). O que o dump não tem (RF, parte da roda clara do Storm Pegasus) é do autor.
-  Cópia do dump não é fonte independente: só as peças sem par dizem algo novo. Teste: `tests/pipeline/assets-medida.test.ts`.
+  O RF do asset cai sobre a superfície do A-Rubber_Flat do Hjekydell (`rf-comparar.ts`, controle com deslocamento de 0,1 mm): também não é fonte nova. Cópia não é fonte independente. Teste: `tests/pipeline/assets-medida.test.ts`.

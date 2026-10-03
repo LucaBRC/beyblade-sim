@@ -3,6 +3,7 @@
 //   node pipeline/quina/rf-comparar.ts     Só leitura.
 import { FONTES_PONTA, triangulosDa } from './fontes.ts';
 import { FONTES_ASSETS, triangulosDaPonta } from './fontes-assets.ts';
+import { distancias } from './identidade.ts';
 import { medirPonta } from './medir.ts';
 import { planaridade } from './plano.ts';
 import { verticesUnicos } from './vertices.ts';
@@ -29,3 +30,16 @@ console.log('| RF | r externo | a_face (0,01 / 0,05) | face: resíduo do plano /
 console.log(linha('asset ikpoo (Storm Pegasus.stl)', triangulosDaPonta(rf), 'caixa'));
 console.log(linha('Hjekydell (A-Rubber_Flat)', triangulosDa(fp('rf')), 'caixa'));
 console.log(linha('WeldedMetal (BO_RF_rubber_v22)', triangulosDa(fp('rf-wm')), 'caixa'));
+
+// Controle: os vértices do asset estão sobre a superfície do Hjekydell ou só perto, porque ela tem dezenas de milhares de vértices?
+// Se a mediana da distância sobe quando o asset é deslocado de 0,1 mm, ele está sobre a superfície (cópia decimada ou mesma origem).
+const yr = (t: Float64Array, eixo: Eixo) => verticesUnicos(t, eixo).v.filter((p) => p.y < 3).map((p) => [p.y, p.r] as const);
+const A = yr(triangulosDaPonta(rf), 'caixa');
+console.log('\n| asset RF deslocado | contra Hjekydell: mediana / p90 (mm) | contra WeldedMetal: mediana / p90 |\n|---|---|---|');
+for (const [nome, dy, dr] of [['nada', 0, 0], ['y + 0,10', 0.1, 0], ['r + 0,10', 0, 0.1], ['y − 0,10', -0.1, 0]] as const) {
+  const col = (id: string) => {
+    const d = distancias(A.map((p) => [p[0] + dy, p[1] + dr] as const), yr(triangulosDa(fp(id)), 'caixa'), 0.5).sort((x, y) => x - y);
+    return `${n(d[d.length >> 1]!, 3)} / ${n(d[Math.floor(d.length * 0.9)]!, 3)}`;
+  };
+  console.log(`| ${nome} | ${col('rf')} | ${col('rf-wm')} |`);
+}

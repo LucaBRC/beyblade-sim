@@ -19,7 +19,7 @@ export interface FonteAsset {
 
 const IK = 'zips/ikpoo/';
 export const FONTES_ASSETS: readonly FonteAsset[] = [
-  { id: 'rf-asset', rotulo: 'RF (Storm Pegasus.stl)', arquivo: 'Storm Pegasus.stl', bey: 'storm-pegasus-105rf', doSpec: true, dump: null, nota: 'RF: o dump não tem RF; a malha é do autor do modelo' },
+  { id: 'rf-asset', rotulo: 'RF (Storm Pegasus.stl)', arquivo: 'Storm Pegasus.stl', bey: 'storm-pegasus-105rf', doSpec: true, dump: null, nota: 'RF: o dump não tem RF; os vértices caem sobre a superfície do A-Rubber_Flat do Hjekydell (cópia decimada ou mesma origem): não é terceira fonte' },
   { id: 'lf-asset', rotulo: 'LF (Meteor L Drago, ikpoo)', arquivo: `${IK}meteor-l-drago/Meteor L Drago.stl`, bey: 'meteo-l-drago-lw105lf', doSpec: true, dump: 'BO_LF', nota: 'inserto de 180 triângulos; cópia do BO_LF/BO_R2F do dump (espelhada)' },
   { id: 'r2f-asset', rotulo: 'R2F (Galaxy Pegasus, ikpoo)', arquivo: `${IK}galaxy-pegasus/Galaxy pegasus.stl`, bey: 'meteo-l-drago-lw105lf', doSpec: false, dump: 'BO_R2F', nota: 'mesmo corpo do LF acima: não é segunda fonte' },
   { id: 'hf-asset', rotulo: 'HF (Lightning L-Drago.stl)', arquivo: 'Lightning L-Drago.stl', bey: 'storm-pegasus-105rf', doSpec: false, dump: 'BO_HF', nota: 'só comparação; track 100 (10,00 mm), não LW105' },

@@ -46,11 +46,13 @@ export function tabelaDoArquivo(rel: string, tab: Map<string, ParDump[]>): strin
   const c = corpos(lerMalhaDoAcervo(join(RAIZ_ASSETS, rel))).filter((b) => b.nTri > 20).sort((a, b) => a.min[2] - b.min[2]);
   return c.filter((b) => b.nTri >= 60).map((b) => {
     const a = altRaio(b, 2);
-    const par = tab.get(assinaturaDump(b))?.[0];
-    if (!par) return `| ${rel.replace(/^.*\//, '')} | ${b.nTri} | z ${f(b.min[2], 1)}…${f(b.max[2], 1)} | ${f(a.h)} | ${f(a.r)} | sem par no dump | — | — | — |`;
-    const d = altRaio(par.corpo, 1);
-    const id = compararYR(b.triangulos, par.corpo.triangulos, 0.01, 1, 2, 1);
-    return `| ${rel.replace(/^.*\//, '')} | ${b.nTri} | z ${f(b.min[2], 1)}…${f(b.max[2], 1)} | ${f(a.h)} | ${f(a.r)} | ${par.parte} | ${f(d.h)} / ${f(d.r)} | ${f(a.h - d.h, 3)} / ${f(a.r - d.r, 3)} | ${(100 * id.fracao).toFixed(0)} % (pior ${f(id.max, 3)}) |`;
+    const cand = tab.get(assinaturaDump(b)) ?? [];
+    if (!cand.length) return `| ${rel.replace(/^.*\//, '')} | ${b.nTri} | z ${f(b.min[2], 1)}…${f(b.max[2], 1)} | ${f(a.h)} | ${f(a.r)} | sem par no dump | — | — | — |`;
+    // vários componentes do dump podem ter a mesma assinatura (TR_130 e TR_135, FO_*): vale o de maior fração de vértices iguais
+    const melhor = cand.map((par) => ({ par, id: compararYR(b.triangulos, par.corpo.triangulos, 0.01, 1, 2, 1) })).sort((x, y) => y.id.fracao - x.id.fracao)[0]!;
+    const d = altRaio(melhor.par.corpo, 1);
+    const alias = cand.length > 1 ? ` (+${cand.length - 1} iguais)` : '';
+    return `| ${rel.replace(/^.*\//, '')} | ${b.nTri} | z ${f(b.min[2], 1)}…${f(b.max[2], 1)} | ${f(a.h)} | ${f(a.r)} | ${melhor.par.parte}${alias} | ${f(d.h)} / ${f(d.r)} | ${f(a.h - d.h, 3)} / ${f(a.r - d.r, 3)} | ${(100 * melhor.id.fracao).toFixed(0)} % (pior ${f(melhor.id.max, 3)}) |`;
   });
 }
 
