@@ -14,6 +14,16 @@ física própria por impulsos, determinística: o mesmo hash no Node e no Chrome
 4. Trabalhe **na branch `claude`**: commits pequenos e push nela. Nunca faça push no `master`, não abra PR e não faça
    merge. O dono revisa e junta.
 
+## Trabalho parcial que já existe (ponto de partida, não verificado)
+
+Dois agentes começaram estas tarefas nesta máquina e foram parados no meio. O que fizeram está em branches no origin:
+- `trilha/calibrar-pontas`: alvos parciais em `src/tools/calibrar/alvos.ts` e `calibrar.ts`;
+- `trilha/contato-com-duracao`: protótipo parcial (`src/sim/hunt-crossley.ts`, `subpassos-beys.ts`,
+  `src/content/compilar-duracao.ts`, `src/tools/diag/contato-duracao/`).
+
+Leia antes de começar (`git diff master...origin/<branch>`). Aproveite o que estiver certo e refaça o resto: nada disso
+passou por teste nem por revisão. O seu trabalho continua na branch `claude`.
+
 ## Regras que valem sempre
 
 - Nunca afrouxe tolerância. Comportamento de fidelidade nunca é alvo de calibração. Não mexa em
