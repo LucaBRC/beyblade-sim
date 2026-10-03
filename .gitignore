@@ -8,3 +8,5 @@ dist/
 __pycache__/
 # claude---(modelos-glb) os .glb são gerados (npm run pipeline:modelos), não versionados
 public/modelos/
+# claude---(sfx-gemini) os wav e o manifesto são copiados do acervo, não versionados
+public/sfx/
