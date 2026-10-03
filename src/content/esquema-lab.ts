@@ -4,6 +4,7 @@
 // ficam aqui.
 import { z } from 'zod';
 import { esquemaValor } from './esquemas.ts';
+import { esquemaRestituicao } from './esquema-restituicao.ts'; // claude---(restituicao-rapier)
 import type { Valor } from './autoria.ts';
 import type { ParMaterial } from './tipos.ts';
 import type { EstadioLab } from './tipos-lab.ts';
@@ -15,7 +16,7 @@ const minimo = (v: Valor): number => ('si' in v ? v.si : v.min);
 const maximo = (v: Valor): number => ('si' in v ? v.si : v.max);
 const positivo = (nome: string) => esquemaValor.refine((v) => minimo(v) > 0, { message: `${nome} deve ser > 0` });
 
-const par: z.ZodType<ParMaterial> = z.strictObject({ atrito: esquemaValor, restituicao: esquemaValor, escoamento: esquemaValor.optional() });
+const par: z.ZodType<ParMaterial> = z.strictObject({ atrito: esquemaValor, restituicao: esquemaRestituicao(esquemaValor), escoamento: esquemaValor.optional() }); // claude---(restituicao-rapier)
 const contato = z.strictObject({ metal: par, plastico: par, borracha: par });
 
 const perfil = z.discriminatedUnion('tipo', [

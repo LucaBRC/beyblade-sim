@@ -7,6 +7,7 @@ import type { AlturasGeradas, ContornoGerado, Geometria } from './formatos-gerad
 import type { ChavePar } from '../sim/materiais.ts'; // claude---(content-1b)
 import { esquemaPerfil } from './esquema-perfil.ts'; // claude---(pilha-assento)
 import { esquemasMacio } from './esquema-macio.ts'; // claude---(f2b-ligar)
+import { esquemaRestituicao } from './esquema-restituicao.ts'; // claude---(restituicao-rapier)
 import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, ParMaterial, Regras, Tip, Track } from './tipos.ts';
 
 const texto = z.string().min(1);
@@ -72,7 +73,8 @@ export const esquemaBey: z.ZodType<Bey> = z.strictObject({
   alturaDaRoda: esquemaValor,
 });
 
-const esquemaParMaterial: z.ZodType<ParMaterial> = z.strictObject({ atrito: esquemaValor, restituicao: esquemaValor, escoamento: esquemaValor.optional() }); // claude---(content-1b) claude---(restituicao-velocidade)
+const restituicaoDePar = esquemaRestituicao(esquemaValor); // claude---(restituicao-rapier) teto de 0,9 em todo lugar com restituição
+const esquemaParMaterial: z.ZodType<ParMaterial> = z.strictObject({ atrito: esquemaValor, restituicao: restituicaoDePar, escoamento: esquemaValor.optional() }); // claude---(content-1b) claude---(restituicao-velocidade) claude---(restituicao-rapier)
 
 export const esquemaEstadio: z.ZodType<Estadio> = z.strictObject({
   id: texto,
@@ -93,7 +95,7 @@ const CHAVES_PAR: readonly ChavePar[] = [
 
 export const esquemaFisica: z.ZodType<Fisica> = z.strictObject({
   arFormato: esquemaValor, // claude---(ar-geometrico)
-  restituicao: esquemaValor,
+  restituicao: restituicaoDePar, // claude---(restituicao-rapier) ponta × estádio
   anguloTransicaoFlat: esquemaValor,
   lancadorRpm: esquemaValor,
   materiais: z.strictObject(Object.fromEntries(CHAVES_PAR.map((c) => [c, esquemaParMaterial])) as Record<ChavePar, z.ZodType<ParMaterial>>), // claude---(content-1b)
