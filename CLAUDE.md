@@ -1,6 +1,8 @@
 <!-- claude---(infra-agentes) -->
 # Simulador de Beyblade: instruções do repositório
 
+> **Agente na nuvem (branch `claude`): a sua tarefa está em `TAREFA-NUVEM.md`. Leia antes de tudo.**
+
 Valem para toda sessão aberta aqui e para os agentes de projeto (`.claude/agents/`).
 
 - **Agentes** (`implementador`, `revisor`, `medidor`): leiam `docs/agentes/LEIA-ME.md` antes de tudo. As regras de
