@@ -23,7 +23,8 @@ export default tip({
   // 19,65 mm); a troca do sim muda só o contato (massa, malha e l são os da peça), então o bey não desce esses 1,53 mm
   // (cerca de 7% do l) ao trocar
   troca: {
-    abaixoDe: faixaRpm(1000, 2000, fonte('design', 'sem número publicado',
+    // claude---(fd-2500) decisão do dono (03-10-2026): a 1500 rpm a troca vinha perto de parar e mal entrava em ataque
+    abaixoDe: faixaRpm(2500, 2500, fonte('design', 'sem número publicado; 2500 rpm por decisão do dono (03-10-2026)',
       'Fandom: "the activation occurs at low Spin Velocity"; o lançador dá 4000–5500 rpm')),
     ponta: {
       forma: 'borracha',

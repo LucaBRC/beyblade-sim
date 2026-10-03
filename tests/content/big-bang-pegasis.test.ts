@@ -11,7 +11,7 @@ const prontas = existsSync(join(raiz, 'data', 'geometria', 'bo-f-d.gerado.ts'));
 const rpm = (w: number) => (w * 60) / (2 * Math.PI);
 
 describe.skipIf(!prontas)('Big Bang Pegasis F:D (dados reais)', () => {
-  it('compila sem track, com a soma das massas da Fandom e a SF que vira borracha abaixo de 1500 rpm', async () => {
+  it('compila sem track, com a soma das massas da Fandom e a SF que vira borracha abaixo de 2500 rpm', async () => {
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros).toEqual([]);
     expect(dados.beys.get('big-bang-pegasis-f-d')!.pecas.track).toBeUndefined();
@@ -19,7 +19,7 @@ describe.skipIf(!prontas)('Big Bang Pegasis F:D (dados reais)', () => {
     expect(s.massa * 1000).toBeCloseTo(1.0 + 3.2 + 41.8 + 5.9, 9);
     expect(s.ponta.forma).toBe('flat');
     expect(s.ponta.raio * 1000).toBeCloseTo(1.01, 9);
-    expect(rpm(s.ponta.troca!.abaixoDe)).toBeCloseTo(1500, 6);
+    expect(rpm(s.ponta.troca!.abaixoDe)).toBeCloseTo(2500, 6); // claude---(fd-2500)
     expect(s.ponta.troca!.ponta.forma).toBe('borracha');
     expect(s.ponta.troca!.ponta.raio * 1000).toBeCloseTo(1.905, 9);
     expect(s.ponta.troca!.ponta.troca).toBeUndefined();
