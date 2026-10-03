@@ -2,6 +2,7 @@
 // Visão de batalha: dois beys no BB-10, com rastro, contato da ponta, choques e HUD do placar.
 // Teclas: Espaço pausa · R relança (semente nova) · Shift+R repete a semente · 1–4 bey vermelho ·
 // Shift+1–4 bey azul · L câmera lenta (×0,1).
+// claude---(visao-glb) M alterna o modelo (.glb) e o contorno da física (?modo=contorno abre no contorno).
 // claude---(vfx) V troca o look (realista · transmissão · transmissão + anime) · Q qualidade · I impacto de teste · C marcas de choque.
 
 import * as THREE from 'three';
@@ -13,8 +14,9 @@ import { CADA_CONTATO, criarContexto, novaRodada } from './batalha.ts';
 import type { Rodada } from './batalha.ts';
 import { Choques } from './choques.ts';
 import { malhaEstadio } from './cena.ts';
-import { grupoBey } from './contorno-malha.ts';
 import { textoHud } from './hud.ts';
+import { BeyVisual, Modelos } from './modelos-batalha.ts'; // claude---(visao-glb)
+import type { ModoVisual } from './modelos-batalha.ts';
 import { Ciclo } from './vfx/ciclo.ts'; // claude---(vfx)
 import { limiaresDe } from './vfx/niveis.ts';
 import { Vfx } from './vfx/vfx.ts';
@@ -35,6 +37,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(window.devicePixelRatio);
 renderer.setSize(window.innerWidth, window.innerHeight);
 document.body.appendChild(renderer.domElement);
+const modelos = new Modelos(renderer); // claude---(visao-glb) ambiente só nos materiais do glb
 const cena = new THREE.Scene();
 cena.background = new THREE.Color(0x15171c);
 const hemi = new THREE.HemisphereLight(0xffffff, 0x334455, 1.2); // claude---(vfx) o look mexe na intensidade
@@ -61,12 +64,14 @@ const ciclo = new Ciclo();
 const indices: [number, number] = [0, Math.min(1, ids.length - 1)];
 let rodada: Rodada;
 let beys: THREE.Group[] = [];
+let visuais: BeyVisual[] = []; // claude---(visao-glb)
+let modo: ModoVisual = new URLSearchParams(location.search).get('modo') === 'contorno' ? 'contorno' : 'modelo';
 let pausado = false;
 let lento = false;
 
 // claude---(batalha-semente) cada lançamento sorteia uma semente; a semente fica no HUD para repetir
 const sementeNova = (): number => (crypto.getRandomValues(new Uint32Array(1))[0] as number) % 1000000;
-let semente = sementeNova();
+let semente = Number(new URLSearchParams(location.search).get('semente') ?? sementeNova()); // claude---(visao-glb) ?semente=N repete uma rodada (capturas)
 
 function lancar(repetir = false): void {
   // claude---(painel) valor mexido no painel vale daqui: recompila o content (contexto e malha do estádio) antes de lançar
@@ -81,7 +86,8 @@ function lancar(repetir = false): void {
   if (!repetir) semente = sementeNova();
   rodada = novaRodada(ctx, ids[indices[0]] as string, ids[indices[1]] as string, semente);
   for (const b of beys) cena.remove(b);
-  beys = rodada.specs.map((spec, lado) => grupoBey(spec, CORES[lado] as number));
+  visuais = rodada.specs.map((spec, lado) => new BeyVisual(spec, ids[indices[lado as 0 | 1]] as string, CORES[lado] as number, modelos, modo)); // claude---(visao-glb)
+  beys = visuais.map((v) => v.raiz);
   cena.add(...beys);
   choques.limpar();
   ciclo.reiniciar(); // claude---(vfx)
@@ -96,6 +102,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyV') vfx.proximoLook(); // claude---(vfx)
   else if (e.code === 'KeyQ') vfx.proximaQualidade();
   else if (e.code === 'KeyI') vfx.testeImpacto();
+  else if (e.code === 'KeyM') { modo = modo === 'modelo' ? 'contorno' : 'modelo'; for (const v of visuais) v.definirModo(modo); } // claude---(visao-glb)
   else if (e.code === 'KeyC') choques.grupo.visible = !choques.grupo.visible;
   else if (/^Digit[1-9]$/.test(e.code) && Number(e.code.slice(5)) <= ids.length) {
     indices[e.shiftKey ? 1 : 0] = Number(e.code.slice(5)) - 1;
@@ -123,7 +130,7 @@ function quadro(agora: number): void {
     if (c.contato) m.position.set(c.contato.ponto.x, c.contato.ponto.y, c.contato.ponto.z);
   });
   choques.atualizar(vfx.tRender);
-  hud.textContent = textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo() }) + painel.linhaHud(); // claude---(painel)
+  hud.textContent = textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo }) + painel.linhaHud(); // claude---(painel)
   vfx.antesDeControles();
   controles.update();
   vfx.depoisDeControles();
@@ -131,5 +138,5 @@ function quadro(agora: number): void {
   requestAnimationFrame(quadro);
 }
 
-lancar();
+lancar(true); // claude---(visao-glb) a primeira rodada usa a semente de partida (aleatória ou ?semente=N)
 requestAnimationFrame(quadro);
