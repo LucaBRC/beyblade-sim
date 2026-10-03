@@ -7,6 +7,9 @@ export default bey({
   id: 'rock-zurafa-r145wb',
   nome: 'Rock Zurafa R145WB',
   sentido: 'direita',
+  // claude---(janela-arcade) tipo oficial pela Beywiki (wikitext pela API do MediaWiki, 03-10-2026)
+  tipo: 'defesa',
+  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Rock_Zurafa_R145WB', 'Type=Defense (infobox)'),
   pecas: { face: 'zurafa', clearWheel: 'zurafa', metalWheel: 'rock', track: 'r145', tip: 'wb' },
   // sem STL do bey montado: o hR que põe a ponta dentro do track tanto quanto nos 3 beys com STL
   alturaDaRoda: faixaMm(14.31, 14.9, fonte('estimativa', 'encaixe ponta × track dos beys com STL',

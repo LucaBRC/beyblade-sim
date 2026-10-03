@@ -39,12 +39,13 @@ describe('tipo do bey', () => {
     expect(d.erros.some((e) => e.startsWith('data/beys/b1.ts → fonteTipo'))).toBe(true);
   });
 
-  it('todo bey de data/ tem tipo válido e fonte na Beywiki (beyblade.fandom.com)', async () => {
+  // claude---(janela-arcade) a wiki da WBO também vale (o lote A citava a WBO no cabeçalho)
+  it('todo bey de data/ tem tipo válido e fonte na Beywiki (beyblade.fandom.com) ou na wiki da WBO', async () => {
     const d = await carregarDadosNode(process.cwd());
     expect(d.beys.size).toBeGreaterThan(0);
     for (const b of d.beys.values()) {
       expect(TIPOS_BEY).toContain(b.tipo);
-      expect(b.fonteTipo.ref).toContain('https://beyblade.fandom.com/wiki/');
+      expect(b.fonteTipo.ref).toMatch(/^https?:\/\/(beyblade\.fandom\.com\/wiki\/|wiki\.worldbeyblade\.org\/)/);
     }
   });
 });

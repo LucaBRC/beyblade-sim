@@ -10,7 +10,8 @@ export const SEM_DESCRICAO = 'sem descrição ainda';
 export const TEXTOS: Readonly<Record<string, Texto>> = {
   'arcade.choque.forca': {
     nome: 'Porrada do choque',
-    descricao: 'Força máxima que um bey consegue fazer no outro numa batida (em newtons). Mais baixo: a batida fica macia, os beys recuam devagar e quase ninguém voa no primeiro impacto; muito baixo, as rodas chegam a entrar um pouco uma na outra antes de se separar. Mais alto: volta a porrada da física real; no topo da faixa os beys voam como sem o botão. Muda quanto cada batida empurra e, junto, quanto giro ela tira (o atrito da batida acompanha a força).',
+    // claude---(janela-arcade) o teto vale para o par inteiro (os pontos de contato dividem), com a medida de 03-10-2026
+    descricao: 'Teto da força entre os dois beys numa batida (em newtons), para o par inteiro: os pontos de contato dividem esse teto a cada passo. Mais baixo: a batida fica macia e quase ninguém voa no primeiro choque; abaixo de 40 N as rodas se atravessam, por isso a faixa começa ali. Mais alto: volta a porrada da física real. Medido em 135 duelos, ring out até 1,5 s depois do 1º choque: 50 N → 13%, 75 N → 20%, 100 N → 36%, 125 N → 46% (sem teto, 67%). O atrito da batida acompanha a força, então muda também quanto giro ela tira.',
   },
   'arcade.giro.ar': {
     nome: 'Giro: resistência do ar',
@@ -18,7 +19,8 @@ export const TEXTOS: Readonly<Record<string, Texto>> = {
   },
   'arcade.giro.ponta': {
     nome: 'Giro: atrito da ponta no chão',
-    descricao: 'Quanto giro a ponta gasta esfregando no estádio. Menor = a ponta gasta menos giro: as pontas largas e de borracha (RF, R2F, LF, WD) duram muito mais. Não muda como a ponta anda: a flor, a velocidade de ataque e a subida na borda continuam iguais.',
+    // claude---(janela-arcade) o número é a fração da perda que fica, como em data/arcade.ts
+    descricao: 'Do giro que o atrito da ponta com o estádio tira a cada instante, a fração que se perde de verdade. 1 = a física (perde tudo); 0,6 = só 60% dessa perda fica. Menor = a ponta gasta menos giro: as pontas largas e de borracha (RF, R2F, LF, WD) duram muito mais (Galaxy R2F sozinho para aos 19 s; com 0,2, ainda gira 273 rad/s aos 20 s). Não muda como a ponta anda: a flor, a velocidade de ataque e a subida na borda continuam iguais.',
   },
   'arcade.giro.pancada': {
     nome: 'Giro: perda por pancada',

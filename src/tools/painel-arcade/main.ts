@@ -52,7 +52,15 @@ const botao = (id: string, dica: string, acao: () => void): HTMLButtonElement =>
 };
 botao('relancar', DICAS_BOTOES.relancar, () => enviar(P.relancar()));
 botao('repetir', DICAS_BOTOES.repetir, () => enviar(P.repetir()));
-botao('salvar', DICAS_BOTOES.salvar, () => { dizer('salvando…'); enviar(P.salvar()); });
+// claude---(janela-arcade) sem batalha conectada não manda; sem resposta em 8 s, diz em vez de ficar em "salvando…"
+let esperaSalvar: ReturnType<typeof setTimeout> | undefined;
+botao('salvar', DICAS_BOTOES.salvar, () => {
+  if (!conectada) return dizer('não salvou: a batalha não está conectada (abra /src/tools/visao/ no mesmo endereço e aperte J)');
+  dizer('salvando…');
+  enviar(P.salvar());
+  clearTimeout(esperaSalvar);
+  esperaSalvar = setTimeout(() => dizer('a batalha não respondeu em 8 s: confira se ela está aberta e se o npm run dev está de pé'), 8000);
+});
 const botaoPura = botao('fisica-pura', DICAS_BOTOES.fisicaPura, () => {
   fisicaPura = !fisicaPura;
   botaoPura.classList.toggle('ligado', fisicaPura);
@@ -64,7 +72,7 @@ let conectada = false;
 canal.onmessage = (e: MessageEvent) => {
   const m = P.lerMensagem(e.data);
   if (!m) return;
-  if (m.tipo === 'salvou') return dizer(m.texto);
+  if (m.tipo === 'salvou') { clearTimeout(esperaSalvar); return dizer(m.texto); } // claude---(janela-arcade)
   if (m.tipo !== 'estado') return;
   conectada = true;
   replay = m.replay;

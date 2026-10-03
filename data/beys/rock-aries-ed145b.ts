@@ -6,6 +6,9 @@ export default bey({
   id: 'rock-aries-ed145b',
   nome: 'Rock Aries ED145B',
   sentido: 'direita',
+  // claude---(janela-arcade) tipo oficial pela Beywiki (wikitext pela API do MediaWiki, 03-10-2026)
+  tipo: 'defesa',
+  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Rock_Aries_ED145B', 'Type=Defense (infobox)'),
   // combo da Hasbro (Takara: Clay Aries ED145B, Light Wheel Clay); a Rock do jogo é o molde de 0 cilindros (31,4 g)
   pecas: { face: 'aries', clearWheel: 'aries', metalWheel: 'rock', track: 'ed145', tip: 'b' },
   // sem STL do bey montado: o hR que põe a ponta dentro do track tanto quanto nos 3 beys com STL

@@ -6,6 +6,9 @@ export default bey({
   id: 'storm-capricorn-m145q',
   nome: 'Storm Capricorn M145Q',
   sentido: 'direita',
+  // claude---(janela-arcade) tipo oficial pela Beywiki (wikitext pela API do MediaWiki, 03-10-2026)
+  tipo: 'ataque',
+  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Storm_Capricorn_M145Q', 'Type=Attack (infobox)'),
   // aproximação: simétrico (o M145 e a Q são excêntricos na peça real; ver data/parts/tracks/m145.ts e data/parts/tips/q.ts)
   pecas: { face: 'capricorn', clearWheel: 'capricorn', metalWheel: 'storm', track: 'm145', tip: 'q' },
   // sem STL do bey montado: o hR que põe a ponta dentro do track tanto quanto nos 3 beys com STL (malha do M145: 14,80 mm)
