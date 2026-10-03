@@ -69,6 +69,6 @@ for (let i = 1; i <= opcao('segundos', 180) / DT; i++) {
     break;
   }
 }
-console.log(`\n${fim}${saiu ? ' · SAIU do estádio (r > 180 mm; paredes e saídas são do 1B)' : ''}`);
+console.log(`\n${fim}${saiu ? ' · SAIU do estádio (r > 180 mm; o solo roda sem arena, então não há paredes nem saídas)' : ''}`);
 console.log(`caminho da ponta ${caminho.toFixed(2)} m · inclinação máxima ${(maxInclinacao / grau).toFixed(1)}° · ` +
   `voltas em torno do centro ${voltas.toFixed(1)} (positivo = anti-horário visto de cima)`);

@@ -19,7 +19,8 @@ chave, a fonte e a faixa no tooltip) e só leitura para medida única e número 
 
 ## Limites (de propósito ou por enquanto)
 
-- **Só chave que já tem arquivo de tuning salva.** Hoje é só a crista do BB-10 (`data/tuning/crista-bb10.ts`: `altura`, `flancoDentro`, `flancoFora`). Para qualquer
+- **Só chave que já tem arquivo de tuning salva.** Hoje são a crista do BB-10 (`data/tuning/crista-bb10.ts`: `altura`, `flancoDentro`, `flancoFora`) e as
+  13 chaves da calibração (`data/tuning/calibracao.ts`; a próxima `npm run calibrar` sobrescreve o que o painel salvar ali). <!-- claude---(docs-divergencias) --> Para qualquer
   outra o Salvar recusa e diz o arquivo que seria (`data/tuning/<bloco>.ts`); crie o arquivo e a chave à mão (número literal,
   uma chave por linha) e ela passa a salvar. O painel nunca cria arquivo.
 - **O Salvar grava sem compilar a combinação.** Cada chave é validada sozinha contra a faixa; uma combinação inválida só

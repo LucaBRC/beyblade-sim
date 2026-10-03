@@ -422,7 +422,7 @@ Decisão dele em 02-10: arcade com física boa. Primeiro a melhor física possí
 **Ponta e chão**
 - **Ponta plana contra o chão real** (borda e face amostradas, não o plano tangente no centro) (`df753d5`). Centro de pressão pela **lei de Johnson** da punção plana inclinada: M = (4/3)·E*·a³·θ, descola em θt = N/(4·a²·E*) (`9bc3d60`).
 - **Raio da ponta = fim da face plana** (a_face): LF 2,66 mm (dump), RF faixa 1,73–2,05 mm (duas malhas STL, sem medida física; decisão dele) (`c612fa1`).
-- **Estádio em mm reais** (BB-10 de 34 cm) com a **Tornado Ridge** em ressalto (`e432359`, `5e7d505`). **Chão composto:** a grade guarda a base lisa e soma o relevo analítico da crista na consulta; a normal na crista erra ≤ 5° (antes 12–20°) e o D4c é medido no ponto tocado (o fato `contato` ganhou `tocado`) (`dadc25d`).
+- **Estádio em mm reais** (BB-10 do dump 3DS em escala 1,0; o "34 cm" da wiki não tem método) com a **Tornado Ridge** em ressalto (`e432359`, `5e7d505`). **Chão composto:** a grade guarda a base lisa e soma o relevo analítico da crista na consulta; a normal na crista erra ≤ 5° (antes 12–20°) e o D4c é medido no ponto tocado (o fato `contato` ganhou `tocado`) (`dadc25d`).
 - **Massa por voxel** com número de enrolamento nas malhas abertas (`3b33e0d`); **peças na altura real da montagem** (pilha por assento) (`a3df0b0`).
 
 **Determinismo**

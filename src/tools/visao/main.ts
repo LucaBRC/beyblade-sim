@@ -1,7 +1,7 @@
 // claude---(visao-batalha)
 // Visão de batalha: dois beys no BB-10, com rastro, contato da ponta, choques e HUD do placar.
-// Teclas: Espaço pausa · R relança (semente nova) · Shift+R repete a semente · 1–4 bey vermelho ·
-// Shift+1–4 bey azul · L câmera lenta (×0,1).
+// Teclas: Espaço pausa · R relança (semente nova) · Shift+R repete a semente · 1–9 bey vermelho ·
+// Shift+1–9 bey azul (os 9 primeiros da lista) · L câmera lenta (×0,1). claude---(docs-divergencias)
 // claude---(visao-glb) M alterna o modelo (.glb) e o contorno da física (?modo=contorno abre no contorno).
 // claude---(vfx) V troca o look (realista · transmissão · transmissão + anime) · Q qualidade · I impacto de teste · C marcas de choque.
 // claude---(batalha-lab) E troca o estádio (BB-10 · laboratório; ?estadio=lab abre no lab, e os sliders do lab também
