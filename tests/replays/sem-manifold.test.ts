@@ -6,7 +6,7 @@
 //    desligados; protege o caminho sem manifold de mudanças futuras do solver. A equivalência com o master 3b33e0d foi
 //    provada até 5741b45 (a base da crista em ressalto).
 // 3) claude---(coice-falso) normal bey × bey vértice × face, sobre o master 7c95b0f: regerada com manifold e warm start
-//    desligados e saiu igual bit a bit (o replay com manifold mudou a partir do tick 12000).
+//    desligados e saiu igual bit a bit; o replay com manifold também ficou igual ao do master.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

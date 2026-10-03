@@ -114,18 +114,24 @@ function inclinacaoDoPerfil(spec: BeySpec, f: FaixaContorno, y: number, theta: n
  * para baixo (afunda, o smash de cima). claude---(coice-falso) Numa quina, ∂r/∂y = 0: a face vertical da faixa.
  */
 export function normalNoPonto(spec: BeySpec, y: number, theta: number): { x: number; y: number; z: number } {
-  return normalComPerfil(spec, y, theta, false) as { x: number; y: number; z: number };
+  const f = faixaEm(spec, y); // claude---(coice-falso) a faixa do ponto, achada uma vez
+  return normalComInclinacao(f, theta, f ? inclinacaoDoPerfil(spec, f, y, theta) : null) as { x: number; y: number; z: number };
 }
 
 /** claude---(coice-falso) A normal de normalNoPonto numa face; null numa quina (normal-contato.ts decide o par). */
 export function normalNaFace(spec: BeySpec, y: number, theta: number): { x: number; y: number; z: number } | null {
-  return normalComPerfil(spec, y, theta, true);
+  const f = faixaEm(spec, y);
+  const inclinacao = f ? inclinacaoDoPerfil(spec, f, y, theta) : null;
+  return inclinacao === null ? null : normalComInclinacao(f, theta, inclinacao);
 }
 
-function normalComPerfil(spec: BeySpec, y: number, theta: number, soFace: boolean): { x: number; y: number; z: number } | null {
+/**
+ * claude---(coice-falso) A normal na faixa f (ou sem faixa: radial) no ângulo θ, com ∂r/∂y = `inclinacao` (null: 0,
+ * a face vertical), no teto de 60°. normal-contato.ts a usa com a inclinação de P por índice de faixa.
+ */
+export function normalComInclinacao(f: FaixaContorno | null, theta: number, inclinacao: number | null): { x: number; y: number; z: number } {
   const c = Math.cos(theta), s = Math.sin(theta);
   let hx = c, hz = s;
-  const f = faixaEm(spec, y); // claude---(coice-falso) a faixa do ponto, achada uma vez
   if (f) {
     const { i, j } = posicao(f, theta);
     const r = raioNoAngulo(f, theta);
@@ -134,8 +140,6 @@ function normalComPerfil(spec: BeySpec, y: number, theta: number, soFace: boolea
       hx = c + k * s; hz = s - k * c;
     }
   }
-  const inclinacao = f ? inclinacaoDoPerfil(spec, f, y, theta) : null; // claude---(coice-falso)
-  if (inclinacao === null && soFace) return null;
   const dy = Math.max(-INCLINACAO_MAXIMA, Math.min(INCLINACAO_MAXIMA, inclinacao ?? 0));
   // o teto vale para a inclinação sobre o plano horizontal da normal, |h| ≥ 1
   const m = Math.hypot(hx, -dy, hz);
