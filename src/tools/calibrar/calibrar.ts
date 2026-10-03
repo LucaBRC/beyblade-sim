@@ -21,6 +21,9 @@ import { executarTarefa } from './tarefa.ts';
 import type { Saida, Tarefa } from './tarefa.ts';
 
 const TODAS = [
+  // claude---(calibrar-pontas) as pontas novas primeiro: fechando os beys delas antes, ar e estádio não precisam se mexer
+  'tips.cs.atrito', 'tips.cs.raioGiro', 'tips.fs.atrito', 'tips.fs.raioGiro', 'tips.s.atrito', 'tips.s.raioGiro',
+  'tips.r2f.atrito', 'tips.r2f.raioGiro', 'tips.sd.atrito', 'tips.sd.raioGiro', 'tips.wd.atrito', 'tips.wd.raioGiro',
   'fisica.arFormato', // claude---(ar-geometrico)
   'estadios.bb10.contato.metal.atrito', 'estadios.bb10.contato.plastico.atrito', 'estadios.bb10.contato.borracha.atrito',
   'tips.rf.atrito', 'tips.rf.raioGiro', 'tips.lf.atrito', 'tips.lf.raioGiro',
