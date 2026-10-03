@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { mapaDeCilindro } from '../../src/core/assento.ts';
 import type { MapaDeAltura } from '../../src/core/assento.ts';
-import { pilhaPorAssento } from '../../src/core/pilha-do-bey.ts';
+import { RAIO_DA_BORDA_MM, fundoDaBorda, pilhaPorAssento } from '../../src/core/pilha-do-bey.ts';
 
 const P = 0.25;
 const cil = (r: number, y0: number, y1: number) => ({ yMinMm: y0, mapa: mapaDeCilindro(r, y0, y1, P) });
@@ -18,6 +18,18 @@ function anel(r: number, rFuro: number, y0: number, y1: number) {
     }
   }
   return { yMinMm: y0, mapa: { ...m, topo, fundo } satisfies MapaDeAltura };
+}
+/** roda em degrau: fundo yCubo a r < rBorda, yBorda fora; topo yTopo */
+function degrau(r: number, rBorda: number, yCubo: number, yBorda: number, yTopo: number) {
+  const m = mapaDeCilindro(r, yCubo, yTopo, P);
+  const fundo = Float64Array.from(m.fundo);
+  for (let a = 0; a < m.nx; a++) {
+    for (let b = 0; b < m.nz; b++) {
+      const x = (m.i0 + a + 0.5) * P, z = (m.j0 + b + 0.5) * P;
+      if (fundo[a * m.nz + b] !== Infinity && x * x + z * z >= rBorda * rBorda) fundo[a * m.nz + b] = yBorda;
+    }
+  }
+  return { yMinMm: yCubo, mapa: { ...m, fundo } satisfies MapaDeAltura };
 }
 const base = () => ({
   ponta: cil(3, 2, 10), // quadro da malha arbitrário de propósito
@@ -56,5 +68,20 @@ describe('pilhaPorAssento (mm)', () => {
   it('par obrigatório sem célula comum é erro', () => {
     expect(() => pilhaPorAssento(15, { ...base(), clearWheel: anel(21, 22, 10, 12) })).toThrow(/clearWheel/);
     expect(() => pilhaPorAssento(15, { ...base(), clearWheel: anel(21, 6, 10, 12), roda: anel(23, 6, 0, 6) })).toThrow(/face/);
+  });
+
+  // claude---(pilha-assento) o hR da fonte é o fundo da borda da roda (r ≥ 16 mm), não o do cubo
+  it('roda com cubo mais fundo que a borda: a borda (r ≥ 16 mm) fica no hR, o cubo abaixo', () => {
+    const roda = degrau(23, RAIO_DA_BORDA_MM, -1.5, 0.5, 6);
+    expect(fundoDaBorda(roda.mapa)).toBeCloseTo(0.5, 12);
+    const dy = pilhaPorAssento(15, { ...base(), roda });
+    expect(dy.roda + 0.5).toBeCloseTo(15, 12); // borda no hR
+    expect(dy.roda - 1.5).toBeCloseTo(13, 12); // cubo 2 mm abaixo
+    expect(dy.track - 39.5).toBeCloseTo(13, 12); // o track sobe até o cubo
+  });
+
+  it('roda sem célula a r ≥ 16 mm é erro (não há borda para pôr no hR)', () => {
+    expect(() => fundoDaBorda(mapaDeCilindro(12, 0, 6, P))).toThrow(/borda/);
+    expect(() => pilhaPorAssento(15, { ...base(), roda: cil(12, 0, 6) })).toThrow(/borda/);
   });
 });

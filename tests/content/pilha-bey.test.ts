@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { EROSAO_CELULAS, erodir, folgaMinima } from '../../src/core/assento.ts';
 import type { Dados } from '../../src/content/carregar.ts';
 import { geometriasDoBey, mapaDaPeca, pilhaDoBey } from '../../src/content/pilha-bey.ts';
+import { RAIO_DA_BORDA_MM, fundoDaBorda } from '../../src/core/pilha-do-bey.ts'; // claude---(pilha-assento)
 import type { PecaDaPilha } from '../../src/content/pilha-bey.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
@@ -31,13 +32,26 @@ describe('pilha por assento: beys reais', () => {
     for (const g of dados.geometrias.values()) expect(g.perfil, g.id).toBeDefined();
   });
 
-  it('a ponta fica com o fundo em 0 e a roda com o fundo no hR (alturaBase do BeySpec)', () => {
+  // claude---(pilha-assento) hR da fonte = fundo da borda da roda (r ≥ 16 mm), não o do cubo (yMin)
+  it('a ponta fica com o fundo em 0 e a roda com o fundo da borda no hR (alturaBase do BeySpec)', () => {
     for (const id of dados.beys.keys()) {
       const { hR, geos } = geometriasDoBey(id, dados);
       const dy = pilhaDoBey(id, dados);
       expect(geos.ponta.yMin + dy.ponta).toBeCloseTo(0, 12);
-      expect(geos.roda.yMin + dy.roda).toBeCloseTo(hR, 12);
+      expect(fundoDaBorda(mapaDaPeca(geos.roda)) / 1000 + dy.roda).toBeCloseTo(hR, 12);
       expect(compilarBey(id, dados).roda.alturaBase).toBe(hR);
+    }
+  });
+
+  it('Δborda (fundo da borda − yMin): Storm 0,50, Libra 1,80, Meteo e Rock 0 mm, o mesmo para limiares de 16 a 20 mm', () => {
+    const esperado: Record<string, number> = {
+      'storm-pegasus-105rf': 0.5, 'flame-libra-t125es': 1.8, 'meteo-l-drago-lw105lf': 0, 'rock-leone-145wb': 0,
+    };
+    expect(RAIO_DA_BORDA_MM).toBe(16);
+    for (const [id, d] of Object.entries(esperado)) {
+      const roda = geometriasDoBey(id, dados).geos.roda;
+      for (const r of [16, 18, 20]) expect(fundoDaBorda(mapaDaPeca(roda), r) - roda.yMin * 1000, `${id} r ${r}`).toBeCloseTo(d, 2);
+      // a 22 mm a Meteo já sobe 0,26 mm (a borda dela é mais estreita)
     }
   });
 

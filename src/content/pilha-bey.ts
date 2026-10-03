@@ -15,7 +15,8 @@ export function mapaDaPeca(geo: Geometria): MapaDeAltura {
   return geo.perfil ? decodificarPerfil(geo.perfil) : mapaDeCilindro(geo.raioMax * 1000, geo.yMin * 1000, geo.yMax * 1000, PASSO_PERFIL_MM);
 }
 
-/** Deslocamento em y (m) de cada peça, do quadro dela ao quadro do bey; hR = fundo da roda acima do fundo da ponta (m). */
+/** Deslocamento em y (m) de cada peça, do quadro dela ao quadro do bey; hR = fundo da borda da roda (r ≥ 16 mm) acima do
+ * fundo da ponta (m). */
 export function pilhaDasGeometrias(hR: number, geos: Readonly<Record<PecaDaPilha, Geometria>>): Record<PecaDaPilha, number> {
   const entrada = {} as Record<PecaDaPilha, EntradaDaPilha>;
   for (const c of PECAS_DA_PILHA) entrada[c] = { yMinMm: geos[c].yMin * 1000, mapa: mapaDaPeca(geos[c]) };

@@ -1,6 +1,6 @@
 // claude---(pilha-assento)
 // Pilha das 5 peças por assento (mm), a mesma conta para src/content/compilar-bey.ts e pipeline/manifesto-bey.ts.
-// A roda fica com o fundo no hR da fonte; o track sobe até encostar no fundo do cubo da roda; a ponta fica com o fundo
+// A roda fica com o fundo da borda (r ≥ RAIO_DA_BORDA_MM) no hR da fonte; o track sobe até encostar no fundo do cubo da roda; a ponta fica com o fundo
 // em 0 (encaixada no track); a clear wheel desce até encostar na roda; a face desce até encostar na clear wheel ou na
 // roda, o que vier primeiro. O parafuso da face entra no track (rosca) e a ponta entra no track (baioneta): esses
 // pares não assentam ninguém. Por quê (medidas contra os STLs do bey montado): pipeline/LEIA-ME.md.
@@ -9,6 +9,30 @@ import type { MapaDeAltura } from './assento.ts';
 
 export const PECAS_DA_PILHA = ['ponta', 'track', 'roda', 'clearWheel', 'face'] as const;
 export type PecaDaPilha = typeof PECAS_DA_PILHA[number];
+
+/**
+ * claude---(pilha-assento) Raio a partir do qual o fundo da roda é a borda, mm. hR da fonte = fundo da borda da roda
+ * (STL montados ericgallant24, thingiverse 6543894: Storm 25,10, Libra 26,675 mm de altura total). Com a borda no hR a
+ * altura montada erra −0,05 (Storm) e +0,03 mm (Libra); com o cubo (yMin) no hR, +0,45 e +1,83. O Δborda (fundo da borda
+ * − yMin) é o mesmo para qualquer limiar de 16 a 20 mm (Storm 0,50, Libra 1,80, Meteo e Rock 0); a 22 mm a Meteo
+ * sobe 0,26 mm; abaixo de 16 mm entra o cubo.
+ */
+export const RAIO_DA_BORDA_MM = 16;
+
+/** Menor fundo (mm, no quadro da peça) das células com o centro a ≥ raioMm do eixo. */
+export function fundoDaBorda(m: MapaDeAltura, raioMm: number = RAIO_DA_BORDA_MM): number {
+  const r2 = raioMm * raioMm;
+  let f = Infinity;
+  for (let a = 0; a < m.nx; a++) {
+    for (let b = 0; b < m.nz; b++) {
+      const x = (m.i0 + a + 0.5) * m.passoMm, z = (m.j0 + b + 0.5) * m.passoMm;
+      const v = m.fundo[a * m.nz + b] as number;
+      if (x * x + z * z >= r2 && v < f) f = v;
+    }
+  }
+  if (f === Infinity) throw new Error(`pilha: roda sem borda (nenhuma célula a r ≥ ${raioMm} mm)`);
+  return f;
+}
 
 export interface EntradaDaPilha {
   /** menor y da peça no quadro da malha, mm */
@@ -29,7 +53,7 @@ export function pilhaPorAssento(
     if (f === Infinity) throw new Error(`pilha: ${nome} sem célula em comum`);
     return f;
   };
-  const dyRoda = hRmm - p.roda.yMinMm;
+  const dyRoda = hRmm - fundoDaBorda(p.roda.mapa); // claude---(pilha-assento) borda no hR
   const dyCw = dyRoda - folga(roda, cw, 'roda × clearWheel');
   // a face pode não ter célula comum com uma das duas (folga +∞ → −∞ aqui, e o max ignora)
   const dyFace = Math.max(dyCw - folgaMinima(cw, face), dyRoda - folgaMinima(roda, face));
