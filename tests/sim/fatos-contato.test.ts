@@ -61,8 +61,10 @@ describe('fato contato', () => {
   // claude---(massa-aberta) 6000 ticks (3 s): com a inércia por voxel o 1º choque da semente 1 caiu no tick 3514 (antes < 2000)
   // claude---(f2b-ligar) semente 2: com o atrito em bloco, a L-Drago da semente 1 sai no tick 2655 depois de um choque de um
   // tick só (1995), sem par com 2+ pontos ativos; na semente 2 há 5 ticks de choque e 2 grupos com 2+ pontos em 6000 ticks
+  // claude---(f2b-ligar) semente 7: com a disco-chao, a crista em ressalto e o contato macio, nenhuma das sementes 1–6 e 8
+  // tem par com 2+ pontos ativos em 6000 ticks (com ou sem o macio); a 7 tem 10 ticks de choque e 1 com 2 pontos
   it('no duelo curto (6000 ticks, com o choque), cada fato tem par, corpos, normal, força e materiais coerentes', () => {
-    const { fatos, ativos } = duelo(1, 6000, 2);
+    const { fatos, ativos } = duelo(1, 6000, 7);
     const cs = soContatos(fatos);
     // claude---(manifold) um fato por ponto ativo: em cada tick, tantos fatos quantos pontos com jn > 0 (no total e no bey × bey)
     const contagem = new Map<number, { total: number; beyBey: number }>();
@@ -95,7 +97,8 @@ describe('fato contato', () => {
     const porPar = new Map<string, number>();
     for (const c of cs) { const k = `${c.tick}/${c.a}/${c.b}/${c.par}`; porPar.set(k, (porPar.get(k) ?? 0) + 1); }
     expect(Math.max(...porPar.values())).toBeLessThanOrEqual(3);
-    expect(Math.max(...porPar.values())).toBeGreaterThanOrEqual(2); // houve par com 2+ pontos ativos no mesmo tick
+    // claude---(fatos-multiponto) o '>= 2 pontos no mesmo tick' saiu daqui: no duelo dependia da trajetória (1º par multiponto: tick 5303 → 27797
+    // com a crista em ressalto). Agora é conferido, sem afrouxar, na cena garantida de fatos-multiponto.test.ts
   });
 
   it('bey parado em pé na ponta flat: um contato ponta-chao com força normal = m·g (±2%)', () => {
