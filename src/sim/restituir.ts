@@ -4,9 +4,10 @@
 // no tick em que um ponto que se aproximava (salto > 0, preparar.ts) levou impulso nas passadas. Com a massa normal
 // rígida (sem γ, como o Box2D): o ponto isolado sai com o salto exato.
 // Num par de vários pontos, o grupo inteiro do par (pontos com parMacio, mesmo par de corpos, contíguos) é resolvido
-// em bloco (bloco.ts, rígido) com o alvo de cada ponto: o salto nos que se aproximavam, e min(0, −vn0) nos outros,
-// o teto de Stewart (SIAM Review 42(1), 2000; warm-start.ts). Todo ponto com impulso sai com vn ≤ −vn0, logo
-// ΔE = Σ J·(vn0 + vn)/2 ≤ 0 sem atrito (tests/sim/macio-energia.test.ts). Sem solução em bloco, Gauss-Seidel.
+// em bloco (bloco.ts, rígido) com o alvo de cada ponto (alvoDoSalto): o salto nos que se aproximavam e encostaram,
+// o das passadas nos que não encostaram, e min(0, −vn0) nos outros, o teto de Stewart (SIAM Review 42(1), 2000).
+// Todo ponto com impulso sai com vn ≤ −vn0, logo ΔE = Σ J·(vn0 + vn)/2 ≤ 0 sem atrito (tests/sim/macio-energia.test.ts).
+// Sem solução em bloco, Gauss-Seidel.
 // Medido e descartado: o salto com o soft step do ponto (K + γ) converge para vn = salto − γ·jn e erra o e de −91% a
 // +73% quando o ponto já penetra (docs/superpowers/plans/2026-10-02-f2b-ligar.md).
 // Só + − × ÷ (regra 7).
@@ -19,11 +20,19 @@ import { resolverBloco } from './bloco.ts';
 
 const ITERACOES = 4;
 
-function gaussSeidel(ps: readonly Preparado[]): void {
+/**
+ * Alvo de cada ponto no salto: o salto nos que se aproximavam e levaram impulso; nos que se aproximavam sem encostar,
+ * o alvo das passadas (s/h no especulativo) até 0, para não quicar à distância; nos outros, até o teto de Stewart.
+ * Todo ponto com impulso sai com vn ≤ −vn0.
+ */
+const alvoDoSalto = (p: Preparado): number => (p.salto > 0 && p.jn > 0 ? p.salto : Math.min(p.alvo, p.salto > 0 ? 0 : p.salto));
+
+function gaussSeidel(ps: readonly Preparado[], alvos: readonly number[]): void {
   for (let it = 0; it < ITERACOES; it++) {
-    for (const p of ps) {
+    for (let i = 0; i < ps.length; i++) {
+      const p = ps[i] as Preparado;
       const vn = dot(velocidadeRelativa(p), p.k.normal);
-      const novo = Math.max(0, p.jn + p.mn * (p.salto - vn));
+      const novo = Math.max(0, p.jn + p.mn * ((alvos[i] as number) - vn));
       aplicar(p, scale(p.k.normal, novo - p.jn));
       p.jn = novo;
     }
@@ -32,9 +41,10 @@ function gaussSeidel(ps: readonly Preparado[]): void {
 
 function restituirGrupo(g: readonly Preparado[]): void {
   if (!g.some((p) => p.salto > 0 && p.jn > 0)) return;
-  if (g.length === 1) return gaussSeidel(g);
-  const rigidos = g.map((p) => ({ ...p, alvo: p.salto, mac: RIGIDO }));
-  if (!resolverBloco(rigidos)) return gaussSeidel(g);
+  const alvos = g.map(alvoDoSalto);
+  if (g.length === 1) return gaussSeidel(g, alvos);
+  const rigidos = g.map((p, i) => ({ ...p, alvo: alvos[i] as number, mac: RIGIDO }));
+  if (!resolverBloco(rigidos)) return gaussSeidel(g, alvos);
   g.forEach((p, i) => { p.jn = (rigidos[i] as Preparado).jn; });
 }
 

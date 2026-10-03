@@ -41,6 +41,17 @@ describe('especulativo num par com ponto macio', () => {
     expect(preparar(antigo, DT).alvo).toBeCloseTo(0.5, 12); // o quique e·v já no especulativo
   });
 
+  it('o salto não alcança ponto que não encostou: metal a 2 mm (folga > v·dt) fica sem impulso, sem ganho de energia', () => {
+    const c = descendo();
+    const [borracha, metal] = par(c, true) as [ContatoImpulso, ContatoImpulso];
+    const ks = [{ ...borracha, restituicao: 1 }, { ...metal, profundidade: -0.002, restituicao: 1 }];
+    const e0 = c.spec.massa * c.v.y * c.v.y;
+    const jn = resolverContatos(ks, DT);
+    expect(jn[0]).toBeGreaterThan(0);
+    expect(jn[1]).toBe(0);
+    expect(c.spec.massa * c.v.y * c.v.y).toBeLessThanOrEqual(e0 * (1 + 1e-9));
+  });
+
   it('a borracha, mais perto, leva impulso no tick do choque; com o atalho, o metal quicava', () => {
     const jn = resolverContatos(par(descendo(), true), DT);
     expect(jn[0]).toBeGreaterThan(0);
