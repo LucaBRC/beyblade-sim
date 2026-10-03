@@ -1,0 +1,85 @@
+f949b4a [1] semente 1: 9 pétalas, r médio 87 mm, girando aos 5 s
+f949b4a [1] semente 2: 5 pétalas, r médio 85 mm, girando aos 5 s
+f949b4a [11] RF (storm-pegasus-105rf) semente 1: r médio 78 mm, 8 pétalas, girando aos 10 s
+f949b4a [1] semente 3: 6 pétalas, r médio 84 mm, girando aos 5 s
+f949b4a [1] semente 4: 6 pétalas, r médio 78 mm, girando aos 5 s
+f949b4a [11] RF (storm-pegasus-105rf) semente 2: r médio 79 mm, 6 pétalas, girando aos 10 s
+f949b4a [1] semente 5: 5 pétalas, r médio 71 mm, girando aos 5 s
+f949b4a [11] RF (storm-pegasus-105rf) semente 3: r médio 69 mm, 7 pétalas, girando aos 10 s
+f949b4a [11] RF (storm-pegasus-105rf) semente 4: r médio 72 mm, 7 pétalas, girando aos 10 s
+f949b4a [11] RF (storm-pegasus-105rf) semente 5: r médio 62 mm, 5 pétalas, girando aos 10 s
+f949b4a [11] RF: mediana r médio 72 mm, 7 pétalas
+f949b4a [11] LF (meteo-l-drago-lw105lf) semente 1: r médio 90 mm, 2 pétalas, girando aos 10 s
+f949b4a [11] LF (meteo-l-drago-lw105lf) semente 2: r médio 134 mm, 2 pétalas, girando aos 10 s
+f949b4a [11] LF (meteo-l-drago-lw105lf) semente 3: r médio 102 mm, 4 pétalas, girando aos 10 s
+f949b4a [7] storm-pegasus-105rf semente 1: sem-giro em 40.5 s, deitou em 34.3 s; antes de deitar: inclinação +0.0°, roda true, precessão 1.6 → 0.7 voltas; últimos 2 s (leitura antiga): inclinação +0.0°, roda true, precessão 2.2 → 2.1 voltas
+f949b4a [11] LF (meteo-l-drago-lw105lf) semente 4: r médio 135 mm, 1 pétalas, girando aos 10 s
+f949b4a [11] LF (meteo-l-drago-lw105lf) semente 5: r médio 136 mm, 1 pétalas, girando aos 10 s
+f949b4a [11] LF: mediana r médio 134 mm, 2 pétalas
+f949b4a [11] WB (rock-leone-145wb) semente 1: r médio 93 mm, 0 pétalas, girando aos 10 s
+f949b4a [11] WB (rock-leone-145wb) semente 2: r médio 93 mm, 1 pétalas, girando aos 10 s
+f949b4a [11] WB (rock-leone-145wb) semente 3: r médio 93 mm, 1 pétalas, girando aos 10 s
+f949b4a [11] WB (rock-leone-145wb) semente 4: r médio 90 mm, 1 pétalas, girando aos 10 s
+f949b4a [11] WB (rock-leone-145wb) semente 5: r médio 92 mm, 1 pétalas, girando aos 10 s
+f949b4a [11] WB: mediana r médio 93 mm, 1 pétalas
+f949b4a [11] ES (flame-libra-t125es) semente 1: r médio 56 mm, 2 pétalas, girando aos 10 s
+f949b4a [11] ES (flame-libra-t125es) semente 2: r médio 57 mm, 2 pétalas, girando aos 10 s
+f949b4a [7] storm-pegasus-105rf semente 2: sem-giro em 45.5 s, deitou em 39.5 s; antes de deitar: inclinação +29.0°, roda true, precessão 1.8 → 1.6 voltas; últimos 2 s (leitura antiga): inclinação +0.0°, roda true, precessão 2.2 → 2.1 voltas
+f949b4a [11] ES (flame-libra-t125es) semente 3: r médio 56 mm, 2 pétalas, girando aos 10 s
+f949b4a [11] ES (flame-libra-t125es) semente 4: r médio 59 mm, 2 pétalas, girando aos 10 s
+f949b4a [11] ES (flame-libra-t125es) semente 5: r médio 63 mm, 2 pétalas, girando aos 10 s
+f949b4a [11] ES: mediana r médio 57 mm, 2 pétalas
+f949b4a [12] WB semente 1: não voltou a < 3°, inclinação aos 10.0 s 9.5° (9.4° com a normal), r máximo depois de 1 s 118 mm, girando aos 10 s
+f949b4a [12] WB semente 2: não voltou a < 3°, inclinação aos 10.0 s 8.7° (8.5° com a normal), r máximo depois de 1 s 111 mm, girando aos 10 s
+f949b4a [12] WB semente 3: não voltou a < 3°, inclinação aos 10.0 s 9.1° (5.8° com a normal), r máximo depois de 1 s 116 mm, girando aos 10 s
+f949b4a [12] WB semente 4: não voltou a < 3°, inclinação aos 10.0 s 8.8° (8.2° com a normal), r máximo depois de 1 s 109 mm, girando aos 10 s
+f949b4a [12] WB semente 5: não voltou a < 3°, inclinação aos 10.0 s 9.0° (8.3° com a normal), r máximo depois de 1 s 109 mm, girando aos 10 s
+f949b4a [12] ES semente 1: não voltou a < 3°, inclinação aos 10.0 s 14.9° (14.9° com a normal), r máximo depois de 1 s 110 mm, girando aos 10 s
+f949b4a [12] ES semente 2: não voltou a < 3°, inclinação aos 10.0 s 13.5° (13.5° com a normal), r máximo depois de 1 s 104 mm, girando aos 10 s
+f949b4a [7] storm-pegasus-105rf semente 3: sem-giro em 45.3 s, deitou em 38.9 s; antes de deitar: inclinação +21.1°, roda true, precessão 2.0 → 1.3 voltas; últimos 2 s (leitura antiga): inclinação -0.0°, roda true, precessão 2.2 → 2.1 voltas
+f949b4a [12] ES semente 3: não voltou a < 3°, inclinação aos 10.0 s 14.5° (14.5° com a normal), r máximo depois de 1 s 108 mm, girando aos 10 s
+f949b4a [12] ES semente 4: não voltou a < 3°, inclinação aos 10.0 s 13.2° (13.2° com a normal), r máximo depois de 1 s 96 mm, girando aos 10 s
+f949b4a [12] ES semente 5: não voltou a < 3°, inclinação aos 10.0 s 13.3° (13.3° com a normal), r máximo depois de 1 s 94 mm, girando aos 10 s
+f949b4a [12] mediana: WB Infinity s, ES Infinity s (NaN×)
+f949b4a [16] μ·raioGiro 0.0151 mm × μi·raioInterno 0.1750 mm (o eixo só limita se o segundo for menor)
+f949b4a [16] solta semente 1: 519 → 316 rad/s (perde 204), eixo limita em 0% de 41550 ticks com a ponta no chão, girando aos 21 s
+f949b4a [16] solta semente 2: 512 → 312 rad/s (perde 200), eixo limita em 0% de 41771 ticks com a ponta no chão, girando aos 21 s
+f949b4a [7] storm-pegasus-105rf semente 4: sem-giro em 37.3 s, deitou em 30.9 s; antes de deitar: inclinação +16.6°, roda true, precessão 1.4 → 1.4 voltas; últimos 2 s (leitura antiga): inclinação -0.0°, roda true, precessão 2.2 → 2.1 voltas
+f949b4a [16] solta semente 3: 504 → 308 rad/s (perde 196), eixo limita em 0% de 41777 ticks com a ponta no chão, girando aos 21 s
+f949b4a [16] presa semente 1: 519 → 316 rad/s (perde 204), eixo limita em 0% de 41550 ticks com a ponta no chão, girando aos 21 s
+f949b4a [16] presa semente 2: 512 → 312 rad/s (perde 200), eixo limita em 0% de 41771 ticks com a ponta no chão, girando aos 21 s
+f949b4a [16] presa semente 3: 504 → 308 rad/s (perde 196), eixo limita em 0% de 41777 ticks com a ponta no chão, girando aos 21 s
+f949b4a [16] perda mediana: presa/solta 1.000×
+f949b4a [7] storm-pegasus-105rf semente 5: sem-giro em 40.7 s, deitou em 34.7 s; antes de deitar: inclinação +0.0°, roda true, precessão 1.6 → 0.7 voltas; últimos 2 s (leitura antiga): inclinação -0.0°, roda true, precessão 2.2 → 2.1 voltas
+f949b4a [7] meteo-l-drago-lw105lf semente 1: sem-giro em 51.1 s, deitou em 49.8 s; antes de deitar: inclinação +25.7°, roda true, precessão 7.1 → 1.8 voltas; últimos 2 s (leitura antiga): inclinação +7.2°, roda true, precessão 1.1 → 1.3 voltas
+f949b4a [5] alvo Leone: Δv 2.607 m/s, m·Δv 97.50 mN·s (41 sequências); alvo Pegasus: Δv 1.591 m/s, m·Δv 57.59 mN·s (61); razão 0.61×
+f949b4a [7] meteo-l-drago-lw105lf semente 2: sem-giro em 79.6 s, deitou em 78.6 s; antes de deitar: inclinação +22.3°, roda true, precessão 3.3 → 0.9 voltas; últimos 2 s (leitura antiga): inclinação +0.1°, roda true, precessão 0.8 → 1.1 voltas
+f949b4a [7] meteo-l-drago-lw105lf semente 3: sem-giro em 22.9 s, deitou em 21.5 s; antes de deitar: inclinação +22.1°, roda true, precessão 6.4 → 1.8 voltas; últimos 2 s (leitura antiga): inclinação +4.0°, roda true, precessão 0.8 → 1.3 voltas
+f949b4a [15] roda a 15.00 mm: choque a 21.15 mm (22 choques, 0 sem ponto); a 19.00 mm: 21.11 mm (21, 0 sem ponto); subiu -0.04 mm de 4.00 mm (-1%)
+f949b4a [7] meteo-l-drago-lw105lf semente 4: sem-giro em 83.4 s, deitou em 82.2 s; antes de deitar: inclinação +26.3°, roda true, precessão 0.2 → 1.7 voltas; últimos 2 s (leitura antiga): inclinação +19.5°, roda true, precessão 1.0 → 1.3 voltas
+f949b4a [7] meteo-l-drago-lw105lf semente 5: sem-giro em 81.7 s, deitou em 80.4 s; antes de deitar: inclinação +27.2°, roda true, precessão 0.9 → 1.7 voltas; últimos 2 s (leitura antiga): inclinação +10.4°, roda true, precessão 1.1 → 1.3 voltas
+f949b4a [10] storm-pegasus-105rf semente 1: -1.5 voltas (+ = anti-horário), girando aos 10 s
+f949b4a [10] storm-pegasus-105rf semente 2: 4.5 voltas (+ = anti-horário), girando aos 10 s
+f949b4a [10] storm-pegasus-105rf semente 3: 4.9 voltas (+ = anti-horário), girando aos 10 s
+f949b4a [10] storm-pegasus-105rf semente 4: -0.6 voltas (+ = anti-horário), girando aos 10 s
+f949b4a [10] storm-pegasus-105rf semente 5: -0.6 voltas (+ = anti-horário), girando aos 10 s
+f949b4a [10] meteo-l-drago-lw105lf semente 1: -1.9 voltas (+ = anti-horário), girando aos 10 s
+f949b4a [10] meteo-l-drago-lw105lf semente 2: -9.6 voltas (+ = anti-horário), girando aos 10 s
+f949b4a [10] meteo-l-drago-lw105lf semente 3: -7.7 voltas (+ = anti-horário), girando aos 10 s
+f949b4a [10] meteo-l-drago-lw105lf semente 4: -9.6 voltas (+ = anti-horário), girando aos 10 s
+f949b4a [10] meteo-l-drago-lw105lf semente 5: -9.4 voltas (+ = anti-horário), girando aos 10 s
+f949b4a [18] parede a 90°: não saiu, velocidade radial inverteu true
+f949b4a [18] parede a 208°: não saiu, velocidade radial inverteu true
+f949b4a [18] parede a 332°: não saiu, velocidade radial inverteu true
+f949b4a [18] saída 0 a 34°: não saiu
+f949b4a [18] saída 1 a 146°: não saiu
+f949b4a [18] saída 2 a 270°: não saiu
+f949b4a* [2] com borracha: ganho médio -5.54 rad/s por choque em 220 (de 595 sequências: metal×metal 305, metal×plastico 57, metal×borracha 213, plastico×metal 11, plastico×borracha 7, plastico×plastico 2); toda de metal: -6.36 rad/s em 567
+f949b4a* [3] giro igual: coice 1.655 m/s, ganho 1% (106); oposto: coice 0.378 m/s, ganho 56% (1012)
+f949b4a* [21] 50 duelos: ring-out 18, sleep-out 32, empate 0, teto 0
+f949b4a* [22] Pegasus × L-Drago: mediana 28.0 s (200); Libra × Leone: mediana 13.3 s (10)
+f949b4a* [23] Pegasus 84%, L-Drago 17%
+f949b4a* [10] primeiro choque com órbitas opostas: 68% de 50 duelos com choque
+f949b4a* [9] normal: duração média 22.5 s, ring out 27%
+f949b4a* [9] sliding: duração média 18.5 s, ring out 40%
+f949b4a* [9] fraco: duração média 23.7 s, ring out 13%

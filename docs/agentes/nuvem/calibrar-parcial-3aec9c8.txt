@@ -1,0 +1,21 @@
+
+> calibrar
+> node src/tools/calibrar/calibrar.ts
+
+3 workers
+início: perda 2.536
+volta 1 · tips.cs.atrito = 0.8000 (perda dos afetados 0.000, total 2.536)
+volta 1 · tips.cs.raioGiro = 0.00005477 (perda dos afetados 0.000, total 2.536)
+volta 1 · tips.fs.atrito = 0.1826 (perda dos afetados 0.000, total 2.534)
+volta 1 · tips.fs.raioGiro = 0.00005477 (perda dos afetados 0.000, total 2.534)
+volta 1 · tips.s.atrito = 0.1511 (perda dos afetados 0.000, total 2.513)
+volta 1 · tips.s.raioGiro = 0.00005477 (perda dos afetados 0.000, total 2.513)
+volta 1 · tips.r2f.atrito = 0.8000 (perda dos afetados 0.000, total 2.513)
+volta 1 · tips.r2f.raioGiro = 0.0001000 (perda dos afetados 0.000, total 2.513)
+volta 1 · tips.sd.atrito = 0.2750 (perda dos afetados 0.000, total 2.513)
+volta 1 · tips.sd.raioGiro = 0.0001414 (perda dos afetados 0.000, total 2.513)
+volta 1 · tips.wd.atrito = 0.1316 (perda dos afetados 0.000, total 0.000)
+volta 1 · tips.wd.raioGiro = 0.0001414 (perda dos afetados 0.000, total 0.000)
+volta 1 · fisica.arFormato = 4.500 (perda dos afetados 0.000, total 0.000)
+volta 1 · estadios.bb10.contato.metal.atrito = 0.03747 (perda dos afetados 0.000, total 0.000)
+volta 1 · estadios.bb10.contato.plastico.atrito = 0.1000 (perda dos afetados 0.000, total 0.000)
