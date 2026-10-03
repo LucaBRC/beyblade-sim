@@ -63,6 +63,7 @@ fidelidade e os replays rodam sem. Com regras, os números entram no `hashMundo`
 |---|---|---|
 | `forcaChoque` | `null` | N: o impulso normal do par bey × bey num passo fica ≤ F·dt (dividido igual pelos pontos, campo `tetoNormal` do contato, aplicado na passada normal). Atrito, Δv e ΔL saem do mesmo jn; o choque dura ~J/F e o ponto sai do flanco do dente |
 | `firmeza` | `null` | <!-- claude---(arcade-feel) --> 1/s: depois do passo, o L de cada bey ativo gira para a vertical (s·|L|·ŷ, s = sinal de L·ŷ) à taxa f·min(1, \|giro\|/300 rad/s), com \|L\| fixo (`arcade-estabilidade.ts`) |
+| `tracaoPonta` | `null` | <!-- claude---(arcade-feel) --> multiplica o F̂ de Contensou do contato da ponta (campo `tracao` do contato, `tracionarPonta` em `arcade-contatos.ts`, lido no `preparar`): só o limite da translação; o atrito de giro (a·M̂) fica |
 
 
 | Campo de `ConfigContato` | Padrão | O que faz |

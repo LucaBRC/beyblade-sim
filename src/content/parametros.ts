@@ -40,7 +40,7 @@ export interface Parametro {
 const UNIDADES: Record<string, string> = {
   massa: 'kg', raio: 'm', raioGiro: 'm', raioInterno: 'm', altura: 'm', flancoDentro: 'm', flancoFora: 'm', alturaDaRoda: 'm', margemFora: 'm', // claude---(crista-ressalto)
   atrito: '1', atritoInterno: '1', restituicao: '1', escoamento: 'm/s', arFormato: '1', escala: '1',
-  lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1', forca: 'N', ar: '1', ponta: '1', pancada: '1', firmeza: '1/s', // claude---(ponta-johnson) sem anguloTransicaoFlat; claude---(arcade-choque) forca, ar; claude---(arcade-feel) firmeza
+  lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1', forca: 'N', ar: '1', ponta: '1', pancada: '1', firmeza: '1/s', tracao: '1', // claude---(ponta-johnson) sem anguloTransicaoFlat; claude---(arcade-choque) forca, ar; claude---(arcade-feel) firmeza
   pontosRingOut: 'pontos', pontosSleepOut: 'pontos', pontosParaVencer: 'pontos',
   E: 'Pa', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', // claude---(f2b-ligar) contato macio
 };

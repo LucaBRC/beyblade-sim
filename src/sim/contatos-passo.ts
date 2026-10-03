@@ -27,7 +27,7 @@ import type { RotuloContato } from './fatos-contato.ts';
 import { paredeDoChao } from './chao-lab.ts';
 import { contatosParede } from './contato-parede.ts';
 import { SEM_ARCADE, type RegrasArcade } from './arcade.ts';
-import { limitarChoque } from './arcade-contatos.ts'; // claude---(arcade-choque)
+import { limitarChoque, tracionarPonta } from './arcade-contatos.ts'; // claude---(arcade-choque) claude---(arcade-feel)
 
 export interface ParDoPasso extends Grupo {
   readonly i: number;
@@ -72,7 +72,7 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
   for (const c of ativos) {
     const ponta = contatoDaPonta(c, m.chao);
     if (ponta) {
-      indicePonta.set(c, contatos.push(ponta) - 1);
+      indicePonta.set(c, contatos.push(tracionarPonta(ponta, m.arcade ?? SEM_ARCADE)) - 1); // claude---(arcade-feel) sem regra, o mesmo
       if (emitir) rotulos[contatos.length - 1] = { par: 'ponta-chao', materiais: [materialDaPonta(c), 'plastico'] };
     }
     let rodas: ContatoRoda[];

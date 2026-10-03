@@ -45,7 +45,17 @@ export default {
     // Quanto o bey se endireita sozinho, 1/s: o eixo volta para a vertical e o balanço (precessão) some. Na física
     // pura, os 10° do lançamento ficam a batalha inteira (p50 5–7° aos 10 s). Com 1: 3° em 1 s e 1° em 2 s; com 2:
     // 1,4° em 1 s; com 4: em pé em 0,5 s. Age inteira acima de 300 rad/s e some com o giro: no fim da vida o bey bamboleia
-    // e tomba como antes. Efeito colateral: o bey de ponta parada em pé não desenha a flor (anda menos; a tração compensa).
+    // e tomba como antes. Efeito colateral, medido com 1,5 (média da velocidade em 0–3 s, 3 sementes): as pontas de
+    // ataque andam mais (Storm 0,68 → 0,84 m/s, L-Drago 0,76 → 0,99, Galaxy 0,83 → 0,92), mas o stamina em pé estaciona
+    // no centro (Rock Leone em 3–10 s: 0,10 → 0,00 m/s). A tração não compensa isso (ver ponta.tracao).
     firmeza: faixa(0, 6, fonte('design', 'arcade: o bey inclina e balança menos (pedido dele em 03-10-2026)', 'medida: 10 beys sozinhos, p50 da inclinação aos 1 s: 9° sem; 3° com 1; 1,4° com 2')),
+  },
+  ponta: {
+    // Quanto a ponta agarra o chão para andar (multiplica o atrito de translação da ponta; o atrito de giro dela fica).
+    // Na prática: o bey derrapa menos e freia mais rápido o deslize. NÃO deixa o bey mais rápido: em pé, girando muito
+    // mais rápido do que desliza, o atrito da ponta é um freio proporcional à velocidade (Contensou), e a tração só o
+    // aumenta. Medida (média de 0–3 s, 3 sementes, física pura): Storm RF 0,68 → 0,62 m/s com 1,5 e 0,63 com 2; Galaxy
+    // R2F 0,86 → 0,71 e 0,44. E custa giro aos 10 s (Storm 282 → 184 rad/s com 2). Por isso o padrão é 1 (a física).
+    tracao: faixa(0.5, 2, fonte('design', 'arcade: a ponta agarra mais o chão (pedido dele em 03-10-2026: anda devagar)', 'medida: não acelera; Storm RF 0–3 s 0,68 → 0,62 m/s com 1,5; padrão 1')),
   },
 };

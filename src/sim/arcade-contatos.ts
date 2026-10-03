@@ -16,6 +16,16 @@ export function limitarChoque(contatos: ContatoImpulso[], inicio: number, regras
   for (let i = inicio; i < contatos.length; i++) contatos[i] = { ...(contatos[i] as ContatoImpulso), tetoPar };
 }
 
+// claude---(arcade-feel)
+/** Tração da ponta: o contato da ponta leva `tracao`, que multiplica o F̂ do atrito de translação no preparar (preparar.ts).
+ * O F̂ só entra no limite da translação (passadaAtrito); o atrito de giro usa o raio de giro (a·M̂), que não muda. Então
+ * a translação e o giro se separam: maior tração = a ponta agarra mais o chão (anda mais e mais rápido), sem frear o giro
+ * pelo μ·N·raioGiro. O giro ainda cai mais pelo atrito de translação no ponto fora do eixo (ganchosDeGiro mede o contato
+ * inteiro e devolve 1 − giroPonta disso). Sem a regra, o mesmo objeto. */
+export function tracionarPonta(k: ContatoImpulso, regras: RegrasArcade): ContatoImpulso {
+  return regras.tracaoPonta === null ? k : { ...k, tracao: regras.tracaoPonta };
+}
+
 /**
  * Regras de giro (ponta e pancada): depois das passadas, o torque em torno do eixo que cada contato aplicou em cada corpo,
  * ((r × J) + js·n)·e. Se ele tirou giro, (1 − fator) disso volta. Ponta (o contato com Contensou) → giroPonta; bey × bey →
