@@ -116,5 +116,7 @@ degrau de faixas de 1 mm); quina de A com a face de P passando dela dá a normal
 que ela segue (`src/sim/normal-contato.ts`); face de A, a central de sempre. As cenas de `bloco.test.ts` e
 `moagem.test.ts` dependiam do artefato e foram trocadas (motivo no comentário de cada uma). P × L, 20 sementes:
 jn·|n_y| em "vizinho fora do contorno" 12% → 7% (último 0,5 s: 27% → 15%); em "dy no teto" 42% → 44% (77% → 74%:
-o teto que sobra é o degrau real com as duas vizinhas, fora do escopo); vy máx médio 0,834 → 0,815 m/s, maior
+o teto que sobra é o degrau com as duas vizinhas, medido no `19eb5a0`: 37% do jn·|n_y|, 59% no último 0,5 s; fora do
+escopo). Achado: nos pontos com a normal da face de P (5% do jn), 22% do jn sai no teto de 60° (a face de P medida
+para o lado de um degrau de P); vy máx médio 0,834 → 0,815 m/s, maior
 2,164 → 1,899; altura máx média 51 → 45 mm; ring-outs 7 → 8.
