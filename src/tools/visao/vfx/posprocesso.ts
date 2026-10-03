@@ -56,6 +56,12 @@ export class PosProcesso {
     return lista;
   }
 
+  /** claude---(vfx-desempenho) um desenho por caminho (composer e direto), para o aquecimento (aquecer.ts). */
+  desenharTudo(): void {
+    this.composer.render();
+    this.renderer.render(this.cena, this.camera);
+  }
+
   render(): void {
     if (this.ligado) this.composer.render();
     else this.renderer.render(this.cena, this.camera);

@@ -7,6 +7,7 @@
 // KHR_parallel_shader_compile: o link roda fora da thread principal e o laço não para enquanto isso.
 
 import * as THREE from 'three';
+import type { PosProcesso } from './posprocesso.ts';
 
 export async function aquecer(renderer: THREE.WebGLRenderer, camera: THREE.Camera, cena: THREE.Scene,
   alvoHdr: THREE.WebGLRenderTarget, objeto: THREE.Object3D): Promise<void> {
@@ -35,4 +36,26 @@ export function cenaDosMateriais(materiais: readonly THREE.Material[]): THREE.Sc
   const cena = new THREE.Scene(), geo = new THREE.PlaneGeometry(2, 2);
   for (const m of materiais) cena.add(new THREE.Mesh(geo, m));
   return cena;
+}
+
+/**
+ * Sem objeto: a cena inteira (camadas, aura, rastros e estádio, mesmo invisíveis: o compile do three percorre tudo) e os
+ * passes do bloom. Com objeto: um glb que chegou (texturas, programas e desenho, antes de ele entrar na cena).
+ * Depois de compilar, desenha uma vez pelos dois caminhos: o ANGLE (D3D11) só gera o executável do shader no 1º DESENHO
+ * (86 ms medidos no 1º V mesmo com tudo compilado). Fora do rAF: o quadro seguinte redesenha o canvas, então nunca aparece.
+ * `ocultas`: camadas e aura, que invisíveis não são desenhadas; aqui vão com uma instância (a matriz zerada não pinta nada)
+ * e voltam ao estado certo no próximo aposCiclo (escrever / atualizar).
+ */
+export async function aquecerVfx(o: { renderer: THREE.WebGLRenderer; camera: THREE.Camera; cena: THREE.Scene }, pos: PosProcesso,
+  ocultas: readonly THREE.Mesh[], objeto?: THREE.Object3D): Promise<void> {
+  const { renderer, camera, cena } = o;
+  if (objeto) { subirTexturas(renderer, objeto); await aquecer(renderer, camera, cena, pos.alvo, objeto); }
+  else {
+    await aquecer(renderer, camera, cena, pos.alvo, cena);
+    await aquecer(renderer, camera, cena, pos.alvo, cenaDosMateriais(pos.materiais()));
+  }
+  if (objeto) cena.add(objeto);
+  else for (const m of ocultas) { m.visible = true; if (m instanceof THREE.InstancedMesh) m.count = 1; }
+  pos.desenharTudo();
+  if (objeto) cena.remove(objeto);
 }
