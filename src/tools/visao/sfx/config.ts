@@ -1,7 +1,7 @@
 // claude---(sfx-gemini)
 /**
- * Configuração dos sons da batalha (volume base, faixas, cooldowns).
- * Puro: sem dependências de AudioContext, de data/ ou de sim/.
+ * ConfiguraÃ§Ã£o dos sons da batalha (volume base, faixas, cooldowns).
+ * Puro: sem dependÃªncias de AudioContext, de data/ ou de sim/.
  */
 
 export const VOLUME_BASE = {
@@ -9,16 +9,35 @@ export const VOLUME_BASE = {
   lancamento: 0.9,
   ringout: 1.0,
   parouGiro: 0.7,
-  tombou: 0.8,
-  borracha: 0.9,
   contagem: 0.9,
-  raspao: 0.6,
 };
 
+export const LIMIARES_CHOQUE = {
+  leve: 0.026,
+  medio: 0.053,
+  forte: 0.124,
+  fortissimo: 0.162
+};
+
+// VariaÃ§Ãµes disponÃ­veis para os choques e borrachas
+export const SFX_CHOQUE = {
+  leve: ['choque_leve_1', 'choque_leve_2', 'choque_leve_3'],
+  medio: ['choque_medio_1', 'choque_medio_2', 'choque_medio_3'],
+  forte: ['choque_forte_1', 'choque_forte_2', 'choque_forte_3'],
+  fortissimo: ['choque_fortissimo_1', 'choque_fortissimo_2', 'choque_fortissimo_3'],
+};
+
+export const SFX_BORRACHA = {
+  leve: ['borracha_leve_1', 'borracha_leve_2', 'borracha_leve_3'],
+  forte: ['borracha_forte_1', 'borracha_forte_2', 'borracha_forte_3'],
+};
+
+// Como o ganho Ã© incorporado na geraÃ§Ã£o final (todos os choques sÃ£o 100% ou perto disso),
+// ajustamos para variar pouco, apenas para diversidade dinÃ¢mica.
 export const VOLUME_CHOQUE = {
-  leve: { min: 0.2, max: 0.4 },
-  medio: { min: 0.4, max: 0.7 },
-  forte: { min: 0.7, max: 0.9 },
+  leve: { min: 0.8, max: 1.0 },
+  medio: { min: 0.8, max: 1.0 },
+  forte: { min: 0.8, max: 1.0 },
   fortissimo: { min: 0.9, max: 1.0 },
 };
 
@@ -28,26 +47,10 @@ export const COOLDOWN = {
   choque: 0.03, // s
 };
 
-export const SFX_CHOQUE = {
-  leve: ['bey_hit_mm_soft', 'impacto_leve'] as const,
-  medio: ['bey_hit_mm_mid', 'impacto_medio_1', 'impacto_medio_2', 'impacto_medio_3'] as const,
-  forte: ['bey_hit_mm_hard', 'impacto_forte'] as const,
-  fortissimo: ['bey_hit_mm_hard', 'impacto_fortissimo', 'faisca'] as const,
-};
-
 export const SEQUENCIA_CONTAGEM = {
-  // O sim lança no tick 0. Não ligada aqui pois segurar o lançamento para a contagem
-  // (sy_count321 dura 1,271 s a 1,1x de pitch -> ~1,16 s, depois sy_count0) é decisão do dono.
-  preLancamento: 'sy_count321',
+  // O sim lanÃ§a no tick 0. NÃ£o ligada aqui pois segurar o lanÃ§amento para a contagem
+  // (sy_count321 dura 1,271 s a 1,1x de pitch -> ~1,16 s, depois sy_count0) Ã© decisÃ£o do dono.
+  preLancamento: 'contagem_321',
   atrasoPre: 1.155, // s
-  lancamento: 'sy_count0',
-};
-
-export const RASPAO = {
-  janelaEspera: 0.04, // 40 ms
-  pisoForca: 0.3,
-  deslizamentoMax: 1.0, // m/s, p85 é ~0.9
-  taxaMin: 0.8,
-  taxaMax: 1.3,
-  fatorBorracha: 0.7,
+  lancamento: 'contagem_go',
 };
