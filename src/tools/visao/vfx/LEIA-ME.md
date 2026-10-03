@@ -14,3 +14,8 @@ Ver: `npm run dev` → `/src/tools/visao/`. Teclas: **V** troca o look (1 realis
 - Hitstop: congela só o RELÓGIO DO RENDER (`relogio.ts`); o sim é alimentado como sempre por `ciclo.ts`, então os ticks e o hash
   da física são os mesmos com ou sem hitstop. O render pede a pose pelo tempo da sim (anel de poses) e alcança o sim depois.
 - Estender: look novo = uma linha em `looks.ts`; efeito novo = receita em `receitas.ts` + chamada em `emissor.ts`; preset = `QUALIDADES`.
+- <!-- claude---(vfx-desempenho) --> Desempenho (medido na GTX 1060, monitor de 164 Hz: orçamento de ~6 ms por quadro): a trava era
+  compilação de shader no 1º uso (1,0–1,2 s quando o glb entrava na rodada, 0,75–0,8 s no 1º V, a frio). `aquecer.ts` compila na carga a
+  cena, os passes do bloom e cada glb (`compileAsync`, variantes de tela e de alvo HDR) e desenha uma vez cada caminho sem culling (o
+  ANGLE só gera o shader D3D no 1º desenho). O composer nasce na carga. Efeito novo com material novo não precisa de nada: o aquecimento
+  percorre a cena inteira. Medir: `node src/tools/diag/quadros/quadros.ts` (ver `src/tools/diag/LEIA-ME.md`).
