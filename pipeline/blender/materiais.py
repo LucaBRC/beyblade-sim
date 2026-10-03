@@ -24,10 +24,23 @@ def pixel_png(caminho):
     """Primeiro pixel (sRGB 0..1, RGBA) e o tamanho de um PNG 8 bits RGBA/RGB. Na 1a linha o filtro não muda o 1o pixel."""
     b = open(caminho, "rb").read()
     w, h, _, tipo = struct.unpack(">IIBB", b[16:26])
-    i = b.find(b"IDAT")
-    n = struct.unpack(">I", b[i - 4:i])[0]
-    raw = zlib.decompress(b[i + 4:i + 4 + n])
-    p = [c / 255 for c in raw[1:5 if tipo == 6 else 4]]
+    # claude---(modelos-novos) PNG grande tem vários IDAT (o Big Bang): junta todos; só a 1a linha importa
+    i, idat, plte = 8, b"", b""
+    while i + 8 <= len(b):
+        n, nome = struct.unpack(">I4s", b[i:i + 8])
+        if nome == b"IDAT":
+            idat += b[i + 8:i + 8 + n]
+        elif nome == b"PLTE":
+            plte = b[i + 8:i + 8 + n]
+        i += 12 + n
+    raw = zlib.decompressobj().decompress(idat, 8)
+    if tipo == 3 and plte:  # paleta: o 1o pixel é um índice
+        k = raw[1] * 3
+        p = [c / 255 for c in plte[k:k + 3]]
+    elif tipo in (0, 4):  # cinza
+        p = [raw[1] / 255] * 3
+    else:
+        p = [c / 255 for c in raw[1:5 if tipo == 6 else 4]]
     return (p + [1.0])[:4], w, h
 
 
@@ -78,16 +91,23 @@ def decalque(nome, imagem):
     return m
 
 
-def criar(nome, categoria, rgb, variante, borracha=False, metal_tinta=False, estampa=False, transl=False):
-    """categoria: ponta, track, roda, clearWheel ou face. `rgb` é a cor sRGB da malha."""
+def criar(nome, categoria, rgb, variante, borracha=False, metal_tinta=False, estampa=False, transl=False,
+          tinta=False, rug=None, opaca=False):
+    """categoria: ponta, track, roda, clearWheel ou face. `rgb` é a cor sRGB da malha.
+    claude---(modelos-novos) tinta: roda pintada (Aquario branca); rug: rugosidade do metal; opaca: clear wheel opaca (perolada)."""
     v = VARIANTES[variante]
     m, n = _principled(f"{nome}-{variante}")
     if borracha:  # borracha da L-Drago II: fosca, sem brilho
         _def(n, **{"Base Color": ajustar(rgb, v["sat"]), "Roughness": 0.85})
+    elif tinta and categoria == "roda":  # claude---(modelos-novos) metal pintado: tinta opaca com um pouco de brilho de metal
+        _def(n, **{"Base Color": ajustar(rgb, v["sat"]), "Roughness": 0.3, "Metallic": 0.15})
+    elif opaca and categoria == "clearWheel":  # claude---(modelos-novos) plástico opaco perolado (Horuseus dourada)
+        _def(n, **{"Base Color": ajustar(rgb, v["sat"]), "Roughness": 0.25, "Metallic": 0.35})
     elif estampa or metal_tinta:  # tinta/estampa opaca (a laranja da Meteo, o desenho da clear wheel)
         _def(n, **{"Base Color": ajustar(rgb, v["sat"]), "Roughness": 0.3, "Metallic": 0.6 if metal_tinta else 0.0})
     elif categoria == "roda":  # zinco: cinza da textura, metal puro
-        _def(n, **{"Base Color": ajustar(rgb, 1.0, 0.0, v["zn_escuro"]), "Metallic": 1.0, "Roughness": v["zn_rug"]})
+        _def(n, **{"Base Color": ajustar(rgb, 1.0, 0.0, v["zn_escuro"]), "Metallic": 1.0,
+                   "Roughness": v["zn_rug"] if rug is None else rug})  # claude---(modelos-novos) rug
     elif categoria == "face":  # claude---(cores-reais) o corpo da face é plástico opaco (fotos de referência)
         _def(n, **{"Base Color": ajustar(rgb, v["sat"]), "Roughness": 0.35})
     elif categoria == "clearWheel":  # policarbonato translúcido
@@ -117,7 +137,7 @@ def material_da_malha(obj_dir, mtl, nome_mtl, nome_malha, categoria, variante, b
     cor = list(COR_PADRAO) + [1.0]
     if arq and os.path.exists(os.path.join(obj_dir, arq)):
         cor, larg, _ = pixel_png(os.path.join(obj_dir, arq))
-        if larg > 8:
+        if larg > 8 and not extra.get("solida"):  # claude---(modelos-novos) solida: textura 16x16 de uma cor só (MW_Gravity)
             return decalque(f"{nome_mtl}-decal", os.path.join(obj_dir, arq))
     estampa = categoria == "clearWheel" and ("_S" in nome_mtl)
     borracha = nome_malha == borracha_malha
@@ -126,4 +146,5 @@ def material_da_malha(obj_dir, mtl, nome_mtl, nome_malha, categoria, variante, b
     s = (max(cor[:3]) - min(cor[:3])) / max(max(cor[:3]), 1e-6)  # saturação: zinco é cinza
     return criar(nome_mtl, categoria, cor, variante, borracha=borracha,
                  metal_tinta=categoria == "roda" and s > 0.25 and "cor" not in extra,
-                 estampa=estampa, transl=extra.get("transl", False))
+                 estampa=estampa, transl=extra.get("transl", False),
+                 tinta=extra.get("tinta", False), rug=extra.get("rug"), opaca=extra.get("opaca", False))  # claude---(modelos-novos)
