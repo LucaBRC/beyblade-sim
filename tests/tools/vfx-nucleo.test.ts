@@ -19,6 +19,7 @@ const v = (x: number, y: number, z: number) => ({ x, y, z });
 function pronto() {
   const rodada = novaRodada(ctx, 'storm-pegasus-105rf', 'meteo-l-drago-lw105lf', 3);
   const nucleo = new NucleoVfx(lim, [0xe0504a, 0x5a8dee], CADA_CONTATO * DT);
+  nucleo.hitstopLigado = true; // claude---(sem-hitstop) estes testes conferem o mecanismo, que fica desligado por padrão
   nucleo.novaRodada(rodada, ctx);
   return { rodada, nucleo };
 }

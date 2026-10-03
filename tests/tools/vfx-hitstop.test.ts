@@ -19,9 +19,23 @@ const CORES = [0xe0504a, 0x5a8dee];
 
 function montar(l: typeof NUNCA, semente: number) {
   const rodada = novaRodada(ctx, P, L, semente), nucleo = new NucleoVfx(lim(l), CORES, CADA_CONTATO * DT);
+  nucleo.hitstopLigado = true; // claude---(sem-hitstop) o mecanismo continua testado; na tela vem desligado
   nucleo.novaRodada(rodada, ctx);
   return { rodada, nucleo, ciclo: new Ciclo() };
 }
+
+describe('hitstop desligado por padrão (claude---(sem-hitstop))', () => {
+  it('um choque fortíssimo não congela o render', () => {
+    const rodada = novaRodada(ctx, P, L, 5), nucleo = new NucleoVfx(lim(SEMPRE), CORES, CADA_CONTATO * DT);
+    nucleo.novaRodada(rodada, ctx);
+    const ciclo = new Ciclo();
+    for (let q = 0; q < 300; q++) {
+      ciclo.quadro(1 / 60, 1, false, rodada, ctx, nucleo);
+      expect(nucleo.relogio.congelado).toBe(0);
+    }
+    expect(nucleo.hitstops).toBe(0);
+  });
+});
 
 describe('relogio visual', () => {
   it('congela por tempo de parede, depois alcança o sim sem passar dele', () => {

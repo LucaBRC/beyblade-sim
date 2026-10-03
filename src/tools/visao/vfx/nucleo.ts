@@ -34,6 +34,8 @@ export class NucleoVfx {
   tickRender = 0;
   /** quantos hitstops foram concedidos nesta rodada */
   hitstops = 0;
+  /** claude---(sem-hitstop) desligado por padrão: o dono achou ruim a tela congelar no impacto mais forte (03-10-2026) */
+  hitstopLigado = false;
   look = 0;
   private readonly lim: LimiaresVfx;
   private fila: Evento[] = [];
@@ -136,7 +138,7 @@ export class NucleoVfx {
   private despachar(ev: Evento): void {
     this.emissor.processar(ev, this.sinais);
     if (this.sinais.hitstop > 0) {
-      if (this.relogio.congelar(this.sinais.hitstop, this.tSim)) this.hitstops++;
+      if (this.hitstopLigado && this.relogio.congelar(this.sinais.hitstop, this.tSim)) this.hitstops++; // claude---(sem-hitstop)
       this.sinais.hitstop = 0;
     }
     this.aoEvento?.(ev);
