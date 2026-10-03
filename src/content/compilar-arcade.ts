@@ -1,0 +1,31 @@
+// claude---(arcade-choque)
+// As regras arcade que só a batalha aplica (data/arcade.ts → SI). A bancada, a calibração, a fidelidade e os replays
+// não chamam isto: rodam a física pura (decisão de 03-10-2026; senão a calibração reajustaria o ar e desfaria o botão).
+// O sim valida as regras no criarMundo (src/sim/arcade.ts); aqui só os números.
+import { resolver } from './carregar.ts';
+import type { Dados } from './carregar.ts';
+import type { BeySpec } from '../sim/bey-spec.ts';
+import type { RegrasArcade } from '../sim/arcade.ts';
+
+export interface ArcadeDaBatalha {
+  /** vai para OpcoesMundo.arcade */
+  readonly regras: RegrasArcade;
+  /** multiplica o arrasto do ar de cada bey (1 = a física; menor = o giro dura mais) */
+  readonly escalaAr: number;
+}
+
+export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: { forcaChoque: null }, escalaAr: 1 };
+
+/** Chaves do tuning: `arcade.choque.forca` (N) e `arcade.giro.ar`. Sem o arquivo ou sem o campo: neutro. */
+export function compilarArcade(dados: Dados): ArcadeDaBatalha {
+  const a = dados.arcade;
+  if (!a) return ARCADE_NEUTRO;
+  return {
+    regras: { forcaChoque: a.choque ? resolver(a.choque.forca, 'arcade.choque.forca', dados.tuning) : null },
+    escalaAr: a.giro ? resolver(a.giro.ar, 'arcade.giro.ar', dados.tuning) : 1,
+  };
+}
+
+/** O bey com o ar da camada arcade (o mesmo objeto se a escala é 1). */
+export const comArcade = (spec: BeySpec, a: ArcadeDaBatalha): BeySpec =>
+  a.escalaAr === 1 ? spec : { ...spec, ar: { ...spec.ar, c: spec.ar.c * a.escalaAr } };

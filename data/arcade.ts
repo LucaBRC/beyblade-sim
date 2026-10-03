@@ -19,4 +19,17 @@ export default {
     forcaMin: faixa(0.3, 0.9, fonte('design', 'arcade: puxão mais fraco do lançador', 'padrão 60% (meio da faixa)')),
     forcaMax: faixa(0.8, 1.2, fonte('design', 'arcade: puxão mais forte do lançador', 'padrão 100% (meio da faixa); acima de 1 passa do giro máximo')),
   },
+  // claude---(arcade-choque) só a batalha aplica estes dois (src/content/compilar-arcade.ts); a bancada, a calibração, a
+  // fidelidade e os replays rodam a física pura. Valor de partida em data/tuning/arcade.ts (o painel F1 salva lá).
+  choque: {
+    // Força normal máxima do par bey × bey, N (src/sim/arcade.ts). Sem ela, o 1º choque é instantâneo e joga longe:
+    // 67% dos duelos acabam em ring out até 1,5 s depois dele. 100 N → 35%; 50 N → 13% (03-10-2026, 135 duelos;
+    // vault claude/beyblade/fisica/primeiro-choque). Menor = choque mais macio; 125 N já é quase a física pura.
+    forca: faixa(25, 125, fonte('design', 'arcade: a porrada do 1º choque (pedido dele em 03-10-2026)', 'medida: 50 N → 13% de ring out no 1º choque; 100 N → 35%; sem teto → 67%')),
+  },
+  giro: {
+    // Multiplica o arrasto do ar de cada bey (1 = a física calibrada; menor = o giro dura mais). O ar é a maior parte da
+    // perda de giro na maioria dos beys; nas pontas de ataque (RF, R2F) é o atrito da ponta, que este botão não mexe.
+    ar: faixa(0.2, 1, fonte('design', 'arcade: o giro dura mais (pedido dele em 03-10-2026: "o rpm cai muito rápido")', 'Rock Leone sozinho aos 30 s: 263 rad/s com o ar, 479 sem')),
+  },
 };

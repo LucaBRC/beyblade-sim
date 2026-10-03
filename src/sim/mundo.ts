@@ -4,21 +4,21 @@
 // ar → posição → rotação livre exata → saiu da arena? → parou?
 // claude---(sim-impulsos) as fases separadas deixam os contatos de vários corpos no mesmo laço
 import { v, add, scale, dot, UP } from '../core/vec3.ts';
-import { acos, atan2, cos, sen } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria
-import { fromTo, rotate, mul, fromAxisAngle } from '../core/quat.ts';
+import { acos, atan2 } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria
+import { rotate } from '../core/quat.ts';
 import { criarPrng } from '../core/prng.ts';
 import type { Prng } from '../core/prng.ts';
 import { hashNumeros } from '../core/hash.ts';
 import type { BeySpec } from './bey-spec.ts';
 import type { Chao } from './chao.ts';
-import type { Comando, Fato, LaunchParams } from './comandos.ts';
+import type { Comando, Fato } from './comandos.ts';
 import type { Arena } from './arena.ts';
 import { foraDaArena, saidaNoAngulo } from './arena.ts';
 import type { TabelaMateriais } from './materiais.ts';
 import { tabelaUniforme } from './materiais.ts';
 import type { ContatoImpulso } from './impulsos.ts';
 import { corrigirPosicoes, resolverContatos } from './impulsos.ts';
-import { criarCorpo, eixo, giro, inercia } from './corpo.ts';
+import { criarCorpo, eixo, giro } from './corpo.ts';
 import type { Corpo } from './corpo.ts';
 import { aplicarArrasto } from './contato-chao.ts';
 import { fluxoLivre } from './fluxo-livre.ts';
@@ -34,6 +34,9 @@ import { novoDiagnostico, type DiagnosticoBloco } from './bloco.ts';
 import { aplicarImpulsoDoComando, validarImpulso } from './comando-impulso.ts';
 import { fatosDeContato, validarFatosContato } from './fatos-contato.ts';
 import type { FatosContato } from './fatos-contato.ts';
+// claude---(arcade-choque) regras arcade (só a batalha liga) e o lançamento fora do mundo
+import { numerosArcade, regrasArcade, type RegrasArcade } from './arcade.ts';
+import { lancar } from './lancar.ts';
 
 export const DT = 1 / 2000;
 export const GRAVIDADE = 9.81;
@@ -63,6 +66,7 @@ export interface Mundo {
   readonly diagnostico: DiagnosticoBloco;
   readonly fatosContato?: FatosContato; // claude---(fatos-contato) ausente: sem o fato 'contato'
   readonly dt: number; // claude---(passo-configuravel) s por tick
+  readonly arcade: RegrasArcade; // claude---(arcade-choque) SEM_ARCADE = a física pura; com regras, entra no hash
 }
 
 export interface OpcoesMundo {
@@ -76,6 +80,7 @@ export interface OpcoesMundo {
   readonly contato?: Partial<ConfigContato>;
   readonly fatosContato?: FatosContato; // claude---(fatos-contato) só saída: não muda o estado nem o hash; desligado por padrão
   readonly dt?: number; // claude---(passo-configuravel) s; padrão DT (2 kHz)
+  readonly arcade?: Partial<RegrasArcade>; // claude---(arcade-choque) padrão: sem regras
 }
 
 export function criarMundo(opcoes: OpcoesMundo): Mundo {
@@ -84,7 +89,8 @@ export function criarMundo(opcoes: OpcoesMundo): Mundo {
   return {
     tick: 0, dt, corpos: opcoes.beys.map(criarCorpo), chao: opcoes.chao, fila: [], prng: criarPrng(opcoes.semente),
     materiais: opcoes.materiais ?? tabelaUniforme({ atrito: 0, restituicao: 0 }), arena: opcoes.arena ?? null,
-    emContato: new Set(), contato: configContato(opcoes.contato), cacheContatos: new Map(), ultimoPasso: null, diagnostico: novoDiagnostico(), // claude---(manifold)
+    emContato: new Set(), contato: configContato(opcoes.contato), arcade: regrasArcade(opcoes.arcade), // claude---(arcade-choque)
+    cacheContatos: new Map(), ultimoPasso: null, diagnostico: novoDiagnostico(), // claude---(manifold)
     ...(opcoes.fatosContato ? { fatosContato: opcoes.fatosContato } : {}), // claude---(fatos-contato)
   };
 }
@@ -94,20 +100,6 @@ export function enfileirar(m: Mundo, c: Comando): void {
   if (!m.corpos[c.corpo]) throw new Error(`comando para o corpo ${c.corpo}, que não existe`);
   if (c.tipo === 'impulso') validarImpulso(c); // claude---(fatos-contato)
   m.fila.push(c);
-}
-
-function lancar(m: Mundo, c: Corpo, p: LaunchParams): void {
-  const d = v(cos(p.direcao), 0, sen(p.direcao)); // claude---(troca-trig)
-  const u = add(scale(d, sen(p.inclinacao)), scale(UP, cos(p.inclinacao)));
-  const fundo = v(p.x, m.chao.altura(p.x, p.z) + p.alturaQueda, p.z);
-  // claude---(fase-lancamento) a fase gira a roda em torno do próprio eixo antes de inclinar
-  c.q = p.fase ? mul(fromTo(UP, u), fromAxisAngle(UP, p.fase)) : fromTo(UP, u);
-  c.p = add(fundo, scale(u, c.spec.l));
-  c.v = scale(d, p.velocidade);
-  // giro direito (sentido +1) é horário visto de cima: ω aponta para baixo do eixo
-  c.L = inercia(c, scale(u, -c.spec.sentido * p.omega));
-  c.ativo = true;
-  c.contato = null;
 }
 
 // claude---(sim-roda-chao) tombou = inclinado demais com o contorno no chão
@@ -120,7 +112,7 @@ export function passo(m: Mundo): Fato[] {
   for (const cmd of m.fila.filter((c) => c.tick === m.tick)) {
     // claude---(fatos-contato) o especial entra na mesma fila, na ordem em que foi enfileirado
     if (cmd.tipo === 'impulso') { aplicarImpulsoDoComando(m.corpos[cmd.corpo] as Corpo, cmd); continue; }
-    lancar(m, m.corpos[cmd.corpo] as Corpo, cmd.params);
+    lancar(m.chao, m.corpos[cmd.corpo] as Corpo, cmd.params); // claude---(arcade-choque) lancar.ts
     fatos.push({ tick: m.tick, tipo: 'lancou', corpo: cmd.corpo });
   }
   const ativos = m.corpos.filter((c) => c.ativo);
@@ -186,6 +178,7 @@ export function hashMundo(m: Mundo): string {
   numeros.push(...[...m.emContato].sort((x, y) => x - y));
   if (m.contato.warmStart) numeros.push(...numerosDoCache(m.cacheContatos)); // claude---(manifold) estado entre ticks
   if (m.dt !== DT) numeros.push(m.dt); // claude---(passo-configuravel) os replays a 2 kHz não mudam
+  numeros.push(...numerosArcade(m.arcade)); // claude---(arcade-choque) vazio sem regras
   return hashNumeros(numeros);
 }
 

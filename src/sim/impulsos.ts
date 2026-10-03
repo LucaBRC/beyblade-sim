@@ -58,12 +58,15 @@ export interface ContatoImpulso {
   readonly macio?: DescricaoMacia;
   /** claude---(f2b-ligar) o par de corpos tem algum ponto macio: nenhum ponto dele quica no especulativo (alvo s/h) */
   readonly parMacio?: boolean;
+  /** claude---(arcade-choque) teto do impulso normal acumulado no passo, N·s (arcade.ts); sem = sem teto */
+  readonly tetoNormal?: number;
 }
 
 /** Normal da passada: impulso acumulado ≥ 0 até a velocidade-alvo. claude---(f2b-ligar) com o soft step do ponto
  * (RIGIDO: bit a bit o max(0, jn + mn·(alvo − vn)) de antes). */
 export function passadaNormal(p: Preparado): void {
-  const novoJn = impulsoNormalMacio(p.jn, p.mn, dot(velocidadeRelativa(p), p.k.normal), p.alvo, p.mac);
+  const j = impulsoNormalMacio(p.jn, p.mn, dot(velocidadeRelativa(p), p.k.normal), p.alvo, p.mac);
+  const novoJn = p.k.tetoNormal === undefined ? j : Math.min(j, p.k.tetoNormal); // claude---(arcade-choque)
   aplicar(p, scale(p.k.normal, novoJn - p.jn));
   p.jn = novoJn;
 }

@@ -1,0 +1,7 @@
+// claude---(arcade-choque)
+// Valores de partida dos botões arcade da batalha (data/arcade.ts). Ele escolhe jogando: o painel F1 (?painel=1) salva aqui.
+// Em SI; precisam estar dentro das faixas de data/arcade.ts. Sem estas chaves, o meio da faixa (75 N e 0,6).
+export default {
+  'arcade.choque.forca': 75, // N: entre 50 N (13% de ring out no 1º choque) e 100 N (35%)
+  'arcade.giro.ar': 0.6, // o ar gasta 60% do que a física calibrada gasta
+};

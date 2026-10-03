@@ -6,6 +6,7 @@ import type { Dados } from '../../content/carregar.ts';
 import { resolver } from '../../content/carregar.ts';
 import { compilarArena } from '../../content/compilar-arena.ts';
 import { compilarBey } from '../../content/compilar-bey.ts';
+import { compilarArcade, comArcade } from '../../content/compilar-arcade.ts'; // claude---(arcade-choque)
 import { compilarEstadio } from '../../content/compilar-estadio.ts';
 import { compilarMateriais } from '../../content/compilar-materiais.ts';
 import type { Vec3 } from '../../core/vec3.ts';
@@ -69,8 +70,10 @@ export function criarContexto(dados: Dados, estadio = 'bb10'): Contexto {
  * (posição, ângulo, direção, força, giro e fase da roda), na mesma ordem da bancada (rodarDuelo).
  */
 export function novaRodada(ctx: Contexto, vermelho: string, azul: string, semente: number): Rodada {
-  const specs: [BeySpec, BeySpec] = [compilarBey(vermelho, ctx.dados), compilarBey(azul, ctx.dados)];
-  const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO } }); // claude---(vfx)
+  // claude---(arcade-choque) só a batalha liga a camada arcade (data/arcade.ts); o replay roda a física pura
+  const arcade = compilarArcade(ctx.dados);
+  const specs: [BeySpec, BeySpec] = [comArcade(compilarBey(vermelho, ctx.dados), arcade), comArcade(compilarBey(azul, ctx.dados), arcade)];
+  const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras }); // claude---(vfx)
   const prng = criarPrng(semente);
   specs.forEach((spec, lado) =>
     enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }),
