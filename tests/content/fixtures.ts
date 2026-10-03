@@ -54,6 +54,7 @@ export function modulosMinimos(): Record<string, unknown> {
   m['/data/parts/faces/f1.ts'] = mod(face(peca('f1', CILINDROS.face)));
   m['/data/beys/b1.ts'] = mod(bey({
     id: 'b1', nome: 'B1', sentido: 'direita', alturaDaRoda: mm(15, F),
+    tipo: 'ataque', fonteTipo: F, // claude---(janela-arcade)
     pecas: { face: 'f1', clearWheel: 'cw1', metalWheel: 'mw1', track: 't1', tip: 'lf' },
   }));
   // claude---(content-1b) raioFora e materiais passaram a ser obrigatórios

@@ -9,6 +9,9 @@ export default bey({
   // SpinDirection Dual-Spin. No sim o sentido só dá o sinal do giro no lançamento; o contato roda × roda usa o contorno
   // r(θ) e |giro|, sem lado de ataque: nada na geometria impede o giro para a esquerda.
   sentido: 'direita',
+  // claude---(janela-arcade) tipo oficial pela Beywiki (wikitext pela API do MediaWiki, 03-10-2026)
+  tipo: 'defesa',
+  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Gravity_Destroyer_AD145WD', 'Type=Defense (infobox)'),
   pecas: { face: 'destroyer', clearWheel: 'destroyer', metalWheel: 'gravity', track: 'ad145', tip: 'wd' },
   // sem STL do bey montado: o hR que põe a ponta dentro do track tanto quanto nos 3 beys com STL. O hR é o fundo da
   // borda da roda; na pose do dump a borda da Gravity desce mais em relação ao cubo (o topo do track fica 6,5 mm acima

@@ -7,6 +7,9 @@ export default bey({
   id: 'storm-aquario-100hf-s',
   nome: 'Storm Aquario 100HF/S',
   sentido: 'direita', // Fandom (Storm_Aquario_100HF/S): Right-Spin
+  // claude---(janela-arcade) tipo oficial pela Beywiki (wikitext pela API do MediaWiki, 03-10-2026)
+  tipo: 'ataque',
+  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Storm_Aquario_100HF/S', 'Type=Attack (infobox)'),
   pecas: { face: 'aquario', clearWheel: 'aquario', metalWheel: 'storm', track: '100', tip: 'hf-s' }, // HF/S no modo HF
   // sem STL do bey montado: o hR que põe a ponta dentro do track tanto quanto nos 3 beys com STL
   alturaDaRoda: faixaMm(14.98, 15.57, fonte('estimativa', 'encaixe ponta × track dos beys com STL',

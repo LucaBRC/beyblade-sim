@@ -6,6 +6,9 @@ export default bey({
   id: 'burn-fireblaze-135ms',
   nome: 'Burn Fireblaze 135MS',
   sentido: 'direita',
+  // claude---(janela-arcade) tipo oficial pela Beywiki (wikitext pela API do MediaWiki, 03-10-2026)
+  tipo: 'stamina',
+  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Burn_Fireblaze_135MS', 'Type=Stamina (infobox)'),
   // nome da Hasbro (Takara: Burn Phoenix 135MS)
   pecas: { face: 'fireblaze', clearWheel: 'fireblaze', metalWheel: 'burn', track: '135', tip: 'ms' },
   // sem STL do bey montado: o hR que põe a ponta dentro do track tanto quanto nos 3 beys com STL (a MS é alta: 11,03 mm)

@@ -6,6 +6,9 @@ export default bey({
   id: 'rock-scorpio-t125jb',
   nome: 'Rock Scorpio T125JB',
   sentido: 'direita',
+  // claude---(janela-arcade) tipo oficial pela Beywiki (wikitext pela API do MediaWiki, 03-10-2026)
+  tipo: 'defesa',
+  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Rock_Scorpio_T125JB', 'Type=Defense (infobox)'),
   // nome da Hasbro (Takara: Rock Escolpio T125JB); a Rock do jogo é o molde de 0 cilindros (31,4 g)
   pecas: { face: 'scorpio', clearWheel: 'scorpio', metalWheel: 'rock', track: 't125', tip: 'jb' },
   // sem STL do bey montado: o hR que põe a ponta dentro do track tanto quanto nos 3 beys com STL. Fica ~2 mm abaixo dos

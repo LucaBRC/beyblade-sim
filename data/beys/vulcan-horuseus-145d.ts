@@ -6,6 +6,9 @@ export default bey({
   id: 'vulcan-horuseus-145d',
   nome: 'Vulcan Horuseus 145D',
   sentido: 'direita', // Fandom (Vulcan_Horuseus_145D): Right-Spin
+  // claude---(janela-arcade) tipo oficial pela Beywiki (wikitext pela API do MediaWiki, 03-10-2026)
+  tipo: 'defesa',
+  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Vulcan_Horuseus_145D', 'Type=Defense (infobox)'),
   pecas: { face: 'horuseus', clearWheel: 'horuseus', metalWheel: 'vulcan', track: '145', tip: 'd' },
   // sem STL do bey montado: o hR que põe a ponta dentro do track tanto quanto nos 3 beys com STL
   alturaDaRoda: faixaMm(14.91, 15.50, fonte('estimativa', 'encaixe ponta × track dos beys com STL',
