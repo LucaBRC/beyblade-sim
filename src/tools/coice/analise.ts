@@ -46,6 +46,8 @@ export interface Registro {
   readonly vnGiroCentral: number;
   /** ângulo entre a normal usada e −(normal própria de P no ponto), graus */
   readonly erroNormalP: number;
+  /** claude---(coice-falso) a normal usada não é a de A no ponto (normal-contato.ts deu a da face de P) */
+  readonly faceDeP: boolean;
 }
 
 function posicao(f: FaixaContorno, theta: number): { i: number; j: number; t: number } {
@@ -121,5 +123,6 @@ export function analisar(k: Amostra, ponto: Vec3, n: Vec3, jn: number, a: Corpo,
     dyBruto, dyTeto: Math.abs(dyBruto) > TETO, foraContorno: sobe === 0 || desce === 0,
     vnGiroPerpP: vnGiro(a, b, ponto, nPerp), vnGiroCentral: vnGiro(a, b, ponto, nCentral),
     erroNormalP: (Math.acos(cosErro) * 180) / Math.PI,
+    faceDeP: len(sub(n, scale(rotate(A.q, (({ x, y, z }) => v(x, y, z))(normalNoPonto(A.spec, yA, k.phi))), sinal))) > 1e-9,
   };
 }

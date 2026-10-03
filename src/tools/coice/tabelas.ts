@@ -33,6 +33,8 @@ const ETIQUETAS: [string, (r: Registro) => boolean][] = [
   ['P circular', (r) => r.penCircular],
   ['dy no teto', (r) => r.dyTeto],
   ['dy com vizinho fora do contorno', (r) => r.foraContorno],
+  ['dy no teto sem vizinho fora (degrau com as duas vizinhas)', (r) => r.dyTeto && !r.foraContorno], // claude---(coice-falso)
+  ['normal da face de P (quina de A)', (r) => r.faceDeP], // claude---(coice-falso)
   ['nenhuma (face de lobo sem etiqueta)', (r) => !r.setorVazio && !r.quina && !r.especulativo && !r.penCircular],
 ];
 /** Por etiqueta: parte do jn, de Σ jn·|vn de giro|, de Σ jn·|vn de giro do penetrante| e de Σ jn·|n_y|. */
@@ -40,7 +42,9 @@ export function tabelaEtiquetas(rs: readonly Registro[]): string {
   const J = soma(rs, () => 1), G = soma(rs, (r) => Math.abs(giro(r))), GP = soma(rs, (r) => Math.abs(r.vnGiroPen)), Y = soma(rs, (r) => Math.abs(r.n.y));
   const linhas = ETIQUETAS.map(([nome, e]) => `| ${nome} | ${pct(soma(rs, (r) => (e(r) ? 1 : 0)), J)} | ${pct(soma(rs, (r) => (e(r) ? Math.abs(giro(r)) : 0)), G)} | ` +
     `${pct(soma(rs, (r) => (e(r) ? Math.abs(r.vnGiroPen) : 0)), GP)} | ${pct(soma(rs, (r) => (e(r) ? Math.abs(r.n.y) : 0)), Y)} |`);
-  return ['| etiqueta | jn | jn·|vn giro| | jn·|vn giro P| | jn·|n_y| |', '|---|---|---|---|---|', ...linhas].join('\n');
+  // claude---(coice-falso) os totais absolutos: a parcela relativa pode subir com o absoluto caindo
+  const totais = `Σjn ${(J * 1000).toFixed(1)} mN·s · Σjn·|n_y| ${(Y * 1000).toFixed(1)} mN·s`;
+  return [totais, '', '| etiqueta | jn | jn·|vn giro| | jn·|vn giro P| | jn·|n_y| |', '|---|---|---|---|---|', ...linhas].join('\n');
 }
 
 /** Referências: quanto do vn de giro some com a normal ⊥ θ̂_P (só onde P é circular) e com a rampa central. */

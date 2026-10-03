@@ -76,8 +76,9 @@ describe('normal no ponto (3D)', () => {
     }
   });
 
-  // claude---(coice-falso) a quina de baixo inclinava 60° para baixo pelo raio 0 de fora do contorno; a amostra
-  // está na face lateral da faixa, que é vertical (decisão do coordenador, rodada 2; ver normal-borda.test.ts)
+  // claude---(coice-falso) a quina de baixo inclinava 60° para baixo pelo raio 0 de fora do contorno. Sem
+  // sentido (quina × quina), quem dá a normal é A, horizontal: a face vertical da faixa (decisão do coordenador,
+  // rodada 2). A quina de A contra a face de P, que dá a normal de P, está em normal-quina.test.ts.
   it('cilindro: normal horizontal, também na faixa de baixo (sem vizinha embaixo)', () => {
     const cil = specTeste();
     expect(normalNoPonto(cil, 0.019, 0.3).y).toBeCloseTo(0, 12);

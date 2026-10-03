@@ -25,8 +25,8 @@ const rodar = (m: ReturnType<typeof cenaHashDesligado>, ticks: number) => { for 
 describe('manifold: desligado e determinismo', () => {
   // claude---(coice-falso) hashes novos: a normal bey × bey mudou de propósito no caminho de um ponto só também
   // (normal-contato.ts, vértice × face, e a inclinação de um lado só em contorno.ts; rodada 2 da trilha
-  // coice-falso, sobre o master 1a18c73). Antes: 2e939106 e ddb0490c (master 3b33e0d).
-  it('manifold e warm start desligados: o hash é o do master sem manifold (medido no master 3b33e0d)', () => {
+  // coice-falso, commit 66102f2, sobre o master 1a18c73). Antes: 2e939106 e ddb0490c (master 3b33e0d).
+  it('manifold e warm start desligados: o hash fixado sem manifold (medido no 66102f2, trilha coice-falso)', () => {
     const m = cenaHashDesligado({ manifold: false, warmStart: false });
     rodar(m, 1000);
     expect(hashMundo(m)).toBe('c920481d');

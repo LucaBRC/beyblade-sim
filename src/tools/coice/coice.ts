@@ -53,6 +53,9 @@ for (const chave of opcao('pares', 'p-l,l-l').split(',')) {
   for (const [nome, rs] of recortes) console.log(linhaDecomposicao(nome, rs));
   console.log(`\n${CAB_ANGULO}`);
   for (const [nome, rs] of recortes) console.log(linhaAngulo(nome, rs));
+  // claude---(coice-falso) os ângulos dos pontos com a normal da face de P e dos outros
+  for (const [nome, rs] of recortes) console.log(linhaAngulo(`${nome}, face de P`, rs.filter((r) => r.faceDeP)));
+  for (const [nome, rs] of recortes) console.log(linhaAngulo(`${nome}, normal de A`, rs.filter((r) => !r.faceDeP)));
   console.log(`\nEtiquetas (todos):\n${tabelaEtiquetas(todos)}\n\nEtiquetas (0,5 s antes da saída):\n${tabelaEtiquetas(saida)}\n`);
   console.log(CAB_REFERENCIAS);
   for (const [nome, rs] of recortes) console.log(tabelaReferencias(nome, rs));
