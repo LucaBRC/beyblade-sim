@@ -1,0 +1,29 @@
+// claude---(electron)
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { prepararAmbiente, executar, SAIDA } from './ambiente.mjs';
+import { conferir } from './recursos.mjs';
+
+prepararAmbiente();
+const acao = process.argv[2];
+if (!['build', 'app', 'pacote'].includes(acao)) throw new Error('Use build, app ou pacote.');
+await conferir('public');
+executar(process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit']);
+executar(process.execPath, ['node_modules/vite/bin/vite.js', 'build']);
+// A batalha pode abrir replays por fetch, além dos JSON embutidos na página de determinismo.
+mkdirSync('dist/tests', { recursive: true });
+cpSync('tests/replays', 'dist/tests/replays', { recursive: true, filter: (p) => !p.endsWith('.ts') });
+await conferir('dist');
+if (acao === 'pacote') {
+  executar(process.execPath, ['node_modules/electron-builder/cli.js', '--config', 'electron/builder.cjs', '--win', '--publish', 'never']);
+  const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
+  // Atalho por duplo clique que mantém a extração do portátil fora do C:.
+  writeFileSync(`${SAIDA}/Abrir-Beyblade.cmd`, ['@echo off', 'rem claude---(electron)',
+    'set "TEMP=D:\\beyblade\\cache\\temp"', 'set "TMP=%TEMP%"', 'if not exist "%TEMP%" mkdir "%TEMP%"',
+    `"%~dp0Beyblade-Simulador-${version}-portatil.exe" %*`, ''].join('\r\n'));
+} else if (acao === 'app') {
+  // Desenvolvimento offline: refaz o build e habilita DevTools, sem servidor/HMR.
+  const binario = createRequire(import.meta.url)('electron');
+  delete process.env.ELECTRON_RUN_AS_NODE;
+  executar(binario, ['.', '--desenvolvimento', ...process.argv.slice(3)], process.argv.includes('--prova') ? 360_000 : 0);
+}

@@ -1,11 +1,21 @@
 {
   "name": "beyblade-sim",
   "private": true,
+  "version": "0.1.0",
+  "description": "Simulador de Beyblade para Windows",
+  "author": "Luca",
+  "main": "electron/main.cjs",
+  "_comentario": "claude---(electron)",
   "type": "module",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
+    "postinstall": "node electron/instalar.mjs",
+    "build": "node electron/comandos.mjs build",
+    "app": "node electron/comandos.mjs app",
+    "app:pacote": "node electron/comandos.mjs pacote",
+    "app:prova": "node electron/verificar.mjs",
     "dev": "vite",
     "determinismo:navegador": "vite --open /src/tools/determinismo/",
     "test": "tsc --noEmit && vitest run",
@@ -37,6 +47,8 @@
   "devDependencies": {
     "@types/node": "^24.0.0",
     "@types/three": "^0.186.0",
+    "electron": "44.5.1",
+    "electron-builder": "26.15.3",
     "typescript": "~6.0.3",
     "vite": "^8.3.2",
     "vitest": "^5.0.3"
