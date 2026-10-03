@@ -4,7 +4,7 @@
 // ar → posição → rotação livre exata → saiu da arena? → parou?
 // claude---(sim-impulsos) as fases separadas deixam os contatos de vários corpos no mesmo laço
 import { v, add, scale, dot, UP } from '../core/vec3.ts';
-import { acos, atan2 } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria
+import { acos } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria
 import { rotate } from '../core/quat.ts';
 import { criarPrng } from '../core/prng.ts';
 import type { Prng } from '../core/prng.ts';
@@ -13,12 +13,12 @@ import type { BeySpec } from './bey-spec.ts';
 import type { Chao } from './chao.ts';
 import type { Comando, Fato } from './comandos.ts';
 import type { Arena } from './arena.ts';
-import { foraDaArena, saidaNoAngulo } from './arena.ts';
 import type { TabelaMateriais } from './materiais.ts';
 import { tabelaUniforme } from './materiais.ts';
 import type { ContatoImpulso } from './impulsos.ts';
 import { corrigirPosicoes, resolverContatos } from './impulsos.ts';
-import { criarCorpo, eixo, giro } from './corpo.ts';
+import { criarCorpo, eixo } from './corpo.ts';
+import { fimDoCorpo } from './fim-corpo.ts'; // claude---(pos-rodada)
 import type { Corpo } from './corpo.ts';
 import { aplicarArrasto } from './contato-chao.ts';
 import { fluxoLivre } from './fluxo-livre.ts';
@@ -149,6 +149,7 @@ export function passo(m: Mundo): Fato[] {
   // claude---(fatos-contato) o único ponto de extração: depois do solver, antes de integrar (um fato por ponto ativo)
   if (emitir) fatos.push(...fatosDeContato(m.tick, contatos, impulsos, coleta.rotulos, m.corpos, m.dt));
 
+  const cenaFim = { tick: m.tick, arena: m.arena, inclinacao, inclinacaoTombo: INCLINACAO_TOMBO, giroMinimo: GIRO_MINIMO }; // claude---(pos-rodada)
   m.corpos.forEach((c, i) => {
     if (!c.ativo) return;
     const ip = indicePonta.get(c);
@@ -157,17 +158,7 @@ export function passo(m: Mundo): Fato[] {
     aplicarArrasto(c, m.dt);
     c.p = add(c.p, scale(c.v, m.dt));
     c.q = fluxoLivre(c.q, c.L, c.spec.I1, c.spec.I3, m.dt);
-    if (m.arena && foraDaArena(m.arena, c.p.x, c.p.z)) {
-      c.ativo = false;
-      fatos.push({ tick: m.tick, tipo: 'saiu', corpo: i, saida: saidaNoAngulo(m.arena, atan2(c.p.z, c.p.x)) });
-      return;
-    }
-    const tombou = inclinacao(c) > INCLINACAO_TOMBO && coleta.tocaRoda.has(c);
-    const motivo = Math.abs(giro(c)) < GIRO_MINIMO ? 'sem-giro' : tombou ? 'tombou' : null;
-    if (motivo) {
-      c.ativo = false;
-      fatos.push({ tick: m.tick, tipo: 'parou', corpo: i, motivo });
-    }
+    fimDoCorpo(cenaFim, c, i, coleta.tocaRoda, fatos); // claude---(pos-rodada) fim-corpo.ts
   });
   firmarEixos(m.corpos, m.arcade, m.dt); // claude---(arcade-feel) sem firmeza, nada
   corrigirPosicoes(coleta.corrigir);
