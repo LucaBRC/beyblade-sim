@@ -63,4 +63,29 @@ describe('camada instanciada', () => {
     c.escrever();
     expect(c.malha.count).toBe(0);
   });
+  it('faísca balística (grav > 0) esfria (azul cai mais rápido), rastro de giro (grav = 0) mantém a cor proporcional', () => {
+    const p = new Pool(2), m = novoMolde(), c = mk(p, 'faisca', true);
+
+    // faísca balística
+    m.vida = 1; m.r = 1; m.g = 1; m.b = 1; m.grav = 5;
+    p.emitir(m);
+
+    // rastro de giro / lançamento
+    m.vida = 1; m.r = 1; m.g = 1; m.b = 1; m.grav = 0;
+    p.emitir(m);
+
+    p.atualizar(0.5); // Meia vida (t = 0.5), o multiplicador base de idade é 0.5
+    c.escrever();
+
+    const cor = (c.malha.instanceColor as THREE.InstancedBufferAttribute).array as Float32Array;
+    // faísca balística: fB * (1 - t*2.0) = 0; fG * (1 - t*0.8) = 0.6
+    expect(cor[0]).toBeCloseTo(0.5, 5);
+    expect(cor[1]).toBeCloseTo(0.5 * 0.6, 5);
+    expect(cor[2]).toBeCloseTo(0, 5);
+
+    // rastro: cores caem todas juntas
+    expect(cor[3]).toBeCloseTo(0.5, 5);
+    expect(cor[4]).toBeCloseTo(0.5, 5);
+    expect(cor[5]).toBeCloseTo(0.5, 5);
+  });
 });

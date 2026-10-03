@@ -154,9 +154,9 @@ export const FONTES: readonly Fonte[] = [
   parte('bo-d', 'BO_D'),
   parte('bo-hf-s', 'BO_HF_S_HF'), // HF/S no modo HF (o de ataque; o bey é de ataque): a afiada recolhida, rente à face
   parte('bo-hf', 'BO_HF'),
-  // claude---(sistema-4d) do Diablo Nemesis X:D: clear wheel Nemesis (a de 38 mm, como as outras 4D; a CW_Nemesis_X tem
-  // 46 mm), face e o fundo X:D (ponta e track numa peça). A roda MW_Diablo do dump (Beyblade: Evolution) é a versão HWS
-  // oca (Fandom, Fusion Wheel - Diablo, Trivia): 4,9 cm³ para 51,4 g dá 10,5 g/cm³, fora do zamak; fica de fora
+  // claude---(sistema-4d) claude---(diablo) Diablo Nemesis X:D: CW Nemesis (a de 38 mm; a CW_Nemesis_X tem 46), face, fundo X:D
+  // e a MW_Diablo do dump, versão HWS oca (10,5 g/cm³ com 51,4 g): entra com o OK do dono, a massa publicada e a forma da malha
+  parte('mw-diablo', 'MW_Diablo'),
   parte('cw-nemesis', 'CW_Nemesis'),
   parte('fo-nemesis', 'FO_Nemesis'),
   { ...parte('bo-x-d', 'BO_X_D'), fundo4d: true },
