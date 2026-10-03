@@ -6,7 +6,7 @@ import { ACERVO } from './fontes.ts';
 import { lerObj } from './malha.ts';
 import { codificarUint16, desfocar, rasterizarAlturas } from './estadio.ts';
 import type { Malha } from './malha.ts';
-import { aneisDaMalha, escolherPerfil } from './perfil-tigela.ts'; // claude---(tigela-spline)
+import { aneisDaMalha, aplicarPerfil, escolherPerfil } from './perfil-tigela.ts'; // claude---(tigela-spline)
 import type { PerfilTigela } from './perfil-tigela.ts';
 import type { AlturasGeradas } from '../src/content/formatos-gerados.ts';
 
@@ -15,7 +15,9 @@ export const GRADE_BB10 = { n: 451, passo: 1, origem: -225 };
 // mesh5 é decalque; mesh7–12 são marcadores
 const INCLUIR = ['mesh0', 'mesh1', 'mesh2', 'mesh3', 'mesh4', 'mesh6', 'mesh13'];
 const SIGMA_MM = 1.5;
-const UNIDADE_MM = 0.01;
+// claude---(tigela-spline) 2 µm (era 10 µm): com 10 µm o gradiente por diferença central carrega ±5e-3 de ruído entre nós,
+// e o piso liso ganhava na circunferência um serrilhado maior que o das facetas que ele tira. 96,36 mm / 0,002 = 48 180 < 65 535
+export const UNIDADE_MM = 0.002;
 // claude---(tigela-spline) a tigela de revolução: disco plano (mesh0) e 5 anéis de 32 vértices (mesh2, mesh4)
 const MALHAS_TIGELA = ['mesh2', 'mesh4'];
 const MALHA_DISCO = 'mesh0';
@@ -38,7 +40,8 @@ export function gerarAlturasBb10(): { dados: AlturasGeradas; bruta: Float64Array
   const malhas = todas.filter((m) => INCLUIR.includes(m.nome.split('_')[0]!));
   if (malhas.length !== INCLUIR.length) throw new Error(`esperava ${INCLUIR.length} malhas, achei ${malhas.length}`);
   const bruta = rasterizarAlturas(malhas.map((m) => m.triangulos), GRADE_BB10);
-  const alturas = desfocar(bruta, GRADE_BB10.n, SIGMA_MM / GRADE_BB10.passo);
+  // claude---(tigela-spline) o piso de revolução vira o perfil suave antes do desfoque (o desfoque continua emendando parede e saídas)
+  const alturas = desfocar(aplicarPerfil(bruta, GRADE_BB10, perfilBb10(todas)), GRADE_BB10.n, SIGMA_MM / GRADE_BB10.passo);
   const dados: AlturasGeradas = {
     id: 'bb10',
     origem: ORIGEM_BB10,

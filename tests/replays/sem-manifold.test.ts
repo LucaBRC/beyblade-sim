@@ -12,6 +12,8 @@
 //    macio vem desligado nos dados (contatoMacio.ligado = false).
 // claude---(pilha-assento) 5) pilha das peças por assento (borda da roda no hR, track até o cubo, clear wheel e face encostadas),
 //    sobre trilha/integra2 9411664: muda CoM, I1 e o contorno dos beys; regerada com manifold e warm start desligados.
+// claude---(tigela-spline) 6) piso de revolução do BB-10 por perfil radial C2 (pipeline/perfil-tigela.ts) e unidade de 2 µm na grade,
+//    sobre o master 159dc78: muda o chão; regerada com manifold e warm start desligados.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -19,8 +21,8 @@ import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { rodarReplay, primeiraDivergencia } from '../../src/tools/replay.ts';
 import type { Replay } from '../../src/tools/replay.ts';
 
-describe('âncora sem manifold (regerada na pilha por assento)', () => {
-  it('manifold e warm start desligados: o duelo Pegasus × L-Drago reproduz a âncora regerada na pilha por assento bit a bit', async () => {
+describe('âncora sem manifold (regerada na tigela-spline)', () => {
+  it('manifold e warm start desligados: o duelo Pegasus × L-Drago reproduz a âncora regerada na tigela-spline bit a bit', async () => {
     const replay = JSON.parse(readFileSync(fileURLToPath(new URL('./sem-manifold/duelo-pegasus-ldrago.json', import.meta.url)), 'utf8')) as Replay;
     const dados = await carregarDadosNode();
     expect(primeiraDivergencia(replay.hashes, rodarReplay(replay, dados, { manifold: false, warmStart: false }))).toBeNull();

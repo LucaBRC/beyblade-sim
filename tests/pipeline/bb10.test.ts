@@ -34,7 +34,8 @@ const angulos = Array.from({ length: 360 }, (_, i) => i);
 describe.skipIf(!temAcervo)('estádio bb10 (acervo)', () => {
   it('metadados e tamanho do base64 batem com a grade', async () => {
     const d = await carregar();
-    expect(d).toMatchObject({ id: 'bb10', n: 451, passoMm: 1, origemMm: -225, unidadeMm: 0.01, sigmaMm: 1.5 });
+    // claude---(tigela-spline) unidade de 2 µm (era 10 µm): ver UNIDADE_MM em pipeline/alturas-bb10.ts
+    expect(d).toMatchObject({ id: 'bb10', n: 451, passoMm: 1, origemMm: -225, unidadeMm: 0.002, sigmaMm: 1.5 });
     expect(d.malhas).toHaveLength(7);
     expect(Buffer.from(d.base64, 'base64').byteLength).toBe(451 * 451 * 2);
   });
