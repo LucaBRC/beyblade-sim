@@ -57,6 +57,9 @@ regera os replays; dado novo regera o catálogo (`npm run catalogo`).
 
 ## Portões que são do dono (perguntar uma vez, juntos)
 
+**Decididos em 03-10:** A **sim** (chão composto), B **sim** (moagem a 0,5 N), C: sem paquímetro, a RF espera a pesquisa do
+Gemini; a LF muda já.
+
 - **Portão A, conserto da crista (Tarefa 1):** o padrão proposto é o chão composto (crista analítica sobre a grade). Sem o
   sim dele, só os passos 1–2 da Tarefa 1 (testes vermelhos) rodam; o conserto espera. Se ele escolher outra forma
   (Hermite bicúbico), a Tarefa 1 é reescrita antes de despachar.
