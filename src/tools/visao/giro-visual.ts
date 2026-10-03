@@ -38,11 +38,14 @@ export class GiroVisual {
   private readonly e = new THREE.Vector3();
   private readonly inclinacao = new THREE.Quaternion();
   private readonly volta = new THREE.Quaternion();
+  private tAnterior = 0;
 
   constructor(cena: THREE.Scene) { this.cena = cena; }
 
-  /** Depois das poses da física: troca o ângulo em torno do eixo de cada bey. `dtSim` = tempo de sim mostrado no quadro. */
-  aplicar(beys: readonly THREE.Group[], corpos: readonly Corpo[], dtSim: number): void {
+  /** Depois das poses da física: troca o ângulo em torno do eixo de cada bey. `tRender` = tempo de sim mostrado, s. */
+  aplicar(beys: readonly THREE.Group[], corpos: readonly Corpo[], tRender: number): void {
+    const dtSim = Math.max(0, tRender - this.tAnterior);
+    this.tAnterior = tRender;
     for (const [raiz, r] of this.rastros) if (!beys.includes(raiz)) this.descartar(raiz, r);
     beys.forEach((raiz, lado) => {
       const c = corpos[lado];
