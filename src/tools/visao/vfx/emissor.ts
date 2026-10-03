@@ -15,12 +15,12 @@ import type { Look } from './looks.ts';
 import { novoMolde } from './pool.ts';
 import type { Alvo, Camadas } from './receitas.ts';
 import { alea, aneis, contar, faiscas, flash, fumacas, risco } from './receitas.ts';
+import { aplicarRingOut } from './ringout.ts';
+import type { Sinais } from './sinais.ts';
+import { novosSinais, limparSinais, sinalizar } from './sinais.ts';
 
-/** O que o evento pede à tela; o maior de cada campo ganha entre os eventos do quadro. */
-/** (lx, ly, lz) = onde foi o impacto mais forte do quadro; `peso` é a força dele (0..1) */
-export interface Sinais { hitstop: number; tremor: number; clarao: number; anime: number; luz: number; peso: number; lx: number; ly: number; lz: number }
-export const novosSinais = (): Sinais => ({ hitstop: 0, tremor: 0, clarao: 0, anime: 0, luz: 0, peso: 0, lx: 0, ly: 0, lz: 0 });
-export function limparSinais(s: Sinais): void { s.hitstop = s.tremor = s.clarao = s.anime = s.luz = s.peso = 0; }
+export type { Sinais };
+export { novosSinais, limparSinais };
 
 export class Emissor {
   readonly alvo: Alvo;
@@ -56,14 +56,9 @@ export class Emissor {
   }
 
   // claude---(vfx-gemini)
-  /** Saiu do estádio: o clarão, com a cor do bey que saiu. */
+  /** Saiu do estádio: o clarão e poeira na borda. */
   private ringOut(ev: Evento, s: Sinais): void {
-    const a = this.alvo, L = a.look, cor = NIVEL[4]!.corFaisca; // Usa cor do nível fortíssimo
-    faiscas(a, ev, contar(a, 260 * L.faiscas), 0.9 * L.velocidade, 0.4, 0.008, true, cor);
-    flash(a, ev, 0.028 * L.flash, 0.16, 1.2);
-    aneis(a, ev, 2, 0.07, L.anel);
-    fumacas(a, ev, contar(a, 10), 0.006, 0.6);
-    this.sinais(ev, s, 0.07, 0.003 * L.tremor, L.clarao, L.anime, 1);
+    aplicarRingOut(this.alvo, ev, s);
   }
 
   // claude---(vfx-gemini)
@@ -93,12 +88,7 @@ export class Emissor {
   }
 
   private sinais(ev: Evento, s: Sinais, hitstop: number, tremor: number, clarao: number, anime: boolean, luz: number): void {
-    s.hitstop = Math.max(s.hitstop, hitstop);
-    s.tremor = Math.max(s.tremor, tremor);
-    s.clarao = Math.max(s.clarao, clarao);
-    if (anime) s.anime = 1;
-    s.luz = Math.max(s.luz, luz * this.alvo.look.luzes);
-    if (luz + 0.01 > s.peso) { s.peso = luz + 0.01; s.lx = ev.x; s.ly = ev.y; s.lz = ev.z; }
+    sinalizar(s, ev, this.alvo.look, hitstop, tremor, clarao, anime, luz);
   }
 
   /**
