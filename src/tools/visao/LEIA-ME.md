@@ -32,6 +32,15 @@ aparece na linha do bey no HUD. Bey sem `modos`: K não faz nada. <!-- claude---
 **Ordem das teclas 1–9:** os 9 primeiros ids em ordem alfabética; bey novo antes no alfabeto (ex.: `big-bang-…`, `diablo-…`) empurra os outros e o 10º em diante fica sem tecla. <!-- claude---(sistema-4d) -->
 Todos os beys, inclusive do 10º em diante, estão na **tela de seleção** (abaixo). <!-- claude---(selecao-hud) -->
 
+Com a pausa ligada, **.** avança 1 tick e **Shift+.** avança 10 (na batalha e no replay; o render alcança o sim na hora). <!-- claude---(replay-visao) -->
+
+<!-- claude---(arenas-codex) -->
+Parâmetros de URL: `?semente=N` (repete uma rodada), `?modo=contorno`, `?painel=1` (painel F1 já aberto), `?estadio=lab` (alias de `lab-padrao`)
+ou `?estadio=<id>` (ex.: `lab-stamina`; id desconhecido abre BB-10). Só no `lab-padrao` valem os sliders
+(`?altura=45&inclinacao=90&aberturas=3&largura=16&raio=300&crista=1`, em mm e graus). `?replay=<nome>` abre um replay gravado (abaixo).
+<!-- claude---(selecao-hud) --> `?a=<id>&b=<id>` escolhe o par (ids de `data/beys`; os dois válidos pulam a seleção, id inválido é ignorado),
+`?selecao=1` abre a seleção mesmo com o par, `?comparar=1` abre já na comparação (Tab), `?tecnico=1` abre com o texto técnico (H) à vista.
+
 <!-- claude---(selecao-hud) -->
 **S** (ou **Esc**) abre a tela de seleção · **H** mostra/esconde o texto técnico (o HUD de texto de antes, inteiro: linhas dos beys, tempo, semente,
 fim, look do VFX, painel, som, janela arcade, replay). S não vale no replay.
@@ -52,14 +61,6 @@ fim, look do VFX, painel, som, janela arcade, replay). S não vale no replay.
   rodada (os losangos do placar acendem quando houver modo de partida; hoje não há), tempo, feed de choques e saídas (dos `rodada.fatos`, nível pelo
   mesmo critério do VFX) e a chamada "FORTE!" no máximo a cada 6 s de batalha (`hud/chamada.ts`).
 - **Imagens:** a foto do `.glb` (`fotos-beys.ts`) quando o modelo existe; até ela chegar, ou sem `.glb`, um retrato gerado (`selecao/retratos.ts`).
-Com a pausa ligada, **.** avança 1 tick e **Shift+.** avança 10 (na batalha e no replay; o render alcança o sim na hora). <!-- claude---(replay-visao) -->
-
-<!-- claude---(arenas-codex) -->
-Parâmetros de URL: `?semente=N` (repete uma rodada), `?modo=contorno`, `?painel=1` (painel F1 já aberto), `?estadio=lab` (alias de `lab-padrao`)
-ou `?estadio=<id>` (ex.: `lab-stamina`; id desconhecido abre BB-10).
-<!-- claude---(selecao-hud) --> `?a=<id>&b=<id>` escolhe o par (ids de `data/beys`; os dois válidos pulam a seleção, id inválido é ignorado),
-`?selecao=1` abre a seleção mesmo com o par, `?comparar=1` abre já na comparação (Tab), `?tecnico=1` abre com o texto técnico (H) à vista. Só no `lab-padrao` valem os sliders
-(`?altura=45&inclinacao=90&aberturas=3&largura=16&raio=300&crista=1`, em mm e graus). `?replay=<nome>` abre um replay gravado (abaixo).
 
 ### Replay na batalha
 

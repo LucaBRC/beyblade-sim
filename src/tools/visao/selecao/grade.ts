@@ -4,7 +4,7 @@
 import { TIPOS_BEY } from '../../../content/tipos.ts';
 import type { TipoBey } from '../../../content/tipos.ts';
 import { classe, el } from './dom.ts';
-import { NOME_TIPO } from './ficha.ts';
+import { NOME_TIPO, num } from './ficha.ts';
 import type { Ficha } from './ficha.ts';
 import { COR_TIPO } from './retratos.ts';
 import type { Retratos } from './retratos.ts';
@@ -70,10 +70,10 @@ export class Grade {
     const f = this.fichas.get(id)!;
     const c = el('div', 'card gerado');
     c.innerHTML = `<div class="faixa" style="background:${COR_TIPO[f.tipo]}"></div><span class="cur c1">1P</span><span class="cur c2">2P</span>
-      <div class="ft"><img alt="" src="${this.retratos.url(id)}"></div><b>${f.nome}</b><i>${f.combo || '—'}</i>
+      <div class="ft"><img alt="" src="${this.retratos.url(id)}"></div><b>${f.nome}</b><i>${f.combo || '—'} · ${num(f.massaG)} g</i>
       ${f.sentido === 'esquerda' ? '<span class="esq">ESQ</span>' : ''}${f.modos.length ? `<span class="m4">K · ${f.modos.length}</span>` : ''}
       <span class="k">${i < 9 ? i + 1 : ''}</span>`;
-    c.title = `${f.nome} · ${NOME_TIPO[f.tipo]} · ${f.massaG.toFixed(1).replace('.', ',')} g`;
+    c.title = `${f.nome} · ${NOME_TIPO[f.tipo]} · ${num(f.massaG)} g`;
     this.ligar(c, id);
     this.cartoes.set(id, c);
     return c;
