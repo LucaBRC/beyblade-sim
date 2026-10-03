@@ -79,6 +79,11 @@ async function iniciar() {
   ] }]));
   const { janela, carregada } = criarJanela();
   await carregada;
+  // claude---(electron) o launcher portátil pode herdar SW_HIDE: apresenta a janela explicitamente.
+  janela.show();
+  janela.moveTop();
+  janela.focus();
+  registrar(`JANELA pronta: visível=${janela.isVisible()} minimizada=${janela.isMinimized()} foco=${janela.isFocused()}`);
   if (prova) {
     const { verificar, diagnosticar } = require('./prova.cjs');
     const testar = process.argv.includes('--sonda') && !app.isPackaged ? diagnosticar : verificar;

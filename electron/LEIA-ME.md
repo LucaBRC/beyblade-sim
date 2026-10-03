@@ -46,6 +46,8 @@ O instalador atual do Electron usa `electron_config_cache`; o builder também re
 O portátil extrai o runtime no TEMP do Windows a cada abertura. Se C: estiver cheio,
 abra `Abrir-Beyblade.cmd` (a prova também configura TEMP/TMP no D:), ou use diretamente
 `D:\beyblade\app\win-unpacked\Beyblade Simulador.exe`.
+A janela é apresentada e recebe foco explicitamente após a carga, inclusive quando
+o launcher portátil inicia o processo com uma indicação de janela oculta.
 
 ## Segurança e ajustes
 
