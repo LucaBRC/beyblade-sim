@@ -81,6 +81,9 @@ const A2: Cand[] = [['módulo', (x) => atan2(x[0]!, x[1]!)], ['Math', (x) => Mat
 const AE = (x: number[]) => atan2Exato(x[0]!, x[1]!);
 verdadeiro('atan2 |·| ≤ 3,2', [uni(-3.2, 3.2), uni(-3.2, 3.2)], AE, A2, NV, 607);
 verdadeiro('atan2 log [1e-20, 3,2]', [logu(1e-20, 3.2), logu(1e-20, 3.2)], AE, A2, NV, 608);
+const HE = (x: number[]) => hypotExato(...x);
+verdadeiro('hypot |·| ≤ 2250', [uni(-2250, 2250), uni(-2250, 2250)], HE, [['módulo', (x) => hypot(x[0]!, x[1]!)], ['Math', (x) => Math.hypot(x[0]!, x[1]!)]], NV, 609);
+verdadeiro('hypot3 |·| ≤ 205', [uni(-205, 205), uni(-205, 205), uni(-205, 205)], HE, [['módulo', (x) => hypot3(x[0]!, x[1]!, x[2]!)], ['Math', (x) => Math.hypot(x[0]!, x[1]!, x[2]!)]], NV, 610);
 
 console.log('\n3. Box2D b2ComputeCosSin (porte em double), |x| ≤ π, 1e5 amostras');
 function b2CosSin(r: number): [number, number] {
