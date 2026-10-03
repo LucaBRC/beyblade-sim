@@ -8,4 +8,5 @@ export default {
   'arcade.giro.pancada': 0.6, // de cada perda de giro numa batida, 60% fica e 40% volta
   'arcade.estabilidade.firmeza': 1.5, // 1/s: claude---(arcade-feel) a inclinação do lançamento cai de 9° a ~2° em 1 s
   'arcade.ponta.tracao': 1, // claude---(arcade-feel) a física: mais tração não acelerou nenhum bey na medida e custa giro
+  'arcade.jogo.velocidade': 1.25, // claude---(arcade-feel) 1,25 s de batalha por segundo na tela
 };

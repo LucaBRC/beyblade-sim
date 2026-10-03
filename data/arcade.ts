@@ -58,4 +58,10 @@ export default {
     // R2F 0,86 → 0,71 e 0,44. E custa giro aos 10 s (Storm 282 → 184 rad/s com 2). Por isso o padrão é 1 (a física).
     tracao: faixa(0.5, 2, fonte('design', 'arcade: a ponta agarra mais o chão (pedido dele em 03-10-2026: anda devagar)', 'medida: não acelera; Storm RF 0–3 s 0,68 → 0,62 m/s com 1,5; padrão 1')),
   },
+  jogo: {
+    // Quantos segundos da batalha passam por segundo na tela (não é física: o sim roda igual, só mais ticks por quadro).
+    // 1,25 = tudo 25% mais rápido: as investidas, a flor, as batidas e o giro caindo. Acelera todos os beys por igual,
+    // o que a firmeza e a tração não fazem. O replay roda sempre em 1; a câmera lenta (L) multiplica por cima.
+    velocidade: faixa(1, 1.5, fonte('design', 'arcade: o jogo mais rápido (pedido dele em 03-10-2026: anda devagar pela arena)', 'tempo de sim por tempo real; não muda a física nem o replay')),
+  },
 };

@@ -30,6 +30,8 @@ export interface Arcade {
   readonly estabilidade?: { readonly firmeza: Faixa };
   /** claude---(arcade-feel) ponta: multiplicador do atrito de translação da ponta no chão, adimensional */
   readonly ponta?: { readonly tracao: Faixa };
+  /** claude---(arcade-feel) jogo: segundos de sim por segundo real na batalha, adimensional (não é física) */
+  readonly jogo?: { readonly velocidade: Faixa };
 }
 
 export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
@@ -38,4 +40,5 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   giro: z.strictObject({ ar: esquemaFaixa, ponta: esquemaFaixa.optional(), pancada: esquemaFaixa.optional() }).optional(), // claude---(arcade-choque)
   estabilidade: z.strictObject({ firmeza: esquemaFaixa }).optional(), // claude---(arcade-feel)
   ponta: z.strictObject({ tracao: esquemaFaixa }).optional(), // claude---(arcade-feel)
+  jogo: z.strictObject({ velocidade: esquemaFaixa }).optional(), // claude---(arcade-feel)
 });

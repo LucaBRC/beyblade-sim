@@ -161,7 +161,7 @@ let anterior = performance.now(), tAnterior = 0; // claude---(giro-visual) tAnte
 function quadro(agora: number): void {
   const real = Math.min(0.05, (agora - anterior) / 1000);
   anterior = agora;
-  (sessao ?? ciclo).quadro(real, lento ? 0.1 : 1, pausado, rodada, ctx, vfx.nucleo); // claude---(replay-visao) o replay anda até o último tick
+  (sessao ?? ciclo).quadro(real, (lento ? 0.1 : 1) * (rodada.velocidade ?? 1), pausado, rodada, ctx, vfx.nucleo); // claude---(replay-visao) o replay anda até o último tick; claude---(arcade-feel) velocidade do jogo (o replay não tem: 1)
   vfx.aposCiclo(real);
   vfx.aplicarPoses(beys);
   giroVisual.aplicar(beys, rodada.mundo.corpos, Math.max(0, vfx.tRender - tAnterior)); // claude---(giro-visual)
