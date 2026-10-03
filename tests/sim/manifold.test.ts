@@ -31,12 +31,13 @@ describe('manifold: desligado e determinismo', () => {
   // claude---(ponta-johnson) física nova de propósito: a ponta plana com o centro de pressão de Johnson (k = (4/3)·E*·a³).
   // Antes, b9961adc / b751737f. Com a lei antiga equivalente em memória (k = a·m·g/sen 2°) a cena dá 89a1d60f / 9411f465:
   // a fórmula equivalente arredonda diferente de s/sen θt, então não volta bit a bit (medido uma vez, sem 2ª tentativa).
+  // claude---(troca-trig) a trig própria (src/core/trig, ≤ 2 ulp contra o Math) muda os bits: antes 9e25661e / 4281e1d4.
   it('manifold e warm start desligados: o hash é o do sim sem manifold (master + coice-falso + atrito em bloco)', () => {
     const m = cenaHashDesligado({ manifold: false, warmStart: false });
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('9e25661e');
+    expect(hashMundo(m)).toBe('60ef75c6');
     rodar(m, 1000);
-    expect(hashMundo(m)).toBe('4281e1d4');
+    expect(hashMundo(m)).toBe('a0220ec8');
   });
 
   it('padrão (manifold ligado, warm start desligado): duas execuções dão o mesmo hash, e o manifold muda o resultado', () => {
