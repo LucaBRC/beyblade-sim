@@ -104,7 +104,9 @@ um fato por ponto ativo do manifold).
 - **Contato novo:** um arquivo que devolve `ContatoImpulso` (ou uma lista), chamado em `contatos-passo.ts`, com rótulo para o fato `contato`.
   Se tiver vários pontos, dê um grupo com chave própria (para o warm start).
 - **Estádio novo:** é dado. Grade: `data/estadios/<id>.ts` + mapa de altura gerado. Laboratório: `data/estadios/lab-<id>.ts`
-  (paramétrico; o `content` compila para os parâmetros que `criarChaoLab` recebe). Chão novo que não seja nenhum dos dois: implemente `Chao` (`chao.ts`);
+  (paramétrico; o `content` compila para os parâmetros que `criarChaoLab` recebe). **Para aparecer em tela, o id ainda está fixo no código das ferramentas:**
+  `'bb10'` em `visao/estadio-visao.ts:31,33`, `visao/batalha.ts:56`, `bancada/duelo.ts:37`, `bancada/solo.ts:31`; `'lab-padrao'` em `visao/estadio-visao.ts:35`,
+  `visao/lab/main.ts:27`, `bancada/lab.ts:28,48`; os dois também em `node/regerar-replays.ts`. Estádio novo = parâmetro ou ramo novo nesses pontos (`ModoEstadio`). Chão novo que não seja nenhum dos dois: implemente `Chao` (`chao.ts`);
   ofereça `alturaENormal` (ver Chão, abaixo).
 - **Comando novo:** variante em `comandos.ts` (contrato) + ramo em `passo` + validação em `enfileirar`.
 - Todo teste novo de física que compare com fórmula fechada vai em `tests/sim/`; portão analítico que falhar: pare e reporte.
@@ -157,8 +159,10 @@ pode diferir em 1 ulp entre versões do V8 e quebrar o replay no navegador. A tr
 e a troca no laço é a Tarefa 10b. **Até lá, estas chamadas sobram.** Levantadas no commit `eef32a5` com:
 
 ```
-grep -rnE "Math\.(sin|cos|tan|atan2?|asin|acos|hypot)\(|\*\* 0\.25" src/sim src/core src/content
+grep -rnE "Math\.(sin|cos|tan|atan2?|asin|acos|hypot|exp|log|pow|cbrt)\(|[^/*] \*\* " src/sim src/core src/content --include=*.ts | grep -vE "^[^:]+:[0-9]+:\s*(//|\*|/\*)"
 ```
+
+(40 linhas de saída em `eef32a5`, todas nas tabelas abaixo, em `src/core/LEIA-ME.md` ou em `src/content/LEIA-ME.md`; o `**` pega `preparar.ts:97` e `compilar-bey.ts:62`.)
 
 (o gancho `src/tools/diag/trig-args-gancho.ts` troca o mesmo conjunto de funções; ele não vê o `**` não inteiro.
 `node src/tools/diag/trig-args.ts` mede o |arg| máximo de cada ponto.) Os números de linha envelhecem: refaça o grep.
