@@ -34,8 +34,8 @@ export class PainelJogador {
     if (this.lado === 1) chips.reverse();
     const pecas = f.pecas.map((p) => `<tr><td>${p.rotulo}</td><td>${p.nome === null
       ? '<span class="vaz">não tem (fundo 4D)</span>' : `${p.nome} · ${num(p.massaG)} g`}</td></tr>`).join('');
-    const troca = f.trocaRpm.length === 0 ? '' : `<div class="nota"><b>TROCA AUTOMÁTICA DE PONTA</b>A ponta troca sozinha abaixo de
-      ${f.trocaRpm.map((r) => `${r} rpm`).join(' e ')}, pelo giro, sem tecla K. O HUD marca a troca na barra de giro.</div>`;
+    const troca = f.trocaRpm.length === 0 ? '' : `<div class="nota"><b>TROCA AUTOMÁTICA DE PONTA</b>Abaixo de
+      ${f.trocaRpm.map((r) => `${r}`).join(' e ')} rpm, pelo giro (sem tecla); o HUD marca na barra.</div>`;
     const modos = f.modos.length === 0 ? '' : `<div class="modos">${f.modos.map((m, i) =>
       `<div data-modo="${i}" class="${i === modo ? 'on' : ''}">${m}</div>`).join('')}</div><div class="kk"><kbd>${l.k}</kbd> ou clique troca o modo</div>`;
     this.raiz.innerHTML = `<div class="tag">${tag}</div><div class="foto"><img alt="" src="${foto}"></div>

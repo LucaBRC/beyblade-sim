@@ -20,7 +20,7 @@
 .jog .tag { position:relative; z-index:2; font:800 30px/1 Impact,Bahnschrift; font-style:italic; letter-spacing:2px; }
 .j1 .tag { color:var(--p1); } .j2 .tag { color:var(--p2); text-align:right; }
 .jog .tag small { font:600 12px Bahnschrift; letter-spacing:2px; color:var(--mut); font-style:normal; margin:0 8px; }
-.jog .foto { height:180px; margin:4px -18px 0; position:relative; }
+.jog .foto { height:150px; margin:4px -18px 0; position:relative; }
 .jog .foto img { position:absolute; left:50%; top:50%; width:270px; transform:translate(-50%,-44%); -webkit-mask-image:radial-gradient(ellipse 48% 50% at 50% 50%,#000 60%,transparent 74%); }
 .jog .nome { font:700 30px/1.05 Bahnschrift; letter-spacing:.5px; margin-top:2px; }
 .jog .nome span { display:block; font-size:18px; color:var(--mut); font-weight:600; letter-spacing:2px; }
@@ -46,7 +46,7 @@
 .j2 .modos div.on { background:var(--p2); color:#06122e; border-color:#cfe0ff; box-shadow:0 0 14px rgba(90,141,238,.7); }
 .jog .kk { font:600 11px Bahnschrift; color:var(--mut); margin-top:6px; letter-spacing:1px; }
 .j2 .kk { text-align:right; }
-.jog .pronto { position:absolute; bottom:18px; left:18px; right:18px; font:800 20px Impact,Bahnschrift; letter-spacing:4px; text-align:center; padding:9px; font-style:italic; transform:skewX(-12deg); }
+.jog .pronto { position:absolute; bottom:12px; left:18px; right:18px; font:800 20px Impact,Bahnschrift; letter-spacing:4px; text-align:center; padding:7px; font-style:italic; transform:skewX(-12deg); }
 .j1 .pronto { background:var(--p1); color:#2b0705; }
 .j2 .pronto { background:var(--p2); color:#06122e; }
 /* centro: filtros e grade */
