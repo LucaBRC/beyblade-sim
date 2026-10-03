@@ -78,7 +78,7 @@ console.log(`duelo extra ${a} × ${b} (semente 2): 60000 ticks`);
 if (!transparente) console.log('ATENÇÃO: hash divergiu com a sonda; a tabela abaixo NÃO vale');
 
 const g = (v: number) => (v === Infinity ? '—' : v.toExponential(3));
-console.log('\nponto função | chamadas | |arg| máx | |arg| mín ≠ 0 | zeros | 1 − |x| mín');
+console.log('\nponto função | chamadas | |arg| máx | |arg| mín ≠ 0 | zeros (−0) [todos os args 0] | 1 − |x| mín');
 for (const chave of [...faixas.keys()].sort()) {
   const e = faixas.get(chave)!;
   const max = e.max.map(g).join(' ; '), min = e.minNz.map(g).join(' ; ');
