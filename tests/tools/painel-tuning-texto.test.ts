@@ -56,6 +56,12 @@ describe('reescreverTuning', () => {
     for (const v of [NaN, Infinity, -Infinity]) expect(reescreverTuning(TEXTO, 'semAspas', v)).toMatchObject({ ok: false });
   });
 
+  it('chave só dentro de comentário de bloco é ausente; depois do fechamento do bloco volta a valer', () => {
+    expect(reescreverTuning("/*\n  'a': 1,\n*/\nexport default {\n};\n", 'a', 2)).toMatchObject({ ok: false, ausente: true });
+    expect(reescreverTuning("/* 'a': 1,\n  'a': 1,\n*/ // fim\nexport default {\n  'a': 5,\n};\n", 'a', 2)).toMatchObject({ ok: true });
+    expect(reescreverTuning("// /* só no comentário de linha\nexport default {\n  'a': 5,\n};\n", 'a', 2)).toMatchObject({ ok: true });
+  });
+
   it('chave repetida no arquivo é recusada (ambígua)', () => {
     expect(reescreverTuning("export default {\n 'a': 1,\n 'a': 2,\n};\n", 'a', 3)).toMatchObject({ ok: false });
   });

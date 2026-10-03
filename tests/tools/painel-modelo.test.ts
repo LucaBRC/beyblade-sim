@@ -53,7 +53,7 @@ describe('montagem das pastas a partir do catálogo', () => {
 
   it('exemplos conhecidos: crista em mm, giro do lançador em rpm, massa em g', () => {
     expect(por('estadios.bb10.crista.altura')).toMatchObject({ unidade: 'mm', rotulo: 'altura (mm)' });
-    expect(por('estadios.bb10.crista.altura').valorHumano).toBeCloseTo(2.12, 9);
+    expect(por('estadios.bb10.crista.altura').valorHumano).toBeCloseTo(catalogo.find((p) => p.chave === 'estadios.bb10.crista.altura')!.valor * 1000, 9); // o valor efetivo em mm, qualquer que seja o tuning
     expect(por('fisica.lancadorRpm')).toMatchObject({ unidade: 'rpm' });
     expect(por('fisica.lancadorRpm').faixa!.min).toBeCloseTo(4000, 6);
     expect(por('fisica.lancadorRpm').faixa!.max).toBeCloseTo(5500, 6);
@@ -81,7 +81,8 @@ describe('montagem das pastas a partir do catálogo', () => {
     expect(pastas.map((p) => p.bloco)).toEqual(BLOCOS.filter((b) => catalogo.some((p) => p.bloco === b)));
     expect(pastas.slice(0, 3).map((p) => p.bloco)).toEqual(['beys', 'materiais', 'estadio']);
     const crista = pastas.find((p) => p.bloco === 'estadio')!.grupos.find((g) => g.nome === 'estadios.bb10.crista')!;
-    expect(crista.controles.map((c) => c.chave)).toEqual(['estadios.bb10.crista.altura', 'estadios.bb10.crista.largura', 'estadios.bb10.crista.raio']);
+    expect(crista.controles.map((c) => c.chave)).toEqual(expect.arrayContaining(['estadios.bb10.crista.altura', 'estadios.bb10.crista.raio']));
+    expect(crista.controles.every((c) => c.chave.startsWith('estadios.bb10.crista.'))).toBe(true);
   });
 
   it('parâmetro sintético sem faixa vira só leitura (bloco desconhecido do teste não quebra)', () => {

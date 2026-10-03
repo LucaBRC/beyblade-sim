@@ -70,7 +70,8 @@ describe('EstadoPainel', () => {
   });
 
   it('chave que já tinha tuning: voltar ao valor do disco não duplica nem apaga o do disco', () => {
-    const chave = 'estadios.bb10.crista.altura';
+    const chave = Object.keys(dados.tuning).find((c) => catalogo.some((p) => p.chave === c && p.calibravel))!; // qualquer chave que já tenha tuning
+    expect(chave).toBeDefined();
     const e = novo();
     const disco = dados.tuning[chave]!;
     e.mudar(chave, disco * 1.1);

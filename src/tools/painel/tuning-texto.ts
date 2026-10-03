@@ -15,6 +15,16 @@ function padraoDaLinha(chave: string): RegExp {
   return new RegExp(String.raw`^(\s*(?:'${k}'|"${k}"|${k})\s*:\s*)(${LITERAL})(\s*,?\s*(?://.*)?)$`);
 }
 
+/** Quais linhas começam dentro de um comentário de bloco (o `//` de fim de linha é cortado antes de contar). */
+function linhasDeBloco(linhas: readonly string[]): boolean[] {
+  let dentro = false;
+  return linhas.map((l) => {
+    const comeca = dentro;
+    for (const m of (dentro ? l : l.replace(/\/\/.*$/, '')).matchAll(/\/\*|\*\//g)) dentro = m[0] === '/*';
+    return comeca;
+  });
+}
+
 export function reescreverTuning(texto: string, chave: string, valor: number): ResultadoReescrita {
   if (!Number.isFinite(valor)) return { ok: false, erro: `valor ${valor} não é um número finito` };
   const linhas = texto.split('\n'); // um \r no fim da linha cai no último grupo e volta igual
@@ -22,7 +32,9 @@ export function reescreverTuning(texto: string, chave: string, valor: number): R
   const achadas: number[] = [];
   let ligada = false; // a chave aparece numa linha, mas com valor que não é literal?
   const aberta = new RegExp(String.raw`^\s*(?:'${escapar(chave)}'|"${escapar(chave)}"|${escapar(chave)})\s*:`);
+  const comentadas = linhasDeBloco(linhas);
   linhas.forEach((l, i) => {
+    if (comentadas[i]) return; // dentro de /* */: a chave que está só ali não existe
     if (re.test(l.replace(/\r$/, ''))) achadas.push(i);
     else if (aberta.test(l)) ligada = true;
   });
