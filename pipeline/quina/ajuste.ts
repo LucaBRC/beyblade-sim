@@ -69,6 +69,8 @@ export interface Quina {
   readonly flanco: number; // última aresta do perfil antes do pé da parede
   readonly parede: number; // do pé até o vértice seguinte da parede
   readonly resolvida: boolean;
+  /** as duas janelas dão o mesmo círculo (R a ≤ 25%): a quina é um arco só; senão o perfil é uma curva contínua e r_q depende da janela */
+  readonly concordam: boolean;
   readonly limiteSup: number; // r_q < isto (mm)
 }
 
@@ -94,5 +96,7 @@ export function quinaDoPerfil(perfilBruto: readonly Par[], v: readonly Vert[], r
   const a = jan[0]!;
   const ultima = perfil.length > 1 ? Math.hypot(pe[0] - perfil[perfil.length - 2]![0], pe[1] - perfil[perfil.length - 2]![1]) : Infinity;
   const resolvida = a.circulo !== null && a.circulo.n >= 5 && a.circulo.R > 2 * a.maxAresta;
-  return { rExt, pe, janelas: jan, flanco: ultima, parede, resolvida, limiteSup: resolvida ? a.circulo!.R : Math.max(a.maxAresta, ultima) };
+  const b = jan[1]!;
+  const concordam = a.circulo !== null && b.circulo !== null && Math.abs(b.circulo.R - a.circulo.R) <= 0.25 * a.circulo.R;
+  return { rExt, pe, janelas: jan, flanco: ultima, parede, resolvida, concordam, limiteSup: resolvida ? a.circulo!.R : Math.max(a.maxAresta, ultima) };
 }

@@ -29,7 +29,9 @@ export interface Resultado {
     l: number;
     comRaioSpec: number;
     comRExt: number;
-    comAFace: readonly { tol: number; graus: number; fechado: number }[];
+    comAFace: readonly { tol: number; graus: number }[];
+    /** fórmula fechada com a = ponto de tangência do círculo (cr) e r_q = R; só quando a quina é um arco só */
+    fechado: { a: number; rq: number; graus: number } | null;
     auto: { graus: number; rho: number } | null;
   };
 }
@@ -66,12 +68,14 @@ export function medirPonta(tri: Float64Array, eixo: Eixo, revolucao: boolean, sp
     const pts = revolucao ? comoVert(perfil) : [...grade.values()];
     const az = revolucao ? [0] : Array.from({ length: 360 / passoAz }, (_, i) => i * passoAz);
     const auto = thetaAutoconsistente(pts, k, l, az);
-    const qr = quina.resolvida && quina.janelas[0]!.circulo ? quina.janelas[0]!.circulo.R : 0;
+    const c = quina.janelas[0]!.circulo;
+    const c0 = quina.resolvida && quina.concordam && c && Math.abs(c.cy - c.R) <= 0.1 * c.R ? c : null; // arco tangente ao plano
     theta = {
       k, l,
       comRaioSpec: graus(thetaFixo(k, spec.raio * 1e3, l)),
       comRExt: graus(thetaFixo(k, rExt, l)),
-      comAFace: suportes.map(({ tol, s }) => ({ tol, graus: graus(thetaFixo(k, s.media, l)), fechado: graus(thetaFechado(k, s.media, qr, l)) })),
+      comAFace: suportes.map(({ tol, s }) => ({ tol, graus: graus(thetaFixo(k, s.media, l)) })),
+      fechado: c0 ? { a: c0.cr, rq: c0.R, graus: graus(thetaFechado(k, c0.cr, c0.R, l)) } : null,
       auto: auto ? { graus: graus(auto.theta), rho: auto.rho } : null,
     };
   }
