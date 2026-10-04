@@ -30,7 +30,7 @@ export interface PalcoDirecao {
 
 /** Cada método devolve o tremor de câmera que pede, m (0 = nenhum). */
 export interface Direcao {
-  readonly sigla: 'A' | 'B' | 'C' | 'D'; // claude---(impacto-arena) D = impacto (arena)
+  readonly sigla: 'A' | 'B' | 'C' | 'D' | 'FP'; // claude---(vfx-gemini-b) FP = Faísca e Poeira
   readonly nome: string;
   readonly palco: PalcoDirecao;
   readonly fita: EstiloFita | null;

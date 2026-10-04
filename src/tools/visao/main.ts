@@ -171,7 +171,7 @@ function quadro(agora: number): void {
   depuracao.quadro(vfx.nucleo.tickRender, beys, rodada.mundo.corpos); // claude---(debug-c)
   vfx.rastros.forEach((r) => { r.linha.visible = depuracao.ligado; }); // claude---(debug-c) rastro da trajetória só no C
   // claude---(batalha-lab) a primeira linha do HUD diz o estádio; claude---(replay-visao) no replay, a conferência
-  ui.quadro((sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo, modos: sessao ? undefined : modos4d.nomes(dadosAtuais, idsDaRodada()) }) + painel.linhaHud() + sfx.linhaHud() + canal.linhaHud() + impacto.linhaHud(), pausado, lento); // claude---(selecao-hud) o texto de antes vai para trás do H claude---(sfx-gemini) claude---(janela-arcade) claude---(sistema-4d) modos
+  ui.quadro((sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo, modos: sessao ? undefined : modos4d.nomes(dadosAtuais, idsDaRodada()) }) + painel.linhaHud() + sfx.linhaHud() + canal.linhaHud() + impacto.linhaHud(), pausado, lento, vfx.lookNome); // claude---(selecao-hud) claude---(vfx-gemini-b)
   mostrarAviso(rodada); // claude---(pos-rodada) vitória registrada sem congelar
   impacto.quadro(real, rodada, pausado || ui.bloqueia); // claude---(impacto-arena) câmera (viva ou fixa) e controles.update; nos looks antigos, o tremor de antes
   vfx.render();
