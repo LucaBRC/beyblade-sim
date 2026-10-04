@@ -17,7 +17,8 @@ const arena = (ref: string, nota: string) => fonte('design', `beyblade-arena ${r
  * claude---(estadio-arena) Os bolsos do arena, consertados só por geometria (decisão do dono, 04-10-2026): os ±0,26 rad
  * do beyblade-arena davam 10/20 partidas < 2 s. O gerador (pipeline/alturas-arena.ts, PERFIL_ARENA) usa o meio de cada
  * faixa; o pipeline não importa data/, então tests/pipeline/arena-soleira.test.ts confere os dois lados e o mapa gerado.
- * Fora do esquema do estádio (é dado de gerador, como a grade), por isso não aparece em docs/parametros.md.
+ * Fora do esquema do estádio (é dado de gerador, como a grade). claude---(soleira-ajuste) A soleira assada aqui é só o ponto
+ * de partida: o ajuste em jogo é o campo `soleira` do estádio (abaixo, no catálogo como `estadios.arena.soleira`).
  */
 export const BOLSOS_ARENA = {
   // degrau na boca do bolso, somado à rampa; sanidade Pegasus × L-Drago (20 sementes): 0 mm → 7/20 < 2 s na física,
@@ -37,6 +38,10 @@ export default estadio({
   escala: num(1.0, fonte('medicao', 'pipeline/alturas-arena.ts', 'a grade sai em mm reais; fator 1 por construção')),
   // EXIT_RADIUS 1,04 u: o bey sai 0,04 u = 8,7 mm além da face de dentro da parede. Aqui a margem conta da face de fora
   // (227 mm); o meio da faixa (6,4 mm, a mesma do bb10) põe o raio de fora em ~233 mm, já na descida da rampa do bolso
+  // claude---(soleira-ajuste) soleira dos bolsos ajustável sem regerar o mapa: a compilação soma (valor − 5) × o perfil de 1 mm
+  // (src/content/soleira.ts). Padrão 5 mm em data/tuning/estadio.ts (o meio da faixa seria 3,5). Teto 7: o declive máximo da
+  // face no mapa vai a 1,47 com 6 mm e 1,90 com 8 (docs/agentes/estadio-arena-ligacao.md); acima de ~7 passa do √3
+  soleira: faixaMm(0, 7, fonte('design', 'trilha soleira-ajuste: pedido do dono (04-10-2026), subir ou descer a soleira', '0 = sem soleira (7/20 < 2 s na física); teto pelo declive √3 da face')),
   margemFora: faixaMm(2.8, 10, arena('src/sim/constants.ts:19', 'EXIT_RADIUS 1,04: centro do bey além da borda + margem')),
   // o mesmo plástico do BB-10 (lab-padrao.ts exporta as mesmas faixas de bb10.ts)
   contato: plastico,

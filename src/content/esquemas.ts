@@ -82,6 +82,7 @@ export const esquemaEstadio: z.ZodType<Estadio> = z.strictObject({
   margemFora: esquemaFaixa, // claude---(estadio-real)
   crista: z.strictObject({ raio: medidaPositiva('raio'), altura: esquemaFaixa, flancoDentro: esquemaFaixa, flancoFora: esquemaFaixa }).optional(), // claude---(crista-ressalto)
   bacia: z.strictObject({ raioDisco: medidaPositiva('raioDisco'), raio: esquemaFaixa, profundidade: esquemaFaixa }).optional(), // claude---(bacia-bb10)
+  soleira: esquemaFaixa.optional(), // claude---(soleira-ajuste) só com `soleira` no mapa gerado (src/content/soleira.ts)
   // claude---(arena-contato)
   contato: z.strictObject({ metal: esquemaParMaterial, plastico: esquemaParMaterial, borracha: esquemaParMaterial }),
 });
@@ -191,7 +192,7 @@ export const esquemaAlturas: z.ZodType<AlturasGeradas> = z
     unidadeMm: z.number().positive(),
     sigmaMm: z.number().nonnegative(),
     malhas: z.array(texto),
-    base64: texto,
+    base64: texto, soleira: z.strictObject({ assadaMm: finito, unidade: z.number().positive(), indices: texto, valores: texto }).optional(), // claude---(soleira-ajuste)
   })
   .refine((a) => bytesDoBase64(a.base64) === a.n * a.n * 2, {
     message: 'base64 inválido ou com tamanho diferente de n·n·2 bytes',

@@ -116,7 +116,7 @@ export function listarParametros(dados: Dados): Parametro[] {
   for (const [id, e] of dados.estadios) {
     const arq = `data/estadios/${id}.ts`, base = `estadios.${id}`;
     add(`${base}.escala`, e.escala, 'estadio', arq, 'escala'); if (e.escalaAltura) add(`${base}.escalaAltura`, e.escalaAltura, 'estadio', arq, 'escalaAltura'); // claude---(estadios-ajuste)
-    add(`${base}.margemFora`, e.margemFora, 'estadio', arq, 'margemFora');
+    add(`${base}.margemFora`, e.margemFora, 'estadio', arq, 'margemFora'); if (e.soleira) add(`${base}.soleira`, e.soleira, 'estadio', arq, 'soleira', [], 'm'); // claude---(soleira-ajuste)
     if (e.crista) {
       add(`${base}.crista.raio`, e.crista.raio, 'estadio', arq, 'raio'); add(`${base}.crista.altura`, e.crista.altura, 'estadio', arq, 'altura');
       for (const k of ['flancoDentro', 'flancoFora'] as const) add(`${base}.crista.${k}`, e.crista[k], 'estadio', arq, k); // claude---(crista-ressalto) claude---(bacia-bb10) numa linha

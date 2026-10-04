@@ -127,6 +127,8 @@ export interface Estadio {
   /** claude---(estadio-real) relevo que o mapa gerado não traz (Tornado Ridge); somado na compilação */
   readonly crista?: Crista;
   readonly bacia?: Bacia; // claude---(bacia-bb10)
+  /** claude---(soleira-ajuste) altura da soleira dos bolsos, m; só para mapa gerado com `soleira` (perfil por mm, src/content/soleira.ts) */
+  readonly soleira?: Faixa;
   // claude---(arena-contato) atrito e quique do contorno do bey contra a superfície do estádio, por material
   readonly contato: Readonly<Record<Material, ParMaterial>>;
 }

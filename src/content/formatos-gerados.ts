@@ -71,6 +71,20 @@ export interface AlturasGeradas {
   readonly malhas: readonly string[];
   /** Uint16 little-endian em base64 */
   readonly base64: string;
+  /** claude---(soleira-ajuste) a soleira dos bolsos como ajuste (só o arena): a compilação soma (valor − assada) × perfil */
+  readonly soleira?: RelevoAjustavel;
+}
+
+/** claude---(soleira-ajuste) relevo linear num ajuste: quanto 1 mm do ajuste sobe cada célula (esparso, só as ≠ 0) */
+export interface RelevoAjustavel {
+  /** o valor do ajuste já assado em `base64`, mm */
+  readonly assadaMm: number;
+  /** valor de 1 unidade do Uint16 de `valores`, mm de relevo por mm de ajuste */
+  readonly unidade: number;
+  /** índices das células (iz·n + ix), Uint32 little-endian em base64 */
+  readonly indices: string;
+  /** contribuição de cada célula, Uint16 little-endian em base64 (mesma ordem de `indices`) */
+  readonly valores: string;
 }
 
 // claude---(contratos-1b)
