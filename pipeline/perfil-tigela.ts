@@ -129,8 +129,9 @@ export function escolherPerfil(aneis: readonly Anel[], z0: number, e: GradeEscol
 /**
  * claude---(tigela-lisa) Cópia da grade com z(r) do perfil em todo nó a r ≤ fim − `faixa` (o último anel menos 3σ do desfoque
  * do mapa); entre fim − faixa e fim o perfil e a grade de entrada se misturam por smoothstep (C1), porque ali a entrada já
- * é o vinco de 70° desfocado; fora disso (parede, saídas) fica a entrada. A entrada vem JÁ desfocada: o perfil liso é igual
- * ao desfocado dele a menos de σ²z''/2 (< 5 µm com o z'' de 0,0026 /mm).
+ * é o vinco de 70° desfocado; fora disso (parede, saídas) fica a entrada. A entrada vem JÁ desfocada e o perfil entra SEM desfoque:
+ * desfocá-lo (σ = 1,5 mm) o mudaria em σ²z''/2 (20 µm em r = 100 mm, 21 em 140, 41 a partir de 150, onde z'' = 0,037 /mm) e só
+ * afastaria o chão dos anéis do dump.
  */
 export function aplicarPerfil(alturas: Float64Array, g: Grade, p: PerfilTigela, faixa: number): Float64Array {
   const fim = p.nos[p.nos.length - 1]!, out = Float64Array.from(alturas);

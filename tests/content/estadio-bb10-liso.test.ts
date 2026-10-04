@@ -29,6 +29,6 @@ describe('estádio bb10-liso', async () => {
       if (r > 165) max = Math.max(max, Math.abs(a.alturas[i]! - b.alturas[i]!)); else dentro = Math.max(dentro, Math.abs(a.alturas[i]! - b.alturas[i]!));
     }
     expect(max).toBeLessThanOrEqual(0.005 / 1000);
-    expect(dentro).toBeGreaterThan(0.0001); // a tigela mudou (dezenas de µm a ~0,7 mm: as facetas do dump)
+    expect(dentro).toBeGreaterThan(0.0001); // a tigela mudou (até 1,1 mm, RMS 0,47: as facetas do dump)
   });
 });
