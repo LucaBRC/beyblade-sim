@@ -15,7 +15,7 @@ export type Mensagem =
   /** janela → batalha: quero o estado atual (ao abrir) */
   | { tipo: 'pedir-estado' }
   /** batalha → janela: depois de cada lançamento, de salvar e quando pedem */
-  | { tipo: 'estado'; vermelho: string; azul: string; semente: number; valores: Record<string, number>; alterados: string[]; fisicaPura: boolean; fisicaPuraNaRodada: boolean; replay: boolean; preset?: PresetBatalha; presetNaRodada?: PresetBatalha } // claude---(preset-realista) fisicaPura = (preset === 'pura')
+  | { tipo: 'estado'; vermelho: string; azul: string; semente: number; valores: Record<string, number>; alterados: string[]; fisicaPura: boolean; fisicaPuraNaRodada: boolean; replay: boolean; preset?: PresetBatalha; presetNaRodada?: PresetBatalha; desligados?: string[] } // claude---(preset-realista) fisicaPura = (preset === 'pura') claude---(painel-j) desligados: as chaves que o preset ativo não tem (o slider fica desabilitado)
   /** janela → batalha: o dono arrastou um slider (só a chave mexida; vale na próxima rodada) */
   | { tipo: 'mudar'; chave: string; valor: number }
   | { tipo: 'relancar' }
@@ -80,10 +80,12 @@ export function lerMensagem(x: unknown): Mensagem | null {
       if (!ehTexto(x.vermelho) || !ehTexto(x.azul) || !ehNumero(x.semente) || !valores || !alterados) return null;
       if (!ehBool(x.fisicaPura) || !ehBool(x.fisicaPuraNaRodada) || !ehBool(x.replay)) return null;
       if ((x.preset !== undefined && !ehPreset(x.preset)) || (x.presetNaRodada !== undefined && !ehPreset(x.presetNaRodada))) return null; // claude---(preset-realista)
+      const desligados = Array.isArray(x.desligados) && x.desligados.every(ehTexto) ? (x.desligados as string[]) : undefined; // claude---(painel-j) opcional
       return {
         tipo: 'estado', vermelho: x.vermelho, azul: x.azul, semente: x.semente, valores, alterados: [...alterados],
         fisicaPura: x.fisicaPura, fisicaPuraNaRodada: x.fisicaPuraNaRodada, replay: x.replay,
         ...(ehPreset(x.preset) ? { preset: x.preset } : {}), ...(ehPreset(x.presetNaRodada) ? { presetNaRodada: x.presetNaRodada } : {}), // claude---(preset-realista)
+        ...(desligados ? { desligados: [...desligados] } : {}), // claude---(painel-j)
       };
     }
     default:

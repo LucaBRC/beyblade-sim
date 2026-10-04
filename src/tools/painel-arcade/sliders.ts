@@ -6,7 +6,7 @@ import { comDica } from './dica.ts';
 import { formatar, siDe } from './modelo.ts';
 import type { Slider } from './modelo.ts';
 
-interface Linha { s: Slider; raiz: HTMLElement; entrada: HTMLInputElement; valor: HTMLElement; arrastando: boolean }
+interface Linha { s: Slider; raiz: HTMLElement; entrada: HTMLInputElement; valor: HTMLElement; aviso: HTMLElement; arrastando: boolean }
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, classe: string, texto = ''): HTMLElementTagNameMap[K] => {
   const x = document.createElement(tag);
@@ -31,10 +31,11 @@ export class Sliders {
       entrada.step = String(s.passo);
       entrada.value = String(s.valorSi * s.fator);
       const faixa = el('div', 'faixa');
-      faixa.append(el('span', '', formatar(s, s.minSi)), el('span', '', s.salva ? '' : 'não salvo pela janela'), el('span', '', formatar(s, s.maxSi)));
+      const aviso = el('span', '', s.salva ? '' : 'não salvo pela janela');
+      faixa.append(el('span', '', formatar(s, s.minSi)), aviso, el('span', '', formatar(s, s.maxSi)));
       linha.append(topo, entrada, faixa);
       raiz.appendChild(linha);
-      const l: Linha = { s, raiz: linha, entrada, valor, arrastando: false };
+      const l: Linha = { s, raiz: linha, entrada, valor, aviso, arrastando: false };
       entrada.addEventListener('pointerdown', () => { l.arrastando = true; });
       entrada.addEventListener('pointerup', () => { l.arrastando = false; });
       entrada.addEventListener('input', () => {
@@ -47,9 +48,14 @@ export class Sliders {
   }
 
   /** Valores (SI) e chaves alteradas e não salvas, como a batalha os tem; o slider que o dono arrasta agora fica como está. */
-  atualizar(valores: Readonly<Record<string, number>>, alterados: readonly string[]): void {
+  atualizar(valores: Readonly<Record<string, number>>, alterados: readonly string[], desligados: readonly string[] = []): void {
     for (const [chave, l] of this.linhas) {
       l.raiz.classList.toggle('alterado', alterados.includes(chave));
+      // claude---(painel-j) o preset ativo não tem esta chave (grupo desligado no Realista; tudo na Física pura): trava e avisa
+      const off = desligados.includes(chave);
+      l.raiz.classList.toggle('desligado', off);
+      l.entrada.disabled = off;
+      l.aviso.textContent = off ? 'não existe neste modo' : l.s.salva ? '' : 'não salvo pela janela';
       const v = valores[chave];
       if (v === undefined || l.arrastando) continue;
       l.entrada.value = String(v * l.s.fator);

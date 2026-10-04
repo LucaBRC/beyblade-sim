@@ -10,6 +10,7 @@ import { HudNovo } from './hud/hud-tela.ts';
 import type { ModosDaBatalha } from './modos-visao.ts';
 import { escolhaDaUrl, escolhaDoBey } from './selecao/escolha.ts';
 import type { Escolha } from './selecao/escolha.ts';
+import type { AcaoAtributo, AjusteDoDono, Atributo } from './selecao/ajuste.ts'; // claude---(painel-j)
 import { Historico } from './selecao/historico.ts';
 import { TelaSelecao } from './selecao/tela.ts';
 import { Transicao } from './selecao/transicao.ts';
@@ -31,6 +32,8 @@ export interface LigacaoInterface {
   replay(): boolean;
   /** digitando num campo (painel F1, sliders): as teclas não são da interface */
   digitando(e: KeyboardEvent): boolean;
+  /** claude---(painel-j) o ajuste do dono sobre ATK/DEF/STA (um dono só: o main.ts lê o mesmo em todo lançamento) */
+  readonly ajuste?: AjusteDoDono;
   /** claude---(preset-realista) o preset da rodada, para o HUD (canal-arcade.ts) */
   preset?(): string;
 }
@@ -108,6 +111,7 @@ export class InterfaceBatalha {
     const labs = idsDosEstadios(this.l.dados); // claude---(integra-assets) laboratórios e estádios do acervo
     for (let e = proximoEstadio('bb10', labs); e !== 'bb10'; e = proximoEstadio(e, labs)) estadios.push(e);
     return new TelaSelecao({ dados: this.l.dados, ids: this.l.ids, estadios, modos: this.l.modos, historico: this.historico,
+      ...(this.l.ajuste ? { ajuste: () => this.l.ajuste?.atual(), ajustar: (id: string, modo: string | undefined, chave: Atributo, acao: AcaoAtributo) => { this.l.ajuste?.mudar(id, modo, chave, acao); } } : {}), // claude---(painel-j)
       confirmar: (par, estadio) => this.confirmar(par, estadio), fechar: () => this.tela?.fechar() });
   }
 
