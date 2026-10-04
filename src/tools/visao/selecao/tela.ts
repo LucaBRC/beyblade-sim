@@ -38,6 +38,8 @@ export interface LigacaoSelecao {
   confirmar(par: readonly [Escolha, Escolha], estadio: string): void;
   /** Esc: volta à batalha sem lançar */
   fechar(): void;
+  /** claude---(oficina-tela) tecla O / botão Oficina; ausente = a Oficina desligada (nem tecla nem botão) */
+  readonly abrirOficina?: () => void;
 }
 
 const COLUNAS = 8; // claude---(selecao-46) igual ao repeat(8,1fr) da .grade
@@ -75,6 +77,7 @@ export class TelaSelecao {
       trocarLados: () => { this.par = trocarLados(this.par); this.redesenhar(); },
       partida: (p) => this.repetir(p),
       lancar: () => this.lancar(),
+      ...(l.abrirOficina ? { oficina: l.abrirOficina } : {}), // claude---(oficina-tela)
     });
     this.rodape.usarNomes((id) => this.fichas.get(id)?.nome ?? id);
     this.retratos.aoMudar = (id) => { this.grade.atualizarFoto(id); this.redesenhar(); };
@@ -121,6 +124,7 @@ export class TelaSelecao {
     else if (c === 'KeyK') { this.l.modos.ciclar(lado, this.l.dados, this.par[lado]); this.redesenhar(); }
     else if (c === 'KeyE') { this.estadio = proximoEstadio(this.estadio, this.l.estadios.filter((x) => x !== 'bb10')); this.redesenhar(); }
     else if (c === 'Escape') this.l.fechar();
+    else if (c === 'KeyO' && this.l.abrirOficina) this.l.abrirOficina(); // claude---(oficina-tela)
   }
 
   /** O nome do modo de cada lado ('' sem modos) para o par da tela. */

@@ -11,6 +11,8 @@ export interface AcoesRodape {
   /** reabre uma partida antiga: mesmo par, mesmo estádio, semente nova */
   partida(p: Partida): void;
   lancar(): void;
+  /** claude---(oficina-tela) abre a Oficina (só com o toggle ligado: sem ela, nem o botão) */
+  oficina?(): void;
 }
 
 export const rotuloEstadio = (id: string): string => (id === 'bb10' ? 'BB-10 (real)' : id.replace(/^estadio-/, '').replace('padrao', 'padrão')); // claude---(integra-assets) estádios do acervo sem o prefixo
@@ -40,6 +42,7 @@ export class Rodape {
     const bts = el('div', 'bts');
     this.btRevanche = this.botao(bts, '⟲ Revanche <kbd>R</kbd>', () => acoes.revanche());
     this.botao(bts, '⇄ Trocar lados <kbd>X</kbd>', () => acoes.trocarLados());
+    if (acoes.oficina) this.botao(bts, '&#128295; Oficina <kbd>O</kbd>', () => acoes.oficina?.()); // claude---(oficina-tela)
     this.hist = el('div', 'hist');
     this.hist.addEventListener('click', (e) => {
       const i = (e.target as HTMLElement).closest<HTMLElement>('[data-i]')?.dataset['i'];

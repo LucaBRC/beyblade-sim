@@ -15,6 +15,8 @@ import { criarChaoLab } from '../sim/chao-lab.ts'; // claude---(arena-lab)
 import type { LaboratorioCompilado } from '../content/compilar-lab.ts';
 import { comArcade, type ArcadeDaBatalha } from '../content/compilar-arcade.ts'; // claude---(arcade-regras)
 import { soleiraMm } from '../content/soleira.ts'; // claude---(soleira-ajuste)
+import { montarBey } from '../content/oficina-combo.ts'; // claude---(oficina-tela)
+import type { PecasDoCombo } from '../content/oficina-encaixe.ts'; // claude---(oficina-tela)
 
 export const HASH_A_CADA = 1000;
 
@@ -35,8 +37,20 @@ export interface Replay {
   /** claude---(soleira-ajuste) soleira dos bolsos (mm) de estádio em grade com o ajuste (o arena). Ausente = a assada no mapa
    * (5 mm, os replays de antes); o tuning salvo não vale no replay. Só se grava quando ≠ assada (`soleiraDoReplay`) */
   readonly soleira?: number;
+  /** claude---(oficina-tela) combo da oficina (no índice de `beys`; null ou ausente = o bey de fábrica `beys[i]`): as peças vão
+   * no replay, que então não depende do arquivo de combos salvos. Ausente: os replays de antes */
+  readonly combos?: readonly (PecasDoCombo | null)[];
   /** hash do mundo a cada HASH_A_CADA ticks e no último */
   readonly hashes: readonly { readonly tick: number; readonly hash: string }[];
+}
+
+/** claude---(oficina-tela) Os dados para compilar o lado `i`: com combo, uma cópia rasa com o bey montado pelas peças (id = `beys[i]`); sem, os mesmos. */
+function dadosDoLado(r: Omit<Replay, 'hashes'>, i: number, dados: Dados): Dados {
+  const pecas = r.combos?.[i];
+  if (!pecas) return dados;
+  const m = montarBey(dados, pecas, { id: r.beys[i]! });
+  if ('erro' in m) throw new Error(`replay: combo do lado ${i} não monta: ${m.erro}`);
+  return { ...dados, beys: new Map(dados.beys).set(m.bey.id, m.bey) };
 }
 
 /** claude---(replay-visao) O mundo do replay, com os comandos já na fila (cada um entra no tick dele): a mesma montagem
@@ -47,7 +61,7 @@ export function montarMundoDoReplay(
   const d = dadosDoReplay(r, dados); // claude---(soleira-ajuste) a soleira do replay, nunca a do tuning salvo
   const mundo = criarMundo({
     chao: r.lab ? criarChaoLab(r.lab.parametros) : criarChaoGrade(compilarEstadio(r.estadio, d)), // claude---(arena-lab)
-    beys: r.beys.map((id, i) => { const s = compilarBey(id, dados, r.modos?.[i] ?? undefined); return r.arcade ? comArcade(s, r.arcade, i) : s; }), // claude---(sistema-4d) o modo escolhido; claude---(arcade-regras) o ar do arcade
+    beys: r.beys.map((id, i) => { const s = compilarBey(id, dadosDoLado(r, i, d), r.modos?.[i] ?? undefined); return r.arcade ? comArcade(s, r.arcade, i) : s; }), // claude---(sistema-4d) o modo escolhido; claude---(arcade-regras) o ar do arcade claude---(oficina-tela) o combo
     semente: r.semente,
     // claude---(replay-1b) a física completa: pares de materiais e arena (saídas, raio de fora)
     materiais: compilarMateriais(dados),

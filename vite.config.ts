@@ -1,6 +1,12 @@
 // claude---(fundacao)
 import { defineConfig } from 'vitest/config';
 import { painelSalvar } from './src/tools/painel/plugin-vite.ts'; // claude---(painel)
+import { createRequire } from 'node:module'; // claude---(oficina-tela)
+import { oficinaCombos } from './src/tools/oficina/plugin-combos.ts'; // claude---(oficina-tela)
+import type { TratarCombos } from './src/tools/oficina/plugin-combos.ts'; // claude---(oficina-tela)
+
+// claude---(oficina-tela) a lógica dos combos salvos é a do app (electron/combos.cjs), injetada no plugin do vite
+const { tratarCombos } = createRequire(import.meta.url)('./electron/combos.cjs') as { tratarCombos: TratarCombos };
 
 export default defineConfig({
   // claude---(electron) todas as telas locais precisam existir no pacote.
@@ -10,7 +16,7 @@ export default defineConfig({
         'src/tools/determinismo/index.html', 'src/tools/visao/lab/index.html', 'src/tools/visao/modelos/index.html'],
     },
   },
-  plugins: [painelSalvar()], // claude---(painel) só em `vite serve`: POST /__painel/salvar grava em data/tuning/
+  plugins: [painelSalvar(), oficinaCombos(tratarCombos)], // claude---(oficina-tela) /__oficina/* grava em D:/beyblade/app/dados/combos-salvos.json // claude---(painel) só em `vite serve`: POST /__painel/salvar grava em data/tuning/
   test: {
     // claude---(electron) evita saturar a máquina e expirar hooks de carga, sem mudar tolerâncias.
     maxWorkers: 4,

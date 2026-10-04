@@ -21,6 +21,8 @@ export class Modelos {
   private readonly cache = new Map<string, Promise<THREE.Object3D | null>>();
   /** claude---(vfx-desempenho) compila os shaders do glb antes de ele entrar na cena (Vfx.aquecer); o contorno cobre a espera */
   preparar: ((o: THREE.Object3D) => Promise<void>) | null = null;
+  /** claude---(oficina-tela) combo da Oficina (id `combo-*`, sem glb próprio): montado das peças (oficina/modelo-combo.ts); a ponte liga */
+  static montarCombo: ((id: string) => Promise<THREE.Object3D | null>) | null = null;
 
   constructor(renderer: THREE.WebGLRenderer) {
     this.ambiente = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
@@ -28,9 +30,10 @@ export class Modelos {
 
   /** O glb do bey (uma vez só); null se faltar ou falhar, com aviso no console. */
   carregar(id: string): Promise<THREE.Object3D | null> {
-    let p = this.cache.get(id);
+    const combo = id.startsWith('combo-') && Modelos.montarCombo; // claude---(oficina-tela) sem cache: o combo salvo de novo troca as peças
+    let p = combo ? undefined : this.cache.get(id);
     if (!p) {
-      p = this.carregador.loadAsync(`/modelos/${id}.glb`).then(async (glb) => {
+      p = (combo ? combo(id).then((cena) => { if (!cena) throw new Error('nenhuma peça com malha'); return { scene: cena }; }) : this.carregador.loadAsync(`/modelos/${id}.glb`)).then(async (glb) => {
         glb.scene.traverse((o) => {
           const m = o instanceof THREE.Mesh ? (o.material as THREE.Material | THREE.Material[]) : null;
           for (const x of Array.isArray(m) ? m : m ? [m] : []) {
@@ -38,12 +41,12 @@ export class Modelos {
           }
         });
         if (this.preparar) await this.preparar(glb.scene); // claude---(vfx-desempenho) os clones dividem os materiais
-        return glb.scene as THREE.Object3D;
+        return glb.scene;
       }).catch((e: unknown) => {
         console.warn(`modelo ${id}.glb indisponível (${e instanceof Error ? e.message : String(e)}); uso o contorno da física`);
         return null;
       });
-      this.cache.set(id, p);
+      if (!combo) this.cache.set(id, p);
     }
     return p;
   }

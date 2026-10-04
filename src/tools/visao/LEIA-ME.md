@@ -71,6 +71,20 @@ fim, look do VFX, painel, som, janela arcade, replay). S não vale no replay.
   mesmo critério do VFX) e a chamada "FORTE!" no máximo a cada 6 s de batalha (`hud/chamada.ts`).
 - **Imagens:** a foto do `.glb` (`fotos-beys.ts`) quando o modelo existe; até ela chegar, ou sem `.glb`, um retrato gerado (`selecao/retratos.ts`).
 
+<!-- claude---(oficina-tela) -->
+**Oficina de combos (`oficina/`, mockup `acervo/mockups-arte/oficina/oficina-a-bancada.png`):** atrás do toggle `arcade.oficina.ligado`
+(desligado; liga na janela J, seção Em teste, ou com `?oficina=1` na URL, que liga só naquela página e abre direto na Oficina). Ligada, a
+seleção ganha a tecla **O** e o botão **Oficina** no rodapé: a bancada abre com as peças do 1P. Esquerda: os 5 encaixes (**W/S** ou **1–5**);
+centro: o bey em vista explodida com as malhas reais de cada peça (o nó `fo-/cw-/mw-/tr-/bo-` do `.glb` de um bey de fábrica que a usa;
+sem `.glb`, um disco); direita: as peças do encaixe (**A/D** troca; a que não encaixa fica cinza com cadeado e o motivo, inteiro no hover)
+e a aba dos combos salvos (carregar, renomear, apagar); embaixo: massa, altura, ATK/DEF/STA e o selo, tudo do `montarCombo`
+(`src/content/oficina-combo.ts`). **G** salva (nome dado pelo dono), **Enter** batalha (o combo vai para a seleção no 1P), **Esc** volta.
+O combo salvo vira mais um bey de `dados.beys` (id `combo-<nome>`, no fim de `ids`, marca OFICINA no cartão); desligada, a seleção é a de
+antes. Os combos ficam em `D:\beyblade\app\dados\combos-salvos.json`, o MESMO arquivo no app e no `vite serve` (fora do repo; a variável
+`BEYBLADE_COMBOS` troca o caminho, para teste e captura): `electron/combos.cjs`, rotas `/__oficina/*` (`electron/protocolo.cjs` e
+`src/tools/oficina/plugin-combos.ts`). Replay com combo: `Replay.combos` guarda as peças (não depende do arquivo). Prints:
+`node src/tools/diag/oficina-capturar.ts` (com o vite no ar e `BEYBLADE_COMBOS` num temporário).
+
 <!-- claude---(pos-rodada) -->
 **Fim da rodada no BB-10 (pós-rodada):** o estádio fica numa mesa de madeira (1,2 × 0,8 m, chão da sala 0,75 m abaixo) e a câmera
 abre para mostrá-la. A rodada não congela no resultado: o bey que sai voa por cima da parede, cai na mesa e para; no sleep-out o
