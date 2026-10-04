@@ -25,9 +25,18 @@ geometria**: sem parede em ±0,26 rad, a tigela segue até r = 217 mm e desce em
   topo da rampa (r = 216): Δh = 4,9 mm medidos no mapa, v = √(2gΔh) = **0,31 m/s**, contra 0,7 u/s × 0,217 = 0,15 m/s
   no arena (razão ~2). Mas é um limiar de energia da ponta, não uma porta: o corpo do bey (raio 23 mm) bate nos lados do
   recorte, e a janela efetiva do centro fica em ~±0,15 rad.
-- **Sanidade (Pegasus × L-Drago, 20 sementes, teto 75 s):** ver o relatório da trilha. Com 4 bolsos de 30° o arena
-  termina por ring-out na maioria das rodadas, muitas logo depois do 1º choque: os choques daqui jogam o bey para fora
-  bem acima de 0,31 m/s.
+- **Sanidade (Pegasus × L-Drago, 20 sementes, teto 75 s; `src/tools/diag/arena-sanidade.ts`, commit bd5053e):**
+
+  | Estádio · camada | p10 | p50 | p90 | < 2 s | Fins |
+  |---|---|---|---|---|---|
+  | arena · física pura | 1,1 s | 2,1 s | 25,4 s | 10/20 | 18 ring-out por bolso, 2 parou |
+  | arena · arcade | 1,1 s | 2,4 s | 6,6 s | 10/20 | 20 ring-out por bolso |
+  | bb10 · física pura | 1,6 s | 28,2 s | 37,7 s | 3/20 | 15 parou, 5 ring-out |
+  | bb10 · arcade | 2,3 s | 73,1 s | 75 s | 1/20 | 6 parou, 9 teto, 5 ring-out |
+
+  Com 4 bolsos de 30°, o arena termina quase sempre por ring-out, metade logo depois do 1º choque (~1 s): os choques
+  daqui jogam o bey para fora bem acima de 0,31 m/s. Sozinho, o bey não sai (5 sementes, 20 s), e o atrito calibrado
+  do BB-10 não muda o quadro.
 - **O que o limiar de verdade exigiria em `src/sim`** (não feito; fronteira da trilha):
   1. `Saida` (`src/sim/arena.ts`) ganhar `velocidadeMinima?: number` (m/s), preenchida por `compilarArena` a partir do dado
      (`estadio.bolsos.limiar`, faixa com fonte `constants.ts:39`), e o `hashMundo`/replay verem o campo (neutro = ausente).
@@ -47,4 +56,4 @@ geometria**: sem parede em ±0,26 rad, a tigela segue até r = 217 mm e desce em
 - Se a bacia passar a ler um campo novo do estádio (ex.: `bacia`), o arena não precisa dele: a tigela já é parabólica.
 - O tuning calibrado do contato do BB-10 (`data/tuning/calibracao.ts`: atrito 0,037 / 0,10 / 0,24) **não** vale para o
   arena: as chaves são `estadios.arena.contato.*` e ficam no meio da faixa (0,235 / 0,26 / 0,625), como nos labs.
-  Testado: copiar o atrito do BB-10 não muda o quadro de ring-out (os fins seguem no 1º choque).
+  Testado: copiar o atrito do BB-10 não muda o quadro de ring-out (19 de 20 saem, 10 em até 1,2 s).
