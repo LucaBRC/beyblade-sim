@@ -91,7 +91,7 @@ isso evita abortar a próxima navegação enquanto o renderer anterior está fec
 
 ## Ajustes salvos no app <!-- claude---(salvar-exe) -->
 
-O Salvar do F1 (e da janela J) no app grava em `D:eybladepp\dadosjustes-salvos.json` (`ajustes.cjs`), fora do
+O Salvar do F1 (e da janela J) no app grava em `D:\beyblade\app\dados\ajustes-salvos.json` (`ajustes.cjs`), fora do
 pacote: sobrevive a recompilar o exe. Formato `{ versao, gravadoEm, valores: { chave: número } }`.
 
 - Rotas (só `app://beyblade`; `Origin` de fora dá 403): `POST /__painel/salvar` `{chave, valor}`, `GET /__painel/salvos`,
