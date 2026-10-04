@@ -25,7 +25,7 @@ depuração e vitrine: **só lê o sim, nunca escreve nele**. Roda com `npm run 
 Teclas: **Espaço** pausa · **R** relança (semente nova) · **Shift+R** repete a semente · **1–9** bey vermelho · **Shift+1–9** bey azul
 (na ordem alfabética dos ids de `data/beys/`) · **L** câmera lenta (×0,1) · **M** modelo `.glb` ou contorno da física · **C** marcas de choque ·
 **E** cicla BB-10 → lab-padrao → demais laboratórios carregados → BB-10 · **F1** painel de parâmetros · **J** janela dos botões arcade (`canal-arcade.ts`) · **F2** janela de ajustes (`canal-ajustes.ts`) <!-- claude---(ajustes) --> ·
-**V**, **Q**, **I** efeitos (ver `vfx/LEIA-ME.md`) · **T** fonte do rastro · **G** giro visual × ângulo verdadeiro · **N** mudo, **-** e **=** volume (ver `sfx/LEIA-ME.md`).
+**V**, **Q**, **I** efeitos (ver `vfx/LEIA-ME.md`) · **O** câmera viva (look de impacto, `impacto/`) · **T** fonte do rastro · **G** giro visual × ângulo verdadeiro · **N** mudo, **-** e **=** volume (ver `sfx/LEIA-ME.md`).
 <!-- claude---(arenas-codex) claude---(main-enxuto) claude---(janela-arcade) as teclas saíram do cabeçalho do main.ts -->
 **K** / **Shift+K** cicla o modo do bey vermelho / azul (4D: frame e ponta; dual-spin: o lado) e relança com a mesma semente; o nome do modo
 aparece na linha do bey no HUD. Bey sem `modos`: K não faz nada. <!-- claude---(sistema-4d) -->
@@ -121,6 +121,7 @@ e a compilação usa o dado original com tuning (veja `src/tools/painel/LEIA-ME.
 | `lab/` | `main.ts` (tela do laboratório sozinho), `painel.ts` (sliders e `variante`), `malha-lab.ts` (piso e parede) |
 | `modelos/` | vitrine `.glb` |
 | `vfx/` | efeitos vindos dos fatos do sim (`vfx/LEIA-ME.md`) |
+| `impacto/` | o look padrão "impacto (arena)" (abaixo) <!-- claude---(impacto-arena) --> |
 
 ## Os botões
 
@@ -143,3 +144,26 @@ content não chamam nenhuma (`src/sim/LEIA-ME.md`, "Determinismo"). <!-- claude-
 <!-- claude---(vfx-opus) -->
 `/src/tools/visao/vfx-demo/?direcao=A|B|C&cena=<id>` monta a folha de 8 quadros de um efeito sobre o BB-10 e os .glb (roteiro em `cenas.ts` e
 `cenas-movimento.ts`, sem o sim); `?medir=A|B|C|0&cena=rastro` mede o custo de GPU (`medir.ts`). Precisa de `public/modelos/` (copie do master).
+
+<!-- claude---(impacto-arena) -->
+### Look de impacto (`impacto/`, o padrão desde 03-10-2026)
+
+A sensação de impacto do beyblade-arena (relatório em `D:/beyblade/acervo/planos/inspiracao-arena-camera-impacto.md`), sem faísca,
+sem aura, sem bloom e sem congelar a tela. É a direção **D** de `vfx/direcoes/` (ligá-la só desliga o emissor antigo; o rastro de linha
+fica) mais a fachada `impacto/impacto.ts`, que o `main.ts` chama no lugar do `controles.update()`. **V** passa pelos outros looks, que
+voltam como eram (câmera fixa, tremor antigo).
+
+| Arquivo | Faz |
+|---|---|
+| `camera-viva.ts` | órbita 0,09 rad/s, balanço ±0,08 R, alvo = meio dos beys × 0,55, raio (1,62 R + 0,5 · distância) · (1 − 0,12 · soco), piso de ~26°, entrada 35% mais aberta; puro |
+| `abalo.ts` | soco (raio −12%, FOV −3,6°, some em ~0,42 s) e tremor por roll + pitch (sen 47t, sen 31t, teto ~4,6°/1,8°) em todo choque, pelo impulso / forte arcade; puro |
+| `ondas.ts`, `tela-impacto.ts` | trem de frentes no piso (nasce a 22%, sen(π·t), 0,42 s) e a poça de luz (0,26 s); as malhas, aquecidas na carga |
+| `reacao.ts` | evento → abalo, ondas, luzes e clarão por nível (limiares arcade do som; a rajada vira uma onda só) |
+| `fim-rodada.ts` | blackout (−55% / −50%, 0,55 s) e câmera lenta só do render (0,35× por 1,15 s, rampa até 1,5× e alcança o sim: `vfx/relogio.ts`, `ritmo`) |
+| `impacto.ts` | a fachada: luzes do `Palco` seguindo os beys (nenhuma luz nova), mouse e tecla **O** |
+
+- **O**: liga e desliga a câmera viva. Arrastar ou girar a roda pausa; ela volta 3 s depois de soltar, do ângulo onde ficou.
+- `?manga=1`: quadro de mangá (a sobreposição anime) no fortíssimo, no máximo 1 por rodada. `?limiares=a,b,c,d` troca os níveis.
+- O fim dispara quando o RENDER chega no tick do resultado; quem saiu conta no enquadramento só durante o voo (1,2 s).
+- Capturas e custo: `src/tools/diag/impacto/` (`capturar.ts` quadro a quadro num relógio virtual, `custo.ts` pela fila).
+

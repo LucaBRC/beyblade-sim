@@ -37,13 +37,13 @@ export interface OpcoesVfx {
 export class Vfx {
   readonly nucleo: NucleoVfx;
   readonly rastros: Rastro[];
-  look = 0;
+  look = LOOKS.length; // claude---(impacto-arena) padrão: a 1ª direção, impacto (arena); V passa pelas outras e pelos 3 looks antigos
   qualidade = 0;
   nivelTeste: Nivel = 0;
   fonte: FonteRastro = 'cm'; // claude---(rastro-visao)
   private readonly o: OpcoesVfx;
   private readonly camadas: CamadaInstanciada[];
-  private readonly palco: Palco;
+  readonly palco: Palco; // claude---(impacto-arena) o impacto mexe nas luzes
   private readonly pos: PosProcesso;
   private readonly tela = new Sobreposicao();
   private readonly tremor = new Tremor();
@@ -99,7 +99,7 @@ export class Vfx {
   private aplicarLook(): void {
     const l = this.lookAtual(), q = QUALIDADES[this.qualidade]!, d = this.ponte.ativar(this.look); // claude---(vfx-opus)
     this.nucleo.definirLook(d ? 0 : this.look);
-    this.rastros.forEach((r) => { r.linha.visible = !d; });
+    this.rastros.forEach((r) => { r.linha.visible = !d || d.sigla === 'D'; }); // claude---(impacto-arena) o impacto mantém o rastro de linha
     this.palco.aplicar(l);
     this.pos.configurar(q.bloom ? l.bloom : null);
   }

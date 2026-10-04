@@ -16,10 +16,11 @@ export interface Navegador {
   readonly console: string[];
 }
 
-export async function abrirEdge(tela: string, porta = 9351, extras: readonly string[] = []): Promise<Navegador> {
-  const perfil = 'D:/beyblade/tmp/edge-vfx';
+// claude---(impacto-arena) `perfil`: outra ferramenta usa outro perfil e só fecha o Edge headless DELE (o filtro é o nome da pasta)
+export async function abrirEdge(tela: string, porta = 9351, extras: readonly string[] = [], perfil = 'D:/beyblade/tmp/edge-vfx'): Promise<Navegador> {
+  const nome = perfil.split('/').pop() ?? 'edge-vfx';
   try {
-    execSync(`powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name='msedge.exe'\\" | ? { $_.CommandLine -like '*edge-vfx*' } | % { Stop-Process -Id $_.ProcessId -Force }"`, { stdio: 'ignore' });
+    execSync(`powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name='msedge.exe'\\" | ? { $_.CommandLine -like '*${nome}*' } | % { Stop-Process -Id $_.ProcessId -Force }"`, { stdio: 'ignore' });
   } catch { /* nenhum */ }
   const proc = spawn(EDGE, ['--headless=new', '--hide-scrollbars', `--remote-debugging-port=${porta}`, '--remote-allow-origins=*',
     '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', `--window-size=${tela}`, `--user-data-dir=${perfil}`, ...extras, 'about:blank'], { stdio: 'ignore' });
