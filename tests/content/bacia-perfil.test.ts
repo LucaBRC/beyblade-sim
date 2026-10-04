@@ -11,18 +11,16 @@ const dados = await carregarDadosNode();
 const chao = criarChaoGrade(compilarEstadio('bb10', dados));
 const h = (rmm: number, a: number): number => chao.altura((rmm / 1000) * Math.cos(a), (rmm / 1000) * Math.sin(a)) * 1000; // mm
 const ANGULOS = Array.from({ length: 360 }, (_, k) => (2 * Math.PI * k) / 360);
-// a grade guarda alturas em passos de 0,01 mm (unidadeMm): uma descida menor que isso entre dois raios é quantização, não vale
-const QUANTUM = 0.01;
 
 describe('bacia do BB-10', () => {
-  it('a altura não desce com r, de 0 a 160 mm, nos 360° (passo de 1 mm; tolerância = 1 quantum da grade)', () => {
+  it('a altura não desce com r, de 0 a 160 mm, nos 360° (passo de 1 mm)', () => {
     let pior = Infinity, onde = '';
     for (const a of ANGULOS) for (let r = 0; r < 160; r++) {
       const d = h(r + 1, a) - h(r, a);
       if (d < pior) { pior = d; onde = `r ${r} mm, ${((a * 180) / Math.PI).toFixed(0)}°`; }
     }
     console.log(`[bacia] pior Δh entre raios vizinhos: ${pior.toFixed(4)} mm em ${onde}`);
-    expect(pior).toBeGreaterThanOrEqual(-QUANTUM);
+    expect(pior).toBeGreaterThanOrEqual(0);
   });
 
   it('inclinação 0 no centro e média de 1° a 4° em r = 50–90 mm, em todo ângulo', () => {

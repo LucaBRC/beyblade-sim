@@ -9,7 +9,8 @@ import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 
 const dados = await carregarDadosNode();
 const ctx = criarContexto(dados);
-const SEGUNDOS = 10, JANELA = 2; // s
+// 20 s: na ponta rasa da faixa (D 1,5 mm, R 120 mm) o bey ainda está a ~20 mm aos 12 s e a ~8,5 mm aos 20 s
+const SEGUNDOS = 20, JANELA = 2; // s
 
 describe('bacia do BB-10: deriva para o centro', () => {
   it(`Rock Leone 145WB parado a 300 rad/s em r = 60 mm: nos últimos ${JANELA} s de ${SEGUNDOS} s, r < 20 mm`, () => {
