@@ -26,9 +26,16 @@ function folga(id: string, a: PecaDaPilha, b: PecaDaPilha, k: number): number {
   return f + (dy[b]! - dy[a]!) * 1000;
 }
 
+/**
+ * claude---(integra-stl) Fundo 4D com o hR da montagem do STL do dono, não da folga 0 com a roda: a folga ponta × roda (mm)
+ * que sobra. O cubo do X:D entra no core do Diablo e o pescoço da F:S no cubo do core do L-Drago (as malhas se sobrepõem no
+ * encaixe), então a folga 0 poria a roda 1,9 e 2,1 mm acima da montagem.
+ */
+const HR_DA_MONTAGEM: Record<string, number> = { 'diablo-nemesis-x-d': -1.89, 'l-drago-destroy-f-s': -2.13 };
+
 describe('pilha por assento: beys reais', () => {
-  it('as 100 geometrias têm perfil gerado', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos)
-    expect(dados.geometrias.size).toBe(100);
+  it('as 104 geometrias têm perfil gerado', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
+    expect(dados.geometrias.size).toBe(104);
     for (const g of dados.geometrias.values()) expect(g.perfil, g.id).toBeDefined();
   });
 
@@ -59,8 +66,15 @@ describe('pilha por assento: beys reais', () => {
     for (const id of dados.beys.keys()) {
       // claude---(sistema-4d) fundo 4D: a ponta faz o papel do track (o hR do dado a põe encostada na roda)
       const temTrack = dados.beys.get(id)!.pecas.track !== undefined;
-      expect(folga(id, temTrack ? 'track' : 'ponta', 'roda', EROSAO_CELULAS), id).toBeCloseTo(0, temTrack ? 6 : 2);
-      expect(folga(id, 'roda', 'clearWheel', EROSAO_CELULAS), id).toBeCloseTo(0, 6);
+      const montagem = HR_DA_MONTAGEM[id]; // claude---(integra-stl)
+      if (montagem !== undefined) expect(folga(id, 'ponta', 'roda', EROSAO_CELULAS), id).toBeCloseTo(montagem, 2);
+      else expect(folga(id, temTrack ? 'track' : 'ponta', 'roda', EROSAO_CELULAS), id).toBeCloseTo(0, temTrack ? 6 : 2);
+      // claude---(integra-stl) o core de roda 4D fica sob o frame, na posição da montagem (clearWheelSobARoda)
+      const sob = dados.beys.get(id)!.clearWheelSobARoda;
+      if (sob) {
+        const { geos } = geometriasDoBey(id, dados), dy = pilhaDoBey(id, dados);
+        expect((geos.roda.yMin + dy.roda - geos.clearWheel.yMin - dy.clearWheel) * 1000, id).toBeCloseTo(1.823, 6);
+      } else expect(folga(id, 'roda', 'clearWheel', EROSAO_CELULAS), id).toBeCloseTo(0, 6);
       const face = Math.min(folga(id, 'clearWheel', 'face', EROSAO_CELULAS), folga(id, 'roda', 'face', EROSAO_CELULAS));
       expect(face, id).toBeCloseTo(0, 6);
     }

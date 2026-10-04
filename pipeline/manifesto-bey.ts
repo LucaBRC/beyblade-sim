@@ -44,14 +44,15 @@ export function idsDosBeys(): string[] {
   return readdirSync(PASTA_BEYS).filter((f) => f.endsWith('.ts')).map((f) => f.slice(0, -3));
 }
 
-/** O ponto do `alturaDaRoda` (mm). Faixa sem calibração vale o meio, como em `resolver`. */
-function alturaDaRoda(texto: string, id: string): number {
-  const m = /alturaDaRoda:\s*(mm|faixaMm)\(\s*([\d.]+)(?:\s*,\s*([\d.]+))?/.exec(texto);
-  if (!m) throw new Error(`${id}: alturaDaRoda não reconhecida em data/beys/${id}.ts`);
+/** O ponto do `alturaDaRoda` (m), ou de outro campo de medida em mm do bey (claude---(integra-stl) `campo`); null se o campo opcional falta. Faixa sem calibração vale o meio, como em `resolver`. */
+function medidaDoBey(texto: string, id: string, campo = 'alturaDaRoda', opcional = false): number | null {
+  const m = new RegExp(campo + String.raw`:\s*(mm|faixaMm)\(\s*([\d.]+)(?:\s*,\s*([\d.]+))?`).exec(texto);
+  if (!m && opcional) return null;
+  if (!m) throw new Error(`${id}: ${campo} não reconhecida em data/beys/${id}.ts`);
   const a = Number(m[2]);
   const mm = m[1] === 'mm' ? a : (a + Number(m[3])) / 2;
-  const calibrado = readdirSync(join(RAIZ, 'data/tuning')).some((f) => readFileSync(join(RAIZ, 'data/tuning', f), 'utf8').includes(`${id}.alturaDaRoda`));
-  if (calibrado) throw new Error(`${id}: há calibração de alturaDaRoda em data/tuning; este manifesto só sabe o meio da faixa`);
+  const calibrado = readdirSync(join(RAIZ, 'data/tuning')).some((f) => readFileSync(join(RAIZ, 'data/tuning', f), 'utf8').includes(`${id}.${campo}`));
+  if (calibrado) throw new Error(`${id}: há calibração de ${campo} em data/tuning; este manifesto só sabe o meio da faixa`);
   return mm / 1000;
 }
 
@@ -94,7 +95,8 @@ export function manifestoDoBey(id: string): ManifestoDoBey {
     const tri = carregarTriangulos(fontes[i]!);
     entrada[c] = { yMinMm: limites(tri).min[1], mapa: decodificarPerfil(perfilDaMalha(tri)) };
   });
-  const mm = pilhaPorAssento(alturaDaRoda(texto, id) * 1000, entrada);
+  const sob = medidaDoBey(texto, id, 'clearWheelSobARoda', true); // claude---(integra-stl) core de roda 4D sob o frame
+  const mm = pilhaPorAssento(medidaDoBey(texto, id)! * 1000, entrada, undefined, sob === null ? undefined : sob * 1000);
   return {
     bey: id,
     pecas: categorias.map((c, i) => ({

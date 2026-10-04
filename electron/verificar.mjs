@@ -20,7 +20,7 @@ writeFileSync(join(SAIDA, 'hashes-node.json'), JSON.stringify({ versao: process.
 writeFileSync(join(SAIDA, 'prova-console.log'), '');
 rmSync(join(SAIDA, 'prova.json'), { force: true }); // uma prova antiga nunca pode validar uma execução nova.
 const pacote = JSON.parse(readFileSync('package.json', 'utf8'));
-const executavel = join(SAIDA, `Beyblade-Simulador-${pacote.version}-portatil.exe`);
+const executavel = join(SAIDA, 'win-unpacked', 'Beyblade Simulador.exe'); // claude---(electron) alvo dir
 delete process.env.ELECTRON_RUN_AS_NODE;
 executar(executavel, ['--prova'], 360_000);
 const prova = JSON.parse(readFileSync(join(SAIDA, 'prova.json'), 'utf8'));

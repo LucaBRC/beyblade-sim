@@ -27,6 +27,7 @@ const RAD_S_POR_RPM = (2 * Math.PI) / 60;
 export const g = (gramas: number, f: Fonte): Medida => ({ si: gramas / 1000, fonte: f });
 export const mm = (milimetros: number, f: Fonte): Medida => ({ si: milimetros / 1000, fonte: f });
 export const num = (x: number, f: Fonte): Medida => ({ si: x, fonte: f });
+export const graus = (x: number, f: Fonte): Medida => ({ si: x * RAD_POR_GRAU, fonte: f }); // claude---(integra-stl)
 
 export const faixa = (min: number, max: number, f: Fonte): Faixa => ({ min, max, fonte: f });
 export const faixaMm = (min: number, max: number, f: Fonte): Faixa =>

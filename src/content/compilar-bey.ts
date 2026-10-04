@@ -52,9 +52,10 @@ export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
   const hR = resolver(bey.alturaDaRoda, `${bey.id}.alturaDaRoda`, tuning);
   // claude---(pilha-assento) pilha por assento (core/pilha-do-bey.ts): ponta no chão, roda no hR, track sobe até a
   // roda, clear wheel e face descem até encostar
+  const sob = bey.clearWheelSobARoda ? resolver(bey.clearWheelSobARoda, `${bey.id}.clearWheelSobARoda`, tuning) : undefined; // claude---(integra-stl)
   const dy = pilhaDasGeometrias(hR, {
     ponta: tip.geo, roda: mw.geo, clearWheel: cw.geo, face: face.geo, ...(track ? { track: track.geo } : {}),
-  });
+  }, sob);
   const partes = [
     contribuicao(tip.p.massa, tip.geo, dy.ponta),
     ...(track ? [contribuicao(track.p.massa, track.geo, dy.track as number)] : []),
@@ -73,7 +74,7 @@ export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
   const contorno = contornoDoBey(
     {
       ...(track ? { track: { id: track.p.geometria, geo: track.geo } } : {}),
-      roda: { id: mw.p.geometria, geo: mw.geo },
+      roda: { id: mw.p.geometria, geo: mw.geo, ...(m?.giroDaRoda ? { giro: resolver(m.giroDaRoda, `${bey.id}.modos.${m.id}.giroDaRoda`, tuning) } : {}) }, // claude---(integra-stl) frame girado no modo
       clearWheel: { id: cw.p.geometria, geo: cw.geo },
       ...(corte ? { fundo4d: { id: tip.p.geometria, geo: tip.geo, acimaDe: corte.contornoAcimaDe.si } } : {}),
     },
