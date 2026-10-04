@@ -19,7 +19,7 @@ export const TEXTO_SELO: Readonly<Record<Selo, string>> = {
 /** O valor da física pura das chaves arcade (o que `ARCADE_NEUTRO` faz); `sem-teto` = sem limite, fora da faixa. */
 export const PURO: Readonly<Record<string, number | 'sem-teto'>> = {
   'arcade.choque.forca': 'sem-teto', 'arcade.giro.ar': 1, 'arcade.giro.ponta': 1, 'arcade.giro.pancada': 1,
-  'arcade.estabilidade.firmeza': 0, 'arcade.ponta.tracao': 1, 'arcade.jogo.velocidade': 1,
+  'arcade.estabilidade.firmeza': 0, 'arcade.estabilidade.amortecimento': 0, 'arcade.ponta.tracao': 1, // claude---(firmeza-eixo) amortecimento 'arcade.jogo.velocidade': 1,
 };
 
 export const ARQUIVO_CALIBRACAO = 'data/tuning/calibracao.ts';

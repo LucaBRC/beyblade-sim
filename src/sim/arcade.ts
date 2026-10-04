@@ -13,6 +13,7 @@
 // Por quê: vault claude/beyblade/fisica/primeiro-choque.
 // claude---(arcade-feel) e uma de estabilidade (onde entra: arcade-estabilidade.ts):
 // - firmeza (1/s): depois de cada passo, o L de cada bey gira para a vertical a essa taxa (× |giro|/ω_ref, até 1).
+// - amortecimento (1/s): claude---(firmeza-eixo) depois do passo, o eixo do corpo gira para a direção do L (o L fica).
 // - tracaoPonta: multiplica o limite do atrito de translação da ponta (μ·jn·F̂ de Contensou); o atrito de giro fica.
 
 export interface RegrasArcade {
@@ -24,6 +25,8 @@ export interface RegrasArcade {
   readonly giroPancada: number | null;
   /** claude---(arcade-feel) 1/s: taxa com que o L vai para a vertical no giro alto; null = sem (a física) */
   readonly firmeza: number | null;
+  /** claude---(firmeza-eixo) 1/s: taxa com que o eixo vai para a direção do L (amortece a nutação; o L fica); null = sem */
+  readonly amortecimento: number | null;
   /** claude---(arcade-feel) multiplica o limite do atrito de translação da ponta no chão (1 = a física); null = 1 */
   readonly tracaoPonta: number | null;
   // claude---(arcade-regras) o modo Arcade (spec docs/superpowers/specs/2026-10-03-modo-arcade-design.md); onde: arcade-jogo.ts
@@ -45,7 +48,7 @@ export interface RegrasArcade {
 export interface AtributosArcade { readonly atk: number; readonly def: number; readonly sta: number }
 
 export const SEM_ARCADE: RegrasArcade = {
-  forcaChoque: null, giroPonta: null, giroPancada: null, firmeza: null, tracaoPonta: null,
+  forcaChoque: null, giroPonta: null, giroPancada: null, firmeza: null, amortecimento: null, tracaoPonta: null, // claude---(firmeza-eixo) amortecimento
   hp: null, danoEscala: null, danoTeto: null, danoRampa: null, atracao: null, corpos: null, // claude---(arcade-regras)
 };
 
@@ -62,6 +65,9 @@ export function regrasArcade(sobre: Partial<RegrasArcade> = {}): RegrasArcade {
   }
   if (r.firmeza !== null && !(r.firmeza >= 0 && Number.isFinite(r.firmeza))) { // claude---(arcade-feel)
     throw new Error(`firmeza ${r.firmeza}: tem de ser ≥ 0 e finita (ou null, a física pura)`);
+  }
+  if (r.amortecimento !== null && !(r.amortecimento >= 0 && Number.isFinite(r.amortecimento))) { // claude---(firmeza-eixo)
+    throw new Error(`amortecimento ${r.amortecimento}: tem de ser ≥ 0 e finito (ou null, a física pura)`);
   }
   if (r.tracaoPonta !== null && !(r.tracaoPonta > 0 && Number.isFinite(r.tracaoPonta))) { // claude---(arcade-feel)
     throw new Error(`tracaoPonta ${r.tracaoPonta}: tem de ser > 0 e finita (ou null, a física pura)`);
@@ -91,6 +97,8 @@ export const perdaPassiva = (r: RegrasArcade, i: number): number => 1 / ((r.hp ?
 /** Os números das regras que entram no hash; vazio sem regras (os hashes da física pura não mudam). */
 export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcade-feel) firmeza, tracaoPonta
   const n = [r.forcaChoque, r.giroPonta, r.giroPancada, r.firmeza, r.tracaoPonta, r.hp, r.danoEscala, r.danoTeto, r.danoRampa, r.atracao]; // claude---(arcade-regras)
-  if (n.every((x) => x === null) && r.corpos === null) return [];
-  return [...n.map((x) => x ?? -1), ...(r.corpos ?? []).flatMap((a) => [a.atk, a.def, a.sta])]; // claude---(arcade-regras) atributos por corpo
+  if (n.every((x) => x === null) && r.corpos === null && r.amortecimento === null) return [];
+  const base = [...n.map((x) => x ?? -1), ...(r.corpos ?? []).flatMap((a) => [a.atk, a.def, a.sta])]; // claude---(arcade-regras) atributos por corpo
+  // claude---(firmeza-eixo) o amortecimento só entra quando ligado (marcado com −2 antes do valor): os hashes de antes não mudam
+  return r.amortecimento === null ? base : [...base, -2, r.amortecimento];
 };
