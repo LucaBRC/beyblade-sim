@@ -6,4 +6,6 @@ import { GRAFISMO } from './grafismo.ts';
 import { TRANSMISSAO } from './transmissao.ts';
 import type { Direcao } from './direcao.ts';
 
-export const DIRECOES: readonly Direcao[] = [IMPACTO, ANIME, TRANSMISSAO, GRAFISMO];
+import { METAL } from './metal.ts'; // claude---(vfx-astra)
+
+export const DIRECOES: readonly Direcao[] = [IMPACTO, ANIME, TRANSMISSAO, GRAFISMO, METAL]; // claude---(vfx-astra)

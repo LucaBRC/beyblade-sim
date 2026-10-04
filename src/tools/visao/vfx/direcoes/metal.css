@@ -1,0 +1,11 @@
+/* claude---(vfx-astra) Faixa inferior; sem materiais, clarão de tela ou cobertura da arena. */
+.metal-chamada {
+  position: fixed; left: 50%; bottom: 17%; z-index: 12; pointer-events: none;
+  font-family: 'Bahnschrift Condensed', Impact, sans-serif; font-weight: 900;
+  font-size: clamp(22px, 2.963vh, 32px); letter-spacing: .035em;
+  color: #fff8ed; text-shadow: 1px 2px 2px #12151c; opacity: 0; white-space: nowrap;
+}
+.metal-chamada.grande { font-size: clamp(28px, 4.074vh, 44px); }
+#hud-novo.metal-ativo .call { display: none; }
+#hud-novo.metal-ativo .selo[data-fase='preparando'] { color: #fff1cd; text-shadow: 0 1px 2px #111; }
+@media (prefers-reduced-motion: reduce) { .metal-chamada { transform: translateX(-50%) !important; } }

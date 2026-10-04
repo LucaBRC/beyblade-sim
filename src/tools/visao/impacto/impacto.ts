@@ -83,7 +83,7 @@ export class Impacto {
 
   /** Cada evento do VFX, no tempo do render (o nucleo.aoEvento do main.ts). */
   aoEvento(ev: Evento): void {
-    if (!this.ligado) return;
+    if (!this.ligado || this.o.vfx.look !== LOOK_IMPACTO) return; // claude---(vfx-astra) sem empilhar reação ao trocar V
     const n = this.o.vfx.nucleo, altura = n.altura ?? ((): number => 0);
     this.reacao.evento(ev, altura);
     const c = this.reacao.tirarClarao(), l = this.reacao.luzes, s = n.sinais;
