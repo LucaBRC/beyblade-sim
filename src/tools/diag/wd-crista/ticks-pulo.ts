@@ -8,7 +8,7 @@ import { carregarDadosNode } from '../../node/carregar-dados.ts';
 import { compilarArcade, ARCADE_NEUTRO } from '../../../content/compilar-arcade.ts';
 import { avancar, criarContexto, novaRodada } from '../../visao/batalha.ts';
 import { DT, GRAVIDADE, inclinacao } from '../../../sim/mundo.ts';
-import { energiaCinetica } from '../../../sim/corpo.ts';
+import { energiaCinetica, giro } from '../../../sim/corpo.ts';
 import { contatoDaPonta } from '../../../sim/contato-chao.ts';
 import { add, rotate, v } from './util.ts';
 import { carimbar, rotulo } from '../../carimbo/carimbo.ts';
@@ -50,7 +50,7 @@ while (r.mundo.tick < ate / DT && !r.resultado) {
     `chão@centro h ${mm(h)} n.y ${f(n.y, 3)} (${gr(inclN)}°) dist ${mm((centro.y - h) * n.y)} pen ${k ? mm(k.profundidade) : '-'} | jn ${f(jn, 4)} Δvy ${f(dvy, 3)} Δvh ${f(dvh, 3)} → vy ${f(c.v.y, 3)} ` +
     `ΔE ${f((energiaCinetica(c) + c.spec.massa * GRAVIDADE * c.p.y - antes.e) * 1000, 2)} mJ ${bb ? '[bey×bey]' : ''}`;
   if (emFaixa(tick)) console.log(`${linha}
-      EXATO: pen ${ex ? mm(ex.pen) : '-'} mm, n ${ex ? gr(Math.acos(ex.normal.y)) : '-'}° | modelo: pen ${k ? mm(k.profundidade) : '-'} mm, n ${gr(inclN)}° | v ${f(Math.hypot(c.v.x, c.v.y, c.v.z), 3)} m/s (h ${f(Math.hypot(c.v.x, c.v.z), 3)}, y ${f(c.v.y, 3)}) | E−E(A) ${f((energiaCinetica(c) + c.spec.massa * GRAVIDADE * c.p.y - e0faixa) * 1000, 2)} mJ`);
+      EXATO: pen ${ex ? mm(ex.pen) : '-'} mm, n ${ex ? gr(Math.acos(ex.normal.y)) : '-'}° | modelo: pen ${k ? mm(k.profundidade) : '-'} mm, n ${gr(inclN)}° | v ${f(Math.hypot(c.v.x, c.v.y, c.v.z), 3)} m/s (h ${f(Math.hypot(c.v.x, c.v.z), 3)}, y ${f(c.v.y, 3)}) | giro ${f((giro(c) * 60) / (2 * Math.PI), 1)} rpm, cinética de translação ${f(0.5 * c.spec.massa * (c.v.x ** 2 + c.v.y ** 2 + c.v.z ** 2) * 1000, 2)} mJ | E−E(A) ${f((energiaCinetica(c) + c.spec.massa * GRAVIDADE * c.p.y - e0faixa) * 1000, 2)} mJ`);
   hist.push({ tick, txt: linha, dvy });
   if (dvy > limiar && !bb && tick * DT >= de) picos.push(hist.length - 1);
 }
