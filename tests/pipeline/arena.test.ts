@@ -95,14 +95,14 @@ describe('estádio arena: mapa de alturas', () => {
     for (const a of [0, Math.PI / 4, 1, 2.5]) expect(h(...polar(P.raio + P.rampaBolso + 6, a))).toBe(0);
   });
 
-  it('bolsos: sem parede em 45° + k·90° (±0,26 rad menos a borda do desfoque); parede entre eles', async () => {
+  it('bolsos: sem parede em 45° + k·90° (±0,15 rad menos a borda do desfoque); parede entre eles', async () => { // claude---(estadio-arena) ±0,26 → ±0,15
     const h = amostrador(await carregar());
     const topo = h(P.raio + 5, 0);
     const anel = P.raio + P.espessuraParede / 2;
     for (let k = 0; k < 4; k++) {
       const centro = Math.PI / 4 + (k * Math.PI) / 2;
-      for (const da of [0, 0.2, -0.2, 0.24, -0.24]) expect(h(...polar(anel, centro + da))).toBeLessThan(topo / 2);
-      for (const da of [0.29, -0.29, Math.PI / 4]) expect(h(...polar(anel, centro + da))).toBeGreaterThan(topo * 0.9);
+      for (const da of [0, 0.1, -0.1, 0.13, -0.13]) expect(h(...polar(anel, centro + da))).toBeLessThan(topo / 2);
+      for (const da of [0.18, -0.18, Math.PI / 4]) expect(h(...polar(anel, centro + da))).toBeGreaterThan(topo * 0.9);
     }
   });
 });

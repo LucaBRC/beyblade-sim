@@ -5,13 +5,28 @@
 // do dono de ~46 mm, 1 u = 217 mm. A grade já sai em mm reais com essa conversão, então a escala aqui é 1.
 // Perfil: tigela parabólica de 33 mm (15° na borda, de SLOPE_ACCEL: src/sim/constants.ts:29), crista gaussiana de 2,5 mm
 // em r = 178 mm (RIDGE_RADIUS 0,82 e RIDGE_WIDTH 0,11: constants.ts:42-43, physics.ts:30-45), parede de 28 mm acima
-// da borda (render/stadium.ts:373) e 4 bolsos de ±0,26 rad (constants.ts:33-39).
+// da borda (render/stadium.ts:373) e 4 bolsos (constants.ts:33-39) de ±0,15 rad com soleira de 5 mm (BOLSOS_ARENA).
 // Bolsos: só a geometria. O limiar de 0,7 u/s (constants.ts:39, physics.ts:649) não existe no sim; ver
 // docs/agentes/estadio-arena-ligacao.md.
-import { estadio, faixaMm, fonte, num } from '../../src/content/autoria.ts';
+import { estadio, faixa, faixaMm, fonte, num } from '../../src/content/autoria.ts';
 import { plastico } from './lab-padrao.ts';
 
 const arena = (ref: string, nota: string) => fonte('design', `beyblade-arena ${ref}`, nota);
+
+/**
+ * claude---(estadio-arena) Os bolsos do arena, consertados só por geometria (decisão do dono, 04-10-2026): os ±0,26 rad
+ * do beyblade-arena davam 10/20 partidas < 2 s. O gerador (pipeline/alturas-arena.ts, PERFIL_ARENA) usa o meio de cada
+ * faixa; o pipeline não importa data/, então tests/pipeline/arena-soleira.test.ts confere os dois lados e o mapa gerado.
+ * Fora do esquema do estádio (é dado de gerador, como a grade), por isso não aparece em docs/parametros.md.
+ */
+export const BOLSOS_ARENA = {
+  // degrau na boca do bolso, somado à rampa; sanidade Pegasus × L-Drago (20 sementes): 0 mm → 7/20 < 2 s na física,
+  // 3 mm → arcade p50 13,5 s, 5 mm → 4/20 e p50 24,7 s (física), 15,9 s (arcade). Teto ~6 mm: a face desfocada passa de
+  // declive √3 (normal da ponta a 60° da vertical, como a crista do bb10)
+  soleira: faixaMm(4, 6, fonte('design', 'trilha estadio-arena: src/tools/diag/arena-sanidade.ts', 'soleira de 5 mm: ritmo perto do bb10 (física p50 27 s, 4/20 < 2 s)')),
+  // meia-largura do bolso, rad: abaixo de ~0,11 (= asen(23/217), o raio do bey) o corpo não passa; 0,15 deixa ~0,04 de janela
+  meiaLargura: faixa(0.13, 0.17, fonte('design', 'trilha estadio-arena: src/tools/diag/arena-sanidade.ts', 'POCKET_HALF_WIDTH 0,26 (constants.ts:33-39) estreitado para 0,15')),
+};
 
 export default estadio({
   id: 'arena',

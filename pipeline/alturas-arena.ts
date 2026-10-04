@@ -45,10 +45,22 @@ export const PERFIL_ARENA = {
   alturaParede: 0.13 * 217,
   /** o arena desenha a parede sem espessura; 10 mm é escolha de design (faixa 8 a 12) */
   espessuraParede: 10,
-  /** POCKET_COUNT 4, POCKET_OFFSET π/4, POCKET_HALF_WIDTH 0,26 rad (constants.ts:33-39): 33% da borda */
-  bolsos: { numero: 4, fase: Math.PI / 4, meiaLargura: 0.26 },
+  /**
+   * POCKET_COUNT 4, POCKET_OFFSET π/4 (constants.ts:33-39). claude---(estadio-arena) A meia-largura é o meio da faixa
+   * de `BOLSOS_ARENA.meiaLargura` (data/estadios/arena.ts; o teste tests/pipeline/arena-soleira.test.ts confere):
+   * o POCKET_HALF_WIDTH 0,26 rad do arena dava ring-out fácil demais.
+   */
+  bolsos: { numero: 4, fase: Math.PI / 4, meiaLargura: 0.15 },
   /** no bolso, a rampa desce da borda até 0 em 15 mm (design): no meio da parede fica abaixo de 50% do topo */
   rampaBolso: 15,
+  /**
+   * claude---(estadio-arena) Soleira: degrau na boca do bolso, somado à rampa a partir da face de dentro da parede.
+   * Altura = meio da faixa de `BOLSOS_ARENA.soleira` (data/estadios/arena.ts). Forma (design, fixa), em u = r − raio:
+   * sobe em smoothstep de −`subida` a 0 (ainda dentro da tigela, só no setor do bolso), fica no topo até `topo` e desce em
+   * smoothstep até `fim`. Acaba antes do anel onde o compilador mede as saídas (meio da parede, 222 mm), para o bolso
+   * continuar medido como saída (altura ali < metade do topo da parede).
+   */
+  soleira: { altura: 5, subida: 3, topo: 1, fim: 4 },
 } as const;
 
 const P = PERFIL_ARENA;
@@ -73,19 +85,28 @@ export function noBolso(angulo: number): boolean {
   return Math.min(d, passo - d) <= P.bolsos.meiaLargura;
 }
 
-/** Rampa do bolso, r ≥ raio: a tigela segue com o mesmo declive e desce suave até 0 (smoothstep). */
+const suave = (t: number): number => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+
+/** claude---(estadio-arena) Relevo da soleira, mm, a u mm além da face de dentro da parede. */
+export function relevoSoleira(u: number): number {
+  const s = P.soleira;
+  if (u <= s.topo) return s.altura * suave(1 + u / s.subida);
+  return s.altura * (1 - suave((u - s.topo) / (s.fim - s.topo)));
+}
+
+/** Rampa do bolso, r ≥ raio: a tigela segue com o mesmo declive e desce suave até 0 (smoothstep), mais a soleira. */
 function rampaBolso(r: number): number {
   const u = r - P.raio;
   if (u >= P.rampaBolso) return 0;
-  const t = u / P.rampaBolso;
-  return (perfilTigela(P.raio) + decliveTigela(P.raio) * u) * (1 - t * t * (3 - 2 * t));
+  return (perfilTigela(P.raio) + decliveTigela(P.raio) * u) * (1 - suave(u / P.rampaBolso)) + relevoSoleira(u); // claude---(estadio-arena)
 }
 
 /** Altura analítica em (x, z), mm, antes do desfoque. Fora do estádio: 0 (o tampo da mesa). */
 export function alturaArena(x: number, z: number): number {
   const r = Math.hypot(x, z);
-  if (r <= P.raio) return perfilTigela(r);
-  if (noBolso(Math.atan2(z, x))) return rampaBolso(r);
+  const bolso = noBolso(Math.atan2(z, x));
+  if (r <= P.raio) return perfilTigela(r) + (bolso ? relevoSoleira(r - P.raio) : 0); // claude---(estadio-arena) soleira
+  if (bolso) return rampaBolso(r);
   if (r <= P.raio + P.espessuraParede) return perfilTigela(P.raio) + P.alturaParede;
   return 0;
 }

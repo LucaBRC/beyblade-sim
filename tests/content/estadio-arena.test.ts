@@ -25,12 +25,12 @@ describe('estádio arena: dado e ligação', () => {
     }
   });
 
-  it('4 saídas medidas no mapa em 45°, 135°, 225° e 315°, cada uma com ~0,52 rad (±0,26)', () => {
+  it('4 saídas medidas no mapa em 45°, 135°, 225° e 315°, cada uma com ~0,30 rad (±0,15)', () => { // claude---(estadio-arena) ±0,26 → ±0,15
     const a = compilarArena('arena', dados);
     expect(a.saidas).toHaveLength(4);
     a.saidas.forEach((s, k) => {
       expect(Math.abs(s.angulo - (45 + 90 * k) * GRAU)).toBeLessThan(1 * GRAU);
-      expect(Math.abs(s.largura - 0.52)).toBeLessThan(0.04);
+      expect(Math.abs(s.largura - 0.3)).toBeLessThan(0.04);
     });
     // raio de fora = face de fora (~227 mm) + 6,4 mm
     expect(a.raioFora).toBeGreaterThan(0.229);
