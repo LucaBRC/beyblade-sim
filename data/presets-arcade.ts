@@ -21,6 +21,6 @@ export default {
       'arcade.jogo.velocidade': 1.25,
     },
     // o modo Arcade (hp, dano, atração, atributos) não existia em f80447b (git show f80447b:data/arcade.ts)
-    sem: ['vida', 'dano', 'atracao', 'imaCentro', 'atributos'], // claude---(ima-centro) imaCentro
+    sem: ['vida', 'dano', 'atracao', 'imaCentro', 'status', 'atributos'], // claude---(ima-centro) imaCentro claude---(arcade-status) status: o Realista não tem o modelo dos status
   },
 };
