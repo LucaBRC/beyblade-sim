@@ -38,12 +38,16 @@ O inventário da trilha `assets-medida` (`assets-usuario/INVENTARIO.md`) já diz
 | Leva | Beys | Por que juntos |
 |---|---|---|
 | 1. Simples (tudo do dump) | Fang Leone 130W2D, Evil Befall UW145EWD, Grand Cetus WD145RS, Scythe Kronos T125EDS, Spiral Lyre ED145MF, Flame Byxis 230WD | peças reconhecidas no dump: o ciclo fica testado no caminho fácil |
-| 2. Versões v2 | Storm Pegasus, Galaxy Pegasus, Meteo L-Drago, Ray Unicorno (Ray Striker), Vulcan Horuseus, Gravity Destroyer, Hades Kerbecs, Storm Aquario, L-Drago Destroy (Destructor) | já têm v1: comparar v1 × v2 na física e no visual |
+| 2. Versão v2 | **só Storm Pegasus** (decisão dele, 04-10-2026). Guardados para checar no futuro: Galaxy Pegasus, Meteo L-Drago, Ray Unicorno (Ray Striker), Vulcan Horuseus, Gravity Destroyer, Hades Kerbecs, Storm Aquario, L-Drago Destroy (Destructor) | já tem v1: comparar v1 × v2 na física e no visual |
 | 3. Peças fora do dump | Lightning L-Drago 100HF, Kreis Cygnus 145WD, Flash Sagittario 230WD, Beat Lynx, Twisted Tempo 145WD, Blitz Striker 100SF, Proto Nemesis AD145D | a roda (ou outra peça) só existe no asset |
 | 4. 4D | Phantom Orion B:D, Variares D:D, Duo Uranus 230WD, Fusion Hades AD145SWD, Death Quetzalcoatl 125RDF, Omega Dragonis, Mercury Anubis, Wing Pegasis 90WF | rodas e pontas 4D com modos; B:D com rolamento |
 | 5. Estádios | estádio modular do `ikpoo` (paredes, quartos, clip) e `BeybladeStadium.3mf` do `Cardavid3234` | entram como estádios selecionáveis (tecla E), como o `estadio-arena` |
 
-Ordem: 1 → 2 → 3 → 4, com a 5 em paralelo a qualquer leva. O nome e o combo de cada bey vêm da malha (`INVENTARIO.md`), não
+Ordem: 1 → 2 → 3 → 4, com a 5 em paralelo a qualquer leva.
+
+**Antes da leva 3 (pedido dele):** pesquisar na internet (Beywiki, Fandom) se os beys das levas 3 e 4 têm modos de combate,
+porque a maioria tem o sistema 4D (ex.: troca de modo na roda, na track ou na ponta). Cada modo achado vira modo do sistema 4D
+(tecla K), como no Diablo Nemesis e no L-Drago Destroy, com a fonte da página. O nome e o combo de cada bey vêm da malha (`INVENTARIO.md`), não
 do nome do arquivo (ex.: `Flash Sagitarrio.stl` usa a roda Flash, não a Dark, que é um rótulo errado da tabela).
 
 ## Regras
