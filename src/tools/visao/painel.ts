@@ -10,6 +10,7 @@ import { contarControles, fmt, montarPastas } from '../painel/modelo.ts';
 import type { Controle, Pasta } from '../painel/modelo.ts';
 import { ESTILO } from './painel-estilo.ts';
 import { CanalAjustes } from './canal-ajustes.ts'; // claude---(ajustes)
+import { enviarSalvar, noApp, voltarAoPadrao } from '../painel/cliente-salvar.ts'; // claude---(salvar-exe)
 
 // O Tweakpane 4.0.5 declara os tipos sobre `@tweakpane/core`, que não está instalado (só o pacote `tweakpane`, MIT):
 // aqui vai o pedaço da API que o painel usa, e o `Pane` é visto por ele.
@@ -132,8 +133,14 @@ export class Painel {
 
     const n = contarControles(this.pastas);
     const pane = new Pane({ container: this.raiz, title: `Parâmetros (F1) · ${n.ajustaveis} ajustáveis, ${n.somenteLeitura} só leitura` }) as unknown as Pasta_;
-    pane.addButton({ title: 'Salvar alterados em data/tuning/' }).on('click', () => void this.salvar());
+    pane.addButton({ title: noApp() ? 'Salvar alterados (fica no app, D:/beyblade/app/dados)' : 'Salvar alterados em data/tuning/' }).on('click', () => void this.salvar());
     pane.addButton({ title: 'Descartar alterações' }).on('click', () => { this.estado.descartar(); this.atualizarTudo(); this.dizer('alterações descartadas (R aplica)'); });
+    if (noApp()) { // claude---(salvar-exe) desfazer: apaga as chaves salvas no app e recarrega com o padrão do jogo
+      pane.addButton({ title: 'Voltar ao padrão do jogo (apaga os salvos no app)' }).on('click', () => {
+        if (!confirm('Apagar TODOS os ajustes salvos no app e voltar ao padrão do jogo? A tela recarrega e o que não foi salvo se perde.')) return;
+        void voltarAoPadrao().then((t) => { this.dizer(t); if (!t.startsWith('RECUSADO')) location.reload(); });
+      });
+    }
     for (const pasta of this.pastas) {
       const f = pane.addFolder({ title: pasta.titulo, expanded: false });
       for (const grupo of pasta.grupos) {
@@ -175,22 +182,9 @@ export class Painel {
   async salvar(filtro: (chave: string) => boolean = () => true): Promise<string> {
     const pedidos = [...this.estado.pendentes()].filter(([chave]) => filtro(chave));
     if (pedidos.length === 0) return this.dizer('nada alterado para salvar');
-    const linhas: string[] = [];
-    let salvos = 0;
-    for (const [chave, valor] of pedidos) {
-      try {
-        const r = await fetch('/__painel/salvar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chave, valor }) });
-        const j = (await r.json()) as { ok: boolean; erro?: string; arquivo?: string; catalogo?: string };
-        if (j.ok) {
-          this.estado.marcarSalvo(chave);
-          this.marcar(chave);
-          salvos++;
-          linhas.push(`salvo ${chave} em ${j.arquivo}${j.catalogo && j.catalogo !== 'regenerado' ? ` (catálogo: ${j.catalogo})` : ''}`);
-        } else linhas.push(`RECUSADO ${chave}: ${j.erro}`);
-      } catch {
-        return this.dizer('sem rota de salvar: só funciona com `vite` em dev (npm run dev), no localhost');
-      }
-    }
-    return this.dizer(`${salvos} de ${pedidos.length} salvo${salvos === 1 ? '' : 's'}\n${linhas.join('\n')}`);
+    const r = await enviarSalvar(pedidos, (chave) => { this.estado.marcarSalvo(chave); this.marcar(chave); }); // claude---(salvar-exe) o envio saiu para painel/cliente-salvar.ts
+    if (r.semRota) return this.dizer('sem rota de salvar: só funciona com `vite` em dev (npm run dev), no localhost');
+    const onde = noApp() ? '\n(app: valem ao abrir; "Voltar ao padrão do jogo" apaga)' : '';
+    return this.dizer(`${r.salvos} de ${pedidos.length} salvo${r.salvos === 1 ? '' : 's'}\n${r.linhas.join('\n')}${onde}`);
   }
 }

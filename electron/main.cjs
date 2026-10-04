@@ -70,7 +70,7 @@ async function iniciar() {
   sessao.setPermissionRequestHandler((_conteudo, _permissao, responder) => responder(false));
   sessao.setPermissionCheckHandler(() => false);
   sessao.on('will-download', (evento) => evento.preventDefault());
-  protocol.handle('app', criarResposta(join(app.getAppPath(), 'dist'), registrar));
+  protocol.handle('app', criarResposta(join(app.getAppPath(), 'dist'), registrar, join(SAIDA, 'dados', 'ajustes-salvos.json')) /* claude---(salvar-exe) */);
   Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: 'Simulador', submenu: [
     { label: 'Batalha', click: () => criarJanela() },
     { label: 'Determinismo', click: () => criarJanela('/src/tools/determinismo/') },

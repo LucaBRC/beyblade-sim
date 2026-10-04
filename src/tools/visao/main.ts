@@ -23,6 +23,7 @@ import { fonteDaUrl } from './vfx/rastro-fonte.ts'; // claude---(rastro-visao)
 import { Sfx } from './sfx/sfx.ts'; // claude---(sfx-gemini) N mudo · - e = volume; sons em public/sfx (npm run sfx); começa no 1º clique ou tecla
 import { Vfx } from './vfx/vfx.ts';
 import { Painel } from './painel.ts'; // claude---(painel)
+import { dadosComSalvos } from '../painel/cliente-salvar.ts'; // claude---(salvar-exe)
 import { GiroVisual } from './giro-visual.ts'; // claude---(giro-visual)
 import { montarPalco } from './palco-batalha.ts'; // claude---(main-enxuto)
 import { AjusteDoDono } from './selecao/ajuste.ts'; // claude---(painel-j)
@@ -32,7 +33,7 @@ import { InterfaceBatalha } from './interface-batalha.ts';
 import { MetalTela } from './vfx/direcoes/metal-tela.ts'; // claude---(vfx-astra)
 import { Impacto } from './impacto/impacto.ts'; // claude---(impacto-arena) o look padrão: câmera viva (O), soco, tremor, ondas, luzes, fim // claude---(selecao-hud) seleção (S), transição, HUD novo e texto técnico (H)
 const CORES = [0xe0504a, 0x5a8dee] as const;
-const dados = carregarDadosNavegador();
+const dados = await dadosComSalvos(carregarDadosNavegador(), location.search); // claude---(salvar-exe) no app, os ajustes salvos valem por cima do tuning empacotado
 const hud = document.getElementById('hud') as HTMLDivElement;
 hud.style.zIndex = '10'; // claude---(vfx) fica por cima da sobreposição de tela
 if (dados.erros.length > 0) console.warn('dados com erro:\n' + dados.erros.join('\n'));
