@@ -12,6 +12,7 @@ import { Choques } from './choques.ts';
 import { descartarEstadio, montarEstadio } from './estadio-visao.ts'; // claude---(batalha-lab)
 import type { EstadioVisao, ModoEstadio } from './estadio-visao.ts';
 import { proximoEstadio, estadioDaUrl } from './ciclo-estadio.ts'; // claude---(arenas-codex)
+import { outrosEstadios } from './estadio-arena-visao.ts'; // claude---(estadio-arena) estádios de grade além do bb10 (arena)
 import { SessaoReplay, carregarReplay, estadioDoReplay, passoAPasso } from './replay-visao.ts'; // claude---(replay-visao)
 import { montarPainel, valoresDaUrl } from './lab/painel.ts';
 import { textoHud } from './hud.ts';
@@ -38,7 +39,7 @@ hud.style.zIndex = '10'; // claude---(vfx) fica por cima da sobreposição de te
 if (dados.erros.length > 0) console.warn('dados com erro:\n' + dados.erros.join('\n'));
 // claude---(batalha-lab) o estádio (e o contexto da rodada) sai de montarEstadio; o painel F1 recompila com o tuning em memória
 const busca = new URLSearchParams(location.search);
-let modoEstadio: ModoEstadio = estadioDaUrl(busca.get('estadio'), [...dados.laboratorios.keys()]); // claude---(arenas-codex)
+let modoEstadio: ModoEstadio = estadioDaUrl(busca.get('estadio'), outrosEstadios(dados)); // claude---(arenas-codex) claude---(estadio-arena)
 let valoresLab = valoresDaUrl(location.search);
 let dadosAtuais: Dados = dados;
 let estadio = montarEstadio(modoEstadio, dados, valoresLab);
@@ -137,7 +138,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyC') choques.grupo.visible = !choques.grupo.visible;
   else if (e.code === 'KeyG') giroVisual.ligado = !giroVisual.ligado; // claude---(giro-visual)
   else if (e.code === 'KeyK' && !sessao) { const lado = e.shiftKey ? 1 : 0; if (modos4d.ciclar(lado, dadosAtuais, idsDaRodada()[lado])) lancar(true); } // claude---(sistema-4d)
-  else if (e.code === 'KeyE' && !sessao) { irParaEstadio(proximoEstadio(modoEstadio, [...dadosAtuais.laboratorios.keys()])); lancar(true); } // claude---(batalha-lab) claude---(replay-visao) E e números não valem no replay claude---(selecao-hud) irParaEstadio
+  else if (e.code === 'KeyE' && !sessao) { irParaEstadio(proximoEstadio(modoEstadio, outrosEstadios(dadosAtuais))); lancar(true); } // claude---(batalha-lab) claude---(replay-visao) E e números não valem no replay claude---(selecao-hud) irParaEstadio claude---(estadio-arena) outrosEstadios
   else if (/^Digit[1-9]$/.test(e.code) && Number(e.code.slice(5)) <= ids.length && !sessao) { // claude---(replay-visao)
     indices[e.shiftKey ? 1 : 0] = Number(e.code.slice(5)) - 1;
     lancar();

@@ -38,3 +38,10 @@ Para a parede vertical, é apenas `raioPiso + espessura`.
 Para criar outra arena, use `estadioLab`, faixas com fonte e um id igual ao nome do arquivo.
 Rode os testes de conteúdo e regenere o catálogo. A seleção na visão ainda usa os ids fixos
 descritos em `src/tools/visao/LEIA-ME.md`; este passo adiciona somente dados.
+
+<!-- claude---(estadio-arena) -->
+## Arena (beyblade-arena)
+
+`arena.ts` usa uma grade analítica gerada por `pipeline/gerar-arena.ts` (`pipeline/alturas-arena.ts`: tigela parabólica
+de 33 mm, crista gaussiana de 2,5 mm em 178 mm, parede de 217 mm com 4 bolsos de ±0,26 rad; 1 u do arena = 217 mm).
+Ligação, bolsos e limiar: `docs/agentes/estadio-arena-ligacao.md`.
