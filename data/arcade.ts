@@ -21,6 +21,11 @@ export default {
     // Fração do giro máximo no puxão mais fraco e no mais forte (sem consumidor no sim ainda: só o content compila).
     forcaMin: faixa(0.3, 0.9, fonte('design', 'arcade: puxão mais fraco do lançador', 'padrão 60% (meio da faixa)')),
     forcaMax: faixa(0.8, 1.2, fonte('design', 'arcade: puxão mais forte do lançador', 'padrão 100% (meio da faixa); acima de 1 passa do giro máximo')),
+    // claude---(lancamento-forca) TOGGLE em teste (04-10-2026), desligado: a força de cada lado (fração entre forcaMin e forcaMax) escala o giro E a
+    // velocidade de saída do lançamento. 0 = como antes (força 1 nos dois lados, mesmos hashes); 1 = liga. Medida: docs/agentes/nuvem/lancamento-forca-resultado.md
+    ligado: faixa(0, 1, fonte('design', 'toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = a força do lançamento vale', 'giro ×0,7 → ring out 35% → 8%; ×1,2 → 53% (arcade-batalha-resultado.md)')),
+    // a força do jogador (lado 0, até a tela do mini-jogo existir): ajuste simples no painel; a CPU escolhe a dela (src/game/cpu-lancamento.ts)
+    forcaJogador: faixa(0.6, 1.2, fonte('design', 'arcade: a força que o jogador escolhe no lançamento (ajuste simples até a tela existir)', 'presa entre forcaMin e forcaMax; 1 = o giro máximo, como antes')),
   },
   // claude---(arcade-choque) só a batalha aplica estes dois (src/content/compilar-arcade.ts); a bancada, a calibração, a
   // fidelidade e os replays rodam a física pura. Valor de partida em data/tuning/arcade.ts (o painel F1 salva lá).
@@ -48,6 +53,9 @@ export default {
     // claude---(ganho-giro) TOGGLE em teste (04-10-2026), desligado: 1 = a devolução da batida só vale até a energia do par voltar à de antes
     // do solver (src/sim/arcade-conservar.ts). Sem ele, em giros opostos (L-Drago × Pegasus) um bey perde giro, o outro ganha, e o que perdeu é
     // devolvido: a energia do par sobe no choque (npm run ... diag/ganho-giro/energia.ts: até +0,03 J por choque).
+    // claude---(perda-de-giro) TOGGLE em teste (04-10-2026), desligado: 1 = o contato roda × tigela (o talude do BB-10) devolve (1 − giro.ponta) do giro que tirou,
+    // como a ponta e a batida; a parede era o único contato sem desconto (src/sim/arcade-contatos.ts, giroParede).
+    parede: faixa(0, 1, fonte('design', 'arcade: a raspada da roda no talude drena menos giro (0 = desligado, como antes)', 'toggle: desligado, o jogo é o de antes (mesmos hashes)')),
     conservar: faixa(0, 1, fonte('design', 'arcade: a devolução do giro da batida não cria energia (0 = desligado, como antes)', 'toggle: desligado, o jogo é o de antes (mesmos hashes)')),
   },
   // claude---(arcade-feel) só a batalha aplica (src/sim/arcade-estabilidade.ts); valor de partida em data/tuning/arcade.ts
@@ -119,16 +127,22 @@ export default {
     // m/s: velocidade tangencial que dobra a força (o que segura o bey correndo na borda sem frear quem está no meio).
     vReferencia: faixa(0.3, 3, fonte('design', 'arcade: a força cresce com a velocidade em volta do centro', 'o L-Drago corre a 1,4–1,9 m/s na borda')),
   },
-  // claude---(arcade-status) TOGGLE em teste (04-10-2026), desligado: o modelo dos status ATK/DEF/STA/SPD (src/sim/arcade-status.ts).
-  // 0 = hoje; 1 = razão ATK/DEF contada uma vez (dano e recuo), STA só pelo ajuste do dono; 2 = parcela do impulso 2·ATK/(ATK+DEF),
+  // claude---(arcade-status) TOGGLE em teste (04-10-2026), desligado: o modelo dos status ATK/DEF/STA/SPD (src/sim/arcade-status.ts). 0 = hoje; 1 = razão ATK/DEF contada uma vez (dano e recuo), STA só pelo ajuste do dono; 2 = parcela do impulso 2·ATK/(ATK+DEF),
   // STA = a vida em s, ATK sem o termo da ponta. Em 1 e 2 o SPD (da ponta) liga a marcha. 3 e 4 existem só no documento.
   status: {
     modelo: faixa(0, 2, fonte('design', 'toggle em teste (04-10-2026): 0 = hoje; 1 e 2 = os protótipos dos status', 'medida: docs/agentes/nuvem/arcade-status-resultado.md')),
+    // claude---(balanceamento-diag) TOGGLE em teste, desligado (0): handicap de massa no dano, f = 1 + β·(m_i − m_j)/(m_i + m_j) (src/sim/arcade-handicap.ts)
+    handicapMassa: faixa(0, 4, fonte('design', 'toggle em teste (04-10-2026): 0 = hoje; β > 0 faz o bey leve tomar menos dano de giro e o pesado mais', 'medida: docs/agentes/nuvem/balanceamento-diag-resultado.md')),
   },
-  // claude---(oficina-tela) a Oficina de combos (tecla O na seleção): monta um bey com peças de beys diferentes e salva. Só a tela lê
-  // (src/tools/visao/oficina/); nada da física nem do hash. DESLIGADA por padrão (regra do dono: função nova só vira padrão depois que ele aprovar).
+  // claude---(oficina-tela) a Oficina de combos (tecla O na seleção): monta um bey com peças de beys diferentes e salva. Só a tela lê (src/tools/visao/oficina/); nada da física nem do hash. DESLIGADA por padrão (regra do dono: função nova só vira padrão depois que ele aprovar).
   oficina: {
     ligado: faixa(0, 1, fonte('design', 'tela: liga a Oficina de combos na seleção (0 = desligada, 1 = ligada); só vira padrão depois que ele aprovar', 'toggle: desligada, a seleção e o jogo são os de antes')),
+  },
+  // claude---(batalha-serie-relogio) a partida ao vivo: série (F1) e relógio da rodada (F2). Só a tela e o placar leem (nada da física nem do hash); DESLIGADOS por padrão (regra do dono: função nova só vira padrão depois que ele aprovar). Fonte: docs/agentes/nuvem/arcade-batalha-resultado.md §3.
+  partida: {
+    serie: faixa(0, 1, fonte('design', 'tela: a batalha vira série (placar entre rodadas, fim da série, revanche); 0 = uma rodada e R recomeça, como antes', 'toggle: desligado, o jogo é o de antes')),
+    relogioS: faixa(0, 75, fonte('design', 'tempo máximo da rodada, s (0 = sem relógio); acabado o tempo, vence a maior barra de giro (ω ÷ ω do começo) com folga, senão empate', 'medida: docs/agentes/nuvem/batalha-serie-relogio-resultado.md')),
+    folgaGiro: faixa(0.01, 0.2, fonte('design', 'diferença mínima entre as barras de giro para o relógio dar vitória (fração do giro do começo); abaixo disso é empate e a rodada se repete', 'doc arcade-batalha §3 (F2): 3 pontos')),
   },
   // ATK, DEF e STA das peças (fórmula no cabeçalho de src/content/atributos-arcade.ts). Cada bruto vai em linha reta da
   // âncora base (→ piso) à topo (→ teto); as âncoras saíram do elenco de 03-10-2026 (tabela: npm run arcade:elenco), para os

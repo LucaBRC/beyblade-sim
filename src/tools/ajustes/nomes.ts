@@ -18,7 +18,7 @@ const SEGMENTOS: Readonly<Record<string, string>> = {
   pontosRingOut: 'pontos por ring out', pontosSleepOut: 'pontos por sleep out', deslizamentoMinimoMs: 'deslizamento mínimo',
   forcaEstadio: 'força no estádio', impulsoBeyBey: 'impulso bey × bey', medio: 'médio', fortissimo: 'fortíssimo',
   plastico: 'plástico', imaCentro: 'ímã do centro', ligado: 'ligado (0 desliga, 1 liga)', aceleracao: 'aceleração na parede', inicio: 'início (fração do raio)', // claude---(ima-centro)
-  lancador: 'lançador', forcaMin: 'puxão mais fraco', forcaMax: 'puxão mais forte', lancadorRpm: 'rpm do lançador',
+  lancador: 'lançador', forcaMin: 'puxão mais fraco', forcaMax: 'puxão mais forte', forcaJogador: 'força do jogador', /* claude---(lancamento-forca) */ lancadorRpm: 'rpm do lançador',
 };
 
 const DESCRICOES: Readonly<Record<string, string>> = {
@@ -57,8 +57,9 @@ const DESCRICOES: Readonly<Record<string, string>> = {
   deslizamentoMinimoMs: 'Deslizamento mínimo para o VFX contar raspão (medido em 40 duelos).',
   leve: 'Limiar do nível leve do VFX (percentil de 40 duelos).', medio: 'Limiar do nível médio do VFX (percentil de 40 duelos).',
   forte: 'Limiar do nível forte do VFX (percentil de 40 duelos).', fortissimo: 'Limiar do nível fortíssimo do VFX (percentil de 40 duelos).',
-  forcaMin: 'Fração do giro máximo no puxão mais fraco. Hoje nada no sim lê este número.',
-  forcaMax: 'Fração do giro máximo no puxão mais forte. Hoje nada no sim lê este número.',
+  forcaMin: 'Fração do giro máximo no puxão mais fraco (só vale com o toggle "Força do lançamento" ligado).', // claude---(lancamento-forca)
+  forcaMax: 'Fração do giro máximo no puxão mais forte (só vale com o toggle "Força do lançamento" ligado).', // claude---(lancamento-forca)
+  forcaJogador: 'A força do seu lançamento (fração do giro máximo, presa entre o puxão mais fraco e o mais forte). Só vale com o toggle "Força do lançamento" ligado.', // claude---(lancamento-forca)
 };
 
 const PARES: Readonly<Record<string, string>> = { metal: 'metal', plastico: 'plástico', borracha: 'borracha' };

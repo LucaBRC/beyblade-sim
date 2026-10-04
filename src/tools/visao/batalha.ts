@@ -16,6 +16,10 @@ import { compilarMesa } from '../../content/compilar-mesa.ts'; // claude---(pos-
 import type { Mesa } from '../../sim/mesa.ts';
 import type { Vec3 } from '../../core/vec3.ts';
 import { resultadoDaRodada } from '../../game/placar.ts';
+import { barraDeGiro, desempatePeloRelogio, tickDoRelogio } from '../../game/relogio.ts'; // claude---(batalha-serie-relogio)
+import { relogioDaPartida } from '../../content/partida-ligada.ts'; // claude---(batalha-serie-relogio)
+import type { RegrasRelogio } from '../../game/relogio.ts'; // claude---(batalha-serie-relogio)
+import { giro } from '../../sim/corpo.ts'; // claude---(batalha-serie-relogio)
 import { pontoDeReserva } from './choque-ponto.ts'; // claude---(debug-c)
 import type { ResultadoRodada } from '../../game/placar.ts';
 import type { Arena } from '../../sim/arena.ts';
@@ -27,7 +31,7 @@ import { contatoEntreBeys } from '../../sim/contato-beys.ts';
 import type { TabelaMateriais } from '../../sim/materiais.ts';
 import { criarMundo, enfileirar, passo, DT } from '../../sim/mundo.ts';
 import type { Mundo } from '../../sim/mundo.ts';
-import { lancamento, perturbar } from '../bancada/lancamentos.ts';
+import { comandosDeLancamento, forcasDaRodada } from './forca-rodada.ts'; // claude---(lancamento-forca)
 import { criarPrng } from '../../core/prng.ts';
 import { criarControlador } from '../controles/controlador.ts'; // claude---(controles-manuais)
 import type { Controlador, GolpesLigados } from '../controles/controlador.ts'; // claude---(golpes-no-jogo)
@@ -57,7 +61,12 @@ export interface Rodada {
   readonly velocidade?: number;
   /** claude---(controles-manuais) os golpes manuais (Z X D e Num 1 2 3, e a CPU): só a rodada ao vivo no modo Arcade; o replay não tem */
   readonly controle?: Controlador;
+  /** claude---(batalha-serie-relogio) F2: o relógio da rodada (arcade.partida.relogioS > 0); ausente = sem relógio (o replay e os testes). `omega0` = giro de cada lado aos 0,2 s */
+  readonly relogio?: { readonly regras: RegrasRelogio; readonly tick: number; readonly omega0: [number, number] };
 }
+
+// claude---(batalha-serie-relogio) a barra de giro parte do giro aos 0,2 s (já lançado), a mesma do diagnóstico arcade-batalha
+export const TICK_OMEGA0 = 400;
 
 // claude---(vfx) o choque leva o que o VFX precisa dos fatos: impulso, materiais e os corpos
 export interface Choque {
@@ -100,11 +109,12 @@ export function novaRodada(
   const specs: [BeySpec, BeySpec] = [comArcade(compilarBey(vermelho, ctx.dados, modos[0]), arcade, 0), comArcade(compilarBey(azul, ctx.dados, modos[1]), arcade, 1)]; // claude---(firmeza-eixo) o ar de cada lado com o STA dele
   const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras, ...(ctx.mesa ? { posRodada: { mesa: ctx.mesa } } : {}) }); // claude---(vfx) claude---(pos-rodada)
   const prng = criarPrng(semente);
-  specs.forEach((spec, lado) =>
-    enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }),
-  );
+  // claude---(lancamento-forca) a força de cada lado (`arcade.lancador`, toggle em teste: ausente = [1, 1], os comandos de antes; a física pura e o Realista não têm)
+  for (const c of comandosDeLancamento(specs, ctx.omegaLancador, forcasDaRodada(ctx.dados, arcade.lancador, [vermelho, azul], semente, cpu), prng)) enfileirar(mundo, c);
   const controle = cpu ? criarControlador(ctx.dados, arcade.regras, semente, cpu, cpuExplicita, golpes) : null; // claude---(controles-manuais) null fora do modo Arcade
-  return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade, ...(controle ? { controle } : {}) }; // claude---(vfx) claude---(arcade-feel)
+  const rel = relogioDaPartida(ctx.dados); // claude---(batalha-serie-relogio)
+  const relogio = rel ? { regras: rel, tick: tickDoRelogio(rel.tempoMaxS, DT), omega0: [0, 0] as [number, number] } : null; // claude---(batalha-serie-relogio)
+  return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade, ...(controle ? { controle } : {}), ...(relogio ? { relogio } : {}) }; // claude---(vfx) claude---(arcade-feel) claude---(batalha-serie-relogio)
 }
 
 /** Avança um tick. Devolve os choques do tick (o ponto é recalculado logo depois do passo). */
@@ -124,5 +134,10 @@ export function avancar(r: Rodada, ctx: Contexto): Choque[] {
     choques.push({ ponto: onde.ponto, normal: onde.normal, tick: f.tick, impulso: f.impulsoLivre ?? f.impulso, materiais: f.materiais, a: f.a, b: f.b }); // claude---(vfx)
   }
   if (ctx.dados.regras && !r.resultado) r.resultado = resultadoDaRodada(r.fatos, ctx.dados.regras); // claude---(pos-rodada) registrado uma vez
+  if (r.relogio && !r.resultado) { // claude---(batalha-serie-relogio) F2: o relógio só lê; sem eliminação até o tempo, a barra de giro decide
+    const w = (k: 0 | 1): number => Math.abs(giro(mundo.corpos[k]!));
+    if (mundo.tick === TICK_OMEGA0) { r.relogio.omega0[0] = w(0); r.relogio.omega0[1] = w(1); }
+    if (mundo.tick >= r.relogio.tick) r.resultado = desempatePeloRelogio(mundo.tick, [barraDeGiro(w(0), r.relogio.omega0[0]), barraDeGiro(w(1), r.relogio.omega0[1])], r.relogio.regras);
+  }
   return choques;
 }

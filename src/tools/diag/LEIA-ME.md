@@ -79,3 +79,6 @@ acertam e a duração da partida. ~7 s por 2 duelos.
 roda a rodada da batalha arcade (`novaRodada`) e, por sequência de contato bey × bey, separa a variação da energia (translação + rotação) em
 solver puro, devolução do giro da batida, devolução da ponta e dano extra (`--varrer N` conta, em N sementes, os choques em que a energia subiu e
 o mecanismo: a = sinais mistos no mesmo corpo, b = transferência entre giros opostos, c = os dois só perdem giro). Só lê (ObservadorGiro). Leve.
+- <!-- claude---(fidelidade-decisoes) --> `fidelidade-decisoes/`: causas dos comportamentos de fidelidade que falham (resultado em `docs/agentes/nuvem/fidelidade-decisoes-resultado.md`), tudo em memória e com carimbo.
+  `roda-altura.ts` e `roda-choque.ts` (15), `ponta-es.ts` (16), `rf-centro.ts` e `saida-rf.ts` (1, 11, 18), `choque-coice.ts` (5), `borracha-giro.ts` (2, `--macio`),
+  `recupera.ts` (12, `--plano --rg K --mu K`), `fim-de-vida.ts` (7), `duelo-duracao.ts` (22, 23; `--mm-atrito`, `--sem-atrito-bey-bey`). Cada cabeçalho tem o uso.

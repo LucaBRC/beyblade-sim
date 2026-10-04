@@ -41,6 +41,23 @@ raiz quadrada (regra 7). Quem liga ao mundo é `src/tools/controles/controlador.
   O lado dela cede por `cedeS` s quando o humano aperta as teclas do lado.
 - Os números: `data/controles.ts` (faixa e fonte do arena), valores de partida em `data/tuning/controles.ts`.
 
+<!-- claude---(batalha-ativa) -->
+## Batalha ativa (toggles em teste, todos desligados; proposta do doc `docs/agentes/nuvem/arcade-ativo-resultado.md`)
+
+Desligados, nada novo entra na fila de comandos: o hash e os replays de antes não mudam. Cada um tem uma linha no Em teste da janela J (`src/tools/painel-arcade/em-teste.ts`).
+
+| Toggle (`controles.…`) | Arquivo | O que faz |
+|---|---|---|
+| `investida.duasFases` | `investida-toque.ts` | **A.** A preparação segue o rival e trava nos últimos `travaS` (0,08 s); na estocada, a tecla **A** (Num 4) gasta `toqueCusto` (0,15) para girar a rota até 20° (`toqueSen`) se o rival saiu do cone de 15° (`coneCos`). Um toque por estocada, antes do 1º contato. |
+| `barra.vazia` | `controles.ts` | A barra começa em 0 (desligado: `barra.inicial`, 0,7). |
+| `investida.statusGolpe` | `investida-status.ts` | §3: o ATK escala o impulso da Investida (`1 + k·(ATK − 1)`, k 0,25, atributo preso em 0,7–1,5) e o SPD a preparação (até −0,06 s) e o Inclinar. Dano, defesa e duração não mudam. O SPD só existe com `arcade.statusModelo` > 0 (senão 1). |
+| `orbita.ligado` | `orbita.ts` | **C.** Segurar **W** (Num 5) empurra o bey para o centro, **U** (Num 6) para a borda: `aceleracao` m/s², um impulso a cada `cadaS`, sem barra. Soma com o ímã do centro. |
+| `especial.ligado` | `investida-especial.ts` | **D.** Tecla **P** (Num 7): uma Investida completa que gasta **giro** (8%), não barra: preparação 0,45 s, ataque 1,6, teto do choque ×5. Só sai com a barra **cheia** (não é gasta) e giro ≥ 60% do de lançamento. Precisa da Investida ligada. A CPU a usa com o rival exposto e girando menos que ela (`cpu-ativa.ts`). |
+
+**Duas fases × teleguiada (as duas ligadas):** a preparação segue o rival (duasFases) e a estocada é guiada até o 1º contato (teleguiada, `investida-guia.ts`). Como a guia já corrige a rota, o toque fica **recusado sem custo** (HUD: "toque: a teleguiada já segue o rival"). Só uma das duas ligada: duasFases = rota travada + um toque; teleguiada = rota guiada sem toque. Teste: `tests/game/batalha-ativa.test.ts`.
+
+A CPU usa A e C em `cpu-ativa.ts` (sem sorteio, o PRNG dela não muda): toca depois do tempo de reação do nível, e vai para o centro quando passa de `desvio.bordaFracao`. Inclinar e barra vazia só agem com algum golpe ligado (sem controlador não há teclas).
+
 ## Os botões
 
 Os três números moram em `data/regras.ts` e aparecem no catálogo ([`docs/parametros.md`](../../docs/parametros.md), bloco "Regras"):

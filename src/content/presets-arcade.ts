@@ -14,5 +14,6 @@ export function arcadeDoPreset(dados: Dados, id: string, sobre: Readonly<Record<
   if (!p || !dados.arcade) return null;
   const arcade: Record<string, unknown> = { ...dados.arcade };
   for (const grupo of p.sem) delete arcade[grupo];
-  return compilarArcade({ ...dados, arcade: arcade as unknown as Arcade, tuning: { ...dados.tuning, ...p.tuning, ...sobre } });
+  const { lancador: _forca, ...resto } = compilarArcade({ ...dados, arcade: arcade as unknown as Arcade, tuning: { ...dados.tuning, ...p.tuning, ...sobre } }); // claude---(lancamento-forca) o Realista é o jogo de antes: sem a força do lançamento
+  return resto;
 }

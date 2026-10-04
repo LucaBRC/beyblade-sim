@@ -5,10 +5,12 @@
 // ?comparar=1 (abre com a comparação Tab), ?tecnico=1 (o texto técnico do H já aberto).
 import type { Dados } from '../../content/carregar.ts';
 import type { EstadoControles } from '../../game/controles-tipos.ts'; // claude---(vfx-astra)
-import { cpuDaUrl, GOLPES_DAS_TECLAS, TECLA_CPU } from '../controles/teclas.ts'; // claude---(controles-manuais)
+import { cpuDaUrl, GOLPES_DAS_TECLAS, TECLA_CPU, TECLAS_ATIVAS } from '../controles/teclas.ts'; // claude---(controles-manuais)
 import { idsDosEstadios, proximoEstadio } from './ciclo-estadio.ts'; // claude---(integra-assets)
 import type { Rodada } from './batalha.ts';
 import { HudNovo } from './hud/hud-tela.ts';
+import { SerieNaTela } from './serie-visao.ts'; // claude---(batalha-serie-relogio)
+import type { DaSerie } from './serie-visao.ts'; // claude---(batalha-serie-relogio)
 import type { ModosDaBatalha } from './modos-visao.ts';
 import { escolhaDaUrl, escolhaDoBey } from './selecao/escolha.ts';
 import { PainelGolpes } from './golpes-em-teste.ts'; // claude---(golpes-no-jogo)
@@ -43,10 +45,11 @@ export interface LigacaoInterface {
   preset?(): string;
   metal?(): { ativo: boolean; tick: number; vencedor: boolean; estado?: EstadoControles | null }; // claude---(vfx-astra)
   lookAtual?(): string; // claude---(vfx-gemini-a)
+  serieLigada?(): boolean; // claude---(batalha-serie-relogio) o toggle arcade.partida.serie (o F1 em vigor); ?serie=1 na URL também liga
   oficinaLigada?(): boolean; // claude---(oficina-tela) o toggle arcade.oficina.ligado (o F1 em vigor); ?oficina=1 na URL também liga
 }
 
-const FIM: Readonly<Record<string, string>> = { 'ring-out': 'ring out', 'sleep-out': 'sleep out', empate: 'empate' };
+const FIM: Readonly<Record<string, string>> = { 'ring-out': 'ring out', 'sleep-out': 'sleep out', empate: 'empate', tempo: 'relógio' }; // claude---(batalha-serie-relogio)
 
 export class InterfaceBatalha {
   private readonly l: LigacaoInterface;
@@ -59,6 +62,7 @@ export class InterfaceBatalha {
   private registrada: Rodada | null = null;
   private parDaRodada = '';
   private numero = 0;
+  private readonly serie = new SerieNaTela(); // claude---(batalha-serie-relogio) F1: a série ao vivo (desligada = como antes)
   private pausado = false; // claude---(controles-manuais) os golpes não valem na pausa
   private readonly cpuLados: [boolean, boolean]; // claude---(controles-manuais)
   private cpuTocada = false; // claude---(controles-manuais) apertou Y: vale como ?cpu= explícito (o toggle controles.cpu.ligado não manda mais)
@@ -81,6 +85,7 @@ export class InterfaceBatalha {
     this.oficina = new PonteOficina({ dados: l.dados, ids: l.ids, ligada: () => this.oficinaLigada(), par: () => this.par(), // claude---(oficina-tela)
       definirPar: (p) => p.forEach((id, k) => { l.indices[k as 0 | 1] = Math.max(0, l.ids.indexOf(id)); }), aSelecao: (id) => { l.indices[0] = l.ids.indexOf(id); this.abrir(); }, voltar: () => this.abrir() });
     window.addEventListener('keydown', (e) => this.tecla(e), true); // captura: antes das teclas da batalha
+    window.addEventListener('keyup', (e) => { const t = TECLAS_ATIVAS[e.code]; if (t && (t[1] === 'centro' || t[1] === 'borda')) this.rodada?.controle?.controles.inclinar(t[0], 0); }); // claude---(batalha-ativa) solta o Inclinar
   }
 
   /** claude---(controles-manuais) que lados a CPU joga na próxima rodada (a tecla Y liga e desliga a do 2P) */
@@ -108,6 +113,7 @@ export class InterfaceBatalha {
     const par = `${ids[0]}|${ids[1]}|${this.l.estadioAtual()}`;
     this.numero = par === this.parDaRodada ? this.numero + 1 : 1;
     this.parDaRodada = par;
+    this.serie.aoLancar(!this.l.replay() && (this.busca.has('serie') || (this.l.serieLigada?.() ?? false)), `${par}|${this.l.preset?.() ?? ''}`); // claude---(batalha-serie-relogio) par, estádio ou preset novo recomeça a série
     this.hud.novaRodada(r, [this.l.dados.beys.get(ids[0])?.tipo ?? null, this.l.dados.beys.get(ids[1])?.tipo ?? null]);
   }
 
@@ -119,7 +125,8 @@ export class InterfaceBatalha {
     if (this.l.hudTexto.textContent !== tecnico) this.l.hudTexto.textContent = tecnico;
     document.body.classList.add('hud-novo');
     const modos = this.l.replay() ? ['', ''] as const : this.l.modos.nomes(this.l.dados, this.par());
-    this.hud.quadro({ rodada: r, modos, estadio: this.l.rotuloEstadio(), numero: this.numero, placar: null, pontosParaVencer: this.l.dados.regras?.pontosParaVencer ?? 3, pausado, lento, preset: this.l.preset?.(), metal: this.l.metal?.(), look: this.l.lookAtual?.() ?? lookNome }); // claude---(vfx-astra) claude---(vfx-gemini-a) claude---(vfx-gemini-b) // claude---(preset-realista)
+    const m = this.l.metal?.(), s = this.serie.quadro(r, this.l.dados.regras, !m?.ativo || m.vencedor); // claude---(batalha-serie-relogio) o placar só fecha com o vencedor liberado
+    this.hud.quadro({ rodada: r, modos, estadio: this.l.rotuloEstadio(), numero: s?.numero ?? this.numero, placar: s?.placar ?? null, serie: s, pontosParaVencer: this.l.dados.regras?.pontosParaVencer ?? 3, pausado, lento, preset: this.l.preset?.(), metal: this.l.metal?.(), look: this.l.lookAtual?.() ?? lookNome }); // claude---(vfx-astra) claude---(vfx-gemini-a) claude---(vfx-gemini-b) // claude---(preset-realista)
     if (r.resultado && this.registrada !== r && !this.l.replay()) {
       this.registrada = r;
       const v = r.resultado.vencedor;
@@ -127,6 +134,9 @@ export class InterfaceBatalha {
         resultado: `${v === null ? 'empate' : v === 0 ? 'vermelho' : 'azul'} · ${FIM[r.resultado.finalizacao]}` });
     }
   }
+
+  /** claude---(batalha-serie-relogio) a série do último quadro (o aviso do resultado lê); null = série desligada */
+  daSerie(): DaSerie | null { return this.serie.atual; }
 
   private par(): [string, string] { return [this.l.ids[this.l.indices[0]]!, this.l.ids[this.l.indices[1]]!]; }
 
@@ -174,6 +184,11 @@ export class InterfaceBatalha {
     else if (e.code === 'KeyF') { engolir(); this.golpesTeste.alternar(); } // claude---(golpes-no-jogo)
     else if ((e.code === 'KeyS' || e.code === 'Escape') && !this.l.replay() && this.rodada) { engolir(); this.abrir(); }
     else if (e.code === TECLA_CPU && this.rodada?.controle) { engolir(); const c = this.rodada.controle.controles; c.definirCpu(1, !c.cpuDo(1)); this.cpuLados[1] = c.cpuDo(1); this.cpuTocada = true; } // claude---(controles-manuais) CPU do 2P
+    else if (TECLAS_ATIVAS[e.code] && this.rodada?.controle && !this.pausado && !this.l.replay()) { // claude---(batalha-ativa) o toque da Investida e o Inclinar (só agem com o toggle ligado)
+      engolir();
+      const [lado, acao] = TECLAS_ATIVAS[e.code]!, c = this.rodada.controle.controles;
+      if (acao === 'toque' || acao === 'especial') { if (!e.repeat) { if (acao === 'toque') c.corrigir(lado); else c.pedirEspecial(lado); } } else c.inclinar(lado, acao === 'centro' ? -1 : 1);
+    }
     else if (GOLPES_DAS_TECLAS[e.code] && this.rodada?.controle && !this.pausado && !this.l.replay()) { // claude---(controles-manuais) um golpe manual
       engolir();
       if (!e.repeat) this.rodada.controle.controles.pedir(...GOLPES_DAS_TECLAS[e.code]!);

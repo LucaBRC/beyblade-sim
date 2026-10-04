@@ -2,7 +2,7 @@
 // Medida leve dos status do modo Arcade: um modelo (arcade.status.modelo) no subconjunto de duelos, em processos-filho (um por núcleo).
 // Grava o JSON de contagens (a soma de várias chamadas entra no comparar.ts). Cada chamada fica abaixo de 600 s (regra 8).
 //   node src/tools/diag/arcade-status/medir.ts --modelo 1 --sementes 4 [--primeira 1] [--tuning arcade.dano.escalaDano=2000] --saida docs/medidas/arcade-status/m1
-// Opções: --neutro def1|atk1 (DEF ou ATK = 1 em todos, pelo ajuste do dono) · --modelo 0|1|2 · --sementes N (par: lados alternados) · --primeira S (a 1ª semente; 1 por padrão) · --tuning k=v,k=v · --filhos N · --saida prefixo
+// Opções: --neutro def1|atk1|todos (DEF, ATK ou ATK = DEF = STA = 1 em todos, pelo ajuste do dono) · --modelo 0|1|2 · --sementes N (par: lados alternados) · --primeira S (a 1ª semente; 1 por padrão) · --tuning k=v,k=v · --filhos N · --saida prefixo
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';

@@ -46,3 +46,6 @@ export function perturbar(p: LaunchParams, prng: Prng): LaunchParams {
     fase: 2 * Math.PI * proximo(prng), // claude---(fase-lancamento) sorteio por último: os outros não mudam
   };
 }
+
+/** claude---(lancamento-forca) A força do puxão (fração do giro máximo, 1 = o lançamento de sempre) escala o giro e a velocidade de saída. Com 1 devolve o mesmo objeto. */
+export const comForca = (p: LaunchParams, forca: number): LaunchParams => (forca === 1 ? p : { ...p, omega: p.omega * forca, velocidade: p.velocidade * forca });

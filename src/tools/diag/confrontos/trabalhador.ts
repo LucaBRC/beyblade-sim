@@ -13,7 +13,7 @@ export interface Linha {
   /** fins só das vitórias de cada lado (de que jeito A ganhou / B ganhou) */
   finsVitoriaA: Record<Fim, number>; finsVitoriaB: Record<Fim, number>;
 }
-const zero = (): Record<Fim, number> => ({ 'ring-out': 0, 'sleep-out': 0, empate: 0, teto: 0, burst: 0 });
+const zero = (): Record<Fim, number> => ({ 'ring-out': 0, 'sleep-out': 0, empate: 0, teto: 0, burst: 0, tempo: 0 }); // claude---(batalha-serie-relogio)
 
 const [fatia, fatias, sementes, escolhaPreset, escopo] = [Number(process.argv[2]), Number(process.argv[3]), Number(process.argv[4]), process.argv[5]!, process.argv[6]!];
 const dados = await carregarDadosNode();

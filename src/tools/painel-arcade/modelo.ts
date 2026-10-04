@@ -6,6 +6,7 @@ import { TIPOS_BEY } from '../../content/tipos.ts';
 import type { TipoBey } from '../../content/tipos.ts';
 import { controleDe } from '../painel/modelo.ts';
 import { TEXTOS, textoDe } from './textos.ts';
+import { CHAVES_DE_CONTROLES_EM_TESTE } from './em-teste.ts'; // claude---(batalha-ativa)
 
 /** O lançador vale só até recarregar: a janela não o salva. */
 export const NAO_SALVA: ReadonlySet<string> = new Set(['fisica.lancadorRpm']);
@@ -14,7 +15,12 @@ export const NAO_SALVA: ReadonlySet<string> = new Set(['fisica.lancadorRpm']);
 export const naoSalva = (chave: string): boolean => NAO_SALVA.has(chave) || chave.startsWith('controles.');
 
 /** claude---(janela-arcade) chaves sem consumidor no sim (só o content compila): não viram slider até alguém ler. */
-export const SEM_CONSUMIDOR: ReadonlySet<string> = new Set(['arcade.lancador.forcaMin', 'arcade.lancador.forcaMax']);
+/** claude---(consertos-pequenos) as chaves `controles.*` NUMÉRICAS que aparecem na janela (a guia da Investida teleguiada); o resto do tuning dos golpes não */
+export const CONTROLES_NUMERICOS: ReadonlySet<string> = new Set(['controles.investida.guiaAceleracao', 'controles.investida.guiaCadaS']);
+/** claude---(consertos-pequenos) interruptor de golpe (liga/desliga), ao contrário das chaves numéricas acima */
+export const ehInterruptorDeGolpe = (chave: string): boolean => chave.endsWith('.ligado') || CHAVES_DE_CONTROLES_EM_TESTE.has(chave); // claude---(batalha-ativa) todo controles.* do Em teste é interruptor
+
+export const SEM_CONSUMIDOR: ReadonlySet<string> = new Set<string>(); // claude---(lancamento-forca) forcaMin e forcaMax agora têm consumidor (src/content/compilar-lancador.ts, atrás do toggle)
 
 export interface Slider {
   chave: string;
@@ -43,7 +49,7 @@ export function botoesArcade(parametros: readonly Parametro[]): Slider[] {
   const lista: Slider[] = [];
   for (const p of parametros) {
     if ((p.bloco !== 'arcade' && p.chave !== 'fisica.lancadorRpm') || SEM_CONSUMIDOR.has(p.chave)) continue; // claude---(janela-arcade)
-    if (p.chave.startsWith('controles.') && !p.chave.endsWith('.ligado') && p.chave !== 'controles.investida.teleguiada') continue; // claude---(investida-guiada) a guia também é interruptor // claude---(painel-b) dos golpes manuais só os interruptores (seção Em teste); o resto é do tuning dos golpes
+    if (p.chave.startsWith('controles.') && !ehInterruptorDeGolpe(p.chave) && !CONTROLES_NUMERICOS.has(p.chave)) continue; // claude---(consertos-pequenos) + a guia numérica; // claude---(investida-guiada) a guia também é interruptor // claude---(painel-b) dos golpes manuais só os interruptores (seção Em teste); o resto é do tuning dos golpes
     const c = controleDe(p);
     if (!c.faixa) continue;
     const adimensional = c.unidade === '';

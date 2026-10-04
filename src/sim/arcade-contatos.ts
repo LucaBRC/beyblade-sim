@@ -46,7 +46,8 @@ export function ganchosDeGiro(regras: RegrasArcade, corpos: readonly Corpo[] = [
   const g = golpes?.usou ? golpes : null; // claude---(controles-manuais) só depois do 1º golpe: antes, a conta é a de sempre
   const fator = (c: Corpo) => (g ? fatoresDe(g, corpos.indexOf(c), tick) : NEUTRO);
   const porCorpo = regras.hp !== null || regras.corpos !== null || g !== null;
-  if (giroPonta === null && pancada === null && !porCorpo) return {};
+  const parede = regras.giroParede === true; // claude---(perda-de-giro) toggle (arcade.giro.parede): a roda na tigela devolve como a ponta
+  if (giroPonta === null && pancada === null && !porCorpo && !parede) return {};
   const ponta = (c: Corpo): number | null => (porCorpo ? Math.min(1, (giroPonta ?? 1) * perdaPassiva(regras, corpos.indexOf(c)) * fator(c).giroPonta) : giroPonta); // claude---(controles-manuais)
   // a batida por corpo: giroPancada·ATK do outro/DEF próprio, até 1 (o ataque faz a perda física da batida assimétrica também)
   const at = regras.corpos;
@@ -58,7 +59,7 @@ export function ganchosDeGiro(regras: RegrasArcade, corpos: readonly Corpo[] = [
   const conservar = regras.conservarEnergia === true; // claude---(ganho-giro) toggle (arcade.giro.conservar): este gancho nasce antes do solver, então a energia de agora é a de ANTES dele
   const orcamento = conservar ? energiaTotal(corpos) : 0;
   const aplicar = (p: Parameters<NonNullable<GanchosLaco['depois']>>[0][number]): void => {
-    const k = p.k, fator = k.b ? batida(k.a, k.b) : k.contensou ? ponta(k.a) : null;
+    const k = p.k, fator = k.b ? batida(k.a, k.b) : k.contensou || parede ? ponta(k.a) : null; // claude---(perda-de-giro) parede: a roda no talude, o mesmo desconto da ponta
     if (fator === null || (p.jn === 0 && p.js === 0)) return;
     const J = add(scale(k.normal, p.jn), add(scale(p.t1, p.j1), scale(p.t2, p.j2)));
     devolver(k.a, add(cross(p.rA, J), scale(k.normal, p.js)), fator);

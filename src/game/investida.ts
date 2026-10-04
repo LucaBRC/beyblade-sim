@@ -6,6 +6,8 @@
 import type { Comando, ComandoGolpe, Fato } from '../sim/comandos.ts';
 import { comandosDoGolpe, direcaoInvestida, type V2 } from './golpes.ts';
 import { impulsoDaGuia } from './investida-guia.ts'; // claude---(investida-guiada)
+import { miraSeguida } from './investida-toque.ts'; // claude---(batalha-ativa)
+import { preparacaoDe } from './investida-status.ts'; // claude---(batalha-ativa)
 import type { FaseInvestida, Foto, Lado, ParamsControles } from './controles-tipos.ts';
 
 export interface EstadoInvestida {
@@ -17,6 +19,10 @@ export interface EstadoInvestida {
   readonly mira: V2;
   /** houve choque bey × bey durante a estocada */
   readonly contato: boolean;
+  /** claude---(batalha-ativa) o toque da estocada já foi usado (investida-toque.ts) */
+  readonly toque?: boolean;
+  /** claude---(batalha-ativa) o Especial (investida-especial.ts): o mesmo ciclo com os números dele */
+  readonly especial?: boolean;
 }
 
 export interface Passo { readonly estado: EstadoInvestida | null; readonly comandos: Comando[]; /** definido no tick em que a estocada acabou */ readonly acertou: boolean | null }
@@ -26,7 +32,7 @@ const ticks = (s: number, dt: number): number => Math.max(1, Math.round(s / dt))
 /** O pedido valido: trava a mira agora e abre a preparação. */
 export function prepararInvestida(lado: Lado, foto: Foto, p: ParamsControles['investida']): EstadoInvestida {
   const me = foto.corpos[lado], riv = foto.corpos[lado === 0 ? 1 : 0];
-  return { fase: 'preparando', inicio: foto.tick, fim: foto.tick + ticks(p.preparacaoS, foto.dt), mira: direcaoInvestida(me, riv, p), contato: false };
+  return { fase: 'preparando', inicio: foto.tick, fim: foto.tick + ticks(preparacaoDe(me, p), foto.dt), mira: direcaoInvestida(me, riv, p), contato: false };
 }
 
 function recuperacao(lado: Lado, foto: Foto, duracao: number, defesa: number, atrito: number): ComandoGolpe {
@@ -38,8 +44,8 @@ export function avancarInvestida(e: EstadoInvestida, lado: Lado, foto: Foto, fat
   const T = foto.tick, ficar = (estado: EstadoInvestida): Passo => ({ estado, comandos: [], acertou: null });
   if (!foto.corpos[lado].ativo) return { estado: null, comandos: [], acertou: null };
   if (e.fase === 'preparando') {
-    if (T < e.fim) return ficar(e);
-    return { estado: { fase: 'investindo', inicio: T, fim: T + ticks(p.duracao, foto.dt), mira: e.mira, contato: false }, comandos: comandosDoGolpe('investida', lado, foto, pc, e.mira), acertou: null };
+    if (T < e.fim) { const mira = miraSeguida(e, lado, foto, p); return ficar(mira === e.mira ? e : { ...e, mira }); } // claude---(batalha-ativa) duas fases: a preparação segue o rival até travaS
+    return { estado: { fase: 'investindo', inicio: T, fim: T + ticks(p.duracao, foto.dt), mira: e.mira, contato: false, ...(e.especial ? { especial: true } : {}) }, comandos: comandosDoGolpe('investida', lado, foto, pc, e.mira), acertou: null };
   }
   if (e.fase === 'investindo') {
     const contato = e.contato || (T > e.inicio && fatos.some((f) => f.tipo === 'choque' && f.tick >= e.inicio));

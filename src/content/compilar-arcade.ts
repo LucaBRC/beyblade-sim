@@ -6,8 +6,10 @@ import { resolver } from './carregar.ts';
 import { sen } from '../core/trig/index.ts';
 import type { Dados } from './carregar.ts';
 import type { BeySpec } from '../sim/bey-spec.ts';
+import { compilarForca, type ForcaDoLancamento } from './compilar-lancador.ts'; // claude---(lancamento-forca)
 import { perdaPassiva, SEM_ARCADE, type ImaCentro, type RegrasArcade } from '../sim/arcade.ts'; // claude---(arcade-regras) perdaPassiva, SEM_ARCADE
 export { oficinaLigada } from './oficina-ligada.ts'; // claude---(oficina-tela) o toggle da Oficina mora em data/arcade.ts (o catálogo o resolve por aqui); a rodada não o lê
+export { partidaLigada, serieLigada, relogioDaPartida } from './partida-ligada.ts'; // claude---(batalha-serie-relogio) os toggles da série e do relógio (data/arcade.ts, grupo partida); a rodada não os lê
 
 export { compilarParamsAtributos } from './atributos-arcade.ts'; // claude---(arcade-regras) para o catálogo (parametros.ts)
 
@@ -18,6 +20,8 @@ export interface ArcadeDaBatalha {
   readonly escalaAr: number;
   /** claude---(arcade-feel) segundos de sim por segundo real na tela (não é física: o laço da visão, main.ts); 1 = tempo real */
   readonly velocidade: number;
+  /** claude---(lancamento-forca) a força do lançamento (toggle em teste `arcade.lancador.ligado`); ausente = desligada (como antes: força 1, mesmo JSON e hash). Vai no replay junto com o resto */
+  readonly lancador?: ForcaDoLancamento;
 }
 
 export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: SEM_ARCADE, escalaAr: 1, velocidade: 1 }; // claude---(arcade-feel) claude---(arcade-regras) SEM_ARCADE
@@ -51,11 +55,18 @@ function modeloDosStatus(dados: Dados): number {
   return g ? Math.round(resolver(g, 'arcade.status.modelo', dados.tuning)) : 0;
 }
 
+/** claude---(balanceamento-diag) toggle `arcade.status.handicapMassa` (β em [0, 4]): o handicap de massa no dano. 0 = ausente no objeto das regras */
+function handicapDeMassa(dados: Dados): number {
+  const g = dados.arcade?.status?.handicapMassa;
+  return g ? resolver(g, 'arcade.status.handicapMassa', dados.tuning) : 0;
+}
+
 /** Chaves do tuning: `arcade.choque.forca` (N), `arcade.giro.ar`, `.ponta` e `.pancada`, `arcade.estabilidade.firmeza` (1/s), `arcade.ponta.tracao`, `arcade.jogo.velocidade`.
  * Sem o arquivo ou o campo: neutro. */
 export function compilarArcade(dados: Dados): ArcadeDaBatalha {
   const a = dados.arcade;
   if (!a) return ARCADE_NEUTRO;
+  const forca = compilarForca(dados); // claude---(lancamento-forca)
   return {
     regras: {
       forcaChoque: a.choque ? resolver(a.choque.forca, 'arcade.choque.forca', dados.tuning) : null,
@@ -72,13 +83,16 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       atracao: a.atracao ? resolver(a.atracao.forca, 'arcade.atracao.forca', dados.tuning) : null,
       imaCentro: ima(dados), // claude---(ima-centro)
       ...(modeloDosStatus(dados) > 0 ? { statusModelo: modeloDosStatus(dados) } : {}), // claude---(arcade-status) só ligado: desligado, o objeto é o de antes
+      ...(handicapDeMassa(dados) > 0 ? { handicapMassa: handicapDeMassa(dados) } : {}), // claude---(balanceamento-diag) só ligado
       ...(soPrimeiro(dados) ? { soPrimeiroChoque: true } : {}), // claude---(teto-primeiro-choque) só ligado: desligado, o objeto é o de antes
       corpos: null,
+      ...(a.giro?.parede && resolver(a.giro.parede, 'arcade.giro.parede', dados.tuning) >= 0.5 ? { giroParede: true } : {}), // claude---(perda-de-giro) toggle: só entra no objeto ligado
       ...(a.giro?.conservar && resolver(a.giro.conservar, 'arcade.giro.conservar', dados.tuning) >= 0.5 ? { conservarEnergia: true } : {}), // claude---(ganho-giro) toggle: só entra no objeto ligado
       ...(a.estabilidade?.folga ? { senFolga: senDosGraus(resolver(a.estabilidade.folga, 'arcade.estabilidade.folga', dados.tuning)) } : {}), // claude---(cambaleio-folga) só com a regra no data
     },
     escalaAr: a.giro ? resolver(a.giro.ar, 'arcade.giro.ar', dados.tuning) : 1,
     velocidade: a.jogo ? resolver(a.jogo.velocidade, 'arcade.jogo.velocidade', dados.tuning) : 1, // claude---(arcade-feel)
+    ...(forca.ligado ? { lancador: forca } : {}), // claude---(lancamento-forca)
   };
 }
 
