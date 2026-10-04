@@ -29,7 +29,7 @@ const ro = todos.filter((m) => m.fim === 'ring-out');
 const desde = ro.map((m) => { const x = golpes(m); return x.length ? m.duracao - x[x.length - 1]! : NaN; }).filter((x) => !Number.isNaN(x));
 console.log(`ring-out: ${pct(desde.filter((x) => x < 1).length, desde.length)} saem < 1 s depois do último golpe (p50 ${f1(q(desde, 0.5))} s); ${pct(ro.filter((m) => { const x = golpes(m); return x.length && m.duracao - x[0]! < 2; }).length, ro.length)} saem < 2 s depois do 1º golpe; antes dos 3 s de duelo: ${pct(ro.filter((m) => m.duracao < 3).length, ro.length)}`);
 const so = todos.filter((m) => m.fim === 'sleep-out'), sg = so.map(golpes);
-console.log(`sleep-out: golpes antes do fim p50 ${q(sg.map((x) => x.length), 0.5)}; último golpe a ${f1(q(sg.filter((x) => x.length).map((x, i) => so[i]!.duracao - x[x.length - 1]!), 0.5))} s do fim (p50); sem nenhum golpe ${pct(sg.filter((x) => !x.length).length, so.length)}`);
+console.log(`sleep-out: golpes antes do fim p50 ${q(sg.map((x) => x.length), 0.5)}; último golpe a ${f1(q(sg.flatMap((x, i) => (x.length ? [so[i]!.duracao - x[x.length - 1]!] : [])), 0.5))} s do fim (p50); sem nenhum golpe ${pct(sg.filter((x) => !x.length).length, so.length)}`);
 
 // liderança: a barra de giro (ω ÷ ω do começo) de cada lado, com histerese de 5 pontos
 const lider = (m: Medida, i: number): number => (m.barra[i]![0] - m.barra[i]![1]);

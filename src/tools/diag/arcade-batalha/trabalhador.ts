@@ -1,5 +1,5 @@
 // claude---(arcade-batalha)
-// Filho do medir.ts: node trabalhador.ts <fatia> <de> <sementes> <estadios,..> — imprime JSON de Medida[] da sua fatia.
+// Filho do medir.ts: node trabalhador.ts <fatia> <de> <sementes> <estadios,..> [golpes] — imprime JSON de Medida[] da sua fatia.
 // Pares: 10 de referência no BB-10; nos outros estádios só os 4 primeiros (custo).
 import { carregarDadosNode } from '../../node/carregar-dados.ts';
 import { criarContexto } from '../../visao/batalha.ts';
@@ -13,13 +13,16 @@ export const PARES: readonly [string, string][] = [
   ['wing-pegasis-90wf', 'dark-bull-h145sd'],
 ];
 const [fatia, de, sementes, estadios] = [Number(process.argv[2]), Number(process.argv[3]), Number(process.argv[4]), process.argv[5]!.split(',')];
+const comGolpes = process.argv[6] === 'golpes';
+const escalaOmega = Number(process.env.ESCALA_OMEGA ?? '1'); // multiplica o giro do lançador dos dois lados (a "força" do lançamento)
 const dados = await carregarDadosNode();
 const jobs: [string, string, string, number][] = [];
 for (const est of estadios) for (const [a, b] of est === 'bb10' ? PARES : PARES.slice(0, 4)) for (let s = 1; s <= sementes; s++) jobs.push([est, s % 2 === 0 ? b : a, s % 2 === 0 ? a : b, s * 7919]);
 const saida: Medida[] = [];
 jobs.forEach(([est, a, b, s], k) => {
   if (k % de !== fatia) return;
-  const ctx = est === 'bb10' ? criarContexto(dados, 'bb10') : contextoDoEstadio(dados, est);
-  saida.push(medirDuelo(ctx, dados, a, b, est, s));
+  const base = est === 'bb10' ? criarContexto(dados, 'bb10') : contextoDoEstadio(dados, est);
+  const ctx = { ...base, omegaLancador: base.omegaLancador * escalaOmega };
+  saida.push(medirDuelo(ctx, dados, a, b, est, s, comGolpes));
 });
 process.stdout.write(JSON.stringify(saida));

@@ -26,8 +26,9 @@ export interface Medida {
   readonly omega0: readonly [number, number];
 }
 
-export function medirDuelo(ctx: Contexto, dados: Dados, a: string, b: string, estadio: string, semente: number): Medida {
-  const r = novaRodada(ctx, a, b, semente, compilarArcade(dados));
+export function medirDuelo(ctx: Contexto, dados: Dados, a: string, b: string, estadio: string, semente: number, comGolpes = false): Medida {
+  // comGolpes: a CPU joga os dois lados com a Investida ligada (o padrão do jogo não tem golpe nenhum: controles.investida.ligado = 0)
+  const r = comGolpes ? novaRodada(ctx, a, b, semente, compilarArcade(dados), [], undefined, [true, true], true, { investida: true, cpu: true }) : novaRodada(ctx, a, b, semente, compilarArcade(dados));
   const teto = TETO_S / DT, cada = Math.round(PASSO_S / DT);
   const barra: [number, number][] = [], choques: number[] = [], impulsos: [number, number, number, number, number][] = [];
   let o0: [number, number] = [0, 0];
