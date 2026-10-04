@@ -9,6 +9,7 @@ import type { ContatoImpulso, GanchosLaco } from './impulsos.ts';
 import { perdaPassiva, type RegrasArcade } from './arcade.ts'; // claude---(arcade-regras) perdaPassiva
 import { energiaTotal, limitarDevolucao } from './arcade-conservar.ts'; // claude---(ganho-giro)
 import { fatoresDe, NEUTRO, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)
+import { modeloStatus } from './arcade-status.ts'; // claude---(arcade-status)
 
 /** Força do choque: os pontos do par [inicio, fim da lista) dividem um orçamento de F·dt no passo (o objeto `tetoPar`
  * é o mesmo para todos; cada ponto só pega o que os outros deixaram, na passada normal de impulsos.ts). */
@@ -40,6 +41,8 @@ export function tracionarPonta(k: ContatoImpulso, regras: RegrasArcade, golpe = 
 // claude---(arcade-regras) a ponta por corpo: giroPonta·perdaPassiva(i) (hp e STA), até 1; sem corpos nem hp, o giroPonta de antes
 export function ganchosDeGiro(regras: RegrasArcade, corpos: readonly Corpo[] = [], golpes?: EstadoGolpes, tick = 0): Pick<GanchosLaco, 'depois'> {
   const { giroPonta, giroPancada: pancada } = regras;
+  const status = modeloStatus(regras) > 0; // claude---(arcade-status) com o modelo: o Δv de cada corpo antes do solver (o recuo, aplicarDano) e a batida sem ATK/DEF
+  if (status && golpes) corpos.forEach((c, i) => { golpes.antes[i] = c.v; });
   const g = golpes?.usou ? golpes : null; // claude---(controles-manuais) só depois do 1º golpe: antes, a conta é a de sempre
   const fator = (c: Corpo) => (g ? fatoresDe(g, corpos.indexOf(c), tick) : NEUTRO);
   const porCorpo = regras.hp !== null || regras.corpos !== null || g !== null;
@@ -48,7 +51,7 @@ export function ganchosDeGiro(regras: RegrasArcade, corpos: readonly Corpo[] = [
   // a batida por corpo: giroPancada·ATK do outro/DEF próprio, até 1 (o ataque faz a perda física da batida assimétrica também)
   const at = regras.corpos;
   const batida = (c: Corpo, outro: Corpo): number | null => {
-    if (!at && !g) return pancada;
+    if ((!at && !g) || status) return pancada; // claude---(arcade-status) ATK/DEF já agem no dano e no recuo: contar de novo na batida física é a dupla contagem
     const a = at?.[corpos.indexOf(outro)], d = at?.[corpos.indexOf(c)]; // claude---(controles-manuais) o ATK e a DEF do golpe
     return Math.min(1, ((pancada ?? 1) * (a?.atk ?? 1) * fator(outro).ataque) / ((d?.def ?? 1) * fator(c).defesa));
   };

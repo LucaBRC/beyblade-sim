@@ -119,6 +119,12 @@ export default {
     // m/s: velocidade tangencial que dobra a força (o que segura o bey correndo na borda sem frear quem está no meio).
     vReferencia: faixa(0.3, 3, fonte('design', 'arcade: a força cresce com a velocidade em volta do centro', 'o L-Drago corre a 1,4–1,9 m/s na borda')),
   },
+  // claude---(arcade-status) TOGGLE em teste (04-10-2026), desligado: o modelo dos status ATK/DEF/STA/SPD (src/sim/arcade-status.ts).
+  // 0 = hoje; 1 = razão ATK/DEF contada uma vez (dano e recuo), STA só pelo ajuste do dono; 2 = parcela do impulso 2·ATK/(ATK+DEF),
+  // STA = a vida em s, ATK sem o termo da ponta. Em 1 e 2 o SPD (da ponta) liga a marcha. 3 e 4 existem só no documento.
+  status: {
+    modelo: faixa(0, 2, fonte('design', 'toggle em teste (04-10-2026): 0 = hoje; 1 e 2 = os protótipos dos status', 'medida: docs/agentes/nuvem/arcade-status-resultado.md')),
+  },
   // ATK, DEF e STA das peças (fórmula no cabeçalho de src/content/atributos-arcade.ts). Cada bruto vai em linha reta da
   // âncora base (→ piso) à topo (→ teto); as âncoras saíram do elenco de 03-10-2026 (tabela: npm run arcade:elenco), para os
   // beys caberem em 0,6–1,6 e o tipo oficial aparecer. O tipo é só um empurrão: o resto vem das peças.

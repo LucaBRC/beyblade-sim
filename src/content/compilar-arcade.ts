@@ -44,6 +44,12 @@ function soPrimeiro(dados: Dados): boolean {
   return g ? resolver(g, 'arcade.choque.soPrimeiro', dados.tuning) >= 0.5 : false;
 }
 
+/** claude---(arcade-status) toggle `arcade.status.modelo` (0, 1 ou 2): o modelo dos status. Resolve a chave mesmo desligado (o catálogo); 0 = ausente no objeto das regras */
+function modeloDosStatus(dados: Dados): number {
+  const g = dados.arcade?.status?.modelo;
+  return g ? Math.round(resolver(g, 'arcade.status.modelo', dados.tuning)) : 0;
+}
+
 /** Chaves do tuning: `arcade.choque.forca` (N), `arcade.giro.ar`, `.ponta` e `.pancada`, `arcade.estabilidade.firmeza` (1/s), `arcade.ponta.tracao`, `arcade.jogo.velocidade`.
  * Sem o arquivo ou o campo: neutro. */
 export function compilarArcade(dados: Dados): ArcadeDaBatalha {
@@ -64,6 +70,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       danoRampa: a.dano ? resolver(a.dano.rampa, 'arcade.dano.rampa', dados.tuning) : null,
       atracao: a.atracao ? resolver(a.atracao.forca, 'arcade.atracao.forca', dados.tuning) : null,
       imaCentro: ima(dados), // claude---(ima-centro)
+      ...(modeloDosStatus(dados) > 0 ? { statusModelo: modeloDosStatus(dados) } : {}), // claude---(arcade-status) só ligado: desligado, o objeto é o de antes
       ...(soPrimeiro(dados) ? { soPrimeiroChoque: true } : {}), // claude---(teto-primeiro-choque) só ligado: desligado, o objeto é o de antes
       corpos: null,
       ...(a.giro?.conservar && resolver(a.giro.conservar, 'arcade.giro.conservar', dados.tuning) >= 0.5 ? { conservarEnergia: true } : {}), // claude---(ganho-giro) toggle: só entra no objeto ligado
