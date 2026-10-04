@@ -9,7 +9,9 @@ import { aceleracaoDoIma } from '../../src/sim/arcade-ima.ts';
 import { criarChaoPlano } from '../../src/sim/chao.ts';
 import { criarMundo, enfileirar, hashMundo, passo, DT } from '../../src/sim/mundo.ts';
 
-const dados = await carregarDadosNode();
+// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo 0
+const padrao = await carregarDadosNode();
+const dados = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } };
 const arena = compilarArena('bb10', dados);
 const R = arena.raioFora;
 const ima: ImaCentro = { aceleracao: 8, inicio: 0.6, vReferencia: 1 };

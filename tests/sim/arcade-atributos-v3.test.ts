@@ -9,7 +9,9 @@ import { coiceStatus, modeloStatus, razaoDano } from '../../src/sim/arcade-statu
 import { rodarReplay, type Replay } from '../../src/tools/replay.ts';
 import { choqueControlado } from './arcade-dano-cena.ts';
 
-const dados = await carregarDadosNode();
+// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo 0
+const padrao = await carregarDadosNode();
+const dados = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } };
 it('v3 desligado preserva objeto, hash e os 20 checkpoints do replay Arcade gravado', () => {
   expect(compilarArcade(dados).regras).not.toHaveProperty('atributosV3');
   const a = arcadeDaRodada(dados, compilarArcade(dados), ['storm-pegasus-105rf', 'flame-libra-t125es']);
