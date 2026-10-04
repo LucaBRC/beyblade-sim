@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **767** parâmetros (beys 429, materiais 30, estadio 222, fisica 5, regras 3, vfx 9, arcade 69).
+Total: **768** parâmetros (beys 429, materiais 30, estadio 222, fisica 5, regras 3, vfx 9, arcade 70).
 
 ## Beys e peças
 
@@ -784,6 +784,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.ponta.tracao` | 1 | – | — | [0.5, 2] | design: arcade: a ponta agarra mais o chão (pedido dele em 03-10-2026: anda devagar) | `data/arcade.ts` | sim, com tuning |
 | `arcade.vida.hp` | 1 | – | — | [1, 3] | design: arcade: mais HP para os beys (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `controles.barra.enchePorSegundo` | 0.2 | 1/s | — | [0.1, 0.4] | design: beyblade-arena: constants.ts METER_GAIN_PER_SECOND | `data/controles.ts` | sim, com tuning |
+| `controles.barra.inicial` | 0.5 | – | — | [0, 1] | design: escolha de design (04-10-2026): o arena começa com a barra vazia | `data/controles.ts` | sim, com tuning |
 | `controles.barra.porBatida` | 0.11 | – | — | [0.05, 0.2] | design: beyblade-arena: constants.ts METER_GAIN_PER_HIT | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.ataque` | 0.35 | – | — | [0.1, 1] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.atrito` | 2.2 | – | — | [1, 4] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |
@@ -825,7 +826,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (276).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (277).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -1067,6 +1068,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.ponta.tracao` | 1 | – | — | [0.5, 2] | design: arcade: a ponta agarra mais o chão (pedido dele em 03-10-2026: anda devagar) | `data/arcade.ts` | sim, com tuning |
 | `arcade.vida.hp` | 1 | – | — | [1, 3] | design: arcade: mais HP para os beys (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `controles.barra.enchePorSegundo` | 0.2 | 1/s | — | [0.1, 0.4] | design: beyblade-arena: constants.ts METER_GAIN_PER_SECOND | `data/controles.ts` | sim, com tuning |
+| `controles.barra.inicial` | 0.5 | – | — | [0, 1] | design: escolha de design (04-10-2026): o arena começa com a barra vazia | `data/controles.ts` | sim, com tuning |
 | `controles.barra.porBatida` | 0.11 | – | — | [0.05, 0.2] | design: beyblade-arena: constants.ts METER_GAIN_PER_HIT | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.ataque` | 0.35 | – | — | [0.1, 1] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.atrito` | 2.2 | – | — | [1, 4] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |

@@ -2,6 +2,7 @@
 // Valores de partida dos golpes manuais (data/controles.ts): o beyblade-arena em SI (o painel F1 salva aqui). Precisam estar dentro
 // das faixas de data/controles.ts. Sem estas chaves, o meio da faixa.
 export default {
+  'controles.barra.inicial': 0.5,
   'controles.barra.enchePorSegundo': 0.2,
   'controles.barra.porBatida': 0.11,
   'controles.investida.custo': 1,

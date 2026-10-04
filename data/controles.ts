@@ -12,6 +12,7 @@ const IN = 'constants.ts MOVES.charge', BL = 'constants.ts MOVES.block', DE = 'c
 
 export default {
   barra: {
+    inicial: faixa(0, 1, fonte('design', 'escolha de design (04-10-2026): o arena começa com a barra vazia', 'medido: as rodadas daqui acabam em 4–12 s e a Investida (custo 1,0) levaria 5 s com a barra vazia; com 0,5, Bloqueio e Desvio saem logo e a Investida aos 2,5 s')),
     enchePorSegundo: faixa(0.1, 0.4, arena('constants.ts METER_GAIN_PER_SECOND', '0,20 por s: sem batidas, a Investida (custo 1) sai a cada ~5 s')),
     porBatida: faixa(0.05, 0.2, arena('constants.ts METER_GAIN_PER_HIT', '0,11 por batida, repartido pela parcela de agressor (o agressor ganha até 1,5×)')),
   },

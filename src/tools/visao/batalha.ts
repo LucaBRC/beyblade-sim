@@ -28,6 +28,8 @@ import { criarMundo, enfileirar, passo, DT } from '../../sim/mundo.ts';
 import type { Mundo } from '../../sim/mundo.ts';
 import { lancamento, perturbar } from '../bancada/lancamentos.ts';
 import { criarPrng } from '../../core/prng.ts';
+import { criarControlador } from '../controles/controlador.ts'; // claude---(controles-manuais)
+import type { Controlador } from '../controles/controlador.ts';
 
 export interface Contexto {
   readonly dados: Dados;
@@ -52,6 +54,8 @@ export interface Rodada {
   resultado: ResultadoRodada | null;
   /** claude---(arcade-feel) segundos de sim por segundo real (arcade.jogo.velocidade); ausente = 1 (o replay) */
   readonly velocidade?: number;
+  /** claude---(controles-manuais) os golpes manuais (Z X D e Num 1 2 3, e a CPU): só a rodada ao vivo no modo Arcade; o replay não tem */
+  readonly controle?: Controlador;
 }
 
 // claude---(vfx) o choque leva o que o VFX precisa dos fatos: impulso, materiais e os corpos
@@ -83,6 +87,7 @@ export function criarContexto(dados: Dados, estadio = 'bb10'): Contexto {
 export function novaRodada(
   ctx: Contexto, vermelho: string, azul: string, semente: number, arcade: ArcadeDaBatalha = compilarArcade(ctx.dados),
   modos: readonly [string?, string?] = [], // claude---(sistema-4d) o modo de cada lado (K)
+  cpu?: readonly [boolean, boolean], // claude---(controles-manuais) que lados a CPU joga (os golpes); ausente = sem golpes (testes, bancada)
 ): Rodada {
   // claude---(arcade-choque) só a batalha liga a camada arcade (data/arcade.ts); o replay roda a física pura
   // claude---(firmeza-eixo) os atributos ATK/DEF/STA de cada lado (com o modo 4D): sem isto a batalha ao vivo rodava com
@@ -94,13 +99,16 @@ export function novaRodada(
   specs.forEach((spec, lado) =>
     enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }),
   );
-  return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade }; // claude---(vfx) claude---(arcade-feel)
+  const controle = cpu ? criarControlador(ctx.dados, arcade.regras, semente, cpu) : null; // claude---(controles-manuais) null fora do modo Arcade
+  return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade, ...(controle ? { controle } : {}) }; // claude---(vfx) claude---(arcade-feel)
 }
 
 /** Avança um tick. Devolve os choques do tick (o ponto é recalculado logo depois do passo). */
 export function avancar(r: Rodada, ctx: Contexto): Choque[] {
   const { mundo } = r;
+  if (r.controle && !r.resultado) r.controle.antes(mundo); // claude---(controles-manuais) os golpes entram na fila no tick do mundo, antes do passo
   const fatos = passo(mundo);
+  r.controle?.depois(fatos); // claude---(controles-manuais)
   r.ultimos = fatos; // claude---(vfx)
   for (const f of fatos) if (f.tipo !== 'contato') r.fatos.push(f);
   const choques: Choque[] = [];

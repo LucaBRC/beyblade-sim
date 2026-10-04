@@ -67,6 +67,12 @@ export function fatoresDe(g: EstadoGolpes, i: number, tick: number): FatoresGolp
   return { ataque: j.ataque, defesa: j.defesa, coice: j.coice, atrito: j.atrito, giroPonta: j.giroPonta, devolve: j.devolve * perfeito };
 }
 
+/** O golpe com janela aberta no corpo i neste tick, ou null (para o game e o HUD). */
+export function golpeAtivo(g: EstadoGolpes, i: number, tick: number): NomeGolpe | null {
+  const j = g.janelas[i];
+  return j && tick >= j.inicio && tick < j.fim ? j.golpe : null;
+}
+
 /** Antes do solver: fecha as janelas vencidas e guarda a velocidade de quem tem janela (barato: sem golpe, nada). */
 export function prepararGolpes(g: EstadoGolpes, corpos: readonly Corpo[], tick: number): void {
   if (!g.usou) return;
