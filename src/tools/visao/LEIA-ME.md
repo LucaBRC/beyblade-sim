@@ -24,7 +24,7 @@ depuração e vitrine: **só lê o sim, nunca escreve nele**. Roda com `npm run 
 
 Teclas: **Espaço** pausa · **R** relança (semente nova) · **Shift+R** repete a semente · **1–9** bey vermelho · **Shift+1–9** bey azul
 (na ordem alfabética dos ids de `data/beys/`) · **L** câmera lenta (×0,1) · **M** modelo `.glb` ou contorno da física · **C** marcas de choque ·
-**E** cicla BB-10 → lab-padrao → demais laboratórios carregados → BB-10 · **F1** painel de parâmetros · **J** janela dos botões arcade (`canal-arcade.ts`) · **B** preset Arcade ↔ Realista (vale na próxima rodada; da física pura vai ao Realista) <!-- claude---(preset-realista) --> · **F2** janela de ajustes (`canal-ajustes.ts`) <!-- claude---(ajustes) --> ·
+**E** cicla BB-10 → lab-padrao → estádios do acervo → BB-10 · **F1** painel de parâmetros · **J** janela dos botões arcade (`canal-arcade.ts`) · **B** preset Arcade ↔ Realista (vale na próxima rodada; da física pura vai ao Realista) <!-- claude---(preset-realista) --> · **F2** janela de ajustes (`canal-ajustes.ts`) <!-- claude---(ajustes) --> ·
 **V**, **Q**, **I** efeitos (ver `vfx/LEIA-ME.md`) · **O** câmera viva (look de impacto, `impacto/`) · **T** fonte do rastro · **G** giro visual × ângulo verdadeiro · **N** mudo, **-** e **=** volume (ver `sfx/LEIA-ME.md`).
 <!-- claude---(arenas-codex) claude---(main-enxuto) claude---(janela-arcade) as teclas saíram do cabeçalho do main.ts -->
 **K** / **Shift+K** cicla o modo do bey vermelho / azul (4D: frame e ponta; dual-spin: o lado) e relança com a mesma semente; o nome do modo
@@ -37,7 +37,7 @@ Com a pausa ligada, **.** avança 1 tick e **Shift+.** avança 10 (na batalha e 
 
 <!-- claude---(arenas-codex) -->
 Parâmetros de URL: `?semente=N` (repete uma rodada), `?modo=contorno`, `?painel=1` (painel F1 já aberto), `?estadio=lab` (alias de `lab-padrao`)
-ou `?estadio=<id>` (ex.: `lab-stamina`; id desconhecido abre BB-10). Só no `lab-padrao` valem os sliders
+ou `?estadio=<id>` (ex.: `estadio-ikpoo-modular`; id desconhecido abre BB-10). Só no `lab-padrao` valem os sliders
 (`?altura=45&inclinacao=90&aberturas=3&largura=16&raio=300&crista=1`, em mm e graus). `?replay=<nome>` abre um replay gravado (abaixo).
 <!-- claude---(selecao-hud) --> `?a=<id>&b=<id>` escolhe o par (ids de `data/beys`; os dois válidos pulam a seleção, id inválido é ignorado),
 `?selecao=1` abre a seleção mesmo com o par, `?comparar=1` abre já na comparação (Tab), `?tecnico=1` abre com o texto técnico (H) à vista.
@@ -90,7 +90,7 @@ nome passa por `^[a-z0-9/-]+$` antes do `fetch('/tests/replays/<nome>.json')`: o
 
 <!-- claude---(arenas-codex) -->
 A tecla **E** percorre `bb10`, `lab-padrao` e os outros ids na ordem de `dados.laboratorios` (carga ordenada por arquivo).
-Hoje: `bb10` → `lab-padrao` → `lab-ataque` → `lab-blocos` → `lab-compacta` → `lab-crista-dupla` → `lab-stamina` → `bb10`.
+Hoje: `bb10` → `lab-padrao` → `estadio-cardavid3234` → `estadio-ikpoo-modular` → `bb10` (só o laboratório padrão ficou; os outros cinco `lab-*` foram apagados em 04-10-2026).
 O HUD mostra o nome do dado, altura da parede, número de saídas e raio do piso nas arenas novas.
 No `lab-padrao` aparece o painel de sliders de `lab/painel.ts` (altura e inclinação da parede, número e largura das aberturas, raio do piso, **caixa da crista**
 liga/desliga, semente). Mexer num slider recompila o estádio e relança com a mesma semente. A caixa da crista tira a crista de `lab-padrao` (`?crista=0`).

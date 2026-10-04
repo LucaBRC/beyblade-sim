@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **729** parâmetros (beys 429, materiais 30, estadio 222, fisica 5, regras 3, vfx 9, arcade 31).
+Total: **582** parâmetros (beys 429, materiais 30, estadio 75, fisica 5, regras 3, vfx 9, arcade 31).
 
 ## Beys e peças
 
@@ -511,7 +511,8 @@ Escala, margem de saída, Tornado Ridge e contato do contorno com a tigela (`dat
 | `estadios.estadio-cardavid3234.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/estadio-cardavid3234.ts` | sim |
 | `estadios.estadio-cardavid3234.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/estadio-cardavid3234.ts` | sim |
 | `estadios.estadio-cardavid3234.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/estadio-cardavid3234.ts` | sim |
-| `estadios.estadio-cardavid3234.escala` | 1 | – | — | — | stl: acervo/modelagem/estadio-cardavid3234/ficha.json | `data/estadios/estadio-cardavid3234.ts` | não |
+| `estadios.estadio-cardavid3234.escala` | 1.8 | – | — | — | stl: acervo/modelagem/estadio-cardavid3234/ficha.json; fator de design pedido pelo dono, 04-10-2026: "são muito pequenos" | `data/estadios/estadio-cardavid3234.ts` | não |
+| `estadios.estadio-cardavid3234.escalaAltura` | 1.25 | – | — | — | stl: acervo/modelagem/estadio-cardavid3234/ficha.json; fator de design pedido pelo dono, 04-10-2026: "mais inclinados" | `data/estadios/estadio-cardavid3234.ts` | não |
 | `estadios.estadio-cardavid3234.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/estadio-cardavid3234.ts` | sim |
 | `estadios.estadio-ikpoo-modular.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/estadio-ikpoo-modular.ts` | sim |
 | `estadios.estadio-ikpoo-modular.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/estadio-ikpoo-modular.ts` | sim |
@@ -521,135 +522,9 @@ Escala, margem de saída, Tornado Ridge e contato do contorno com a tigela (`dat
 | `estadios.estadio-ikpoo-modular.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/estadio-ikpoo-modular.ts` | sim |
 | `estadios.estadio-ikpoo-modular.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/estadio-ikpoo-modular.ts` | sim |
 | `estadios.estadio-ikpoo-modular.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/estadio-ikpoo-modular.ts` | sim |
-| `estadios.estadio-ikpoo-modular.escala` | 1 | – | — | — | stl: acervo/modelagem/estadio-ikpoo-modular/ficha.json | `data/estadios/estadio-ikpoo-modular.ts` | não |
+| `estadios.estadio-ikpoo-modular.escala` | 1.85 | – | — | — | stl: acervo/modelagem/estadio-ikpoo-modular/ficha.json; fator de design pedido pelo dono, 04-10-2026: "são muito pequenos" | `data/estadios/estadio-ikpoo-modular.ts` | não |
+| `estadios.estadio-ikpoo-modular.escalaAltura` | 1.8 | – | — | — | stl: acervo/modelagem/estadio-ikpoo-modular/ficha.json; fator de design pedido pelo dono, 04-10-2026: "mais inclinados" | `data/estadios/estadio-ikpoo-modular.ts` | não |
 | `estadios.estadio-ikpoo-modular.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/estadio-ikpoo-modular.ts` | sim |
-| `estadios.lab-ataque.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.cristas.0.altura` | 0.001 | m | 1 mm [0.5–1.5] | [0.0005, 0.0015] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.cristas.0.largura` | 0.018 | m | 18 mm [16–20] | [0.016, 0.02] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.cristas.0.raio` | 0.165 | m | 165 mm [160–170] | [0.16, 0.17] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.aberturas.fase` | 0 | rad | 0 ° [0–0] | [0, 0] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.aberturas.largura` | 0.698132 | rad | 40 ° [36–44] | [0.628319, 0.767945] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.aberturas.numero` | 3 | – | — | — | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | não |
-| `estadios.lab-ataque.parede.altura` | 0.02 | m | 20 mm [18–22] | [0.018, 0.022] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.espessura` | 0.01 | m | 10 mm [8–12] | [0.008, 0.012] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.inclinacao` | 1.5708 | rad | 90 ° [90–90] | [1.5708, 1.5708] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.perfil.concordancia` | 0.008 | m | 8 mm [6–10] | [0.006, 0.01] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.perfil.inclinacao` | 0.0698132 | rad | 4 ° [3–5] | [0.0523599, 0.0872665] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.perfil.raioDisco` | 0.05 | m | 50 mm [45–55] | [0.045, 0.055] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.raioPiso` | 0.22 | m | 220 mm [210–230] | [0.21, 0.23] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-blocos.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.altura` | 0.0015 | m | 1.5 mm [1–2] | [0.001, 0.002] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.descida` | 0.014 | m | 14 mm [12–16] | [0.012, 0.016] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.entalhes.0.angulo` | 0.523599 | rad | 30 ° [30–30] | [0.523599, 0.523599] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.entalhes.0.borda` | 0.0698132 | rad | 4 ° [3–5] | [0.0523599, 0.0872665] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.entalhes.0.largura` | 0.279253 | rad | 16 ° [14–18] | [0.244346, 0.314159] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.largura` | 0.008 | m | 8 mm [6–10] | [0.006, 0.01] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.raio` | 0.12 | m | 120 mm [115–125] | [0.115, 0.125] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.subida` | 0.012 | m | 12 mm [10–14] | [0.01, 0.014] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.aberturas.fase` | 0 | rad | 0 ° [0–0] | [0, 0] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.aberturas.largura` | 0.314159 | rad | 18 ° [16–20] | [0.279253, 0.349066] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.aberturas.numero` | 6 | – | — | — | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | não |
-| `estadios.lab-blocos.parede.altura` | 0.024 | m | 24 mm [22–26] | [0.022, 0.026] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.blocos.altura` | 0.045 | m | 45 mm [42–48] | [0.042, 0.048] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.blocos.fase` | 0.523599 | rad | 30 ° [30–30] | [0.523599, 0.523599] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.blocos.largura` | 0.349066 | rad | 20 ° [18–22] | [0.314159, 0.383972] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.blocos.numero` | 6 | – | — | — | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | não |
-| `estadios.lab-blocos.parede.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.espessura` | 0.012 | m | 12 mm [10–14] | [0.01, 0.014] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.inclinacao` | 1.309 | rad | 75 ° [70–80] | [1.22173, 1.39626] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.perfil.concordancia` | 0.008 | m | 8 mm [6–10] | [0.006, 0.01] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.perfil.inclinacao` | 0.0872665 | rad | 5 ° [4–6] | [0.0698132, 0.10472] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.perfil.raioDisco` | 0.045 | m | 45 mm [40–50] | [0.04, 0.05] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.raioPiso` | 0.18 | m | 180 mm [170–190] | [0.17, 0.19] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-compacta.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.aberturas.fase` | 1.0472 | rad | 60 ° [60–60] | [1.0472, 1.0472] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.aberturas.largura` | 0.523599 | rad | 30 ° [28–32] | [0.488692, 0.558505] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.aberturas.numero` | 3 | – | — | — | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | não |
-| `estadios.lab-compacta.parede.altura` | 0.026 | m | 26 mm [24–28] | [0.024, 0.028] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.espessura` | 0.008 | m | 8 mm [6–10] | [0.006, 0.01] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.inclinacao` | 1.5708 | rad | 90 ° [90–90] | [1.5708, 1.5708] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.perfil.concordancia` | 0.012 | m | 12 mm [10–14] | [0.01, 0.014] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.perfil.inclinacao` | 0.139626 | rad | 8 ° [7–9] | [0.122173, 0.15708] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.raioPiso` | 0.115 | m | 115 mm [105–125] | [0.105, 0.125] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-crista-dupla.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.0.altura` | 0.002 | m | 2 mm [1.5–2.5] | [0.0015, 0.0025] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.0.largura` | 0.02 | m | 20 mm [18–22] | [0.018, 0.022] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.0.raio` | 0.14 | m | 140 mm [135–145] | [0.135, 0.145] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.1.altura` | 0.001 | m | 1 mm [0.5–1.5] | [0.0005, 0.0015] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.1.entalhes.0.angulo` | 0 | rad | 0 ° [0–0] | [0, 0] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.1.entalhes.0.borda` | 0.0698132 | rad | 4 ° [3–5] | [0.0523599, 0.0872665] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.1.entalhes.0.largura` | 0.349066 | rad | 20 ° [18–22] | [0.314159, 0.383972] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.1.largura` | 0.016 | m | 16 mm [14–18] | [0.014, 0.018] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.1.raio` | 0.075 | m | 75 mm [70–80] | [0.07, 0.08] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.aberturas.fase` | 1.0472 | rad | 60 ° [60–60] | [1.0472, 1.0472] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.aberturas.largura` | 0.383972 | rad | 22 ° [20–24] | [0.349066, 0.418879] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.aberturas.numero` | 3 | – | — | — | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | não |
-| `estadios.lab-crista-dupla.parede.altura` | 0.03 | m | 30 mm [28–32] | [0.028, 0.032] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.espessura` | 0.012 | m | 12 mm [10–14] | [0.01, 0.014] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.inclinacao` | 1.39626 | rad | 80 ° [75–85] | [1.309, 1.48353] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.perfil.concordancia` | 0.008 | m | 8 mm [6–10] | [0.006, 0.01] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.perfil.inclinacao` | 0.10472 | rad | 6 ° [5–7] | [0.0872665, 0.122173] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.perfil.raioDisco` | 0.035 | m | 35 mm [30–40] | [0.03, 0.04] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.raioPiso` | 0.19 | m | 190 mm [180–200] | [0.18, 0.2] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
 | `estadios.lab-padrao.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-padrao.ts` | sim |
@@ -686,28 +561,6 @@ Escala, margem de saída, Tornado Ridge e contato do contorno com a tigela (`dat
 | `estadios.lab-padrao.perfil.inclinacao` | 0.0523599 | rad | 3 ° [2–4] | [0.0349066, 0.0698132] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.perfil.raioDisco` | 0.08 | m | 80 mm [60–100] | [0.06, 0.1] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.raioPiso` | 0.3 | m | 300 mm [280–320] | [0.28, 0.32] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
-| `estadios.lab-stamina.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.altura` | 0.06 | m | 60 mm [55–65] | [0.055, 0.065] | design: laboratório stamina inspirado no Beystadium Stamina Type | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.espessura` | 0.012 | m | 12 mm [10–14] | [0.01, 0.014] | design: laboratório stamina inspirado no Beystadium Stamina Type | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.inclinacao` | 1.5708 | rad | 90 ° [90–90] | [1.5708, 1.5708] | design: laboratório stamina inspirado no Beystadium Stamina Type | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.perfil.concordancia` | 0.02 | m | 20 mm [18–22] | [0.018, 0.022] | design: laboratório stamina inspirado no Beystadium Stamina Type | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.perfil.inclinacao` | 0.244346 | rad | 14 ° [12–16] | [0.20944, 0.279253] | design: laboratório stamina inspirado no Beystadium Stamina Type | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.raioPiso` | 0.165 | m | 165 mm [155–175] | [0.155, 0.175] | design: laboratório stamina inspirado no Beystadium Stamina Type | `data/estadios/lab-stamina.ts` | sim |
 
 ## Física
 
@@ -787,7 +640,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (238).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (139).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -860,93 +713,6 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `estadios.estadio-ikpoo-modular.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/estadio-ikpoo-modular.ts` | sim |
 | `estadios.estadio-ikpoo-modular.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/estadio-ikpoo-modular.ts` | sim |
 | `estadios.estadio-ikpoo-modular.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/estadio-ikpoo-modular.ts` | sim |
-| `estadios.lab-ataque.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.cristas.0.altura` | 0.001 | m | 1 mm [0.5–1.5] | [0.0005, 0.0015] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.cristas.0.largura` | 0.018 | m | 18 mm [16–20] | [0.016, 0.02] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.cristas.0.raio` | 0.165 | m | 165 mm [160–170] | [0.16, 0.17] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.aberturas.fase` | 0 | rad | 0 ° [0–0] | [0, 0] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.aberturas.largura` | 0.698132 | rad | 40 ° [36–44] | [0.628319, 0.767945] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.aberturas.numero` | 3 | – | — | — | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | não |
-| `estadios.lab-ataque.parede.altura` | 0.02 | m | 20 mm [18–22] | [0.018, 0.022] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.espessura` | 0.01 | m | 10 mm [8–12] | [0.008, 0.012] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.parede.inclinacao` | 1.5708 | rad | 90 ° [90–90] | [1.5708, 1.5708] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.perfil.concordancia` | 0.008 | m | 8 mm [6–10] | [0.006, 0.01] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.perfil.inclinacao` | 0.0698132 | rad | 4 ° [3–5] | [0.0523599, 0.0872665] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.perfil.raioDisco` | 0.05 | m | 50 mm [45–55] | [0.045, 0.055] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-ataque.raioPiso` | 0.22 | m | 220 mm [210–230] | [0.21, 0.23] | design: laboratório de ataque inspirado no BB-10 | `data/estadios/lab-ataque.ts` | sim |
-| `estadios.lab-blocos.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.altura` | 0.0015 | m | 1.5 mm [1–2] | [0.001, 0.002] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.descida` | 0.014 | m | 14 mm [12–16] | [0.012, 0.016] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.entalhes.0.angulo` | 0.523599 | rad | 30 ° [30–30] | [0.523599, 0.523599] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.entalhes.0.borda` | 0.0698132 | rad | 4 ° [3–5] | [0.0523599, 0.0872665] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.entalhes.0.largura` | 0.279253 | rad | 16 ° [14–18] | [0.244346, 0.314159] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.largura` | 0.008 | m | 8 mm [6–10] | [0.006, 0.01] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.raio` | 0.12 | m | 120 mm [115–125] | [0.115, 0.125] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.cristas.0.subida` | 0.012 | m | 12 mm [10–14] | [0.01, 0.014] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.aberturas.fase` | 0 | rad | 0 ° [0–0] | [0, 0] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.aberturas.largura` | 0.314159 | rad | 18 ° [16–20] | [0.279253, 0.349066] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.aberturas.numero` | 6 | – | — | — | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | não |
-| `estadios.lab-blocos.parede.altura` | 0.024 | m | 24 mm [22–26] | [0.022, 0.026] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.blocos.altura` | 0.045 | m | 45 mm [42–48] | [0.042, 0.048] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.blocos.fase` | 0.523599 | rad | 30 ° [30–30] | [0.523599, 0.523599] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.blocos.largura` | 0.349066 | rad | 20 ° [18–22] | [0.314159, 0.383972] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.blocos.numero` | 6 | – | — | — | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | não |
-| `estadios.lab-blocos.parede.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.espessura` | 0.012 | m | 12 mm [10–14] | [0.01, 0.014] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.parede.inclinacao` | 1.309 | rad | 75 ° [70–80] | [1.22173, 1.39626] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.perfil.concordancia` | 0.008 | m | 8 mm [6–10] | [0.006, 0.01] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.perfil.inclinacao` | 0.0872665 | rad | 5 ° [4–6] | [0.0698132, 0.10472] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.perfil.raioDisco` | 0.045 | m | 45 mm [40–50] | [0.04, 0.05] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-blocos.raioPiso` | 0.18 | m | 180 mm [170–190] | [0.17, 0.19] | design: laboratório em blocos inspirado no Beystadium Balance Type | `data/estadios/lab-blocos.ts` | sim |
-| `estadios.lab-compacta.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.aberturas.fase` | 1.0472 | rad | 60 ° [60–60] | [1.0472, 1.0472] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.aberturas.largura` | 0.523599 | rad | 30 ° [28–32] | [0.488692, 0.558505] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.aberturas.numero` | 3 | – | — | — | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | não |
-| `estadios.lab-compacta.parede.altura` | 0.026 | m | 26 mm [24–28] | [0.024, 0.028] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.espessura` | 0.008 | m | 8 mm [6–10] | [0.006, 0.01] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.parede.inclinacao` | 1.5708 | rad | 90 ° [90–90] | [1.5708, 1.5708] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.perfil.concordancia` | 0.012 | m | 12 mm [10–14] | [0.01, 0.014] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.perfil.inclinacao` | 0.139626 | rad | 8 ° [7–9] | [0.122173, 0.15708] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-compacta.raioPiso` | 0.115 | m | 115 mm [105–125] | [0.105, 0.125] | design: laboratório compacto inspirado no Super Attack Type | `data/estadios/lab-compacta.ts` | sim |
-| `estadios.lab-crista-dupla.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.0.altura` | 0.002 | m | 2 mm [1.5–2.5] | [0.0015, 0.0025] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.0.largura` | 0.02 | m | 20 mm [18–22] | [0.018, 0.022] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.0.raio` | 0.14 | m | 140 mm [135–145] | [0.135, 0.145] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.1.altura` | 0.001 | m | 1 mm [0.5–1.5] | [0.0005, 0.0015] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.1.entalhes.0.angulo` | 0 | rad | 0 ° [0–0] | [0, 0] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.1.entalhes.0.borda` | 0.0698132 | rad | 4 ° [3–5] | [0.0523599, 0.0872665] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.1.entalhes.0.largura` | 0.349066 | rad | 20 ° [18–22] | [0.314159, 0.383972] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.1.largura` | 0.016 | m | 16 mm [14–18] | [0.014, 0.018] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.cristas.1.raio` | 0.075 | m | 75 mm [70–80] | [0.07, 0.08] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.aberturas.fase` | 1.0472 | rad | 60 ° [60–60] | [1.0472, 1.0472] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.aberturas.largura` | 0.383972 | rad | 22 ° [20–24] | [0.349066, 0.418879] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.aberturas.numero` | 3 | – | — | — | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | não |
-| `estadios.lab-crista-dupla.parede.altura` | 0.03 | m | 30 mm [28–32] | [0.028, 0.032] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.espessura` | 0.012 | m | 12 mm [10–14] | [0.01, 0.014] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.parede.inclinacao` | 1.39626 | rad | 80 ° [75–85] | [1.309, 1.48353] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.perfil.concordancia` | 0.008 | m | 8 mm [6–10] | [0.006, 0.01] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.perfil.inclinacao` | 0.10472 | rad | 6 ° [5–7] | [0.0872665, 0.122173] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.perfil.raioDisco` | 0.035 | m | 35 mm [30–40] | [0.03, 0.04] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
-| `estadios.lab-crista-dupla.raioPiso` | 0.19 | m | 190 mm [180–200] | [0.18, 0.2] | design: laboratório de crista dupla inspirado no Super Control | `data/estadios/lab-crista-dupla.ts` | sim |
 | `estadios.lab-padrao.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-padrao.ts` | sim |
@@ -973,18 +739,6 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `estadios.lab-padrao.perfil.inclinacao` | 0.0523599 | rad | 3 ° [2–4] | [0.0349066, 0.0698132] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.perfil.raioDisco` | 0.08 | m | 80 mm [60–100] | [0.06, 0.1] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.raioPiso` | 0.3 | m | 300 mm [280–320] | [0.28, 0.32] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
-| `estadios.lab-stamina.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.altura` | 0.06 | m | 60 mm [55–65] | [0.055, 0.065] | design: laboratório stamina inspirado no Beystadium Stamina Type | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.espessura` | 0.012 | m | 12 mm [10–14] | [0.01, 0.014] | design: laboratório stamina inspirado no Beystadium Stamina Type | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.parede.inclinacao` | 1.5708 | rad | 90 ° [90–90] | [1.5708, 1.5708] | design: laboratório stamina inspirado no Beystadium Stamina Type | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.perfil.concordancia` | 0.02 | m | 20 mm [18–22] | [0.018, 0.022] | design: laboratório stamina inspirado no Beystadium Stamina Type | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.perfil.inclinacao` | 0.244346 | rad | 14 ° [12–16] | [0.20944, 0.279253] | design: laboratório stamina inspirado no Beystadium Stamina Type | `data/estadios/lab-stamina.ts` | sim |
-| `estadios.lab-stamina.raioPiso` | 0.165 | m | 165 mm [155–175] | [0.155, 0.175] | design: laboratório stamina inspirado no Beystadium Stamina Type | `data/estadios/lab-stamina.ts` | sim |
 | `fisica.arFormato` | 4.5 | – | — | [1, 8] | design: multiplicador de formato sobre o disco liso (limite inferior) | `data/fisica.ts` | sim, com tuning |
 | `fisica.mesa.largura` | 1.2 | m | 1200 mm [1000–1400] | [1, 1.4] | design: mesa em volta do estádio (decisão do dono, 03-10-2026) | `data/fisica.ts` | sim |
 | `fisica.mesa.profundidade` | 0.8 | m | 800 mm [600–1000] | [0.6, 1] | design: mesa em volta do estádio (decisão do dono, 03-10-2026) | `data/fisica.ts` | sim |
@@ -1033,6 +787,6 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 ## Lacunas
 
 - **Sem fonte** (3): `regras.pontosParaVencer`, `regras.pontosRingOut`, `regras.pontosSleepOut`.
-- **Escolha de jogo sem faixa** (16): `estadios.lab-ataque.parede.aberturas.numero`, `estadios.lab-blocos.parede.aberturas.numero`, `estadios.lab-blocos.parede.blocos.numero`, `estadios.lab-compacta.parede.aberturas.numero`, `estadios.lab-crista-dupla.parede.aberturas.numero`, `estadios.lab-padrao.parede.aberturas.numero`, `estadios.lab-padrao.parede.blocos.numero`, `vfx.deslizamentoMinimoMs`, `vfx.forcaEstadio.forte`, `vfx.forcaEstadio.fortissimo`, `vfx.forcaEstadio.leve`, `vfx.forcaEstadio.medio`, `vfx.impulsoBeyBey.forte`, `vfx.impulsoBeyBey.fortissimo`, `vfx.impulsoBeyBey.leve`, `vfx.impulsoBeyBey.medio`.
+- **Escolha de jogo sem faixa** (11): `estadios.lab-padrao.parede.aberturas.numero`, `estadios.lab-padrao.parede.blocos.numero`, `vfx.deslizamentoMinimoMs`, `vfx.forcaEstadio.forte`, `vfx.forcaEstadio.fortissimo`, `vfx.forcaEstadio.leve`, `vfx.forcaEstadio.medio`, `vfx.impulsoBeyBey.forte`, `vfx.impulsoBeyBey.fortissimo`, `vfx.impulsoBeyBey.leve`, `vfx.impulsoBeyBey.medio`.
 - Medidas únicas (fonte real, sem faixa) não são lacuna: o valor é o medido.
 - Geradas pelo pipeline, fora desta lista: 187 geometrias, 113 contornos, 3 mapa(s) de altura.

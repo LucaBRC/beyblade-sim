@@ -26,6 +26,7 @@ export function compilarEstadio(id: string, dados: Dados): EstadioCompilado {
   if (!grade) throw new Error(`estádio '${id}': alturas '${estadio.alturas}' não existem`);
 
   const k = estadio.escala.si / 1000; // mm → m, com a escala
+  const kh = k * (estadio.escalaAltura?.si ?? 1); // claude---(estadios-ajuste) alturas com o fator vertical (padrão 1: idêntico a k)
   const texto = atob(grade.base64);
   const bytes = new Uint8Array(texto.length);
   for (let i = 0; i < texto.length; i++) bytes[i] = texto.charCodeAt(i);
@@ -54,10 +55,10 @@ export function compilarEstadio(id: string, dados: Dados): EstadioCompilado {
     const x = grade.origemMm + (i % grade.n) * grade.passoMm, z = grade.origemMm + Math.floor(i / grade.n) * grade.passoMm;
     const r = hypot(x, z);
     const relevo = (crista ? relevoRessalto(r, crista) : 0) + (bacia ? relevoBacia(r, bacia) : 0); // claude---(crista-ressalto) claude---(bacia-bb10)
-    alturas[i] = (vista.getUint16(i * 2, true) * grade.unidadeMm + relevo) * k;
+    alturas[i] = (vista.getUint16(i * 2, true) * grade.unidadeMm + relevo) * kh; // claude---(estadios-ajuste)
   }
   return {
     n: grade.n, passo: grade.passoMm * k, origem: grade.origemMm * k, alturas,
-    ...(crista ? { ressalto: { raio: crista.raio * k, altura: crista.altura * k, flancoDentro: crista.flancoDentro * k, flancoFora: crista.flancoFora * k } } : {}), // claude---(crista-normal)
+    ...(crista ? { ressalto: { raio: crista.raio * k, altura: crista.altura * kh, flancoDentro: crista.flancoDentro * k, flancoFora: crista.flancoFora * k } } : {}), // claude---(crista-normal)
   };
 }
