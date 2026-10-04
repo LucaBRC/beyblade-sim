@@ -84,9 +84,9 @@ describe('status: SPD pela ponta e a marcha', () => {
   });
   it('pas: modelo 1 = 1 sem ajuste do dono; modelo 2 faz a vida valer STA × a vida mediana', () => {
     const [a1, a2] = [1, 2].map((m) => arcadeDaRodada(dados, comModelo(m), [P, L]).regras.corpos!);
-    expect(a1.map((c) => c.pas)).toEqual([1, 1]);
+    expect(a1!.map((c) => c.pas)).toEqual([1, 1]);
     const vida = [P, L].map((id) => brutos(compilarBey(id, dados)).vida);
-    a2.forEach((c, i) => expect(c.pas! * c.sta).toBeCloseTo(vida[i]! / k.ancora.sta.mediana, 12));
+    a2!.forEach((c, i) => expect(c.pas! * c.sta).toBeCloseTo(vida[i]! / k.ancora.sta.mediana, 12));
   });
   const andando = (spd: number | undefined, vx: number) => {
     const spec = compilarBey(P, dados);
