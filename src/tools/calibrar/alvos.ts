@@ -3,6 +3,8 @@
 // 'design' são escolhas de jogo (decisão dele em 02-10-2026: "um pouco arcade, com física BOA").
 // Os comportamentos de fidelidade NÃO entram aqui: eles conferem a calibração, não a guiam.
 
+import { ALVOS_PONTAS } from './alvos-pontas.ts'; // claude---(calibrar-pontas)
+
 export type Medida =
   /** tempo até o fim do bey sozinho, lançamento normal, média das sementes, s */
   | 'tempoSolo'
@@ -20,7 +22,7 @@ export interface Alvo {
 
 const PEGASUS = 'storm-pegasus-105rf', LDRAGO = 'meteo-l-drago-lw105lf', LEONE = 'rock-leone-145wb', LIBRA = 'flame-libra-t125es';
 
-export const ALVOS: readonly Alvo[] = [
+export const ALVOS: readonly Alvo[] = [ // claude---(calibrar-pontas) os 4 de referência primeiro, depois ALVOS_PONTAS (alvos-pontas.ts)
   { bey: PEGASUS, medida: 'tempoSolo', min: 20, max: 69, fonte: 'fórum 20–25 s; outra fonte 1:09 (acervo/medicao-video-audio/RELATORIO.md)' },
   { bey: LEONE, medida: 'tempoSolo', min: 150, max: 300, fonte: 'Rock Leone DF145WB ≈ 250 s, confiança baixa (pesquisa-codex/comportamento-e-placares.md)' },
   { bey: LDRAGO, medida: 'tempoSolo', min: 20, max: 69, fonte: 'design: ataque de ponta plana, como o Pegasus' },
@@ -28,6 +30,7 @@ export const ALVOS: readonly Alvo[] = [
   ...[PEGASUS, LDRAGO, LEONE, LIBRA].map((bey) => ({
     bey, medida: 'autoKO' as const, min: 0, max: 0, fonte: 'design: arcade, sozinho no lançamento normal o bey não se elimina',
   })),
+  ...ALVOS_PONTAS,
 ];
 
 /** perda de cada semente em que o bey se eliminou sozinho */

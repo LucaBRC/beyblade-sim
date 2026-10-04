@@ -20,14 +20,14 @@ import { criarPool, criarSerial } from './pool.ts';
 import { executarTarefa } from './tarefa.ts';
 import type { Saida, Tarefa } from './tarefa.ts';
 
-const TODAS = [
+// claude---(calibrar-pontas) as chaves GLOBAIS (ar e atrito do contorno) ficam como estão em calibracao.ts: mexer
+// nelas move os 46 beys de uma vez. A busca anda só nas chaves das pontas dos alvos (atrito, raioGiro e, quando
+// a ponta tem giro interno, atritoInterno). Para recalibrá-las, ponha-as também em CHAVES.
+const GLOBAIS = [
   'fisica.arFormato', // claude---(ar-geometrico)
   'estadios.bb10.contato.metal.atrito', 'estadios.bb10.contato.plastico.atrito', 'estadios.bb10.contato.borracha.atrito',
-  'tips.rf.atrito', 'tips.rf.raioGiro', 'tips.lf.atrito', 'tips.lf.raioGiro',
-  'tips.wb.atrito', 'tips.wb.raioGiro', 'tips.es.atrito', 'tips.es.raioGiro', 'tips.es.atritoInterno',
 ];
 const opc = lerOpcoes(process.argv.slice(2));
-const CHAVES = opc.chaves ?? TODAS;
 
 const dados = await carregarDadosNode();
 if (dados.erros.length) throw new Error(dados.erros.join('\n'));
@@ -50,12 +50,27 @@ function faixaDa(d: Dados, chave: string): { min: number; max: number } {
 
 const beys = [...new Set(ALVOS.map((a) => a.bey))];
 const tipDe = (bey: string) => dados.beys.get(bey)!.pecas.tip;
+// claude---(calibrar-pontas) as chaves em busca: cada ponta dos alvos, na ordem dos alvos
+// (as que cobrem mais beys primeiro, para o orçamento acabar nas de 1 bey; empate: ordem dos alvos)
+const pontasDosAlvos = [...new Set(beys.map(tipDe))].sort((a, b) => beys.filter((x) => tipDe(x) === b).length - beys.filter((x) => tipDe(x) === a).length);
+const CHAVES = opc.chaves ?? pontasDosAlvos.flatMap((id) => {
+  const t = dados.tips.get(id) as unknown as Record<string, { min?: number }>;
+  return ['atrito', 'raioGiro', 'atritoInterno'].filter((c) => t[c]?.min !== undefined).map((c) => `tips.${id}.${c}`);
+});
 const move = (chave: string, bey: string) => !chave.startsWith('tips.') || chave.split('.')[1] === tipDe(bey);
 const medidor = criarMedidor(exec, CHAVES, move, opc.tetoSegundos);
+const padrao = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..', 'data', 'tuning', 'calibracao.ts');
+const saida = opc.saida ? resolve(opc.saida) : padrao;
+/** claude---(calibrar-pontas) grava depois de cada chave: queda no meio da busca não perde o que já foi achado */
+function gravar(tuning: Tuning, perda: number | null): void {
+  const salvas = [...GLOBAIS.filter((c) => !CHAVES.includes(c) && dados.tuning[c] !== undefined), ...CHAVES.filter((c) => tuning[c] !== undefined)];
+  const linhas = salvas.map((c) => `  '${c}': ${tuning[c] ?? dados.tuning[c]},`).join('\n');
+  writeFileSync(saida, `// claude---(calibracao) gerado por npm run calibrar (src/tools/calibrar); não editar à mão.\n// Alvos e fontes: src/tools/calibrar/alvos.ts e alvos-pontas.ts. ${perda === null ? 'PARCIAL (busca em andamento).' : `Perda final: ${perda.toFixed(3)}.`}\nexport default {\n${linhas}\n};\n`);
+}
 
 try {
   const tuning: Tuning = { ...dados.tuning };
-  for (const c of CHAVES) if (tuning[c] === undefined) { const f = faixaDa(dados, c); tuning[c] = f.min > 0 && f.max / f.min > 10 ? Math.sqrt(f.min * f.max) : (f.min + f.max) / 2; }
+  for (const c of CHAVES) if (tuning[c] === undefined) { const f = faixaDa(dados, c); tuning[c] = (f.min + f.max) / 2; } // claude---(calibrar-pontas) o valor que o resolver dá sem tuning: o ponto de partida é o 'antes' real
   const total = () => medidor.perdaDe(beys, tuning);
   escrever(`início: perda ${(await total()).toFixed(3)}`);
   for (let volta = 1; volta <= opc.voltas; volta++) {
@@ -65,6 +80,7 @@ try {
       const { min, max } = faixaDa(dados, chave);
       const r = await secaoAureaAsync((x) => medidor.perdaDe(afetados, { ...tuning, [chave]: x }), min, max, opc.iteracoes, tuning[chave]);
       tuning[chave] = r.x;
+      gravar(tuning, null);
       escrever(`volta ${volta} · ${chave} = ${r.x.toPrecision(4)} (perda dos afetados ${r.perda.toFixed(3)}, total ${(await total()).toFixed(3)})`);
     }
   }
@@ -76,10 +92,7 @@ try {
     escrever(`  ${a.bey} ${a.medida}: ${valor.toFixed(1)} em [${a.min}, ${a.max}] (${m.fins.join(' · ')}) — ${a.fonte}`);
   }
 
-  const padrao = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..', 'data', 'tuning', 'calibracao.ts');
-  const saida = opc.saida ? resolve(opc.saida) : padrao;
-  const linhas = CHAVES.map((c) => `  '${c}': ${tuning[c]},`).join('\n');
-  writeFileSync(saida, `// claude---(calibracao) gerado por npm run calibrar (src/tools/calibrar); não editar à mão.\n// Alvos e fontes: src/tools/calibrar/alvos.ts. Perda final: ${(await total()).toFixed(3)}.\nexport default {\n${linhas}\n};\n`);
+  gravar(tuning, await total());
   escrever(`\ngravado: ${saida}`);
 } finally {
   await exec.fechar();

@@ -2,6 +2,7 @@
 // Opções de linha de comando do calibrador e as constantes de cada modo.
 //   --workers N   threads de medida (padrão: núcleos − 1, mínimo 1; 0 = serial no processo principal)
 //   --rapido      versão reduzida p/ conferência: 1 chave, 2 iterações, teto 30 s (exige --saida)
+//   --voltas N / --iteracoes N   voltas da busca coordenada (padrão 2) e cortes da seção áurea por chave (padrão 6) // claude---(calibrar-pontas)
 //   --saida ARQ   onde gravar o resultado (padrão: data/tuning/calibracao.ts)
 
 import { availableParallelism } from 'node:os';
@@ -26,6 +27,12 @@ export function lerOpcoes(argv: readonly string[]): Opcoes {
     if (v === undefined || v.startsWith('--')) throw new Error(`${nome} pede um valor`);
     return v;
   };
+  const inteiro = (nome: string, padrao: number): number => { // claude---(calibrar-pontas)
+    const v = valor(nome);
+    const n = v === null ? padrao : Number(v);
+    if (!Number.isInteger(n) || n < 1) throw new Error(`${nome} inválido: ${v}`);
+    return n;
+  };
   const rapido = argv.includes('--rapido');
   const saida = valor('--saida');
   if (rapido && !saida) throw new Error('--rapido grava só em --saida <arq>: não sobrescreve data/tuning/calibracao.ts');
@@ -34,5 +41,5 @@ export function lerOpcoes(argv: readonly string[]): Opcoes {
   if (!Number.isInteger(workers) || workers < 0) throw new Error(`--workers inválido: ${w}`);
   return rapido
     ? { workers, rapido, saida, voltas: 2, iteracoes: 2, tetoSegundos: 30, chaves: ['fisica.arFormato'] }
-    : { workers, rapido, saida, voltas: 2, iteracoes: 6, tetoSegundos: TETO_SOLO, chaves: null };
+    : { workers, rapido, saida, voltas: inteiro('--voltas', 2), iteracoes: inteiro('--iteracoes', 6), tetoSegundos: TETO_SOLO, chaves: null }; // claude---(calibrar-pontas)
 }
