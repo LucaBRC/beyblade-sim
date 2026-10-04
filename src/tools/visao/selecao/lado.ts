@@ -2,6 +2,8 @@
 // O painel de um jogador na seleção (mockup selecao-a): foto grande, nome, tipo, giro, peças com massa, massa total,
 // troca de ponta e os modos (clique ou K / Shift+K). Redesenha só quando a escolha ou o modo mudam.
 import { el } from './dom.ts';
+import { chaveAtributos, htmlAtributos } from './atributos.ts'; // claude---(selecao-atributos)
+import type { AtributosDaFicha } from './atributos.ts'; // claude---(selecao-atributos)
 import { NOME_TIPO, num } from './ficha.ts';
 import type { Ficha } from './ficha.ts';
 
@@ -23,8 +25,9 @@ export class PainelJogador {
     });
   }
 
-  mostrar(f: Ficha, foto: string, modo: number): void {
-    const chave = `${f.id}|${modo}|${foto.length}|${f.trocaRpm.join(',')}`;
+  // claude---(selecao-atributos) `atr`: ATK/DEF/STA no modo e com o ajuste (atributos.ts); entram na chave de redesenho
+  mostrar(f: Ficha, foto: string, modo: number, atr: AtributosDaFicha | null = null): void {
+    const chave = `${f.id}|${modo}|${foto.length}|${f.trocaRpm.join(',')}|${chaveAtributos(atr)}`;
     if (chave === this.chave) return;
     this.chave = chave;
     const l = LADO[this.lado];
@@ -39,7 +42,7 @@ export class PainelJogador {
     const modos = f.modos.length === 0 ? '' : `<div class="modos">${f.modos.map((m, i) =>
       `<div data-modo="${i}" class="${i === modo ? 'on' : ''}">${m}</div>`).join('')}</div><div class="kk"><kbd>${l.k}</kbd> ou clique troca o modo</div>`;
     this.raiz.innerHTML = `<div class="tag">${tag}</div><div class="foto"><img alt="" src="${foto}"></div>
-      <div class="nome">${f.nome}<span>${f.combo}</span></div><div class="chips">${chips.join('')}</div>
+      <div class="nome">${f.nome}<span>${f.combo}</span></div><div class="chips">${chips.join('')}</div>${htmlAtributos(atr)}
       <table class="pecas">${pecas}</table>
       <div class="massa"><i>soma das peças de data/parts · altura da roda ${num(f.alturaDaRodaMm)} mm</i><b>${num(f.massaG)}<small> g</small></b></div>
       ${troca}${modos}<div class="pronto">${l.tag} PRONTO!</div>`;

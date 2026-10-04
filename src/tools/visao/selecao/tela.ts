@@ -2,10 +2,12 @@
 // A tela de seleção (mockup selecao-a, com a comparação Tab da C e o rodapé da E): estado do par, do estádio e dos
 // modos, teclado e mouse. Produz um par de `Escolha` (escolha.ts) e o estádio; quem lança é a interface da batalha.
 import type { Dados } from '../../../content/carregar.ts';
+import type { AjusteAtributos } from '../../../content/ajuste-atributos.ts'; // claude---(selecao-atributos)
 import { compilarBey } from '../../../content/compilar-bey.ts';
 import { proximoEstadio } from '../ciclo-estadio.ts';
 import { marcasDeTroca } from '../hud/marcas.ts';
 import type { ModosDaBatalha } from '../modos-visao.ts';
+import { atributosDaFicha } from './atributos.ts'; // claude---(selecao-atributos)
 import { Comparacao } from './comparacao.ts';
 import { el, encaixar } from './dom.ts';
 import { escolhaDoBey } from './escolha.ts';
@@ -27,6 +29,8 @@ export interface LigacaoSelecao {
   readonly estadios: readonly string[];
   readonly modos: ModosDaBatalha;
   readonly historico: Historico;
+  /** claude---(selecao-atributos) o ajuste do dono em vigor (o mesmo que vai para a batalha); ausente = o medido */
+  readonly ajuste?: () => AjusteAtributos | undefined;
   /** LANÇAR: o par [1P, 2P] e o estádio */
   confirmar(par: readonly [Escolha, Escolha], estadio: string): void;
   /** Esc: volta à batalha sem lançar */
@@ -159,10 +163,13 @@ export class TelaSelecao {
 
   private redesenhar(): void {
     const [a, b] = [this.fichaNoModo(0), this.fichaNoModo(1)];
-    this.lados[0].mostrar(a, this.retratos.url(a.id), this.indiceDoModo(0));
-    this.lados[1].mostrar(b, this.retratos.url(b.id), this.indiceDoModo(1));
+    // claude---(selecao-atributos) ATK/DEF/STA no modo de cada lado e com o ajuste: trocar o modo troca os números
+    const modos = this.l.modos.para(this.par), ajuste = this.l.ajuste?.();
+    const atr = [atributosDaFicha(this.l.dados, a.id, modos[0], ajuste), atributosDaFicha(this.l.dados, b.id, modos[1], ajuste)] as const;
+    this.lados[0].mostrar(a, this.retratos.url(a.id), this.indiceDoModo(0), atr[0]);
+    this.lados[1].mostrar(b, this.retratos.url(b.id), this.indiceDoModo(1), atr[1]);
     this.grade.marcar(this.par);
-    if (this.comp.aberta) this.comp.mostrar(a, b, this.retratos, this.nomesDosModos());
+    if (this.comp.aberta) this.comp.mostrar(a, b, this.retratos, this.nomesDosModos(), atr);
     this.rodape.mostrar(this.estadio, this.l.historico.lista);
   }
 }
