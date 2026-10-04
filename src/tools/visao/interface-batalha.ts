@@ -10,6 +10,8 @@ import type { Rodada } from './batalha.ts';
 import { HudNovo } from './hud/hud-tela.ts';
 import type { ModosDaBatalha } from './modos-visao.ts';
 import { escolhaDaUrl, escolhaDoBey } from './selecao/escolha.ts';
+import { PainelGolpes } from './golpes-em-teste.ts'; // claude---(golpes-no-jogo)
+import type { GolpesLigados } from '../controles/controlador.ts';
 import type { Escolha } from './selecao/escolha.ts';
 import type { AcaoAtributo, AjusteDoDono, Atributo } from './selecao/ajuste.ts'; // claude---(painel-j)
 import { Historico } from './selecao/historico.ts';
@@ -55,13 +57,15 @@ export class InterfaceBatalha {
   private pausado = false; // claude---(controles-manuais) os golpes não valem na pausa
   private readonly cpuLados: [boolean, boolean]; // claude---(controles-manuais)
   private cpuTocada = false; // claude---(controles-manuais) apertou Y: vale como ?cpu= explícito (o toggle controles.cpu.ligado não manda mais)
+  private readonly golpesTeste: PainelGolpes; // claude---(golpes-no-jogo) tecla F
 
   constructor(l: LigacaoInterface, busca: URLSearchParams) {
     this.l = l;
     this.busca = busca;
     this.cpuLados = cpuDaUrl(busca.get('cpu')); // claude---(controles-manuais)
     this.hud = new HudNovo(l.limiares);
-    document.body.append(this.hud.raiz, this.transicao.raiz);
+    this.golpesTeste = new PainelGolpes(() => { if (!this.l.replay()) this.l.lancar(true); }); // claude---(golpes-no-jogo) mexeu: a mesma partida de novo
+    document.body.append(this.hud.raiz, this.transicao.raiz, this.golpesTeste.raiz);
     if (busca.get('tecnico') === '1') document.body.classList.add('tecnico');
     [busca.get('a'), busca.get('b')].forEach((v, lado) => {
       const e = escolhaDaUrl(l.dados, v);
@@ -74,6 +78,8 @@ export class InterfaceBatalha {
   cpu(): readonly [boolean, boolean] { return this.cpuLados; }
   /** claude---(controles-manuais) `?cpu=` na URL ou a tecla Y: a CPU joga mesmo com controles.cpu.ligado = 0 */
   cpuExplicita(): boolean { return this.busca.has('cpu') || this.cpuTocada; }
+  /** claude---(golpes-no-jogo) os interruptores do painel F para a próxima rodada */
+  golpes(): GolpesLigados { return this.golpesTeste.ligados(); }
 
   /** Seleção ou transição na frente: a batalha fica pausada e sem teclas. */
   get bloqueia(): boolean { return (this.tela?.aberta ?? false) || this.transicao.ativa; }
@@ -97,6 +103,7 @@ export class InterfaceBatalha {
     const r = this.rodada;
     if (!r) return;
     this.pausado = pausado; // claude---(controles-manuais)
+    if (this.golpesTeste.aberto) this.golpesTeste.avisar(r.controle !== undefined, this.l.replay()); // claude---(golpes-no-jogo)
     if (this.l.hudTexto.textContent !== tecnico) this.l.hudTexto.textContent = tecnico;
     document.body.classList.add('hud-novo');
     const modos = this.l.replay() ? ['', ''] as const : this.l.modos.nomes(this.l.dados, this.par());
@@ -145,6 +152,7 @@ export class InterfaceBatalha {
     if (this.transicao.ativa) return engolir();
     if (this.tela?.aberta) { engolir(); this.tela.tecla(e); return; }
     if (e.code === 'KeyH') { engolir(); document.body.classList.toggle('tecnico'); }
+    else if (e.code === 'KeyF') { engolir(); this.golpesTeste.alternar(); } // claude---(golpes-no-jogo)
     else if ((e.code === 'KeyS' || e.code === 'Escape') && !this.l.replay() && this.rodada) { engolir(); this.abrir(); }
     else if (e.code === TECLA_CPU && this.rodada?.controle) { engolir(); const c = this.rodada.controle.controles; c.definirCpu(1, !c.cpuDo(1)); this.cpuLados[1] = c.cpuDo(1); this.cpuTocada = true; } // claude---(controles-manuais) CPU do 2P
     else if (GOLPES_DAS_TECLAS[e.code] && this.rodada?.controle && !this.pausado && !this.l.replay()) { // claude---(controles-manuais) um golpe manual

@@ -30,7 +30,7 @@ import type { Mundo } from '../../sim/mundo.ts';
 import { lancamento, perturbar } from '../bancada/lancamentos.ts';
 import { criarPrng } from '../../core/prng.ts';
 import { criarControlador } from '../controles/controlador.ts'; // claude---(controles-manuais)
-import type { Controlador } from '../controles/controlador.ts';
+import type { Controlador, GolpesLigados } from '../controles/controlador.ts'; // claude---(golpes-no-jogo)
 
 export interface Contexto {
   readonly dados: Dados;
@@ -91,6 +91,7 @@ export function novaRodada(
   ajuste?: AjusteAtributos, // claude---(painel-j) o ajuste do dono sobre ATK/DEF/STA (seleção); sem ele, o medido
   cpu?: readonly [boolean, boolean], // claude---(controles-manuais) que lados a CPU joga (os golpes); ausente = sem golpes (testes, bancada)
   cpuExplicita = true, // claude---(controles-manuais) false: a CPU só joga se controles.cpu.ligado (o ?cpu= e a tecla Y passam true)
+  golpes: GolpesLigados = {}, // claude---(golpes-no-jogo) os interruptores do painel F (por cima do tuning)
 ): Rodada {
   // claude---(arcade-choque) só a batalha liga a camada arcade (data/arcade.ts); o replay roda a física pura
   // claude---(firmeza-eixo) os atributos ATK/DEF/STA de cada lado (com o modo 4D): sem isto a batalha ao vivo rodava com
@@ -102,7 +103,7 @@ export function novaRodada(
   specs.forEach((spec, lado) =>
     enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }),
   );
-  const controle = cpu ? criarControlador(ctx.dados, arcade.regras, semente, cpu, cpuExplicita) : null; // claude---(controles-manuais) null fora do modo Arcade
+  const controle = cpu ? criarControlador(ctx.dados, arcade.regras, semente, cpu, cpuExplicita, golpes) : null; // claude---(controles-manuais) null fora do modo Arcade
   return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade, ...(controle ? { controle } : {}) }; // claude---(vfx) claude---(arcade-feel)
 }
 

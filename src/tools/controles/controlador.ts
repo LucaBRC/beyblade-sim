@@ -8,7 +8,7 @@ import { Controles } from '../../game/controles.ts';
 import { golpeLigado, type CorpoFoto, type Foto, type ParamsControles } from '../../game/controles-tipos.ts';
 import type { RegrasArcade } from '../../sim/arcade.ts';
 import { golpeAtivo } from '../../sim/arcade-golpes.ts';
-import type { Fato } from '../../sim/comandos.ts';
+import type { Fato, NomeGolpe } from '../../sim/comandos.ts';
 import { giro } from '../../sim/corpo.ts';
 import { enfileirar } from '../../sim/mundo.ts';
 import type { Mundo } from '../../sim/mundo.ts';
@@ -44,8 +44,18 @@ export class Controlador {
 }
 
 /** O controlador da rodada: só no modo Arcade (o dano ligado, como o resto do modo) e com data/controles.ts. Senão null: sem golpes. */
-export function criarControlador(dados: Dados, regras: RegrasArcade, semente: number, cpu: readonly [boolean, boolean], cpuExplicita = true): Controlador | null {
-  const params: ParamsControles | null = compilarControles(dados); // o mesmo desenho: o tsc confere
+/** claude---(golpes-no-jogo) os interruptores do painel F da batalha: por cima do `ligado` de data/tuning/controles.ts (ausente = o do tuning) */
+export type GolpesLigados = Readonly<Partial<Record<NomeGolpe | 'cpu', boolean>>>;
+
+/** claude---(golpes-no-jogo) os params com o `ligado` de cada golpe (e da CPU) trocado pelo do painel */
+export function comLigados(p: ParamsControles, ligados: GolpesLigados): ParamsControles {
+  const um = <K extends NomeGolpe | 'cpu'>(k: K): ParamsControles[K] => (ligados[k] === undefined ? p[k] : { ...p[k], ligado: ligados[k] ? 1 : 0 });
+  return { ...p, investida: um('investida'), bloqueio: um('bloqueio'), desvio: um('desvio'), cpu: um('cpu') };
+}
+
+export function criarControlador(dados: Dados, regras: RegrasArcade, semente: number, cpu: readonly [boolean, boolean], cpuExplicita = true, ligados: GolpesLigados = {}): Controlador | null {
+  const compilados: ParamsControles | null = compilarControles(dados); // o mesmo desenho: o tsc confere
+  const params = compilados && comLigados(compilados, ligados); // claude---(golpes-no-jogo)
   // claude---(gameplay-v2) toggle do dono: sem nenhum golpe ligado (o padrão), não há controlador; a rodada é a de antes, sem HUD de energia
   const algum = params !== null && (['investida', 'bloqueio', 'desvio'] as const).some((g) => golpeLigado(params, g));
   return params && algum && regras.danoEscala !== null ? new Controlador(params, semente, cpuExplicita || params.cpu.ligado >= 0.5 ? cpu : [false, false]) : null; // claude---(controles-manuais) a CPU de golpes tem toggle próprio

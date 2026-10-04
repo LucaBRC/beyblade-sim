@@ -110,7 +110,7 @@ function lancar(repetir = false): void {
     // claude---(painel) valor mexido no painel vale daqui: recompila o content (contexto e malha do estádio) antes de lançar
     painel.aplicar(remontarEstadio); // claude---(batalha-lab)
     if (!repetir) semente = sementeNova();
-    rodada = novaRodada(ctx, ...idsDaRodada(), semente, canal.arcade(), modos4d.para(idsDaRodada()), ajustes.atual(), ui.cpu(), ui.cpuExplicita()); // claude---(controles-manuais) a CPU do 2P // claude---(janela-arcade) física pura claude---(sistema-4d) modo de cada lado
+    rodada = novaRodada(ctx, ...idsDaRodada(), semente, canal.arcade(), modos4d.para(idsDaRodada()), ajustes.atual(), ui.cpu(), ui.cpuExplicita(), ui.golpes()); // claude---(golpes-no-jogo) painel F // claude---(controles-manuais) a CPU do 2P // claude---(janela-arcade) física pura claude---(sistema-4d) modo de cada lado
   }
   const nomes = sessao ? sessao.replay.beys : [ids[indices[0]], ids[indices[1]]]; // claude---(replay-visao)
   for (const b of beys) cena.remove(b);

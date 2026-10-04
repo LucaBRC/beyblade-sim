@@ -1,6 +1,6 @@
 // claude---(controles-manuais)
 // As teclas dos golpes manuais (e.code) e o parâmetro de URL da CPU. A tela (visao/interface-batalha.ts) só consulta.
-// C, V, B, N, M, E, G, H, I, J, K, L, O, Q, R, S, T e os números já têm dono na batalha (depuração, look, preset, mudo, modelo...), por isso o
+// C, V, B, N, M, E, F (painel dos golpes em teste), G, H, I, J, K, L, O, Q, R, S, T e os números já têm dono na batalha (depuração, look, preset, mudo, modelo...), por isso o
 // Desvio do 1P é o D. O 2P: teclado numérico, ou vírgula, ponto e barra (o ponto só vale fora da pausa: na pausa é o passo a passo).
 import type { NomeGolpe } from '../../sim/comandos.ts';
 
