@@ -1,7 +1,7 @@
 // claude---(electron)
 import { createRequire } from 'node:module';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { describe, it, expect } from 'vitest';
 
@@ -10,8 +10,10 @@ const { caminhoLocal, paginaPermitida, requisicaoPermitida, conferirRecursos } =
 
 describe('app desktop: origem e arquivos locais', () => {
   it('resolve a janela arcade e preserva a origem das páginas', () => {
-    expect(caminhoLocal('D:/app/dist', 'app://beyblade/src/tools/painel-arcade/'))
-      .toBe(join('D:/app/dist', 'src/tools/painel-arcade/index.html'));
+    // claude---(electron-linux) raiz montada com resolve: absoluta em Windows e em Linux ('D:/...' não é no Linux).
+    const raiz = resolve('/app/dist');
+    expect(caminhoLocal(raiz, 'app://beyblade/src/tools/painel-arcade/'))
+      .toBe(join(raiz, 'src/tools/painel-arcade/index.html'));
     expect(paginaPermitida('app://beyblade/src/tools/visao/?semente=42')).toBe(true);
     expect(paginaPermitida('app://beyblade/src/tools/determinismo/')).toBe(true);
   });
