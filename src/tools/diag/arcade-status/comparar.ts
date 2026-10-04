@@ -38,13 +38,18 @@ function taxas(ls: readonly Linha[]): Map<string, number> {
   return new Map([...t].map(([id, x]) => [id, x.p / x.n]));
 }
 
-/** a taxa média de cada tipo (linha) contra cada tipo (coluna), sobre os duelos entre beys de tipos diferentes e entre tipos iguais de beys distintos */
-function matriz(ls: readonly Linha[]): string[] {
+/** a taxa de cada tipo (linha) contra cada tipo (coluna), sobre os duelos entre beys de tipos diferentes; chave `linha|coluna` */
+function celulas(ls: readonly Linha[]): Map<string, number> {
   const c = new Map<string, { p: number; n: number }>(), add = (x: string, y: string, p: number, n: number) => { const k = `${x}|${y}`, v = c.get(k) ?? { p: 0, n: 0 }; v.p += p; v.n += n; c.set(k, v); };
   for (const l of ls) { add(l.tipoA, l.tipoB, l.vitoriasA + 0.5 * l.empates, l.sementes); add(l.tipoB, l.tipoA, l.vitoriasB + 0.5 * l.empates, l.sementes); }
-  const cel = (x: string, y: string): string => { const v = c.get(`${x}|${y}`); return v && x !== y ? pct(v.p / v.n) : '–'; };
+  return new Map([...c].filter(([k]) => k.split('|')[0] !== k.split('|')[1]).map(([k, v]) => [k, v.p / v.n]));
+}
+function matriz(ls: readonly Linha[]): string[] {
+  const c = celulas(ls), cel = (x: string, y: string): string => (c.has(`${x}|${y}`) ? pct(c.get(`${x}|${y}`)!) : '–');
   return ['| tipo \\ contra | ' + TIPOS.join(' | ') + ' |', '|---|' + TIPOS.map(() => '---|').join(''), ...TIPOS.map((x) => `| ${x} | ${TIPOS.map((y) => cel(x, y)).join(' | ')} |`)];
 }
+/** o desvio médio das células da matriz tipo × tipo em relação a 50% (0 = os tipos se equivalem) */
+const desvioDeTipo = (ls: readonly Linha[]): number => { const v = [...celulas(ls).values()]; return v.reduce((s, x) => s + Math.abs(x - 0.5), 0) / v.length; };
 
 const args = process.argv.slice(2).map((a) => { const [r, f] = a.split('='); return { rotulo: r!, ...somar(f!.split('+')) }; });
 const linhaDe = (r: string, ls: Linha[]): string => {
@@ -52,10 +57,10 @@ const linhaDe = (r: string, ls: Linha[]): string => {
   const dp = Math.sqrt(t.reduce((s, x) => s + (x - media) ** 2, 0) / t.length), cem = ls.filter((l) => l.vitoriasA === l.sementes || l.vitoriasB === l.sementes).length;
   const fins = (k: keyof Linha['fins']): number => ls.reduce((s, l) => s + l.fins[k], 0) / duelos;
   const dur = ls.reduce((s, l) => s + l.duracaoMedia * l.sementes, 0) / duelos, curto = ls.filter((l) => l.duracaoMedia < 4).length;
-  return `| ${r} | ${ls.length} × ${ls[0]!.sementes} = ${duelos} | ${cem} (${pct(cem / ls.length)}) | ${pct(dp)} | ${pct(Math.min(...t))}–${pct(Math.max(...t))} | ${pct(fins('empate') + fins('teto'))} | ${dur.toFixed(1)} s | ${curto} | ${pct(fins('ring-out'))} / ${pct(fins('sleep-out'))} / ${pct(fins('teto'))} |`;
+  return `| ${r} | ${ls.length} × ${ls[0]!.sementes} = ${duelos} | ${cem} (${pct(cem / ls.length)}) | ${pct(dp)} | ${pct(Math.min(...t))}–${pct(Math.max(...t))} | ${pct(desvioDeTipo(ls))} | ${pct(fins('empate') + fins('teto'))} | ${dur.toFixed(1)} s | ${curto} | ${pct(fins('ring-out'))} / ${pct(fins('sleep-out'))} / ${pct(fins('teto'))} |`;
 };
 const saida = [
-  '| config | pares × sementes = duelos | pares 100–0 | desvio-padrão das taxas | pior–melhor bey | sem vencedor (empate+teto) | duração média | pares < 4 s | ring-out / sleep-out / teto |', '|---|---|---|---|---|---|---|---|---|',
+  '| config | pares × sementes = duelos | pares 100–0 | desvio-padrão das taxas | pior–melhor bey | desvio médio tipo × tipo | sem vencedor (empate+teto) | duração média | pares < 4 s | ring-out / sleep-out / teto |', '|---|---|---|---|---|---|---|---|---|---|',
   ...args.map((a) => linhaDe(a.rotulo, a.linhas)), '',
   `Carimbos: ${args.map((a) => `${a.rotulo} ${[...new Set(a.carimbos)].join('+')}`).join('; ')}. CPU somada: ${args.map((a) => `${a.rotulo} ${(a.segundos / 60).toFixed(1)} min`).join(', ')}.`, '',
 ];
