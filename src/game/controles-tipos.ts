@@ -35,6 +35,8 @@ export interface ParamsControles {
   readonly investida: { readonly custo: number; readonly duracao: number; readonly impulso: number; readonly custoGiro: number; readonly ataque: number; readonly defesa: number; readonly previsao: number; readonly puxada: number; readonly ligado: number; readonly tetoChoque: number; // claude---(golpes-patch)
     // claude---(controles-manuais) as fases (investida.ts): preparação, estocada (`duracao`), recuperação
     readonly preparacaoS: number; readonly recuperacaoS: number; readonly recuperacaoErroS: number; readonly recuperacaoAtrito: number; readonly recuperacaoDefesa: number; readonly recuperacaoErroDefesa: number;
+    // claude---(investida-guiada) a guia da estocada (investida-guia.ts): toggle, cadência dos impulsos (s) e aceleração máxima (m/s²)
+    readonly teleguiada: number; readonly guiaCadaS: number; readonly guiaAceleracao: number;
   };
   readonly bloqueio: { readonly custo: number; readonly duracao: number; readonly custoGiro: number; readonly ataque: number; readonly defesa: number; readonly coice: number; readonly atrito: number; readonly devolve: number; readonly perfeitoS: number; readonly perfeitoMult: number; readonly ligado: number }; // claude---(gameplay-v2) ligado ≥ 0,5
   readonly desvio: {

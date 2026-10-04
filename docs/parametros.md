@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **694** parâmetros (beys 429, materiais 30, estadio 99, fisica 5, regras 3, vfx 9, arcade 119).
+Total: **697** parâmetros (beys 429, materiais 30, estadio 99, fisica 5, regras 3, vfx 9, arcade 122).
 
 ## Beys e peças
 
@@ -737,6 +737,8 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `controles.investida.custoGiro` | 0.01 | – | — | [0, 0.05] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.defesa` | 1 | – | — | [0.4, 1] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.duracao` | 0.7 | s | — | [0.3, 4] | design: constants.ts MOVES.charge (duration 2,2 s) + plano gameplay v2 §6 | `data/controles.ts` | sim, com tuning |
+| `controles.investida.guiaAceleracao` | 2 | m/s² | — | [0, 30] | design: gameplay v2, investida teleguiada: limite para o Desvio ainda escapar | `data/controles.ts` | sim, com tuning |
+| `controles.investida.guiaCadaS` | 0.01 | s | — | [0.0025, 0.05] | design: gameplay v2, investida teleguiada: um impulso de correção a cada tanto, não por tick (a fila de comandos é o replay) | `data/controles.ts` | sim, com tuning |
 | `controles.investida.impulso` | 0.7 | m/s | — | [0.1, 0.8] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.ligado` | 0 | 0/1 | — | [0, 1] | design: plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.investida.preparacaoS` | 0.25 | s | — | [0.1, 0.5] | design: plano gameplay v2 §6: preparação ~0,25 s | `data/controles.ts` | sim, com tuning |
@@ -747,12 +749,13 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `controles.investida.recuperacaoErroDefesa` | 0.6 | – | — | [0.3, 1] | design: plano gameplay v2 §6: errar deixa o bey exposto | `data/controles.ts` | sim, com tuning |
 | `controles.investida.recuperacaoErroS` | 1.1 | s | — | [0.3, 2.5] | design: plano gameplay v2 §6: errar deixa o bey exposto | `data/controles.ts` | sim, com tuning |
 | `controles.investida.recuperacaoS` | 0.6 | s | — | [0.2, 1.5] | design: plano gameplay v2 §6: recuperação ~0,6 s | `data/controles.ts` | sim, com tuning |
+| `controles.investida.teleguiada` | 0 | 0/1 | — | [0, 1] | design: gameplay v2, investida teleguiada (pedido do dono, 04-10-2026): a estocada segue o rival; regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.investida.tetoChoque` | 3 | – | — | [1, 6] | design: gameplay v2, patch dos golpes (04-10-2026): o dono não via a Investida fazer nada | `data/controles.ts` | sim, com tuning |
 | `fisica.lancadorRpm`<br>= `arcade.lancador.rpmMax` | 497.419 | rad/s | 4750 rpm [4000–5500] | [418.879, 575.959] | wbo: tacômetro laser WBO; pesquisa-codex | `data/arcade.ts` | sim |
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (238).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (241).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -982,6 +985,8 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `controles.investida.custoGiro` | 0.01 | – | — | [0, 0.05] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.defesa` | 1 | – | — | [0.4, 1] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.duracao` | 0.7 | s | — | [0.3, 4] | design: constants.ts MOVES.charge (duration 2,2 s) + plano gameplay v2 §6 | `data/controles.ts` | sim, com tuning |
+| `controles.investida.guiaAceleracao` | 2 | m/s² | — | [0, 30] | design: gameplay v2, investida teleguiada: limite para o Desvio ainda escapar | `data/controles.ts` | sim, com tuning |
+| `controles.investida.guiaCadaS` | 0.01 | s | — | [0.0025, 0.05] | design: gameplay v2, investida teleguiada: um impulso de correção a cada tanto, não por tick (a fila de comandos é o replay) | `data/controles.ts` | sim, com tuning |
 | `controles.investida.impulso` | 0.7 | m/s | — | [0.1, 0.8] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.ligado` | 0 | 0/1 | — | [0, 1] | design: plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.investida.preparacaoS` | 0.25 | s | — | [0.1, 0.5] | design: plano gameplay v2 §6: preparação ~0,25 s | `data/controles.ts` | sim, com tuning |
@@ -992,6 +997,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `controles.investida.recuperacaoErroDefesa` | 0.6 | – | — | [0.3, 1] | design: plano gameplay v2 §6: errar deixa o bey exposto | `data/controles.ts` | sim, com tuning |
 | `controles.investida.recuperacaoErroS` | 1.1 | s | — | [0.3, 2.5] | design: plano gameplay v2 §6: errar deixa o bey exposto | `data/controles.ts` | sim, com tuning |
 | `controles.investida.recuperacaoS` | 0.6 | s | — | [0.2, 1.5] | design: plano gameplay v2 §6: recuperação ~0,6 s | `data/controles.ts` | sim, com tuning |
+| `controles.investida.teleguiada` | 0 | 0/1 | — | [0, 1] | design: gameplay v2, investida teleguiada (pedido do dono, 04-10-2026): a estocada segue o rival; regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.investida.tetoChoque` | 3 | – | — | [1, 6] | design: gameplay v2, patch dos golpes (04-10-2026): o dono não via a Investida fazer nada | `data/controles.ts` | sim, com tuning |
 | `fisica.lancadorRpm`<br>= `arcade.lancador.rpmMax` | 497.419 | rad/s | 4750 rpm [4000–5500] | [418.879, 575.959] | wbo: tacômetro laser WBO; pesquisa-codex | `data/arcade.ts` | sim |
 

@@ -5,6 +5,7 @@
 // Tudo por tick, só em função da foto, dos fatos e dos números: o que vai ao sim são comandos (a fila é o replay). Só + − × ÷ e raiz.
 import type { Comando, ComandoGolpe, Fato } from '../sim/comandos.ts';
 import { comandosDoGolpe, direcaoInvestida, type V2 } from './golpes.ts';
+import { impulsoDaGuia } from './investida-guia.ts'; // claude---(investida-guiada)
 import type { FaseInvestida, Foto, Lado, ParamsControles } from './controles-tipos.ts';
 
 export interface EstadoInvestida {
@@ -42,7 +43,10 @@ export function avancarInvestida(e: EstadoInvestida, lado: Lado, foto: Foto, fat
   }
   if (e.fase === 'investindo') {
     const contato = e.contato || (T > e.inicio && fatos.some((f) => f.tipo === 'choque' && f.tick >= e.inicio));
-    if (T === e.inicio || foto.corpos[lado].golpe !== null) return ficar(contato === e.contato ? e : { ...e, contato }); // a janela abre no tick do comando
+    if (T === e.inicio || foto.corpos[lado].golpe !== null) { // a janela abre no tick do comando
+      const guia = contato ? null : impulsoDaGuia(e.inicio, lado, foto, p); // claude---(investida-guiada) a estocada segue o rival até o 1º contato
+      return { estado: contato === e.contato ? e : { ...e, contato }, comandos: guia ? [guia] : [], acertou: null };
+    }
     const acertou = contato || T < e.fim; // a janela fechou antes do teto: só o fim da sequência de choque faz isso
     const duracao = ticks(acertou ? p.recuperacaoS : p.recuperacaoErroS, foto.dt);
     const cmd = recuperacao(lado, foto, duracao, acertou ? p.recuperacaoDefesa : p.recuperacaoErroDefesa, p.recuperacaoAtrito);

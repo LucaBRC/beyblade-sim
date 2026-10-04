@@ -6,10 +6,11 @@
 import type { GolpesLigados } from '../controles/controlador.ts';
 import { el } from './selecao/dom.ts';
 
-type Chave = 'investida' | 'bloqueio' | 'desvio' | 'cpu';
+type Chave = 'investida' | 'teleguiada' | 'bloqueio' | 'desvio' | 'cpu'; // claude---(investida-guiada) teleguiada
 
 const ITENS: readonly { readonly chave: Chave; readonly nome: string; readonly frase: string }[] = [
   { chave: 'investida', nome: 'Investida · 1P Z · 2P Num 1 ou vírgula', frase: 'prepara 0,25 s com a mira travada e avança pelo impulso; errar deixa 1,1 s exposto' },
+  { chave: 'teleguiada', nome: 'Investida teleguiada', frase: 'na estocada o bey segue o rival até a 1ª batida (vira a velocidade aos poucos: um Desvio rápido ainda escapa)' }, // claude---(investida-guiada)
   { chave: 'bloqueio', nome: 'Bloqueio · 1P X · 2P Num 2 ou ponto', frase: 'planta o bey por 2 s: defesa ×2,4, coice menor, devolve parte do dano (perfeito nos primeiros 0,3 s)' },
   { chave: 'desvio', nome: 'Desvio · 1P D · 2P Num 3 ou barra', frase: 'impulso para longe do rival (para o centro perto da borda), solto por 1,6 s' },
   { chave: 'cpu', nome: 'CPU do 2P usa golpes (Y)', frase: 'desligado: o 2P é humano (as teclas acima). Ligado: a CPU joga e cede quando o 2P aperta' },
@@ -48,7 +49,7 @@ export class PainelGolpes {
   constructor(mudou: () => void) {
     this.mudou = mudou;
     const guardado = ler();
-    this.estado = { investida: guardado.investida ?? false, bloqueio: guardado.bloqueio ?? false, desvio: guardado.desvio ?? false, cpu: guardado.cpu ?? false };
+    this.estado = { investida: guardado.investida ?? false, teleguiada: guardado.teleguiada ?? false, bloqueio: guardado.bloqueio ?? false, desvio: guardado.desvio ?? false, cpu: guardado.cpu ?? false }; // claude---(investida-guiada) teleguiada
     const estilo = el('style');
     estilo.textContent = CSS;
     document.head.append(estilo);
