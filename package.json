@@ -48,7 +48,8 @@
     "diag:giro-canais": "node src/tools/diag/giro-canais/medir.ts",
     "diag:fins": "node src/tools/diag/fins/fins.ts",
     "diag:fins:relatorio": "node src/tools/diag/fins/juntar.ts",
-    "diag:ima-centro": "node src/tools/diag/ima-centro/medir.ts"
+    "diag:ima-centro": "node src/tools/diag/ima-centro/medir.ts",
+    "diag:teto-primeiro": "node src/tools/diag/teto-primeiro/medir.ts"
   },
   "dependencies": {
     "three": "^0.186.1",

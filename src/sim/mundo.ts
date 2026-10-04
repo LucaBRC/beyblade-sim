@@ -38,7 +38,7 @@ import type { FatosContato } from './fatos-contato.ts';
 // claude---(arcade-choque) regras arcade (só a batalha liga) e o lançamento fora do mundo
 import { numerosArcade, regrasArcade, type RegrasArcade } from './arcade.ts';
 import { firmarEixos } from './arcade-estabilidade.ts'; // claude---(arcade-feel)
-import { aplicarDano, atrair, ganchosDeGiro, imaDoCentro, novoEstadoArcade, numerosEstadoArcade, type EstadoArcade } from './arcade-jogo.ts'; // claude---(arcade-regras)
+import { aplicarDano, atrair, ganchosDeGiro, fecharPrimeiroChoque, imaDoCentro, novoEstadoArcade, numerosEstadoArcade, type EstadoArcade } from './arcade-jogo.ts'; // claude---(arcade-regras)
 import { prepararGolpes, validarGolpe } from './arcade-golpes.ts'; // claude---(controles-manuais)
 import { extraObservado, type ObservadorGiro } from './observador-giro.ts'; // claude---(diag-fins)
 
@@ -151,7 +151,7 @@ export function passo(m: Mundo): Fato[] {
     agora.add(p.chave);
     if (!m.emContato.has(p.chave)) fatos.push({ tick: m.tick, tipo: 'choque', a: p.i, b: p.j, impulso: jn, ...(livres ? { impulsoLivre: livre } : {}), materiais: p.materiais[dominante - p.inicio]! });
   }
-  m.emContato = agora;
+  fecharPrimeiroChoque(m.estadoArcade, m.arcade, m.emContato, agora); m.emContato = agora; // claude---(teto-primeiro-choque) sem o toggle, nada
   aplicarDano(m.corpos, m.arcade, m.estadoArcade, coleta.pares, impulsos, m.tick, m.dt); m.observador?.etapa('dano', m); // claude---(diag-fins) // claude---(arcade-regras) sem dano, nada
   // claude---(fatos-contato) o único ponto de extração: depois do solver, antes de integrar (um fato por ponto ativo)
   if (emitir) fatos.push(...fatosDeContato(m.tick, contatos, impulsos, coleta.rotulos, m.corpos, m.dt));

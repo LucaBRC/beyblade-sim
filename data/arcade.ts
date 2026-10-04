@@ -30,6 +30,9 @@ export default {
     // 75 N → 20%; 100 N → 36%; 125 N → 46% (03-10-2026, 135 duelos; vault claude/beyblade/fisica/primeiro-choque).
     // Menor = choque mais macio. Abaixo de 40 N a sobreposição que sobra passa de alguns mm (os beys se atravessam).
     forca: faixa(40, 125, fonte('design', 'arcade: a porrada do 1º choque (pedido dele em 03-10-2026)', 'medida: 50 N → 13% de ring out no 1º choque; 75 N → 20%; 100 N → 36%; sem teto → 67%')),
+    // claude---(teto-primeiro-choque) TOGGLE em teste: 0 = desligado, o teto vale em todo choque (achata a dependência da velocidade no
+    // empurrão); 1 = o teto vale só no 1º choque de cada par (o de abertura, que dava ring out na hora) e depois o empurrão segue a velocidade real.
+    soPrimeiro: faixa(0, 1, fonte('design', 'toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = o teto só no 1º choque do par', 'medida: ver docs/agentes/nuvem/teto-primeiro-choque.md')),
   },
   giro: {
     // Multiplica o arrasto do ar de cada bey (1 = a física calibrada; menor = o giro dura mais). O ar é a maior parte da
