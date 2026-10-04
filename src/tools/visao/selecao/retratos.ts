@@ -5,6 +5,7 @@
 import type { TipoBey } from '../../../content/tipos.ts';
 import { fotografarBeys } from '../fotos-beys.ts';
 import type { Ficha } from './ficha.ts';
+import { filaDeRetratos } from './fila-retratos.ts'; // claude---(consertos-pequenos)
 
 export const COR_TIPO: Readonly<Record<TipoBey, string>> = { ataque: '#ff7a1a', defesa: '#35d07f', stamina: '#ffd23f', equilibrio: '#b06bff' };
 
@@ -60,7 +61,7 @@ export class Retratos {
   fotografar(): void {
     if (this.pedido) return;
     this.pedido = true;
-    void fotografarBeys([...this.fichas.keys()].filter((id) => !FOTOS.has(id)).sort((a, b) => Number(b.startsWith('combo-')) - Number(a.startsWith('combo-'))), (id, url) => { // claude---(oficina-tela) o combo sai das peças (Modelos.montarCombo)
+    void fotografarBeys(filaDeRetratos(this.fichas.keys(), FOTOS), (id, url) => { // claude---(oficina-tela) o combo sai das peças (Modelos.montarCombo); claude---(consertos-pequenos) a ordem vem de filaDeRetratos
       if (!url) return;
       if (!id.startsWith('combo-')) FOTOS.set(id, url); // combo salvo de novo troca as peças: sem guardar
       this.urls.set(id, url);
