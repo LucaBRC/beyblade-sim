@@ -46,6 +46,10 @@ export const EM_TESTE: readonly ItemTeste[] = [
     frase: 'a força de cada lado escala o giro e a velocidade de saída do lançamento: o jogador usa o ajuste "força do jogador", a CPU escolhe pelo tipo do bey e pelo nível.' },
   { id: 'oficina', nome: 'Oficina de combos (tecla O)', data: '04-10-2026', chave: 'arcade.oficina.ligado', ligar: 1, // claude---(oficina-tela)
     frase: 'na seleção, a tecla O (ou o botão Oficina) monta um bey com peças de beys diferentes; o combo salvo aparece na seleção com a marca OFICINA.' },
+  { id: 'serie', nome: 'Série ao vivo (R = próxima rodada)', data: '04-10-2026', chave: 'arcade.partida.serie', ligar: 1, // claude---(batalha-serie-relogio)
+    frase: 'a batalha vira série: placar entre as rodadas, pontos por fim (data/regras.ts), fim da série e revanche; desligada, é uma rodada e R recomeça.' },
+  { id: 'relogio', nome: 'Relógio da rodada (25 s)', data: '04-10-2026', chave: 'arcade.partida.relogioS', ligar: 25, // claude---(batalha-serie-relogio)
+    frase: 'a rodada tem no máximo 25 s; ao acabar, vence a maior barra de giro (folga de 3 pontos), senão empate e a rodada se repete.', aviso: 'não decide nada no sim: só encerra a leitura da rodada; os beys seguem na tela' },
   { id: 'firmeza-cone', nome: 'Firmeza no cone', data: '03-10-2026', chave: 'arcade.estabilidade.firmeza', ligar: 3, doTuning: true,
     frase: 'o bey volta para dentro do cone da ponta em vez de inclinar até 10°, sem estacionar no centro.' },
 ];

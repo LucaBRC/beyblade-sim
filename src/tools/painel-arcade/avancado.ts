@@ -19,7 +19,7 @@ export class Avancado {
 
   constructor(raiz: HTMLElement, e: EstadoJanela, enviar: (m: Mensagem[]) => void) {
     this.titulo = raiz.querySelector('summary .quantos') as HTMLElement;
-    const tecnicos = e.sliders.filter((s) => !s.chave.startsWith('controles.') && s.chave !== 'arcade.oficina.ligado'); // claude---(painel-b) os interruptores dos golpes moram na seção Em teste claude---(oficina-tela) e o da Oficina
+    const tecnicos = e.sliders.filter((s) => !s.chave.startsWith('controles.') && s.chave !== 'arcade.oficina.ligado' && !s.chave.startsWith('arcade.partida.')); // claude---(batalha-serie-relogio) // claude---(painel-b) os interruptores dos golpes moram na seção Em teste claude---(oficina-tela) e o da Oficina
     this.titulo.textContent = `${tecnicos.length} botões técnicos`;
     const corpo = el('div', 'av-corpo');
     for (const g of agruparPorCategoria(tecnicos)) {

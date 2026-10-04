@@ -138,6 +138,12 @@ export default {
   oficina: {
     ligado: faixa(0, 1, fonte('design', 'tela: liga a Oficina de combos na seleção (0 = desligada, 1 = ligada); só vira padrão depois que ele aprovar', 'toggle: desligada, a seleção e o jogo são os de antes')),
   },
+  // claude---(batalha-serie-relogio) a partida ao vivo: série (F1) e relógio da rodada (F2). Só a tela e o placar leem (nada da física nem do hash); DESLIGADOS por padrão (regra do dono: função nova só vira padrão depois que ele aprovar). Fonte: docs/agentes/nuvem/arcade-batalha-resultado.md §3.
+  partida: {
+    serie: faixa(0, 1, fonte('design', 'tela: a batalha vira série (placar entre rodadas, fim da série, revanche); 0 = uma rodada e R recomeça, como antes', 'toggle: desligado, o jogo é o de antes')),
+    relogioS: faixa(0, 75, fonte('design', 'tempo máximo da rodada, s (0 = sem relógio); acabado o tempo, vence a maior barra de giro (ω ÷ ω do começo) com folga, senão empate', 'medida: docs/agentes/nuvem/batalha-serie-relogio-resultado.md')),
+    folgaGiro: faixa(0.01, 0.2, fonte('design', 'diferença mínima entre as barras de giro para o relógio dar vitória (fração do giro do começo); abaixo disso é empate e a rodada se repete', 'doc arcade-batalha §3 (F2): 3 pontos')),
+  },
   // ATK, DEF e STA das peças (fórmula no cabeçalho de src/content/atributos-arcade.ts). Cada bruto vai em linha reta da
   // âncora base (→ piso) à topo (→ teto); as âncoras saíram do elenco de 03-10-2026 (tabela: npm run arcade:elenco), para os
   // beys caberem em 0,6–1,6 e o tipo oficial aparecer. O tipo é só um empurrão: o resto vem das peças.

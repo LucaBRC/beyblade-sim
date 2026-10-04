@@ -6,6 +6,8 @@ import type { Placar } from '../../../game/placar.ts';
 import type { EstadoControles } from '../../../game/controles-tipos.ts'; // claude---(vfx-astra)
 import { DT } from '../../../sim/mundo.ts';
 import type { Rodada } from '../batalha.ts';
+import { acaoDoR, fimDaSerie } from '../serie-visao.ts'; // claude---(batalha-serie-relogio)
+import type { DaSerie } from '../serie-visao.ts'; // claude---(batalha-serie-relogio)
 import { el, texto } from '../selecao/dom.ts';
 import type { LimiaresVfx } from '../vfx/niveis.ts';
 import { BarraLado } from './barra-lado.ts';
@@ -30,11 +32,13 @@ export interface QuadroHud {
   /** claude---(preset-realista) o preset que vale nesta rodada (ARCADE, REALISTA, FÍSICA PURA); ausente = não mostra */
   readonly preset?: string;
   readonly look?: string; // claude---(vfx-gemini-a) claude---(vfx-gemini-b)
+  /** claude---(batalha-serie-relogio) a série ao vivo (arcade.partida.serie); ausente = uma rodada, R relança */
+  readonly serie?: DaSerie | null;
 }
 
 const LADO = ['VERMELHO', 'AZUL'] as const;
 const FEED_MAX = 4;
-const FIM: Readonly<Record<string, string>> = { 'ring-out': 'ring out', 'sleep-out': 'sleep out', empate: 'empate' };
+const FIM: Readonly<Record<string, string>> = { 'ring-out': 'ring out', 'sleep-out': 'sleep out', empate: 'empate', tempo: 'relógio' }; // claude---(batalha-serie-relogio)
 
 export class HudNovo {
   readonly raiz: HTMLDivElement;
@@ -118,14 +122,15 @@ export class HudNovo {
     const res = q.metal?.ativo && !q.metal.vencedor ? null : r.resultado; // claude---(vfx-astra)
     if (res && !this.fimVisto) {
       this.fimVisto = true;
-      const quem = res.vencedor === null ? 'EMPATE' : `${LADO[res.vencedor]} VENCE`;
+      const quem = q.serie?.fim ? fimDaSerie(q.serie).titulo : res.vencedor === null ? 'EMPATE' : `${LADO[res.vencedor]} VENCE`; // claude---(batalha-serie-relogio)
+      const acao = acaoDoR(q.serie ?? null); // claude---(batalha-serie-relogio)
       this.eventos.unshift({ e: { t: res.tick * DT, texto: `Rodada ${q.numero}: ${quem} · ${FIM[res.finalizacao]}`, detalhe: '', nivel: null }, classe: 'fimr' });
       if (cmf && res.finalizacao === 'ring-out') { // claude---(vfx-gemini-a) encenação ring out
-        this.fim.innerHTML = `<span class="cmf-fora">PRA FORA!</span><small>${quem} · ${(res.tick * DT).toFixed(1).replace('.', ',')} s · R relança</small>`;
+        this.fim.innerHTML = `<span class="cmf-fora">PRA FORA!</span><small>${quem} · ${(res.tick * DT).toFixed(1).replace('.', ',')} s · ${acao}</small>`;
       } else if (cmf && res.finalizacao === 'sleep-out') { // claude---(vfx-gemini-a) encenação sleep out
-        this.fim.innerHTML = `<span class="cmf-sleep">ACABOU O GIRO</span><small>${quem} · ${(res.tick * DT).toFixed(1).replace('.', ',')} s · R relança</small>`;
+        this.fim.innerHTML = `<span class="cmf-sleep">ACABOU O GIRO</span><small>${quem} · ${(res.tick * DT).toFixed(1).replace('.', ',')} s · ${acao}</small>`;
       } else {
-        this.fim.innerHTML = `${quem}<small>${FIM[res.finalizacao]} · ${(res.tick * DT).toFixed(1).replace('.', ',')} s · R relança · Shift+R repete</small>`;
+        this.fim.innerHTML = `${quem}<small>${FIM[res.finalizacao]} · ${(res.tick * DT).toFixed(1).replace('.', ',')} s · ${acao} · Shift+R repete</small>`;
       }
     } else if (!res) texto(this.fim, '');
     if (novos.length > 0 || (res && this.eventos[0]?.classe === 'fimr')) this.desenharFeed();

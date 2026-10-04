@@ -22,7 +22,7 @@ const tipo = (id: string): string => dados.beys.get(id)!.tipo;
 const ajuste = neutro ? Object.fromEntries([...dados.beys.keys()].map((id) => [id, { [neutro]: { valor: 1 } }])) : undefined;
 const linhas: Linha[] = [];
 for (const [a, b] of paresDoSubconjunto(dados).filter((_, k) => k % fatias === fatia)) {
-  const l: Linha = { a, b, tipoA: tipo(a), tipoB: tipo(b), sementes, vitoriasA: 0, vitoriasB: 0, empates: 0, fins: { 'ring-out': 0, 'sleep-out': 0, empate: 0, teto: 0, burst: 0 }, duracaoMedia: 0 };
+  const l: Linha = { a, b, tipoA: tipo(a), tipoB: tipo(b), sementes, vitoriasA: 0, vitoriasB: 0, empates: 0, fins: { 'ring-out': 0, 'sleep-out': 0, empate: 0, teto: 0, burst: 0, tempo: 0 /* claude---(batalha-serie-relogio) */ }, duracaoMedia: 0 };
   let soma = 0;
   for (let s = primeira; s < primeira + sementes; s++) {
     const trocar = s % 2 === 0; // lados alternados, como no confrontos (a mesma conta de semente: s · 7919)

@@ -22,6 +22,9 @@ export default {
   'arcade.atracao.forca': 0.02, // N: ~0,5 m/s² num bey de 40 g; 0 e 0,02 deram o mesmo ring out no 1º choque (3/32)
   'arcade.status.modelo': 0, // claude---(arcade-status) toggle: 0 = hoje (padrão), 1 = razão única, 2 = parcela do impulso
   'arcade.atributos.formulaTipo': 0, // claude---(atributos-tipo) toggle: 0 = fórmula de hoje, 1 = base do tipo + tanh (desligado até o dono aprovar)
+  'arcade.partida.serie': 0, // claude---(batalha-serie-relogio) toggle: 0 = uma rodada e R recomeça (padrão até ele aprovar), 1 = série ao vivo
+  'arcade.partida.relogioS': 0, // s: claude---(batalha-serie-relogio) 0 = sem relógio (padrão até ele aprovar); 25 = rodada de no máximo 25 s
+  'arcade.partida.folgaGiro': 0.03, // claude---(batalha-serie-relogio) 3 pontos da barra de giro para o relógio dar vitória; abaixo, empate
   'arcade.oficina.ligado': 0, // claude---(oficina-tela) toggle: 0 = desligada (padrão até ele aprovar), 1 = a Oficina na seleção (tecla O)
   'arcade.lancador.ligado': 0, // claude---(lancamento-forca) toggle: 0 = desligado (padrão até ele aprovar), 1 = a força de cada lado escala o giro e a velocidade do lançamento
   'arcade.lancador.forcaJogador': 1, // claude---(lancamento-forca) fração do giro máximo do jogador (1 = como antes; presa entre forcaMin e forcaMax)

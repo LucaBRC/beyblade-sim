@@ -201,3 +201,13 @@ Ao lado das barras ATK / DEF / STA de cada jogador, **−** e **+** (passo 0,05,
 com try/catch) e o `main.ts` o passa a `novaRodada(..., ajuste)` em **todo** lançamento (R, K, E, 1–9, janela J, LANÇAR). O ajuste entra em
 `regras.corpos` (o que o replay guarda). Vale só onde há atributos: no Arcade; o Realista e a Física pura não têm dano e ignoram.
 
+
+## Série ao vivo e relógio da rodada (`arcade.partida.*`, desligados por padrão) <!-- claude---(batalha-serie-relogio) -->
+
+Dois toggles na seção **Em teste** da janela J (valem em qualquer preset): `arcade.partida.serie` (0/1) e `arcade.partida.relogioS` (s; 0 = sem relógio;
+25 liga a rodada de 25 s). `?serie=1` na URL liga a série sem passar pelo painel. Lógica pura em `src/game/serie.ts` (placar entre rodadas, revanche) e
+`src/game/relogio.ts` (desempate pela barra de giro ω ÷ ω aos 0,2 s, folga `arcade.partida.folgaGiro` = 0,03; abaixo disso é empate e a rodada se repete);
+a ligação com a tela está em `serie-visao.ts` (HUD e aviso leem dali). O relógio só encerra a **leitura** da rodada (`avancar` em `batalha.ts`): o sim
+continua e o hash não muda. Com a série ligada: **R** depois do resultado = próxima rodada, depois do fim da série = revanche, no meio da rodada = anula a
+rodada sem pontuar; trocar o par, o estádio ou o preset recomeça a série. Pontos por fim: `data/regras.ts` (ring-out e sleep-out) e 1 para o relógio.
+Medida e o que conferir na tela: `docs/agentes/nuvem/batalha-serie-relogio-resultado.md`.
