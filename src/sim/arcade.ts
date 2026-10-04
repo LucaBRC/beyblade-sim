@@ -127,7 +127,8 @@ function validarJogo(r: RegrasArcade): void {
  * (compilar-arcade.ts, comArcade) e o sim na ponta (arcade-contatos.ts, ganchosDeGiro): os dois do mesmo número. */
 export const perdaPassiva = (r: RegrasArcade, i: number): number => {
   const c = r.corpos?.[i];
-  return c?.pas !== undefined ? c.pas / (r.hp ?? 1) : 1 / ((r.hp ?? 1) * (c?.sta ?? 1)); // claude---(arcade-status) pas: o fator do modelo, no lugar de 1/STA; sem ele a conta é a de antes, bit a bit
+  const comPas = (r.statusModelo === 1 || r.statusModelo === 2) && c?.pas !== undefined; // claude---(arcade-status) pas só com o modelo 1 ou 2 ligado
+  return comPas ? (c.pas as number) / (r.hp ?? 1) : 1 / ((r.hp ?? 1) * (c?.sta ?? 1)); // claude---(arcade-status) pas: o fator do modelo, no lugar de 1/STA; sem ele a conta é a de antes, bit a bit
 };
 
 /** Os números das regras que entram no hash; vazio sem regras (os hashes da física pura não mudam). */
@@ -143,6 +144,7 @@ export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcad
   const comIma = ima === null ? comFolga : [...comFolga, -4, ima.aceleracao, ima.inicio, ima.vReferencia];
   const comPrimeiro = r.soPrimeiroChoque ? [...comIma, -6, 1] : comIma; // claude---(teto-primeiro-choque) marcado com −6; o estado (pares que já tiveram o 1º choque) entra com −7 em numerosEstadoArcade
   const comConservar = r.conservarEnergia ? [...comPrimeiro, -8, 1] : comPrimeiro; // claude---(ganho-giro) marcado com −8 (o −5 já marca o teto da Investida no estado dos golpes); desligado, o hash é o de antes
-  // claude---(arcade-status) marcado com −9: o modelo e, por corpo, SPD e pas; modelo 0 ou ausente, o hash é o de antes
-  return r.statusModelo ? [...comConservar, -9, r.statusModelo, ...(r.corpos ?? []).flatMap((a) => [a.spd ?? 1, a.pas ?? 1])] : comConservar;
+  // claude---(arcade-status) marcado com −9: o modelo e, por corpo, o SPD e o fator passivo EFETIVO (perdaPassiva: pas ausente e pas = 1
+  // dão perdas diferentes, então hashes diferentes); modelo 0 ou ausente, o hash é o de antes
+  return r.statusModelo ? [...comConservar, -9, r.statusModelo, ...(r.corpos ?? []).flatMap((a, i) => [a.spd ?? 1, perdaPassiva(r, i)])] : comConservar;
 };

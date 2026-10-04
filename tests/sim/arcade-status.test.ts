@@ -34,7 +34,16 @@ describe('status: o neutro (modelo 0 = hoje)', () => {
   });
   it('só 0, 1 e 2 existem; o fator pas troca o 1/STA da perda passiva', () => {
     expect(() => regrasArcade({ statusModelo: 3 })).toThrow('statusModelo');
-    expect(perdaPassiva(regrasArcade({ corpos: [{ atk: 1, def: 1, sta: 2, pas: 0.8 }] }), 0)).toBe(0.8);
+    // claude---(arcade-status) revisão: pas só vale com o modelo 1 ou 2; com 0 ou ausente, 1/STA como antes
+    const corpos = [{ atk: 1, def: 1, sta: 2, pas: 0.8 }];
+    for (const m of [1, 2]) expect(perdaPassiva(regrasArcade({ corpos, statusModelo: m }), 0)).toBe(0.8);
+    expect(perdaPassiva(regrasArcade({ corpos }), 0)).toBe(0.5);
+    expect(perdaPassiva(regrasArcade({ corpos, statusModelo: 0 }), 0)).toBe(0.5);
+  });
+  it('hash −9: pas ausente e pas = 1 (perdas diferentes com STA ≠ 1) dão hashes diferentes; com STA = 1, iguais', () => {
+    const h = (pas?: number, sta = 2) => numerosArcade(regrasArcade({ statusModelo: 1, corpos: [{ atk: 1, def: 1, sta, ...(pas === undefined ? {} : { pas }) }] }));
+    expect(h(undefined)).not.toEqual(h(1));
+    expect(h(undefined, 1)).toEqual(h(1, 1));
   });
 });
 
