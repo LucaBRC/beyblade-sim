@@ -36,7 +36,7 @@ for (let s = 1; s <= n; s++) {
   if (!d.resultado) { contagem.teto++; continue; }
   const r = d.resultado;
   if (r.vencedor === 0) contagem.a++; else if (r.vencedor === 1) contagem.b++; else contagem.empate++;
-  if (r.finalizacao !== 'empate') contagem[r.finalizacao]++;
+  if (r.finalizacao === 'tempo') contagem.teto++; else if (r.finalizacao !== 'empate') contagem[r.finalizacao]++; // claude---(batalha-serie-relogio)
   duracoes.push(r.tick * DT);
 }
 duracoes.sort((x, y) => x - y);

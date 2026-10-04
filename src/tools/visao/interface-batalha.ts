@@ -9,6 +9,8 @@ import { cpuDaUrl, GOLPES_DAS_TECLAS, TECLA_CPU } from '../controles/teclas.ts';
 import { idsDosEstadios, proximoEstadio } from './ciclo-estadio.ts'; // claude---(integra-assets)
 import type { Rodada } from './batalha.ts';
 import { HudNovo } from './hud/hud-tela.ts';
+import { SerieNaTela } from './serie-visao.ts'; // claude---(batalha-serie-relogio)
+import type { DaSerie } from './serie-visao.ts'; // claude---(batalha-serie-relogio)
 import type { ModosDaBatalha } from './modos-visao.ts';
 import { escolhaDaUrl, escolhaDoBey } from './selecao/escolha.ts';
 import { PainelGolpes } from './golpes-em-teste.ts'; // claude---(golpes-no-jogo)
@@ -43,10 +45,11 @@ export interface LigacaoInterface {
   preset?(): string;
   metal?(): { ativo: boolean; tick: number; vencedor: boolean; estado?: EstadoControles | null }; // claude---(vfx-astra)
   lookAtual?(): string; // claude---(vfx-gemini-a)
+  serieLigada?(): boolean; // claude---(batalha-serie-relogio) o toggle arcade.partida.serie (o F1 em vigor); ?serie=1 na URL também liga
   oficinaLigada?(): boolean; // claude---(oficina-tela) o toggle arcade.oficina.ligado (o F1 em vigor); ?oficina=1 na URL também liga
 }
 
-const FIM: Readonly<Record<string, string>> = { 'ring-out': 'ring out', 'sleep-out': 'sleep out', empate: 'empate' };
+const FIM: Readonly<Record<string, string>> = { 'ring-out': 'ring out', 'sleep-out': 'sleep out', empate: 'empate', tempo: 'relógio' }; // claude---(batalha-serie-relogio)
 
 export class InterfaceBatalha {
   private readonly l: LigacaoInterface;
@@ -59,6 +62,7 @@ export class InterfaceBatalha {
   private registrada: Rodada | null = null;
   private parDaRodada = '';
   private numero = 0;
+  private readonly serie = new SerieNaTela(); // claude---(batalha-serie-relogio) F1: a série ao vivo (desligada = como antes)
   private pausado = false; // claude---(controles-manuais) os golpes não valem na pausa
   private readonly cpuLados: [boolean, boolean]; // claude---(controles-manuais)
   private cpuTocada = false; // claude---(controles-manuais) apertou Y: vale como ?cpu= explícito (o toggle controles.cpu.ligado não manda mais)
@@ -108,6 +112,7 @@ export class InterfaceBatalha {
     const par = `${ids[0]}|${ids[1]}|${this.l.estadioAtual()}`;
     this.numero = par === this.parDaRodada ? this.numero + 1 : 1;
     this.parDaRodada = par;
+    this.serie.aoLancar(!this.l.replay() && (this.busca.has('serie') || (this.l.serieLigada?.() ?? false)), `${par}|${this.l.preset?.() ?? ''}`); // claude---(batalha-serie-relogio) par, estádio ou preset novo recomeça a série
     this.hud.novaRodada(r, [this.l.dados.beys.get(ids[0])?.tipo ?? null, this.l.dados.beys.get(ids[1])?.tipo ?? null]);
   }
 
@@ -119,7 +124,8 @@ export class InterfaceBatalha {
     if (this.l.hudTexto.textContent !== tecnico) this.l.hudTexto.textContent = tecnico;
     document.body.classList.add('hud-novo');
     const modos = this.l.replay() ? ['', ''] as const : this.l.modos.nomes(this.l.dados, this.par());
-    this.hud.quadro({ rodada: r, modos, estadio: this.l.rotuloEstadio(), numero: this.numero, placar: null, pontosParaVencer: this.l.dados.regras?.pontosParaVencer ?? 3, pausado, lento, preset: this.l.preset?.(), metal: this.l.metal?.(), look: this.l.lookAtual?.() ?? lookNome }); // claude---(vfx-astra) claude---(vfx-gemini-a) claude---(vfx-gemini-b) // claude---(preset-realista)
+    const m = this.l.metal?.(), s = this.serie.quadro(r, this.l.dados.regras, !m?.ativo || m.vencedor); // claude---(batalha-serie-relogio) o placar só fecha com o vencedor liberado
+    this.hud.quadro({ rodada: r, modos, estadio: this.l.rotuloEstadio(), numero: s?.numero ?? this.numero, placar: s?.placar ?? null, serie: s, pontosParaVencer: this.l.dados.regras?.pontosParaVencer ?? 3, pausado, lento, preset: this.l.preset?.(), metal: this.l.metal?.(), look: this.l.lookAtual?.() ?? lookNome }); // claude---(vfx-astra) claude---(vfx-gemini-a) claude---(vfx-gemini-b) // claude---(preset-realista)
     if (r.resultado && this.registrada !== r && !this.l.replay()) {
       this.registrada = r;
       const v = r.resultado.vencedor;
@@ -127,6 +133,9 @@ export class InterfaceBatalha {
         resultado: `${v === null ? 'empate' : v === 0 ? 'vermelho' : 'azul'} · ${FIM[r.resultado.finalizacao]}` });
     }
   }
+
+  /** claude---(batalha-serie-relogio) a série do último quadro (o aviso do resultado lê); null = série desligada */
+  daSerie(): DaSerie | null { return this.serie.atual; }
 
   private par(): [string, string] { return [this.l.ids[this.l.indices[0]]!, this.l.ids[this.l.indices[1]]!]; }
 

@@ -8,6 +8,7 @@ import type { Dados } from './carregar.ts';
 import type { BeySpec } from '../sim/bey-spec.ts';
 import { perdaPassiva, SEM_ARCADE, type ImaCentro, type RegrasArcade } from '../sim/arcade.ts'; // claude---(arcade-regras) perdaPassiva, SEM_ARCADE
 export { oficinaLigada } from './oficina-ligada.ts'; // claude---(oficina-tela) o toggle da Oficina mora em data/arcade.ts (o catálogo o resolve por aqui); a rodada não o lê
+export { partidaLigada, serieLigada, relogioDaPartida } from './partida-ligada.ts'; // claude---(batalha-serie-relogio) os toggles da série e do relógio (data/arcade.ts, grupo partida); a rodada não os lê
 
 export { compilarParamsAtributos } from './atributos-arcade.ts'; // claude---(arcade-regras) para o catálogo (parametros.ts)
 

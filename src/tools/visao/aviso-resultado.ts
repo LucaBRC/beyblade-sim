@@ -4,6 +4,8 @@
 // `mostrarAviso(rodada)` uma vez por quadro e o hud.ts não muda.
 import type { Fato } from '../../sim/comandos.ts';
 import type { Rodada } from './batalha.ts';
+import { acaoDoR, fimDaSerie } from './serie-visao.ts'; // claude---(batalha-serie-relogio)
+import type { DaSerie } from './serie-visao.ts'; // claude---(batalha-serie-relogio)
 
 const LADO = ['VERMELHO', 'AZUL'] as const;
 const COR = ['#ff6a63', '#7aa6ff'] as const;
@@ -15,15 +17,19 @@ function motivo(f: Fato | undefined): string {
 }
 
 /** Título e linha de baixo do aviso, ou null enquanto a rodada não tem resultado. */
-export function textoAviso(r: Rodada): { titulo: string; detalhe: string; cor: string } | null {
+export function textoAviso(r: Rodada, serie: DaSerie | null = null): { titulo: string; detalhe: string; cor: string } | null {
   const res = r.resultado;
   if (!res) return null;
   const fato = r.fatos.find((f) => f.tick === res.tick && (f.tipo === 'saiu' || f.tipo === 'parou'));
-  const porque = res.finalizacao === 'empate' ? 'os dois caíram no mesmo tick' : `${res.finalizacao.toUpperCase()}: ${motivo(fato)}`;
+  const porque = res.finalizacao === 'empate' ? 'os dois caíram no mesmo tick'
+    : res.finalizacao === 'tempo' ? `TEMPO: ${res.vencedor === null ? 'giros parecidos, a rodada se repete' : `${LADO[res.vencedor].toLowerCase()} guardou mais giro`}` : `${res.finalizacao.toUpperCase()}: ${motivo(fato)}`; // claude---(batalha-serie-relogio)
   const segue = res.vencedor !== null && r.mundo.posRodada ? ' · o vencedor segue girando' : '';
+  const fim = serie?.fim ? fimDaSerie(serie) : null; // claude---(batalha-serie-relogio)
+  const pontos = `+${res.pontos} ponto${res.pontos === 1 ? '' : 's'}`;
   return {
-    titulo: res.vencedor === null ? 'EMPATE' : `${LADO[res.vencedor]} VENCE`,
-    detalhe: `${porque} · +${res.pontos} ponto${res.pontos === 1 ? '' : 's'}${segue} · R recomeça`,
+    titulo: fim ? fim.titulo : res.vencedor === null ? 'EMPATE' : `${LADO[res.vencedor]} VENCE`,
+    detalhe: serie ? `${porque} · ${pontos} · placar ${serie.placar.pontos[0]} × ${serie.placar.pontos[1]} (${serie.pontosParaVencer} vencem)${segue} · ${acaoDoR(serie)}` // claude---(batalha-serie-relogio)
+      : `${porque} · ${pontos}${segue} · R recomeça`,
     cor: res.vencedor === null ? '#e8e8e8' : COR[res.vencedor],
   };
 }
@@ -31,8 +37,8 @@ export function textoAviso(r: Rodada): { titulo: string; detalhe: string; cor: s
 let faixa: HTMLDivElement | null = null;
 
 /** Mostra (ou esconde) a faixa do resultado. */
-export function mostrarAviso(r: Rodada, liberado = true): void { // claude---(vfx-astra)
-  const t = liberado ? textoAviso(r) : null;
+export function mostrarAviso(r: Rodada, liberado = true, serie: DaSerie | null = null): void { // claude---(vfx-astra) claude---(batalha-serie-relogio) a série
+  const t = liberado ? textoAviso(r, serie) : null;
   if (!faixa) {
     faixa = document.createElement('div');
     faixa.style.cssText = 'position:fixed;bottom:9%;left:50%;transform:translateX(-50%);z-index:11;pointer-events:none;text-align:center;' +

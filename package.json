@@ -50,6 +50,7 @@
     "diag:fins:relatorio": "node src/tools/diag/fins/juntar.ts",
     "diag:ima-centro": "node src/tools/diag/ima-centro/medir.ts",
     "diag:teto-primeiro": "node src/tools/diag/teto-primeiro/medir.ts",
+    "diag:arcade-batalha": "node src/tools/diag/arcade-batalha/medir.ts",
     "diag:confrontos": "node src/tools/diag/confrontos/confrontos.ts"
   },
   "dependencies": {

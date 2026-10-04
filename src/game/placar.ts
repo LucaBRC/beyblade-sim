@@ -9,7 +9,7 @@ export interface Regras {
   readonly pontosParaVencer: number;
 }
 
-export type Finalizacao = 'ring-out' | 'sleep-out' | 'empate';
+export type Finalizacao = 'ring-out' | 'sleep-out' | 'empate' | 'tempo'; // claude---(batalha-serie-relogio) 'tempo': o relógio da rodada acabou (src/game/relogio.ts)
 export type Lado = 0 | 1;
 
 export interface ResultadoRodada {
