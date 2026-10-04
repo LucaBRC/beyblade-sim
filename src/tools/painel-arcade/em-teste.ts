@@ -94,8 +94,8 @@ export const EM_TESTE: readonly ItemTeste[] = [
     ] },
   { id: 'handicap-massa', grupo: 'atributos', nome: 'Handicap de massa', chave: 'arcade.status.handicapMassa', ligar: 4, soNumero: true,
     frase: 'O bey leve toma menos dano de giro e o pesado toma mais, conforme a diferença de massa. 0 = desligado; 4 = o máximo. Soma por cima de qualquer modelo.' },
-  { id: 'equilibrio-massa', grupo: 'atributos', nome: 'Equilíbrio de massa no choque', chave: 'arcade.equilibrio.recuo', ligar: 2, soNumero: true, // claude---(balanceamento-v3) só o recuo na janela: o texto do 2º número (inclinação) fica para o dono da janela J (textos-novos.ts)
-    frase: 'No choque o bey leve é jogado menos longe e inclina menos, e o pesado mais, conforme a massa e o giro acumulado. 0 = desligado, 4 = o máximo.' },
+  { id: 'equilibrio-massa', grupo: 'atributos', nome: 'Equilíbrio entre beys (teto de vantagem)', chave: 'arcade.equilibrio.elastico', ligar: 20, soNumero: true, // claude---(balanceamento-v3) só o elástico na janela; recuo, inclinação e teto: textos em textos-novos.ts (janela J)
+    frase: 'Quem passa de 10% de vantagem de giro sobre o outro perde giro mais depressa, e o duelo fica mais parelho. 0 = desligado, 20 = o valor medido (50 = o máximo). Sozinho, deixa o Big Bang no topo; junto com o recuo e a inclinação (2 e 2) nenhum bey passa de 72%.' },
   { id: 'eixo-firme', grupo: 'estabilidade', nome: 'Eixo firme (sem cambaleio)', chave: 'arcade.estabilidade.amortecimento', ligar: 100, doTuning: true,
     frase: 'O eixo acompanha o giro e o tremor rápido da ponta plana some. Atalho do Ajuste fino > Cambaleio (Firme).' },
   { id: 'firmeza-cone', grupo: 'estabilidade', nome: 'Firmeza no cone', chave: 'arcade.estabilidade.firmeza', ligar: 3, doTuning: true,
