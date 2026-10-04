@@ -15,6 +15,7 @@ import { scale, v } from '../core/vec3.ts';
 import type { Corpo } from './corpo.ts';
 import { giro } from './corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
+import { coiceStatus, marchar, modeloStatus, razaoDano } from './arcade-status.ts'; // claude---(arcade-status)
 import { aplicarCoice, fatoresDe, novoEstadoGolpes, numerosGolpes, parcelaAgressor, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)
 /** o gancho do giro (ponta e batida por corpo) mora em arcade-contatos.ts; daqui o mundo importa as regras do passo num lugar só */
 export { ganchosDeGiro } from './arcade-contatos.ts';
@@ -53,6 +54,7 @@ export function fecharPrimeiroChoque(e: EstadoArcade, r: RegrasArcade, antes: Re
 
 /** Atração entre os beys ativos (com a gravidade, antes dos contatos). `fora`: corpos que saíram (pós-rodada). */
 export function atrair(corpos: readonly Corpo[], r: RegrasArcade, fora: ReadonlyMap<number, number>, dt: number): void {
+  marchar(corpos, r, fora, dt); // claude---(arcade-status) a marcha do SPD (mesmo ponto do passo; sem statusModelo, nada)
   const F = r.atracao;
   if (F === null || F === 0) return;
   for (let i = 0; i < corpos.length; i++) {
@@ -75,7 +77,7 @@ export interface ParComImpulso { readonly i: number; readonly j: number; readonl
 export function aplicarDano(
   corpos: readonly Corpo[], r: RegrasArcade, e: EstadoArcade, pares: readonly ParComImpulso[], impulsos: readonly number[], tick: number, dt: number,
 ): void {
-  if (r.danoEscala === null) return;
+  if (r.danoEscala === null) { if (modeloStatus(r) > 0) recuarSemDano(corpos, r, e.golpes, pares, impulsos); return; } // claude---(arcade-status) o recuo dos status vale sem o dano extra
   corpos.forEach((c, i) => { if (c.ativo && e.lancamento[i] === 0) e.lancamento[i] = Math.abs(giro(c)); });
   const tocou = new Array<boolean>(corpos.length).fill(false);
   const g = e.golpes, coiceFeito = new Set<number>(); // claude---(controles-manuais)
@@ -86,24 +88,40 @@ export function aplicarDano(
     tocou[p.i] = tocou[p.j] = true;
     if (e.primeiroChoque < 0) e.primeiroChoque = tick;
     const gi = fatoresDe(g, p.i, tick), gj = fatoresDe(g, p.j, tick); // claude---(controles-manuais)
-    for (const [i, f] of [[p.i, gi], [p.j, gj]] as const) if (!coiceFeito.has(i)) { coiceFeito.add(i); aplicarCoice(g, corpos[i] as Corpo, i, f.coice); }
+    const st = modeloStatus(r) > 0, atkI = (r.corpos?.[p.i]?.atk ?? 1) * gi.ataque, atkJ = (r.corpos?.[p.j]?.atk ?? 1) * gj.ataque, defI = (r.corpos?.[p.i]?.def ?? 1) * gi.defesa, defJ = (r.corpos?.[p.j]?.def ?? 1) * gj.defesa; // claude---(arcade-status)
+    for (const [i, f, rec] of [[p.i, gi, st ? coiceStatus(r, atkJ, defI) : 1], [p.j, gj, st ? coiceStatus(r, atkI, defJ) : 1]] as const) if (!coiceFeito.has(i)) { coiceFeito.add(i); aplicarCoice(g, corpos[i] as Corpo, i, st ? f.coice * rec : f.coice); } // claude---(arcade-status) o recuo do status por cima do coice do golpe
     const rampa = fatorRampa(r.danoRampa, (tick - e.primeiroChoque) * dt);
     if (rampa === 0) continue;
     const base = r.danoEscala * jn * rampa;
     const ai = r.corpos?.[p.i], aj = r.corpos?.[p.j];
     // claude---(controles-manuais) os multiplicadores do golpe entram no ATK e na DEF (1 sem golpe: a mesma conta de antes)
-    const emJ = (base * (ai?.atk ?? 1) * gi.ataque) / ((aj?.def ?? 1) * gj.defesa), emI = (base * (aj?.atk ?? 1) * gj.ataque) / ((ai?.def ?? 1) * gi.defesa);
+    const emJ = st ? base * razaoDano(r, atkI, defJ) : (base * (ai?.atk ?? 1) * gi.ataque) / ((aj?.def ?? 1) * gj.defesa), emI = st ? base * razaoDano(r, atkJ, defI) : (base * (aj?.atk ?? 1) * gj.ataque) / ((ai?.def ?? 1) * gi.defesa); // claude---(arcade-status) st: a razão do modelo; sem ele, a conta de sempre
     tirar(corpos[p.j] as Corpo, p.j, emJ, r, e);
     tirar(corpos[p.i] as Corpo, p.i, emI, r, e);
     // a devolução: o que o corpo absorveu (antes da defesa do golpe) volta ao agressor, na proporção em que ele vinha para cima
-    if (gj.devolve > 0) tirar(corpos[p.i] as Corpo, p.i, emJ * gj.defesa * gj.devolve * parcelaAgressor(g, corpos, p.i, p.j), r, e);
-    if (gi.devolve > 0) tirar(corpos[p.j] as Corpo, p.j, emI * gi.defesa * gi.devolve * parcelaAgressor(g, corpos, p.j, p.i), r, e);
+    // claude---(arcade-status) com o modelo, o absorvido é a ρ recalculada com a DEF sem o golpe (no modelo 2, ρ = 2·ATK/(ATK+DEF) não é
+    // linear na DEF: multiplicar por gj.defesa não desfaz a defesa do golpe); sem o modelo, a conta de sempre
+    if (gj.devolve > 0) tirar(corpos[p.i] as Corpo, p.i, (st ? base * razaoDano(r, atkI, aj?.def ?? 1) : emJ * gj.defesa) * gj.devolve * parcelaAgressor(g, corpos, p.i, p.j), r, e);
+    if (gi.devolve > 0) tirar(corpos[p.j] as Corpo, p.j, (st ? base * razaoDano(r, atkJ, ai?.def ?? 1) : emI * gi.defesa) * gi.devolve * parcelaAgressor(g, corpos, p.j, p.i), r, e);
   }
   for (let i = 0; i < corpos.length; i++) {
     if (!tocou[i]) e.sequencia[i] = 0;
     const w = g.janelas[i]; // claude---(controles-manuais) a estocada acaba quando a 1ª sequência de choque termina
     if (w && tocou[i]) w.tocou = true;
     else if (w?.ateContato && w.tocou) g.janelas[i] = null;
+  }
+}
+
+/** claude---(arcade-status) O recuo dos status sem o dano extra (danoEscala null): ATK e DEF do corpo, sem golpe (sem dano, o validarGolpe
+ * recusa golpe). Como em aplicarDano, o 1º par de cada corpo no passo decide o fator. */
+function recuarSemDano(corpos: readonly Corpo[], r: RegrasArcade, g: EstadoGolpes, pares: readonly ParComImpulso[], impulsos: readonly number[]): void {
+  const feito = new Set<number>();
+  for (const p of pares) {
+    let jn = 0;
+    for (let k = p.inicio; k < p.fim; k++) jn += impulsos[k] as number;
+    if (jn <= 0) continue;
+    const a = r.corpos?.[p.i], b = r.corpos?.[p.j];
+    for (const [i, rec] of [[p.i, coiceStatus(r, b?.atk ?? 1, a?.def ?? 1)], [p.j, coiceStatus(r, a?.atk ?? 1, b?.def ?? 1)]] as const) if (!feito.has(i)) { feito.add(i); aplicarCoice(g, corpos[i] as Corpo, i, rec); }
   }
 }
 

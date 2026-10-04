@@ -7,6 +7,7 @@ import type { ArcadeDaBatalha } from './compilar-arcade.ts';
 import { atributosDoBey, compilarParamsAtributos } from './atributos-arcade.ts';
 import { mesclarAjuste, type AjusteAtributos } from './ajuste-atributos.ts';
 import type { AtributosArcade } from '../sim/arcade.ts';
+import { atributosDoModelo } from './atributos-status.ts'; // claude---(arcade-status)
 
 /** Atributos efetivos de um bey (no modo dado). Sem o grupo `atributos` em data/arcade.ts: todos 1. */
 export function atributosEfetivos(dados: Dados, id: string, modo?: string, ajuste?: AjusteAtributos): AtributosArcade {
@@ -19,5 +20,6 @@ export function atributosEfetivos(dados: Dados, id: string, modo?: string, ajust
 export function arcadeDaRodada(
   dados: Dados, base: ArcadeDaBatalha, beys: readonly string[], modos: readonly (string | undefined)[] = [], ajuste?: AjusteAtributos,
 ): ArcadeDaBatalha {
-  return { ...base, regras: { ...base.regras, corpos: beys.map((id, i) => atributosEfetivos(dados, id, modos[i], ajuste)) } };
+  const modelo = base.regras.statusModelo ?? 0, k = modelo > 0 ? compilarParamsAtributos(dados) : null; // claude---(arcade-status) o modelo dos status (spd, pas); sem ele, a conta de sempre
+  return { ...base, regras: { ...base.regras, corpos: beys.map((id, i) => (k ? atributosDoModelo(dados, id, k, modelo, modos[i], ajuste) : atributosEfetivos(dados, id, modos[i], ajuste))) } };
 }

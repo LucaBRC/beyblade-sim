@@ -19,6 +19,7 @@ export default {
   'arcade.dano.tetoDano': 0.2,
   'arcade.dano.rampa': 1.25,
   'arcade.atracao.forca': 0.02, // N: ~0,5 m/s² num bey de 40 g; 0 e 0,02 deram o mesmo ring out no 1º choque (3/32)
+  'arcade.status.modelo': 0, // claude---(arcade-status) toggle: 0 = hoje (padrão), 1 = razão única, 2 = parcela do impulso
   'arcade.atributos.formulaTipo': 0, // claude---(atributos-tipo) toggle: 0 = fórmula de hoje, 1 = base do tipo + tanh (desligado até o dono aprovar)
   'arcade.imaCentro.ligado': 0, // claude---(ima-centro) toggle: 0 = desligado (padrão até ele aprovar), 1 = ligado
   'arcade.imaCentro.aceleracao': 4, // m/s²: claude---(ima-centro) calibrado: ring outs < 5 s de 31% para 6% (Storm × Leone, 16 sementes) sem zerar
