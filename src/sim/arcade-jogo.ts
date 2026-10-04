@@ -15,6 +15,7 @@ import { scale, v } from '../core/vec3.ts';
 import type { Corpo } from './corpo.ts';
 import { giro } from './corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
+import { aplicarCoice, fatoresDe, novoEstadoGolpes, numerosGolpes, parcelaAgressor, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)
 /** o gancho do giro (ponta e batida por corpo) mora em arcade-contatos.ts; daqui o mundo importa as regras do passo num lugar só */
 export { ganchosDeGiro } from './arcade-contatos.ts';
 
@@ -28,13 +29,15 @@ export interface EstadoArcade {
   readonly lancamento: number[];
   /** dano extra já tirado na sequência de choque em curso, rad/s (0 fora de contato) */
   readonly sequencia: number[];
+  /** claude---(controles-manuais) as janelas dos golpes manuais (arcade-golpes.ts); vazio até o 1º golpe */
+  readonly golpes: EstadoGolpes;
 }
 
-export const novoEstadoArcade = (n: number): EstadoArcade => ({ primeiroChoque: -1, lancamento: new Array<number>(n).fill(0), sequencia: new Array<number>(n).fill(0) });
+export const novoEstadoArcade = (n: number): EstadoArcade => ({ primeiroChoque: -1, lancamento: new Array<number>(n).fill(0), sequencia: new Array<number>(n).fill(0), golpes: novoEstadoGolpes(n) }); // claude---(controles-manuais)
 
 /** O estado que entra no hash: só com o dano ligado (sem ele, o estado não muda nada e os hashes ficam os de antes). */
 export const numerosEstadoArcade = (r: RegrasArcade, e: EstadoArcade): number[] =>
-  r.danoEscala === null ? [] : [e.primeiroChoque, ...e.lancamento, ...e.sequencia];
+  r.danoEscala === null ? [] : [e.primeiroChoque, ...e.lancamento, ...e.sequencia, ...numerosGolpes(e.golpes)]; // claude---(controles-manuais) vazio sem golpe
 
 /** Atração entre os beys ativos (com a gravidade, antes dos contatos). `fora`: corpos que saíram (pós-rodada). */
 export function atrair(corpos: readonly Corpo[], r: RegrasArcade, fora: ReadonlyMap<number, number>, dt: number): void {
@@ -63,20 +66,33 @@ export function aplicarDano(
   if (r.danoEscala === null) return;
   corpos.forEach((c, i) => { if (c.ativo && e.lancamento[i] === 0) e.lancamento[i] = Math.abs(giro(c)); });
   const tocou = new Array<boolean>(corpos.length).fill(false);
+  const g = e.golpes, coiceFeito = new Set<number>(); // claude---(controles-manuais)
   for (const p of pares) {
     let jn = 0;
     for (let k = p.inicio; k < p.fim; k++) jn += impulsos[k] as number;
     if (jn <= 0) continue;
     tocou[p.i] = tocou[p.j] = true;
     if (e.primeiroChoque < 0) e.primeiroChoque = tick;
+    const gi = fatoresDe(g, p.i, tick), gj = fatoresDe(g, p.j, tick); // claude---(controles-manuais)
+    for (const [i, f] of [[p.i, gi], [p.j, gj]] as const) if (!coiceFeito.has(i)) { coiceFeito.add(i); aplicarCoice(g, corpos[i] as Corpo, i, f.coice); }
     const rampa = fatorRampa(r.danoRampa, (tick - e.primeiroChoque) * dt);
     if (rampa === 0) continue;
     const base = r.danoEscala * jn * rampa;
     const ai = r.corpos?.[p.i], aj = r.corpos?.[p.j];
-    tirar(corpos[p.j] as Corpo, p.j, (base * (ai?.atk ?? 1)) / (aj?.def ?? 1), r, e);
-    tirar(corpos[p.i] as Corpo, p.i, (base * (aj?.atk ?? 1)) / (ai?.def ?? 1), r, e);
+    // claude---(controles-manuais) os multiplicadores do golpe entram no ATK e na DEF (1 sem golpe: a mesma conta de antes)
+    const emJ = (base * (ai?.atk ?? 1) * gi.ataque) / ((aj?.def ?? 1) * gj.defesa), emI = (base * (aj?.atk ?? 1) * gj.ataque) / ((ai?.def ?? 1) * gi.defesa);
+    tirar(corpos[p.j] as Corpo, p.j, emJ, r, e);
+    tirar(corpos[p.i] as Corpo, p.i, emI, r, e);
+    // a devolução: o que o corpo absorveu (antes da defesa do golpe) volta ao agressor, na proporção em que ele vinha para cima
+    if (gj.devolve > 0) tirar(corpos[p.i] as Corpo, p.i, emJ * gj.defesa * gj.devolve * parcelaAgressor(g, corpos, p.i, p.j), r, e);
+    if (gi.devolve > 0) tirar(corpos[p.j] as Corpo, p.j, emI * gi.defesa * gi.devolve * parcelaAgressor(g, corpos, p.j, p.i), r, e);
   }
-  for (let i = 0; i < corpos.length; i++) if (!tocou[i]) e.sequencia[i] = 0;
+  for (let i = 0; i < corpos.length; i++) {
+    if (!tocou[i]) e.sequencia[i] = 0;
+    const w = g.janelas[i]; // claude---(controles-manuais) a estocada acaba quando a 1ª sequência de choque termina
+    if (w && tocou[i]) w.tocou = true;
+    else if (w?.ateContato && w.tocou) g.janelas[i] = null;
+  }
 }
 
 /** smoothstep de t/rampa em [0, 1]; sem rampa (null ou 0), 1. */

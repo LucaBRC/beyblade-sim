@@ -28,6 +28,7 @@ import { paredeDoChao } from './chao-lab.ts';
 import { contatosParede } from './contato-parede.ts';
 import { SEM_ARCADE, type RegrasArcade } from './arcade.ts';
 import { limitarChoque, tracionarPonta } from './arcade-contatos.ts'; // claude---(arcade-choque) claude---(arcade-feel)
+import { fatoresDe, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)
 import { naMadeira, naMesa, type PosRodada } from './mesa.ts'; // claude---(pos-rodada)
 
 export interface ParDoPasso extends Grupo {
@@ -60,6 +61,9 @@ export interface CenaDoPasso {
   readonly contato: ConfigContato;
   readonly arcade?: RegrasArcade; // claude---(arcade-choque) ausente = sem regras
   readonly posRodada?: PosRodada | null; // claude---(pos-rodada) com a mesa, o par da madeira fora do estádio
+  /** claude---(controles-manuais) a janela dos golpes (o atrito da ponta) e o tick dela; ausente = sem golpes */
+  readonly estadoArcade?: { readonly golpes: EstadoGolpes };
+  readonly tick?: number;
 }
 
 export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: number, emitir = false): ContatosDoPasso {
@@ -76,7 +80,7 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
     const k = contatoDaPonta(c, m.chao);
     const ponta = k && mesa && naMesa(mesa, k.ponto.x, k.ponto.z) ? naMadeira(k, mesa.contato[materialDaPonta(c)]) : k;
     if (ponta) {
-      indicePonta.set(c, contatos.push(tracionarPonta(ponta, m.arcade ?? SEM_ARCADE)) - 1); // claude---(arcade-feel) sem regra, o mesmo
+      indicePonta.set(c, contatos.push(tracionarPonta(ponta, m.arcade ?? SEM_ARCADE, m.estadoArcade?.golpes.usou ? fatoresDe(m.estadoArcade.golpes, m.corpos.indexOf(c), m.tick ?? 0).atrito : 1)) - 1); // claude---(arcade-feel) sem regra, o mesmo claude---(controles-manuais) o atrito do golpe
       if (emitir) rotulos[contatos.length - 1] = { par: 'ponta-chao', materiais: [materialDaPonta(c), 'plastico'] };
     }
     let rodas: ContatoRoda[];
