@@ -89,17 +89,13 @@ export const EM_TESTE: readonly ItemTeste[] = [
     frase: 'Escolha como o ATK de quem bate e a DEF de quem apanha entram no dano extra da batida.',
     opcoes: [
       { valor: 0, nome: 'Como hoje', frase: 'o jogo de agora, sem mudar nada' },
-      { valor: 1, nome: 'Conserto mínimo', frase: 'o dano usa uma razão só, ATK ÷ DEF, sem contar duas vezes; SPD vem da ponta' },
       { valor: 2, nome: 'Parcela do impulso', frase: 'o dano divide o impulso entre os dois (2·ATK ÷ (ATK+DEF)); STA vira os segundos de vida; SPD vem da ponta' },
     ] },
   { id: 'handicap-massa', grupo: 'atributos', nome: 'Handicap de massa', chave: 'arcade.status.handicapMassa', ligar: 4, soNumero: true,
     frase: 'O bey leve toma menos dano de giro e o pesado toma mais, conforme a diferença de massa. 0 = desligado; 4 = o máximo. Soma por cima de qualquer modelo.' },
-  { id: 'eixo-firme', grupo: 'estabilidade', nome: 'Eixo firme (sem cambaleio)', chave: 'arcade.estabilidade.amortecimento', ligar: 100, doTuning: true,
-    frase: 'O eixo acompanha o giro e o tremor rápido da ponta plana some. Atalho do Ajuste fino > Cambaleio (Firme).' },
-  { id: 'firmeza-cone', grupo: 'estabilidade', nome: 'Firmeza no cone', chave: 'arcade.estabilidade.firmeza', ligar: 3, doTuning: true,
-    frase: 'O bey volta para dentro do cone da ponta em vez de inclinar até 10°, sem estacionar no centro. Atalho do Ajuste fino > Facilidade de ring-out.' },
-  { id: 'folga', grupo: 'estabilidade', nome: 'Folga do eixo firme (1°)', chave: 'arcade.estabilidade.folga', ligar: 1,
-    frase: 'O eixo firme só corrige o cambaleio acima de 1°: tira o balanço grande e deixa o natural. Só age com o Eixo firme ligado.' },
+  // claude---(j-ajustes) 'Eixo firme' e 'Firmeza no cone' saíram daqui: repetiam o Ajuste fino (Cambaleio e Facilidade de ring-out); o valor no tuning não mudou
+  { id: 'folga', grupo: 'estabilidade', nome: 'Folga do cambaleio (1°)', chave: 'arcade.estabilidade.folga', ligar: 1,
+    frase: 'O eixo firme só corrige o cambaleio acima de 1°: tira o balanço grande e deixa o natural. Só age com o Cambaleio do Ajuste fino ligado (acima de 0).' },
 ];
 
 /** Ligado quando passa do limiar: 0,5 nos interruptores 0/1 (como o jogo os lê), qualquer valor acima de zero nos graduados. */
@@ -107,6 +103,9 @@ export const ligadoEm = (i: ItemTeste, valor: number | undefined): boolean => (v
 
 /** O valor que o interruptor põe ao ligar. */
 export const valorLigado = (i: ItemTeste, tuning: number | undefined): number => (i.doTuning && tuning !== undefined && tuning > 0 ? tuning : i.ligar);
+
+/** claude---(j-ajustes) sem item no Em teste, mas a sensação não as liga quando estão em 0 (Realista, ou o dono zerou no Ajuste fino): o que o antigo interruptor garantia */
+export const SENSACAO_SO_SE_LIGADAS: readonly string[] = ['arcade.estabilidade.amortecimento', 'arcade.estabilidade.firmeza'];
 
 /** claude---(batalha-ativa) as chaves `controles.*` do Em teste que não terminam em `.ligado` (também viram interruptor na janela J). Os `numeros` ficam de fora: são valor, não golpe. */
 export const CHAVES_DE_CONTROLES_EM_TESTE: ReadonlySet<string> = new Set(EM_TESTE.filter((i) => i.chave.startsWith('controles.')).map((i) => i.chave));

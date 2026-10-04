@@ -56,7 +56,7 @@ Sem a batalha aberta, o topo da janela avisa em cerca de 1 s. Se a batalha abrir
 | `estado-janela.ts` | o estado da janela como dado: toda ação vira uma lista de mensagens do canal |
 | `cartoes.ts`, `dica.ts`, `dom.ts`, `painel.css` | cartões dos beys, balão do hover, ajudantes de DOM, estilos |
 
-**Em teste** (claude---(painel-b)): um interruptor por novidade que a regra do dono manda deixar desligada (golpes, CPU, folga, atributos pelo tipo, eixo firme, firmeza). As `controles.*` não são do
+**Em teste** (claude---(painel-b)): um interruptor por novidade que a regra do dono manda deixar desligada (golpes, CPU, folga, atributos pelo tipo; o eixo firme e a firmeza saíram em j-ajustes: são do Ajuste fino). As `controles.*` não são do
 arcade: o canal as guarda num mapa próprio (`golpes()`, que `main.ts` passa ao `novaRodada` no lugar de `ui.golpes()`), por cima dos interruptores do painel F da batalha (tecla F, `visao/golpes-em-teste.ts`):
 vale o que foi mexido por último (a janela perde a vez se o F mudou depois dela). Valem na próxima rodada, são travadas fora do Arcade (`desligados`) e o Salvar não as grava (`naoSalva`, `modelo.ts`):
 virar padrão é decisão do dono (`data/tuning/controles.ts`). Novidade nova: uma linha em `EM_TESTE`. Teste: `tests/tools/painel-b.test.ts`.
