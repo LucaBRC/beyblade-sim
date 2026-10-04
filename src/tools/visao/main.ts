@@ -140,10 +140,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyG') giroVisual.ligado = !giroVisual.ligado; // claude---(giro-visual)
   else if (e.code === 'KeyK' && !sessao) { const lado = e.shiftKey ? 1 : 0; if (modos4d.ciclar(lado, dadosAtuais, idsDaRodada()[lado])) lancar(true); } // claude---(sistema-4d)
   else if (e.code === 'KeyE' && !sessao) { irParaEstadio(proximoEstadio(modoEstadio, idsDosEstadios(dadosAtuais))); lancar(true); } // claude---(batalha-lab) claude---(replay-visao) E e números não valem no replay claude---(selecao-hud) irParaEstadio
-  else if (/^Digit[1-9]$/.test(e.code) && Number(e.code.slice(5)) <= ids.length && !sessao) { // claude---(replay-visao)
-    indices[e.shiftKey ? 1 : 0] = Number(e.code.slice(5)) - 1;
-    lancar();
-  }
+  // claude---(sem-troca-numeros) os números não trocam mais de bey na batalha (pedido do dono, 04-10-2026): a troca é pela seleção (S)
   else sfx.tecla(e.code); // claude---(sfx-gemini)
 });
 window.addEventListener('resize', () => {
