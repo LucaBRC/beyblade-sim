@@ -66,14 +66,24 @@ export function firmar(c: Corpo, f: number, dt: number): void {
 // 1 − cos do ângulo (0,2% a 3,2°). É o papel do atrito distribuído da face, que o modelo de ponto único não tem.
 // Rotação: q_frac = normalizar(1 + a·(eixo × L̂)/(1 + eixo·L̂)) ≈ a da menor rotação eixo → L̂ (nlerp a partir da
 // identidade; só + − × ÷ e sqrt, regra 7).
-/** Gira o corpo, por um passo, para alinhar o eixo ao L à taxa k (1/s). O L não muda. */
-export function alinhar(c: Corpo, k: number, dt: number): void {
+// claude---(cambaleio-folga) o dono (04-10-2026): com o alinhamento sempre ligado "os outros beyblades ficaram meio duros" e
+// a ideia dele: "o jogo identificasse o cambaleio e aplicasse uma força contrária de propósito pra fazer o beyblade
+// voltar". Medido (diag/cambaleio/folga.ts, contra o Flame Libra): com 100/s sempre, o L-Drago Destroy ia de 0,21 a 0,77 m/s
+// e grudava na borda. Agora a regra só age no EXCESSO acima de uma folga de cambaleio (SEN_FOLGA): abaixo dela, a física
+// livre; acima, gira o eixo para o L só o quanto passou, à taxa k. O L continua fixo e a energia só cai (atrito interno).
+/** sen da folga de cambaleio (ângulo eixo × L) abaixo da qual a regra não age: 1° (literal; a sim não usa trigonometria). */
+export const SEN_FOLGA = 0.01745240643728351;
+
+/** Gira o corpo, por um passo, para trazer o eixo até a folga do L (SEN_FOLGA) à taxa k (1/s). O L não muda. */
+export function alinhar(c: Corpo, k: number, dt: number, senFolga = SEN_FOLGA): void {
   const n = len(c.L);
   if (n === 0) return;
   const s = dot(eixo(c), c.L) >= 0 ? 1 : -1; // giro esquerdo: o L aponta contra o eixo; alinhar ao −L̂
   const Lh = scale(c.L, s / n), e = eixo(c), d = dot(e, Lh);
   if (d >= 1 - 1e-15 || d <= -1 + 1e-9) return; // já alinhado (ou oposto: não acontece com o sinal acima)
-  const a = Math.min(1, k * dt), ax = cross(e, Lh), m = a / (1 + d);
+  const ax = cross(e, Lh), sen = len(ax);
+  if (sen <= senFolga) return; // claude---(cambaleio-folga) dentro da folga: a física decide
+  const a = Math.min(1, k * dt) * (sen - senFolga) / sen, m = a / (1 + d); // só o excesso
   c.q = normalize(mul(normalize({ x: ax.x * m, y: ax.y * m, z: ax.z * m, w: 1 }), c.q));
 }
 

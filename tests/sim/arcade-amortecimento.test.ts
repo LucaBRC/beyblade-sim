@@ -1,7 +1,7 @@
 // claude---(firmeza-eixo) o amortecimento do arcade: o eixo vai para a direção do L, o L fica, a energia só cai
 import { describe, it, expect } from 'vitest';
 import { regrasArcade } from '../../src/sim/arcade.ts';
-import { alinhar } from '../../src/sim/arcade-estabilidade.ts';
+import { alinhar, SEN_FOLGA } from '../../src/sim/arcade-estabilidade.ts';
 import { criarCorpo, eixo, energiaCinetica, giro } from '../../src/sim/corpo.ts';
 import type { Corpo } from '../../src/sim/corpo.ts';
 import { fromAxisAngle } from '../../src/core/quat.ts';
@@ -32,6 +32,9 @@ describe('amortecimento: contrato', () => {
   });
 });
 
+/** claude---(cambaleio-folga) a folga em graus (SEN_FOLGA é o seno dela) */
+const FOLGA_GRAUS = Math.asin(SEN_FOLGA) * 180 / Math.PI;
+
 describe('alinhar', () => {
   for (const omega of [500, -500]) {
     it(`giro ${omega > 0 ? 'esquerdo' : 'direito'}: o L não muda, o desvio e a energia só caem, e o eixo não vira`, () => {
@@ -45,11 +48,19 @@ describe('alinhar', () => {
         expect(e1).toBeLessThanOrEqual(e + 1e-15);
         d = d1; e = e1;
       }
-      expect(d).toBeLessThan(0.01); // 0,2 s a 100/s: e^(−20)
+      // claude---(cambaleio-folga) só o excesso: o desvio para na folga (1°), não em zero
+      expect(d).toBeGreaterThan(FOLGA_GRAUS - 0.01);
+      expect(d).toBeLessThan(FOLGA_GRAUS + 0.01);
       expect(Math.sign(giro(c))).toBe(Math.sign(omega));
-      expect(eixo(c).y).toBeGreaterThan(0.9999); // o eixo foi para o L (vertical), não para −L
+      expect(eixo(c).y).toBeGreaterThan(0.9998); // o eixo foi para o L (vertical), não para −L
     });
   }
+
+  it('dentro da folga: nada muda (a física decide)', () => { // claude---(cambaleio-folga)
+    const c = nutando(FOLGA_GRAUS * 0.9, 500), q0 = c.q;
+    for (let i = 0; i < 100; i++) alinhar(c, 100, DT);
+    expect(c.q).toEqual(q0);
+  });
 
   it('alinhado: nada muda', () => {
     const c = nutando(0, 500), q0 = c.q;
@@ -59,7 +70,8 @@ describe('alinhar', () => {
 });
 
 describe('amortecimento na batalha (BB-10)', () => {
-  it('Storm Pegasus 105RF × Meteo L-Drago: o desvio eixo × L em giro alto cai de > 1,5° para < 0,5°', async () => {
+  // claude---(cambaleio-folga) com a folga o desvio fica perto dela (1°), não em zero: o cambaleio grande some e o resto é física
+  it('Storm Pegasus 105RF × Meteo L-Drago: o desvio eixo × L em giro alto cai de > 1,5° para perto da folga', async () => {
     const dados = await carregarDadosNode(), ctx = criarContexto(dados), base = compilarArcade(dados);
     const p50 = (k: number): number => {
       const r = novaRodada(ctx, 'storm-pegasus-105rf', 'meteo-l-drago-lw105lf', 2, { ...base, regras: { ...base.regras, firmeza: 3, amortecimento: k } });
@@ -73,6 +85,7 @@ describe('amortecimento na batalha (BB-10)', () => {
       return xs[Math.floor(xs.length / 2)]!;
     };
     expect(p50(0)).toBeGreaterThan(1.5); // medido: 3,2° (4 sementes); com 100, 0,09° nesta semente e 0,08–0,62° nas sementes 1–4
-    expect(p50(100)).toBeLessThan(0.5);
+    const k100 = p50(100);
+    expect(k100).toBeLessThan(FOLGA_GRAUS + 0.25);
   }, 120_000);
 });
