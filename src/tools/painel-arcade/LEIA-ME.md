@@ -48,7 +48,18 @@ Sem a batalha aberta, o topo da janela avisa em cerca de 1 s. Se a batalha abrir
 | `protocolo.ts` | mensagens do canal (puro) |
 | `modelo.ts` | sliders a partir do catálogo, conversão humano ↔ SI, grupos por tipo (puro) |
 | `textos.ts` | nomes e hovers (puro) |
-| `sliders.ts`, `cartoes.ts`, `dica.ts` | o DOM: cartão de sliders, cartões dos beys, balão do hover |
+| `sensacoes.ts`, `cartoes-sensacao.ts` | as 5 sensações prontas (valores reais das chaves; as 4 mini-barras saem deles) e os cartões |
+| `controles-nomeados.ts` | **o mapa controle → chaves**, posições nomeadas e a interpolação entre elas (as regras de dano vão mudar: é aqui que se mexe) |
+| `estimativas.ts`, `ajuste-fino.ts` | o valor em unidade de jogo, as estimativas (marcadas) e o DOM do Ajuste fino |
+| `categorias.ts`, `avancado.ts` | o Avançado (recolhido): sliders técnicos por categoria, pelo prefixo da chave |
+| `em-teste.ts`, `em-teste-ui.ts` | **a lista da seção Em teste** (uma linha por novidade atrás de toggle) e o DOM dos interruptores |
+| `estado-janela.ts` | o estado da janela como dado: toda ação vira uma lista de mensagens do canal |
+| `cartoes.ts`, `dica.ts`, `dom.ts`, `painel.css` | cartões dos beys, balão do hover, ajudantes de DOM, estilos |
+
+**Em teste** (claude---(painel-b)): um interruptor por novidade que a regra do dono manda deixar desligada (golpes, CPU, folga, atributos pelo tipo, eixo firme, firmeza). As `controles.*` não são do
+arcade: o canal as guarda num mapa próprio (`golpes()`, que `main.ts` passa ao `novaRodada` no lugar de `ui.golpes()`), por cima dos interruptores do painel F da batalha (tecla F, `visao/golpes-em-teste.ts`):
+vale o que foi mexido por último (a janela perde a vez se o F mudou depois dela). Valem na próxima rodada, são travadas fora do Arcade (`desligados`) e o Salvar não as grava (`naoSalva`, `modelo.ts`):
+virar padrão é decisão do dono (`data/tuning/controles.ts`). Novidade nova: uma linha em `EM_TESTE`. Teste: `tests/tools/painel-b.test.ts`.
 
 O `three` não entra nesta pasta (o bloco `tools` não tem pacote de navegador). A foto mora em `src/tools/visao/fotos-beys.ts`.
 Testes: `tests/tools/painel-arcade.test.ts` (protocolo, sliders, textos, grupos), `tests/tools/canal-arcade.test.ts` (o lado da batalha) e

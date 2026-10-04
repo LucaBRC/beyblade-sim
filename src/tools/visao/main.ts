@@ -27,7 +27,7 @@ import { Painel } from './painel.ts'; // claude---(painel)
 import { GiroVisual } from './giro-visual.ts'; // claude---(giro-visual)
 import { montarPalco } from './palco-batalha.ts'; // claude---(main-enxuto)
 import { AjusteDoDono } from './selecao/ajuste.ts'; // claude---(painel-j)
-import { CanalArcade } from './canal-arcade.ts'; // claude---(janela-arcade)
+import { CanalArcade, type GolpesLigados } from './canal-arcade.ts'; // claude---(janela-arcade) claude---(painel-b)
 import { ModosDaBatalha } from './modos-visao.ts'; // claude---(sistema-4d) K / Shift+K ciclam o modo (4D, dual-spin) do vermelho / azul
 import { InterfaceBatalha } from './interface-batalha.ts';
 import { Impacto } from './impacto/impacto.ts'; // claude---(impacto-arena) o look padrão: câmera viva (O), soco, tremor, ondas, luzes, fim // claude---(selecao-hud) seleção (S), transição, HUD novo e texto técnico (H)
@@ -98,7 +98,7 @@ let lento = false;
 const sementeNova = (): number => (crypto.getRandomValues(new Uint32Array(1))[0] as number) % 1000000;
 let semente = Number(new URLSearchParams(location.search).get('semente') ?? sementeNova()); // claude---(visao-glb) ?semente=N repete uma rodada (capturas)
 let sessao: SessaoReplay | null = null; // claude---(replay-visao) ?replay=<nome>
-const canal = new CanalArcade({ painel, ids, indices, lancar, semente: () => semente, replay: () => sessao !== null }, dados); // claude---(janela-arcade) J abre a janela
+const canal = new CanalArcade({ painel, ids, indices, lancar, semente: () => semente, replay: () => sessao !== null, golpes: (): GolpesLigados => ui.golpes() }, dados); // claude---(janela-arcade) J abre a janela // claude---(painel-b) o painel F
 // claude---(selecao-hud) troca de estádio da tecla E e da seleção (sem lançar)
 const irParaEstadio = (id: string): void => { modoEstadio = id; remontarEstadio(dadosAtuais); enquadrar(); mostrarPainelLab(); };
 const ui = new InterfaceBatalha({ dados, ids, indices, modos: modos4d, limiares: limiaresDe(dados.vfx), hudTexto: hud, estadioAtual: () => modoEstadio, rotuloEstadio: () => estadio.rotulo,
@@ -110,7 +110,7 @@ function lancar(repetir = false): void {
     // claude---(painel) valor mexido no painel vale daqui: recompila o content (contexto e malha do estádio) antes de lançar
     painel.aplicar(remontarEstadio); // claude---(batalha-lab)
     if (!repetir) semente = sementeNova();
-    rodada = novaRodada(ctx, ...idsDaRodada(), semente, canal.arcade(), modos4d.para(idsDaRodada()), ajustes.atual(), ui.cpu(), ui.cpuExplicita(), ui.golpes()); // claude---(golpes-no-jogo) painel F // claude---(controles-manuais) a CPU do 2P // claude---(janela-arcade) física pura claude---(sistema-4d) modo de cada lado
+    rodada = novaRodada(ctx, ...idsDaRodada(), semente, canal.arcade(), modos4d.para(idsDaRodada()), ajustes.atual(), ui.cpu(), ui.cpuExplicita(), canal.golpes()); // claude---(golpes-no-jogo) painel F // claude---(controles-manuais) a CPU do 2P // claude---(janela-arcade) física pura claude---(sistema-4d) modo de cada lado
   }
   const nomes = sessao ? sessao.replay.beys : [ids[indices[0]], ids[indices[1]]]; // claude---(replay-visao)
   for (const b of beys) cena.remove(b);
