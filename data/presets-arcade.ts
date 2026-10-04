@@ -16,6 +16,7 @@ export default {
       'arcade.giro.ponta': 0.6,
       'arcade.giro.pancada': 0.6,
       'arcade.estabilidade.firmeza': 0, // 1/s: desligada
+      'arcade.estabilidade.amortecimento': 0, // 1/s: claude---(firmeza-eixo) não existia em f80447b (o Realista é o de antes, com o cambaleio de antes)
       'arcade.ponta.tracao': 1,
       'arcade.jogo.velocidade': 1.25,
     },

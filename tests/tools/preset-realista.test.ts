@@ -34,7 +34,8 @@ describe('preset Realista: o dado', () => {
   it('os valores são os de git show f80447b:data/tuning/arcade.ts, chave a chave (nem a mais, nem a menos)', () => {
     const antes = Object.fromEntries([...git('data/tuning/arcade.ts').matchAll(/'(arcade\.[\w.]+)':\s*([\d.]+)/g)].map((m) => [m[1]!, Number(m[2])]));
     expect(Object.keys(antes)).toHaveLength(7);
-    expect(realista.tuning).toEqual(antes);
+    // claude---(firmeza-eixo) o amortecimento do eixo veio depois de f80447b: no Realista fica desligado (0), como era
+    expect(realista.tuning).toEqual({ ...antes, 'arcade.estabilidade.amortecimento': 0 });
   });
 
   it('desliga exatamente os grupos de data/arcade.ts que não existiam em f80447b', () => {
@@ -48,7 +49,7 @@ describe('preset Realista: o dado', () => {
 describe('preset Realista: a compilação', () => {
   it('regras do arcade de antes, sem hp, dano, atração nem atributos (como em SEM_ARCADE)', () => {
     const a = arcadeDoPreset(dados, 'realista')!;
-    expect(a.regras).toMatchObject({ forcaChoque: 75, giroPonta: 0.6, giroPancada: 0.6, firmeza: 0, tracaoPonta: 1 });
+    expect(a.regras).toMatchObject({ forcaChoque: 75, giroPonta: 0.6, giroPancada: 0.6, firmeza: 0, amortecimento: 0, tracaoPonta: 1 }); // claude---(firmeza-eixo) amortecimento
     expect([a.regras.hp, a.regras.danoEscala, a.regras.danoTeto, a.regras.danoRampa, a.regras.atracao, a.regras.corpos]).toEqual([null, null, null, null, null, null]);
     expect([a.escalaAr, a.velocidade]).toEqual([0.6, 1.25]);
   });
