@@ -40,7 +40,9 @@
     "diag:coice": "node src/tools/coice/coice.ts",
     "catalogo": "node src/tools/catalogo/gerar-catalogo.ts",
     "vfx:impactos": "node src/tools/diag/impactos-vfx.ts",
-    "vfx:impactos-arcade": "node src/tools/diag/impactos-arcade.ts"
+    "vfx:impactos-arcade": "node src/tools/diag/impactos-arcade.ts",
+    "arcade:duracao": "node src/tools/diag/arcade-regras/duracao.ts",
+    "arcade:elenco": "node src/tools/diag/arcade-regras/elenco.ts"
   },
   "dependencies": {
     "three": "^0.186.1",

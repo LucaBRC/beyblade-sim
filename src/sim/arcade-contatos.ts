@@ -6,7 +6,7 @@ import type { Vec3 } from '../core/vec3.ts';
 import type { Corpo } from './corpo.ts';
 import { eixo } from './corpo.ts';
 import type { ContatoImpulso, GanchosLaco } from './impulsos.ts';
-import type { RegrasArcade } from './arcade.ts';
+import { perdaPassiva, type RegrasArcade } from './arcade.ts'; // claude---(arcade-regras) perdaPassiva
 
 /** Força do choque: os pontos do par [inicio, fim da lista) dividem um orçamento de F·dt no passo (o objeto `tetoPar`
  * é o mesmo para todos; cada ponto só pega o que os outros deixaram, na passada normal de impulsos.ts). */
@@ -34,17 +34,27 @@ export function tracionarPonta(k: ContatoImpulso, regras: RegrasArcade): Contato
  * translação no ponto fora do eixo (a ponta inclinada encosta na borda da face), não o torque μ·N·raioGiro: por isso o
  * torque é medido no contato inteiro.
  */
-export function ganchosDeGiro(regras: RegrasArcade): Pick<GanchosLaco, 'depois'> {
-  const { giroPonta: ponta, giroPancada: pancada } = regras;
-  if (ponta === null && pancada === null) return {};
+// claude---(arcade-regras) a ponta por corpo: giroPonta·perdaPassiva(i) (hp e STA), até 1; sem corpos nem hp, o giroPonta de antes
+export function ganchosDeGiro(regras: RegrasArcade, corpos: readonly Corpo[] = []): Pick<GanchosLaco, 'depois'> {
+  const { giroPonta, giroPancada: pancada } = regras;
+  const porCorpo = regras.hp !== null || regras.corpos !== null;
+  if (giroPonta === null && pancada === null && !porCorpo) return {};
+  const ponta = (c: Corpo): number | null => (porCorpo ? Math.min(1, (giroPonta ?? 1) * perdaPassiva(regras, corpos.indexOf(c))) : giroPonta);
+  // a batida por corpo: giroPancada·ATK do outro/DEF próprio, até 1 (o ataque faz a perda física da batida assimétrica também)
+  const at = regras.corpos;
+  const batida = (c: Corpo, outro: Corpo): number | null => {
+    if (!at) return pancada;
+    const a = at[corpos.indexOf(outro)], d = at[corpos.indexOf(c)];
+    return Math.min(1, ((pancada ?? 1) * (a?.atk ?? 1)) / (d?.def ?? 1));
+  };
   return {
     depois: (ps) => {
       for (const p of ps) {
-        const k = p.k, fator = k.b ? pancada : k.contensou ? ponta : null;
+        const k = p.k, fator = k.b ? batida(k.a, k.b) : k.contensou ? ponta(k.a) : null;
         if (fator === null || (p.jn === 0 && p.js === 0)) continue;
         const J = add(scale(k.normal, p.jn), add(scale(p.t1, p.j1), scale(p.t2, p.j2)));
         devolver(k.a, add(cross(p.rA, J), scale(k.normal, p.js)), fator);
-        if (k.b) devolver(k.b, scale(add(cross(p.rB, J), scale(k.normal, p.js)), -1), fator);
+        if (k.b) devolver(k.b, scale(add(cross(p.rB, J), scale(k.normal, p.js)), -1), batida(k.b, k.a) as number); // claude---(arcade-regras)
       }
     },
   };

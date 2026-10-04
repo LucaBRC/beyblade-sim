@@ -2,11 +2,32 @@
 // Valores de partida dos botões arcade da batalha (data/arcade.ts). Ele escolhe jogando: o painel F1 (?painel=1) salva aqui.
 // Em SI; precisam estar dentro das faixas de data/arcade.ts. Sem estas chaves, o meio da faixa.
 export default {
-  'arcade.choque.forca': 75, // N: entre 50 N (13% de ring out no 1º choque) e 100 N (35%)
+  'arcade.choque.forca': 45, // N: claude---(arcade-regras) era 75 (20% de ring out no 1º choque); com o dano e a atração do modo Arcade, 45 N dá 5/64 = 8% (4 pares × 16 sementes, alvo ≤ 10%; 75 N dava 7/48)
   'arcade.giro.ar': 0.6, // o ar gasta 60% do que a física calibrada gasta
   'arcade.giro.ponta': 0.6, // a ponta gasta 60% do giro que gastaria no chão
   'arcade.giro.pancada': 0.6, // de cada perda de giro numa batida, 60% fica e 40% volta
   'arcade.estabilidade.firmeza': 0, // 1/s: claude---(arcade-feel) desligada: com 1,5 a batalha estaciona (3–10 s: 0,001 m/s); 0,5 anda (0,09 m/s) e inclina 6° aos 1 s. Ele escolhe na janela (J)
   'arcade.ponta.tracao': 1, // claude---(arcade-feel) a física: mais tração não acelerou nenhum bey na medida e custa giro
   'arcade.jogo.velocidade': 1.25, // claude---(arcade-feel) 1,25 s de batalha por segundo na tela
+  // claude---(arcade-regras) o modo Arcade (data/arcade.ts: vida, dano, atracao, atributos)
+  'arcade.vida.hp': 1, // a física de giro.ar/giro.ponta: com 1,5 o stamina × stamina passa de 40 s (p50 37 s em 8 sementes)
+  'arcade.dano.escalaDano': 500, // rad/s por N·s: rodada p50 14–16 s nos pares com ataque; 800 dava 6–7 s
+  'arcade.dano.tetoDano': 0.2,
+  'arcade.dano.rampa': 1.25,
+  'arcade.atracao.forca': 0.02, // N: ~0,5 m/s² num bey de 40 g; 0 e 0,02 deram o mesmo ring out no 1º choque (3/32)
+  'arcade.atributos.pisoAtributo': 0.6,
+  'arcade.atributos.tetoAtributo': 1.6,
+  'arcade.atributos.empurraoTipo': 0.2,
+  'arcade.atributos.limiteMin': 0.3,
+  'arcade.atributos.limiteMax': 3,
+  'arcade.atributos.atkBase': 0.1,
+  'arcade.atributos.atkTopo': 2.3,
+  'arcade.atributos.pesoSmash': 3,
+  'arcade.atributos.pesoRedonda': 0.3,
+  'arcade.atributos.defBase': 0.75,
+  'arcade.atributos.defTopo': 1.6,
+  'arcade.atributos.pesoBorracha': 1,
+  'arcade.atributos.pesoForma': 0.2,
+  'arcade.atributos.staBase': 25,
+  'arcade.atributos.staTopo': 45,
 };

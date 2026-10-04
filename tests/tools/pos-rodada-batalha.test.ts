@@ -14,7 +14,7 @@ const ctx = criarContexto(dados);
 const semMesa: Contexto = { ...ctx, mesa: null };
 const ids = [...dados.beys.keys()].sort();
 const [A, B] = [ids[0]!, ids[1]!];
-const RING_OUT = 2, SLEEP_OUT = 3;
+const RING_OUT = 27, SLEEP_OUT = 3; // claude---(arcade-regras) a 2 virou sleep-out com o dano e a atração do modo Arcade; a 4 (ring-out) ainda rola a 2,5 cm/s aos 3 s; a 27 sai e dorme
 
 function ateOFim(c: Contexto, semente: number): Rodada {
   const r = novaRodada(c, A, B, semente);

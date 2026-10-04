@@ -13,6 +13,7 @@ import { criarMundo, enfileirar, hashMundo, passo } from '../sim/mundo.ts';
 import type { Mundo, OpcoesMundo } from '../sim/mundo.ts'; // claude---(replay-visao) Mundo
 import { criarChaoLab } from '../sim/chao-lab.ts'; // claude---(arena-lab)
 import type { LaboratorioCompilado } from '../content/compilar-lab.ts';
+import { comArcade, type ArcadeDaBatalha } from '../content/compilar-arcade.ts'; // claude---(arcade-regras)
 
 export const HASH_A_CADA = 1000;
 
@@ -27,6 +28,9 @@ export interface Replay {
   /** claude---(arena-lab) estádio de laboratório: os parâmetros já resolvidos (chão, parede e arena) vão no replay,
    * que então não depende do arquivo de dados nem dos sliders da visão. Ausente: o estádio é `estadio` em grade */
   readonly lab?: LaboratorioCompilado;
+  /** claude---(arcade-regras) o modo Arcade da partida, com todos os números já resolvidos: as regras (com os atributos
+   * efetivos de cada corpo, já com o ajuste do dono), a escala do ar e a velocidade. Ausente = a física pura (os replays de antes) */
+  readonly arcade?: ArcadeDaBatalha;
   /** hash do mundo a cada HASH_A_CADA ticks e no último */
   readonly hashes: readonly { readonly tick: number; readonly hash: string }[];
 }
@@ -38,12 +42,13 @@ export function montarMundoDoReplay(
 ): Mundo {
   const mundo = criarMundo({
     chao: r.lab ? criarChaoLab(r.lab.parametros) : criarChaoGrade(compilarEstadio(r.estadio, dados)), // claude---(arena-lab)
-    beys: r.beys.map((id, i) => compilarBey(id, dados, r.modos?.[i] ?? undefined)), // claude---(sistema-4d) o modo escolhido
+    beys: r.beys.map((id, i) => { const s = compilarBey(id, dados, r.modos?.[i] ?? undefined); return r.arcade ? comArcade(s, r.arcade, i) : s; }), // claude---(sistema-4d) o modo escolhido; claude---(arcade-regras) o ar do arcade
     semente: r.semente,
     // claude---(replay-1b) a física completa: pares de materiais e arena (saídas, raio de fora)
     materiais: compilarMateriais(dados),
     arena: r.lab ? r.lab.arena : compilarArena(r.estadio, dados),
     ...(contato ? { contato } : {}), // claude---(manifold)
+    ...(r.arcade ? { arcade: r.arcade.regras } : {}), // claude---(arcade-regras) as regras entram no hashMundo (numerosArcade)
     ...(fatosContato ? { fatosContato } : {}), // claude---(replay-visao)
   });
   for (const c of r.comandos) enfileirar(mundo, c);
