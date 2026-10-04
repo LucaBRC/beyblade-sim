@@ -17,6 +17,7 @@ export default {
   'arcade.dano.tetoDano': 0.2,
   'arcade.dano.rampa': 1.25,
   'arcade.atracao.forca': 0.02, // N: ~0,5 m/s² num bey de 40 g; 0 e 0,02 deram o mesmo ring out no 1º choque (3/32)
+  'arcade.atributos.formulaTipo': 0, // claude---(atributos-tipo) toggle: 0 = fórmula de hoje, 1 = base do tipo + tanh (desligado até o dono aprovar)
   'arcade.atributos.pisoAtributo': 0.6,
   'arcade.atributos.tetoAtributo': 1.6,
   'arcade.atributos.empurraoTipo': 0.2,

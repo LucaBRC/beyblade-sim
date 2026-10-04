@@ -1,45 +1,67 @@
-// claude---(arcade-regras)
-// ATK, DEF e STA de um bey para o modo Arcade: função pura do BeySpec compilado (as peças) e do tipo oficial. Os números
-// (âncoras, pesos, faixa, empurrão do tipo) moram em data/arcade.ts (grupo `atributos`, fonte `design`) com a justificativa.
-// Fórmula (cada bruto numa escala própria; a âncora base → piso e a topo → teto, em linha reta):
-//   ATK bruto = agressão da ponta + pesoSmash·irregularidade da roda
+// claude---(atributos-tipo)
+// ATK, DEF e STA de um bey para o modo Arcade: função pura do BeySpec compilado (as peças) e do tipo oficial ("opção A" do
+// plano de gameplay v2, §5: base pelo tipo + variação das peças). Os números moram em data/arcade.ts (grupo `atributos`).
+// FÓRMULA POR TIPO (atrás do toggle `arcade.atributos.formulaTipo`, desligado por padrão: com 0 vale a fórmula de hoje, abaixo):
+//   atributo = base[tipo][atributo] + amplitude · tanh((bruto − mediana) / escala), preso em [presaMin, presaMax]
+//   (o tipo oficial dá a base; o bruto das peças só varia em volta dela: a tanh não deixa um bey extremo estourar a faixa)
+// FÓRMULA DE HOJE: cada bruto em linha reta da âncora base (→ piso) à topo (→ teto), + empurrão no atributo do tipo, preso em [piso, teto].
+// Brutos (um por atributo; os índices por ensaio físico ficam para depois):
+//   ATK = agressão da ponta + pesoSmash·irregularidade da roda
 //     agressão = μ da ponta × raio de contato em mm (ponta plana ou de borracha anda e investe; bola e afiada ×pesoRedonda)
 //     irregularidade = (raio máximo − raio médio)/raio médio na faixa mais larga do contorno (dentes que batem)
-//   DEF bruto = massa/40 g × (1 + pesoBorracha·fração de borracha do contorno) ± pesoForma: + na ponta de bola (larga, firme no
+//   DEF = massa/40 g × (1 + pesoBorracha·fração de borracha do contorno) ± pesoForma: + na ponta de bola (larga, firme no
 //     centro), − na afiada (apoio de ~0,75 mm: o bey de stamina bambeia e cede quando apanha; o dono: o Libra "tem pouca defesa")
-//   STA bruto = vida em s = ω_ref/perda passiva(ω_ref), com ω_ref = 500 rad/s e perda = (torque da ponta + c·ω^1,5)/I3
+//   STA = vida em s = ω_ref/perda passiva(ω_ref), com ω_ref = 500 rad/s e perda = (torque da ponta + c·ω^1,5)/I3
 //     (torque da ponta = μ·m·g·raioGiro; na ponta solta, o menor entre o do chão e o do eixo interno: o mesmo do sim)
-//   Depois: + empurrão no atributo do tipo oficial (equilíbrio: um terço em cada) e o resultado preso em [piso, teto].
+// mediana e escala de cada bruto: congeladas do catálogo de 46 beys (atributos-ancoras.ts; script `npm run arcade:ancoras`).
 import type { BeySpec } from '../sim/bey-spec.ts';
 import type { AtributosArcade } from '../sim/arcade.ts';
 import type { TipoBey } from './tipos.ts';
 import type { Dados } from './carregar.ts';
 import { resolver } from './carregar.ts';
 import { CAMPOS_ATRIBUTOS } from './arcade.ts';
+import { tanh } from '../core/tanh.ts';
 
 /** m/s², a GRAVIDADE do sim (mundo.ts; o content não importa o mundo) */
 const G = 9.81;
 /** rad/s: o giro em que a vida (STA bruto) é medida, ~o do lançamento */
 export const OMEGA_REF_STA = 500;
 
+/** mediana e escala de um bruto (data/arcade.ts, congeladas) */
+export interface AncoraBruto { readonly mediana: number; readonly escala: number }
+
 export interface ParamsAtributos {
+  /** a faixa do atributo (barras e preso): a de hoje, ou presaMin/presaMax com a fórmula por tipo ligada */
   readonly piso: number; readonly teto: number; readonly empurraoTipo: number;
   /** faixa do valor efetivo depois do ajuste do dono (ajuste-atributos.ts) */
   readonly limiteMin: number; readonly limiteMax: number;
   readonly atkBase: number; readonly atkTopo: number; readonly defBase: number; readonly defTopo: number;
   readonly staBase: number; readonly staTopo: number;
   readonly pesoSmash: number; readonly pesoRedonda: number; readonly pesoForma: number; readonly pesoBorracha: number;
+  /** claude---(atributos-tipo) toggle `formulaTipo` (≥ 0,5 liga) e os números da fórmula por tipo */
+  readonly formulaTipo: boolean; readonly amplitude: number;
+  readonly base: Readonly<Record<TipoBey, AtributosArcade>>;
+  readonly ancora: Readonly<Record<keyof AtributosArcade, AncoraBruto>>;
 }
 
 const CHAVES = CAMPOS_ATRIBUTOS;
+const TIPOS: readonly (readonly [TipoBey, 'Ataque' | 'Defesa' | 'Stamina' | 'Equilibrio'])[] = [['ataque', 'Ataque'], ['defesa', 'Defesa'], ['stamina', 'Stamina'], ['equilibrio', 'Equilibrio']];
 
 /** Os parâmetros de data/arcade.ts (`arcade.atributos.<campo>`); sem o grupo, null (o modo Arcade fica com atributos 1). */
 export function compilarParamsAtributos(dados: Dados): ParamsAtributos | null {
   const a = dados.arcade?.atributos;
   if (!a) return null;
   const v = Object.fromEntries(CHAVES.map((k) => [k, resolver(a[k], `arcade.atributos.${k}`, dados.tuning)])) as Record<(typeof CHAVES)[number], number>;
-  const { pisoAtributo: piso, tetoAtributo: teto, ...resto } = v;
-  return { piso, teto, ...resto };
+  // claude---(atributos-tipo)
+  const base = Object.fromEntries(TIPOS.map(([t, N]) => [t, { atk: v[`base${N}Atk`], def: v[`base${N}Def`], sta: v[`base${N}Sta`] }])) as Record<TipoBey, AtributosArcade>;
+  const formulaTipo = v.formulaTipo >= 0.5;
+  return {
+    piso: formulaTipo ? v.presaMin : v.pisoAtributo, teto: formulaTipo ? v.presaMax : v.tetoAtributo, empurraoTipo: v.empurraoTipo,
+    limiteMin: v.limiteMin, limiteMax: v.limiteMax, atkBase: v.atkBase, atkTopo: v.atkTopo, defBase: v.defBase, defTopo: v.defTopo,
+    staBase: v.staBase, staTopo: v.staTopo, pesoSmash: v.pesoSmash, pesoRedonda: v.pesoRedonda, pesoForma: v.pesoForma, pesoBorracha: v.pesoBorracha,
+    formulaTipo, amplitude: v.amplitude, base,
+    ancora: { atk: { mediana: v.medianaAtk, escala: v.escalaAtk }, def: { mediana: v.medianaDef, escala: v.escalaDef }, sta: { mediana: v.medianaSta, escala: v.escalaSta } },
+  };
 }
 
 /** Os brutos de um bey (para a tabela do elenco e os testes). */
@@ -63,18 +85,27 @@ export function brutos(spec: BeySpec): Brutos {
   return { agressao, irregularidade, borracha, massa40: spec.massa / 0.04, vida: OMEGA_REF_STA / perda, redonda, bola: p.forma === 'bola', afiada: p.forma === 'afiada' };
 }
 
-/** ATK, DEF, STA medidos (sem o ajuste do dono). */
-export function atributosDoBey(spec: BeySpec, tipo: TipoBey, k: ParamsAtributos): AtributosArcade {
+/** Os três brutos que entram na fórmula (ATK, DEF, STA), com os pesos de `k`. */
+export function brutosAtributos(spec: BeySpec, k: ParamsAtributos): AtributosArcade {
   const b = brutos(spec);
-  const atk = b.agressao * (b.redonda ? k.pesoRedonda : 1) + k.pesoSmash * b.irregularidade;
-  const def = b.massa40 * (1 + k.pesoBorracha * b.borracha) + (b.bola ? k.pesoForma : b.afiada ? -k.pesoForma : 0);
+  return {
+    atk: b.agressao * (b.redonda ? k.pesoRedonda : 1) + k.pesoSmash * b.irregularidade,
+    def: b.massa40 * (1 + k.pesoBorracha * b.borracha) + (b.bola ? k.pesoForma : b.afiada ? -k.pesoForma : 0),
+    sta: b.vida,
+  };
+}
+
+/** ATK, DEF, STA medidos (sem o ajuste do dono): a fórmula de hoje, ou a por tipo com o toggle ligado. */
+export function atributosDoBey(spec: BeySpec, tipo: TipoBey, k: ParamsAtributos): AtributosArcade {
+  const r = brutosAtributos(spec, k);
+  const prender = (x: number): number => Math.min(k.teto, Math.max(k.piso, x));
+  if (k.formulaTipo) { // claude---(atributos-tipo)
+    const b = k.base[tipo];
+    const um = (x: number, base: number, an: AncoraBruto): number => prender(base + k.amplitude * tanh((x - an.mediana) / an.escala));
+    return { atk: um(r.atk, b.atk, k.ancora.atk), def: um(r.def, b.def, k.ancora.def), sta: um(r.sta, b.sta, k.ancora.sta) };
+  }
   const escala = (x: number, base: number, topo: number): number => k.piso + ((k.teto - k.piso) * (x - base)) / (topo - base);
   const e = k.empurraoTipo, terco = e / 3;
   const push = { atk: tipo === 'ataque' ? e : tipo === 'equilibrio' ? terco : 0, def: tipo === 'defesa' ? e : tipo === 'equilibrio' ? terco : 0, sta: tipo === 'stamina' ? e : tipo === 'equilibrio' ? terco : 0 };
-  const prender = (x: number): number => Math.min(k.teto, Math.max(k.piso, x));
-  return {
-    atk: prender(escala(atk, k.atkBase, k.atkTopo) + push.atk),
-    def: prender(escala(def, k.defBase, k.defTopo) + push.def),
-    sta: prender(escala(b.vida, k.staBase, k.staTopo) + push.sta),
-  };
+  return { atk: prender(escala(r.atk, k.atkBase, k.atkTopo) + push.atk), def: prender(escala(r.def, k.defBase, k.defTopo) + push.def), sta: prender(escala(r.sta, k.staBase, k.staTopo) + push.sta) };
 }

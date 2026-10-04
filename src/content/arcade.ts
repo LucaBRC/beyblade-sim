@@ -40,12 +40,17 @@ export interface Arcade {
   /** atração entre os beys, N */
   readonly atracao?: { readonly forca: Faixa };
   /** atributos ATK/DEF/STA das peças (src/content/atributos-arcade.ts) */
-  readonly atributos?: Readonly<Record<(typeof CAMPOS_ATRIBUTOS)[number], Faixa>>;
+  readonly atributos?: Readonly<Record<(typeof CAMPOS_ATRIBUTOS)[number], Valor>>;
 }
 
 /** claude---(arcade-regras) os campos do grupo `atributos` */
 export const CAMPOS_ATRIBUTOS = ['pisoAtributo', 'tetoAtributo', 'empurraoTipo', 'limiteMin', 'limiteMax', 'atkBase', 'atkTopo', 'defBase', 'defTopo',
-  'staBase', 'staTopo', 'pesoSmash', 'pesoRedonda', 'pesoForma', 'pesoBorracha'] as const;
+  'staBase', 'staTopo', 'pesoSmash', 'pesoRedonda', 'pesoForma', 'pesoBorracha',
+  // claude---(atributos-tipo) fórmula por tipo: toggle, amplitude, faixa, base por tipo (12) e âncoras congeladas (6)
+  'formulaTipo', 'amplitude', 'presaMin', 'presaMax',
+  'baseAtaqueAtk', 'baseAtaqueDef', 'baseAtaqueSta', 'baseDefesaAtk', 'baseDefesaDef', 'baseDefesaSta',
+  'baseStaminaAtk', 'baseStaminaDef', 'baseStaminaSta', 'baseEquilibrioAtk', 'baseEquilibrioDef', 'baseEquilibrioSta',
+  'medianaAtk', 'escalaAtk', 'medianaDef', 'escalaDef', 'medianaSta', 'escalaSta'] as const;
 
 export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   lancador: z.strictObject({ rpmMax: esquemaValor, forcaMin: esquemaFaixa, forcaMax: esquemaFaixa }),
@@ -57,7 +62,7 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   vida: z.strictObject({ hp: esquemaFaixa }).optional(), // claude---(arcade-regras)
   dano: z.strictObject({ escalaDano: esquemaFaixa, tetoDano: esquemaFaixa, rampa: esquemaFaixa }).optional(),
   atracao: z.strictObject({ forca: esquemaFaixa }).optional(),
-  atributos: z.strictObject(Object.fromEntries(CAMPOS_ATRIBUTOS.map((k) => [k, esquemaFaixa])) as Record<(typeof CAMPOS_ATRIBUTOS)[number], typeof esquemaFaixa>).optional(),
+  atributos: z.strictObject(Object.fromEntries(CAMPOS_ATRIBUTOS.map((k) => [k, esquemaValor])) as Record<(typeof CAMPOS_ATRIBUTOS)[number], typeof esquemaValor>).optional(),
 });
 
 // claude---(preset-realista) presets da batalha (data/presets-arcade.ts): valores por cima do tuning e os grupos desligados
