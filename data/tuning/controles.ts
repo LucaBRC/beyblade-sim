@@ -52,4 +52,14 @@ export default {
   'controles.cpu.pBloqueio': 0.6,
   'controles.cpu.erroLeitura': 0.18,
   'controles.cpu.cedeS': 3, // s
+  // claude---(cpu-esperta) 0 = a CPU de sempre (o padrão: o dono testa antes)
+  'controles.cpu.nivel': 0,
+  'controles.cpu.reacaoFacil': 0.85, // s
+  'controles.cpu.reacaoMedio': 0.35, // s
+  'controles.cpu.reacaoDificil': 0.12, // s
+  'controles.cpu.erroFacil': 0.45,
+  'controles.cpu.erroMedio': 0.18,
+  'controles.cpu.erroDificil': 0.03,
+  'controles.cpu.velRapida': 0.6, // m/s
+  'controles.cpu.velLenta': 0.15, // m/s
 };

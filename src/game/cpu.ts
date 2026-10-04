@@ -5,11 +5,13 @@
 // Os dois sorteios saem a cada decisão, aconteça o que acontecer, para a sequência não depender do estado da rodada.
 import { proximo, type Prng } from '../core/prng.ts';
 import type { NomeGolpe } from '../sim/comandos.ts';
-import { golpeLigado, type Foto, type Lado, type ParamsControles } from './controles-tipos.ts';
+import { decidirEsperta, nivelDaCpu } from './cpu-esperta.ts'; // claude---(cpu-esperta)
+import { golpeLigado, type FaseInvestida, type Foto, type Lado, type ParamsControles } from './controles-tipos.ts';
 
 /** O golpe que a CPU do `lado` quer agora, ou null. `barra`: a energia dele (0 a 1). */
-export function decidirCpu(lado: Lado, foto: Foto, barra: number, p: ParamsControles, prng: Prng): NomeGolpe | null {
+export function decidirCpu(lado: Lado, foto: Foto, barra: number, p: ParamsControles, prng: Prng, fases: readonly [FaseInvestida | null, FaseInvestida | null] = [null, null]): NomeGolpe | null {
   const leitura = proximo(prng), escolha = proximo(prng);
+  if (nivelDaCpu(p.cpu) > 0) return decidirEsperta(lado, foto, barra, p, fases, leitura, escolha); // claude---(cpu-esperta) nível 0 = o resto deste arquivo, como sempre
   const me = foto.corpos[lado], riv = foto.corpos[lado === 0 ? 1 : 0];
   if (!me.ativo || !riv.ativo || me.golpe !== null || leitura < p.cpu.erroLeitura) return null; // errou a leitura: fica sem ação
   const dx = riv.x - me.x, dz = riv.z - me.z, d = Math.sqrt(dx * dx + dz * dz);

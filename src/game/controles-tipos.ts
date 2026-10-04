@@ -41,7 +41,9 @@ export interface ParamsControles {
     readonly custo: number; readonly duracao: number; readonly impulso: number; readonly velocidadeMax: number; readonly afastar: number; readonly bordaFracao: number;
     readonly puxadaCentro: number; readonly ataque: number; readonly defesa: number; readonly coice: number; readonly atrito: number; readonly giroPonta: number; readonly ligado: number;
   };
-  readonly cpu: { readonly cadencia: number; readonly alcance: number; readonly perdendo: number; readonly pBloqueio: number; readonly erroLeitura: number; readonly cedeS: number; readonly ligado: number };
+  readonly cpu: { readonly cadencia: number; readonly alcance: number; readonly perdendo: number; readonly pBloqueio: number; readonly erroLeitura: number; readonly cedeS: number; readonly ligado: number;
+    // claude---(cpu-esperta) 0 = a CPU de sempre; 1/2/3 = fácil/média/difícil (cpu-esperta.ts)
+    readonly nivel: number; readonly reacaoFacil: number; readonly reacaoMedio: number; readonly reacaoDificil: number; readonly erroFacil: number; readonly erroMedio: number; readonly erroDificil: number; readonly velRapida: number; readonly velLenta: number };
 }
 
 /** O que o HUD mostra: a barra de cada lado (0 a 1), o golpe em uso e o último pedido recusado. */

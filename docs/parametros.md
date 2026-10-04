@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **673** parâmetros (beys 429, materiais 30, estadio 89, fisica 5, regras 3, vfx 9, arcade 108).
+Total: **682** parâmetros (beys 429, materiais 30, estadio 89, fisica 5, regras 3, vfx 9, arcade 117).
 
 ## Beys e peças
 
@@ -694,10 +694,19 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `controles.cpu.alcance` | 0.12 | m | 120 mm [50–300] | [0.05, 0.3] | design: beyblade-arena: ai.ts (ataca quando o rival está perto) | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.cadencia` | 0.35 | s | — | [0.12, 0.85] | design: beyblade-arena: ai.ts (decide a cada 0,85/0,35/0,12 s: novato, blader, campeão) | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.cedeS` | 3 | s | — | [1, 10] | design: beyblade-arena: escolha de design (03-10-2026) | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.erroDificil` | 0.03 | – | — | [0, 0.6] | design: beyblade-arena: ai.ts (erra a leitura 45/18/3%) | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.erroFacil` | 0.45 | – | — | [0, 0.6] | design: beyblade-arena: ai.ts (erra a leitura 45/18/3%) | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.erroLeitura` | 0.18 | – | — | [0, 0.5] | design: beyblade-arena: ai.ts (erra a leitura 45/18/3%) | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.erroMedio` | 0.18 | – | — | [0, 0.6] | design: beyblade-arena: ai.ts (erra a leitura 45/18/3%) | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.ligado` | 0 | 0/1 | — | [0, 1] | design: plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.nivel` | 0 | – | — | [0, 3] | design: plano gameplay v2 + brief cpu-esperta (04-10-2026); regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.pBloqueio` | 0.6 | – | — | [0, 1] | design: beyblade-arena: ai.ts (contra-golpe ao golpe do rival) | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.perdendo` | 0.85 | – | — | [0.5, 1] | design: beyblade-arena: ai.ts (esquiva quando está perdendo) | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.reacaoDificil` | 0.12 | s | — | [0.05, 1] | design: beyblade-arena: ai.ts (decide a cada 0,12 s: campeão) | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.reacaoFacil` | 0.85 | s | — | [0.1, 1] | design: beyblade-arena: ai.ts (decide a cada 0,85 s: novato) | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.reacaoMedio` | 0.35 | s | — | [0.1, 1] | design: beyblade-arena: ai.ts (decide a cada 0,35 s: blader) | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.velLenta` | 0.15 | m/s | — | [0.02, 1] | design: plano gameplay v2, brief cpu-esperta: Investida quando o rival está lento | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.velRapida` | 0.6 | m/s | — | [0.1, 2] | design: plano gameplay v2, brief cpu-esperta: Desvio quando o rival vem rápido | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.afastar` | 0.6 | – | — | [0, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.ataque` | 0.5 | – | — | [0.1, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.atrito` | 0.45 | – | — | [0.2, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
@@ -731,7 +740,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (223).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (232).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -924,10 +933,19 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `controles.cpu.alcance` | 0.12 | m | 120 mm [50–300] | [0.05, 0.3] | design: beyblade-arena: ai.ts (ataca quando o rival está perto) | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.cadencia` | 0.35 | s | — | [0.12, 0.85] | design: beyblade-arena: ai.ts (decide a cada 0,85/0,35/0,12 s: novato, blader, campeão) | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.cedeS` | 3 | s | — | [1, 10] | design: beyblade-arena: escolha de design (03-10-2026) | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.erroDificil` | 0.03 | – | — | [0, 0.6] | design: beyblade-arena: ai.ts (erra a leitura 45/18/3%) | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.erroFacil` | 0.45 | – | — | [0, 0.6] | design: beyblade-arena: ai.ts (erra a leitura 45/18/3%) | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.erroLeitura` | 0.18 | – | — | [0, 0.5] | design: beyblade-arena: ai.ts (erra a leitura 45/18/3%) | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.erroMedio` | 0.18 | – | — | [0, 0.6] | design: beyblade-arena: ai.ts (erra a leitura 45/18/3%) | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.ligado` | 0 | 0/1 | — | [0, 1] | design: plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.nivel` | 0 | – | — | [0, 3] | design: plano gameplay v2 + brief cpu-esperta (04-10-2026); regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.pBloqueio` | 0.6 | – | — | [0, 1] | design: beyblade-arena: ai.ts (contra-golpe ao golpe do rival) | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.perdendo` | 0.85 | – | — | [0.5, 1] | design: beyblade-arena: ai.ts (esquiva quando está perdendo) | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.reacaoDificil` | 0.12 | s | — | [0.05, 1] | design: beyblade-arena: ai.ts (decide a cada 0,12 s: campeão) | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.reacaoFacil` | 0.85 | s | — | [0.1, 1] | design: beyblade-arena: ai.ts (decide a cada 0,85 s: novato) | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.reacaoMedio` | 0.35 | s | — | [0.1, 1] | design: beyblade-arena: ai.ts (decide a cada 0,35 s: blader) | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.velLenta` | 0.15 | m/s | — | [0.02, 1] | design: plano gameplay v2, brief cpu-esperta: Investida quando o rival está lento | `data/controles.ts` | sim, com tuning |
+| `controles.cpu.velRapida` | 0.6 | m/s | — | [0.1, 2] | design: plano gameplay v2, brief cpu-esperta: Desvio quando o rival vem rápido | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.afastar` | 0.6 | – | — | [0, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.ataque` | 0.5 | – | — | [0.1, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.atrito` | 0.45 | – | — | [0.2, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
