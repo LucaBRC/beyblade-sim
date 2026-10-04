@@ -1,0 +1,2 @@
+[8d966d1] modelo 0: 46 pares × 6 sementes em 197 s de relógio com 4 filhos → docs/medidas/balanceamento-diag/m0-hoje.json
+[8d966d1*] modelo 2: 46 pares × 6 sementes em 212 s de relógio com 4 filhos → docs/medidas/balanceamento-diag/m2-hoje.json
