@@ -3,6 +3,7 @@ const { readFile, stat } = require('node:fs/promises');
 const { extname, join } = require('node:path');
 const { ORIGEM, caminhoLocal } = require('./politica.cjs');
 const { MAX_CORPO, lerSalvos, salvarAjuste, limparAjustes } = require('./ajustes.cjs'); // claude---(salvar-exe)
+const { tratarCombos } = require('./combos.cjs'); // claude---(oficina-tela)
 
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
   "img-src 'self' data: blob:; connect-src 'self' blob:; media-src 'self' blob:; " +
@@ -39,13 +40,25 @@ async function tratarAjustes(pedido, rota, arquivo, registrar) {
   } catch (e) { return json({ ok: false, erro: e.message }, 500); }
 }
 
-function criarResposta(raiz, registrar, arquivoAjustes = null) {
+// claude---(oficina-tela) os combos da Oficina (electron/combos.cjs): a mesma checagem de origem; POST só com JSON
+async function tratarOficina(pedido, rota, arquivo, registrar) {
+  if (!arquivo) return json({ ok: false, erro: 'combos desligados neste app (sem arquivo de combos configurado)' }, 501);
+  const origem = pedido.headers.get('origin');
+  if (origem !== null && origem !== ORIGEM) return json({ ok: false, erro: `origem ${origem} recusada` }, 403);
+  if (pedido.method === 'POST' && !(pedido.headers.get('content-type') ?? '').startsWith('application/json')) return json({ ok: false, erro: 'só application/json' }, 415);
+  const r = tratarCombos(rota, pedido.method, pedido.method === 'POST' ? await pedido.text() : '', arquivo);
+  if (r.status === 200 && pedido.method === 'POST') registrar(`COMBOS ${rota.split('/').pop()} ${r.corpo.combo?.id ?? r.corpo.apagado ?? ''}`);
+  return json(r.corpo, r.status);
+}
+
+function criarResposta(raiz, registrar, arquivoAjustes = null, arquivoCombos = null) { // claude---(oficina-tela) arquivoCombos
   return async (pedido) => {
     let arquivo = caminhoLocal(raiz, pedido.url);
     if (!arquivo) return new Response('Origem ou caminho recusado', { status: 403 });
     // claude---(salvar-exe) Salvar/limpar/ler os ajustes do dono, num JSON fora do pacote (electron/ajustes.cjs)
     const rota = new URL(pedido.url).pathname;
     if (rota.startsWith('/__painel/')) return tratarAjustes(pedido, rota, arquivoAjustes, registrar);
+    if (rota.startsWith('/__oficina/')) return tratarOficina(pedido, rota, arquivoCombos, registrar); // claude---(oficina-tela)
     if (pedido.method !== 'GET') return new Response('Só GET', { status: 405 });
     try {
       // claude---(electron) URL sem extensão também pode apontar para uma pasta.
