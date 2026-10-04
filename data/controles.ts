@@ -32,6 +32,10 @@ export default {
     // claude---(golpes-patch) o teto de força do choque arcade (45 N) limitava o J da estocada a ~0,021 N·s e apagava a Investida (medida de 04-10)
     tetoChoque: faixa(1, 6, fonte('design', 'gameplay v2, patch dos golpes (04-10-2026): o dono não via a Investida fazer nada', 'multiplica o teto de força do choque arcade nos pares de quem está na estocada; 1 = o teto de sempre')),
     defesa: faixa(0.4, 1, arena(IN, 'defense 0,8: quem investe se expõe')),
+    // claude---(investida-guiada) pedido do dono (04-10-2026): "Investida teleguiada"; toggle em teste, desligado por padrão
+    teleguiada: faixa(0, 1, fonte('design', 'gameplay v2, investida teleguiada (pedido do dono, 04-10-2026): a estocada segue o rival; regra do dono: toggle em teste', '0 = a estocada em linha reta de sempre (padrão), 1 = guiada até o 1º contato; vale ligado a partir de 0,5')),
+    guiaCadaS: faixa(0.0025, 0.05, fonte('design', 'gameplay v2, investida teleguiada: um impulso de correção a cada tanto, não por tick (a fila de comandos é o replay)', 's entre dois impulsos da guia')),
+    guiaAceleracao: faixa(0, 30, fonte('design', 'gameplay v2, investida teleguiada: limite para o Desvio ainda escapar', 'm/s²: o |Δv| de cada impulso da guia é no máximo isto × guiaCadaS; a guia só vira a velocidade (e repõe até o impulso), nunca acelera além dela')),
     previsao: faixa(0, 0.6, arena('constants.ts SEEK (previsão da interceptação)', 'prevê até 0,3 s do movimento do rival')),
     puxada: faixa(0, 1, arena('constants.ts SEEK (puxada para o ponto de interceptação)', '55% para o ponto previsto, o resto para o rival')),
     // claude---(gameplay-v2) toggle do dono (04-10-2026): função nova entra desligada e só vira padrão quando ele aprovar

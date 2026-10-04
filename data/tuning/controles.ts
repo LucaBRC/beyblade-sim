@@ -21,6 +21,9 @@ export default {
   'controles.investida.tetoChoque': 3, // claude---(golpes-patch) a estocada passa do teto de 45 N (×3 = 135 N)
   'controles.investida.previsao': 0.3, // s
   'controles.investida.puxada': 0.55,
+  'controles.investida.teleguiada': 0, // claude---(investida-guiada) toggle em teste: desligado até o dono aprovar
+  'controles.investida.guiaCadaS': 0.01, // s
+  'controles.investida.guiaAceleracao': 8, // m/s² (provisório: a medida decide)
   'controles.bloqueio.ligado': 0, // claude---(gameplay-v2) só a Investida no começo
   'controles.bloqueio.custo': 0.65,
   'controles.bloqueio.duracao': 2, // s

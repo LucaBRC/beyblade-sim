@@ -45,12 +45,13 @@ export class Controlador {
 
 /** O controlador da rodada: só no modo Arcade (o dano ligado, como o resto do modo) e com data/controles.ts. Senão null: sem golpes. */
 /** claude---(golpes-no-jogo) os interruptores do painel F da batalha: por cima do `ligado` de data/tuning/controles.ts (ausente = o do tuning) */
-export type GolpesLigados = Readonly<Partial<Record<NomeGolpe | 'cpu', boolean>>>;
+export type GolpesLigados = Readonly<Partial<Record<NomeGolpe | 'cpu' | 'teleguiada', boolean>>>; // claude---(investida-guiada) teleguiada: a guia da estocada
 
 /** claude---(golpes-no-jogo) os params com o `ligado` de cada golpe (e da CPU) trocado pelo do painel */
 export function comLigados(p: ParamsControles, ligados: GolpesLigados): ParamsControles {
   const um = <K extends NomeGolpe | 'cpu'>(k: K): ParamsControles[K] => (ligados[k] === undefined ? p[k] : { ...p[k], ligado: ligados[k] ? 1 : 0 });
-  return { ...p, investida: um('investida'), bloqueio: um('bloqueio'), desvio: um('desvio'), cpu: um('cpu') };
+  const investida = ligados.teleguiada === undefined ? um('investida') : { ...um('investida'), teleguiada: ligados.teleguiada ? 1 : 0 }; // claude---(investida-guiada) não mexe no ligado
+  return { ...p, investida, bloqueio: um('bloqueio'), desvio: um('desvio'), cpu: um('cpu') };
 }
 
 export function criarControlador(dados: Dados, regras: RegrasArcade, semente: number, cpu: readonly [boolean, boolean], cpuExplicita = true, ligados: GolpesLigados = {}): Controlador | null {
