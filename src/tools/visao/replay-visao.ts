@@ -12,7 +12,7 @@ import { compilarEstadio } from '../../content/compilar-estadio.ts';
 import type { ChaoLab } from '../../sim/chao-lab.ts';
 import type { OpcoesMundo } from '../../sim/mundo.ts';
 import { DT, hashMundo } from '../../sim/mundo.ts';
-import { montarMundoDoReplay } from '../replay.ts';
+import { dadosDoReplay, montarMundoDoReplay } from '../replay.ts'; // claude---(soleira-ajuste) dadosDoReplay
 import type { Replay } from '../replay.ts';
 import { CADA_CONTATO, avancar } from './batalha.ts';
 import type { Choque, Contexto, Rodada } from './batalha.ts';
@@ -150,6 +150,6 @@ export function estadioDoReplay(s: SessaoReplay): EstadioVisao {
   if (r.lab) {
     const chao = ctx.chao as ChaoLab, parede = malhaParede(chao);
     malhas = [malhaPiso(chao, ctx.arena.raioFora + 0.03), ...(parede ? [parede] : [])];
-  } else malhas = [malhaEstadio(compilarEstadio(r.estadio, s.dados))];
+  } else malhas = [malhaEstadio(compilarEstadio(r.estadio, dadosDoReplay(r, s.dados)))]; // claude---(soleira-ajuste)
   return { ctx, malhas, raio: ctx.arena.raioFora, rotulo: `replay ${s.nome}` };
 }
