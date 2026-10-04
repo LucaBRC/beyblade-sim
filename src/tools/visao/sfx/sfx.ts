@@ -3,13 +3,12 @@ import type { LimiaresVfx } from '../vfx/niveis.ts';
 import type { Evento } from '../vfx/evento.ts';
 import type { Rodada } from '../batalha.ts';
 import { DT } from '../../../sim/mundo.ts';
-import { MotorSfx, type ControleLoop } from './motor.ts';
+import { MotorSfx } from './motor.ts';
 import { type EstadoVolume, ESTADO_VOLUME_INICIAL, aplicarTecla, textoHudVolume } from './volume.ts';
 import {
   disparosDoChoque, disparosDaParede, disparosDoFato,
   fatosNovos, podeTocar
 } from './mapa.ts';
-import { alimentarRaspao, ganhoRaspao, CANAL_RASPAO_VAZIO, type CanalRaspao } from './raspao.ts';
 import { atualizarParado, ESTADO_PARADO_INICIAL } from './parado.ts';
 import { COOLDOWN } from './config.ts';
 
@@ -27,13 +26,6 @@ export class Sfx {
   private ultimoChoque: number | undefined;
   private ultimoParede: [number | undefined, number | undefined] = [undefined, undefined];
 
-  private canalRaspaoBey = CANAL_RASPAO_VAZIO;
-  private canalRaspaoChao = CANAL_RASPAO_VAZIO;
-
-  private loopsRaspao: { bey: ControleLoop | null; chao: ControleLoop | null } = {
-    bey: null, chao: null
-  };
-
   constructor(lim: LimiaresVfx, alvo: Window) {
     this.lim = lim;
     this.motor.instalarDesbloqueio(alvo);
@@ -49,38 +41,33 @@ export class Sfx {
 
     if (ev.tipo === 'choque' || ev.tipo === 'teste') {
       if (podeTocar(this.ultimoChoque, agora, COOLDOWN.choque)) {
-        const disparos = disparosDoChoque(ev.magnitude, ev.materiais, this.lim.impulsoBeyBey, this.rodizioChoque);
-        if (disparos.length > 0) { this.rodizioChoque++; this.ultimoChoque = agora; } // claude---(sfx-revisao) só arma se tocou
+        const disparos = disparosDoChoque(ev.magnitude, ev.materiais, this.rodizioChoque);
+        if (disparos.length > 0) { this.rodizioChoque++; this.ultimoChoque = agora; }
         for (const d of disparos) this.motor.tocar(d.nome, d);
       }
     } else if (ev.tipo === 'contato') {
       if (ev.par === 'roda-chao' && (ev.a === 0 || ev.a === 1)) {
         const bey = ev.a;
         if (podeTocar(this.ultimoParede[bey], agora, COOLDOWN.parede)) {
-          const disparos = disparosDaParede(ev.magnitude, this.lim.forcaEstadio);
+          const disparos = disparosDaParede(ev.magnitude, this.lim.forcaEstadio, this.rodizioChoque);
           if (disparos.length > 0) {
+            this.rodizioChoque++;
             this.ultimoParede[bey] = agora;
             for (const d of disparos) this.motor.tocar(d.nome, d);
           }
         }
-        this.canalRaspaoChao = alimentarRaspao(this.canalRaspaoChao, ev, agora, this.lim);
-      } else if (ev.par === 'bey-bey') {
-        this.canalRaspaoBey = alimentarRaspao(this.canalRaspaoBey, ev, agora, this.lim);
       }
     }
   }
 
-  // claude---(sfx-corte) sem zumbido do giro nem música de vitória: o dono cortou (03-10-2026)
+  // claude---(sfx-corte) sem zumbido do giro nem música de vitória nem raspão: o dono cortou (03-10-2026)
   novaRodada(rodada: Rodada): void {
     this.motor.pararTudo();
-    this.loopsRaspao = { bey: null, chao: null };
     this.cursorFatos = 0;
     this.jaLancou = false;
     this.rodizioChoque = 0;
     this.ultimoChoque = undefined;
     this.ultimoParede = [undefined, undefined];
-    this.canalRaspaoBey = CANAL_RASPAO_VAZIO;
-    this.canalRaspaoChao = CANAL_RASPAO_VAZIO;
     this.estadoParado = ESTADO_PARADO_INICIAL;
     this.rodadaRef = rodada;
   }
@@ -101,21 +88,6 @@ export class Sfx {
       const disparos = disparosDoFato(f, !this.jaLancou);
       for (const d of disparos) this.motor.tocar(d.nome, d);
       if (f.tipo === 'lancou') this.jaLancou = true;
-    }
-
-    const fim = rodada.resultado !== null;
-
-    if (this.motor.pronto) {
-      if (!this.loopsRaspao.bey) this.loopsRaspao.bey = this.motor.loop('raspao_plastico_loop');
-      if (!this.loopsRaspao.chao) this.loopsRaspao.chao = this.motor.loop('raspao_plastico_loop');
-      
-      const silenciar = pausado || fim || resParado.parado;
-
-      const gBey = silenciar ? 0 : ganhoRaspao(this.canalRaspaoBey, tRender);
-      this.loopsRaspao.bey?.definir(gBey, this.canalRaspaoBey.taxa);
-      
-      const gChao = silenciar ? 0 : ganhoRaspao(this.canalRaspaoChao, tRender);
-      this.loopsRaspao.chao?.definir(gChao, this.canalRaspaoChao.taxa);
     }
   }
 

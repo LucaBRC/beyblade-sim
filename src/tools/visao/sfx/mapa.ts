@@ -15,50 +15,40 @@ function interpola(valor: number, min: number, max: number, volMin: number, volM
   return volMin + (volMax - volMin) * ((valor - min) / (max - min));
 }
 
-export function disparosDoChoque(magnitude: number, materiais: readonly [string, string], lim: Limiares, rodizio: number): Disparo[] {
+export function disparosDoChoque(magnitude: number, materiais: readonly [string, string], rodizio: number): Disparo[] {
+  const lim = config.LIMIARES_CHOQUE;
   const nivel = classificar(magnitude, lim);
   if (nivel === 0) return [];
 
-  let vol = 1;
-  let procedurais: string[] = [];
-  let principal = '';
-
   const temBorracha = materiais[0] === 'borracha' || materiais[1] === 'borracha';
+  const i = rodizio % 3;
+
+  let vol = 1;
+  let principal = '';
 
   if (nivel === 1) {
     vol = interpola(magnitude, lim.leve, lim.medio, config.VOLUME_CHOQUE.leve.min, config.VOLUME_CHOQUE.leve.max);
-    principal = config.SFX_CHOQUE.leve[0];
-    procedurais = temBorracha ? ['borracha_leve'] : [config.SFX_CHOQUE.leve[1]];
+    principal = temBorracha ? config.SFX_BORRACHA.leve[i]! : config.SFX_CHOQUE.leve[i]!;
   } else if (nivel === 2) {
     vol = interpola(magnitude, lim.medio, lim.forte, config.VOLUME_CHOQUE.medio.min, config.VOLUME_CHOQUE.medio.max);
-    principal = config.SFX_CHOQUE.medio[0];
-    const procIndex = 1 + (rodizio % 3);
-    const proc = config.SFX_CHOQUE.medio[procIndex];
-    if (proc) procedurais = temBorracha ? ['borracha_leve'] : [proc];
+    principal = temBorracha ? config.SFX_BORRACHA.leve[i]! : config.SFX_CHOQUE.medio[i]!;
   } else if (nivel === 3) {
     vol = interpola(magnitude, lim.forte, lim.fortissimo, config.VOLUME_CHOQUE.forte.min, config.VOLUME_CHOQUE.forte.max);
-    principal = config.SFX_CHOQUE.forte[0];
-    procedurais = temBorracha ? ['borracha_forte'] : [config.SFX_CHOQUE.forte[1]];
+    principal = temBorracha ? config.SFX_BORRACHA.forte[i]! : config.SFX_CHOQUE.forte[i]!;
   } else {
     vol = config.VOLUME_CHOQUE.fortissimo.max;
-    principal = config.SFX_CHOQUE.fortissimo[0];
-    procedurais = temBorracha ? ['borracha_forte', 'faisca'] : [config.SFX_CHOQUE.fortissimo[1], config.SFX_CHOQUE.fortissimo[2]];
+    principal = temBorracha ? config.SFX_BORRACHA.forte[i]! : config.SFX_CHOQUE.fortissimo[i]!;
   }
 
   vol = Math.max(0, Math.min(1, vol));
-  
-  const volumeBorracha = Math.max(0, Math.min(1, temBorracha ? config.VOLUME_BASE.borracha * vol : vol));
 
-  const disparos: Disparo[] = [{ nome: principal, volume: vol, taxa: 1 }];
-  for (const proc of procedurais) {
-    const v = proc.startsWith('borracha') ? volumeBorracha : vol;
-    disparos.push({ nome: proc, volume: v, taxa: 1 });
-  }
+  // pitch variation ±3% based on rodizio and magnitude
+  const taxa = 0.97 + ((rodizio * 13 + magnitude * 1000) % 6) / 100;
 
-  return disparos;
+  return [{ nome: principal, volume: vol, taxa }];
 }
 
-export function disparosDaParede(forca: number, lim: Limiares): Disparo[] {
+export function disparosDaParede(forca: number, lim: Limiares, rodizio: number): Disparo[] {
   const nivel = classificar(forca, lim);
   if (nivel < 3) return [];
 
@@ -69,8 +59,11 @@ export function disparosDaParede(forca: number, lim: Limiares): Disparo[] {
     vol = config.VOLUME_CHOQUE.fortissimo.max;
   }
   vol = Math.max(0, Math.min(1, vol * config.VOLUME_BASE.parede));
+  
+  const i = rodizio % 3;
+  const taxa = 0.97 + ((rodizio * 17 + forca * 1000) % 6) / 100;
 
-  return [{ nome: 'bey_hit_wall', volume: vol, taxa: 1 }];
+  return [{ nome: config.SFX_CHOQUE.fortissimo[i]!, volume: vol, taxa }];
 }
 
 export function podeTocar(ultimo: number | undefined, agora: number, cooldown: number): boolean {
@@ -81,8 +74,7 @@ export function podeTocar(ultimo: number | undefined, agora: number, cooldown: n
 export function disparosDoFato(fato: Fato, primeiroLancamento: boolean): Disparo[] {
   if (fato.tipo === 'lancou') {
     const d: Disparo[] = [
-      { nome: 'bey_shoot', volume: config.VOLUME_BASE.lancamento, taxa: 1 },
-      { nome: 'lancamento', volume: config.VOLUME_BASE.lancamento, taxa: 1 },
+      { nome: 'lancamento', volume: config.VOLUME_BASE.lancamento, taxa: 1 }
     ];
     if (primeiroLancamento) {
       d.push({ nome: config.SEQUENCIA_CONTAGEM.lancamento, volume: config.VOLUME_BASE.contagem, taxa: 1 });
@@ -91,16 +83,12 @@ export function disparosDoFato(fato: Fato, primeiroLancamento: boolean): Disparo
   }
   if (fato.tipo === 'saiu') {
     return [
-      { nome: 'bey_out_long', volume: config.VOLUME_BASE.ringout, taxa: 1 },
-      { nome: 'ringout', volume: config.VOLUME_BASE.ringout, taxa: 1 },
+      { nome: 'ringout', volume: config.VOLUME_BASE.ringout, taxa: 1 }
     ];
   }
   if (fato.tipo === 'parou') {
     if (fato.motivo === 'sem-giro') {
-      return [{ nome: 'bey_stop', volume: config.VOLUME_BASE.parouGiro, taxa: 1 }];
-    }
-    if (fato.motivo === 'tombou') {
-      return [{ nome: 'mg_action_bey_fall', volume: config.VOLUME_BASE.tombou, taxa: 1 }];
+      return [{ nome: 'parou', volume: config.VOLUME_BASE.parouGiro, taxa: 1 }];
     }
   }
   return [];
