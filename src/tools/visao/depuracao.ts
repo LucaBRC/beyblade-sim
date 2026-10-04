@@ -29,7 +29,7 @@ export class Depuracao {
   constructor(cores: readonly number[]) {
     this.cores = cores;
     this.grupo.visible = false;
-    this.setasV = cores.map((c) => new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.01, new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.55).getHex(), 0.005, 0.0035));
+    this.setasV = cores.map((c) => new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.01, new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.55).getHex(), 0.0025, 0.0015));
     this.eixos = cores.map(() => new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0.05, 0)]), new THREE.LineBasicMaterial({ color: 0xffffff, depthTest: false })));
     for (const o of [...this.setasV, ...this.eixos]) o.traverse((x) => { x.renderOrder = 11; const m = (x as THREE.Mesh).material as THREE.Material | undefined; if (m) m.depthTest = false; });
     this.grupo.add(...this.setasV, ...this.eixos);
@@ -68,7 +68,7 @@ export class Depuracao {
       const v = new THREE.Vector3(c.v.x, c.v.y, c.v.z), modulo = v.length();
       s.visible = e.visible = c.ativo || modulo > 1e-3;
       s.position.copy(bey.position);
-      if (modulo > 1e-4) { s.setDirection(v.normalize()); s.setLength(Math.max(0.006, modulo * 0.03), 0.005, 0.0035); }
+      if (modulo > 1e-4) { s.setDirection(v.normalize()); s.setLength(Math.max(0.006, modulo * 0.03), 0.0025, 0.0015); }
       e.position.copy(bey.position);
       e.quaternion.set(c.q.x, c.q.y, c.q.z, c.q.w);
     });

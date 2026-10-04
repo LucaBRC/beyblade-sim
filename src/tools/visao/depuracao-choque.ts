@@ -12,7 +12,7 @@ export interface ChoqueDepuracao {
   readonly materiais: readonly [string, string];
 }
 
-const M_POR_NS = 0.4; // seta de impulso: 0,1 N·s → 40 mm
+const M_POR_NS = 0.15; // seta de impulso: 0,1 N·s → 15 mm (claude---(debug-discreto) discreto, pedido do dono)
 const M_POR_MS = 0.03; // seta de velocidade: 1 m/s → 30 mm
 const AMARELO = 0xffe14d;
 
@@ -27,7 +27,7 @@ export function atacante(k: Pick<ChoqueDepuracao, 'normal' | 'va' | 'vb' | 'a' |
 
 function seta(origem: THREE.Vector3, dir: THREE.Vector3, comprimento: number, cor: number): THREE.ArrowHelper {
   const c = Math.max(0.004, comprimento);
-  const s = new THREE.ArrowHelper(dir.clone().normalize(), origem, c, cor, Math.min(0.006, c * 0.35), Math.min(0.004, c * 0.25));
+  const s = new THREE.ArrowHelper(dir.clone().normalize(), origem, c, cor, Math.min(0.0025, c * 0.3), Math.min(0.0015, c * 0.2));
   s.traverse((o) => { o.renderOrder = 11; const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) { m.depthTest = false; m.transparent = true; } });
   return s;
 }
@@ -36,13 +36,11 @@ function rotulo(texto: string, cor: string): THREE.Sprite {
   const tela = document.createElement('canvas');
   tela.width = 512; tela.height = 96;
   const g = tela.getContext('2d')!;
-  g.fillStyle = 'rgba(10,12,18,0.78)'; g.fillRect(0, 0, 512, 96);
-  g.fillStyle = cor; g.fillRect(0, 0, 10, 96);
-  g.font = 'bold 40px system-ui, sans-serif'; g.fillStyle = '#fff'; g.textBaseline = 'middle';
-  g.fillText(texto, 26, 48);
+  g.font = '600 44px ui-monospace, monospace'; g.fillStyle = cor; // claude---(debug-discreto) só o texto, sem caixa g.textBaseline = 'middle';
+  g.fillText(texto, 6, 48);
   const mat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(tela), depthTest: false, transparent: true });
   const s = new THREE.Sprite(mat);
-  s.scale.set(0.12, 0.0225, 1); // legível na distância da câmera da batalha
+  s.scale.set(0.04, 0.0075, 1); // claude---(debug-discreto) pequeno, como uma legenda
   s.renderOrder = 12;
   return s;
 }
@@ -51,9 +49,9 @@ function rotulo(texto: string, cor: string): THREE.Sprite {
 export function marcaDeChoque(k: ChoqueDepuracao, cores: readonly number[]): THREE.Group {
   const g = new THREE.Group();
   const p = ponto3(k.ponto), n = ponto3(k.normal);
-  const bola = new THREE.Mesh(new THREE.SphereGeometry(0.0022, 12, 8), new THREE.MeshBasicMaterial({ color: AMARELO, depthTest: false, transparent: true }));
+  const bola = new THREE.Mesh(new THREE.SphereGeometry(0.0011, 10, 6), new THREE.MeshBasicMaterial({ color: AMARELO, depthTest: false, transparent: true }));
   bola.position.copy(p); bola.renderOrder = 11;
-  g.add(bola, seta(p, n, 0.014, AMARELO));
+  g.add(bola, seta(p, n, 0.008, AMARELO));
   // o impulso que cada um recebeu: em a ao longo da normal, em b ao contrário
   const lado = (i: number): number => cores[i] ?? 0xffffff;
   g.add(seta(ponto3(k.pa), n, k.impulso * M_POR_NS, lado(k.a)), seta(ponto3(k.pb), n.clone().negate(), k.impulso * M_POR_NS, lado(k.b)));
@@ -63,15 +61,12 @@ export function marcaDeChoque(k: ChoqueDepuracao, cores: readonly number[]): THR
     if (modulo > 1e-4) g.add(seta(ponto3(pp), v, modulo * M_POR_MS, new THREE.Color(lado(i)).lerp(new THREE.Color(0xffffff), 0.55).getHex()));
   }
   const { atacou, tomou } = atacante(k);
-  const anel = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.002, 6, 40), new THREE.MeshBasicMaterial({ color: lado(atacou), depthTest: false, transparent: true }));
   const pAt = atacou === k.a ? k.pa : k.pb, pTo = tomou === k.a ? k.pa : k.pb;
-  anel.position.set(pAt.x, pAt.y, pAt.z); anel.rotation.x = Math.PI / 2; anel.renderOrder = 11;
-  g.add(anel);
   const ns = k.impulso.toFixed(3).replace('.', ',');
-  const rAt = rotulo(`ATACOU ${ns} N·s`, `#${lado(atacou).toString(16).padStart(6, '0')}`);
-  rAt.position.set(pAt.x, pAt.y + 0.05, pAt.z);
-  const rTo = rotulo(`TOMOU · ${k.materiais[0]} × ${k.materiais[1]}`, `#${lado(tomou).toString(16).padStart(6, '0')}`);
-  rTo.position.set(pTo.x, pTo.y + 0.05, pTo.z);
+  const rAt = rotulo(`▲ ${ns} N·s`, `#${lado(atacou).toString(16).padStart(6, '0')}`);
+  rAt.position.set(pAt.x, pAt.y + 0.03, pAt.z);
+  const rTo = rotulo(`▼ ${k.materiais[0]}×${k.materiais[1]}`, `#${lado(tomou).toString(16).padStart(6, '0')}`);
+  rTo.position.set(pTo.x, pTo.y + 0.03, pTo.z);
   g.add(rAt, rTo);
   return g;
 }
