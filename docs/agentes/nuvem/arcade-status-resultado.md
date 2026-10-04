@@ -344,3 +344,11 @@ npx vitest run tests/sim/arcade-status.test.ts   # o protótipo; npx tsc --noEmi
 
 Os JSONs da medida e as duas comparações em Markdown estão em `docs/medidas/arcade-status/`. Toggle: `arcade.status.modelo` em
 `data/tuning/arcade.ts` (0, 1 ou 2); o padrão do jogo continua 0.
+
+## 8. Ressalvas da revisão (Astra, 04-10-2026)
+
+<!-- claude---(arcade-status) ressalvas pedidas pela revisão; os ajustes 1 a 5 estão no código -->
+
+- **SPD injeta energia:** com SPD acima de 1, a marcha acelera o bey sem descontar giro. O `arcade.giro.conservar` não cobre isso, nem o coice.
+- **O recuo é agregado:** ele escala o Δv horizontal do passo inteiro (chão, parede e todos os adversários). Com mais de 2 beys, o primeiro par decide o fator.
+- **"STA = vida" é aproximado:** a vida foi estimada como ω/perda(ω) a 500 rad/s.
