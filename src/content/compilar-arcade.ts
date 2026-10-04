@@ -61,7 +61,7 @@ function handicapDeMassa(dados: Dados): number {
   return g ? resolver(g, 'arcade.status.handicapMassa', dados.tuning) : 0;
 }
 
-/** claude---(balanceamento-v3) toggle `arcade.equilibrio.*`: recuo e inclinação (β em [0, 4]), elástico (κ em [0, 4]) e o teto dele ([0, 1]). Recuo, inclinação e elástico em 0 = ausente no objeto das regras */
+/** claude---(balanceamento-v3) toggle `arcade.equilibrio.*`: recuo e inclinação (β em [0, 4]), elástico (κ em [0, 50]) e o teto dele ([0, 1]). Recuo, inclinação e elástico em 0 = ausente no objeto das regras */
 function equilibrioDeMassa(dados: Dados): { recuo: number; inclinacao: number; elastico: number; tetoElastico: number } | null {
   const e = dados.arcade?.equilibrio;
   if (!e) return null;

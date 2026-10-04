@@ -58,7 +58,7 @@ export interface RegrasArcade {
   readonly atributosV3?: boolean; // claude---(atributos-v3) ausente/false preserva regras e replays anteriores
   /** claude---(balanceamento-diag) β do handicap de massa (arcade-handicap.ts): 0 ou ausente = hoje. Opcional: os replays gravados antes não têm o campo */
   readonly handicapMassa?: number;
-  /** claude---(balanceamento-v3) recuo e inclinação do equilíbrio (arcade-equilibrio.ts) e o elástico (κ em 1/s, teto da vantagem), em [0, 4] e [0, 1]; ausente = hoje. Opcional: os replays gravados antes não têm o campo */
+  /** claude---(balanceamento-v3) recuo e inclinação do equilíbrio (arcade-equilibrio.ts) e o elástico (κ em 1/s, em [0, 50]; teto da vantagem em [0, 1]); ausente = hoje. Opcional: os replays gravados antes não têm o campo */
   readonly equilibrio?: { readonly recuo: number; readonly inclinacao: number; readonly elastico: number; readonly tetoElastico: number };
 }
 
@@ -129,7 +129,7 @@ function validarJogo(r: RegrasArcade): void {
   const m = r.statusModelo; // claude---(arcade-status) só 0, 1 e 2 têm protótipo; 3 e 4 existem só no documento
   if (r.handicapMassa !== undefined && !(r.handicapMassa >= 0 && r.handicapMassa <= 4)) throw new Error(`handicapMassa ${r.handicapMassa}: tem de estar em [0, 4]`); // claude---(balanceamento-diag)
   const q = r.equilibrio; // claude---(balanceamento-v3)
-  if (q !== undefined && !(q.recuo >= 0 && q.recuo <= 4 && q.inclinacao >= 0 && q.inclinacao <= 4 && q.elastico >= 0 && q.elastico <= 4 && q.tetoElastico >= 0 && q.tetoElastico <= 1)) throw new Error(`equilibrio ${JSON.stringify(q)}: recuo, inclinacao e elastico em [0, 4]; tetoElastico em [0, 1]`); // claude---(balanceamento-v3)
+  if (q !== undefined && !(q.recuo >= 0 && q.recuo <= 4 && q.inclinacao >= 0 && q.inclinacao <= 4 && q.elastico >= 0 && q.elastico <= 50 && q.tetoElastico >= 0 && q.tetoElastico <= 1)) throw new Error(`equilibrio ${JSON.stringify(q)}: recuo e inclinacao em [0, 4]; elastico em [0, 50]; tetoElastico em [0, 1]`); // claude---(balanceamento-v3)
   if (m !== undefined && ![0, 1, 2].includes(m)) throw new Error(`statusModelo ${m}: só 0 (hoje), 1 e 2 (protótipos) existem`);
 }
 
