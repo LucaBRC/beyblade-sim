@@ -10,7 +10,7 @@ import { arcadeDaRodada } from '../../content/atributos-rodada.ts';
 import { compilarControles } from '../../content/compilar-controles.ts';
 import { proximo, criarPrng } from '../../core/prng.ts';
 import { cadenciaEsperta, decidirEsperta } from '../../game/cpu-esperta.ts';
-import { cpuToca, sentidoDaCpu } from '../../game/cpu-ativa.ts';
+import { cpuEspecial, cpuToca, sentidoDaCpu } from '../../game/cpu-ativa.ts';
 import type { EstadoInvestida } from '../../game/investida.ts';
 import { comLigados, fotoDoMundo } from '../controles/controlador.ts';
 import { avancar, criarContexto, novaRodada } from '../visao/batalha.ts';
@@ -23,7 +23,7 @@ const P1 = opcao('p1', 'storm-pegasus-105rf'), P2 = opcao('p2', 'rock-leone-145w
 const CONFIGS: Record<string, Record<string, number>> = {
   base: {}, 'duas-fases': { 'controles.investida.duasFases': 1 },
   'duas-fases+teleguiada': { 'controles.investida.duasFases': 1, 'controles.investida.teleguiada': 1 },
-  'barra-vazia': { 'controles.barra.vazia': 1 }, status: { 'controles.investida.statusGolpe': 1 }, inclinar: { 'controles.orbita.ligado': 1 },
+  'barra-vazia': { 'controles.barra.vazia': 1 }, status: { 'controles.investida.statusGolpe': 1 }, inclinar: { 'controles.orbita.ligado': 1 }, especial: { 'controles.especial.ligado': 1 },
 };
 const ESCOLHIDAS = opcao('configs', Object.keys(CONFIGS).join(',')).split(',');
 const TRIANGULO = { 'controles.investida.ligado': 1, 'controles.bloqueio.ligado': 1, 'controles.desvio.ligado': 1, 'controles.cpu.ligado': 1, 'controles.cpu.nivel': 0 };
@@ -55,6 +55,7 @@ function duelo(config: string, semente: number, base: Awaited<ReturnType<typeof 
       if (!e.toque && cpuToca(e, foto, cadencia)) ctl.corrigir(0);
     }
     ctl.inclinar(0, sentidoDaCpu(0, foto, p0));
+    if (r.mundo.tick % cadencia === 0 && fases[0] === null && cpuEspecial(0, foto, ctl.barra[0], p0, fases[1])) ctl.pedirEspecial(0); // o Especial (D) da CPU difícil
     avancar(r, ctx);
     const novo = ctl.ver(), choque = r.ultimos.some((f) => f.tipo === 'choque' && ((f.a === 0 && f.b === 1) || (f.a === 1 && f.b === 0)));
     for (const l of [0, 1] as const) {
