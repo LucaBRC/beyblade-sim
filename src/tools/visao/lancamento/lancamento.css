@@ -1,0 +1,24 @@
+/* claude---(tela-lancamento) a barra de lançamento do modo Arcade (tela-lancamento.ts); ideia do `.launch` do beyblade-arena, no estilo do HUD novo */
+.lc { --p1:#e0504a; --p2:#5a8dee; --verde:#3ee08a; position:fixed; left:50%; bottom:84px; transform:translateX(-50%); z-index:11; width:min(560px,84vw);
+  font-family:Bahnschrift,"Segoe UI",sans-serif; color:#f4f5fa; text-align:center; opacity:0; pointer-events:none; transition:opacity .3s; }
+.lc.on { opacity:1; }
+body.em-transicao .lc, body.em-transicao .lc-perfeito { display:none; }
+.lc-linha { display:flex; align-items:center; gap:10px; margin-bottom:8px; cursor:pointer; }
+.lc.on .lc-linha { pointer-events:auto; }
+.lc-lado { font:800 18px Impact,Bahnschrift; font-style:italic; letter-spacing:1px; width:34px; }
+.lc-linha.lado0 .lc-lado { color:var(--p1); } .lc-linha.lado1 .lc-lado { color:var(--p2); }
+.lc-trilho { position:relative; flex:1; height:26px; background:rgba(8,12,20,.85); border:1px solid rgba(255,255,255,.22); border-radius:13px; overflow:hidden; }
+/* a faixa verde: guia do estilo do bey (a força que a CPU difícil escolheria); sem bônus de física */
+.lc-guia { position:absolute; top:0; bottom:0; background:rgba(62,224,138,.3); border-left:1px solid rgba(62,224,138,.75); border-right:1px solid rgba(62,224,138,.75); }
+.lc-agulha { position:absolute; top:0; bottom:0; width:4px; background:#ffd23f; box-shadow:0 0 10px rgba(255,210,63,.9); }
+.lc-linha.travada .lc-agulha { background:#fff; box-shadow:0 0 12px #fff; }
+.lc-valor { width:44px; text-align:right; font:700 18px Bahnschrift; letter-spacing:1px; }
+.lc p { margin:6px 0 0; font:600 14px Bahnschrift; letter-spacing:1.5px; color:#c3c8d8; text-shadow:0 1px 4px #000; }
+.lc kbd { font:700 12px "Segoe UI"; background:rgba(29,34,52,.85); border:1px solid #3a4160; border-bottom-width:2px; border-radius:3px; padding:1px 7px; color:#e4e6ec; }
+/* o PERFEITO: alto na tela e rápido, só confirma o toque */
+.lc-perfeito { position:fixed; left:50%; top:22%; transform:translateX(-50%); z-index:13; display:flex; flex-direction:column; align-items:center; pointer-events:none; opacity:0; }
+.lc-perfeito.on { animation:lc-perfeito 1s cubic-bezier(.16,1,.3,1) forwards; }
+.lc-perfeito span { font:900 40px/1 Impact,Bahnschrift; font-style:italic; letter-spacing:5px; color:#3ee08a; text-shadow:0 0 22px rgba(62,224,138,.7),3px 3px 0 #04210f; }
+.lc-perfeito small { font:700 14px Bahnschrift; letter-spacing:3px; color:#e4e6ec; }
+@keyframes lc-perfeito { 0% { opacity:0; transform:translateX(-50%) scale(.86); } 15% { opacity:1; transform:translateX(-50%) scale(1.06); } 70% { opacity:1; transform:translateX(-50%) scale(1); } 100% { opacity:0; transform:translateX(-50%) scale(1); } }
+@media (prefers-reduced-motion:reduce) { .lc-perfeito.on { animation:none; opacity:1; } }
