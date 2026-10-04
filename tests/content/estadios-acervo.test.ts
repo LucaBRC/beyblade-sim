@@ -1,4 +1,4 @@
-// claude---(integra-assets)
+﻿// claude---(integra-assets)
 // Os dois estádios modelados do acervo do dono (data/estadios/estadio-*.ts): a parede medida no mapa bate com a ficha.json.
 import { describe, expect, it } from 'vitest';
 import { compilarArena } from '../../src/content/compilar-arena.ts';
@@ -44,9 +44,9 @@ describe('estádios do acervo: tamanho e inclinação', () => {
       expect(compilarArena(id, dados).raioFora).toBeLessThan(p.externo + 0.01 * esc + 1e-9);
     });
   }
-  it('a faixa de estádios fica com BB-10, laboratório padrão e os dois do acervo', () => {
+  it('a faixa de estádios fica com BB-10, BB-10 sem a bacia, laboratório padrão e os dois do acervo', () => { // claude---(bb10-variantes)
     expect([...dados.laboratorios.keys()]).toEqual(['lab-padrao']);
-    expect(idsDosEstadios(dados).sort()).toEqual(['estadio-cardavid3234', 'estadio-ikpoo-modular', 'lab-padrao']);
+    expect(idsDosEstadios(dados).sort()).toEqual(['bb10-sem-bacia', 'estadio-cardavid3234', 'estadio-ikpoo-modular', 'lab-padrao']);
   });
 });
 
