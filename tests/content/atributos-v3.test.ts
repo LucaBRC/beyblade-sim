@@ -8,9 +8,10 @@ import { compilarArcade } from '../../src/content/compilar-arcade.ts';
 import { apoioV3, multiplicadoresV3 } from '../../src/content/atributos-v3.ts';
 import { validarAjuste } from '../../src/content/ajuste-atributos.ts';
 import { atributosDaFicha } from '../../src/tools/visao/selecao/atributos.ts';
-import { AjusteDoDono, CHAVE_AJUSTE, CHAVE_AJUSTE_V3 } from '../../src/tools/visao/selecao/ajuste.ts';
+import { AjusteDoDono, CHAVE_AJUSTE, CHAVE_AJUSTE_V3, PASSO_NOTA } from '../../src/tools/visao/selecao/ajuste.ts';
 
-const dados = await carregarDadosNode();
+const padrao = await carregarDadosNode();
+const dados = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } }; // claude---(j-ajustes) o v3 virou o padrão: `dados` aqui é o modelo antigo (desligado)
 const ligado = { ...dados, tuning: { ...dados.tuning, 'arcade.atributos.modelo': 1 } };
 const k = compilarParamsAtributos(ligado)!;
 const P = 'storm-pegasus-105rf', L = 'rock-leone-145wb';
@@ -62,7 +63,7 @@ describe('v3: notas das peças', () => {
     dono.mudar(P, undefined, 'atk', 'mais'); const antigo = dono.atual();
     atual = ligado; expect(dono.atual()).toBeUndefined();
     dono.mudar(P, undefined, 'atk', 'mais');
-    expect(dono.atual()![P]!.atk).toEqual({ valor: Math.round((nota(P).atk + 0.05) * 100) / 100 });
+    expect(dono.atual()![P]!.atk).toEqual({ valor: Math.round((nota(P).atk + PASSO_NOTA) * 100) / 100 });
     expect([...memoria.keys()]).toEqual([CHAVE_AJUSTE, CHAVE_AJUSTE_V3]);
     atual = dados; expect(dono.atual()).toEqual(antigo);
   });

@@ -5,7 +5,7 @@
 // desligado não faz nada) e, no fim, um `pedir-estado`, porque `mudar` não responde. O valor local é otimista e preso na faixa.
 import { maxX, posicaoDe, travado, valoresEm } from './controles-nomeados.ts';
 import type { Controle } from './controles-nomeados.ts';
-import { EM_TESTE, ligadoEm, valorLigado } from './em-teste.ts';
+import { EM_TESTE, SENSACAO_SO_SE_LIGADAS, ligadoEm, valorLigado } from './em-teste.ts';
 import type { ItemTeste } from './em-teste.ts';
 import type { Slider } from './modelo.ts';
 import * as P from './protocolo.ts';
@@ -44,7 +44,7 @@ export class EstadoJanela {
   controleMudou = (c: Controle): boolean => c.chaves.some(this.mudouDoPadrao);
   travadoDe = (c: Controle): 'total' | 'parcial' | null => travado(c, this.desligados);
   /** claude---(painel-b) as chaves que a sensação não toca: as do modo desligadas e os interruptores do Em teste que estão desligados (desligado = como era antes) */
-  private semSensacao(): Set<string> { return new Set([...this.desligados, ...EM_TESTE.filter((i) => !ligadoEm(i, this.valores[i.chave])).map((i) => i.chave)]); }
+  private semSensacao(): Set<string> { return new Set([...this.desligados, ...EM_TESTE.filter((i) => !ligadoEm(i, this.valores[i.chave])).map((i) => i.chave), ...SENSACAO_SO_SE_LIGADAS.filter((k) => !((this.valores[k] ?? 0) > 0))]); } // claude---(j-ajustes)
   sensacao = (): { id: string | null; ajustes: boolean } => sensacaoAtual(this.valores, this.semSensacao(), this.ultima);
   rotulo = (): string => rotuloSensacao(this.sensacao());
 

@@ -14,6 +14,8 @@ import type { Guarda } from '../preset-guardado.ts';
 export const CHAVE_AJUSTE = 'beyblade.ajuste-atributos';
 export const CHAVE_AJUSTE_V3 = 'beyblade.ajuste-atributos-v3'; // claude---(atributos-v3) não reinterpreta multiplicadores antigos como notas
 export const PASSO = 0.05;
+export const PASSO_NOTA = 0.25; // claude---(j-ajustes) na nota 0–10 o − / + anda 0,25 (a mesma fração da faixa que 0,05 tinha na de 0–2)
+export const passoDe = (k: { readonly modelo: boolean }): number => (k.modelo ? PASSO_NOTA : PASSO); // claude---(j-ajustes)
 export type Atributo = 'atk' | 'def' | 'sta';
 export type AcaoAtributo = 'menos' | 'mais' | 'padrao';
 
@@ -48,13 +50,13 @@ export class AjusteDoDono {
   /** O ajuste em vigor (o que vai para a rodada); undefined sem nenhum, para o caminho de sempre. */
   atual(): AjusteAtributos | undefined { this.sincronizar(); return Object.keys(this.ajuste).length > 0 ? this.ajuste : undefined; } // claude---(atributos-v3)
 
-  /** − / + (±0,05 a partir do valor efetivo, no modo `modo`) ou padrão (volta ao das peças). Devolve se algo mudou. */
+  /** − / + (±passoDe: 0,05 na escala de 0–2, 0,25 na nota 0–10, a partir do valor efetivo, no modo `modo`) ou padrão (volta ao das peças). Devolve se algo mudou. */
   mudar(id: string, modo: string | undefined, chave: Atributo, acao: AcaoAtributo): boolean {
     this.sincronizar(); // claude---(atributos-v3)
     const k = compilarParamsAtributos(this.dados);
     if (!k) return false;
     const efetivo = atributosEfetivos(this.dados, id, modo, this.ajuste)[chave], medido = atributosEfetivos(this.dados, id, modo)[chave];
-    const alvo = acao === 'padrao' ? medido : Math.round((efetivo + (acao === 'mais' ? PASSO : -PASSO)) * 100) / 100;
+    const alvo = acao === 'padrao' ? medido : Math.round((efetivo + (acao === 'mais' ? passoDe(k) : -passoDe(k))) * 100) / 100;
     const novo = Math.min(k.limiteMax, Math.max(k.limiteMin, alvo));
     const bey = { ...this.ajuste[id] };
     if (acao === 'padrao' || Math.abs(novo - medido) < 1e-9) delete bey[chave];

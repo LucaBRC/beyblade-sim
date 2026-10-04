@@ -4,9 +4,11 @@ import { describe, expect, it } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { atributosEfetivos } from '../../src/content/atributos-rodada.ts';
 import { compilarParamsAtributos } from '../../src/content/atributos-arcade.ts';
-import { atributosDaFicha, chaveAtributos, htmlAtributos } from '../../src/tools/visao/selecao/atributos.ts';
+import { atributosDaFicha, chaveAtributos, escalaTexto, htmlAtributos } from '../../src/tools/visao/selecao/atributos.ts';
 
-const dados = await carregarDadosNode();
+// claude---(j-ajustes) o padrão agora é o Atributos v3 (nota 0–10); estes testes são da escala antiga de 0–2, então desligam o v3 (o v3 tem os seus no fim)
+const padrao = await carregarDadosNode();
+const dados = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } };
 const k = compilarParamsAtributos(dados)!;
 const GALAXY = 'galaxy-pegasus-w105r2f', LIBRA = 'flame-libra-t125es', DIABLO = 'diablo-nemesis-x-d';
 
@@ -53,5 +55,38 @@ describe('HTML das barras', () => {
     expect(h).toContain('<span>ATK</span><div class="trilho"><i style="width:100.0%"></i></div><b>1,60</b>');
     expect(h).toContain(`<b>${a.linhas[1].texto}</b>`);
     expect(htmlAtributos(null)).toBe('');
+  });
+});
+
+// claude---(j-ajustes) o Atributos v3 (padrão): a seleção mostra e ajusta a nota de 0 a 10, nada na escala de 0–2
+describe('seleção com o Atributos v3 ligado (padrão): nota de 0 a 10', () => {
+  const k3 = compilarParamsAtributos(padrao)!;
+  it('o padrão é o v3 e a faixa da barra e do ajuste é 0 a 10', () => {
+    expect(k3.modelo).toBe(true);
+    expect([k3.piso, k3.teto, k3.limiteMin, k3.limiteMax]).toEqual([0, 10, 0, 10]);
+    const a = atributosDaFicha(padrao, GALAXY)!;
+    expect(escalaTexto(a)).toBe('0 a 10');
+    expect(a.passo).toBe(0.25);
+  });
+  it.each([GALAXY, LIBRA, DIABLO])('%s: número e barra em nota (fração = nota ÷ 10), notas dentro de 0–10', (id) => {
+    const a = atributosDaFicha(padrao, id)!;
+    for (const l of a.linhas) {
+      expect(l.valor).toBeGreaterThanOrEqual(0);
+      expect(l.valor).toBeLessThanOrEqual(10);
+      expect(l.fracao).toBeCloseTo(l.valor / 10, 12);
+    }
+  });
+  it('a nota acima de 2 aparece como é (não achata em 2): o número e a barra seguem a nota', () => {
+    const a = atributosDaFicha(padrao, GALAXY, undefined, { [GALAXY]: { atk: { valor: 8 }, def: { valor: 0 } } })!;
+    expect(a.linhas[0]).toMatchObject({ valor: 8, texto: '8,00', fracao: 0.8 });
+    expect(a.linhas[1]).toMatchObject({ valor: 0, texto: '0,00', fracao: 0, noMin: true });
+    expect(htmlAtributos(a)).toContain('<i style="width:80.0%"></i></div><b>8,00</b>');
+  });
+  it('os botões dizem o passo da nota (0,25), não o da escala velha (0,05)', () => {
+    const h = htmlAtributos(atributosDaFicha(padrao, LIBRA)!, true);
+    expect(h).toContain('title="ATK +0,25"');
+    expect(h).toContain('title="STA −0,25"');
+    expect(h).not.toContain('0,05');
+    expect(htmlAtributos(atributosDaFicha(dados, LIBRA)!, true)).toContain('title="ATK +0,05"'); // a escala antiga segue com o dela
   });
 });

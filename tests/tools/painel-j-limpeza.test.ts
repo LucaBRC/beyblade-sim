@@ -41,9 +41,9 @@ describe('texto de todo item visível', () => {
     }
   });
 
-  it('o modelo dos status diz o que é cada número', () => {
+  it('o modelo dos status diz o que é cada número (só 0 e 2 na janela)', () => {
     const m = EM_TESTE.find((i) => i.id === 'status-modelo')!;
-    expect(m.opcoes!.map((o) => o.valor)).toEqual([0, 1, 2]);
+    expect(m.opcoes!.map((o) => o.valor)).toEqual([0, 2]); // claude---(j-ajustes) sem o 1 (o dono não o entende e o v3 não o usa); o catálogo e a faixa seguem 0 a 2
     for (const o of m.opcoes!) expect(o.nome.length + (o.frase?.length ?? 0), String(o.valor)).toBeGreaterThan(10);
   });
 });
