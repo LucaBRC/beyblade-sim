@@ -14,27 +14,27 @@ const alturasProntas = existsSync(join(raiz, 'data', 'estadios', 'bb10.alturas.g
 const mm = (x: number) => x * 1000;
 
 describe('dados reais do slice', () => {
-  it('os 62 contornos gerados carregam; só a L-Drago II, o R145 e o core do L-Drago Destroy têm borracha', async () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
+  it('os 71 contornos gerados carregam; só a L-Drago II, o R145 e o core do L-Drago Destroy têm borracha', async () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros.filter((e) => e.startsWith('data/contornos/'))).toEqual([]);
     expect([...dados.contornos.keys()].sort()).toEqual([
-      'bo-f-d', 'bo-f-s', 'bo-x-d', 'cw-aquario', 'cw-aries', 'cw-blaze', 'cw-bull', 'cw-capricorn', 'cw-destroyer', 'cw-eagle', 'cw-fireblaze',
-      'cw-horuseus', 'cw-kerbecs', 'cw-l-drago-destroy', 'cw-l-drago-ii', 'cw-lacerta', 'cw-leone', 'cw-libra', 'cw-nemesis', 'cw-pegasus',
+      'bo-f-d', 'bo-f-s', 'bo-x-d', 'cw-aquario', 'cw-aries', 'cw-befall', 'cw-blaze', 'cw-bull', 'cw-capricorn', 'cw-cetus', 'cw-destroyer', 'cw-eagle', 'cw-fireblaze',
+      'cw-horuseus', 'cw-kerbecs', 'cw-l-drago-destroy', 'cw-l-drago-ii', 'cw-lacerta', 'cw-leone', 'cw-leone-ii', 'cw-libra', 'cw-nemesis', 'cw-pegasus',
       'cw-pegasus-ii', 'cw-pegasus-iii', 'cw-sagittario', 'cw-scorpio', 'cw-unicorno', 'cw-wolf', 'cw-zurafa', 'mw-burn',
-      'mw-cosmic', 'mw-dark', 'mw-diablo', 'mw-earth', 'mw-flame', 'mw-galaxy', 'mw-gravity', 'mw-hades', 'mw-l-drago-destroy', 'mw-meteo', 'mw-ray',
-      'mw-rock', 'mw-sol', 'mw-storm', 'mw-thermal', 'mw-vulcan', 'tr-100', 'tr-105', 'tr-135', 'tr-145', 'tr-ad145', 'tr-bd145',
-      'tr-c145', 'tr-d125', 'tr-df145', 'tr-ed145', 'tr-h145', 'tr-lw105', 'tr-m145', 'tr-r145', 'tr-t125', 'tr-v145', 'tr-w105',
-      'tr-wa130', // claude---(integra-modelos) cw-blaze, mw-sol e tr-v145 do Sol Blaze
+      'mw-cosmic', 'mw-dark', 'mw-diablo', 'mw-earth', 'mw-evil', 'mw-fang', 'mw-flame', 'mw-galaxy', 'mw-grand', 'mw-gravity', 'mw-hades', 'mw-l-drago-destroy', 'mw-meteo', 'mw-ray',
+      'mw-rock', 'mw-sol', 'mw-storm', 'mw-thermal', 'mw-vulcan', 'tr-100', 'tr-105', 'tr-130', 'tr-135', 'tr-145', 'tr-ad145', 'tr-bd145',
+      'tr-c145', 'tr-d125', 'tr-df145', 'tr-ed145', 'tr-h145', 'tr-lw105', 'tr-m145', 'tr-r145', 'tr-t125', 'tr-uw145', 'tr-v145', 'tr-w105',
+      'tr-wa130', 'tr-wd145', // claude---(integra-modelos) cw-blaze, mw-sol e tr-v145 do Sol Blaze; claude---(assets-l1a) os 9 da leva 1A
     ]);
     expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id).sort()).toEqual(['cw-l-drago-destroy', 'cw-l-drago-ii', 'tr-r145']); // claude---(integra-stl)
   });
 
-  it.skipIf(!prontas)('carrega sem erros e os 24 beys compilam dentro das faixas físicas', async () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
+  it.skipIf(!prontas)('carrega sem erros e os 27 beys compilam dentro das faixas físicas', async () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros).toEqual([]);
     expect([...dados.beys.keys()].sort()).toEqual([
       'big-bang-pegasis-f-d', 'burn-fireblaze-135ms', 'dark-bull-h145sd', 'dark-wolf-df145fs', 'diablo-nemesis-x-d', 'earth-eagle-145wd',
-      'flame-libra-t125es', 'flame-sagittario-c145s', 'galaxy-pegasus-w105r2f', 'gravity-destroyer-ad145wd',
+      'evil-befall-uw145ewd', 'fang-leone-130w2d', 'flame-libra-t125es', 'flame-sagittario-c145s', 'galaxy-pegasus-w105r2f', 'grand-cetus-wd145rs', 'gravity-destroyer-ad145wd',
       'hades-kerbecs-bd145ds', 'l-drago-destroy-f-s', 'meteo-l-drago-lw105lf', 'ray-unicorno-d125cs', 'rock-aries-ed145b', 'rock-leone-145wb',
       'rock-scorpio-t125jb', 'rock-zurafa-r145wb', 'sol-blaze-v145as', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
       'thermal-lacerta-wa130hf', 'vulcan-horuseus-145d', // claude---(integra-modelos) sol-blaze-v145as
