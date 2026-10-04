@@ -42,6 +42,18 @@ export interface RegrasArcade {
   readonly atracao: number | null;
   /** atributos por corpo (no índice do corpo), já com o ajuste do dono; null = todos 1 */
   readonly corpos: readonly AtributosArcade[] | null;
+  /** claude---(ima-centro) força horizontal que puxa cada bey para o centro do estádio, só perto da parede (arcade-ima.ts); null = sem */
+  readonly imaCentro: ImaCentro | null;
+}
+
+/** claude---(ima-centro) os 3 números do ímã do centro: a = aceleracao · s² · (1 + v_t/vReferencia), s = (r/R − inicio)/(1 − inicio) em [0, 1] */
+export interface ImaCentro {
+  /** m/s²: a aceleração para o centro na parede (s = 1) com v_t = 0 */
+  readonly aceleracao: number;
+  /** fração do raio do estádio (arena.raioFora) abaixo da qual a força é zero, em [0, 1) */
+  readonly inicio: number;
+  /** m/s: a velocidade tangencial que dobra a força */
+  readonly vReferencia: number;
 }
 
 /** claude---(arcade-regras) ATK, DEF, STA de um bey (adimensionais, ~0,6–1,6; 1 = neutro). Saem do content (atributos-arcade.ts). */
@@ -50,6 +62,7 @@ export interface AtributosArcade { readonly atk: number; readonly def: number; r
 export const SEM_ARCADE: RegrasArcade = {
   forcaChoque: null, giroPonta: null, giroPancada: null, firmeza: null, amortecimento: null, tracaoPonta: null, // claude---(firmeza-eixo) amortecimento
   hp: null, danoEscala: null, danoTeto: null, danoRampa: null, atracao: null, corpos: null, // claude---(arcade-regras)
+  imaCentro: null, // claude---(ima-centro)
 };
 
 export function regrasArcade(sobre: Partial<RegrasArcade> = {}): RegrasArcade {
@@ -85,6 +98,10 @@ function validarJogo(r: RegrasArcade): void {
   }
   if (r.danoTeto !== null && !(r.danoTeto > 0 && r.danoTeto <= 1)) throw new Error(`danoTeto ${r.danoTeto}: tem de estar em (0, 1] (ou null, sem teto)`);
   if (r.danoRampa !== null && !(r.danoRampa >= 0 && Number.isFinite(r.danoRampa))) throw new Error(`danoRampa ${r.danoRampa}: tem de ser ≥ 0 e finita (ou null)`);
+  const ima = r.imaCentro; // claude---(ima-centro)
+  if (ima !== null && !(ima.aceleracao >= 0 && Number.isFinite(ima.aceleracao) && ima.inicio >= 0 && ima.inicio < 1 && positivo(ima.vReferencia))) {
+    throw new Error(`imaCentro ${JSON.stringify(ima)}: aceleracao ≥ 0 e finita, inicio em [0, 1), vReferencia > 0 e finita (ou null, sem ímã)`);
+  }
   for (const a of r.corpos ?? []) {
     if (![a.atk, a.def, a.sta].every(positivo)) throw new Error(`atributos ${JSON.stringify(a)}: ATK, DEF e STA têm de ser > 0 e finitos`);
   }
@@ -97,8 +114,10 @@ export const perdaPassiva = (r: RegrasArcade, i: number): number => 1 / ((r.hp ?
 /** Os números das regras que entram no hash; vazio sem regras (os hashes da física pura não mudam). */
 export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcade-feel) firmeza, tracaoPonta
   const n = [r.forcaChoque, r.giroPonta, r.giroPancada, r.firmeza, r.tracaoPonta, r.hp, r.danoEscala, r.danoTeto, r.danoRampa, r.atracao]; // claude---(arcade-regras)
-  if (n.every((x) => x === null) && r.corpos === null && r.amortecimento === null) return [];
+  if (n.every((x) => x === null) && r.corpos === null && r.amortecimento === null && r.imaCentro === null) return []; // claude---(ima-centro)
   const base = [...n.map((x) => x ?? -1), ...(r.corpos ?? []).flatMap((a) => [a.atk, a.def, a.sta])]; // claude---(arcade-regras) atributos por corpo
   // claude---(firmeza-eixo) o amortecimento só entra quando ligado (marcado com −2 antes do valor): os hashes de antes não mudam
-  return r.amortecimento === null ? base : [...base, -2, r.amortecimento];
+  const comAmort = r.amortecimento === null ? base : [...base, -2, r.amortecimento];
+  const ima = r.imaCentro; // claude---(ima-centro) idem, marcado com −3 e os 3 números
+  return ima === null ? comAmort : [...comAmort, -3, ima.aceleracao, ima.inicio, ima.vReferencia];
 };

@@ -42,6 +42,7 @@
     "vfx:impactos": "node src/tools/diag/impactos-vfx.ts",
     "vfx:impactos-arcade": "node src/tools/diag/impactos-arcade.ts",
     "arcade:duracao": "node src/tools/diag/arcade-regras/duracao.ts",
+    "diag:ima-centro": "node src/tools/diag/ima-centro/medir.ts",
     "arcade:elenco": "node src/tools/diag/arcade-regras/elenco.ts"
   },
   "dependencies": {

@@ -51,6 +51,7 @@
       "danoTeto": 0.2,
       "danoRampa": 1.25,
       "atracao": 0.02,
+      "imaCentro": null,
       "corpos": [
         {
           "atk": 1.4958183775468588,

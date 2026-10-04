@@ -16,6 +16,10 @@ export default {
   'arcade.dano.tetoDano': 0.2,
   'arcade.dano.rampa': 1.25,
   'arcade.atracao.forca': 0.02, // N: ~0,5 m/s² num bey de 40 g; 0 e 0,02 deram o mesmo ring out no 1º choque (3/32)
+  'arcade.imaCentro.ligado': 0, // claude---(ima-centro) toggle: 0 = desligado (padrão até ele aprovar), 1 = ligado
+  'arcade.imaCentro.aceleracao': 4, // m/s²: claude---(ima-centro) calibrado: ring outs < 5 s de 31% para 6% (Storm × Leone, 16 sementes) sem zerar
+  'arcade.imaCentro.inicio': 0.6, // fração do raio de fora do estádio (BB-10: 111 mm)
+  'arcade.imaCentro.vReferencia': 0.3, // m/s: o L-Drago orbita a 0,9–1,9 m/s, então o fator (1 + v_t/v_ref) vale ~4–7 nele e ~1 no bey parado
   'arcade.atributos.pisoAtributo': 0.6,
   'arcade.atributos.tetoAtributo': 1.6,
   'arcade.atributos.empurraoTipo': 0.2,

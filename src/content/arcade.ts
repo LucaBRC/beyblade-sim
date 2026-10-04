@@ -39,6 +39,8 @@ export interface Arcade {
   readonly dano?: { readonly escalaDano: Faixa; readonly tetoDano: Faixa; readonly rampa: Faixa };
   /** atração entre os beys, N */
   readonly atracao?: { readonly forca: Faixa };
+  /** claude---(ima-centro) ímã do centro: toggle 0/1, aceleração (m/s²), início (fração do raio), velocidade de referência (m/s) */
+  readonly imaCentro?: { readonly ligado: Faixa; readonly aceleracao: Faixa; readonly inicio: Faixa; readonly vReferencia: Faixa };
   /** atributos ATK/DEF/STA das peças (src/content/atributos-arcade.ts) */
   readonly atributos?: Readonly<Record<(typeof CAMPOS_ATRIBUTOS)[number], Faixa>>;
 }
@@ -57,12 +59,13 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   vida: z.strictObject({ hp: esquemaFaixa }).optional(), // claude---(arcade-regras)
   dano: z.strictObject({ escalaDano: esquemaFaixa, tetoDano: esquemaFaixa, rampa: esquemaFaixa }).optional(),
   atracao: z.strictObject({ forca: esquemaFaixa }).optional(),
+  imaCentro: z.strictObject({ ligado: esquemaFaixa, aceleracao: esquemaFaixa, inicio: esquemaFaixa, vReferencia: esquemaFaixa }).optional(), // claude---(ima-centro)
   atributos: z.strictObject(Object.fromEntries(CAMPOS_ATRIBUTOS.map((k) => [k, esquemaFaixa])) as Record<(typeof CAMPOS_ATRIBUTOS)[number], typeof esquemaFaixa>).optional(),
 });
 
 // claude---(preset-realista) presets da batalha (data/presets-arcade.ts): valores por cima do tuning e os grupos desligados
 /** Os grupos opcionais de data/arcade.ts (um preset pode desligar qualquer um: fica null, como em SEM_ARCADE). */
-export const GRUPOS_OPCIONAIS = ['choque', 'giro', 'estabilidade', 'ponta', 'jogo', 'vida', 'dano', 'atracao', 'atributos'] as const;
+export const GRUPOS_OPCIONAIS = ['choque', 'giro', 'estabilidade', 'ponta', 'jogo', 'vida', 'dano', 'atracao', 'imaCentro', 'atributos'] as const; // claude---(ima-centro) imaCentro
 export type GrupoOpcional = (typeof GRUPOS_OPCIONAIS)[number];
 
 export interface PresetArcade {

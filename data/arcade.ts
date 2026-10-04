@@ -91,6 +91,20 @@ export default {
     // Com ~40 g, 0,04 N dá ~1 m/s² (≈ uma rampa de 6°; a tigela do BB-10 tem ~15° perto da crista).
     forca: faixa(0, 0.1, fonte('design', 'arcade: os beys se atraem sempre um pouco (pedido dele em 03-10-2026)', 'força fraca e limitada; não liga fora do modo Arcade')),
   },
+  // claude---(ima-centro) "ímã do centro" (queixa do dono em 04-10-2026: "L drago destroy vs fusion hades 973229 (BB-10). o L drago
+  // sempre está girando com tudo pra fora do stadium. e aquilo lá do imã não está funcionando direito"). Só a batalha aplica
+  // (src/sim/arcade-ima.ts); DESLIGADO por padrão (regra dele, 04-10-2026: função nova só vira padrão depois que ele aprovar).
+  // a = aceleracao · s² · (1 + v_t/vReferencia), s = (r/R − inicio)/(1 − inicio) em [0, 1], R = raio de fora do estádio.
+  imaCentro: {
+    ligado: faixa(0, 1, fonte('design', 'arcade: liga o ímã do centro (0 = desligado, 1 = ligado); só vira padrão depois que ele aprovar', 'toggle: desligado, o jogo é o de antes (mesmos hashes)')),
+    // m/s²: puxão para o centro na parede com v_t = 0. O ímã bey × bey de hoje (atracao.forca = 0,02 N) dá ~0,5 m/s² e não
+    // segura nada: o L-Drago de ponta plana corre colado na borda (r 136–146 mm) a 1,4–1,9 m/s, curva que pede v²/r ≈ 14 m/s².
+    aceleracao: faixa(0, 40, fonte('design', 'arcade: o puxão para o centro na parede (queixa dele em 04-10-2026)', 'medida na semente 973229 (L-Drago Destroy F:S × Fusion Hades): v 1,4–1,9 m/s a r 136–146 mm')),
+    // fração do raio de fora do estádio (arena.raioFora, BB-10: 185 mm) abaixo da qual não há força: o meio da arena fica livre.
+    inicio: faixa(0.3, 0.9, fonte('design', 'arcade: onde o ímã começa, fração do raio do estádio', 'o L-Drago corre a 0,74–0,79 do raio de fora (BB-10)')),
+    // m/s: velocidade tangencial que dobra a força (o que segura o bey correndo na borda sem frear quem está no meio).
+    vReferencia: faixa(0.3, 3, fonte('design', 'arcade: a força cresce com a velocidade em volta do centro', 'o L-Drago corre a 1,4–1,9 m/s na borda')),
+  },
   // ATK, DEF e STA das peças (fórmula no cabeçalho de src/content/atributos-arcade.ts). Cada bruto vai em linha reta da
   // âncora base (→ piso) à topo (→ teto); as âncoras saíram do elenco de 03-10-2026 (tabela: npm run arcade:elenco), para os
   // beys caberem em 0,6–1,6 e o tipo oficial aparecer. O tipo é só um empurrão: o resto vem das peças.

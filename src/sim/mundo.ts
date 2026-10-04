@@ -38,7 +38,7 @@ import type { FatosContato } from './fatos-contato.ts';
 // claude---(arcade-choque) regras arcade (só a batalha liga) e o lançamento fora do mundo
 import { numerosArcade, regrasArcade, type RegrasArcade } from './arcade.ts';
 import { firmarEixos } from './arcade-estabilidade.ts'; // claude---(arcade-feel)
-import { aplicarDano, atrair, ganchosDeGiro, novoEstadoArcade, numerosEstadoArcade, type EstadoArcade } from './arcade-jogo.ts'; // claude---(arcade-regras)
+import { aplicarDano, atrair, ganchosDeGiro, imaDoCentro, novoEstadoArcade, numerosEstadoArcade, type EstadoArcade } from './arcade-jogo.ts'; // claude---(arcade-regras)
 import { lancar } from './lancar.ts';
 
 export const DT = 1 / 2000;
@@ -125,7 +125,7 @@ export function passo(m: Mundo): Fato[] {
   }
   const ativos = m.corpos.filter((c) => c.ativo);
   for (const c of ativos) c.v = v(c.v.x, c.v.y - GRAVIDADE * m.dt, c.v.z);
-  atrair(m.corpos, m.arcade, m.fora, m.dt); // claude---(arcade-regras) sem atração, nada
+  atrair(m.corpos, m.arcade, m.fora, m.dt); imaDoCentro(m.corpos, m.arcade, m.arena, m.fora, m.dt); // claude---(arcade-regras) sem atração, nada; claude---(ima-centro) sem ímã, nada
   // contatos de todos os corpos: a ponta primeiro (com um corpo só, a ordem do 1A)
   // claude---(manifold) coleta em contatos-passo.ts; com warm start, os grupos começam do impulso guardado
   // claude---(fatos-contato) rótulos no índice dos contatos, só no tick em que o fato sai
