@@ -11,11 +11,13 @@ export const FONTES_M4: readonly Fonte[] = [
   stl('fo-quetzalcoatl', 'death-quetzalcoatl-125rdf', 'fo-quetzalcoatl--plastico'),
   stl('cw-quetzalcoatl', 'death-quetzalcoatl-125rdf', 'cw-quetzalcoatl--pc'),
   stl('mw-death', 'death-quetzalcoatl-125rdf', 'mw-death--ataque--metal'),
+  stl('mw-death-defesa', 'death-quetzalcoatl-125rdf', 'mw-death--defesa--metal'), // claude---(modos-assets) frame girado 180°, modo Defesa
   stl('tr-125', 'death-quetzalcoatl-125rdf', 'tr-125--plastico'),
   stl('bo-rdf', 'death-quetzalcoatl-125rdf', 'bo-rdf--plastico-e-borracha'),
   stl('fo-dragonis', 'omega-dragonis-85xf', 'fo-dragonis--plastico'),
   stl('cw-dragonis', 'omega-dragonis-85xf', 'cw-dragonis--pc'),
   stl('mw-omega', 'omega-dragonis-85xf', 'mw-omega--assault--metal'),
+  stl('mw-omega-barrage', 'omega-dragonis-85xf', 'mw-omega--barrage--metal'), // claude---(modos-assets) frame girado 60°, modo Barrage
   stl('tr-85', 'omega-dragonis-85xf', 'tr-85--plastico'),
   stl('bo-xf', 'omega-dragonis-85xf', 'bo-xf--plastico'),
   stl('fo-anubius', 'mercury-anubis-85xf', 'fo-anubius--plastico'),

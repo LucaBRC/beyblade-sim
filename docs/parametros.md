@@ -1035,4 +1035,4 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 - **Sem fonte** (3): `regras.pontosParaVencer`, `regras.pontosRingOut`, `regras.pontosSleepOut`.
 - **Escolha de jogo sem faixa** (16): `estadios.lab-ataque.parede.aberturas.numero`, `estadios.lab-blocos.parede.aberturas.numero`, `estadios.lab-blocos.parede.blocos.numero`, `estadios.lab-compacta.parede.aberturas.numero`, `estadios.lab-crista-dupla.parede.aberturas.numero`, `estadios.lab-padrao.parede.aberturas.numero`, `estadios.lab-padrao.parede.blocos.numero`, `vfx.deslizamentoMinimoMs`, `vfx.forcaEstadio.forte`, `vfx.forcaEstadio.fortissimo`, `vfx.forcaEstadio.leve`, `vfx.forcaEstadio.medio`, `vfx.impulsoBeyBey.forte`, `vfx.impulsoBeyBey.fortissimo`, `vfx.impulsoBeyBey.leve`, `vfx.impulsoBeyBey.medio`.
 - Medidas únicas (fonte real, sem faixa) não são lacuna: o valor é o medido.
-- Geradas pelo pipeline, fora desta lista: 187 geometrias, 113 contornos, 3 mapa(s) de altura.
+- Geradas pelo pipeline, fora desta lista: 193 geometrias, 119 contornos, 3 mapa(s) de altura.

@@ -17,7 +17,9 @@ export const FONTES_M1: readonly Fonte[] = [
   stl('fo-cygnus', 'kreis-cygnus-145wd', 'fo-cygnus--plastico'),
   stl('cw-cygnus', 'kreis-cygnus-145wd', 'cw-cygnus--pc'),
   stl('mw-kreis', 'kreis-cygnus-145wd', 'mw-kreis--defesa--metal'),
+  stl('mw-kreis-ataque', 'kreis-cygnus-145wd', 'mw-kreis--ataque--metal'), // claude---(modos-assets) frame virado, modo Ataque
   stl('fo-sagittario-ii', 'flash-sagittario-230wd', 'fo-sagittario-ii--plastico'),
   stl('cw-sagittario-ii', 'flash-sagittario-230wd', 'cw-sagittario-ii--pc'),
   stl('mw-flash', 'flash-sagittario-230wd', 'mw-flash--stamina--metal'),
+  stl('mw-flash-ataque', 'flash-sagittario-230wd', 'mw-flash--ataque--metal'), // claude---(modos-assets) frame girado 90°, modo Ataque
 ];

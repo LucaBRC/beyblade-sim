@@ -12,6 +12,7 @@ export const FONTES_M3: readonly Fonte[] = [
   dump('fo-orion', 'FO_Orion'),
   dump('cw-orion', 'CW_Orion'),
   dump('mw-phantom', 'MW_Phantom'),
+  stl('mw-phantom-ataque', 'phantom-orion-b-d', 'mw-phantom--ataque--metal-e-pc'), // claude---(modos-assets) frame virado 180°, modo Ataque
   { ...stl('bo-bd', 'phantom-orion-b-d', 'bo-bd-completo--plastico-e-aco'), fundo4d: true },
   dump('fo-variares', 'FO_VariAres'),
   stl('mw-variares-frame', 'variares-d-d', 'mw-variares-frame--metal'),
@@ -20,6 +21,7 @@ export const FONTES_M3: readonly Fonte[] = [
   stl('fo-uranus', 'duo-uranus-230wd', 'fo-uranus--plastico'),
   stl('cw-uranus', 'duo-uranus-230wd', 'cw-uranus--pc'),
   stl('mw-duo', 'duo-uranus-230wd', 'mw-duo--metal'),
+  stl('mw-duo-ataque', 'duo-uranus-230wd', 'mw-duo--giro-mais90--metal'), // claude---(modos-assets) frame girado 90° sobre o core, modo Ataque
   stl('fo-hades', 'fusion-hades-ad145swd', 'fo-hades--plastico'),
   stl('cw-hades', 'fusion-hades-ad145swd', 'cw-hades--pc'),
   {

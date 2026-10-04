@@ -16,4 +16,10 @@ export default bey({
     'o cubo da roda é fechado: o assento por varredura erraria; a posição vem da montagem')),
   alturaDaRoda: faixaMm(16.571, 16.811, fonte('stl', 'montagem do STL do dono (acervo/modelagem/kreis-cygnus-145wd/medidas-montagem.json)',
     'fundo das paredes do frame (r ≥ 16 mm) a 16,691 mm do fundo da ponta; o core começa em 18,10; a faixa é ±0,12')),
+  // claude---(modos-assets) Defesa e Ataque (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Kreis): o frame virado de cabeça para baixo sobre o core, fixo. O deslize de ±60° do
+  // Defesa não entra (o sim não tem frame solto aqui)
+  modos: [
+    { id: 'defesa', nome: 'Defesa' },
+    { id: 'ataque', nome: 'Ataque', geometriaDaRoda: 'mw-kreis-ataque' },
+  ],
 });

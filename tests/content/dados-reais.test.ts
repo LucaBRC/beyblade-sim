@@ -22,7 +22,7 @@ const L_MIN_MM: Record<string, number> = { 'lightning-l-drago-100hf': 13, 'omega
 const L_MAX_MM: Record<string, number> = { 'flame-byxis-230wd': 28, 'flash-sagittario-230wd': 28, 'duo-uranus-230wd': 28 };
 
 describe('dados reais do slice', () => {
-  it('os 113 contornos gerados carregam; só a L-Drago II, o R145, o core do L-Drago Destroy e a roda Fusion têm borracha', async () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
+  it('os 119 contornos gerados carregam; só a L-Drago II, o R145, o core do L-Drago Destroy e a roda Fusion têm borracha', async () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(modos-assets)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros.filter((e) => e.startsWith('data/contornos/'))).toEqual([]);
     expect([...dados.contornos.keys()].sort()).toEqual([
@@ -30,14 +30,15 @@ describe('dados reais do slice', () => {
       'cw-byxis', 'cw-capricorn', 'cw-cetus', 'cw-cygnus', 'cw-destroyer', 'cw-dragonis', 'cw-eagle', 'cw-fireblaze', 'cw-hades',
       'cw-horuseus', 'cw-kerbecs', 'cw-kronos', 'cw-l-drago-destroy', 'cw-l-drago-i', 'cw-l-drago-ii', 'cw-lacerta', 'cw-leone',
       'cw-leone-ii', 'cw-libra', 'cw-lynx', 'cw-lyre', 'cw-nemesis', 'cw-nemesis-x', 'cw-orion', 'cw-pegasus', 'cw-pegasus-i',
-      'cw-pegasus-ii', 'cw-pegasus-iii', 'cw-quetzalcoatl', 'cw-sagittario', 'cw-sagittario-ii', 'cw-scorpio', 'cw-striker-ii',
-      'cw-tempo', 'cw-unicorno', 'cw-uranus', 'cw-variares-pc', 'cw-wolf', 'cw-zurafa', 'mw-beat', 'mw-blitz', 'mw-burn', 'mw-cosmic',
-      'mw-dark', 'mw-death', 'mw-diablo', 'mw-duo', 'mw-earth', 'mw-evil', 'mw-fang', 'mw-flame', 'mw-flash', 'mw-fusion',
-      'mw-galaxy', 'mw-grand', 'mw-gravity', 'mw-hades', 'mw-kreis', 'mw-l-drago-destroy', 'mw-lightning', 'mw-mercury', 'mw-meteo',
-      'mw-omega', 'mw-phantom', 'mw-proto', 'mw-ray', 'mw-rock', 'mw-scythe', 'mw-sol', 'mw-spiral', 'mw-storm', 'mw-thermal',
-      'mw-twisted', 'mw-variares-frame', 'mw-vulcan', 'mw-wing', 'tr-100', 'tr-105', 'tr-125', 'tr-130', 'tr-135', 'tr-145', 'tr-230',
-      'tr-85', 'tr-90', 'tr-ad145', 'tr-bd145', 'tr-c145', 'tr-d125', 'tr-df145', 'tr-ed145', 'tr-h145', 'tr-lw105', 'tr-m145',
-      'tr-r145', 'tr-t125', 'tr-th170', 'tr-uw145', 'tr-v145', 'tr-w105', 'tr-wa130', 'tr-wd145',
+      'cw-pegasus-ii', 'cw-pegasus-iii', 'cw-quetzalcoatl', 'cw-sagittario', 'cw-sagittario-ii', 'cw-scorpio', 'cw-striker-ii', 'cw-tempo',
+      'cw-unicorno', 'cw-uranus', 'cw-variares-pc', 'cw-wolf', 'cw-zurafa', 'mw-beat', 'mw-blitz', 'mw-burn', 'mw-cosmic', 'mw-dark',
+      'mw-death', 'mw-death-defesa', 'mw-diablo', 'mw-duo', 'mw-duo-ataque', 'mw-earth', 'mw-evil', 'mw-fang', 'mw-flame', 'mw-flash',
+      'mw-flash-ataque', 'mw-fusion', 'mw-galaxy', 'mw-grand', 'mw-gravity', 'mw-hades', 'mw-kreis', 'mw-kreis-ataque',
+      'mw-l-drago-destroy', 'mw-lightning', 'mw-mercury', 'mw-meteo', 'mw-omega', 'mw-omega-barrage', 'mw-phantom', 'mw-phantom-ataque',
+      'mw-proto', 'mw-ray', 'mw-rock', 'mw-scythe', 'mw-sol', 'mw-spiral', 'mw-storm', 'mw-thermal', 'mw-twisted', 'mw-variares-frame',
+      'mw-vulcan', 'mw-wing', 'tr-100', 'tr-105', 'tr-125', 'tr-130', 'tr-135', 'tr-145', 'tr-230', 'tr-85', 'tr-90', 'tr-ad145',
+      'tr-bd145', 'tr-c145', 'tr-d125', 'tr-df145', 'tr-ed145', 'tr-h145', 'tr-lw105', 'tr-m145', 'tr-r145', 'tr-t125', 'tr-th170',
+      'tr-uw145', 'tr-v145', 'tr-w105', 'tr-wa130', 'tr-wd145',
     ]);
     expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id).sort()).toEqual(['cw-l-drago-destroy', 'cw-l-drago-ii', 'mw-fusion', 'tr-r145']); // claude---(integra-stl) claude---(integra-assets) Fusion Hades: borracha do STL
   });

@@ -14,4 +14,10 @@ export default bey({
     'o cubo da roda é fechado: o assento por varredura erraria; a posição vem da montagem')),
   alturaDaRoda: faixaMm(12.991, 13.231, fonte('stl', 'montagem do STL do dono (acervo/modelagem/death-quetzalcoatl-125rdf/ficha.json, hR_mm)',
     'menor fundo da roda a r ≥ 16 mm a 13,111 mm do fundo da ponta (altura total 27,2 mm); a faixa é ±0,12')),
+  // claude---(modos-assets) Ataque e Defesa (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Death): o frame virado 180° sobre o core, escamas para cima.
+  // aproximação: a altura do frame no Defesa é estimativa da ficha (a Beywiki não dá); o hR é o do Ataque
+  modos: [
+    { id: 'ataque', nome: 'Ataque' },
+    { id: 'defesa', nome: 'Defesa', geometriaDaRoda: 'mw-death-defesa' },
+  ],
 });
