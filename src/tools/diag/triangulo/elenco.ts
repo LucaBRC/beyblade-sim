@@ -16,8 +16,9 @@ export const SETAS: [Tipo, Tipo][] = [['ataque', 'stamina'], ['stamina', 'defesa
 export const EXTRAS: [Tipo, Tipo][] = [['equilibrio', 'ataque'], ['equilibrio', 'defesa'], ['equilibrio', 'stamina']];
 
 export interface Par { readonly ta: Tipo; readonly tb: Tipo; readonly a: string; readonly b: string }
-export function paresDoTriangulo(comEquilibrio: boolean): Par[] {
+/** `passo` 2 = só os beys de índice par de cada tipo (4 por tipo): medida reduzida das varreduras; 1 = o elenco todo */
+export function paresDoTriangulo(comEquilibrio: boolean, passo = 1): Par[] {
   const saida: Par[] = [];
-  for (const [ta, tb] of comEquilibrio ? [...SETAS, ...EXTRAS] : SETAS) for (const a of ELENCO[ta]) for (const b of ELENCO[tb]) saida.push({ ta, tb, a, b });
+  for (const [ta, tb] of comEquilibrio ? [...SETAS, ...EXTRAS] : SETAS) for (const a of ELENCO[ta].filter((_, k) => k % passo === 0)) for (const b of ELENCO[tb].filter((_, k) => k % passo === 0)) saida.push({ ta, tb, a, b });
   return saida;
 }
