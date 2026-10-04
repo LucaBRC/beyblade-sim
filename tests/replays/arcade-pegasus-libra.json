@@ -52,16 +52,21 @@
       "danoRampa": 1.25,
       "atracao": 0.02,
       "imaCentro": null,
+      "atributosV3": true,
       "corpos": [
         {
-          "atk": 1.4958183775468588,
-          "def": 0.7823529411764706,
-          "sta": 0.9967455430306114
+          "atk": 1.2438095947351155,
+          "def": 0.8798660567412648,
+          "sta": 0.607135900012191,
+          "spd": 1,
+          "pas": 1.6404387639324276
         },
         {
-          "atk": 0.6,
-          "def": 0.6352941176470588,
-          "sta": 1.3778115882470325
+          "atk": 0.8654465221510252,
+          "def": 0.8299629037886161,
+          "sta": 1.2589415456874569,
+          "spd": 1,
+          "pas": 0.8781026761575786
         }
       ],
       "senFolga": 0
@@ -72,83 +77,83 @@
   "hashes": [
     {
       "tick": 1000,
-      "hash": "8e02b8c9"
+      "hash": "95ddca97"
     },
     {
       "tick": 2000,
-      "hash": "4dcc1643"
+      "hash": "8e0edeb2"
     },
     {
       "tick": 3000,
-      "hash": "3f65b007"
+      "hash": "6b1c0dc7"
     },
     {
       "tick": 4000,
-      "hash": "455cb039"
+      "hash": "78d66d6a"
     },
     {
       "tick": 5000,
-      "hash": "75e9adb4"
+      "hash": "0164279d"
     },
     {
       "tick": 6000,
-      "hash": "683d4c7f"
+      "hash": "adc0cd84"
     },
     {
       "tick": 7000,
-      "hash": "a458d52f"
+      "hash": "b5dcc489"
     },
     {
       "tick": 8000,
-      "hash": "70f07312"
+      "hash": "b47dcfae"
     },
     {
       "tick": 9000,
-      "hash": "e2651aa8"
+      "hash": "4446738c"
     },
     {
       "tick": 10000,
-      "hash": "064086b1"
+      "hash": "f4bee07a"
     },
     {
       "tick": 11000,
-      "hash": "4a898488"
+      "hash": "fbc8c3fc"
     },
     {
       "tick": 12000,
-      "hash": "cdfc2401"
+      "hash": "7faaf650"
     },
     {
       "tick": 13000,
-      "hash": "59971eac"
+      "hash": "c4fe2e41"
     },
     {
       "tick": 14000,
-      "hash": "977afadb"
+      "hash": "aa5699c1"
     },
     {
       "tick": 15000,
-      "hash": "86b9150b"
+      "hash": "27111850"
     },
     {
       "tick": 16000,
-      "hash": "74a79328"
+      "hash": "5aba0ead"
     },
     {
       "tick": 17000,
-      "hash": "ea1d107f"
+      "hash": "7d510a17"
     },
     {
       "tick": 18000,
-      "hash": "476dba2f"
+      "hash": "a33a720a"
     },
     {
       "tick": 19000,
-      "hash": "950fc0ff"
+      "hash": "eecbe66f"
     },
     {
       "tick": 20000,
-      "hash": "22caa3de"
+      "hash": "574dfc68"
     }
   ]
 }
