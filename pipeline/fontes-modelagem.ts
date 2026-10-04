@@ -4,6 +4,7 @@
 // inércia (as cascas de jogo se sobrepõem: volume × densidade não vale).
 import type { Fonte } from './fontes.ts';
 import { FONTES_L1A } from './fontes-l1a.ts'; // claude---(assets-l1a)
+import { FONTES_L1B } from './fontes-l1b.ts'; // claude---(assets-l1b)
 
 const modelagem = (id: string, pasta: string, arquivo = id): Fonte => ({ id, origem: `modelagem/fisica/${pasta}/${arquivo}.stl` });
 
@@ -35,4 +36,5 @@ export const FONTES_MODELAGEM: readonly Fonte[] = [
   modelagem('fo-l-drago-iii', LDRAGO, 'fo-l-drago-iii--plastico'),
   { ...modelagem('bo-f-s', LDRAGO, 'bo-f-s-estado-s--plastico'), fundo4d: true },
   ...FONTES_L1A, // claude---(assets-l1a) Evil Befall, Grand Cetus e Fang Leone: as peças separadas do STL montado do dono
+  ...FONTES_L1B, // claude---(assets-l1b) Scythe Kronos, Spiral Lyre e Flame Byxis (peças do dump)
 ];

@@ -34,8 +34,8 @@ function folga(id: string, a: PecaDaPilha, b: PecaDaPilha, k: number): number {
 const HR_DA_MONTAGEM: Record<string, number> = { 'diablo-nemesis-x-d': -1.89, 'l-drago-destroy-f-s': -2.13 };
 
 describe('pilha por assento: beys reais', () => {
-  it('as 119 geometrias têm perfil gerado', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-    expect(dados.geometrias.size).toBe(119);
+  it('as 130 geometrias têm perfil gerado', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
+    expect(dados.geometrias.size).toBe(130);
     for (const g of dados.geometrias.values()) expect(g.perfil, g.id).toBeDefined();
   });
 
