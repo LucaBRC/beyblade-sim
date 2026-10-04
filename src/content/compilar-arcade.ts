@@ -61,12 +61,13 @@ function handicapDeMassa(dados: Dados): number {
   return g ? resolver(g, 'arcade.status.handicapMassa', dados.tuning) : 0;
 }
 
-/** claude---(balanceamento-v3) toggle `arcade.equilibrio.recuo` e `.inclinacao` (β em [0, 4]): o equilíbrio de massa no choque. Os dois em 0 = ausente no objeto das regras */
-function equilibrioDeMassa(dados: Dados): { recuo: number; inclinacao: number } | null {
+/** claude---(balanceamento-v3) toggle `arcade.equilibrio.*`: recuo e inclinação (β em [0, 4]), elástico (κ em [0, 4]) e o teto dele ([0, 1]). Recuo, inclinação e elástico em 0 = ausente no objeto das regras */
+function equilibrioDeMassa(dados: Dados): { recuo: number; inclinacao: number; elastico: number; tetoElastico: number } | null {
   const e = dados.arcade?.equilibrio;
   if (!e) return null;
   const recuo = resolver(e.recuo, 'arcade.equilibrio.recuo', dados.tuning), inclinacao = resolver(e.inclinacao, 'arcade.equilibrio.inclinacao', dados.tuning);
-  return recuo > 0 || inclinacao > 0 ? { recuo, inclinacao } : null;
+  const elastico = resolver(e.elastico, 'arcade.equilibrio.elastico', dados.tuning), tetoElastico = resolver(e.tetoElastico, 'arcade.equilibrio.tetoElastico', dados.tuning);
+  return recuo > 0 || inclinacao > 0 || elastico > 0 ? { recuo, inclinacao, elastico, tetoElastico } : null;
 }
 
 /** Chaves do tuning: `arcade.choque.forca` (N), `arcade.giro.ar`, `.ponta` e `.pancada`, `arcade.estabilidade.firmeza` (1/s), `arcade.ponta.tracao`, `arcade.jogo.velocidade`.

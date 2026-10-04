@@ -10,10 +10,10 @@ import { DT } from '../../../sim/mundo.ts';
 import { contexto, TETO_S } from '../confrontos/duelo.ts';
 
 export interface Duelo { a: string; b: string; semente: number; vencedor: string | null; fim: string; duracao: number }
-const { pares, parar, recuo, inclinacao, sementes } = workerData as { pares: [string, string][]; parar: SharedArrayBuffer; recuo: number; inclinacao: number; sementes: number };
+const { pares, parar, recuo, inclinacao, elastico, teto, sementes } = workerData as { pares: [string, string][]; parar: SharedArrayBuffer; recuo: number; inclinacao: number; elastico: number; teto: number; sementes: number };
 const sinal = new Int32Array(parar);
 const base = await carregarDadosNode();
-const dados = { ...base, tuning: { ...base.tuning, 'arcade.equilibrio.recuo': recuo, 'arcade.equilibrio.inclinacao': inclinacao } };
+const dados = { ...base, tuning: { ...base.tuning, 'arcade.equilibrio.recuo': recuo, 'arcade.equilibrio.inclinacao': inclinacao, 'arcade.equilibrio.elastico': elastico, 'arcade.equilibrio.tetoElastico': teto } };
 const ctx = contexto(dados), arcade = compilarArcade(dados);
 const duelos: Duelo[] = [];
 fora: for (const [a, b] of pares) {

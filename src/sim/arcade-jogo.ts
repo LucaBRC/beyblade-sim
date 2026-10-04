@@ -16,7 +16,7 @@ import type { Corpo } from './corpo.ts';
 import { giro } from './corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
 import { fatorMassa } from './arcade-handicap.ts'; // claude---(balanceamento-diag)
-import { equilibrar, novoInstantaneo, type InstantaneoEquilibrio } from './arcade-equilibrio.ts'; // claude---(balanceamento-v3)
+import { elastico, equilibrar, novoInstantaneo, type InstantaneoEquilibrio } from './arcade-equilibrio.ts'; // claude---(balanceamento-v3)
 import { coiceStatus, marchar, modeloStatus, razaoDano } from './arcade-status.ts'; // claude---(arcade-status)
 import { aplicarCoice, fatoresDe, novoEstadoGolpes, numerosGolpes, parcelaAgressor, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)
 /** o gancho do giro (ponta e batida por corpo) mora em arcade-contatos.ts; daqui o mundo importa as regras do passo num lugar só */
@@ -82,7 +82,7 @@ export interface ParComImpulso { readonly i: number; readonly j: number; readonl
 export function aplicarDano(
   corpos: readonly Corpo[], r: RegrasArcade, e: EstadoArcade, pares: readonly ParComImpulso[], impulsos: readonly number[], tick: number, dt: number,
 ): void {
-  equilibrar(corpos, r, e.instantaneo, pares, impulsos); // claude---(balanceamento-v3) sem a regra, nada
+  equilibrar(corpos, r, e.instantaneo, pares, impulsos); elastico(corpos, r, dt); // claude---(balanceamento-v3) sem a regra, nada
   if (r.danoEscala === null) { if (modeloStatus(r) > 0) recuarSemDano(corpos, r, e.golpes, pares, impulsos); return; } // claude---(arcade-status) o recuo dos status vale sem o dano extra
   corpos.forEach((c, i) => { if (c.ativo && e.lancamento[i] === 0) e.lancamento[i] = Math.abs(giro(c)); });
   const tocou = new Array<boolean>(corpos.length).fill(false);

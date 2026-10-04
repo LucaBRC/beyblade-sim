@@ -22,6 +22,8 @@ export default {
   'arcade.atracao.forca': 0.02, // N: ~0,5 m/s² num bey de 40 g; 0 e 0,02 deram o mesmo ring out no 1º choque (3/32)
   'arcade.status.modelo': 0, // claude---(arcade-status) toggle: 0 = hoje (padrão), 1 = razão única, 2 = parcela do impulso
   'arcade.equilibrio.recuo': 0, // claude---(balanceamento-v3) toggle: β do recuo por massa no choque (0 = hoje, padrão)
+  'arcade.equilibrio.elastico': 0, // claude---(balanceamento-v3) toggle: κ (1/s) do teto de vantagem de giro (0 = hoje, padrão)
+  'arcade.equilibrio.tetoElastico': 0.1, // claude---(balanceamento-v3) o teto: fração acima do giro médio dos outros a partir da qual o elástico age (só vale com κ > 0)
   'arcade.equilibrio.inclinacao': 0, // claude---(balanceamento-v3) toggle: β da inclinação por |L| no choque (0 = hoje, padrão)
   'arcade.status.handicapMassa': 0, // claude---(balanceamento-diag) toggle: β do handicap de massa no dano (0 = hoje, padrão)
   'arcade.atributos.formulaTipo': 0, // claude---(atributos-tipo) toggle: 0 = fórmula de hoje, 1 = base do tipo + tanh (desligado até o dono aprovar)
