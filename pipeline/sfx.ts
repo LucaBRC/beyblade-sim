@@ -7,7 +7,7 @@ const DIR_PUBLIC_SFX = path.join(process.cwd(), 'public', 'sfx');
 
 function principal() {
   if (!fs.existsSync(DIR_ACERVO_SFX)) {
-    console.error(`ERRO: pasta de sons finais nÃ£o encontrada em ${DIR_ACERVO_SFX}`);
+    console.error(`ERRO: pasta de sons finais não encontrada em ${DIR_ACERVO_SFX}`);
     process.exit(1);
   }
 

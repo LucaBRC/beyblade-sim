@@ -42,7 +42,7 @@ export function disparosDoChoque(magnitude: number, materiais: readonly [string,
 
   vol = Math.max(0, Math.min(1, vol));
 
-  // pitch variation Â±3% based on rodizio and magnitude
+  // pitch variation ±3% based on rodizio and magnitude
   const taxa = 0.97 + ((rodizio * 13 + magnitude * 1000) % 6) / 100;
 
   return [{ nome: principal, volume: vol, taxa }];

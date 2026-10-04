@@ -60,7 +60,7 @@ export class Sfx {
     }
   }
 
-  // claude---(sfx-corte) sem zumbido do giro nem mÃºsica de vitÃ³ria nem raspÃ£o: o dono cortou (03-10-2026)
+  // claude---(sfx-corte) sem zumbido do giro nem música de vitória nem raspão: o dono cortou (03-10-2026)
   novaRodada(rodada: Rodada): void {
     this.motor.pararTudo();
     this.cursorFatos = 0;

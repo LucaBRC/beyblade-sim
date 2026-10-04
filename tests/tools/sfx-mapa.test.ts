@@ -14,18 +14,18 @@ import * as config from '../../src/tools/visao/sfx/config.ts';
 const LIMS = limiaresDe(IMPACTOS);
 
 describe('sfx-mapa', () => {
-  it('choque abaixo de leve nÃ£o toca nada', () => {
+  it('choque abaixo de leve não toca nada', () => {
     expect(disparosDoChoque(config.LIMIARES_CHOQUE.leve - 0.001, ['metal', 'metal'], 0)).toEqual([]);
   });
 
-  it('choque no limiar exato sobe de nÃ­vel (ex: leve)', () => {
+  it('choque no limiar exato sobe de nível (ex: leve)', () => {
     const d = disparosDoChoque(config.LIMIARES_CHOQUE.leve, ['metal', 'metal'], 0);
     expect(d.length).toBe(1);
     expect(d[0]?.nome).toBe('choque_leve_1');
     expect(d[0]?.volume).toBeDefined();
   });
 
-  it('choque mÃ©dio faz rodÃ­zio', () => {
+  it('choque médio faz rodízio', () => {
     const d1 = disparosDoChoque(config.LIMIARES_CHOQUE.medio, ['metal', 'metal'], 0);
     const d2 = disparosDoChoque(config.LIMIARES_CHOQUE.medio, ['metal', 'metal'], 1);
     const d3 = disparosDoChoque(config.LIMIARES_CHOQUE.medio, ['metal', 'metal'], 2);
@@ -46,9 +46,13 @@ describe('sfx-mapa', () => {
     const vForte = disparosDoChoque(lim.forte, ['metal', 'metal'], 0)[0]!.volume;
     const vFortissimo = disparosDoChoque(lim.fortissimo + 100, ['metal', 'metal'], 0)[0]!.volume;
     
+    // claude---(sfx-gemini) o degrau entre níveis mora no WAV (alvo -27/-22/-18/-15 LUFS em gerar-final.ts); o volume
+    // em tempo de jogo só não pode descer entre níveis e tem que crescer dentro do nível
     expect(vLeve).toBeLessThanOrEqual(vMedio);
     expect(vMedio).toBeLessThanOrEqual(vForte);
     expect(vForte).toBeLessThanOrEqual(vFortissimo);
+    const meioLeve = disparosDoChoque((lim.leve + lim.medio) / 2, ['metal', 'metal'], 0)[0]!.volume;
+    expect(vLeve).toBeLessThan(meioLeve);
     expect(vFortissimo).toBeLessThanOrEqual(1.0);
   });
 
@@ -57,7 +61,7 @@ describe('sfx-mapa', () => {
     expect(disparosDaParede(lim.medio, lim, 0)).toEqual([]);
   });
 
-  it('parede usa o som fortÃ­ssimo', () => {
+  it('parede usa o som fortíssimo', () => {
     const lim = LIMS.forcaEstadio;
     const d1 = disparosDaParede(lim.forte, lim, 0);
     expect(d1.length).toBe(1);
@@ -66,17 +70,17 @@ describe('sfx-mapa', () => {
     expect(d2[0]?.nome).toBe('choque_fortissimo_2');
   });
 
-  it('eventos removidos nÃ£o tocam', () => {
+  it('eventos removidos não tocam', () => {
     const dTombou = disparosDoFato({ tick: 0, tipo: 'parou', corpo: 1, motivo: 'tombou' }, false);
     expect(dTombou).toEqual([]);
     
-    // Outros removidos (faÃ­sca, vitoria, giro, mesa) nem entram no fato, mas
-    // tÃªm validaÃ§Ã£o de que nÃ£o sÃ£o mais despachados.
+    // Outros removidos (faísca, vitoria, giro, mesa) nem entram no fato, mas
+    // têm validação de que não são mais despachados.
   });
 
   it('dispara para fatos corretos', () => {
     const dLancou1 = disparosDoFato({ tick: 0, tipo: 'lancou', corpo: 1 }, true);
-    expect(dLancou1.map(x => x.nome)).toEqual(['lancamento', 'contagem_go']); // contagem_go Ã© o som de lanÃ§amento no config
+    expect(dLancou1.map(x => x.nome)).toEqual(['lancamento', 'contagem_go']); // contagem_go é o som de lançamento no config
     
     const dLancou2 = disparosDoFato({ tick: 0, tipo: 'lancou', corpo: 2 }, false);
     expect(dLancou2.map(x => x.nome)).toEqual(['lancamento']);

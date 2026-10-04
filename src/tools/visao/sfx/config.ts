@@ -1,7 +1,7 @@
 // claude---(sfx-gemini)
 /**
- * ConfiguraÃ§Ã£o dos sons da batalha (volume base, faixas, cooldowns).
- * Puro: sem dependÃªncias de AudioContext, de data/ ou de sim/.
+ * Configuração dos sons da batalha (volume base, faixas, cooldowns).
+ * Puro: sem dependências de AudioContext, de data/ ou de sim/.
  */
 
 export const VOLUME_BASE = {
@@ -19,7 +19,7 @@ export const LIMIARES_CHOQUE = {
   fortissimo: 0.162
 };
 
-// VariaÃ§Ãµes disponÃ­veis para os choques e borrachas
+// Variações disponíveis para os choques e borrachas
 export const SFX_CHOQUE = {
   leve: ['choque_leve_1', 'choque_leve_2', 'choque_leve_3'],
   medio: ['choque_medio_1', 'choque_medio_2', 'choque_medio_3'],
@@ -32,8 +32,8 @@ export const SFX_BORRACHA = {
   forte: ['borracha_forte_1', 'borracha_forte_2', 'borracha_forte_3'],
 };
 
-// Como o ganho Ã© incorporado na geraÃ§Ã£o final (todos os choques sÃ£o 100% ou perto disso),
-// ajustamos para variar pouco, apenas para diversidade dinÃ¢mica.
+// Como o ganho é incorporado na geração final (todos os choques são 100% ou perto disso),
+// ajustamos para variar pouco, apenas para diversidade dinâmica.
 export const VOLUME_CHOQUE = {
   leve: { min: 0.8, max: 1.0 },
   medio: { min: 0.8, max: 1.0 },
@@ -48,8 +48,8 @@ export const COOLDOWN = {
 };
 
 export const SEQUENCIA_CONTAGEM = {
-  // O sim lanÃ§a no tick 0. NÃ£o ligada aqui pois segurar o lanÃ§amento para a contagem
-  // (sy_count321 dura 1,271 s a 1,1x de pitch -> ~1,16 s, depois sy_count0) Ã© decisÃ£o do dono.
+  // O sim lança no tick 0. Não ligada aqui pois segurar o lançamento para a contagem
+  // (sy_count321 dura 1,271 s a 1,1x de pitch -> ~1,16 s, depois sy_count0) é decisão do dono.
   preLancamento: 'contagem_321',
   atrasoPre: 1.155, // s
   lancamento: 'contagem_go',

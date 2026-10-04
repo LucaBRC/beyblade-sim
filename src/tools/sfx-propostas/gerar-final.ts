@@ -21,7 +21,7 @@ import { reamostrar } from './wav.ts';
 /** Toca `x` com outro pitch (fator > 1 = mais agudo e mais curto), como o playbackRate. */
 const pitch = (x: Sinal, f: number) => reamostrar(x, TAXA, TAXA, f);
 
-/** Realce de transiente: soma a diferenÃ§a entre envoltÃ³ria rÃ¡pida e lenta (sÃ³ nos primeiros ms do ataque). */
+/** Realce de transiente: soma a diferença entre envoltória rápida e lenta (só nos primeiros ms do ataque). */
 function transiente(x: Sinal, quanto: number): Sinal {
   const y = x.slice();
   let rap = 0, len = 0;
@@ -35,10 +35,10 @@ function transiente(x: Sinal, quanto: number): Sinal {
   return y;
 }
 
-/** O EQ comum dos choques: corta o grave embolado, tira caixa em 450 Hz e abre a presenÃ§a. */
+/** O EQ comum dos choques: corta o grave embolado, tira caixa em 450 Hz e abre a presença. */
 const eqChoque = (x: Sinal) => filtrar(filtrar(filtrar(x, 'hp', 140), 'pico', 450, 1.2, -3), 'agudos', 4500, 0.7, 3);
 
-/** Camada: som do jogo + procedural, cortados, com a variaÃ§Ã£o da semente (pitch Â±4%, ganho Â±1,5 dB). */
+/** Camada: som do jogo + procedural, cortados, com a variação da semente (pitch ±4%, ganho ±1,5 dB). */
 function camada(nomes: readonly string[], semente: number, ganhos: readonly number[], grave = 0): Sinal {
   const p = rng(semente);
   let x = novo(0.05);
@@ -75,7 +75,7 @@ export function gerarFinal(id: string): Sinal {
   }
   if (id.startsWith('choque_medio_')) {
     const i = parseInt(id.split('_').pop()!);
-    // MÃ©dio also used 'impacto_medio_1/2/3' originally, let's keep one generic or mix
+    // Médio also used 'impacto_medio_1/2/3' originally, let's keep one generic or mix
     // The original B had: 'impacto_medio_1' for 1, 2 for 2, 3 for 3.
     const suf = 1 + (i % 3);
     return camada(['bey_hit_mm_mid', `impacto_medio_${suf}`], i * 22, [1, 0.7]);
@@ -85,7 +85,7 @@ export function gerarFinal(id: string): Sinal {
     return camada(['bey_hit_mm_hard', 'impacto_forte'], i * 33, [1, 0.8], 0.3);
   }
   if (id.startsWith('choque_fortissimo_')) {
-    // "odiei todas as faÃ­scas" - so we remove 'faisca' from the layer
+    // "odiei todas as faíscas" - so we remove 'faisca' from the layer
     const i = parseInt(id.split('_').pop()!);
     return saturar(camada(['bey_hit_mm_hard', 'impacto_fortissimo'], i * 44, [1, 0.9], 0.45), 1.6);
   }
@@ -185,7 +185,7 @@ document.addEventListener('click',e=>{
     console.log([l.arquivo.padEnd(28), `pico ${fmt(med.pico)}`, `rms ${fmt(med.rms)}`, `I ${fmt(med.lufsI)}`, `M ${fmt(med.lufsM)}`,
       `alvo ${l.alvo ?? ''}`, `cent ${Math.round(med.centroide)}`, `dom ${Math.round(med.dominante)}`, `sat ${med.saturadas}`, `${med.duracao.toFixed(2)} s`].join('  '));
   }
-  console.log(`saÃ­da: ${SAIDA}`);
+  console.log(`saída: ${SAIDA}`);
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
