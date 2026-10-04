@@ -115,6 +115,17 @@ describe('status: SPD pela ponta e a marcha', () => {
     expect(() => marchar(m.corpos, regrasArcade(), new Map(), DT)).not.toThrow();
     expect(V_TETO).toBe(1.5);
   });
+  it('marchar direto (revisão, ternários): a trava em V_TETO é exata, acima dela não mexe, o freio para em zero', () => { // claude---(arcade-status)
+    const m = criarMundo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 1 });
+    enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0, direcao: 0, velocidade: 0, omega: 500, alturaQueda: 0.05, fase: 0 } });
+    passo(m);
+    const c = m.corpos[0]!, r = (spd: number) => regrasArcade({ statusModelo: 1, corpos: [{ atk: 1, def: 1, sta: 1, spd }] });
+    const vh = (vx: number, spd: number, dt: number) => { c.v = { x: vx, y: -0.1, z: 0 }; marchar(m.corpos, r(spd), new Map(), dt); return c.v; };
+    expect(vh(1.4, 1.6, 1).x).toBeCloseTo(V_TETO, 12); // 1,4·(1 + 0,3) = 1,82 → 1,5 (o fator alvo/vh arredonda no último bit)
+    expect(vh(1.6, 1.6, 1).x).toBe(1.6); // já acima do teto: fica
+    expect(vh(0.5, 0.6, 10).x).toBe(0); // 1 + 0,5·(−0,4)·10 = −1 → para em 0, sem inverter
+    expect(vh(0.5, 0.6, 10).y).toBe(-0.1); // a vertical não muda
+  });
   it('o hash do mundo com o modelo é determinístico', () => {
     const rodar = () => { const m = criarMundo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 3, arcade: { statusModelo: 2, corpos: [{ atk: 1, def: 1, sta: 1, spd: 1.4, pas: 1 }] } }); enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0.1, direcao: 0, velocidade: 0.5, omega: 500, alturaQueda: 0.05, fase: 0 } }); for (let i = 0; i < 200; i++) passo(m); return hashMundo(m); };
     expect(rodar()).toBe(rodar());

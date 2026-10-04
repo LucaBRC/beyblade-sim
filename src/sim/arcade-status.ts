@@ -43,7 +43,8 @@ export function marchar(corpos: readonly Corpo[], r: RegrasArcade, fora: Readonl
     const k = LAMBDA_SPD * (spd - 1) * dt, vh = Math.sqrt(c.v.x * c.v.x + c.v.z * c.v.z);
     if (vh === 0) return;
     // freia (k < 0) sem passar de zero; acelera (k > 0) até V_TETO, sem tirar o que o bey já tem acima dele
-    const alvo = k < 0 ? Math.max(0, vh * (1 + k)) : vh >= V_TETO ? vh : Math.min(V_TETO, vh * (1 + k));
+    const novo = vh * (1 + k); // claude---(arcade-status) só ternários no laço (contrato: + − × ÷ e sqrt)
+    const alvo = k < 0 ? (novo > 0 ? novo : 0) : vh >= V_TETO ? vh : novo < V_TETO ? novo : V_TETO;
     const f = alvo / vh;
     c.v = v(c.v.x * f, c.v.y, c.v.z * f);
   });
