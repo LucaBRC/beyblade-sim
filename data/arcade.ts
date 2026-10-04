@@ -124,6 +124,8 @@ export default {
   // STA = a vida em s, ATK sem o termo da ponta. Em 1 e 2 o SPD (da ponta) liga a marcha. 3 e 4 existem só no documento.
   status: {
     modelo: faixa(0, 2, fonte('design', 'toggle em teste (04-10-2026): 0 = hoje; 1 e 2 = os protótipos dos status', 'medida: docs/agentes/nuvem/arcade-status-resultado.md')),
+    // claude---(balanceamento-diag) TOGGLE em teste, desligado (0): handicap de massa no dano, f = 1 + β·(m_i − m_j)/(m_i + m_j) (src/sim/arcade-handicap.ts)
+    handicapMassa: faixa(0, 4, fonte('design', 'toggle em teste (04-10-2026): 0 = hoje; β > 0 faz o bey leve tomar menos dano de giro e o pesado mais', 'medida: docs/agentes/nuvem/balanceamento-diag-resultado.md')),
   },
   // claude---(oficina-tela) a Oficina de combos (tecla O na seleção): monta um bey com peças de beys diferentes e salva. Só a tela lê
   // (src/tools/visao/oficina/); nada da física nem do hash. DESLIGADA por padrão (regra do dono: função nova só vira padrão depois que ele aprovar).

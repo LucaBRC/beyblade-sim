@@ -15,6 +15,7 @@ import { scale, v } from '../core/vec3.ts';
 import type { Corpo } from './corpo.ts';
 import { giro } from './corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
+import { fatorMassa } from './arcade-handicap.ts'; // claude---(balanceamento-diag)
 import { coiceStatus, marchar, modeloStatus, razaoDano } from './arcade-status.ts'; // claude---(arcade-status)
 import { aplicarCoice, fatoresDe, novoEstadoGolpes, numerosGolpes, parcelaAgressor, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)
 /** o gancho do giro (ponta e batida por corpo) mora em arcade-contatos.ts; daqui o mundo importa as regras do passo num lugar só */
@@ -96,8 +97,8 @@ export function aplicarDano(
     const ai = r.corpos?.[p.i], aj = r.corpos?.[p.j];
     // claude---(controles-manuais) os multiplicadores do golpe entram no ATK e na DEF (1 sem golpe: a mesma conta de antes)
     const emJ = st ? base * razaoDano(r, atkI, defJ) : (base * (ai?.atk ?? 1) * gi.ataque) / ((aj?.def ?? 1) * gj.defesa), emI = st ? base * razaoDano(r, atkJ, defI) : (base * (aj?.atk ?? 1) * gj.ataque) / ((ai?.def ?? 1) * gi.defesa); // claude---(arcade-status) st: a razão do modelo; sem ele, a conta de sempre
-    tirar(corpos[p.j] as Corpo, p.j, emJ, r, e);
-    tirar(corpos[p.i] as Corpo, p.i, emI, r, e);
+    tirar(corpos[p.j] as Corpo, p.j, emJ * fatorMassa(r, corpos[p.j] as Corpo, corpos[p.i] as Corpo), r, e); // claude---(balanceamento-diag) o handicap de massa (1 desligado)
+    tirar(corpos[p.i] as Corpo, p.i, emI * fatorMassa(r, corpos[p.i] as Corpo, corpos[p.j] as Corpo), r, e);
     // a devolução: o que o corpo absorveu (antes da defesa do golpe) volta ao agressor, na proporção em que ele vinha para cima
     // claude---(arcade-status) com o modelo, o absorvido é a ρ recalculada com a DEF sem o golpe (no modelo 2, ρ = 2·ATK/(ATK+DEF) não é
     // linear na DEF: multiplicar por gj.defesa não desfaz a defesa do golpe); sem o modelo, a conta de sempre
