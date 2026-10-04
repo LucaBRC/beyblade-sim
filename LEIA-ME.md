@@ -90,7 +90,8 @@ Cada pasta tem um `LEIA-ME.md` com o que faz, do que depende, os botões e como 
   `ligado` do tuning, relança a rodada com a mesma semente e fica no `localStorage`. Não vale no replay. A janela J (`src/tools/painel-arcade/`)
   tem a seção Em teste, e o que mexeu por último ganha.
 - **Looks da tecla V:** o padrão é a direção D "impacto (arena)"; V vai de D para A (anime limpo), B (transmissão realista), C (grafismo de
-  transmissão) e depois para os 3 looks antigos (`src/tools/visao/vfx/LEIA-ME.md`).
+  transmissão), M "Metal sob pressão", CMF "Corte Metal Fight", FP "Faísca e Poeira" e depois os 3 looks antigos (ordem de `DIRECOES` em
+  `src/tools/visao/vfx/direcoes/index.ts`; `src/tools/visao/vfx/LEIA-ME.md`). <!-- claude---(faxina) os 3 looks novos, corrigido pelo Claude principal -->
 - **Salvar no app desktop:** o Salvar do F1 e da janela J grava em `D:\beyblade\app\dados\ajustes-salvos.json` (sobrevive a recompilar o exe), vale
   ao abrir, e o F1 tem "Voltar ao padrão do jogo". `npm run ajustes:importar [arquivo]` leva os salvos para `data/tuning/` (detalhes em `electron/LEIA-ME.md`).
 
