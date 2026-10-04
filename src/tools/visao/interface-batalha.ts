@@ -18,11 +18,12 @@ import type { AcaoAtributo, AjusteDoDono, Atributo } from './selecao/ajuste.ts';
 import { Historico } from './selecao/historico.ts';
 import { TelaSelecao } from './selecao/tela.ts';
 import { Transicao } from './selecao/transicao.ts';
+import { PonteOficina } from './oficina/ponte.ts'; // claude---(oficina-tela)
 import type { LimiaresVfx } from './vfx/niveis.ts';
 
 export interface LigacaoInterface {
   readonly dados: Dados;
-  readonly ids: readonly string[];
+  readonly ids: string[]; // claude---(oficina-tela) mutável: os combos da Oficina entram no fim (oficina/combos-no-jogo.ts)
   /** [vermelho, azul], o mesmo array das teclas 1–9 e da janela arcade */
   readonly indices: [number, number];
   readonly modos: ModosDaBatalha;
@@ -42,6 +43,7 @@ export interface LigacaoInterface {
   preset?(): string;
   metal?(): { ativo: boolean; tick: number; vencedor: boolean; estado?: EstadoControles | null }; // claude---(vfx-astra)
   lookAtual?(): string; // claude---(vfx-gemini-a)
+  oficinaLigada?(): boolean; // claude---(oficina-tela) o toggle arcade.oficina.ligado (o F1 em vigor); ?oficina=1 na URL também liga
 }
 
 const FIM: Readonly<Record<string, string>> = { 'ring-out': 'ring out', 'sleep-out': 'sleep out', empate: 'empate' };
@@ -61,6 +63,8 @@ export class InterfaceBatalha {
   private readonly cpuLados: [boolean, boolean]; // claude---(controles-manuais)
   private cpuTocada = false; // claude---(controles-manuais) apertou Y: vale como ?cpu= explícito (o toggle controles.cpu.ligado não manda mais)
   private readonly golpesTeste: PainelGolpes; // claude---(golpes-no-jogo) tecla F
+  private readonly oficina: PonteOficina; // claude---(oficina-tela) tecla O na seleção
+  private chaveTela = ''; // claude---(oficina-tela) muda com o toggle e com os combos: a seleção se refaz
 
   constructor(l: LigacaoInterface, busca: URLSearchParams) {
     this.l = l;
@@ -74,6 +78,8 @@ export class InterfaceBatalha {
       const e = escolhaDaUrl(l.dados, v);
       if (e) l.indices[lado as 0 | 1] = l.ids.indexOf(e.origem);
     });
+    this.oficina = new PonteOficina({ dados: l.dados, ids: l.ids, ligada: () => this.oficinaLigada(), par: () => this.par(), // claude---(oficina-tela)
+      definirPar: (p) => p.forEach((id, k) => { l.indices[k as 0 | 1] = Math.max(0, l.ids.indexOf(id)); }), aSelecao: (id) => { l.indices[0] = l.ids.indexOf(id); this.abrir(); }, voltar: () => this.abrir() });
     window.addEventListener('keydown', (e) => this.tecla(e), true); // captura: antes das teclas da batalha
   }
 
@@ -85,12 +91,15 @@ export class InterfaceBatalha {
   golpes(): GolpesLigados { return this.golpesTeste.ligados(); }
 
   /** Seleção ou transição na frente: a batalha fica pausada e sem teclas. */
-  get bloqueia(): boolean { return (this.tela?.aberta ?? false) || this.transicao.ativa; }
+  get bloqueia(): boolean { return (this.tela?.aberta ?? false) || this.transicao.ativa || this.oficina.aberta; } // claude---(oficina-tela) a Oficina também
+  /** claude---(oficina-tela) a Oficina vale: o toggle (F1/J) ou ?oficina=1 explícito (como o ?cpu=) */
+  private oficinaLigada(): boolean { return this.busca.has('oficina') || (this.l.oficinaLigada?.() ?? false); }
 
   /** Depois da primeira rodada: abre a seleção se a URL não trouxe o par (nunca no replay). */
   iniciar(): void {
     if (this.l.replay()) return;
     const par = escolhaDaUrl(this.l.dados, this.busca.get('a')) && escolhaDaUrl(this.l.dados, this.busca.get('b'));
+    if (this.busca.get('oficina') === '1') { void this.oficina.preparar().then(() => this.abrirOficina()); return; } // claude---(oficina-tela) direto na Oficina (capturas)
     if (!par || this.busca.get('selecao') === '1' || this.busca.get('comparar') === '1') this.abrir(this.busca.get('comparar') === '1');
   }
 
@@ -122,6 +131,9 @@ export class InterfaceBatalha {
   private par(): [string, string] { return [this.l.ids[this.l.indices[0]]!, this.l.ids[this.l.indices[1]]!]; }
 
   private abrir(comparar = false): void {
+    if (this.oficinaLigada() && !this.oficina.preparada) { void this.oficina.preparar().then(() => this.abrir(comparar)); return; } // claude---(oficina-tela) os combos salvos antes da 1ª seleção
+    const chave = `${this.oficinaLigada()}|${this.oficina.versao}`;
+    if (chave !== this.chaveTela) { this.tela?.raiz.remove(); this.tela = null; this.chaveTela = chave; } // claude---(oficina-tela)
     this.tela ??= this.criarTela();
     document.body.append(this.tela.raiz);
     this.tela.abrir(this.par(), this.l.estadioAtual(), comparar); // lê `indices`: a janela J pode ter trocado o par
@@ -131,7 +143,8 @@ export class InterfaceBatalha {
     const estadios = ['bb10'];
     const labs = idsDosEstadios(this.l.dados); // claude---(integra-assets) laboratórios e estádios do acervo
     for (let e = proximoEstadio('bb10', labs); e !== 'bb10'; e = proximoEstadio(e, labs)) estadios.push(e);
-    return new TelaSelecao({ dados: this.l.dados, ids: this.l.ids, estadios, modos: this.l.modos, historico: this.historico,
+    return new TelaSelecao({ dados: this.l.dados, ids: this.oficina.idsDaSelecao(), estadios, // claude---(oficina-tela) os combos só com a Oficina ligada
+      ...(this.oficinaLigada() ? { abrirOficina: () => this.abrirOficina() } : {}), modos: this.l.modos, historico: this.historico,
       ...(this.l.ajuste ? { ajuste: () => this.l.ajuste?.atual(), ajustar: (id: string, modo: string | undefined, chave: Atributo, acao: AcaoAtributo) => { this.l.ajuste?.mudar(id, modo, chave, acao); } } : {}), // claude---(painel-j)
       confirmar: (par, estadio) => this.confirmar(par, estadio), fechar: () => this.tela?.fechar() });
   }
@@ -149,8 +162,11 @@ export class InterfaceBatalha {
     this.transicao.mostrar(f(par[0]), f(par[1]), this.l.rotuloEstadio(), modos, () => {});
   }
 
+  /** claude---(oficina-tela) a Oficina com as peças do 1P (o combo salvo abre com o nome dele) */
+  private abrirOficina(): void { const id = this.par()[0]; this.tela?.fechar(); this.oficina.abrir({ ...this.l.dados.beys.get(id)!.pecas }, this.oficina.nomeDe(id)); }
+
   private tecla(e: KeyboardEvent): void {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.code === 'F12' || this.l.digitando(e)) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.code === 'F12' || this.oficina.tecla(e) || this.l.digitando(e)) return; // claude---(oficina-tela) a Oficina aberta fica com a tecla
     const engolir = (): void => { e.preventDefault(); e.stopImmediatePropagation(); };
     if (this.transicao.ativa) return engolir();
     if (this.tela?.aberta) { engolir(); this.tela.tecla(e); return; }

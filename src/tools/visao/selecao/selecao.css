@@ -68,6 +68,7 @@
 .card .k { position:absolute; right:4px; top:3px; z-index:2; font:700 9px Bahnschrift; color:#6f7590; }
 .card .m4 { position:absolute; right:4px; bottom:38px; font:800 9px Bahnschrift; letter-spacing:.5px; background:#0a0c14; color:var(--sta); padding:2px 5px; border-radius:2px; z-index:2; }
 .card .esq { position:absolute; left:7px; bottom:38px; font:800 9px Bahnschrift; letter-spacing:1px; background:#0a0c14; color:#9fd0ff; padding:2px 5px; border-radius:2px; z-index:2; }
+.card .of { position:absolute; left:50%; top:4px; transform:translateX(-50%); font:800 9px Bahnschrift; letter-spacing:1px; background:#ffd23f; color:#1b1300; padding:2px 6px; border-radius:2px; z-index:2; } /* claude---(oficina-tela) combo da Oficina */
 .card.s1 { border-color:var(--p1); box-shadow:0 0 0 2px var(--p1),0 0 22px rgba(224,80,74,.7); }
 .card.s2 { border-color:var(--p2); box-shadow:0 0 0 2px var(--p2),0 0 22px rgba(90,141,238,.7); }
 .card.s1.s2 { border-color:#fff; box-shadow:-4px 0 0 0 var(--p1),4px 0 0 0 var(--p2),0 0 22px rgba(255,255,255,.4); }

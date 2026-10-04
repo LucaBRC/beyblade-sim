@@ -37,6 +37,9 @@ export function retratoGerado(f: Ficha): string {
   return c.toDataURL('image/png');
 }
 
+/** claude---(oficina-tela) as fotos já tiradas valem para a próxima seleção (ela se refaz quando os combos mudam): sem refotografar os 46 */
+const FOTOS = new Map<string, string>();
+
 export class Retratos {
   private readonly urls = new Map<string, string>();
   private readonly comFoto = new Set<string>();
@@ -47,7 +50,7 @@ export class Retratos {
   private readonly fichas: ReadonlyMap<string, Ficha>;
   constructor(fichas: ReadonlyMap<string, Ficha>) {
     this.fichas = fichas;
-    for (const [id, f] of fichas) this.urls.set(id, retratoGerado(f));
+    for (const [id, f] of fichas) { const foto = FOTOS.get(id); this.urls.set(id, foto ?? retratoGerado(f)); if (foto) this.comFoto.add(id); } // claude---(oficina-tela) FOTOS
   }
 
   url(id: string): string { return this.urls.get(id) ?? ''; }
@@ -57,8 +60,9 @@ export class Retratos {
   fotografar(): void {
     if (this.pedido) return;
     this.pedido = true;
-    void fotografarBeys([...this.fichas.keys()], (id, url) => {
+    void fotografarBeys([...this.fichas.keys()].filter((id) => !FOTOS.has(id)).sort((a, b) => Number(b.startsWith('combo-')) - Number(a.startsWith('combo-'))), (id, url) => { // claude---(oficina-tela) o combo sai das peças (Modelos.montarCombo)
       if (!url) return;
+      if (!id.startsWith('combo-')) FOTOS.set(id, url); // combo salvo de novo troca as peças: sem guardar
       this.urls.set(id, url);
       this.comFoto.add(id);
       this.aoMudar(id);

@@ -104,3 +104,12 @@ pacote: sobrevive a recompilar o exe. Formato `{ versao, gravadoEm, valores: { c
   regera `docs/parametros.md` e imprime o que mudou. Não faz commit nem apaga o JSON do app.
 - A prova (`app:prova`) testa a rota só com pedido inválido (422): nunca grava no arquivo real.
 - `app:pacote` gera só `win-unpacked` (target `dir`); o `-portatil.exe` antigo de 03/10 não é refeito.
+
+## Combos da Oficina <!-- claude---(oficina-tela) -->
+
+A Oficina grava os combos em `D:\beyblade\app\dados\combos-salvos.json` (`combos.cjs`), ao lado dos ajustes. Formato
+`{ versao, gravadoEm, combos: [{ id: 'combo-<nome normalizado>', nome, pecas, criadoEm }] }`, gravação atômica (tmp + rename);
+arquivo quebrado vira `.invalido` na próxima gravação. Rotas (só `app://beyblade`): `GET /__oficina/combos`,
+`POST /__oficina/combos/salvar` `{nome, pecas}`, `.../renomear` `{id, nome}`, `.../apagar` `{id}`. No `vite serve` o plugin
+`src/tools/oficina/plugin-combos.ts` usa este mesmo `combos.cjs` (injetado pelo `vite.config.ts`) e o mesmo arquivo: um combo
+salvo no dev aparece no app e vice-versa. `BEYBLADE_COMBOS` troca o caminho no dev (teste e captura).
