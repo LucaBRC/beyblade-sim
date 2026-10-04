@@ -13,7 +13,7 @@ import { listarParametros } from '../../content/parametros.ts';
 import { arcadeDoPreset } from '../../content/presets-arcade.ts'; // claude---(preset-realista)
 import { guardaDoNavegador, gravarPreset, lerPreset } from './preset-guardado.ts';
 import type { Guarda } from './preset-guardado.ts';
-import { botoesArcade, naoSalva } from '../painel-arcade/modelo.ts';
+import { botoesArcade, ehInterruptorDeGolpe, naoSalva } from '../painel-arcade/modelo.ts';
 import type { Slider } from '../painel-arcade/modelo.ts';
 import { CANAL_ARCADE, ROTULOS_PRESET, estado, lerMensagem, salvou } from '../painel-arcade/protocolo.ts';
 import type { Mensagem, PresetBatalha } from '../painel-arcade/protocolo.ts';
@@ -112,7 +112,7 @@ export class CanalArcade {
   private mudar(chave: string, valor: number): void {
     const s = this.sliders.get(chave);
     if (!s) return;
-    if (chave.startsWith('controles.')) { this.mudarGolpe(chave, valor); return; } // claude---(painel-b) os golpes não são do arcade
+    if (chave.startsWith('controles.') && ehInterruptorDeGolpe(chave)) { this.mudarGolpe(chave, valor); return; } // claude---(consertos-pequenos) a chave numérica (guia) segue como valor // claude---(painel-b) os golpes não são do arcade
     if (vaiAoF1(chave) || this.ativo() === 'arcade') { this.b.painel.mudar(chave, valor); return; } // claude---(oficina-tela) vaiAoF1
     if (this.ativo() === 'realista' && !this.desligados().includes(chave)) this.sobre[chave] = Math.min(s.maxSi, Math.max(s.minSi, valor));
   }
@@ -141,7 +141,7 @@ export class CanalArcade {
 
   /** claude---(painel-j) o valor que a rodada lê: no Realista, o slider, senão o do preset, senão o do tuning (o que o compilarArcade usa). */
   private valorDe(chave: string): number | undefined {
-    if (chave.startsWith('controles.')) return this.valorGolpe(chave); // claude---(painel-b)
+    if (chave.startsWith('controles.') && ehInterruptorDeGolpe(chave)) return this.valorGolpe(chave); // claude---(painel-b) claude---(consertos-pequenos) a numérica lê o F1 abaixo
     if (vaiAoF1(chave) || this.ativo() !== 'realista') return this.b.painel.valorDe(chave); // claude---(oficina-tela) vaiAoF1
     return this.sobre[chave] ?? this.dados.presetsArcade.get('realista')?.tuning[chave] ?? this.b.painel.valorDe(chave);
   }

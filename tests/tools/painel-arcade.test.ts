@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { listarParametros } from '../../src/content/parametros.ts';
 import type { Parametro } from '../../src/content/parametros.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
-import { NAO_SALVA, SEM_CONSUMIDOR, agruparPorTipo, botoesArcade, formatar, siDe } from '../../src/tools/painel-arcade/modelo.ts';
+import { CONTROLES_NUMERICOS, NAO_SALVA, SEM_CONSUMIDOR, agruparPorTipo, botoesArcade, formatar, siDe } from '../../src/tools/painel-arcade/modelo.ts';
 import * as P from '../../src/tools/painel-arcade/protocolo.ts';
 import { DICAS_BOTOES, SEM_DESCRICAO, TEXTOS, textoDe } from '../../src/tools/painel-arcade/textos.ts';
 
@@ -42,7 +42,7 @@ describe('protocolo do canal', () => {
 
 describe('sliders a partir do catálogo', () => {
   it('um slider por chave do bloco arcade com faixa (mais o lançador), menos as sem consumidor; nada fixo no código', () => {
-    const esperadas = catalogo.filter((p) => (p.bloco === 'arcade' || p.chave === 'fisica.lancadorRpm') && p.faixa && p.faixa.max > p.faixa.min && !SEM_CONSUMIDOR.has(p.chave) && !(p.chave.startsWith('controles.') && !p.chave.endsWith('.ligado') && p.chave !== 'controles.investida.teleguiada')).map((p) => p.chave); // claude---(painel-b) dos golpes só os interruptores
+    const esperadas = catalogo.filter((p) => (p.bloco === 'arcade' || p.chave === 'fisica.lancadorRpm') && p.faixa && p.faixa.max > p.faixa.min && !SEM_CONSUMIDOR.has(p.chave) && !(p.chave.startsWith('controles.') && !p.chave.endsWith('.ligado') && p.chave !== 'controles.investida.teleguiada' && !CONTROLES_NUMERICOS.has(p.chave))).map((p) => p.chave); // claude---(painel-b) dos golpes só os interruptores
     expect(botoes.map((b) => b.chave).sort()).toEqual(esperadas.sort());
     expect(botoes.map((b) => b.chave)).not.toContain('arcade.lancador.forcaMin'); // claude---(janela-arcade) puxão sem consumidor
     expect(botoes.map((b) => b.chave)).toContain('fisica.lancadorRpm');
@@ -51,6 +51,15 @@ describe('sliders a partir do catálogo', () => {
       const p = catalogo.find((x) => x.chave === b.chave)!;
       expect([b.minSi, b.maxSi, b.valorSi]).toEqual([p.faixa!.min, p.faixa!.max, p.valor]);
     }
+  });
+
+  it('claude---(consertos-pequenos) a guia da Investida teleguiada (guiaAceleracao, guiaCadaS) aparece com a faixa do catálogo; os outros números dos golpes não', () => {
+    for (const k of ['controles.investida.guiaAceleracao', 'controles.investida.guiaCadaS']) {
+      const p = catalogo.find((x) => x.chave === k)!, b = botoes.find((x) => x.chave === k);
+      expect(b, k).toBeDefined();
+      expect([b!.minSi, b!.maxSi, b!.valorSi]).toEqual([p.faixa!.min, p.faixa!.max, p.valor]);
+    }
+    for (const k of ['controles.investida.impulso', 'controles.cpu.alcance', 'controles.barra.inicial']) expect(botoes.map((b) => b.chave)).not.toContain(k);
   });
 
   it('unidade humana: N no choque, adimensional com 2 casas no giro, rpm sem casa no lançador', () => {
