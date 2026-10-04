@@ -13,7 +13,7 @@ export interface AcoesRodape {
   lancar(): void;
 }
 
-export const rotuloEstadio = (id: string): string => (id === 'bb10' ? 'BB-10 (real)' : id.replace('padrao', 'padrão'));
+export const rotuloEstadio = (id: string): string => (id === 'bb10' ? 'BB-10 (real)' : id.replace(/^estadio-/, '').replace('padrao', 'padrão')); // claude---(integra-assets) estádios do acervo sem o prefixo
 
 export class Rodape {
   readonly raiz: HTMLDivElement;

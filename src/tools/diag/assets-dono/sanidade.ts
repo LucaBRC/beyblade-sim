@@ -13,7 +13,7 @@ import { carregarDadosNode } from '../../node/carregar-dados.ts';
 import { percentil } from '../percentis.ts';
 import type { BeySpec } from '../../../sim/bey-spec.ts';
 
-const ALVOS = ['storm-pegasus-105rf', 'flame-libra-t125es'], SEMENTES = 10, TETO = 40;
+const ALVOS = (process.env.ALVOS ?? 'storm-pegasus-105rf,flame-libra-t125es').split(','), SEMENTES = Number(process.env.SEMENTES ?? 10), TETO = 40; // claude---(integra-assets) ALVOS e SEMENTES por ambiente
 const dados = await carregarDadosNode();
 const ctx = criarContexto(dados);
 const base = compilarArcade(dados);
