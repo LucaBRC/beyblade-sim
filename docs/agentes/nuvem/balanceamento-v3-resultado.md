@@ -68,7 +68,7 @@ Tabelas completas: `docs/medidas/balanceamento-v3/final.md`; triagem (8 pares to
 ## 5. Leitura honesta (limites)
 
 - **Meta batida na amostra:** nenhum bey acima de ~80% (máximo 72%), 100–0 de 20 para 12, p50 12,2 s ≥ 8 s.
-- **Mas o fundo continua no fundo:** Libra caiu de 28% para 6%, Wolf 15%. O elástico tira de quem está na frente; Libra e Wolf ficam atrás de todo mundo que tem mais giro no meio da luta (e o recuo/inclinação por massa os ajudam menos que ao Cetus). O balanço ficou mais **parelho no topo**, não uniforme.
+- **Mas o fundo continua no fundo:** Libra caiu de 28% para 6%, Wolf 15%. O elástico tira de quem está na frente; Libra e Wolf ficam atrás de quem tem mais giro no meio da luta (hipótese; não investiguei o porquê). O balanço ficou mais **parelho no topo**, não uniforme.
 - **Ruído:** n ≈ 48 duelos por bey, ±7 pontos; Storm Pegasus, Earth Eagle e Rock Leone têm só 6–12 duelos. O 100–0 é contagem de pares de 6 duelos: ±3 pares.
 - **Não medi o recuo e a inclinação isolados na escala cheia** (só na triagem, ruidosa). Por isso a recomendação leva os dois juntos com o elástico (`e20massa`); `e20` sozinho deixa o Big Bang em 82%.
 - Duelos < 4 s: 14 → 11 de 240 (não ficou mais curto).
@@ -88,4 +88,5 @@ Mexidos (todos marcados `claude---(balanceamento-v3)`): `data/arcade.ts` (+4 fai
 
 ## 8. Testes
 
-`npx tsc --noEmit -p .` limpo; `tests/sim/arcade-equilibrio.test.ts` 7/7; `tests/arquitetura`, `tests/replays`, `painel-j-limpeza` verdes. Os 17 testes vermelhos de `tests/tools` (selecao-atributos, painel-j-ajuste, preset-realista etc.) **já estavam vermelhos no master** (mesma lista antes e depois: comparada com `git stash`), por causa dos atributos v3; não mexi neles.
+`npx tsc --noEmit -p .` limpo; `tests/sim/arcade-equilibrio.test.ts` 7/7; `tests/arquitetura` e `tests/replays` verdes.
+`npm run portao` (uma vez, no fim): **vermelho, mas igual ao master**: `npx vitest run` dá os mesmos **37 testes vermelhos em 17 arquivos** em `origin/master` (`eaaab81`) e nesta branch (listas idênticas, comparadas com `diff`): `tests/content/atributos-*` e `tests/tools/*` (selecao-atributos, painel-j-ajuste, preset-realista etc.), defasados pelos atributos v3. Não mexi neles. A vazão passou (10842 ticks/s). Um erro meu apareceu e foi corrigido no caminho: faltava a unidade de `elastico` e `tetoElastico` em `parametros.ts` (o portão derrubou 34 arquivos até eu somar as unidades).
