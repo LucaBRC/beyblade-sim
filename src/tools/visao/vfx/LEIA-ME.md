@@ -26,3 +26,7 @@ Ver: `npm run dev` → `/src/tools/visao/`. Teclas: **V** troca o look (1 realis
   profundidade; a forma sai do shader: disco, risco, anel, estrela, lasca) e a fita de rastro (`fita.ts`, opacidade proporcional à velocidade).
   Direção nova = um arquivo com a interface de `direcao.ts` + uma linha em `direcoes/index.ts`. `?limiares=a,b,c,d` troca só nas direções os limiares
   do impulso (prova da proposta, sem gravar `data/`). Demo e folhas: `../vfx-demo/` e `src/tools/diag/folhas/`.
+- <!-- claude---(impacto-arena) --> **Padrão: direção D "impacto (arena)"** (`direcoes/impacto.ts`, sem partícula): a tecla **V** vai de D para A, B, C e
+  depois para os 3 looks antigos. O efeito dela mora em `../impacto/` (ver `../LEIA-ME.md`). O `RelogioVisual` ganhou `ritmo` (câmera lenta só do
+  render no fim da rodada, ignorada acima de 1,5 s de atraso: o anel de poses guarda 2,048 s) e o `Palco` ganhou `escurecer`, `luzDeBey` e `luzDoImpacto`.
+

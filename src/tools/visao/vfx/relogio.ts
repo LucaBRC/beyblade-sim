@@ -7,13 +7,17 @@
 export const TAXA_ALCANCE = 1.5;
 /** Atraso máximo permitido, s de sim: acima disso o hitstop é recusado (o anel de poses é finito). */
 export const ATRASO_MAXIMO = 0.3;
+/** claude---(impacto-arena) acima deste atraso (s de sim) o ritmo da câmera lenta é ignorado: o anel de poses guarda 2,048 s */
+export const ATRASO_LENTO = 1.5;
 
 export class RelogioVisual {
   tRender = 0;
   /** parede restante do hitstop, s */
   congelado = 0;
+  /** claude---(impacto-arena) câmera lenta só do render (fim da rodada): render/sim; null = acompanha o sim (e alcança a 1,5×) */
+  ritmo: number | null = null;
 
-  reiniciar(): void { this.tRender = 0; this.congelado = 0; }
+  reiniciar(): void { this.tRender = 0; this.congelado = 0; this.ritmo = null; }
 
   /** Pede hitstop de `s` s de parede; recusa se o render já está muito atrás do sim. */
   congelar(s: number, tSim: number): boolean {
@@ -28,7 +32,8 @@ export class RelogioVisual {
       this.congelado = Math.max(0, this.congelado - dtReal);
       return 0;
     }
-    const novo = Math.min(tSim, this.tRender + dtReal * escala * TAXA_ALCANCE);
+    const lento = this.ritmo !== null && tSim - this.tRender < ATRASO_LENTO; // claude---(impacto-arena)
+    const novo = Math.min(tSim, this.tRender + dtReal * escala * (lento ? this.ritmo as number : TAXA_ALCANCE));
     const andou = Math.max(0, novo - this.tRender);
     this.tRender = Math.max(this.tRender, novo);
     return andou;

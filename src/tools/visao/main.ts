@@ -28,7 +28,8 @@ import { GiroVisual } from './giro-visual.ts'; // claude---(giro-visual)
 import { montarPalco } from './palco-batalha.ts'; // claude---(main-enxuto)
 import { CanalArcade } from './canal-arcade.ts'; // claude---(janela-arcade)
 import { ModosDaBatalha } from './modos-visao.ts'; // claude---(sistema-4d) K / Shift+K ciclam o modo (4D, dual-spin) do vermelho / azul
-import { InterfaceBatalha } from './interface-batalha.ts'; // claude---(selecao-hud) seleção (S), transição, HUD novo e texto técnico (H)
+import { InterfaceBatalha } from './interface-batalha.ts';
+import { Impacto } from './impacto/impacto.ts'; // claude---(impacto-arena) o look padrão: câmera viva (O), soco, tremor, ondas, luzes, fim // claude---(selecao-hud) seleção (S), transição, HUD novo e texto técnico (H)
 
 const CORES = [0xe0504a, 0x5a8dee] as const;
 
@@ -72,10 +73,11 @@ cena.add(...marcadores, depuracao.grupo);
 // claude---(vfx) os rastros de linha agora são do Vfx (alimentados no tempo do render)
 if (!dados.vfx) throw new Error('data/vfx/impactos.ts não carregou: ' + dados.erros.join('; '));
 const vfx = new Vfx({ cena, camera, renderer, hemi, sol, limiares: limiaresDe(dados.vfx), cores: CORES, dtContato: CADA_CONTATO * DT });
+const impacto = new Impacto({ vfx, camera, controles, cena, limiares: limiaresDe(dados.vfx), raio: () => estadio.raio, enquadrar, ocupado: (e) => painel.digitando(e) || ui.bloqueia }); // claude---(impacto-arena)
 modelos.preparar = (o) => vfx.aquecer(o); // claude---(vfx-desempenho) shaders do glb compilados antes de ele aparecer
-const aquecida = vfx.aquecer(); // claude---(vfx-desempenho) cena e bloom, em paralelo com o carregamento
+impacto.preparar(); const aquecida = vfx.aquecer(); // claude---(impacto-arena) as malhas das ondas entram no aquecimento // claude---(vfx-desempenho) cena e bloom, em paralelo com o carregamento
 const sfx = new Sfx(limiaresDe(dados.vfx), window); // claude---(sfx-gemini)
-vfx.nucleo.aoEvento = (ev) => { sfx.aoEvento(ev); }; // claude---(sfx-gemini)
+vfx.nucleo.aoEvento = (ev) => { sfx.aoEvento(ev); impacto.aoEvento(ev); }; // claude---(sfx-gemini) claude---(impacto-arena)
 { const aoTick = vfx.nucleo.aoTick.bind(vfx.nucleo); vfx.nucleo.aoTick = (r, ch) => { depuracao.registrar(r, ch); aoTick(r, ch); }; } // claude---(debug-c)
 vfx.fonte = fonteDaUrl(location.search); // claude---(rastro-visao)
 const ciclo = new Ciclo();
@@ -169,11 +171,9 @@ function quadro(agora: number): void {
   depuracao.quadro(vfx.nucleo.tickRender, beys, rodada.mundo.corpos); // claude---(debug-c)
   vfx.rastros.forEach((r) => { r.linha.visible = depuracao.ligado; }); // claude---(debug-c) rastro da trajetória só no C
   // claude---(batalha-lab) a primeira linha do HUD diz o estádio; claude---(replay-visao) no replay, a conferência
-  ui.quadro((sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo, modos: sessao ? undefined : modos4d.nomes(dadosAtuais, idsDaRodada()) }) + painel.linhaHud() + sfx.linhaHud() + canal.linhaHud(), pausado, lento); // claude---(selecao-hud) o texto de antes vai para trás do H claude---(sfx-gemini) claude---(janela-arcade) claude---(sistema-4d) modos
+  ui.quadro((sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo, modos: sessao ? undefined : modos4d.nomes(dadosAtuais, idsDaRodada()) }) + painel.linhaHud() + sfx.linhaHud() + canal.linhaHud() + impacto.linhaHud(), pausado, lento); // claude---(selecao-hud) o texto de antes vai para trás do H claude---(sfx-gemini) claude---(janela-arcade) claude---(sistema-4d) modos
   mostrarAviso(rodada); // claude---(pos-rodada) vitória registrada sem congelar
-  vfx.antesDeControles();
-  controles.update();
-  vfx.depoisDeControles();
+  impacto.quadro(real, rodada, pausado || ui.bloqueia); // claude---(impacto-arena) câmera (viva ou fixa) e controles.update; nos looks antigos, o tremor de antes
   vfx.render();
   requestAnimationFrame(quadro);
 }
