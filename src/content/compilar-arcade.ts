@@ -3,6 +3,7 @@
 // não chamam isto: rodam a física pura (decisão de 03-10-2026; senão a calibração reajustaria o ar e desfaria o botão).
 // O sim valida as regras no criarMundo (src/sim/arcade.ts); aqui só os números.
 import { resolver } from './carregar.ts';
+import { sen } from '../core/trig/index.ts';
 import type { Dados } from './carregar.ts';
 import type { BeySpec } from '../sim/bey-spec.ts';
 import { perdaPassiva, SEM_ARCADE, type RegrasArcade } from '../sim/arcade.ts'; // claude---(arcade-regras) perdaPassiva, SEM_ARCADE
@@ -20,6 +21,9 @@ export interface ArcadeDaBatalha {
 
 export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: SEM_ARCADE, escalaAr: 1, velocidade: 1 }; // claude---(arcade-feel) claude---(arcade-regras) SEM_ARCADE
 
+/** claude---(cambaleio-folga) a folga do tuning está em graus; o sim usa o seno (0 = sem folga). */
+const senDosGraus = (g: number): number => (g > 0 ? sen(g * Math.PI / 180) : 0);
+
 /** Chaves do tuning: `arcade.choque.forca` (N), `arcade.giro.ar`, `.ponta` e `.pancada`, `arcade.estabilidade.firmeza` (1/s), `arcade.ponta.tracao`, `arcade.jogo.velocidade`.
  * Sem o arquivo ou o campo: neutro. */
 export function compilarArcade(dados: Dados): ArcadeDaBatalha {
@@ -32,6 +36,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       giroPancada: a.giro?.pancada ? resolver(a.giro.pancada, 'arcade.giro.pancada', dados.tuning) : null,
       firmeza: a.estabilidade ? resolver(a.estabilidade.firmeza, 'arcade.estabilidade.firmeza', dados.tuning) : null, // claude---(arcade-feel)
       amortecimento: a.estabilidade?.amortecimento ? resolver(a.estabilidade.amortecimento, 'arcade.estabilidade.amortecimento', dados.tuning) : null, // claude---(firmeza-eixo)
+      senFolga: a.estabilidade?.folga ? senDosGraus(resolver(a.estabilidade.folga, 'arcade.estabilidade.folga', dados.tuning)) : null, // claude---(cambaleio-folga)
       tracaoPonta: a.ponta ? resolver(a.ponta.tracao, 'arcade.ponta.tracao', dados.tuning) : null, // claude---(arcade-feel)
       // claude---(arcade-regras) o modo Arcade: hp, dano, atração; os atributos por bey entram por rodada (atributos-rodada.ts)
       hp: a.vida ? resolver(a.vida.hp, 'arcade.vida.hp', dados.tuning) : null,

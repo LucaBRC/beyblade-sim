@@ -2,12 +2,13 @@
 // O cambaleio e o "duro" do arcade, bey a bey: contra o Flame Libra no BB-10, 4 sementes, 8 s, a cada 10 ticks com
 // giro > 250 rad/s. Mede a nutação (ângulo eixo × L̂), a inclinação do eixo, a velocidade horizontal e o raio do centro.
 // Configurações: fisica (sem arcade), arcade com o amortecimento do eixo em 0 e o do tuning (ou --k K).
-//   node src/tools/diag/cambaleio/folga.ts [--k 100] [--sementes 4]
+//   node src/tools/diag/cambaleio/folga.ts [--k 100] [--folga GRAUS] [--sementes 4]   (--folga: o toggle; 0 = sem folga, como antes)
 import { carregarDadosNode } from '../../node/carregar-dados.ts';
 import { compilarArcade, comArcade } from '../../../content/compilar-arcade.ts';
 import { compilarBey } from '../../../content/compilar-bey.ts';
 import { criarContexto } from '../../visao/batalha.ts';
 import { lancamento, perturbar } from '../../bancada/lancamentos.ts';
+import { sen } from '../../../core/trig/index.ts';
 import { criarPrng } from '../../../core/prng.ts';
 import { criarMundo, enfileirar, passo, DT } from '../../../sim/mundo.ts';
 import { eixo, giro } from '../../../sim/corpo.ts';
@@ -26,10 +27,11 @@ const dados = await carregarDadosNode();
 const ctx = criarContexto(dados);
 const base = compilarArcade(dados);
 const kTuning = base.regras.amortecimento ?? 0;
+const folga = Number(opcao('folga') ?? 0), senFolga = folga > 0 ? sen(folga * Math.PI / 180) : 0;
 const CONFIGS: [string, RegrasArcade | null][] = [
   ['fisica', null],
-  ['arcade k0', { ...base.regras, amortecimento: 0 }],
-  [`arcade k${opcao('k') ?? kTuning}`, { ...base.regras, amortecimento: Number(opcao('k') ?? kTuning) }],
+  ['arcade k0', { ...base.regras, amortecimento: 0, senFolga: 0 }],
+  [`arcade k${opcao('k') ?? kTuning} folga${folga}°`, { ...base.regras, amortecimento: Number(opcao('k') ?? kTuning), senFolga }],
 ];
 
 const p = (xs: number[], q: number): string => (xs.length ? percentil([...xs].sort((a, b) => a - b), q) : NaN).toFixed(2);

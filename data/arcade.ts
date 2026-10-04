@@ -55,6 +55,10 @@ export default {
     // (Storm 105RF e Galaxy W105R2F, 6 sementes, giro > 350 rad/s): ângulo eixo × L p50 3,2° / 4,1° sem; 0,3° / 0,2° com
     // 30; 0,1° / 0,1° com 100; 0,0° / 0,1° com 300. Pedido dele (04-10-2026): "os dois pegasus cambaleiam".
     amortecimento: faixa(0, 300, fonte('design', 'arcade: o bey não cambaleia (pedido dele em 04-10-2026)', 'medida: ângulo eixo × L p50 3,2° → 0,1° com 100 (Storm 105RF, BB-10)')),
+    // claude---(cambaleio-folga) TOGGLE em teste do dono (04-10-2026), em graus: o amortecimento só age no excesso acima dessa
+    // folga de cambaleio (ângulo eixo × L). 0 = desligado, como antes (age sempre). Ideia dele: "o jogo identificasse o
+    // cambaleio e aplicasse uma força contrária". Medido (diag/cambaleio/folga.ts): com 1°, cambaleio p90 3,5–4,8° → 1,0–1,6°.
+    folga: faixa(0, 3, fonte('design', 'toggle em teste do dono (04-10-2026): 0 = desligado, como antes; 1° = só tira o cambaleio grande', 'medida: cambaleio p90 3,5–4,8° → 1,0–1,6° com 1° (diag/cambaleio/folga.ts)')),
   },
   ponta: {
     // Quanto a ponta agarra o chão para andar (multiplica o atrito de translação da ponta; o atrito de giro dela fica).

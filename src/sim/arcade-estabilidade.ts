@@ -69,21 +69,25 @@ export function firmar(c: Corpo, f: number, dt: number): void {
 // claude---(cambaleio-folga) o dono (04-10-2026): com o alinhamento sempre ligado "os outros beyblades ficaram meio duros" e
 // a ideia dele: "o jogo identificasse o cambaleio e aplicasse uma força contrária de propósito pra fazer o beyblade
 // voltar". Medido (diag/cambaleio/folga.ts, contra o Flame Libra): com 100/s sempre, o L-Drago Destroy ia de 0,21 a 0,77 m/s
-// e grudava na borda. Agora a regra só age no EXCESSO acima de uma folga de cambaleio (SEN_FOLGA): abaixo dela, a física
-// livre; acima, gira o eixo para o L só o quanto passou, à taxa k. O L continua fixo e a energia só cai (atrito interno).
-/** sen da folga de cambaleio (ângulo eixo × L) abaixo da qual a regra não age: 1° (literal; a sim não usa trigonometria). */
-export const SEN_FOLGA = 0.01745240643728351;
+// e grudava na borda. Opção (toggle `arcade.estabilidade.folga`, graus; 0 = desligada, como antes): a regra só age no EXCESSO
+// acima de uma folga de cambaleio: abaixo dela, a física livre; acima, gira o eixo para o L só o quanto passou, à taxa k.
+// O L continua fixo e a energia só cai (atrito interno).
 
-/** Gira o corpo, por um passo, para trazer o eixo até a folga do L (SEN_FOLGA) à taxa k (1/s). O L não muda. */
-export function alinhar(c: Corpo, k: number, dt: number, senFolga = SEN_FOLGA): void {
+/** Gira o corpo, por um passo, para trazer o eixo ao L à taxa k (1/s); com senFolga > 0, só até essa folga (sen do ângulo). O L não muda. */
+export function alinhar(c: Corpo, k: number, dt: number, senFolga = 0): void {
   const n = len(c.L);
   if (n === 0) return;
   const s = dot(eixo(c), c.L) >= 0 ? 1 : -1; // giro esquerdo: o L aponta contra o eixo; alinhar ao −L̂
   const Lh = scale(c.L, s / n), e = eixo(c), d = dot(e, Lh);
   if (d >= 1 - 1e-15 || d <= -1 + 1e-9) return; // já alinhado (ou oposto: não acontece com o sinal acima)
-  const ax = cross(e, Lh), sen = len(ax);
-  if (sen <= senFolga) return; // claude---(cambaleio-folga) dentro da folga: a física decide
-  const a = Math.min(1, k * dt) * (sen - senFolga) / sen, m = a / (1 + d); // só o excesso
+  const ax = cross(e, Lh);
+  let a = Math.min(1, k * dt);
+  if (senFolga > 0) { // claude---(cambaleio-folga)
+    const sen = len(ax);
+    if (sen <= senFolga) return; // dentro da folga: a física decide
+    a = a * (sen - senFolga) / sen; // só o excesso
+  }
+  const m = a / (1 + d);
   c.q = normalize(mul(normalize({ x: ax.x * m, y: ax.y * m, z: ax.z * m, w: 1 }), c.q));
 }
 
@@ -93,6 +97,6 @@ export function firmarEixos(corpos: readonly Corpo[], regras: RegrasArcade, dt: 
   if ((f === null || f === 0) && (k === null || k === 0)) return;
   for (const c of corpos) if (c.ativo) {
     if (f !== null && f !== 0) firmar(c, f, dt);
-    if (k !== null && k !== 0) alinhar(c, k, dt); // claude---(firmeza-eixo)
+    if (k !== null && k !== 0) alinhar(c, k, dt, regras.senFolga ?? 0); // claude---(firmeza-eixo) claude---(cambaleio-folga)
   }
 }
