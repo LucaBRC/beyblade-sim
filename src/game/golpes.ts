@@ -53,6 +53,7 @@ export function comandosDoGolpe(golpe: NomeGolpe, lado: Lado, foto: Foto, p: Par
     giroPonta: golpe === 'desvio' ? d.giroPonta : 1,
     devolve: golpe === 'bloqueio' ? b.devolve : 0, perfeitoTicks: golpe === 'bloqueio' ? ticks(b.perfeitoS) : 0, perfeitoMult: golpe === 'bloqueio' ? b.perfeitoMult : 1,
     ateContato: golpe === 'investida',
+    ...(golpe === 'investida' && p.investida.tetoChoque !== 1 ? { teto: p.investida.tetoChoque } : {}), // claude---(golpes-patch) a estocada passa do teto do choque
   };
   return [janela, impulso];
 }

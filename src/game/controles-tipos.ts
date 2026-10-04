@@ -32,7 +32,7 @@ export interface Foto {
 
 export interface ParamsControles {
   readonly barra: { readonly inicial: number; readonly enchePorSegundo: number; readonly porBatida: number };
-  readonly investida: { readonly custo: number; readonly duracao: number; readonly impulso: number; readonly custoGiro: number; readonly ataque: number; readonly defesa: number; readonly previsao: number; readonly puxada: number; readonly ligado: number;
+  readonly investida: { readonly custo: number; readonly duracao: number; readonly impulso: number; readonly custoGiro: number; readonly ataque: number; readonly defesa: number; readonly previsao: number; readonly puxada: number; readonly ligado: number; readonly tetoChoque: number; // claude---(golpes-patch)
     // claude---(controles-manuais) as fases (investida.ts): preparação, estocada (`duracao`), recuperação
     readonly preparacaoS: number; readonly recuperacaoS: number; readonly recuperacaoErroS: number; readonly recuperacaoAtrito: number; readonly recuperacaoDefesa: number; readonly recuperacaoErroDefesa: number;
   };

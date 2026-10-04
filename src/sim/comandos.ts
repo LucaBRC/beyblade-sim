@@ -72,6 +72,9 @@ export interface ComandoGolpe {
   readonly perfeitoMult: number;
   /** a janela acaba quando a 1ª sequência de choque do corpo termina (a estocada da Investida) */
   readonly ateContato: boolean;
+  /** claude---(golpes-patch) multiplica o teto de força do choque arcade nos pares deste corpo durante a janela (a estocada da Investida
+   *  passa do teto de 45 N); ausente = 1 */
+  readonly teto?: number;
 }
 
 export type Comando = ComandoLancar | ComandoImpulso | ComandoGolpe; // claude---(controles-manuais)

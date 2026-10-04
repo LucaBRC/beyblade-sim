@@ -124,7 +124,9 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
         if (emitir) rotulos[contatos.length - 1] = { par: 'bey-bey', materiais: p.materiais };
       }
       marcarParMacio(contatos, inicio); // claude---(f2b-ligar)
-      limitarChoque(contatos, inicio, m.arcade ?? SEM_ARCADE, dt); // claude---(arcade-choque) sem regras, não faz nada
+      const g = m.estadoArcade?.golpes; // claude---(golpes-patch) a estocada da Investida passa do teto (o maior dos dois lados)
+      const tetoGolpe = g?.usou ? Math.max(fatoresDe(g, i, m.tick ?? 0).teto, fatoresDe(g, j, m.tick ?? 0).teto) : 1;
+      limitarChoque(contatos, inicio, m.arcade ?? SEM_ARCADE, dt, tetoGolpe); // claude---(arcade-choque) sem regras, não faz nada
       const par = { chave: i * n + j, i, j, inicio, fim: contatos.length, materiais: pontos.map((p) => p.materiais) };
       pares.push(par);
       grupos.push(par);

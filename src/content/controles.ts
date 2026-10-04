@@ -8,7 +8,7 @@ import { esquemaFaixa } from './esquemas.ts';
 /** Os campos de cada grupo (a chave do tuning é `controles.<grupo>.<campo>`). */
 export const CAMPOS_CONTROLES = {
   barra: ['inicial', 'enchePorSegundo', 'porBatida'],
-  investida: ['custo', 'duracao', 'impulso', 'custoGiro', 'ataque', 'defesa', 'previsao', 'puxada', 'ligado', 'preparacaoS', 'recuperacaoS', 'recuperacaoErroS', 'recuperacaoAtrito', 'recuperacaoDefesa', 'recuperacaoErroDefesa'],
+  investida: ['custo', 'duracao', 'impulso', 'custoGiro', 'ataque', 'defesa', 'previsao', 'puxada', 'ligado', 'preparacaoS', 'recuperacaoS', 'recuperacaoErroS', 'recuperacaoAtrito', 'recuperacaoDefesa', 'recuperacaoErroDefesa', 'tetoChoque'], // claude---(golpes-patch) tetoChoque
   bloqueio: ['custo', 'duracao', 'custoGiro', 'ataque', 'defesa', 'coice', 'atrito', 'devolve', 'perfeitoS', 'perfeitoMult', 'ligado'], // claude---(gameplay-v2) ligado
   desvio: ['custo', 'duracao', 'impulso', 'velocidadeMax', 'afastar', 'bordaFracao', 'puxadaCentro', 'ataque', 'defesa', 'coice', 'atrito', 'giroPonta', 'ligado'],
   cpu: ['cadencia', 'alcance', 'perdendo', 'pBloqueio', 'erroLeitura', 'cedeS', 'ligado'],

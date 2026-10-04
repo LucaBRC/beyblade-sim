@@ -2,8 +2,8 @@
 // Valores de partida dos golpes manuais (data/controles.ts): o beyblade-arena em SI (o painel F1 salva aqui). Precisam estar dentro
 // das faixas de data/controles.ts. Sem estas chaves, o meio da faixa.
 export default {
-  'controles.barra.inicial': 0.5,
-  'controles.barra.enchePorSegundo': 0.2,
+  'controles.barra.inicial': 0.7, // claude---(golpes-patch) 04-10: o dono não via o golpe
+  'controles.barra.enchePorSegundo': 0.3, // claude---(golpes-patch) 04-10: o dono não via o golpe
   'controles.barra.porBatida': 0.11,
   'controles.investida.ligado': 0, // claude---(gameplay-v2) toggle em teste: desligado até o dono aprovar
   'controles.investida.custo': 1,
@@ -14,10 +14,11 @@ export default {
   'controles.investida.recuperacaoAtrito': 0.5,
   'controles.investida.recuperacaoDefesa': 0.85,
   'controles.investida.recuperacaoErroDefesa': 0.6,
-  'controles.investida.impulso': 0.25, // m/s
+  'controles.investida.impulso': 0.7, // claude---(golpes-patch) 04-10: o dono não via o golpe
   'controles.investida.custoGiro': 0.01,
-  'controles.investida.ataque': 1, // a força vem do impulso (plano v2 §6); o multiplicador só se a medida pedir
+  'controles.investida.ataque': 1.3, // claude---(golpes-patch) 04-10: o dono não via o golpe
   'controles.investida.defesa': 1, // a exposição está na recuperação
+  'controles.investida.tetoChoque': 3, // claude---(golpes-patch) a estocada passa do teto de 45 N (×3 = 135 N)
   'controles.investida.previsao': 0.3, // s
   'controles.investida.puxada': 0.55,
   'controles.bloqueio.ligado': 0, // claude---(gameplay-v2) só a Investida no começo
@@ -25,17 +26,17 @@ export default {
   'controles.bloqueio.duracao': 2, // s
   'controles.bloqueio.custoGiro': 0.04,
   'controles.bloqueio.ataque': 0.35,
-  'controles.bloqueio.defesa': 2.4,
-  'controles.bloqueio.coice': 0.35,
-  'controles.bloqueio.atrito': 2.2,
+  'controles.bloqueio.defesa': 3, // claude---(golpes-patch) 04-10: o dono não via o golpe
+  'controles.bloqueio.coice': 0.15, // claude---(golpes-patch) 04-10: o dono não via o golpe
+  'controles.bloqueio.atrito': 4, // claude---(golpes-patch) 04-10: o dono não via o golpe
   'controles.bloqueio.devolve': 1.35,
   'controles.bloqueio.perfeitoS': 0.3, // s
   'controles.bloqueio.perfeitoMult': 2.2,
   'controles.desvio.ligado': 0, // claude---(gameplay-v2)
   'controles.desvio.custo': 0.45,
   'controles.desvio.duracao': 1.6, // s
-  'controles.desvio.impulso': 0.35, // m/s
-  'controles.desvio.velocidadeMax': 0.78, // m/s
+  'controles.desvio.impulso': 0.7, // claude---(golpes-patch) 04-10: o dono não via o golpe
+  'controles.desvio.velocidadeMax': 1.2, // claude---(golpes-patch) 04-10: o dono não via o golpe
   'controles.desvio.afastar': 0.6,
   'controles.desvio.bordaFracao': 0.72,
   'controles.desvio.puxadaCentro': 0.55,

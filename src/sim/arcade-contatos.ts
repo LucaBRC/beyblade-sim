@@ -11,9 +11,9 @@ import { fatoresDe, NEUTRO, type EstadoGolpes } from './arcade-golpes.ts'; // cl
 
 /** Força do choque: os pontos do par [inicio, fim da lista) dividem um orçamento de F·dt no passo (o objeto `tetoPar`
  * é o mesmo para todos; cada ponto só pega o que os outros deixaram, na passada normal de impulsos.ts). */
-export function limitarChoque(contatos: ContatoImpulso[], inicio: number, regras: RegrasArcade, dt: number): void {
+export function limitarChoque(contatos: ContatoImpulso[], inicio: number, regras: RegrasArcade, dt: number, golpe = 1): void { // claude---(golpes-patch) golpe: o maior `teto` das janelas do par
   if (regras.forcaChoque === null || contatos.length <= inicio) return;
-  const tetoPar = { teto: regras.forcaChoque * dt };
+  const tetoPar = { teto: regras.forcaChoque * golpe * dt };
   for (let i = inicio; i < contatos.length; i++) contatos[i] = { ...(contatos[i] as ContatoImpulso), tetoPar };
 }
 
