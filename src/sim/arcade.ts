@@ -30,6 +30,8 @@ export interface RegrasArcade {
   readonly amortecimento: number | null;
   /** claude---(cambaleio-folga) sen da folga (ângulo eixo × L) abaixo da qual o amortecimento não age; null ou 0 = sem folga (age sempre, como antes) */
   readonly senFolga?: number | null; // opcional: os replays gravados antes não têm o campo
+  /** claude---(ganho-giro) true: a devolução do giro bey × bey só vale até a energia do par voltar à de antes do solver (arcade-conservar.ts); ausente ou false = como antes */
+  readonly conservarEnergia?: boolean; // opcional: os replays gravados antes não têm o campo
   /** claude---(arcade-feel) multiplica o limite do atrito de translação da ponta no chão (1 = a física); null = 1 */
   readonly tracaoPonta: number | null;
   // claude---(arcade-regras) o modo Arcade (spec docs/superpowers/specs/2026-10-03-modo-arcade-design.md); onde: arcade-jogo.ts
@@ -120,12 +122,13 @@ export const perdaPassiva = (r: RegrasArcade, i: number): number => 1 / ((r.hp ?
 /** Os números das regras que entram no hash; vazio sem regras (os hashes da física pura não mudam). */
 export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcade-feel) firmeza, tracaoPonta
   const n = [r.forcaChoque, r.giroPonta, r.giroPancada, r.firmeza, r.tracaoPonta, r.hp, r.danoEscala, r.danoTeto, r.danoRampa, r.atracao]; // claude---(arcade-regras)
-  if (n.every((x) => x === null) && r.corpos === null && r.amortecimento === null && r.imaCentro === null) return []; // claude---(ima-centro)
+  if (n.every((x) => x === null) && r.corpos === null && r.amortecimento === null && r.imaCentro === null && !r.conservarEnergia) return []; // claude---(ganho-giro) conservarEnergia // claude---(ima-centro)
   const base = [...n.map((x) => x ?? -1), ...(r.corpos ?? []).flatMap((a) => [a.atk, a.def, a.sta])]; // claude---(arcade-regras) atributos por corpo
   // claude---(firmeza-eixo) o amortecimento só entra quando ligado (marcado com −2 antes do valor): os hashes de antes não mudam
   const comAmort = r.amortecimento === null ? base : [...base, -2, r.amortecimento];
   // claude---(cambaleio-folga) a folga só entra quando ligada (marcada com −3): com 0 ou null o hash é o de antes
   const comFolga = !r.senFolga ? comAmort : [...comAmort, -3, r.senFolga];
   const ima = r.imaCentro; // claude---(ima-centro) idem, marcado com −4 e os 3 números
-  return ima === null ? comFolga : [...comFolga, -4, ima.aceleracao, ima.inicio, ima.vReferencia];
+  const comIma = ima === null ? comFolga : [...comFolga, -4, ima.aceleracao, ima.inicio, ima.vReferencia];
+  return r.conservarEnergia ? [...comIma, -5, 1] : comIma; // claude---(ganho-giro) marcado com −5; desligado, o hash é o de antes
 };

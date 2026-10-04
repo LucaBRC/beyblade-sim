@@ -7,6 +7,7 @@ import type { Corpo } from './corpo.ts';
 import { eixo } from './corpo.ts';
 import type { ContatoImpulso, GanchosLaco } from './impulsos.ts';
 import { perdaPassiva, type RegrasArcade } from './arcade.ts'; // claude---(arcade-regras) perdaPassiva
+import { energiaTotal, limitarDevolucao } from './arcade-conservar.ts'; // claude---(ganho-giro)
 import { fatoresDe, NEUTRO, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)
 
 /** Força do choque: os pontos do par [inicio, fim da lista) dividem um orçamento de F·dt no passo (o objeto `tetoPar`
@@ -51,15 +52,25 @@ export function ganchosDeGiro(regras: RegrasArcade, corpos: readonly Corpo[] = [
     const a = at?.[corpos.indexOf(outro)], d = at?.[corpos.indexOf(c)]; // claude---(controles-manuais) o ATK e a DEF do golpe
     return Math.min(1, ((pancada ?? 1) * (a?.atk ?? 1) * fator(outro).ataque) / ((d?.def ?? 1) * fator(c).defesa));
   };
+  const conservar = regras.conservarEnergia === true; // claude---(ganho-giro) toggle (arcade.giro.conservar): este gancho nasce antes do solver, então a energia de agora é a de ANTES dele
+  const orcamento = conservar ? energiaTotal(corpos) : 0;
+  const aplicar = (p: Parameters<NonNullable<GanchosLaco['depois']>>[0][number]): void => {
+    const k = p.k, fator = k.b ? batida(k.a, k.b) : k.contensou ? ponta(k.a) : null;
+    if (fator === null || (p.jn === 0 && p.js === 0)) return;
+    const J = add(scale(k.normal, p.jn), add(scale(p.t1, p.j1), scale(p.t2, p.j2)));
+    devolver(k.a, add(cross(p.rA, J), scale(k.normal, p.js)), fator);
+    if (k.b) devolver(k.b, scale(add(cross(p.rB, J), scale(k.normal, p.js)), -1), batida(k.b, k.a) as number); // claude---(arcade-regras)
+  };
   return {
     depois: (ps) => {
-      for (const p of ps) {
-        const k = p.k, fator = k.b ? batida(k.a, k.b) : k.contensou ? ponta(k.a) : null;
-        if (fator === null || (p.jn === 0 && p.js === 0)) continue;
-        const J = add(scale(k.normal, p.jn), add(scale(p.t1, p.j1), scale(p.t2, p.j2)));
-        devolver(k.a, add(cross(p.rA, J), scale(k.normal, p.js)), fator);
-        if (k.b) devolver(k.b, scale(add(cross(p.rB, J), scale(k.normal, p.js)), -1), batida(k.b, k.a) as number); // claude---(arcade-regras)
+      if (conservar) { // claude---(ganho-giro) a ponta devolve como sempre; a batida só até a energia voltar à de antes do solver
+        for (const p of ps) if (!p.k.b) aplicar(p);
+        const antes = corpos.map((c) => c.L);
+        for (const p of ps) if (p.k.b) aplicar(p);
+        if (ps.some((p) => p.k.b)) limitarDevolucao(corpos, antes, orcamento);
+        return;
       }
+      for (const p of ps) aplicar(p);
     },
   };
 }
