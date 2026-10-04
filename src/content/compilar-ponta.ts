@@ -37,5 +37,7 @@ function baseDaPonta(
     // claude---(content-1b) eixo interno só vale na ponta solta; sem dado, 0
     atritoInterno: t.solta && t.atritoInterno ? resolver(t.atritoInterno, ch('atritoInterno'), tuning) : 0,
     raioInterno: t.solta && t.raioInterno ? resolver(t.raioInterno, ch('raioInterno'), tuning) : 0,
+    // claude---(wd-crista) toggle de física (0/1, limiar 0,5): só a bola usa; desligado o campo nem existe (spec e hash iguais)
+    ...(t.forma === 'bola' && fisica.contatoBolaExato && resolver(fisica.contatoBolaExato, 'fisica.contatoBolaExato', tuning) > 0.5 ? { contatoExato: true } : {}),
   };
 }
