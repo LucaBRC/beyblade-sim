@@ -14,6 +14,7 @@ import { compilarMesa } from '../../content/compilar-mesa.ts'; // claude---(pos-
 import type { Mesa } from '../../sim/mesa.ts';
 import type { Vec3 } from '../../core/vec3.ts';
 import { resultadoDaRodada } from '../../game/placar.ts';
+import { pontoDeReserva } from './choque-ponto.ts'; // claude---(debug-c)
 import type { ResultadoRodada } from '../../game/placar.ts';
 import type { Arena } from '../../sim/arena.ts';
 import type { BeySpec, Material } from '../../sim/bey-spec.ts';
@@ -101,8 +102,10 @@ export function avancar(r: Rodada, ctx: Contexto): Choque[] {
   const choques: Choque[] = [];
   for (const f of fatos) {
     if (f.tipo !== 'choque') continue;
-    const k = contatoEntreBeys(mundo.corpos[f.a]!, mundo.corpos[f.b]!, mundo.materiais, DT);
-    if (k) choques.push({ ponto: k.contato.ponto, normal: k.contato.normal, tick: f.tick, impulso: f.impulsoLivre ?? f.impulso, materiais: f.materiais, a: f.a, b: f.b }); // claude---(vfx)
+    const ca = mundo.corpos[f.a]!, cb = mundo.corpos[f.b]!;
+    const k = contatoEntreBeys(ca, cb, mundo.materiais, DT);
+    const onde = k ? k.contato : pontoDeReserva(ca, cb); // claude---(debug-c) sem contato depois do passo o choque não some
+    choques.push({ ponto: onde.ponto, normal: onde.normal, tick: f.tick, impulso: f.impulsoLivre ?? f.impulso, materiais: f.materiais, a: f.a, b: f.b }); // claude---(vfx)
   }
   if (ctx.dados.regras && !r.resultado) r.resultado = resultadoDaRodada(r.fatos, ctx.dados.regras); // claude---(pos-rodada) registrado uma vez
   return choques;

@@ -54,3 +54,8 @@ não valem como medida do passo real (medido numa árvore com só `.md` alterado
   a distribuição dos choques na batalha COM a camada arcade, pelo `novaRodada`/`avancar` da visão; um registro por choque (impulso livre e com teto)
   para juntar os lotes e fundir as rajadas. `folhas/`: Edge headless por CDP (`cdp.ts`; o Chromium do Playwright falha aqui), `capturar.ts` salva as
   folhas da demo das direções de VFX e `custo.ts` mede a GPU de cada direção (pega o cadeado da fila). Suba antes `npx vite --port 5182 --strictPort`.
+- <!-- claude---(impacto-arena) --> `impacto/`: `capturar.ts` grava quadros da batalha de verdade (glb, sim, look de impacto) num relógio virtual
+  (rAF e `performance.now` trocados: 60 fps exatos, quadro a quadro) e esconde os marcadores de contato; `custo.ts` mede a GPU do `Vfx.render`
+  alternando look antigo × impacto × impacto com impactos de teste, pela fila. Vite em `--port 5191 --strictPort`; Edge com perfil próprio
+  (`edge-impacto`: `folhas/cdp.ts` ganhou o parâmetro `perfil` e só fecha o Edge headless daquele perfil).
+

@@ -24,7 +24,7 @@ export default tip({
     contornoAcimaDe: mm(4.0, fonte('stl', 'bo-f-s-estado-s--plastico.stl', 'o nariz vai a r 3,64 mm até y 4 (a S e o anel embaixo); de 4 a 5 mm r 4,87–5,26, e o corpo largo começa em y 5 (r 7,9)')),
   },
   troca: {
-    abaixoDe: faixaRpm(2000, 3000, fonte('design', 'sem número publicado; o F:S é o espelho do F:D (Fandom), que troca a 2500 rpm por decisão do dono (03-10-2026)',
+    abaixoDe: faixaRpm(800, 1200, fonte('design', 'sem número publicado; decisão do dono (03-10-2026, noite): a S só sai lá pelos 1000 rpm, 2500 era cedo demais e deixava o L-Drago Destroy fraco', // claude---(debug-c)
       'Fandom: "As spin rotation decreases, the Spike tip ejects"; o lançador dá 4000–5500 rpm')),
     ponta: {
       forma: 'afiada',
