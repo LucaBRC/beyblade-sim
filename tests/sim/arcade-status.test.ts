@@ -11,6 +11,7 @@ import { coiceStatus, marchar, razaoDano, V_TETO } from '../../src/sim/arcade-st
 import { criarChaoPlano } from '../../src/sim/chao.ts';
 import { criarMundo, enfileirar, hashMundo, passo, DT } from '../../src/sim/mundo.ts';
 import { choqueControlado } from './arcade-dano-cena.ts';
+import { rodarReplay, type Replay } from '../../src/tools/replay.ts';
 
 const dados = await carregarDadosNode();
 const P = 'storm-pegasus-105rf', L = 'flame-libra-t125es';
@@ -108,5 +109,23 @@ describe('status: SPD pela ponta e a marcha', () => {
   it('o hash do mundo com o modelo é determinístico', () => {
     const rodar = () => { const m = criarMundo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 3, arcade: { statusModelo: 2, corpos: [{ atk: 1, def: 1, sta: 1, spd: 1.4, pas: 1 }] } }); enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0.1, direcao: 0, velocidade: 0.5, omega: 500, alturaQueda: 0.05, fase: 0 } }); for (let i = 0; i < 200; i++) passo(m); return hashMundo(m); };
     expect(rodar()).toBe(rodar());
+  });
+});
+
+describe('status: replay com o modelo', () => {
+  it('um replay gravado com o modelo 2 (o ArcadeDaBatalha vai no JSON, com statusModelo, spd e pas) roda de novo com os mesmos hashes', () => {
+    const arcade = arcadeDaRodada(dados, comModelo(2), [P, L]);
+    const lanc = { z: 0, inclinacao: 0.1, direcao: 0, omega: 500, alturaQueda: 0.02, fase: 0 };
+    const base: Omit<Replay, 'hashes'> = {
+      beys: [P, L], estadio: 'bb10', semente: 5, ticks: 600, arcade,
+      comandos: [{ tick: 0, tipo: 'lancar', corpo: 0, params: { ...lanc, x: -0.05, velocidade: 0.8 } }, { tick: 0, tipo: 'lancar', corpo: 1, params: { ...lanc, x: 0.05, velocidade: 0.3 } }],
+    };
+    const gravado = JSON.parse(JSON.stringify(base)) as Omit<Replay, 'hashes'>; // o que o arquivo do replay guarda
+    expect(gravado.arcade!.regras.statusModelo).toBe(2);
+    expect(gravado.arcade!.regras.corpos![0]!.spd).toBeGreaterThan(1);
+    const a = rodarReplay(base, dados), b = rodarReplay(gravado, dados);
+    expect(b).toEqual(a);
+    const sem = rodarReplay({ ...base, arcade: arcadeDaRodada(dados, comModelo(0), [P, L]) }, dados);
+    expect(sem[sem.length - 1]!.hash).not.toBe(a[a.length - 1]!.hash); // o modelo muda o jogo (e o hash)
   });
 });

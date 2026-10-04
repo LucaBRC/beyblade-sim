@@ -16,7 +16,7 @@ entregue como protótipo atrás do toggle `arcade.status.modelo` (0 = hoje, 1 e 
 | solução | em uma linha | prototipada | efeito medido (6 sementes, 46 pares) |
 |---|---|---|---|
 | 1 razão única | ATK/DEF contados uma vez (dano + recuo √ρ), STA só pelo ajuste, SPD pela ponta | sim | 100–0 54% → 48%; desvio dos tipos 13% → 11% |
-| **2 parcela do impulso** | ρ ∈ (0, 2), vida = STA × mediana, ATK sem ponta, SPD pela ponta | **sim** | 100–0 54% → 48%; desvio dos tipos 13% → **7%**; duração 15,0 → 16,2 s |
+| **2 parcela do impulso** | ρ ∈ (0, 2), vida = STA × mediana, ATK sem ponta, SPD pela ponta | **sim** | 100–0 54% → 48%; desvio dos tipos 13% → 7% (no piso do ruído, §5); duração 15,0 → 16,2 s |
 | 3 tipo + vantagem | base do tipo (orçamento 3,15), ρ × V(tipo) explícito | não | — |
 | 4 massa efetiva | status viram massa/inércia no solver | não | — |
 
@@ -25,8 +25,10 @@ O que descobri (seção 2 e 5, com os comandos na 7):
   1,4× (modelo 1) e 1,1× (modelo 2): **a aceitação "o Libra perde ≥ 2×" da spec só vale hoje por causa dela**. A STA entra ao quadrado:
   a vida física tem razão 1,84 entre extremos; vida × STA, 4,90.
 - **SPD pela ponta**: o braço de contato (raio do apoio; raio·sen 10° em bola e afiada) correlaciona **0,95** com a velocidade medida de 46 beys sozinhos.
-- **Nenhum dos dois protótipos conserta os 100–0** (54% → 48%, dentro do ruído), e neutralizar a DEF de todos também não (61% → 52%): o
-  desbalanceamento vem sobretudo da física (massa, ponta, contorno), não da camada de status. O modelo 2 só equilibra os tipos.
+- **Nenhum dos dois protótipos conserta os 100–0** (54% → 48%, dentro do ruído), e neutralizar só a DEF de todos também não os tira (61% →
+  52%; o espalhamento das taxas cai de 32% para 27%). **Hipótese, não medida:** o resto do desbalanceamento vem da física (massa, ponta,
+  contorno) ou de ATK e STA; o controle que separa isso (ATK = DEF = STA = 1) não foi rodado. O modelo 2 aproxima os tipos, mas a diferença
+  para o modelo 1 e para hoje está no limite do ruído (§5).
 - **O triângulo não nasce dos status** (ataque ≥ todos em todos os modelos). O brief e a spec v2 escrevem sentidos opostos do ciclo.
 - Custo: ~71 min de CPU de medida (acima das 20–30 do brief; o exemplo do brief custaria mais).
 
@@ -57,7 +59,7 @@ empurrão de 0,2 do tipo oficial.
    `docs/medidas/confrontos-2026-10-04.md`, preset arcade, 46 beys): DEF 0,62; massa 0,57; ATK 0,43; vida física 0,19; STA 0,11.
    DEF mediana 1,20 contra ATK mediana 0,94: só 34% dos pares ordenados têm ATK > DEF, então ρ médio é 0,93 e o dano vem do
    bey pesado. Blitz Striker (ATK 1,25, DEF 1,18) e Twisted Tempo (DEF 1,60, STA 1,47) lideram; Flame Libra (ATK 0,60, DEF 0,64)
-   e Dark Wolf (0,68, 0,66) ficam no fundo: o par ATK/DEF baixo não tem como ganhar nada.
+   e Dark Wolf (0,68, 0,66) ficam no fundo: o par ATK/DEF baixo fica no fundo.
 4. **Os status não se compensam.** Correlação entre atributos no catálogo: DEF × STA 0,11; ATK × DEF −0,10; ATK × STA −0,49.
    Por tipo (média): ataque 1,20/0,94/0,98 (62% de vitórias hoje), defesa 0,81/1,37/0,98 (56%), equilíbrio 0,93/1,15/1,15 (59%),
    stamina 0,72/1,03/1,36 (45%). O tipo stamina é o único abaixo de 50%: STA 1,36 não paga a DEF e o ATK baixos.
@@ -114,7 +116,7 @@ e o do forte diminui até 40%, então os leves voam mais para a borda. Beys ráp
 Rock de bola pequena e as afiadas ficam presas ao centro (como já ficam).
 
 **(e) Riscos.** Dupla contagem: removida na batida, mas ATK × SPD ainda compartilham a ponta. Dominância: ρ ilimitada (2,67 no
-extremo): DEF alta continua sendo o melhor atributo, a medida abaixo mostra quanto. Replay/hash: `statusModelo` entra no hash com
+extremo): DEF alta continua sendo o atributo que mais acompanha as vitórias hoje (correlação 0,62, seção 2); o controle DEF = 1 (seção 5) mostra que ela sozinha não explica o domínio. Replay/hash: um replay gravado em JSON com o modelo roda com os mesmos hashes (teste); `statusModelo` entra no hash com
 marcador −9 só quando ≠ 0; replays antigos intactos (modelo 0 = bit a bit, testado). Aceitação da spec (Libra ≥ 2×): cai para
 1,4×; para voltar a 2× é preciso escalaDano ≈ 2000 (4×), o que encurta a rodada (a spec já viu 800 dar rodada de 6–7 s).
 
@@ -140,13 +142,13 @@ o dono lê "STA 1,3 = 30% mais giro" e o ajuste dele age direto. SPD como na sol
 ataque agora é só dentes de roda, então vira mais um "tipo de peça" que um tipo de ponta; a ponta (SPD) decide quem chega
 primeiro, o que é o que a spec v2 pede ("o triângulo nasce de distância, direção e tempo, não de multiplicadores").
 
-**(d)** Batidas mais parelhas, duelos mais longos e menos 100–0; o fraco em ATK/DEF ainda apanha mais, mas nunca 7×. O jogador de
-stamina sente a STA diretamente: a vida vai de 0,6× a 1,6× a mediana (era 4,9× entre extremos).
+**(d)** Batidas mais parelhas (o fraco em ATK/DEF ainda apanha mais, mas nunca 7×). Medido: duelos 8% mais longos (15,0 → 16,2 s) e +8 pontos de ring-out; os 100–0 ficam iguais dentro do ruído. O jogador de
+stamina sente a STA diretamente: a vida passiva vai de 0,6× a 1,6× a mediana (razão 2,7 entre extremos; hoje 4,9).
 
 **(e)** Dupla contagem: removida (ponta só no SPD, STA uma vez, ATK/DEF uma vez). Dominância: limitada em ρ, mas a STA agora
 estica a vida de 1,84× (física) para 2,67× (STA 0,6–1,6): é intencional (o dono quer ver STA), mas exige conferir o teto de
-tempo. Risco novo: o ATK novo (dentes) tem mediana baixa (0,025 → ATK 0,82), logo ρ < 1 para a maioria e o dano total cai: a
-escalaDano precisa subir ~2× (ver medida). Aceitação (Libra ≥ 2×) **não é atingível**: o teto assintótico do modelo 2 é ~1,6× (medido: 1,26–1,32× com escalaDano 2000). A spec precisa trocar a aceitação por "o Libra perde mais" ou aceitar a razão 7× do modelo 1.
+tempo. Risco novo: o ATK novo (dentes) tem mediana baixa (0,025 → ATK 0,82), logo ρ < 1 para a maioria e o dano total pode cair: a
+escalaDano pode precisar subir (não medido; a duração média só subiu 8%). Aceitação (Libra ≥ 2×) **não é atingível**: o teto analítico do modelo 2 é ~1,6× (medido: 1,26–1,32× com escalaDano 2000). A spec precisa trocar a aceitação por "o Libra perde mais" ou aceitar a razão 7× do modelo 1.
 Hash: igual ao modelo 1 (−9, spd e pas por corpo).
 
 ### Solução 3: base pelo tipo oficial e vantagem explícita (não prototipada)
@@ -190,7 +192,7 @@ intactos" sem tocar `src/sim/impulsos.ts`.
 | ATK/DEF contados uma vez | sim | sim | sim | sim (pelo solver) |
 | STA contado uma vez | sim (só o ajuste) | sim (vida = STA × mediana) | sim | sim |
 | dominância limitada | não (ρ até 2,67) | **sim** (ρ < 2 por construção) | sim (orçamento 3,15) | não |
-| aceitação "Libra ≥ 2×" | só com escalaDano ≈ 4× | não (teto ~1,5×) | depende de V | depende |
+| aceitação "Libra ≥ 2×" | só com escalaDano ≈ 4× | não (teto ~1,6×) | depende de V | depende |
 | toca o solver | não | não | não | **sim** |
 | prototipada e medida | sim | sim | não | não |
 | risco de hash | baixo (−9) | baixo (−9) | médio (tipo no corpo) | alto |
@@ -206,12 +208,12 @@ intactos" sem tocar `src/sim/impulsos.ts`.
 | `src/content/atributos-status.ts` (novo) | SPD pela ponta, ATK sem a ponta (modelo 2), `pas` dos dois modelos |
 | `src/content/atributos-rodada.ts`, `compilar-arcade.ts`, `arcade.ts`, `parametros.ts`, `data/arcade.ts`, `data/tuning/arcade.ts` | o toggle (grupo `status.modelo`), `docs/parametros.md` regerado |
 | `src/tools/diag/arcade-status/` (novo) | `medir.ts`, `trabalhador.ts`, `duelo.ts`, `subconjunto.ts`, `comparar.ts`, `velocidade-solo.ts` |
-| `tests/sim/arcade-status.test.ts` (novo) | 11 testes: neutro bit a bit, ρ e recuo, SPD pela ponta, marcha, `pas`, hash determinístico |
+| `tests/sim/arcade-status.test.ts` (novo) | 12 testes: neutro bit a bit, ρ e recuo, SPD pela ponta, marcha, `pas`, hash determinístico, replay gravado em JSON com o modelo 2 e rodado de novo com os mesmos hashes |
 
 Desligado, nada muda: `statusModelo` não entra no objeto das regras com o toggle em 0, a conta de `perdaPassiva`, `aplicarDano` e
 `ganchosDeGiro` é a de antes (mesma expressão, bit a bit) e os replays gravados passam sem regerar. O Realista desliga o grupo `status`
-(`data/presets-arcade.ts`, `sem`). Portão: `tsc` limpo; `vitest` com 1 falha que não é daqui, `tests/tools/electron.test.ts` (o teste
-espera um caminho `D:/` do Windows e o Linux devolve `/home/…/D:/…`; falha igual sem as mudanças); a vazão (10555 ticks/s de CPU) passou. Os
+(`data/presets-arcade.ts`, `sem`). Portão: `tsc` limpo; `vitest` com 1 falha, `tests/tools/electron.test.ts` (compara um caminho `D:/` do Windows
+com o `join` do Linux, `/home/…/D:/…`; não toca em nada do Arcade); a vazão (10555 ticks/s de CPU) passou. Os
 demais, incluindo os replays e as fronteiras, passam. Constantes do protótipo no código, a mover para `data/` se o dono escolher um modelo:
 λ = 0,5 1/s, V_TETO = 1,5 m/s, recuo preso em [0,6; 1,6] (modelo 1) e [0,5; 1,8] (modelo 2), reta do SPD 0–2,9 mm, âncoras do ATK do modelo 2.
 
@@ -264,8 +266,12 @@ assim é ~3,4 pares):
 
 - **Os 100–0 quase não mexem** (25 → 22 de 46) nem o espalhamento (desvio das taxas 31% → 29% / 31%): **os dois protótipos não
   consertam o desbalanceamento**. Topo e fundo continuam os mesmos (Blitz Striker 92–100%; Grand Cetus, Flame Libra e Dark Wolf 8–18%).
-- **O modelo 2 equilibra os tipos**: o desvio médio da matriz tipo × tipo cai de 13% para 7% (modelo 1: 11%). Ataque × stamina de
-  74% para 60%; stamina × ataque de 26% para 40%. O ataque ainda é o melhor tipo em todos os confrontos, em nenhum modelo sai o ciclo.
+- **O modelo 2 aproxima os tipos, com ressalva de ruído**: o desvio médio da matriz tipo × tipo cai de 13% para 7% (modelo 1: 11%). Ataque
+  × stamina de 74% para 60%; stamina × ataque de 26% para 40%. Cada célula da matriz tem só 30–42 duelos (desvio-padrão de ~8 pontos
+  percentuais a 50%), e a média de |célula − 50%| tem um piso de ~6–7% mesmo se os tipos fossem perfeitamente iguais (mais, porque as
+  sementes de um mesmo par se correlacionam): o 7% do modelo 2 está nesse piso, o 13% de hoje está acima dele, e o modelo 1 (11%) não se
+  separa claramente de nenhum. O modelo 2 muda três regras de uma vez (ρ limitada, ATK sem ponta, STA normalizada): **a causa não está
+  isolada**. O ataque ainda é o melhor tipo em todos os confrontos, em nenhum modelo sai o ciclo.
 - **Mais ring-out, mesma duração**: ring-out de 21% para 28–29% (o recuo do bey leve; os 100–0 que acabam por ring-out sobem de 21%
   para 33–36%; os vencedores dos 100–0 se espalham: ataque 11 de 25 → 7 de 22 e 5 de 22); duração média 15,0 s → 15,1 s (modelo 1) e 16,2 s (modelo 2); duelos < 4 s: 5, 5 e 6.
 - **O SPD reanima a ponta plana veloz**: Mercury Anubis (SPD 1,60) de 31% para 38% (modelo 1) e 40% (modelo 2); Lightning L-Drago
@@ -282,10 +288,11 @@ assim é ~3,4 pares):
 | m2 (4 sem.) | 46 × 4 = 184 | 24 (52%) | 30% | 13%–94% | 6% | 6% | 16.6 s | 4 | 33% / 61% / 6% |
 | m2, DEF=1 (4 sem.) | 46 × 4 = 184 | 24 (52%) | 31% | 6%–100% | 7% | 8% | 17.0 s | 5 | 21% / 71% / 8% |
 
-Neutralizar a DEF **não** desfaz o domínio (modelo 0: 100–0 61% → 52%; modelo 2: 52% → 52%; Blitz Striker, Phantom Orion e Hades Kerbecs
-ficam em 94–100%; Grand Cetus em 6–13%). A DEF não é a origem principal do desbalanceamento, e o resto (ATK, STA e, sobretudo, a
-física: massa, ponta, contorno) não foi neutralizado: o controle que falta é ATK = DEF = STA = 1 (≈ 11 min de CPU). Não o rodei: fica como
-o 1º passo da trilha de balanceamento, porque separa "status" de "física".
+Neutralizar a DEF **não** desfaz o domínio (modelo 0: 100–0 61% → 52%, desvio-padrão das taxas 32% → 27%; modelo 2: 100–0 52% → 52%,
+desvio 30% → 31%; Blitz Striker, Phantom Orion e Hades Kerbecs ficam em 94–100%; Grand Cetus em 6–13%). Ou seja, a DEF explica parte do
+espalhamento em hoje (5 pontos), não o domínio. Ficam sem neutralizar ATK, STA e a física (massa, ponta, contorno): o controle que
+separa "status" de "física" é ATK = DEF = STA = 1 (≈ 11 min de CPU). Não o rodei; é o 1º passo da trilha de balanceamento. Dizer que a
+física é a origem do resto é, por ora, **hipótese**.
 
 **Custo.** CPU somada: 6 sementes × 3 configurações = 46 min; o controle DEF=1 (modelo 0 e 2, 4 sementes) = 24 min; velocidade solo
 46 beys = 1 min: **~71 min de CPU** (~18 min de relógio com 4 núcleos), acima das ~20–30 min do brief. O exemplo do próprio brief (todos × 6
@@ -296,19 +303,23 @@ de referência, 4–6 sementes) custa ~50 min por configuração no confrontos (
 
 **Solução 2 (parcela do impulso + vida normalizada + ATK sem a ponta + SPD pela ponta), atrás do toggle, para o dono testar.** Motivos:
 
-1. É a única que **limita o domínio por construção** (ρ < 2; a assimetria máxima entre os lados cai de 7,1× para 2,7×) e a única que moveu
-   a medida do triângulo: o desvio médio tipo × tipo caiu de 13% para 7% com a mesma duração (16 s) e sem calibrar nada.
+1. É a única que **limita o domínio por construção** (ρ < 2; a assimetria máxima entre os lados cai de 7,1× para 2,7×), sem calibrar nada.
 2. Desfaz as três contagens duplas do brief de uma vez: ATK/DEF (batida física), STA (vida = STA × a mediana: a unidade que o dono lê) e a
    ponta (que sai do ATK e vira o SPD, com correlação 0,95 com a velocidade medida).
-3. É a mais barata de tirar do papel: nada no solver, nada em `mundo.ts`, replays antigos intactos; 3 e 4 mexem em tipo-no-corpo ou no solver.
+3. É a mais barata de tirar do papel: nada no solver, nada em `mundo.ts`, replays antigos intactos (e um replay gravado com o modelo roda com
+   os mesmos hashes, testado); a 3 mexe em tipo-no-corpo e a 4 no solver.
+4. A medida é **coerente, mas ruidosa**: o desvio dos tipos de 13% para 7% e a duração parecida (16 s). Não dá para creditar isso à ρ
+   limitada: o modelo 2 mexe em ρ, no ATK e na STA ao mesmo tempo, e o 7% está no piso do ruído da matriz (§5). Escolhi pelo desenho (1 a 3),
+   não pela medida.
 
 Três ressalvas que o dono precisa decidir (não resolvi, não mudei o padrão):
 
 - **A aceitação "o Libra perde ≥ 2× o do Pegasus" da spec de 03-10 não é compatível** com ρ limitada (modelo 2: 1,05–1,14×; teto analítico
   ~1,6×). Ou a aceitação vira "o Libra perde mais", ou se fica com a solução 1 e escalaDano ≈ 2000 (4×, rodadas curtas). Hoje ela só vale
   pela dupla contagem (2,2–2,5×).
-- **Nenhuma solução de status resolve os 100–0.** O controle DEF = 1 não os tirou; quem decide é a física (massa, ponta, contorno). Os
-  status certos tornam o desbalanceamento legível (a barra mostra por que o Libra apanha); equilibrar o elenco é outra trilha.
+- **Nenhum dos dois protótipos resolve os 100–0** (as soluções 3 e 4 não foram medidas), e o controle DEF = 1 também não os tirou.
+  Hipótese a testar: o resto vem da física (massa, ponta, contorno) ou de ATK e STA. Os status certos tornam o desbalanceamento legível
+  (a barra mostra por que o Libra apanha); equilibrar o elenco é outra trilha.
 - **O triângulo não nasce dos status.** Em nenhum modelo apareceu um ciclo (ataque ≥ todos). A spec v2 já diz que o triângulo é de distância,
   direção e tempo: Investida, Bloqueio e Desvio e a CPU (`cpu-esperta`) são o lugar; o SPD é a peça nova que dá "distância" (quem chega
   primeiro). E o sentido do ciclo (brief: ataque > resistência > stamina > ataque; spec v2: ataque > stamina > defesa > ataque) precisa
@@ -326,7 +337,8 @@ node src/tools/diag/arcade-status/velocidade-solo.ts docs/medidas/arcade-status/
 # a medida: um modelo por vez, 2 sementes por chamada (lados alternados), ~75–90 s cada com 4 filhos
 for m in 0 1 2; do for p in 1 3 5; do node src/tools/diag/arcade-status/medir.ts --modelo $m --sementes 2 --primeira $p --saida docs/medidas/arcade-status/m$m$([ $p = 1 ] && echo a || ([ $p = 3 ] && echo b || echo c)); done; done
 node src/tools/diag/arcade-status/medir.ts --modelo 2 --neutro def1 --sementes 2 --primeira 1 --saida docs/medidas/arcade-status/d2a   # o controle DEF = 1
-node src/tools/diag/arcade-status/comparar.ts hoje-6s=docs/medidas/arcade-status/m0a.json+…m0b.json+…m0c.json m1-6s=… m2-6s=…
+D=docs/medidas/arcade-status
+node src/tools/diag/arcade-status/comparar.ts hoje-6s=$D/m0a.json+$D/m0b.json+$D/m0c.json m1-6s=$D/m1a.json+$D/m1b.json+$D/m1c.json m2-6s=$D/m2a.json+$D/m2b.json+$D/m2c.json
 npx vitest run tests/sim/arcade-status.test.ts   # o protótipo; npx tsc --noEmit -p .
 ```
 
