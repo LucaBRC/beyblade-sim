@@ -74,6 +74,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       ...(modeloDosStatus(dados) > 0 ? { statusModelo: modeloDosStatus(dados) } : {}), // claude---(arcade-status) só ligado: desligado, o objeto é o de antes
       ...(soPrimeiro(dados) ? { soPrimeiroChoque: true } : {}), // claude---(teto-primeiro-choque) só ligado: desligado, o objeto é o de antes
       corpos: null,
+      ...(a.giro?.parede && resolver(a.giro.parede, 'arcade.giro.parede', dados.tuning) >= 0.5 ? { giroParede: true } : {}), // claude---(perda-de-giro) toggle: só entra no objeto ligado
       ...(a.giro?.conservar && resolver(a.giro.conservar, 'arcade.giro.conservar', dados.tuning) >= 0.5 ? { conservarEnergia: true } : {}), // claude---(ganho-giro) toggle: só entra no objeto ligado
       ...(a.estabilidade?.folga ? { senFolga: senDosGraus(resolver(a.estabilidade.folga, 'arcade.estabilidade.folga', dados.tuning)) } : {}), // claude---(cambaleio-folga) só com a regra no data
     },

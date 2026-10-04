@@ -48,6 +48,9 @@ export default {
     // claude---(ganho-giro) TOGGLE em teste (04-10-2026), desligado: 1 = a devolução da batida só vale até a energia do par voltar à de antes
     // do solver (src/sim/arcade-conservar.ts). Sem ele, em giros opostos (L-Drago × Pegasus) um bey perde giro, o outro ganha, e o que perdeu é
     // devolvido: a energia do par sobe no choque (npm run ... diag/ganho-giro/energia.ts: até +0,03 J por choque).
+    // claude---(perda-de-giro) TOGGLE em teste (04-10-2026), desligado: 1 = o contato roda × tigela (o talude do BB-10) devolve (1 − giro.ponta) do giro que tirou,
+    // como a ponta e a batida; a parede era o único contato sem desconto (src/sim/arcade-contatos.ts, giroParede).
+    parede: faixa(0, 1, fonte('design', 'arcade: a raspada da roda no talude drena menos giro (0 = desligado, como antes)', 'toggle: desligado, o jogo é o de antes (mesmos hashes)')),
     conservar: faixa(0, 1, fonte('design', 'arcade: a devolução do giro da batida não cria energia (0 = desligado, como antes)', 'toggle: desligado, o jogo é o de antes (mesmos hashes)')),
   },
   // claude---(arcade-feel) só a batalha aplica (src/sim/arcade-estabilidade.ts); valor de partida em data/tuning/arcade.ts

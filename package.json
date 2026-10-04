@@ -46,6 +46,8 @@
     "arcade:elenco": "node src/tools/diag/arcade-regras/elenco.ts",
     "arcade:ancoras": "node src/tools/diag/arcade-regras/ancoras.ts",
     "diag:giro-canais": "node src/tools/diag/giro-canais/medir.ts",
+    "diag:giro-parede": "node src/tools/diag/giro-parede/medir.ts",
+    "diag:giro-ldrago": "node src/tools/diag/giro-ldrago/medir.ts",
     "diag:fins": "node src/tools/diag/fins/fins.ts",
     "diag:fins:relatorio": "node src/tools/diag/fins/juntar.ts",
     "diag:ima-centro": "node src/tools/diag/ima-centro/medir.ts",
