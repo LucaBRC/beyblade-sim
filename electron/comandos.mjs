@@ -20,7 +20,7 @@ if (acao === 'pacote') {
   // Atalho por duplo clique que mantém a extração do portátil fora do C:.
   writeFileSync(`${SAIDA}/Abrir-Beyblade.cmd`, ['@echo off', 'rem claude---(electron)',
     'set "TEMP=D:\\beyblade\\cache\\temp"', 'set "TMP=%TEMP%"', 'if not exist "%TEMP%" mkdir "%TEMP%"',
-    `"%~dp0Beyblade-Simulador-${version}-portatil.exe" %*`, ''].join('\r\n'));
+    `"%~dp0win-unpacked\\Beyblade Simulador.exe" %*`, ''].join('\r\n'));
 } else if (acao === 'app') {
   // Desenvolvimento offline: refaz o build e habilita DevTools, sem servidor/HMR.
   const binario = createRequire(import.meta.url)('electron');

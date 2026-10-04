@@ -77,7 +77,8 @@ async function iniciar() {
     ...(process.argv.includes('--desenvolvimento') ? [{ role: 'toggleDevTools' }] : []),
     { type: 'separator' }, { role: 'quit', label: 'Sair' },
   ] }]));
-  const { janela, carregada } = criarJanela();
+  // claude---(electron) na prova, o par vai na URL: sem ele abre a seleção e a batalha fica no tick 0
+  const { janela, carregada } = criarJanela(prova ? '/src/tools/visao/?a=storm-pegasus-105rf&b=meteo-l-drago-lw105lf' : undefined);
   await carregada;
   // claude---(electron) o launcher portátil pode herdar SW_HIDE: apresenta a janela explicitamente.
   janela.show();
