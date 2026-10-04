@@ -727,7 +727,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `controles.investida.custoGiro` | 0.01 | – | — | [0, 0.05] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.defesa` | 1 | – | — | [0.4, 1] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.duracao` | 0.7 | s | — | [0.3, 4] | design: constants.ts MOVES.charge (duration 2,2 s) + plano gameplay v2 §6 | `data/controles.ts` | sim, com tuning |
-| `controles.investida.guiaAceleracao` | 8 | m/s² | — | [0, 30] | design: gameplay v2, investida teleguiada: limite para o Desvio ainda escapar | `data/controles.ts` | sim, com tuning |
+| `controles.investida.guiaAceleracao` | 2 | m/s² | — | [0, 30] | design: gameplay v2, investida teleguiada: limite para o Desvio ainda escapar | `data/controles.ts` | sim, com tuning |
 | `controles.investida.guiaCadaS` | 0.01 | s | — | [0.0025, 0.05] | design: gameplay v2, investida teleguiada: um impulso de correção a cada tanto, não por tick (a fila de comandos é o replay) | `data/controles.ts` | sim, com tuning |
 | `controles.investida.impulso` | 0.7 | m/s | — | [0.1, 0.8] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.ligado` | 0 | 0/1 | — | [0, 1] | design: plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
@@ -971,7 +971,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `controles.investida.custoGiro` | 0.01 | – | — | [0, 0.05] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.defesa` | 1 | – | — | [0.4, 1] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.duracao` | 0.7 | s | — | [0.3, 4] | design: constants.ts MOVES.charge (duration 2,2 s) + plano gameplay v2 §6 | `data/controles.ts` | sim, com tuning |
-| `controles.investida.guiaAceleracao` | 8 | m/s² | — | [0, 30] | design: gameplay v2, investida teleguiada: limite para o Desvio ainda escapar | `data/controles.ts` | sim, com tuning |
+| `controles.investida.guiaAceleracao` | 2 | m/s² | — | [0, 30] | design: gameplay v2, investida teleguiada: limite para o Desvio ainda escapar | `data/controles.ts` | sim, com tuning |
 | `controles.investida.guiaCadaS` | 0.01 | s | — | [0.0025, 0.05] | design: gameplay v2, investida teleguiada: um impulso de correção a cada tanto, não por tick (a fila de comandos é o replay) | `data/controles.ts` | sim, com tuning |
 | `controles.investida.impulso` | 0.7 | m/s | — | [0.1, 0.8] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.ligado` | 0 | 0/1 | — | [0, 1] | design: plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
