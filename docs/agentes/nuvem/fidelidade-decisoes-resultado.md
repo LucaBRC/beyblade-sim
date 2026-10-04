@@ -8,8 +8,8 @@ Carimbo das medidas: `5c63c7b` (master, relatório) e `b23df46` (ferramentas nov
 
 ## 0. Resumo em 12 linhas
 
-1. A tabela do brief (03-10) já está velha em vários números. Hoje, no `5c63c7b`, `npm run fidelidade` dá **os testes 3, 9\*, 10 (solo), 10b e 21
-   passando** e falhando 1, 2, 5, 7, 11, 12, 15, 16, 18, 22 e 23 (\*9: ver a tabela, §1). O 10 solo, que o brief dava como falha, passa: 3,0 a 7,0 voltas
+1. A tabela do brief (03-10) já está velha em vários números. Hoje, no `5c63c7b`, `npm run fidelidade` dá **os testes 3, 9, 10 (solo), 10b e 21
+   passando** (5 de 16 no vitest) e falhando 1, 2, 5, 7, 11, 12, 15, 16, 18, 22 e 23 (11 de 16). O 10 solo, que o brief dava como falha, passa: 3,0 a 7,0 voltas
    (Pegasus) e 4,3 a 9,9 (L-Drago) nas 5 sementes; o 10b dá 78% (39/50), não 68%.
 2. **Três falhas são a mesma coisa: a RF não sai do centro (1, 11, 18).** A causa mais forte é a **Tornado Ridge**, cuja forma ninguém mediu: sem ela,
    o Pegasus fica em r = 99 mm (1–10 s; hoje 61). O 18 ainda tem um defeito de **métrica**: lançada a 1,5 m/s, a RF nunca chegaria à saída
@@ -34,7 +34,7 @@ Carimbo das medidas: `5c63c7b` (master, relatório) e `b23df46` (ferramentas nov
 | 3 | coice 1,97 (igual) × 0,33 m/s (oposto); ganho 0% × 48% | passa | ≥ 1,3× nos dois | sim | — | — |
 | 5 | Pegasus alvo 80,4 × Leone alvo 97,3 mN·s: **0,85×** (Δv) | 0,61× | ≥ 1,25× | **não** | modelo + fonte | C |
 | 7 | inclinação sobe ≥ 5° em 3/5 (Pegasus) e 4/5 (L-Drago); precessão acelera em 1/5 e 1/5 | sobe 0–29° | ≥ 5° e precessão acelera | **não** | métrica + modelo | D |
-| 9 | normal 19,8 s, ring out 33% (sliding e fraco: ver `.fidelidade/relatorio.txt`) | passa | ≥ 1,25× ou 20 pontos | ver nota | — | — |
+| 9 | normal 19,8 s / ring out 33%; sliding 17,4 s / 43%; fraco 24,6 s / 10% (24,6 ÷ 17,4 = 1,41×; ring out 33 pontos) | passa | ≥ 1,25× ou 20 pontos | sim | — | — |
 | 10 | solo: Pegasus 3,0–7,0 voltas, L-Drago 4,3–9,9 (todas ≥ 2) | "às vezes ao contrário" | ≥ 2 voltas | sim | — | — |
 | 10b | 78% (39/50; Wilson 95%: 65–87%); 81% em 200 (75–86%) | 68% | ≥ 70% | sim | — | — |
 | 11 | RF 63, LF 128, WB 89, ES 51 mm | 72, 134, 93, 57 | RF e LF > WB + 10; WB > ES + 10 | **não** (só a RF) | dado (crista) | A |
@@ -46,7 +46,6 @@ Carimbo das medidas: `5c63c7b` (master, relatório) e `b23df46` (ferramentas nov
 | 22 | P×L mediana **27,6 s** (200); Libra × Leone **13,3 s** (10) | 28,0 / 13,3 | [3, 40]; ≥ 60 s | **não** (só L×L) | modelo | C |
 | 23 | Pegasus **92%**, L-Drago **8%** (200) | 84% / 17% | 25–75% | **não** | modelo | B/C |
 
-Nota sobre o 9: o teste ainda rodava quando esta seção foi escrita; o número final está no fim do arquivo (§7).
 
 ## 2. Por grupo de causa
 
@@ -274,5 +273,5 @@ Todas as ferramentas começam com o carimbo (`rotulo(carimbar())`), não mexem e
 | 22, 23 | `duelo-duracao.ts <A> <B> --sementes 8 [--serie] [--mm-atrito X] [--sem-atrito-bey-bey]` | ~20 s |
 | 10b | `orbitas.ts --sementes 200` | ~40 s |
 
-Relatório base: `npm run fidelidade` no `5c63c7b` (`.fidelidade/relatorio.txt`, não commitado; o resultado do teste 9 e o tempo total estão no fim, abaixo).
+Relatório base: `npm run fidelidade` no `5c63c7b` (`.fidelidade/relatorio.txt`, não commitado): 32 min de relógio, **54 min de CPU** (`user`). Mais ~25 min de CPU das ferramentas novas: ~80 min no total, dentro dos 90.
 Fora do que a bancada mede ficou: o deslizamento da ponta de esfera (hipótese do 12), a forma da crista (precisa do dump) e qualquer conserto.
