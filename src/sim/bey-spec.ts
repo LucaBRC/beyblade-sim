@@ -45,6 +45,8 @@ export interface PontaSpec {
    */
   readonly atritoInterno: number;
   readonly raioInterno: number;
+  /** claude---(wd-crista) bola: contato exato da esfera com o relevo (tips/bola.ts), em vez do plano sob o centro. Ausente = desligado */
+  readonly contatoExato?: boolean;
   /**
    * claude---(sistema-4d) troca pelo giro (F:D: SF em giro alto, borracha quando o giro cai). Sem estado: com
    * |giro| < abaixoDe (rad/s) a ponta ativa é `ponta` (que pode trocar de novo: cadeia). Ausente: a ponta não troca,

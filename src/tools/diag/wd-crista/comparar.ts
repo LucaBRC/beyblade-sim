@@ -43,6 +43,8 @@ if (!args.includes('--sem-exato')) {
   bloco('CONTATO EXATO esfera × chão (contrafactual, só em memória)');
   restaurarContato();
 }
+// claude---(wd-crista) o toggle de verdade (fisica.contatoBolaExato = 1 no tuning em memória): tips/bola-exata.ts no lugar do contrafactual
+dados.tuning['fisica.contatoBolaExato'] = 1; bloco('TOGGLE fisica.contatoBolaExato = 1 (sim real, tips/bola-exata.ts)'); dados.tuning['fisica.contatoBolaExato'] = 0;
 if (args.includes('--variantes')) {
   aplicarContatoIterado(1); bloco('B1: plano no ponto de contato estimado, 1 iteração (contrafactual)', true);
   aplicarContatoIterado(2); bloco('B2: idem, 2 iterações (contrafactual)', true);

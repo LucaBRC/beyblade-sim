@@ -17,6 +17,8 @@ const borracha = {
 export default fisica({
   // claude---(ar-geometrico) disco liso de Cochran (src/content/arrasto-ar.ts) × este multiplicador de lâminas e borda
   arFormato: faixa(1, 8, fonte('design', 'multiplicador de formato sobre o disco liso (limite inferior)', 'sem medida: lâminas e borda; a calibração escolhe')),
+  // claude---(wd-crista) toggle (0 desliga, 1 liga; limiar 0,5), padrão 0 em data/tuning/contato-bola.ts
+  contatoBolaExato: faixa(0, 1, fonte('design', 'contato exato esfera × relevo da ponta bola (tips/bola.ts)', 'o plano sob o centro dá penetração fantasma e normal de 45–57° no flanco da crista; Em teste, decisão do dono')),
   restituicao: faixa(0.1, 0.4, fonte('estimativa', 'plástico e borracha contra a tigela')),
   // claude---(ponta-johnson) anguloTransicaoFlat aposentado: a transição face → borda da ponta plana sai da elasticidade
   // abaixo (k = (4/3)·E*·a³, punção plana inclinada; src/content/rigidez-ponta.ts)

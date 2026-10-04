@@ -19,6 +19,7 @@ const opc = (n: string, p: string): string => { const i = args.indexOf(`--${n}`)
 const semente = Number(opc('semente', '543457')), a = opc('a', 'beat-lynx-th170wd'), b = opc('b', 'big-bang-pegasis-f-d');
 const de = Number(opc("de", "0")), lado = Number(opc("lado", "0")), limiar = Number(opc('limiar', '0.05')), ate = Number(opc('ate', '6')), janela = Number(opc('janela', '3')), max = Number(opc('max', '6'));
 const dados = await carregarDadosNode();
+if (args.includes('--ligar')) dados.tuning['fisica.contatoBolaExato'] = 1; // claude---(wd-crista) liga o toggle (contato exato no sim)
 const ctx = criarContexto(dados, opc('estadio', 'bb10'));
 const r = novaRodada(ctx, a, b, semente, args.includes('--fisica') ? ARCADE_NEUTRO : compilarArcade(dados));
 const c = r.mundo.corpos[lado]!;
