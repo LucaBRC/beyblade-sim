@@ -48,6 +48,15 @@ body.hud-novo.tecnico #hud { display:block; top:150px; left:auto; right:16px; ma
 #hud-novo .call small { display:block; font:700 15px Bahnschrift; letter-spacing:3px; -webkit-text-stroke:0; color:#ffd23f; text-shadow:none; margin-top:4px; font-style:normal; }
 #hud-novo .call.on { animation:hud-call 1.3s ease-out forwards; }
 @keyframes hud-call { 0% { opacity:0; transform:rotate(-8deg) scale(1.6); } 12% { opacity:1; transform:rotate(-8deg) scale(1); } 75% { opacity:1; } 100% { opacity:0; transform:rotate(-8deg) scale(.96); } }
+/* claude---(vfx-gemini-a) onomatopeias e encenações de final de Corte Metal Fight */
+#hud-novo .call.cmf { position:absolute; font:900 42px/1 Impact,Bahnschrift; font-style:italic; letter-spacing:3px; color:#fff; -webkit-text-stroke:2.5px #080a14; opacity:0; pointer-events:none; }
+#hud-novo .call.cmf.fortissimo { font-size:62px; -webkit-text-stroke:3.5px #080a14; }
+#hud-novo .call.cmf.lado-a { left:46%; top:38%; --rot:-7deg; text-shadow:5px 5px 0 var(--p1); }
+#hud-novo .call.cmf.lado-b { left:54%; top:33%; --rot:6deg; text-shadow:5px 5px 0 var(--p2); }
+#hud-novo .call.cmf.on { animation:cmf-call 0.22s cubic-bezier(0.1, 0.9, 0.2, 1) forwards; }
+@keyframes cmf-call { 0% { opacity:0; transform:scale(1.15) rotate(var(--rot,-6deg)); } 16% { opacity:1; transform:scale(1) rotate(var(--rot,-6deg)); } 61% { opacity:1; transform:scale(1) rotate(var(--rot,-6deg)); } 100% { opacity:0; transform:scale(0.92) rotate(var(--rot,-6deg)); } }
+#hud-novo .fim .cmf-fora { display:inline-block; transform:rotate(-6deg) skewX(-8deg); font:900 28px/1 Impact; color:#ff4b4b; -webkit-text-stroke:1.5px #111; text-shadow:3px 3px 0 #000; letter-spacing:2px; }
+#hud-novo .fim .cmf-sleep { display:inline-block; font:800 24px/1 Bahnschrift,Impact; color:#ffd23f; -webkit-text-stroke:1px #111; text-shadow:2px 2px 0 #000; letter-spacing:3px; }
 #hud-novo .rodl { position:absolute; left:16px; bottom:12px; font:12px Consolas; color:#aab0c4; background:rgba(6,7,14,.72); padding:5px 9px; border-radius:4px; }
 #hud-novo .rodl b { color:#cfd3e0; font-weight:400; }
 #hud-novo .rodr { position:absolute; right:16px; bottom:12px; background:rgba(6,7,14,.72); padding:5px 9px; border-radius:4px; display:flex; gap:6px; align-items:center; font:12px "Segoe UI"; color:#c3c8d8; }

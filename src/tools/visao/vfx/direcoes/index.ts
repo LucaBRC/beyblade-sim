@@ -4,6 +4,7 @@ import { ANIME } from './anime.ts';
 import { IMPACTO } from './impacto.ts'; // claude---(impacto-arena) o look padrão vem primeiro
 import { GRAFISMO } from './grafismo.ts';
 import { TRANSMISSAO } from './transmissao.ts';
+import { CORTE_METAL_FIGHT } from './corte-metal-fight.ts'; // claude---(vfx-gemini-a) novo look
 import type { Direcao } from './direcao.ts';
 
-export const DIRECOES: readonly Direcao[] = [IMPACTO, ANIME, TRANSMISSAO, GRAFISMO];
+export const DIRECOES: readonly Direcao[] = [IMPACTO, ANIME, TRANSMISSAO, GRAFISMO, CORTE_METAL_FIGHT];

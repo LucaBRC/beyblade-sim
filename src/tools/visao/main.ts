@@ -102,7 +102,7 @@ const canal = new CanalArcade({ painel, ids, indices, lancar, semente: () => sem
 // claude---(selecao-hud) troca de estádio da tecla E e da seleção (sem lançar)
 const irParaEstadio = (id: string): void => { modoEstadio = id; remontarEstadio(dadosAtuais); enquadrar(); mostrarPainelLab(); };
 const ui = new InterfaceBatalha({ dados, ids, indices, modos: modos4d, limiares: limiaresDe(dados.vfx), hudTexto: hud, estadioAtual: () => modoEstadio, rotuloEstadio: () => estadio.rotulo,
-  irParaEstadio, lancar, replay: () => sessao !== null, digitando: (e) => painel.digitando(e), preset: () => canal.rotulo(), ajuste: ajustes }, busca); // claude---(selecao-hud) claude---(preset-realista) o preset no HUD
+  irParaEstadio, lancar, replay: () => sessao !== null, digitando: (e) => painel.digitando(e), preset: () => canal.rotulo(), ajuste: ajustes, lookAtual: () => vfx.lookAtual().nome }, busca); // claude---(vfx-gemini-a)
 
 function lancar(repetir = false): void {
   if (sessao) { rodada = sessao.nova(); ctx = sessao.ctx; } // claude---(replay-visao) o replay recomeça do zero, com os dados de data/
