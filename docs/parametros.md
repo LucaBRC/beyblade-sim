@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **700** parâmetros (beys 429, materiais 30, estadio 100, fisica 5, regras 3, vfx 9, arcade 124).
+Total: **712** parâmetros (beys 429, materiais 30, estadio 100, fisica 5, regras 3, vfx 9, arcade 136).
 
 ## Beys e peças
 
@@ -695,6 +695,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `controles.barra.enchePorSegundo` | 0.3 | 1/s | — | [0.1, 0.4] | design: beyblade-arena: constants.ts METER_GAIN_PER_SECOND | `data/controles.ts` | sim, com tuning |
 | `controles.barra.inicial` | 0.7 | – | — | [0, 1] | design: escolha de design (04-10-2026): o arena começa com a barra vazia | `data/controles.ts` | sim, com tuning |
 | `controles.barra.porBatida` | 0.11 | – | — | [0.05, 0.2] | design: beyblade-arena: constants.ts METER_GAIN_PER_HIT | `data/controles.ts` | sim, com tuning |
+| `controles.barra.vazia` | 0 | 0/1 | — | [0, 1] | design: batalha ativa (04-10-2026): o arena começa com a barra vazia; regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.ataque` | 0.35 | – | — | [0.1, 1] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.atrito` | 4 | – | — | [1, 4] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.coice` | 0.15 | – | — | [0.1, 1] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |
@@ -736,9 +737,11 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `controles.desvio.puxadaCentro` | 0.55 | – | — | [0, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.velocidadeMax` | 1.2 | m/s | — | [0.4, 1.5] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.ataque` | 1.3 | – | — | [1, 2] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
+| `controles.investida.coneCos` | 0.966 | – | — | [0.5, 1] | design: batalha ativa, proposta A: cone de ±15° da mira | `data/controles.ts` | sim, com tuning |
 | `controles.investida.custo` | 1 | – | — | [0.5, 1] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.custoGiro` | 0.01 | – | — | [0, 0.05] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.defesa` | 1 | – | — | [0.4, 1] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
+| `controles.investida.duasFases` | 0 | 0/1 | — | [0, 1] | design: batalha ativa, proposta A; regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.investida.duracao` | 0.7 | s | — | [0.3, 4] | design: constants.ts MOVES.charge (duration 2,2 s) + plano gameplay v2 §6 | `data/controles.ts` | sim, com tuning |
 | `controles.investida.guiaAceleracao` | 2 | m/s² | — | [0, 30] | design: gameplay v2, investida teleguiada: limite para o Desvio ainda escapar | `data/controles.ts` | sim, com tuning |
 | `controles.investida.guiaCadaS` | 0.01 | s | — | [0.0025, 0.05] | design: gameplay v2, investida teleguiada: um impulso de correção a cada tanto, não por tick (a fila de comandos é o replay) | `data/controles.ts` | sim, com tuning |
@@ -752,13 +755,22 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `controles.investida.recuperacaoErroDefesa` | 0.6 | – | — | [0.3, 1] | design: plano gameplay v2 §6: errar deixa o bey exposto | `data/controles.ts` | sim, com tuning |
 | `controles.investida.recuperacaoErroS` | 1.1 | s | — | [0.3, 2.5] | design: plano gameplay v2 §6: errar deixa o bey exposto | `data/controles.ts` | sim, com tuning |
 | `controles.investida.recuperacaoS` | 0.6 | s | — | [0.2, 1.5] | design: plano gameplay v2 §6: recuperação ~0,6 s | `data/controles.ts` | sim, com tuning |
+| `controles.investida.statusGolpe` | 0 | 0/1 | — | [0, 1] | design: batalha ativa, §3 dos status por golpe; regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
+| `controles.investida.statusK` | 0.25 | – | — | [0, 0.25] | design: batalha ativa, §3: k pequeno (≤ 0,25), a curva M do dano já comprime | `data/controles.ts` | sim, com tuning |
+| `controles.investida.statusPrepS` | 0.06 | s | — | [0, 0.1] | design: batalha ativa, §3: SPD encurta a preparação até 0,06 s | `data/controles.ts` | sim, com tuning |
 | `controles.investida.teleguiada` | 0 | 0/1 | — | [0, 1] | design: gameplay v2, investida teleguiada (pedido do dono, 04-10-2026): a estocada segue o rival; regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.investida.tetoChoque` | 3 | – | — | [1, 6] | design: gameplay v2, patch dos golpes (04-10-2026): o dono não via a Investida fazer nada | `data/controles.ts` | sim, com tuning |
+| `controles.investida.toqueCusto` | 0.15 | – | — | [0, 1] | design: batalha ativa, proposta A: o toque gasta 0,15 da barra | `data/controles.ts` | sim, com tuning |
+| `controles.investida.toqueSen` | 0.342 | – | — | [0.05, 0.7] | design: batalha ativa, proposta A: o toque gira a direção até 20° | `data/controles.ts` | sim, com tuning |
+| `controles.investida.travaS` | 0.08 | s | — | [0.02, 0.25] | design: batalha ativa, proposta A: a mira trava 0,08 s antes da estocada | `data/controles.ts` | sim, com tuning |
+| `controles.orbita.aceleracao` | 0.15 | m/s² | — | [0.02, 0.6] | design: batalha ativa, proposta C: ~0,15 m/s², sem anular o ímã do centro | `data/controles.ts` | sim, com tuning |
+| `controles.orbita.cadaS` | 0.01 | s | — | [0.0025, 0.05] | design: batalha ativa, proposta C: limite de taxa dos comandos (a fila é o replay) | `data/controles.ts` | sim, com tuning |
+| `controles.orbita.ligado` | 0 | 0/1 | — | [0, 1] | design: batalha ativa, proposta C; regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `fisica.lancadorRpm`<br>= `arcade.lancador.rpmMax` | 497.419 | rad/s | 4750 rpm [4000–5500] | [418.879, 575.959] | wbo: tacômetro laser WBO; pesquisa-codex | `data/arcade.ts` | sim |
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (244).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (256).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -946,6 +958,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `controles.barra.enchePorSegundo` | 0.3 | 1/s | — | [0.1, 0.4] | design: beyblade-arena: constants.ts METER_GAIN_PER_SECOND | `data/controles.ts` | sim, com tuning |
 | `controles.barra.inicial` | 0.7 | – | — | [0, 1] | design: escolha de design (04-10-2026): o arena começa com a barra vazia | `data/controles.ts` | sim, com tuning |
 | `controles.barra.porBatida` | 0.11 | – | — | [0.05, 0.2] | design: beyblade-arena: constants.ts METER_GAIN_PER_HIT | `data/controles.ts` | sim, com tuning |
+| `controles.barra.vazia` | 0 | 0/1 | — | [0, 1] | design: batalha ativa (04-10-2026): o arena começa com a barra vazia; regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.ataque` | 0.35 | – | — | [0.1, 1] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.atrito` | 4 | – | — | [1, 4] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.coice` | 0.15 | – | — | [0.1, 1] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |
@@ -987,9 +1000,11 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `controles.desvio.puxadaCentro` | 0.55 | – | — | [0, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.velocidadeMax` | 1.2 | m/s | — | [0.4, 1.5] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.ataque` | 1.3 | – | — | [1, 2] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
+| `controles.investida.coneCos` | 0.966 | – | — | [0.5, 1] | design: batalha ativa, proposta A: cone de ±15° da mira | `data/controles.ts` | sim, com tuning |
 | `controles.investida.custo` | 1 | – | — | [0.5, 1] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.custoGiro` | 0.01 | – | — | [0, 0.05] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.defesa` | 1 | – | — | [0.4, 1] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
+| `controles.investida.duasFases` | 0 | 0/1 | — | [0, 1] | design: batalha ativa, proposta A; regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.investida.duracao` | 0.7 | s | — | [0.3, 4] | design: constants.ts MOVES.charge (duration 2,2 s) + plano gameplay v2 §6 | `data/controles.ts` | sim, com tuning |
 | `controles.investida.guiaAceleracao` | 2 | m/s² | — | [0, 30] | design: gameplay v2, investida teleguiada: limite para o Desvio ainda escapar | `data/controles.ts` | sim, com tuning |
 | `controles.investida.guiaCadaS` | 0.01 | s | — | [0.0025, 0.05] | design: gameplay v2, investida teleguiada: um impulso de correção a cada tanto, não por tick (a fila de comandos é o replay) | `data/controles.ts` | sim, com tuning |
@@ -1003,8 +1018,17 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `controles.investida.recuperacaoErroDefesa` | 0.6 | – | — | [0.3, 1] | design: plano gameplay v2 §6: errar deixa o bey exposto | `data/controles.ts` | sim, com tuning |
 | `controles.investida.recuperacaoErroS` | 1.1 | s | — | [0.3, 2.5] | design: plano gameplay v2 §6: errar deixa o bey exposto | `data/controles.ts` | sim, com tuning |
 | `controles.investida.recuperacaoS` | 0.6 | s | — | [0.2, 1.5] | design: plano gameplay v2 §6: recuperação ~0,6 s | `data/controles.ts` | sim, com tuning |
+| `controles.investida.statusGolpe` | 0 | 0/1 | — | [0, 1] | design: batalha ativa, §3 dos status por golpe; regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
+| `controles.investida.statusK` | 0.25 | – | — | [0, 0.25] | design: batalha ativa, §3: k pequeno (≤ 0,25), a curva M do dano já comprime | `data/controles.ts` | sim, com tuning |
+| `controles.investida.statusPrepS` | 0.06 | s | — | [0, 0.1] | design: batalha ativa, §3: SPD encurta a preparação até 0,06 s | `data/controles.ts` | sim, com tuning |
 | `controles.investida.teleguiada` | 0 | 0/1 | — | [0, 1] | design: gameplay v2, investida teleguiada (pedido do dono, 04-10-2026): a estocada segue o rival; regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.investida.tetoChoque` | 3 | – | — | [1, 6] | design: gameplay v2, patch dos golpes (04-10-2026): o dono não via a Investida fazer nada | `data/controles.ts` | sim, com tuning |
+| `controles.investida.toqueCusto` | 0.15 | – | — | [0, 1] | design: batalha ativa, proposta A: o toque gasta 0,15 da barra | `data/controles.ts` | sim, com tuning |
+| `controles.investida.toqueSen` | 0.342 | – | — | [0.05, 0.7] | design: batalha ativa, proposta A: o toque gira a direção até 20° | `data/controles.ts` | sim, com tuning |
+| `controles.investida.travaS` | 0.08 | s | — | [0.02, 0.25] | design: batalha ativa, proposta A: a mira trava 0,08 s antes da estocada | `data/controles.ts` | sim, com tuning |
+| `controles.orbita.aceleracao` | 0.15 | m/s² | — | [0.02, 0.6] | design: batalha ativa, proposta C: ~0,15 m/s², sem anular o ímã do centro | `data/controles.ts` | sim, com tuning |
+| `controles.orbita.cadaS` | 0.01 | s | — | [0.0025, 0.05] | design: batalha ativa, proposta C: limite de taxa dos comandos (a fila é o replay) | `data/controles.ts` | sim, com tuning |
+| `controles.orbita.ligado` | 0 | 0/1 | — | [0, 1] | design: batalha ativa, proposta C; regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `fisica.lancadorRpm`<br>= `arcade.lancador.rpmMax` | 497.419 | rad/s | 4750 rpm [4000–5500] | [418.879, 575.959] | wbo: tacômetro laser WBO; pesquisa-codex | `data/arcade.ts` | sim |
 
 ## Lacunas

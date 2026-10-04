@@ -6,6 +6,7 @@ import { TIPOS_BEY } from '../../content/tipos.ts';
 import type { TipoBey } from '../../content/tipos.ts';
 import { controleDe } from '../painel/modelo.ts';
 import { TEXTOS, textoDe } from './textos.ts';
+import { CHAVES_DE_CONTROLES_EM_TESTE } from './em-teste.ts'; // claude---(batalha-ativa)
 
 /** O lançador vale só até recarregar: a janela não o salva. */
 export const NAO_SALVA: ReadonlySet<string> = new Set(['fisica.lancadorRpm']);
@@ -43,7 +44,7 @@ export function botoesArcade(parametros: readonly Parametro[]): Slider[] {
   const lista: Slider[] = [];
   for (const p of parametros) {
     if ((p.bloco !== 'arcade' && p.chave !== 'fisica.lancadorRpm') || SEM_CONSUMIDOR.has(p.chave)) continue; // claude---(janela-arcade)
-    if (p.chave.startsWith('controles.') && !p.chave.endsWith('.ligado') && p.chave !== 'controles.investida.teleguiada') continue; // claude---(investida-guiada) a guia também é interruptor // claude---(painel-b) dos golpes manuais só os interruptores (seção Em teste); o resto é do tuning dos golpes
+    if (p.chave.startsWith('controles.') && !p.chave.endsWith('.ligado') && !CHAVES_DE_CONTROLES_EM_TESTE.has(p.chave)) continue; // claude---(investida-guiada) a guia também é interruptor // claude---(painel-b) dos golpes manuais só os interruptores (seção Em teste); o resto é do tuning dos golpes
     const c = controleDe(p);
     if (!c.faixa) continue;
     const adimensional = c.unidade === '';

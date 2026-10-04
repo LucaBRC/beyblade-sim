@@ -6,6 +6,7 @@
 import { v } from '../core/vec3.ts';
 import type { Comando, NomeGolpe } from '../sim/comandos.ts';
 import type { CorpoFoto, Foto, Lado, ParamsControles } from './controles-tipos.ts';
+import { escalaDoImpulso } from './investida-status.ts'; // claude---(batalha-ativa)
 
 export type V2 = readonly [number, number];
 const norma = (a: V2): number => Math.sqrt(a[0] * a[0] + a[1] * a[1]);
@@ -41,7 +42,7 @@ export function comandosDoGolpe(golpe: NomeGolpe, lado: Lado, foto: Foto, p: Par
   if (golpe !== 'bloqueio' && !riv.ativo && !(golpe === 'investida' && mira)) return [];
   const g = p[golpe], tick = foto.tick, ticks = (s: number): number => Math.max(1, Math.round(s / foto.dt));
   let dir: V2 = [0, 0], dv = 0;
-  if (golpe === 'investida') { dir = mira ?? direcaoInvestida(me, riv, p.investida); dv = p.investida.impulso; }
+  if (golpe === 'investida') { dir = mira ?? direcaoInvestida(me, riv, p.investida); dv = p.investida.impulso * escalaDoImpulso(me, p.investida); } // claude---(batalha-ativa) status por golpe: ATK escala o impulso
   if (golpe === 'desvio') ({ dir, dv } = empurraoDoDesvio(me, riv, foto.raioFora, p.desvio));
   const J = me.massa * dv;
   const impulso: Comando = { tick, tipo: 'impulso', corpo: lado, impulso: v(dir[0] * J, 0, dir[1] * J), custoGiro: golpe === 'desvio' ? 0 : p[golpe].custoGiro };

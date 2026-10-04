@@ -10,6 +10,13 @@ export const GOLPES_DAS_TECLAS: Readonly<Record<string, readonly [0 | 1, NomeGol
   Comma: [1, 'investida'], Period: [1, 'bloqueio'], Slash: [1, 'desvio'],
 };
 
+/** claude---(batalha-ativa) as teclas das propostas A e C (livres: A, W, U e o numérico 4–6 não têm outro dono na batalha): o toque da Investida em duas fases e o Inclinar (segurar) */
+export type AcaoAtiva = 'toque' | 'centro' | 'borda';
+export const TECLAS_ATIVAS: Readonly<Record<string, readonly [0 | 1, AcaoAtiva]>> = {
+  KeyA: [0, 'toque'], KeyW: [0, 'centro'], KeyU: [0, 'borda'],
+  Numpad4: [1, 'toque'], Numpad5: [1, 'centro'], Numpad6: [1, 'borda'],
+};
+
 /** A tecla que liga e desliga a CPU do 2P. */
 export const TECLA_CPU = 'KeyY';
 
