@@ -27,10 +27,8 @@ export default {
   },
   // claude---(arcade-choque) só a batalha aplica estes dois (src/content/compilar-arcade.ts); a bancada, a calibração, a fidelidade e os replays rodam a física pura. Valor de partida em data/tuning/arcade.ts (o painel F1 salva lá).
   choque: {
-    // Força normal máxima do par bey × bey, N: os pontos do par dividem F·dt por passo (src/sim/arcade.ts). Sem ela, o
-    // 1º choque é instantâneo e joga longe: 67% dos duelos acabam em ring out até 1,5 s depois dele. 50 N → 13%;
-    // 75 N → 20%; 100 N → 36%; 125 N → 46% (03-10-2026, 135 duelos; vault claude/beyblade/fisica/primeiro-choque).
-    // Menor = choque mais macio. Abaixo de 40 N a sobreposição que sobra passa de alguns mm (os beys se atravessam).
+    // Força normal máxima do par bey × bey, N: os pontos do par dividem F·dt por passo (src/sim/arcade.ts). Sem ela, o 1º choque é instantâneo e joga longe: 67% dos duelos
+    // acabam em ring out até 1,5 s depois dele. 50 N → 13%; 75 N → 20%; 100 N → 36%; 125 N → 46% (03-10-2026, 135 duelos). Menor = mais macio; abaixo de 40 N os beys se atravessam.
     forca: faixa(40, 125, fonte('design', 'arcade: a porrada do 1º choque (pedido dele em 03-10-2026)', 'medida: 50 N → 13% de ring out no 1º choque; 75 N → 20%; 100 N → 36%; sem teto → 67%')),
     // claude---(teto-primeiro-choque) TOGGLE em teste: 0 = desligado, o teto vale em todo choque (achata a dependência da velocidade no
     // empurrão); 1 = o teto vale só no 1º choque de cada par (o de abertura, que dava ring out na hora) e depois o empurrão segue a velocidade real.
@@ -57,13 +55,9 @@ export default {
   },
   // claude---(arcade-feel) só a batalha aplica (src/sim/arcade-estabilidade.ts); valor de partida em data/tuning/arcade.ts
   estabilidade: {
-    // Quanto o bey se endireita sozinho, 1/s: o eixo volta para a vertical e o balanço (precessão) some. Na física
-    // pura, os 10° do lançamento ficam a batalha inteira (p50 5–7° aos 10 s). 10 beys sozinhos, p50 da inclinação aos
-    // 1 s / 2 s: sem, 9° / 7°; com 0,5, 6° / 3°; com 1, 3° / 1°; com 1,5, 2° / 0,5°. Age inteira acima de 300 rad/s e some
-    // com o giro: no fim da vida o bey bamboleia e tomba como antes.
-    // O preço: o bey em pé não desenha a flor, e a batalha para. Velocidade média dos 2 beys de 3 a 10 s (4 pares,
-    // p50): 0,25 m/s sem; 0,09 com 0,5; 0,006 com 1; 0,001 com 1,5 (os dois estacionam no centro). As pontas de
-    // ataque sozinhas até andam mais em pé (Storm 0–3 s: 0,68 → 0,84 m/s com 1,5); o stamina para. A tração não compensa.
+    // Quanto o bey se endireita sozinho, 1/s: o eixo volta para a vertical e o balanço (precessão) some. Na física pura, os 10° do lançamento ficam a batalha inteira (p50 5–7° aos 10 s).
+    // 10 beys sozinhos, p50 da inclinação aos 1 s / 2 s: sem, 9° / 7°; com 0,5, 6° / 3°; com 1, 3° / 1°; com 1,5, 2° / 0,5°. Age inteira acima de 300 rad/s e some com o giro: no fim o bey tomba como antes.
+    // O preço: o bey em pé não desenha a flor, e a batalha para. Velocidade média dos 2 beys de 3 a 10 s (4 pares, p50): 0,25 m/s sem; 0,09 com 0,5; 0,006 com 1; 0,001 com 1,5 (os dois estacionam no centro). As pontas de ataque sozinhas até andam mais em pé (Storm 0–3 s: 0,68 → 0,84 m/s com 1,5); o stamina para.
     firmeza: faixa(0, 6, fonte('design', 'arcade: o bey inclina e balança menos (pedido dele em 03-10-2026)', 'medida: p50 da inclinação aos 1 s, 9° sem, 6° com 0,5, 2° com 1,5; a batalha para acima de 1')),
     // claude---(firmeza-eixo) Quanto o eixo do bey vai para a direção do giro (L), 1/s: tira o cambaleio rápido (o eixo
     // rodando em volta do L a ~135 Hz, a borda da ponta plana rolando). O L e o giro ficam; a energia só cai. Medido
@@ -133,6 +127,8 @@ export default {
   equilibrio: { recuo: faixa(0, 4, fonte('design', 'toggle em teste (04-10-2026): β do Δv horizontal do choque, f = 1 + β·(m_i − m_j)/(m_i + m_j); 0 = hoje', 'medida: docs/agentes/nuvem/balanceamento-v3-resultado.md')),
     inclinacao: faixa(0, 4, fonte('design', 'toggle em teste (04-10-2026): β do ΔL horizontal do choque, g = 1 + β·(|L_i| − |L_j|)/(|L_i| + |L_j|); 0 = hoje', 'medida: docs/agentes/nuvem/balanceamento-v3-resultado.md')),
     elastico: faixa(0, 50, fonte('design', 'toggle em teste (04-10-2026): κ (1/s) do teto de vantagem: quem passa do teto de giro sobre o outro perde giro; 0 = hoje', 'medida: docs/agentes/nuvem/balanceamento-v3-resultado.md')), tetoElastico: faixa(0, 1, fonte('design', 'fração acima do giro médio dos outros a partir da qual o elástico age', 'medida: docs/agentes/nuvem/balanceamento-v3-resultado.md')) },
+  // claude---(triangulo-tipos) TOGGLE em teste (04-10-2026), desligado: o dano de giro cresce com a velocidade com que o atacante vinha (arcade-triangulo.ts): ×(1 + ganho·min(2, v/vReferencia)). Medida: docs/agentes/nuvem/triangulo-tipos-resultado.md
+  triangulo: { ligado: faixa(0, 1, fonte('design', 'toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = o triângulo ataque > stamina > defesa > ataque', 'toggle: desligado, o jogo é o de antes (mesmos hashes)')), ganho: faixa(0, 4, fonte('design', 'triângulo: quanto a velocidade de aproximação soma no dano de giro (0 = nada)', 'medida: docs/agentes/nuvem/triangulo-tipos-resultado.md')), vReferencia: faixa(0.2, 2, fonte('design', 'triângulo: m/s de aproximação que somam `ganho` no dano', 'o L-Drago corre a 0,9–1,9 m/s; Storm RF 0,7 m/s')), },
   // claude---(oficina-tela) a Oficina de combos (tecla O na seleção): monta um bey com peças de beys diferentes e salva. Só a tela lê (src/tools/visao/oficina/); nada da física nem do hash. DESLIGADA por padrão (regra do dono: função nova só vira padrão depois que ele aprovar).
   oficina: {
     ligado: faixa(0, 1, fonte('design', 'tela: liga a Oficina de combos na seleção (0 = desligada, 1 = ligada); só vira padrão depois que ele aprovar', 'toggle: desligada, a seleção e o jogo são os de antes')),

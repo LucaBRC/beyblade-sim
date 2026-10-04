@@ -39,6 +39,9 @@ export default {
   'arcade.imaCentro.aceleracao': 4, // m/s²: claude---(ima-centro) calibrado: ring outs < 5 s de 31% para 6% (Storm × Leone, 16 sementes) sem zerar
   'arcade.imaCentro.inicio': 0.6, // fração do raio de fora do estádio (BB-10: 111 mm)
   'arcade.imaCentro.vReferencia': 0.3, // m/s: o L-Drago orbita a 0,9–1,9 m/s, então o fator (1 + v_t/v_ref) vale ~4–7 nele e ~1 no bey parado
+  'arcade.triangulo.ligado': 0, // claude---(triangulo-tipos) toggle: 0 = desligado (padrão até o dono aprovar), 1 = o dano cresce com a velocidade de aproximação
+  'arcade.triangulo.ganho': 1, // claude---(triangulo-tipos)
+  'arcade.triangulo.vReferencia': 0.5, // m/s: claude---(triangulo-tipos)
   'arcade.atributos.pisoAtributo': 0.6,
   'arcade.atributos.tetoAtributo': 1.6,
   'arcade.atributos.empurraoTipo': 0.2,
