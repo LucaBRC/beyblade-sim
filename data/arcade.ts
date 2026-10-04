@@ -45,6 +45,10 @@ export default {
     // Da queda do giro numa batida bey × bey, a fração que fica (1 = a física; 0,5 = metade volta). Não muda o empurrão
     // nem o giro que um bey rouba do outro (só devolve perda).
     pancada: faixa(0, 1, fonte('design', 'arcade: as batidas drenam menos giro (pedido dele em 03-10-2026)', 'só devolve giro ao longo do eixo; empurrão e recuo ficam físicos')),
+    // claude---(ganho-giro) TOGGLE em teste (04-10-2026), desligado: 1 = a devolução da batida só vale até a energia do par voltar à de antes
+    // do solver (src/sim/arcade-conservar.ts). Sem ele, em giros opostos (L-Drago × Pegasus) um bey perde giro, o outro ganha, e o que perdeu é
+    // devolvido: a energia do par sobe no choque (npm run ... diag/ganho-giro/energia.ts: até +0,03 J por choque).
+    conservar: faixa(0, 1, fonte('design', 'arcade: a devolução do giro da batida não cria energia (0 = desligado, como antes)', 'toggle: desligado, o jogo é o de antes (mesmos hashes)')),
   },
   // claude---(arcade-feel) só a batalha aplica (src/sim/arcade-estabilidade.ts); valor de partida em data/tuning/arcade.ts
   estabilidade: {

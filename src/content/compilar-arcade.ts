@@ -66,6 +66,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       imaCentro: ima(dados), // claude---(ima-centro)
       ...(soPrimeiro(dados) ? { soPrimeiroChoque: true } : {}), // claude---(teto-primeiro-choque) só ligado: desligado, o objeto é o de antes
       corpos: null,
+      ...(a.giro?.conservar && resolver(a.giro.conservar, 'arcade.giro.conservar', dados.tuning) >= 0.5 ? { conservarEnergia: true } : {}), // claude---(ganho-giro) toggle: só entra no objeto ligado
       ...(a.estabilidade?.folga ? { senFolga: senDosGraus(resolver(a.estabilidade.folga, 'arcade.estabilidade.folga', dados.tuning)) } : {}), // claude---(cambaleio-folga) só com a regra no data
     },
     escalaAr: a.giro ? resolver(a.giro.ar, 'arcade.giro.ar', dados.tuning) : 1,

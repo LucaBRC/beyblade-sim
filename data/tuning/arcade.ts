@@ -6,6 +6,7 @@ export default {
   'arcade.choque.soPrimeiro': 0, // claude---(teto-primeiro-choque) toggle: 0 = o teto vale em todo choque (padrão), 1 = só no 1º choque de cada par
   'arcade.giro.ar': 0.6, // o ar gasta 60% do que a física calibrada gasta
   'arcade.giro.ponta': 0.6, // a ponta gasta 60% do giro que gastaria no chão
+  'arcade.giro.conservar': 0, // claude---(ganho-giro) toggle: 0 = desligado (como antes), 1 = a devolução da batida não cria energia
   'arcade.giro.pancada': 0.6, // de cada perda de giro numa batida, 60% fica e 40% volta
   'arcade.estabilidade.firmeza': 3, // 1/s: claude---(firmeza-cone) só puxa o excesso acima do cone da ponta (θ* + 3°): não estaciona. Medido (L-Drago Destroy e Meteo, 4 pares): inclinação p50 6,6° → 4,5°, velocidade média 0,29 → 0,27–0,33 m/s
   'arcade.estabilidade.amortecimento': 100, // 1/s: claude---(firmeza-eixo) ângulo eixo × L p50 3,2° → 0,1° (Storm), 4,1° → 0,1° (Galaxy)

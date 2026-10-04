@@ -72,3 +72,10 @@ acertam e a duração da partida. ~7 s por 2 duelos.
   de hoje (`--fisica`: sem arcade, para comparar). Usa o observador do giro do sim (só lê). Cada comando cabe em 600 s: rode em fatias (`--confrontos a-b`,
   `--de S --sementes N`); as fatias vão para `D:\beyblade\renders\diag-fins\partes\` com o carimbo do commit, e `juntar.ts` recusa fatias de commits
   diferentes. Saída: `relatorio.md` (tabelas) e `dados.json`. Spec: `docs/superpowers/specs/2026-10-04-gameplay-v2-design.md` §3.1.
+
+<!-- claude---(ganho-giro) -->
+## ganho-giro/ (trilha `ganho-giro`)
+`node src/tools/diag/ganho-giro/energia.ts <vermelho> <azul> <semente> [--tuning k=v,...] [--rpm 4750] [--pontos] [--sem-devolucao] [--varrer N]`:
+roda a rodada da batalha arcade (`novaRodada`) e, por sequência de contato bey × bey, separa a variação da energia (translação + rotação) em
+solver puro, devolução do giro da batida, devolução da ponta e dano extra (`--varrer N` conta, em N sementes, os choques em que a energia subiu e
+o mecanismo: a = sinais mistos no mesmo corpo, b = transferência entre giros opostos, c = os dois só perdem giro). Só lê (ObservadorGiro). Leve.
