@@ -3,6 +3,7 @@
 // não chamam isto: rodam a física pura (decisão de 03-10-2026; senão a calibração reajustaria o ar e desfaria o botão).
 // O sim valida as regras no criarMundo (src/sim/arcade.ts); aqui só os números.
 import { resolver } from './carregar.ts';
+import { sen } from '../core/trig/index.ts';
 import type { Dados } from './carregar.ts';
 import type { BeySpec } from '../sim/bey-spec.ts';
 import { perdaPassiva, SEM_ARCADE, type RegrasArcade } from '../sim/arcade.ts'; // claude---(arcade-regras) perdaPassiva, SEM_ARCADE
@@ -19,6 +20,9 @@ export interface ArcadeDaBatalha {
 }
 
 export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: SEM_ARCADE, escalaAr: 1, velocidade: 1 }; // claude---(arcade-feel) claude---(arcade-regras) SEM_ARCADE
+
+/** claude---(cambaleio-folga) a folga do tuning está em graus; o sim usa o seno (0 = sem folga). */
+const senDosGraus = (g: number): number => (g > 0 ? sen(g * Math.PI / 180) : 0);
 
 /** Chaves do tuning: `arcade.choque.forca` (N), `arcade.giro.ar`, `.ponta` e `.pancada`, `arcade.estabilidade.firmeza` (1/s), `arcade.ponta.tracao`, `arcade.jogo.velocidade`.
  * Sem o arquivo ou o campo: neutro. */
@@ -40,6 +44,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       danoRampa: a.dano ? resolver(a.dano.rampa, 'arcade.dano.rampa', dados.tuning) : null,
       atracao: a.atracao ? resolver(a.atracao.forca, 'arcade.atracao.forca', dados.tuning) : null,
       corpos: null,
+      ...(a.estabilidade?.folga ? { senFolga: senDosGraus(resolver(a.estabilidade.folga, 'arcade.estabilidade.folga', dados.tuning)) } : {}), // claude---(cambaleio-folga) só com a regra no data
     },
     escalaAr: a.giro ? resolver(a.giro.ar, 'arcade.giro.ar', dados.tuning) : 1,
     velocidade: a.jogo ? resolver(a.jogo.velocidade, 'arcade.jogo.velocidade', dados.tuning) : 1, // claude---(arcade-feel)

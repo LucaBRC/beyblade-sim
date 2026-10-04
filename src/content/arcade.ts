@@ -27,7 +27,7 @@ export interface Arcade {
     readonly pancada?: Faixa;
   };
   /** claude---(arcade-feel) estabilidade: taxa com que o L vai para a vertical no giro alto, 1/s (src/sim/arcade-estabilidade.ts) */
-  readonly estabilidade?: { readonly firmeza: Faixa; readonly amortecimento?: Faixa }; // claude---(firmeza-eixo) amortecimento
+  readonly estabilidade?: { readonly firmeza: Faixa; readonly amortecimento?: Faixa; readonly folga?: Faixa }; // claude---(firmeza-eixo) amortecimento
   /** claude---(arcade-feel) ponta: multiplicador do atrito de translação da ponta no chão, adimensional */
   readonly ponta?: { readonly tracao: Faixa };
   /** claude---(arcade-feel) jogo: segundos de sim por segundo real na batalha, adimensional (não é física) */
@@ -51,7 +51,7 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   lancador: z.strictObject({ rpmMax: esquemaValor, forcaMin: esquemaFaixa, forcaMax: esquemaFaixa }),
   choque: z.strictObject({ forca: esquemaFaixa }).optional(), // claude---(arcade-choque)
   giro: z.strictObject({ ar: esquemaFaixa, ponta: esquemaFaixa.optional(), pancada: esquemaFaixa.optional() }).optional(), // claude---(arcade-choque)
-  estabilidade: z.strictObject({ firmeza: esquemaFaixa, amortecimento: esquemaFaixa.optional() }).optional(), // claude---(firmeza-eixo) // claude---(arcade-feel)
+  estabilidade: z.strictObject({ firmeza: esquemaFaixa, amortecimento: esquemaFaixa.optional(), folga: esquemaFaixa.optional() }).optional(), // claude---(firmeza-eixo) // claude---(arcade-feel)
   ponta: z.strictObject({ tracao: esquemaFaixa }).optional(), // claude---(arcade-feel)
   jogo: z.strictObject({ velocidade: esquemaFaixa }).optional(), // claude---(arcade-feel)
   vida: z.strictObject({ hp: esquemaFaixa }).optional(), // claude---(arcade-regras)
