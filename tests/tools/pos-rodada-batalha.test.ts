@@ -14,7 +14,10 @@ const ctx = criarContexto(dados);
 const semMesa: Contexto = { ...ctx, mesa: null };
 const ids = [...dados.beys.keys()].sort();
 const [A, B] = [ids[0]!, ids[1]!];
-const RING_OUT = 2, SLEEP_OUT = 3;
+// claude---(bacia-bb10) com a bacia no centro do BB-10 as sementes mudam de desfecho: 2 vira ring-out com o perdedor saindo
+// da mesa (já acontecia antes, ex. semente 6) e 3 vira ring-out; 1 é ring-out na mesa e 18 é sleep-out com o vencedor
+// ainda girando 12 s depois (nas 4, 6 e 7 os dois dormem quase juntos: o vencedor para em < 1 s)
+const RING_OUT = 1, SLEEP_OUT = 18;
 
 function ateOFim(c: Contexto, semente: number): Rodada {
   const r = novaRodada(c, A, B, semente);

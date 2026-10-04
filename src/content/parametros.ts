@@ -117,11 +117,11 @@ export function listarParametros(dados: Dados): Parametro[] {
     add(`${base}.escala`, e.escala, 'estadio', arq, 'escala');
     add(`${base}.margemFora`, e.margemFora, 'estadio', arq, 'margemFora');
     if (e.crista) {
-      add(`${base}.crista.raio`, e.crista.raio, 'estadio', arq, 'raio');
-      add(`${base}.crista.altura`, e.crista.altura, 'estadio', arq, 'altura');
-      add(`${base}.crista.flancoDentro`, e.crista.flancoDentro, 'estadio', arq, 'flancoDentro'); // claude---(crista-ressalto)
-      add(`${base}.crista.flancoFora`, e.crista.flancoFora, 'estadio', arq, 'flancoFora');
+      add(`${base}.crista.raio`, e.crista.raio, 'estadio', arq, 'raio'); add(`${base}.crista.altura`, e.crista.altura, 'estadio', arq, 'altura');
+      for (const k of ['flancoDentro', 'flancoFora'] as const) add(`${base}.crista.${k}`, e.crista[k], 'estadio', arq, k); // claude---(crista-ressalto) claude---(bacia-bb10) numa linha
     }
+    // claude---(bacia-bb10) rebaixo central
+    if (e.bacia) for (const k of ['raioDisco', 'raio', 'profundidade'] as const) add(`${base}.bacia.${k}`, e.bacia[k], 'estadio', arq, k, [], 'm');
     for (const mat of ['metal', 'plastico', 'borracha'] as const) par(`${base}.contato.${mat}`, e.contato[mat], 'estadio', arq);
   }
 

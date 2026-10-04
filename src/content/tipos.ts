@@ -92,6 +92,16 @@ export interface Crista {
   readonly flancoFora: Faixa;
 }
 
+/** claude---(bacia-bb10) rebaixo central de revolução, somado ao mapa gerado (ver bacia.ts) */
+export interface Bacia {
+  /** raio do disco plano do mapa gerado, onde a rampa existente começa, m */
+  readonly raioDisco: Medida;
+  /** raio onde o rebaixo acaba, m */
+  readonly raio: Faixa;
+  /** quanto o centro desce, m */
+  readonly profundidade: Faixa;
+}
+
 export interface Estadio {
   readonly id: string;
   readonly nome: string;
@@ -104,6 +114,7 @@ export interface Estadio {
   readonly margemFora: Faixa;
   /** claude---(estadio-real) relevo que o mapa gerado não traz (Tornado Ridge); somado na compilação */
   readonly crista?: Crista;
+  readonly bacia?: Bacia; // claude---(bacia-bb10)
   // claude---(arena-contato) atrito e quique do contorno do bey contra a superfície do estádio, por material
   readonly contato: Readonly<Record<Material, ParMaterial>>;
 }

@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **486** parâmetros (beys 230, materiais 30, estadio 199, fisica 5, regras 3, vfx 9, arcade 10).
+Total: **489** parâmetros (beys 230, materiais 30, estadio 202, fisica 5, regras 3, vfx 9, arcade 10).
 
 ## Beys e peças
 
@@ -287,6 +287,9 @@ Escala, margem de saída, Tornado Ridge e contato do contorno com a tigela (`dat
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
+| `estadios.bb10.bacia.profundidade` | 0.0034 | m | 3.4 mm [1.5–5.3] | [0.0015, 0.0053] | design: nenhuma fonte mede a profundidade | `data/estadios/bb10.ts` | sim |
+| `estadios.bb10.bacia.raio` | 0.11 | m | 110 mm [100–120] | [0.1, 0.12] | design: nenhuma fonte mede a tigela do BB-10 | `data/estadios/bb10.ts` | sim |
+| `estadios.bb10.bacia.raioDisco` | 0.095 | m | 95 mm | — | dump-3ds: bb_1 | `data/estadios/bb10.ts` | não |
 | `estadios.bb10.contato.borracha.atrito` | 0.244949 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/bb10.ts` | sim, com tuning |
 | `estadios.bb10.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/bb10.ts` | sim |
 | `estadios.bb10.contato.metal.atrito` | 0.0374684 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/bb10.ts` | sim, com tuning |
@@ -544,7 +547,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (189).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (191).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -582,6 +585,8 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `fisica.madeira.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | design: sem tabela de restituição contra madeira | `data/fisica.ts` | sim |
 | `fisica.madeira.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | design: sem tabela de restituição contra madeira | `data/fisica.ts` | sim |
 | `fisica.madeira.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | design: sem tabela de restituição contra madeira | `data/fisica.ts` | sim |
+| `estadios.bb10.bacia.profundidade` | 0.0034 | m | 3.4 mm [1.5–5.3] | [0.0015, 0.0053] | design: nenhuma fonte mede a profundidade | `data/estadios/bb10.ts` | sim |
+| `estadios.bb10.bacia.raio` | 0.11 | m | 110 mm [100–120] | [0.1, 0.12] | design: nenhuma fonte mede a tigela do BB-10 | `data/estadios/bb10.ts` | sim |
 | `estadios.bb10.contato.borracha.atrito` | 0.244949 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/bb10.ts` | sim, com tuning |
 | `estadios.bb10.contato.metal.atrito` | 0.0374684 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/bb10.ts` | sim, com tuning |
 | `estadios.bb10.contato.plastico.atrito` | 0.1 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/bb10.ts` | sim, com tuning |
