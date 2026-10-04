@@ -7,12 +7,14 @@ import type { Cor3 } from '../receitas.ts';
 import { Fita } from './fita.ts';
 import type { MotorDirecoes } from './motor.ts';
 import { CamadaSprites } from './sprites.ts';
+import { CamadaQuarks } from '../quarks/camada-quarks.ts'; // claude---(vfx-quarks)
 
 export class TelaDirecoes {
   readonly luz: CamadaSprites;
   readonly materia: CamadaSprites;
   readonly frente: CamadaSprites;
   readonly fitas: Fita[];
+  readonly quarks: CamadaQuarks; // claude---(vfx-quarks)
   private readonly motor: MotorDirecoes;
   /** a fita vazia não desenha (drawRange 0): um triângulo transparente por material da fita, só para o aquecimento */
   private readonly extras: THREE.Mesh[];
@@ -23,6 +25,7 @@ export class TelaDirecoes {
     this.materia = new CamadaSprites(motor.materia, false);
     this.frente = new CamadaSprites(motor.frente, false, true);
     this.fitas = cores.map((c) => new Fita(c));
+    this.quarks = new CamadaQuarks(cena); // claude---(vfx-quarks)
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
     g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12), 4));
@@ -31,11 +34,12 @@ export class TelaDirecoes {
     this.esconder();
   }
 
-  limpar(): void { for (const f of this.fitas) f.limpar(); }
+  limpar(): void { for (const f of this.fitas) f.limpar(); this.quarks.limpar(); } // claude---(vfx-quarks)
 
   /** Sem direção ativa: nada desenha (as malhas ficam na cena para o aquecimento). */
   esconder(): void {
     for (const m of [this.luz.malha, this.materia.malha, this.frente.malha, ...this.fitas.map((f) => f.malha), ...this.extras]) m.visible = false;
+    this.quarks.ativar(false); // claude---(vfx-quarks)
   }
 
   /** Um ponto novo no caminho de cada bey (chamar a cada passo do render; `escrever` também chama). */
@@ -53,9 +57,12 @@ export class TelaDirecoes {
   }
 
   /** Depois de `motor.quadro`: fitas pelas poses e as camadas. `agora`: s do render. */
-  escrever(agora: number, camera: THREE.PerspectiveCamera, alturaTela: number): void {
+  escrever(agora: number, camera: THREE.PerspectiveCamera, alturaTela: number, dtVisual = 0): void { // claude---(vfx-quarks)
     const d = this.motor.direcao;
     if (!d) { this.esconder(); return; }
+    const ativoQ = d.sigla === 'Q';
+    this.quarks.ativar(ativoQ);
+    if (ativoQ && dtVisual > 0) this.quarks.passo(dtVisual);
     for (const x of this.extras) x.visible = false;
     this.fitas.forEach((f, lado) => {
       if (d.sigla === 'M' && this.motor.metal.fim) { f.limpar(); return; } // claude---(vfx-astra)
@@ -66,6 +73,9 @@ export class TelaDirecoes {
     this.materia.escrever(px);
     this.frente.escrever(px);
   }
+
+  /** Avanço fixo do relógio de partículas Quarks na demo das folhas */
+  passoQuarks(dt: number): void { this.quarks.passo(dt); } // claude---(vfx-quarks)
 
   /** Para o aquecimento (aquecer.ts): cada malha com algo para desenhar, inclusive os dois materiais da fita. */
   preparar(): THREE.Mesh[] {

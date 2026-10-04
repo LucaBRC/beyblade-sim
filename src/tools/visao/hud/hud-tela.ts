@@ -142,7 +142,7 @@ export class HudNovo {
   }
 
   private chamar(e: EventoHud, cmf = false): void { // claude---(vfx-gemini-a)
-    if (this.lookAtual === 'Faísca e Poeira') { // claude---(vfx-gemini-b)
+    if (this.lookAtual === 'Faísca e Poeira' || this.lookAtual === 'Partículas (quarks)') { // claude---(vfx-quarks)
       this.chamarFaiscaPoeira(e);
       return;
     }
