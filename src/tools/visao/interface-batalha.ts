@@ -4,7 +4,7 @@
 // Parâmetros de URL: ?a=<id>&b=<id> (o par; os dois válidos pulam a seleção), ?selecao=1 (abre mesmo com o par),
 // ?comparar=1 (abre com a comparação Tab), ?tecnico=1 (o texto técnico do H já aberto).
 import type { Dados } from '../../content/carregar.ts';
-import { proximoEstadio } from './ciclo-estadio.ts';
+import { idsDosEstadios, proximoEstadio } from './ciclo-estadio.ts'; // claude---(integra-assets)
 import type { Rodada } from './batalha.ts';
 import { HudNovo } from './hud/hud-tela.ts';
 import type { ModosDaBatalha } from './modos-visao.ts';
@@ -105,7 +105,7 @@ export class InterfaceBatalha {
 
   private criarTela(): TelaSelecao {
     const estadios = ['bb10'];
-    const labs = [...this.l.dados.laboratorios.keys()];
+    const labs = idsDosEstadios(this.l.dados); // claude---(integra-assets) laboratórios e estádios do acervo
     for (let e = proximoEstadio('bb10', labs); e !== 'bb10'; e = proximoEstadio(e, labs)) estadios.push(e);
     return new TelaSelecao({ dados: this.l.dados, ids: this.l.ids, estadios, modos: this.l.modos, historico: this.historico,
       confirmar: (par, estadio) => this.confirmar(par, estadio), fechar: () => this.tela?.fechar() });

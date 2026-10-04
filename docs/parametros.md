@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **709** parâmetros (beys 429, materiais 30, estadio 202, fisica 5, regras 3, vfx 9, arcade 31).
+Total: **729** parâmetros (beys 429, materiais 30, estadio 222, fisica 5, regras 3, vfx 9, arcade 31).
 
 ## Beys e peças
 
@@ -503,6 +503,26 @@ Escala, margem de saída, Tornado Ridge e contato do contorno com a tigela (`dat
 | `estadios.bb10.crista.raio` | 0.125 | m | 125 mm | — | fandom: Beystadium Attack Type | `data/estadios/bb10.ts` | não |
 | `estadios.bb10.escala` | 1 | – | — | — | dump-3ds: bb_1 | `data/estadios/bb10.ts` | não |
 | `estadios.bb10.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: arcade: margem além da parede até contar como fora | `data/estadios/bb10.ts` | sim |
+| `estadios.estadio-cardavid3234.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/estadio-cardavid3234.ts` | sim |
+| `estadios.estadio-cardavid3234.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/estadio-cardavid3234.ts` | sim |
+| `estadios.estadio-cardavid3234.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/estadio-cardavid3234.ts` | sim |
+| `estadios.estadio-cardavid3234.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/estadio-cardavid3234.ts` | sim |
+| `estadios.estadio-cardavid3234.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/estadio-cardavid3234.ts` | sim |
+| `estadios.estadio-cardavid3234.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/estadio-cardavid3234.ts` | sim |
+| `estadios.estadio-cardavid3234.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/estadio-cardavid3234.ts` | sim |
+| `estadios.estadio-cardavid3234.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/estadio-cardavid3234.ts` | sim |
+| `estadios.estadio-cardavid3234.escala` | 1 | – | — | — | stl: acervo/modelagem/estadio-cardavid3234/ficha.json | `data/estadios/estadio-cardavid3234.ts` | não |
+| `estadios.estadio-cardavid3234.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/estadio-cardavid3234.ts` | sim |
+| `estadios.estadio-ikpoo-modular.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/estadio-ikpoo-modular.ts` | sim |
+| `estadios.estadio-ikpoo-modular.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/estadio-ikpoo-modular.ts` | sim |
+| `estadios.estadio-ikpoo-modular.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/estadio-ikpoo-modular.ts` | sim |
+| `estadios.estadio-ikpoo-modular.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/estadio-ikpoo-modular.ts` | sim |
+| `estadios.estadio-ikpoo-modular.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/estadio-ikpoo-modular.ts` | sim |
+| `estadios.estadio-ikpoo-modular.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/estadio-ikpoo-modular.ts` | sim |
+| `estadios.estadio-ikpoo-modular.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/estadio-ikpoo-modular.ts` | sim |
+| `estadios.estadio-ikpoo-modular.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/estadio-ikpoo-modular.ts` | sim |
+| `estadios.estadio-ikpoo-modular.escala` | 1 | – | — | — | stl: acervo/modelagem/estadio-ikpoo-modular/ficha.json | `data/estadios/estadio-ikpoo-modular.ts` | não |
+| `estadios.estadio-ikpoo-modular.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/estadio-ikpoo-modular.ts` | sim |
 | `estadios.lab-ataque.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-ataque.ts` | sim |
 | `estadios.lab-ataque.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/lab-ataque.ts` | sim |
 | `estadios.lab-ataque.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-ataque.ts` | sim |
@@ -767,7 +787,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (230).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (238).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -832,6 +852,14 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `estadios.bb10.crista.flancoDentro` | 0.0025 | m | 2.5 mm [2.2–3] | [0.0022, 0.003] | design: Beywiki: aresta fina do lado do centro; grade do BB-10 é de 1 mm: flanco de menos de ~2 células vira degrau serrilhado; normal da ponta a menos de 60° da vertical pede declive total < √3: 1,5·A/w + 0,28 < √3 ⇒ w > 1,5·A/(√3 − 0,28) = 2,19 mm para A = 2,12; a grade aperta | `data/estadios/bb10.ts` | sim, com tuning |
 | `estadios.bb10.crista.flancoFora` | 0.017 | m | 17 mm [11.4–20] | [0.0114, 0.02] | design: conta: sem vale atrás da crista com o declive 0,28 da tigela; faixa acoplada à altura (validada na compilação) | `data/estadios/bb10.ts` | sim, com tuning |
 | `estadios.bb10.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: arcade: margem além da parede até contar como fora | `data/estadios/bb10.ts` | sim |
+| `estadios.estadio-cardavid3234.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/estadio-cardavid3234.ts` | sim |
+| `estadios.estadio-cardavid3234.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/estadio-cardavid3234.ts` | sim |
+| `estadios.estadio-cardavid3234.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/estadio-cardavid3234.ts` | sim |
+| `estadios.estadio-cardavid3234.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/estadio-cardavid3234.ts` | sim |
+| `estadios.estadio-ikpoo-modular.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/estadio-ikpoo-modular.ts` | sim |
+| `estadios.estadio-ikpoo-modular.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/estadio-ikpoo-modular.ts` | sim |
+| `estadios.estadio-ikpoo-modular.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/estadio-ikpoo-modular.ts` | sim |
+| `estadios.estadio-ikpoo-modular.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/estadio-ikpoo-modular.ts` | sim |
 | `estadios.lab-ataque.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-ataque.ts` | sim |
 | `estadios.lab-ataque.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-ataque.ts` | sim |
 | `estadios.lab-ataque.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-ataque.ts` | sim |
@@ -1007,4 +1035,4 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 - **Sem fonte** (3): `regras.pontosParaVencer`, `regras.pontosRingOut`, `regras.pontosSleepOut`.
 - **Escolha de jogo sem faixa** (16): `estadios.lab-ataque.parede.aberturas.numero`, `estadios.lab-blocos.parede.aberturas.numero`, `estadios.lab-blocos.parede.blocos.numero`, `estadios.lab-compacta.parede.aberturas.numero`, `estadios.lab-crista-dupla.parede.aberturas.numero`, `estadios.lab-padrao.parede.aberturas.numero`, `estadios.lab-padrao.parede.blocos.numero`, `vfx.deslizamentoMinimoMs`, `vfx.forcaEstadio.forte`, `vfx.forcaEstadio.fortissimo`, `vfx.forcaEstadio.leve`, `vfx.forcaEstadio.medio`, `vfx.impulsoBeyBey.forte`, `vfx.impulsoBeyBey.fortissimo`, `vfx.impulsoBeyBey.leve`, `vfx.impulsoBeyBey.medio`.
 - Medidas únicas (fonte real, sem faixa) não são lacuna: o valor é o medido.
-- Geradas pelo pipeline, fora desta lista: 187 geometrias, 113 contornos, 1 mapa(s) de altura.
+- Geradas pelo pipeline, fora desta lista: 187 geometrias, 113 contornos, 3 mapa(s) de altura.
