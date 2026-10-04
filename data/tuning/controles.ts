@@ -5,6 +5,7 @@ export default {
   'controles.barra.inicial': 0.5,
   'controles.barra.enchePorSegundo': 0.2,
   'controles.barra.porBatida': 0.11,
+  'controles.investida.ligado': 0, // claude---(gameplay-v2) toggle em teste: desligado até o dono aprovar
   'controles.investida.custo': 1,
   'controles.investida.duracao': 2.2, // s
   'controles.investida.impulso': 0.25, // m/s
@@ -13,6 +14,7 @@ export default {
   'controles.investida.defesa': 0.8,
   'controles.investida.previsao': 0.3, // s
   'controles.investida.puxada': 0.55,
+  'controles.bloqueio.ligado': 0, // claude---(gameplay-v2) só a Investida no começo
   'controles.bloqueio.custo': 0.65,
   'controles.bloqueio.duracao': 2, // s
   'controles.bloqueio.custoGiro': 0.04,
@@ -23,6 +25,7 @@ export default {
   'controles.bloqueio.devolve': 1.35,
   'controles.bloqueio.perfeitoS': 0.3, // s
   'controles.bloqueio.perfeitoMult': 2.2,
+  'controles.desvio.ligado': 0, // claude---(gameplay-v2)
   'controles.desvio.custo': 0.45,
   'controles.desvio.duracao': 1.6, // s
   'controles.desvio.impulso': 0.35, // m/s

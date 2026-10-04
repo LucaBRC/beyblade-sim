@@ -1,4 +1,4 @@
-// claude---(controles-manuais)
+﻿// claude---(controles-manuais)
 // Os golpes manuais do modo Arcade (T3 do spec 2026-10-03-modo-arcade-design.md): Investida, Bloqueio e Desvio, com a barra de
 // energia e a CPU do lado sem jogador. Só a batalha no modo Arcade usa (src/tools/controles/); o Realista e a física pura não têm golpes.
 // Ponto de partida = os números do beyblade-arena (acervo/planos/inspiracao-arena-duracao-jogo.md §3, constants.ts MOVES) em SI:
@@ -25,6 +25,8 @@ export default {
     defesa: faixa(0.4, 1, arena(IN, 'defense 0,8: quem investe se expõe')),
     previsao: faixa(0, 0.6, arena('constants.ts SEEK (previsão da interceptação)', 'prevê até 0,3 s do movimento do rival')),
     puxada: faixa(0, 1, arena('constants.ts SEEK (puxada para o ponto de interceptação)', '55% para o ponto previsto, o resto para o rival')),
+    // claude---(gameplay-v2) toggle do dono (04-10-2026): função nova entra desligada e só vira padrão quando ele aprovar
+    ligado: faixa(0, 1, fonte('design', 'plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste', '0 = desligado (padrão), 1 = ligado; vale ligado a partir de 0,5')),
   },
   bloqueio: {
     custo: faixa(0.3, 1, arena(BL, 'cost 0,65')),
@@ -37,6 +39,8 @@ export default {
     devolve: faixa(0, 3, arena(BL, 'reflect 1,35 do dano absorvido, na parcela em que o agressor vinha para cima')),
     perfeitoS: faixa(0.1, 0.6, arena('constants.ts PERFECT_BLOCK_WINDOW', 'o choque em até 0,3 s do começo é o bloqueio perfeito')),
     perfeitoMult: faixa(1, 4, arena('constants.ts PERFECT_BLOCK_REFLECT_MULT', '×2,2 na devolução')),
+    // claude---(gameplay-v2) plano aprovado pelo dono (04-10-2026): só a Investida no começo; o Bloqueio volta quando ela passar no teste do jogador
+    ligado: faixa(0, 1, fonte('design', 'plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste', '0 = desligado (padrão), 1 = ligado; vale ligado a partir de 0,5')),
   },
   desvio: {
     custo: faixa(0.2, 1, arena(DE, 'cost 0,45')),
@@ -51,6 +55,8 @@ export default {
     coice: faixa(0.5, 2, arena(DE, 'knockback 1,1')),
     atrito: faixa(0.2, 1, arena(DE, 'friction 0,45: o bey fica solto')),
     giroPonta: faixa(0.2, 1, arena(DE, 'spinRetention 2,0: a ponta gasta metade do giro (fração que fica: 0,5)')),
+    // claude---(gameplay-v2) só a Investida no começo (como o Bloqueio)
+    ligado: faixa(0, 1, fonte('design', 'plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste', '0 = desligado (padrão), 1 = ligado; vale ligado a partir de 0,5')),
   },
   cpu: {
     cadencia: faixa(0.12, 0.85, arena('ai.ts (decide a cada 0,85/0,35/0,12 s: novato, blader, campeão)', 'o blader: 0,35 s')),

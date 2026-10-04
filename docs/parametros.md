@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **768** parâmetros (beys 429, materiais 30, estadio 222, fisica 5, regras 3, vfx 9, arcade 70).
+Total: **771** parâmetros (beys 429, materiais 30, estadio 222, fisica 5, regras 3, vfx 9, arcade 73).
 
 ## Beys e peças
 
@@ -794,6 +794,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `controles.bloqueio.defesa` | 2.4 | – | — | [1, 4] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.devolve` | 1.35 | – | — | [0, 3] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.duracao` | 2 | s | — | [1, 3] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |
+| `controles.bloqueio.ligado` | 0 | 0/1 | — | [0, 1] | design: plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.perfeitoMult` | 2.2 | – | — | [1, 4] | design: beyblade-arena: constants.ts PERFECT_BLOCK_REFLECT_MULT | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.perfeitoS` | 0.3 | s | — | [0.1, 0.6] | design: beyblade-arena: constants.ts PERFECT_BLOCK_WINDOW | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.alcance` | 0.12 | m | 120 mm [50–300] | [0.05, 0.3] | design: beyblade-arena: ai.ts (ataca quando o rival está perto) | `data/controles.ts` | sim, com tuning |
@@ -812,6 +813,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `controles.desvio.duracao` | 1.6 | s | — | [0.8, 3] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.giroPonta` | 0.5 | – | — | [0.2, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.impulso` | 0.35 | m/s | — | [0.1, 0.8] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
+| `controles.desvio.ligado` | 0 | 0/1 | — | [0, 1] | design: plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.puxadaCentro` | 0.55 | – | — | [0, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.velocidadeMax` | 0.78 | m/s | — | [0.4, 1.5] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.ataque` | 1.45 | – | — | [1, 2] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
@@ -820,13 +822,14 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `controles.investida.defesa` | 0.8 | – | — | [0.4, 1] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.duracao` | 2.2 | s | — | [1, 4] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.impulso` | 0.25 | m/s | — | [0.1, 0.8] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
+| `controles.investida.ligado` | 0 | 0/1 | — | [0, 1] | design: plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.investida.previsao` | 0.3 | s | — | [0, 0.6] | design: beyblade-arena: constants.ts SEEK (previsão da interceptação) | `data/controles.ts` | sim, com tuning |
 | `controles.investida.puxada` | 0.55 | – | — | [0, 1] | design: beyblade-arena: constants.ts SEEK (puxada para o ponto de interceptação) | `data/controles.ts` | sim, com tuning |
 | `fisica.lancadorRpm`<br>= `arcade.lancador.rpmMax` | 497.419 | rad/s | 4750 rpm [4000–5500] | [418.879, 575.959] | wbo: tacômetro laser WBO; pesquisa-codex | `data/arcade.ts` | sim |
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (277).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (280).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -1078,6 +1081,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `controles.bloqueio.defesa` | 2.4 | – | — | [1, 4] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.devolve` | 1.35 | – | — | [0, 3] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.duracao` | 2 | s | — | [1, 3] | design: beyblade-arena: constants.ts MOVES.block | `data/controles.ts` | sim, com tuning |
+| `controles.bloqueio.ligado` | 0 | 0/1 | — | [0, 1] | design: plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.perfeitoMult` | 2.2 | – | — | [1, 4] | design: beyblade-arena: constants.ts PERFECT_BLOCK_REFLECT_MULT | `data/controles.ts` | sim, com tuning |
 | `controles.bloqueio.perfeitoS` | 0.3 | s | — | [0.1, 0.6] | design: beyblade-arena: constants.ts PERFECT_BLOCK_WINDOW | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.alcance` | 0.12 | m | 120 mm [50–300] | [0.05, 0.3] | design: beyblade-arena: ai.ts (ataca quando o rival está perto) | `data/controles.ts` | sim, com tuning |
@@ -1096,6 +1100,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `controles.desvio.duracao` | 1.6 | s | — | [0.8, 3] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.giroPonta` | 0.5 | – | — | [0.2, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.impulso` | 0.35 | m/s | — | [0.1, 0.8] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
+| `controles.desvio.ligado` | 0 | 0/1 | — | [0, 1] | design: plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.puxadaCentro` | 0.55 | – | — | [0, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.velocidadeMax` | 0.78 | m/s | — | [0.4, 1.5] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.ataque` | 1.45 | – | — | [1, 2] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
@@ -1104,6 +1109,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `controles.investida.defesa` | 0.8 | – | — | [0.4, 1] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.duracao` | 2.2 | s | — | [1, 4] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
 | `controles.investida.impulso` | 0.25 | m/s | — | [0.1, 0.8] | design: beyblade-arena: constants.ts MOVES.charge | `data/controles.ts` | sim, com tuning |
+| `controles.investida.ligado` | 0 | 0/1 | — | [0, 1] | design: plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste | `data/controles.ts` | sim, com tuning |
 | `controles.investida.previsao` | 0.3 | s | — | [0, 0.6] | design: beyblade-arena: constants.ts SEEK (previsão da interceptação) | `data/controles.ts` | sim, com tuning |
 | `controles.investida.puxada` | 0.55 | – | — | [0, 1] | design: beyblade-arena: constants.ts SEEK (puxada para o ponto de interceptação) | `data/controles.ts` | sim, com tuning |
 | `fisica.lancadorRpm`<br>= `arcade.lancador.rpmMax` | 497.419 | rad/s | 4750 rpm [4000–5500] | [418.879, 575.959] | wbo: tacômetro laser WBO; pesquisa-codex | `data/arcade.ts` | sim |

@@ -5,7 +5,7 @@
 // Os dois sorteios saem a cada decisão, aconteça o que acontecer, para a sequência não depender do estado da rodada.
 import { proximo, type Prng } from '../core/prng.ts';
 import type { NomeGolpe } from '../sim/comandos.ts';
-import type { Foto, Lado, ParamsControles } from './controles-tipos.ts';
+import { golpeLigado, type Foto, type Lado, type ParamsControles } from './controles-tipos.ts';
 
 /** O golpe que a CPU do `lado` quer agora, ou null. `barra`: a energia dele (0 a 1). */
 export function decidirCpu(lado: Lado, foto: Foto, barra: number, p: ParamsControles, prng: Prng): NomeGolpe | null {
@@ -13,7 +13,7 @@ export function decidirCpu(lado: Lado, foto: Foto, barra: number, p: ParamsContr
   const me = foto.corpos[lado], riv = foto.corpos[lado === 0 ? 1 : 0];
   if (!me.ativo || !riv.ativo || me.golpe !== null || leitura < p.cpu.erroLeitura) return null; // errou a leitura: fica sem ação
   const dx = riv.x - me.x, dz = riv.z - me.z, d = Math.sqrt(dx * dx + dz * dz);
-  const pode = (g: NomeGolpe): boolean => barra >= p[g].custo;
+  const pode = (g: NomeGolpe): boolean => golpeLigado(p, g) && barra >= p[g].custo; // claude---(gameplay-v2)
   if (riv.golpe === 'investida' && d < 2 * p.cpu.alcance) { // o contra-golpe
     if (pode('bloqueio') && escolha < p.cpu.pBloqueio) return 'bloqueio';
     return pode('desvio') ? 'desvio' : pode('bloqueio') ? 'bloqueio' : null;

@@ -5,7 +5,7 @@
 import type { Dados } from '../../content/carregar.ts';
 import { compilarControles } from '../../content/compilar-controles.ts';
 import { Controles } from '../../game/controles.ts';
-import type { CorpoFoto, Foto, ParamsControles } from '../../game/controles-tipos.ts';
+import { golpeLigado, type CorpoFoto, type Foto, type ParamsControles } from '../../game/controles-tipos.ts';
 import type { RegrasArcade } from '../../sim/arcade.ts';
 import { golpeAtivo } from '../../sim/arcade-golpes.ts';
 import type { Fato } from '../../sim/comandos.ts';
@@ -46,5 +46,7 @@ export class Controlador {
 /** O controlador da rodada: só no modo Arcade (o dano ligado, como o resto do modo) e com data/controles.ts. Senão null: sem golpes. */
 export function criarControlador(dados: Dados, regras: RegrasArcade, semente: number, cpu: readonly [boolean, boolean]): Controlador | null {
   const params: ParamsControles | null = compilarControles(dados); // o mesmo desenho: o tsc confere
-  return params && regras.danoEscala !== null ? new Controlador(params, semente, cpu) : null;
+  // claude---(gameplay-v2) toggle do dono: sem nenhum golpe ligado (o padrão), não há controlador; a rodada é a de antes, sem HUD de energia
+  const algum = params !== null && (['investida', 'bloqueio', 'desvio'] as const).some((g) => golpeLigado(params, g));
+  return params && algum && regras.danoEscala !== null ? new Controlador(params, semente, cpu) : null;
 }

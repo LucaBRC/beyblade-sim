@@ -7,7 +7,7 @@
 import { criarPrng, type Prng } from '../core/prng.ts';
 import type { Comando, Fato, NomeGolpe } from '../sim/comandos.ts';
 import { decidirCpu } from './cpu.ts';
-import type { EstadoControles, Foto, Lado, ParamsControles } from './controles-tipos.ts';
+import { golpeLigado, type EstadoControles, type Foto, type Lado, type ParamsControles } from './controles-tipos.ts';
 import { comandosDoGolpe } from './golpes.ts';
 
 const LADOS: readonly Lado[] = [0, 1];
@@ -83,7 +83,7 @@ export class Controles {
 
   private iniciar(lado: Lado, golpe: NomeGolpe, foto: Foto, humano: boolean): Comando[] {
     const me = foto.corpos[lado], custo = this.p[golpe].custo;
-    const motivo = !me.ativo ? 'bey fora de jogo' : me.golpe !== null ? 'golpe em curso' : this.barra[lado] < custo - 1e-9 ? 'sem energia' : !foto.corpos[outro(lado)].ativo && golpe !== 'bloqueio' ? 'sem rival' : null;
+    const motivo = !golpeLigado(this.p, golpe) ? 'golpe desligado' : !me.ativo ? 'bey fora de jogo' : me.golpe !== null ? 'golpe em curso' : this.barra[lado] < custo - 1e-9 ? 'sem energia' : !foto.corpos[outro(lado)].ativo && golpe !== 'bloqueio' ? 'sem rival' : null;
     if (motivo !== null) {
       if (humano) this.estado = { ...this.estado, recusa: { lado, golpe, tick: foto.tick, motivo } };
       return [];

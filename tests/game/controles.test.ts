@@ -10,7 +10,11 @@ import type { CorpoFoto, Foto, ParamsControles } from '../../src/game/controles-
 import type { Comando, ComandoGolpe, ComandoImpulso } from '../../src/sim/comandos.ts';
 
 const dados = await carregarDadosNode();
-const P: ParamsControles = compilarControles(dados)!;
+// claude---(gameplay-v2) o padrão liga só a Investida; estes testes exercitam os três golpes
+const PADRAO: ParamsControles = compilarControles(dados)!;
+const P: ParamsControles = { ...PADRAO, investida: { ...PADRAO.investida, ligado: 1 }, bloqueio: { ...PADRAO.bloqueio, ligado: 1 }, desvio: { ...PADRAO.desvio, ligado: 1 } };
+/** só a Investida ligada: o primeiro teste do plano v2 */
+const SO_INVESTIDA: ParamsControles = { ...PADRAO, investida: { ...PADRAO.investida, ligado: 1 } };
 const DT = 1 / 2000;
 
 const corpo = (x: number, z: number, mais: Partial<CorpoFoto> = {}): CorpoFoto => ({ ativo: true, x, z, vx: 0, vz: 0, giro: 400, massa: 0.04, golpe: null, ...mais });
@@ -169,5 +173,35 @@ describe('a CPU', () => {
     let cedeu = true;
     for (let t = 1; t < 3000; t++) if (c.aoTick(f(t), []).some((x) => x.corpo === 1)) cedeu = false;
     expect(cedeu).toBe(true);
+  });
+});
+
+// claude---(gameplay-v2) plano v2 aprovado pelo dono (04-10-2026): no padrão só a Investida existe
+describe('toggles: padrão tudo desligado; só a Investida ligada', () => {
+  it('no padrão nenhum golpe sai e a CPU não decide nada', () => {
+    const c = new Controles(PADRAO, 1, [false, false]);
+    c.barra[0] = 1;
+    for (const g of ['investida', 'bloqueio', 'desvio'] as const) { c.pedir(0, g); expect(c.aoTick(foto(corpo(0, 0), corpo(0.05, 0)), [])).toEqual([]); }
+    const prng = criarPrng(2);
+    expect(Array.from({ length: 200 }, () => decidirCpu(0, foto(corpo(0, 0), corpo(0.05, 0)), 1, PADRAO, prng)).every((x) => x === null)).toBe(true);
+  });
+  it('Bloqueio e Desvio pedidos são recusados ("golpe desligado") e a barra não muda; a Investida sai', () => {
+    const c = new Controles(SO_INVESTIDA, 1, [false, false]);
+    c.barra[0] = 1;
+    for (const g of ['bloqueio', 'desvio'] as const) {
+      c.pedir(0, g);
+      expect(c.aoTick(foto(corpo(0, 0), corpo(0.1, 0)), [])).toEqual([]);
+      expect(c.ver().recusa).toMatchObject({ lado: 0, golpe: g, motivo: 'golpe desligado' });
+      expect(c.barra[0]).toBe(1);
+    }
+    c.pedir(0, 'investida');
+    expect(c.aoTick(foto(corpo(0, 0), corpo(0.1, 0), 1), []).length).toBeGreaterThan(0);
+  });
+  it('a CPU do padrão nunca escolhe Bloqueio nem Desvio, nem contra a Investida nem perdendo', () => {
+    const prng = criarPrng(5);
+    const fotos = [foto(corpo(0, 0), corpo(0.08, 0, { golpe: 'investida' })), foto(corpo(0, 0, { giro: 200 }), corpo(0.08, 0, { giro: 400 }))];
+    const d = fotos.flatMap((f) => Array.from({ length: 300 }, () => decidirCpu(0, f, 1, SO_INVESTIDA, prng)));
+    expect(d.some((x) => x === 'bloqueio' || x === 'desvio')).toBe(false);
+    expect(d).toContain('investida');
   });
 });

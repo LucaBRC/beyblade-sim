@@ -1,4 +1,4 @@
-// claude---(controles-manuais) data/controles.ts: carrega, compila para SI e traz a fonte do arena em todo número
+﻿// claude---(controles-manuais) data/controles.ts: carrega, compila para SI e traz a fonte do arena em todo número
 import { describe, it, expect } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarControles } from '../../src/content/compilar-controles.ts';
@@ -13,7 +13,7 @@ describe('controles (golpes manuais)', () => {
     for (const [g, campos] of Object.entries(CAMPOS_CONTROLES)) {
       for (const k of campos) {
         expect(c[g]![k]!.fonte.tipo, `${g}.${k}`).toBe('design');
-        expect(c[g]![k]!.fonte.ref + (c[g]![k]!.fonte as { nota?: string }).nota, `${g}.${k}`).toMatch(/arena/);
+        expect(c[g]![k]!.fonte.ref + (c[g]![k]!.fonte as { nota?: string }).nota, `${g}.${k}`).toMatch(k === 'ligado' ? /toggle/ : /arena/); // claude---(gameplay-v2) o toggle é escolha do dono, não do arena
       }
     }
   });

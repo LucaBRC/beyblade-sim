@@ -9,7 +9,9 @@ import { HASH_A_CADA, primeiraDivergencia, rodarReplay, type Replay } from '../.
 import { hashMundo } from '../../src/sim/mundo.ts';
 import type { Comando, NomeGolpe } from '../../src/sim/comandos.ts';
 
-const dados = await carregarDadosNode();
+// claude---(gameplay-v2) os golpes são toggles desligados por padrão; aqui os três ligados, para exercitar o caminho ao vivo
+const base = await carregarDadosNode();
+const dados = { ...base, tuning: { ...base.tuning, 'controles.investida.ligado': 1, 'controles.bloqueio.ligado': 1, 'controles.desvio.ligado': 1 } };
 const P = 'storm-pegasus-105rf', L = 'flame-libra-t125es';
 // sem a mesa da pós-rodada: o replay não a monta (o hash do mundo vê a mesa), então só assim os dois comparam
 const ctx = { ...criarContexto(dados), mesa: null };

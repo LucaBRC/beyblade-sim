@@ -30,11 +30,11 @@ export interface Foto {
 
 export interface ParamsControles {
   readonly barra: { readonly inicial: number; readonly enchePorSegundo: number; readonly porBatida: number };
-  readonly investida: { readonly custo: number; readonly duracao: number; readonly impulso: number; readonly custoGiro: number; readonly ataque: number; readonly defesa: number; readonly previsao: number; readonly puxada: number };
-  readonly bloqueio: { readonly custo: number; readonly duracao: number; readonly custoGiro: number; readonly ataque: number; readonly defesa: number; readonly coice: number; readonly atrito: number; readonly devolve: number; readonly perfeitoS: number; readonly perfeitoMult: number };
+  readonly investida: { readonly custo: number; readonly duracao: number; readonly impulso: number; readonly custoGiro: number; readonly ataque: number; readonly defesa: number; readonly previsao: number; readonly puxada: number; readonly ligado: number };
+  readonly bloqueio: { readonly custo: number; readonly duracao: number; readonly custoGiro: number; readonly ataque: number; readonly defesa: number; readonly coice: number; readonly atrito: number; readonly devolve: number; readonly perfeitoS: number; readonly perfeitoMult: number; readonly ligado: number }; // claude---(gameplay-v2) ligado ≥ 0,5
   readonly desvio: {
     readonly custo: number; readonly duracao: number; readonly impulso: number; readonly velocidadeMax: number; readonly afastar: number; readonly bordaFracao: number;
-    readonly puxadaCentro: number; readonly ataque: number; readonly defesa: number; readonly coice: number; readonly atrito: number; readonly giroPonta: number;
+    readonly puxadaCentro: number; readonly ataque: number; readonly defesa: number; readonly coice: number; readonly atrito: number; readonly giroPonta: number; readonly ligado: number;
   };
   readonly cpu: { readonly cadencia: number; readonly alcance: number; readonly perdendo: number; readonly pBloqueio: number; readonly erroLeitura: number; readonly cedeS: number };
 }
@@ -48,3 +48,7 @@ export interface EstadoControles {
   /** o último pedido humano que não saiu (sem barra, golpe em curso...) */
   readonly recusa: { readonly lado: Lado; readonly golpe: NomeGolpe; readonly tick: number; readonly motivo: string } | null;
 }
+
+/** claude---(gameplay-v2) cada golpe tem o seu toggle `ligado` (>= 0,5 = ligado). Padrão: todos desligados (regra do dono: função nova
+ *  só vira padrão depois que ele aprovar); o plano v2 testa a Investida primeiro. */
+export const golpeLigado = (p: ParamsControles, g: NomeGolpe): boolean => p[g].ligado >= 0.5;
