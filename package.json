@@ -49,7 +49,8 @@
     "diag:fins": "node src/tools/diag/fins/fins.ts",
     "diag:fins:relatorio": "node src/tools/diag/fins/juntar.ts",
     "diag:ima-centro": "node src/tools/diag/ima-centro/medir.ts",
-    "diag:teto-primeiro": "node src/tools/diag/teto-primeiro/medir.ts"
+    "diag:teto-primeiro": "node src/tools/diag/teto-primeiro/medir.ts",
+    "diag:confrontos": "node src/tools/diag/confrontos/confrontos.ts"
   },
   "dependencies": {
     "three": "^0.186.1",
