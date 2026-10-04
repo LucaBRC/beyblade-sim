@@ -67,7 +67,7 @@ for (const p of P.PRESETS) botao(`preset-${p}`, DICAS_BOTOES[p], () => {
   preset = p;
   marcarPreset();
   enviar(P.preset(p));
-  dizer(`${P.ROTULOS_PRESET[p]}: vale na próxima rodada (Relançar ou Repetir semente)${p === 'realista' ? '\nno Realista os sliders não valem: os valores são os de data/presets-arcade.ts' : ''}`);
+  dizer(`${P.ROTULOS_PRESET[p]}: vale na próxima rodada (Relançar ou Repetir semente)${p === 'realista' ? '\nno Realista os sliders partem dos valores do preset (data/presets-arcade.ts) e valem por cima dele; clicar em Realista de novo os devolve' : ''}`); // claude---(painel-j)
 });
 marcarPreset();
 
@@ -81,7 +81,7 @@ canal.onmessage = (e: MessageEvent) => {
   replay = m.replay;
   par[0] = m.vermelho; par[1] = m.azul;
   cartoes.marcar(m.vermelho, m.azul);
-  sliders.atualizar(m.valores, m.alterados);
+  sliders.atualizar(m.valores, m.alterados, m.desligados); // claude---(painel-j)
   preset = m.preset ?? (m.fisicaPura ? 'pura' : 'arcade'); // claude---(preset-realista)
   marcarPreset();
   conexao.className = 'conexao ok';

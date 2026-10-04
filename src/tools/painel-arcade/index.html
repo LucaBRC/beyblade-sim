@@ -28,6 +28,10 @@
       .valor { margin-left: auto; font-variant-numeric: tabular-nums; color: var(--destaque); font-weight: 600; }
       .marca { display: none; font-size: 11px; color: var(--ambar); border: 1px solid var(--ambar); border-radius: 4px; padding: 0 5px; }
       .linha.alterado .marca { display: inline; }
+      /* claude---(painel-j) chave que o preset ativo não tem: apagada e travada */
+      .linha.desligado { opacity: 0.4; }
+      .linha.desligado .slider { cursor: not-allowed; }
+      .linha.desligado .faixa span:nth-child(2) { color: var(--ambar); }
       .slider { width: 100%; margin: 8px 0 2px; accent-color: var(--destaque); cursor: pointer; }
       .faixa { display: flex; justify-content: space-between; font-size: 11px; color: var(--fraco); font-variant-numeric: tabular-nums; }
       .acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
