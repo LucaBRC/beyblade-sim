@@ -32,7 +32,20 @@ export interface Arcade {
   readonly ponta?: { readonly tracao: Faixa };
   /** claude---(arcade-feel) jogo: segundos de sim por segundo real na batalha, adimensional (não é física) */
   readonly jogo?: { readonly velocidade: Faixa };
+  // claude---(arcade-regras) o modo Arcade (spec 2026-10-03-modo-arcade-design.md); ausente = a física de antes
+  /** vida: divide a perda passiva (ar + ponta), adimensional */
+  readonly vida?: { readonly hp: Faixa };
+  /** dano extra do choque: rad/s por N·s, teto (fração do giro de lançamento), rampa (s) */
+  readonly dano?: { readonly escalaDano: Faixa; readonly tetoDano: Faixa; readonly rampa: Faixa };
+  /** atração entre os beys, N */
+  readonly atracao?: { readonly forca: Faixa };
+  /** atributos ATK/DEF/STA das peças (src/content/atributos-arcade.ts) */
+  readonly atributos?: Readonly<Record<(typeof CAMPOS_ATRIBUTOS)[number], Faixa>>;
 }
+
+/** claude---(arcade-regras) os campos do grupo `atributos` */
+export const CAMPOS_ATRIBUTOS = ['pisoAtributo', 'tetoAtributo', 'empurraoTipo', 'limiteMin', 'limiteMax', 'atkBase', 'atkTopo', 'defBase', 'defTopo',
+  'staBase', 'staTopo', 'pesoSmash', 'pesoRedonda', 'pesoForma', 'pesoBorracha'] as const;
 
 export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   lancador: z.strictObject({ rpmMax: esquemaValor, forcaMin: esquemaFaixa, forcaMax: esquemaFaixa }),
@@ -41,4 +54,8 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   estabilidade: z.strictObject({ firmeza: esquemaFaixa }).optional(), // claude---(arcade-feel)
   ponta: z.strictObject({ tracao: esquemaFaixa }).optional(), // claude---(arcade-feel)
   jogo: z.strictObject({ velocidade: esquemaFaixa }).optional(), // claude---(arcade-feel)
+  vida: z.strictObject({ hp: esquemaFaixa }).optional(), // claude---(arcade-regras)
+  dano: z.strictObject({ escalaDano: esquemaFaixa, tetoDano: esquemaFaixa, rampa: esquemaFaixa }).optional(),
+  atracao: z.strictObject({ forca: esquemaFaixa }).optional(),
+  atributos: z.strictObject(Object.fromEntries(CAMPOS_ATRIBUTOS.map((k) => [k, esquemaFaixa])) as Record<(typeof CAMPOS_ATRIBUTOS)[number], typeof esquemaFaixa>).optional(),
 });

@@ -65,4 +65,50 @@ export default {
     // o que a firmeza e a tração não fazem. O replay roda sempre em 1; a câmera lenta (L) multiplica por cima.
     velocidade: faixa(1, 1.5, fonte('design', 'arcade: o jogo mais rápido (pedido dele em 03-10-2026: anda devagar pela arena)', 'tempo de sim por tempo real; não muda a física nem o replay')),
   },
+  // claude---(arcade-regras) o modo Arcade (docs/superpowers/specs/2026-10-03-modo-arcade-design.md): HP = o giro real, dano
+  // assimétrico, stamina e atração. Só a batalha aplica (src/sim/arcade-jogo.ts, compilar-arcade.ts); valores em data/tuning/arcade.ts.
+  vida: {
+    // "Mais HP": divide a perda passiva (ar + ponta) de todos os beys, por cima de giro.ar e giro.ponta. Não mexe no dano.
+    hp: faixa(1, 3, fonte('design', 'arcade: mais HP para os beys (pedido dele em 03-10-2026)', 'HP = o giro real (ω); a barra é ω ÷ ω do lançamento')),
+  },
+  dano: {
+    // Em cada tick de contato bey × bey, cada lado perde Δω = escalaDano · jn · ATK do outro / DEF próprio (jn em N·s, a soma
+    // dos pontos do par). Por cima da perda física da batida (giro.pancada). Inspirado no beyblade-arena (dreno ∝ impacto ×
+    // ataque / defesa, acervo/planos/inspiracao-arena-duracao-jogo.md §1.1).
+    escalaDano: faixa(0, 6000, fonte('design', 'arcade: o ataque tira mais giro do que leva (pedido dele em 03-10-2026: "o libra vai tomar mais")', 'aceitação: Storm Pegasus × Flame Libra, o Libra perde ≥ 2× no mesmo choque')),
+    // Teto do dano extra numa sequência de choque, fração do giro de lançamento do bey que apanha (o arena usa 20%).
+    tetoDano: faixa(0.1, 0.3, fonte('design', 'arcade: ninguém morre numa batida só', 'beyblade-arena: MAX_SPIN_LOSS_PER_HIT = 0,2')),
+    // s: o dano extra sobe de 0 a 100% (smoothstep) nesse tempo, contado do 1º choque (o arena conta do lançamento, 1,25 s).
+    rampa: faixa(0.5, 2, fonte('design', 'arcade: o 1º choque não decide a rodada', 'beyblade-arena: SETTLE_TIME = 1,25 s')),
+  },
+  atracao: {
+    // N: força horizontal que puxa um bey para o outro, sempre ligada no modo Arcade (cai a zero com os dois encostados).
+    // Com ~40 g, 0,04 N dá ~1 m/s² (≈ uma rampa de 6°; a tigela do BB-10 tem ~15° perto da crista).
+    forca: faixa(0, 0.1, fonte('design', 'arcade: os beys se atraem sempre um pouco (pedido dele em 03-10-2026)', 'força fraca e limitada; não liga fora do modo Arcade')),
+  },
+  // ATK, DEF e STA das peças (fórmula no cabeçalho de src/content/atributos-arcade.ts). Cada bruto vai em linha reta da
+  // âncora base (→ piso) à topo (→ teto); as âncoras saíram do elenco de 03-10-2026 (tabela: npm run arcade:elenco), para os
+  // beys caberem em 0,6–1,6 e o tipo oficial aparecer. O tipo é só um empurrão: o resto vem das peças.
+  atributos: {
+    pisoAtributo: faixa(0.5, 0.8, fonte('design', 'arcade: o menor atributo', 'faixa legível 0,6–1,6')),
+    tetoAtributo: faixa(1.4, 2, fonte('design', 'arcade: o maior atributo', 'faixa legível 0,6–1,6')),
+    empurraoTipo: faixa(0, 0.3, fonte('design', 'arcade: o tipo oficial (Beywiki) soma isto no atributo dele (equilíbrio: um terço em cada)', 'empurrão pequeno: as peças decidem')),
+    limiteMin: faixa(0.2, 0.6, fonte('design', 'arcade: o menor valor que o ajuste do dono aceita', 'painel de ajuste (T4)')),
+    limiteMax: faixa(2, 4, fonte('design', 'arcade: o maior valor que o ajuste do dono aceita', 'painel de ajuste (T4)')),
+    // ATK bruto = μ da ponta × raio de contato (mm) [× pesoRedonda em bola e afiada] + pesoSmash × irregularidade da roda.
+    // A ponta plana ou de borracha é a que anda e investe (RF, R2F, LF, Q); os dentes da roda são o que bate.
+    atkBase: faixa(0, 0.5, fonte('design', 'arcade: ATK bruto que vira o piso', 'elenco: Flame Libra ~0,1')),
+    atkTopo: faixa(1.2, 3, fonte('design', 'arcade: ATK bruto que vira o teto', 'elenco: Galaxy Pegasus R2F ~2,3')),
+    pesoSmash: faixa(0, 10, fonte('design', 'arcade: quanto os dentes da roda somam no ATK', 'irregularidade 0,01 (Libra) a 0,12 (Lacerta)')),
+    pesoRedonda: faixa(0, 1, fonte('design', 'arcade: quanto a ponta de bola ou afiada conta como agressão', 'ela não investe como a plana')),
+    // DEF bruto = massa/40 g × (1 + pesoBorracha × fração de borracha do contorno) ± pesoForma (+ ponta de bola, firme;
+    // − ponta afiada, que bambeia quando apanha: o dono, 03-10-2026, "o libra [...] tem pouca defesa").
+    defBase: faixa(0.6, 1, fonte('design', 'arcade: DEF bruto que vira o piso', 'elenco: Flame Libra ~0,78 (afiada)')),
+    defTopo: faixa(1.2, 2, fonte('design', 'arcade: DEF bruto que vira o teto', 'elenco: Diablo Nemesis 63 g ~1,6')),
+    pesoBorracha: faixa(0, 2, fonte('design', 'arcade: a borracha do contorno absorve a batida', 'Rock Zurafa R145, Meteo L-Drago')),
+    pesoForma: faixa(0, 0.5, fonte('design', 'arcade: a ponta de bola segura o centro; a afiada cede', 'defesa: B, WB, WD, JB, D; stamina: S, ES, MS, DS')),
+    // STA bruto = vida em s (giro de 500 rad/s ÷ a perda passiva nele: ar + ponta, a mesma conta do sim).
+    staBase: faixa(20, 30, fonte('design', 'arcade: vida (s) que vira o piso', 'elenco: Galaxy Pegasus R2F ~25 s')),
+    staTopo: faixa(40, 50, fonte('design', 'arcade: vida (s) que vira o teto', 'elenco: Diablo Nemesis ~46 s')),
+  },
 };

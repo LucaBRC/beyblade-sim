@@ -28,7 +28,7 @@ contorno × chão (e × parede, no laboratório) e bey × bey resolvidos juntos 
 
 | Assunto | Arquivos |
 |---|---|
-| mundo, comandos, fatos | `mundo.ts`, `fim-corpo.ts`, `lancar.ts`, `arcade.ts`, `arcade-contatos.ts`, `arcade-estabilidade.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
+| mundo, comandos, fatos | `mundo.ts`, `fim-corpo.ts`, `lancar.ts`, `arcade.ts`, `arcade-contatos.ts`, `arcade-estabilidade.ts`, `arcade-jogo.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
 | chão e estádio | `mesa.ts` (mesa em volta e pós-rodada; claude---(pos-rodada)), `chao.ts` (plano), `chao-grade.ts` (mapa de altura do BB-10), `chao-lab.ts` + `perfil-lab.ts` + `parede-lab.ts` (laboratório analítico), `arena.ts` |
 | contatos | `contato-chao.ts` (ponta, contorno), `ponta-ativa.ts` (troca pelo giro), `contato-roda-chao.ts`, `contato-parede.ts`, `contato-beys.ts`, `contorno.ts`, `normal-contato.ts`, `tips/` |
 | manifold (vários pontos) | `manifold.ts` (config e escolha), `manifold-beys.ts`, `manifold-roda.ts`, `warm-start.ts`, `bloco.ts` |
@@ -80,6 +80,12 @@ fidelidade e os replays rodam sem. Com regras, os números entram no `hashMundo`
 | `forcaChoque` | `null` | N: o impulso normal do par bey × bey num passo fica ≤ F·dt (dividido igual pelos pontos, campo `tetoNormal` do contato, aplicado na passada normal). Atrito, Δv e ΔL saem do mesmo jn; o choque dura ~J/F e o ponto sai do flanco do dente |
 | `firmeza` | `null` | <!-- claude---(arcade-feel) --> 1/s: depois do passo, o L de cada bey ativo gira para a vertical (s·|L|·ŷ, s = sinal de L·ŷ) à taxa f·min(1, \|giro\|/300 rad/s), com \|L\| fixo (`arcade-estabilidade.ts`) |
 | `tracaoPonta` | `null` | <!-- claude---(arcade-feel) --> multiplica o F̂ de Contensou do contato da ponta (campo `tracao` do contato, `tracionarPonta` em `arcade-contatos.ts`, lido no `preparar`): só o limite da translação; o atrito de giro (a·M̂) fica |
+| `hp` | `null` | <!-- claude---(arcade-regras) --> divide a perda passiva (ar + ponta) de todos; com `corpos`, a de cada um é 1/(hp·STA) (`perdaPassiva`): a ponta no gancho de giro (`arcade-contatos.ts`), o ar no `spec.ar.c` (o content, `comArcade(spec, a, corpo)`) |
+| `danoEscala`, `danoTeto`, `danoRampa` | `null` | rad/s por N·s, fração do giro de lançamento, s: no tick com jn > 0 no par bey × bey, cada lado perde Δω = escala·jn·ATK do outro/DEF próprio·smoothstep((t − 1º choque)/rampa), até o teto por sequência de choque, como custo de giro (L·(1 − Δω/\|giro\|)); `arcade-jogo.ts`. Estado (1º choque, giro de lançamento, dano da sequência) em `Mundo.estadoArcade`, no hash só com o dano ligado |
+| `atracao` | `null` | N: força horizontal que puxa cada bey para o outro, com a gravidade; cai a zero abaixo de 5 cm entre centros; ignora quem saiu (`arcade-jogo.ts`) |
+| `corpos` | `null` | ATK, DEF e STA por corpo (do content: `atributos-arcade.ts` + o ajuste do dono, `ajuste-atributos.ts`). Com eles, a fração da batida (`giroPancada`) fica por corpo: min(1, giroPancada·ATK do outro/DEF próprio) |
+
+O replay com `arcade` (`src/tools/replay.ts`, `Replay.arcade`) leva tudo isso resolvido; ausente, a física pura (os replays de antes, mesmos hashes).
 
 
 | Campo de `ConfigContato` | Padrão | O que faz |

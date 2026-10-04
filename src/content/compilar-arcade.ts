@@ -5,7 +5,9 @@
 import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
 import type { BeySpec } from '../sim/bey-spec.ts';
-import type { RegrasArcade } from '../sim/arcade.ts';
+import { perdaPassiva, SEM_ARCADE, type RegrasArcade } from '../sim/arcade.ts'; // claude---(arcade-regras) perdaPassiva, SEM_ARCADE
+
+export { compilarParamsAtributos } from './atributos-arcade.ts'; // claude---(arcade-regras) para o catálogo (parametros.ts)
 
 export interface ArcadeDaBatalha {
   /** vai para OpcoesMundo.arcade */
@@ -16,7 +18,7 @@ export interface ArcadeDaBatalha {
   readonly velocidade: number;
 }
 
-export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: { forcaChoque: null, giroPonta: null, giroPancada: null, firmeza: null, tracaoPonta: null }, escalaAr: 1, velocidade: 1 }; // claude---(arcade-feel)
+export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: SEM_ARCADE, escalaAr: 1, velocidade: 1 }; // claude---(arcade-feel) claude---(arcade-regras) SEM_ARCADE
 
 /** Chaves do tuning: `arcade.choque.forca` (N), `arcade.giro.ar`, `.ponta` e `.pancada`, `arcade.estabilidade.firmeza` (1/s), `arcade.ponta.tracao`, `arcade.jogo.velocidade`.
  * Sem o arquivo ou o campo: neutro. */
@@ -30,12 +32,22 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       giroPancada: a.giro?.pancada ? resolver(a.giro.pancada, 'arcade.giro.pancada', dados.tuning) : null,
       firmeza: a.estabilidade ? resolver(a.estabilidade.firmeza, 'arcade.estabilidade.firmeza', dados.tuning) : null, // claude---(arcade-feel)
       tracaoPonta: a.ponta ? resolver(a.ponta.tracao, 'arcade.ponta.tracao', dados.tuning) : null, // claude---(arcade-feel)
+      // claude---(arcade-regras) o modo Arcade: hp, dano, atração; os atributos por bey entram por rodada (atributos-rodada.ts)
+      hp: a.vida ? resolver(a.vida.hp, 'arcade.vida.hp', dados.tuning) : null,
+      danoEscala: a.dano ? resolver(a.dano.escalaDano, 'arcade.dano.escalaDano', dados.tuning) : null,
+      danoTeto: a.dano ? resolver(a.dano.tetoDano, 'arcade.dano.tetoDano', dados.tuning) : null,
+      danoRampa: a.dano ? resolver(a.dano.rampa, 'arcade.dano.rampa', dados.tuning) : null,
+      atracao: a.atracao ? resolver(a.atracao.forca, 'arcade.atracao.forca', dados.tuning) : null,
+      corpos: null,
     },
     escalaAr: a.giro ? resolver(a.giro.ar, 'arcade.giro.ar', dados.tuning) : 1,
     velocidade: a.jogo ? resolver(a.jogo.velocidade, 'arcade.jogo.velocidade', dados.tuning) : 1, // claude---(arcade-feel)
   };
 }
 
-/** O bey com o ar da camada arcade (o mesmo objeto se a escala é 1). */
-export const comArcade = (spec: BeySpec, a: ArcadeDaBatalha): BeySpec =>
-  a.escalaAr === 1 ? spec : { ...spec, ar: { ...spec.ar, c: spec.ar.c * a.escalaAr } };
+/** O bey com o ar da camada arcade (o mesmo objeto se a escala é 1). claude---(arcade-regras) `corpo`: o índice no mundo, para
+ * a perda passiva do modo Arcade (1/(hp·STA), perdaPassiva em sim/arcade.ts); sem hp nem atributos ela é 1 e o ar é o de antes. */
+export const comArcade = (spec: BeySpec, a: ArcadeDaBatalha, corpo = 0): BeySpec => {
+  const escala = a.escalaAr * perdaPassiva(a.regras, corpo);
+  return escala === 1 ? spec : { ...spec, ar: { ...spec.ar, c: spec.ar.c * escala } };
+};

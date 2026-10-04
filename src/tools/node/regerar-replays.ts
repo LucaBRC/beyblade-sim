@@ -13,6 +13,8 @@ import type { Replay } from '../replay.ts';
 // claude---(replay-duelo)
 import { criarBancada, comandosDeLancamento } from '../bancada/duelo.ts';
 import { criarBancadaLab } from '../bancada/lab.ts'; // claude---(arena-lab)
+import { compilarArcade } from '../../content/compilar-arcade.ts'; // claude---(arcade-regras)
+import { arcadeDaRodada } from '../../content/atributos-rodada.ts';
 
 const RAIZ = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
 
@@ -49,6 +51,12 @@ function dueloLab(a: string, b: string, dados: Dados): Omit<Replay, 'hashes'> {
   };
 }
 
+// claude---(arcade-regras) o duelo no modo Arcade, 10 s: os números de data/arcade.ts + tuning e os atributos medidos vão
+// resolvidos no replay (mudar o tuning depois não muda este replay; mudar a física arcade, sim)
+function dueloArcade(a: string, b: string, dados: Dados): Omit<Replay, 'hashes'> {
+  return { ...duelo(a, b, dados), ticks: 20000, arcade: arcadeDaRodada(dados, compilarArcade(dados), [a, b]) };
+}
+
 /** Entradas dos replays de referência. Replay novo: uma entrada aqui. */
 const dados = await carregarDadosNode(RAIZ);
 const REFERENCIAS: Record<string, Omit<Replay, 'hashes'>> = {
@@ -59,6 +67,7 @@ const REFERENCIAS: Record<string, Omit<Replay, 'hashes'>> = {
   // claude---(replay-duelo)
   'duelo-pegasus-ldrago': duelo('storm-pegasus-105rf', 'meteo-l-drago-lw105lf', dados),
   'lab-duelo-pegasus-ldrago': dueloLab('storm-pegasus-105rf', 'meteo-l-drago-lw105lf', dados), // claude---(arena-lab)
+  'arcade-pegasus-libra': dueloArcade('storm-pegasus-105rf', 'flame-libra-t125es', dados), // claude---(arcade-regras)
 };
 
 for (const [nome, entrada] of Object.entries(REFERENCIAS)) {

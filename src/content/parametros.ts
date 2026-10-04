@@ -10,7 +10,7 @@ import { compilarArena } from './compilar-arena.ts';
 import { compilarMesa } from './compilar-mesa.ts'; // claude---(pos-rodada)
 import { compilarBey } from './compilar-bey.ts';
 import { compilarLancador } from './compilar-lancador.ts';
-import { compilarArcade } from './compilar-arcade.ts'; // claude---(arcade-choque)
+import { compilarArcade, compilarParamsAtributos } from './compilar-arcade.ts'; // claude---(arcade-choque) claude---(arcade-regras)
 import { compilarMateriais } from './compilar-materiais.ts';
 import { compilarEstadioLab } from './compilar-lab.ts'; // claude---(arena-lab)
 import type { ParMaterial } from './tipos.ts';
@@ -43,7 +43,7 @@ export interface Parametro {
 const UNIDADES: Record<string, string> = {
   massa: 'kg', raio: 'm', raioGiro: 'm', raioInterno: 'm', altura: 'm', flancoDentro: 'm', flancoFora: 'm', alturaDaRoda: 'm', clearWheelSobARoda: 'm', margemFora: 'm', // claude---(crista-ressalto)
   atrito: '1', atritoInterno: '1', restituicao: '1', escoamento: 'm/s', arFormato: '1', escala: '1',
-  lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1', forca: 'N', ar: '1', ponta: '1', pancada: '1', firmeza: '1/s', tracao: '1', velocidade: '1', // claude---(ponta-johnson) sem anguloTransicaoFlat; claude---(arcade-choque) forca, ar; claude---(arcade-feel) firmeza
+  lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1', forca: 'N', ar: '1', ponta: '1', pancada: '1', firmeza: '1/s', tracao: '1', velocidade: '1', hp: '1', escalaDano: 'rad/s/(N·s)', tetoDano: '1', rampa: 's', pisoAtributo: '1', tetoAtributo: '1', empurraoTipo: '1', limiteMin: '1', limiteMax: '1', atkBase: '1', atkTopo: '1', defBase: '1', defTopo: '1', staBase: 's', staTopo: 's', pesoSmash: '1', pesoRedonda: '1', pesoForma: '1', pesoBorracha: '1', // claude---(arcade-regras) claude---(ponta-johnson) sem anguloTransicaoFlat; claude---(arcade-choque) forca, ar; claude---(arcade-feel) firmeza
   pontosRingOut: 'pontos', pontosSleepOut: 'pontos', pontosParaVencer: 'pontos',
   E: 'Pa', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', largura: 'm', profundidade: 'm', queda: 'm', // claude---(f2b-ligar) contato macio; claude---(pos-rodada) mesa
 };
@@ -68,7 +68,7 @@ function efetivosDasCompilacoes(dados: Dados): Map<string, number> {
     // pela compilação com ele ligado, a que o resolve quando o botão vira
     const cm = dados.fisica?.contatoMacio;
     if (dados.fisica && cm && !cm.ligado) compilarMateriais({ ...dados, fisica: { ...dados.fisica, contatoMacio: { ...cm, ligado: true } } });
-    if (dados.arcade) { compilarLancador(dados); compilarArcade(dados); } // claude---(arcade-choque)
+    if (dados.arcade) { compilarLancador(dados); compilarArcade(dados); compilarParamsAtributos(dados); } // claude---(arcade-choque) claude---(arcade-regras)
   } finally {
     observarResolucoes(null);
   }

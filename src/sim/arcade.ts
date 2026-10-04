@@ -26,9 +26,28 @@ export interface RegrasArcade {
   readonly firmeza: number | null;
   /** claude---(arcade-feel) multiplica o limite do atrito de translação da ponta no chão (1 = a física); null = 1 */
   readonly tracaoPonta: number | null;
+  // claude---(arcade-regras) o modo Arcade (spec docs/superpowers/specs/2026-10-03-modo-arcade-design.md); onde: arcade-jogo.ts
+  /** divide a perda passiva (ar + ponta) de todos: "mais HP" (1 = a física); null = 1 */
+  readonly hp: number | null;
+  /** rad/s por N·s: perda de giro extra no choque bey × bey, ∝ impulso × ATK do outro ÷ DEF próprio; null = sem */
+  readonly danoEscala: number | null;
+  /** teto do dano extra por sequência de choque, fração do giro de lançamento do corpo; null = sem teto */
+  readonly danoTeto: number | null;
+  /** s: o dano extra sobe de 0 a 100% (smoothstep) nesse tempo, contado do 1º choque; null = cheio desde o 1º */
+  readonly danoRampa: number | null;
+  /** N: força horizontal que puxa cada bey para o outro (cai a zero perto de encostar); null = sem */
+  readonly atracao: number | null;
+  /** atributos por corpo (no índice do corpo), já com o ajuste do dono; null = todos 1 */
+  readonly corpos: readonly AtributosArcade[] | null;
 }
 
-export const SEM_ARCADE: RegrasArcade = { forcaChoque: null, giroPonta: null, giroPancada: null, firmeza: null, tracaoPonta: null };
+/** claude---(arcade-regras) ATK, DEF, STA de um bey (adimensionais, ~0,6–1,6; 1 = neutro). Saem do content (atributos-arcade.ts). */
+export interface AtributosArcade { readonly atk: number; readonly def: number; readonly sta: number }
+
+export const SEM_ARCADE: RegrasArcade = {
+  forcaChoque: null, giroPonta: null, giroPancada: null, firmeza: null, tracaoPonta: null,
+  hp: null, danoEscala: null, danoTeto: null, danoRampa: null, atracao: null, corpos: null, // claude---(arcade-regras)
+};
 
 export function regrasArcade(sobre: Partial<RegrasArcade> = {}): RegrasArcade {
   const r = { ...SEM_ARCADE, ...sobre };
@@ -47,11 +66,31 @@ export function regrasArcade(sobre: Partial<RegrasArcade> = {}): RegrasArcade {
   if (r.tracaoPonta !== null && !(r.tracaoPonta > 0 && Number.isFinite(r.tracaoPonta))) { // claude---(arcade-feel)
     throw new Error(`tracaoPonta ${r.tracaoPonta}: tem de ser > 0 e finita (ou null, a física pura)`);
   }
+  validarJogo(r); // claude---(arcade-regras)
   return r;
 }
 
+// claude---(arcade-regras)
+const positivo = (x: number): boolean => x > 0 && Number.isFinite(x);
+function validarJogo(r: RegrasArcade): void {
+  for (const k of ['hp', 'danoEscala', 'atracao'] as const) {
+    const x = r[k];
+    if (x !== null && !(k === 'hp' ? positivo(x) : x >= 0 && Number.isFinite(x))) throw new Error(`${k} ${x}: tem de ser ${k === 'hp' ? '> 0' : '≥ 0'} e finito (ou null, a física pura)`);
+  }
+  if (r.danoTeto !== null && !(r.danoTeto > 0 && r.danoTeto <= 1)) throw new Error(`danoTeto ${r.danoTeto}: tem de estar em (0, 1] (ou null, sem teto)`);
+  if (r.danoRampa !== null && !(r.danoRampa >= 0 && Number.isFinite(r.danoRampa))) throw new Error(`danoRampa ${r.danoRampa}: tem de ser ≥ 0 e finita (ou null)`);
+  for (const a of r.corpos ?? []) {
+    if (![a.atk, a.def, a.sta].every(positivo)) throw new Error(`atributos ${JSON.stringify(a)}: ATK, DEF e STA têm de ser > 0 e finitos`);
+  }
+}
+
+/** claude---(arcade-regras) Fator da perda passiva (ar + ponta) do corpo i: 1/(hp·STA). 1 sem as regras. O content usa no ar
+ * (compilar-arcade.ts, comArcade) e o sim na ponta (arcade-contatos.ts, ganchosDeGiro): os dois do mesmo número. */
+export const perdaPassiva = (r: RegrasArcade, i: number): number => 1 / ((r.hp ?? 1) * (r.corpos?.[i]?.sta ?? 1));
+
 /** Os números das regras que entram no hash; vazio sem regras (os hashes da física pura não mudam). */
 export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcade-feel) firmeza, tracaoPonta
-  const n = [r.forcaChoque, r.giroPonta, r.giroPancada, r.firmeza, r.tracaoPonta];
-  return n.every((x) => x === null) ? [] : n.map((x) => x ?? -1);
+  const n = [r.forcaChoque, r.giroPonta, r.giroPancada, r.firmeza, r.tracaoPonta, r.hp, r.danoEscala, r.danoTeto, r.danoRampa, r.atracao]; // claude---(arcade-regras)
+  if (n.every((x) => x === null) && r.corpos === null) return [];
+  return [...n.map((x) => x ?? -1), ...(r.corpos ?? []).flatMap((a) => [a.atk, a.def, a.sta])]; // claude---(arcade-regras) atributos por corpo
 };
