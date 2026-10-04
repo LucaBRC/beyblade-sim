@@ -32,14 +32,15 @@ import { resolverManifold, numerosDoCache, type CacheContatos } from './warm-sta
 import type { Aquecimento } from './impulsos.ts';
 import { novoDiagnostico, type DiagnosticoBloco } from './bloco.ts';
 // claude---(fatos-contato)
-import { aplicarImpulsoDoComando, validarImpulso } from './comando-impulso.ts';
+import { validarImpulso } from './comando-impulso.ts';
+import { aplicarComando } from './comandos-passo.ts'; // claude---(controles-manuais)
 import { fatosDeContato, validarFatosContato } from './fatos-contato.ts';
 import type { FatosContato } from './fatos-contato.ts';
 // claude---(arcade-choque) regras arcade (só a batalha liga) e o lançamento fora do mundo
 import { numerosArcade, regrasArcade, type RegrasArcade } from './arcade.ts';
 import { firmarEixos } from './arcade-estabilidade.ts'; // claude---(arcade-feel)
 import { aplicarDano, atrair, ganchosDeGiro, novoEstadoArcade, numerosEstadoArcade, type EstadoArcade } from './arcade-jogo.ts'; // claude---(arcade-regras)
-import { lancar } from './lancar.ts';
+import { prepararGolpes, validarGolpe } from './arcade-golpes.ts'; // claude---(controles-manuais)
 
 export const DT = 1 / 2000;
 export const GRAVIDADE = 9.81;
@@ -107,6 +108,7 @@ export function enfileirar(m: Mundo, c: Comando): void {
   if (c.tick < m.tick) throw new Error(`comando para o tick ${c.tick}, mas o mundo já está no ${m.tick}`);
   if (!m.corpos[c.corpo]) throw new Error(`comando para o corpo ${c.corpo}, que não existe`);
   if (c.tipo === 'impulso') validarImpulso(c); // claude---(fatos-contato)
+  if (c.tipo === 'golpe') validarGolpe(c, m.arcade); // claude---(controles-manuais)
   m.fila.push(c);
 }
 
@@ -117,15 +119,11 @@ export const INCLINACAO_TOMBO = (60 * Math.PI) / 180;
 /** Avança um tick e devolve os fatos dele. */
 export function passo(m: Mundo): Fato[] {
   const fatos: Fato[] = [];
-  for (const cmd of m.fila.filter((c) => c.tick === m.tick)) {
-    // claude---(fatos-contato) o especial entra na mesma fila, na ordem em que foi enfileirado
-    if (cmd.tipo === 'impulso') { aplicarImpulsoDoComando(m.corpos[cmd.corpo] as Corpo, cmd); continue; }
-    lancar(m.chao, m.corpos[cmd.corpo] as Corpo, cmd.params); // claude---(arcade-choque) lancar.ts
-    fatos.push({ tick: m.tick, tipo: 'lancou', corpo: cmd.corpo });
-  }
+  for (const cmd of m.fila.filter((c) => c.tick === m.tick)) aplicarComando(m, cmd, fatos); // claude---(controles-manuais) comandos-passo.ts (impulso, golpe, lancar)
   const ativos = m.corpos.filter((c) => c.ativo);
   for (const c of ativos) c.v = v(c.v.x, c.v.y - GRAVIDADE * m.dt, c.v.z);
   atrair(m.corpos, m.arcade, m.fora, m.dt); // claude---(arcade-regras) sem atração, nada
+  prepararGolpes(m.estadoArcade.golpes, m.corpos, m.tick); // claude---(controles-manuais) sem golpe, nada
   // contatos de todos os corpos: a ponta primeiro (com um corpo só, a ordem do 1A)
   // claude---(manifold) coleta em contatos-passo.ts; com warm start, os grupos começam do impulso guardado
   // claude---(fatos-contato) rótulos no índice dos contatos, só no tick em que o fato sai
@@ -134,7 +132,7 @@ export function passo(m: Mundo): Fato[] {
   const { contatos, indicePonta } = coleta;
   // claude---(arcade-choque) só com as regras: o impulso pedido sem teto (VFX) e a devolução do giro (ponta, pancada)
   const livres = m.arcade.forcaChoque === null ? undefined : ([] as number[]);
-  const extra = { ...(livres ? { livres } : {}), ...ganchosDeGiro(m.arcade, m.corpos) }; // claude---(arcade-regras) m.corpos: a perda da ponta por corpo
+  const extra = { ...(livres ? { livres } : {}), ...ganchosDeGiro(m.arcade, m.corpos, m.estadoArcade.golpes, m.tick) }; // claude---(arcade-regras) m.corpos: a perda da ponta por corpo claude---(controles-manuais) golpes
   let impulsos: number[], aquecimento: readonly (Aquecimento | null)[] = [];
   if (m.contato.manifold || m.contato.warmStart) ({ impulsos, cache: m.cacheContatos, aquecimento } = resolverManifold(contatos, coleta.grupos, m.cacheContatos, m.contato, m.dt, m.diagnostico, extra));
   else impulsos = resolverContatos(contatos, m.dt, extra);

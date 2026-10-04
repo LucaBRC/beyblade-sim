@@ -67,6 +67,7 @@ Mudar um contrato é mudar a arquitetura: faça num commit próprio e rode `npm 
 | ponta de forma que já existe (`flat`, `borracha`, `bola`, `afiada`) | `data/parts/tips/` | 1 arquivo |
 | ponta de forma nova | `src/sim/tips/` | modelo + 1 linha em `tips/index.ts` + `FormaPonta` em `sim/bey-spec.ts` (contrato) + enum `forma` em `content/esquemas.ts` + teste |
 | estádio novo | `data/estadios/` | grade: arquivo + mapa de altura gerado (hoje `pipeline:estadio` só gera o do BB-10); laboratório: `lab-<id>.ts` paramétrico |
+| golpe manual (Investida, Bloqueio, Desvio), barra ou CPU | `data/controles.ts` (números, com `data/tuning/controles.ts`); golpe novo: `src/game/golpes.ts` + `NomeGolpe` em `sim/comandos.ts` + a janela em `sim/arcade-golpes.ts` <!-- claude---(controles-manuais) --> | 1 linha; golpe novo: o game e o contrato do comando |
 | regra de pontuação | `data/regras.ts`; regra nova em `src/game/` | números: 1 linha; regra nova: `Regras` + `resultadoDaRodada` |
 | calibrar em lote | `npm run medir -- calibrar` | grava `data/tuning/calibracao.ts` |
 | contato novo (bey × bey, parede) | `src/sim/` | 1 arquivo + a coleta em `contatos-passo.ts` <!-- claude---(plano-fisica-v1) --> |

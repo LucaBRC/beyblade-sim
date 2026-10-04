@@ -52,3 +52,21 @@ body.hud-novo.tecnico #hud { display:block; top:150px; left:auto; right:16px; ma
 #hud-novo .rodl b { color:#cfd3e0; font-weight:400; }
 #hud-novo .rodr { position:absolute; right:16px; bottom:12px; background:rgba(6,7,14,.72); padding:5px 9px; border-radius:4px; display:flex; gap:6px; align-items:center; font:12px "Segoe UI"; color:#c3c8d8; }
 #hud-novo kbd { font:600 10.5px "Segoe UI"; background:rgba(29,34,52,.85); border:1px solid #3a4160; border-bottom-width:2px; border-radius:3px; padding:1px 6px; color:#e4e6ec; }
+/* claude---(controles-manuais) energia dos golpes manuais (energia.ts): fina, sob a barra de giro; o selo mostra o golpe em uso */
+#hud-novo .energia { margin-top:7px; display:flex; align-items:center; gap:8px; height:15px; }
+#hud-novo .l2 .energia { flex-direction:row-reverse; }
+#hud-novo .energia .faixa { position:relative; flex:0 0 46%; height:5px; background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.14); transform:skewX(-18deg); }
+#hud-novo .energia .faixa i { position:absolute; top:0; bottom:0; background:#8fd0ff; opacity:.8; }
+#hud-novo .l1 .energia .faixa i { left:0; } #hud-novo .l2 .energia .faixa i { right:0; }
+#hud-novo .energia.cheia .faixa i { background:#ffd23f; opacity:1; box-shadow:0 0 8px #ffd23f; }
+#hud-novo .energia .mc { position:absolute; top:-2px; bottom:-2px; width:1px; background:rgba(255,255,255,.55); }
+#hud-novo .energia .selo { font:700 11px Bahnschrift; letter-spacing:1.5px; color:var(--mut); white-space:nowrap; }
+#hud-novo .energia .selo:empty { display:none; }
+#hud-novo .energia .selo.on { color:#ffd23f; } #hud-novo .energia .selo.no { color:#ff6b6b; }
+#hud-novo .energia .selo.pulsa { animation:pulsa-golpe .5s ease-out; }
+/* claude---(controles-manuais) as fases da Investida: preparando avisa (laranja, pisca), investindo é o golpe, recuperando é o bey exposto (cinza-azulado) */
+#hud-novo .energia .selo[data-fase=preparando] { color:#ff9f43; animation:pisca-prep .25s steps(2) infinite; }
+#hud-novo .energia .selo[data-fase=recuperando] { color:#9db4c8; }
+@keyframes pisca-prep { 50% { opacity:.45; } }
+@keyframes pulsa-golpe { 0% { transform:scale(1.5); text-shadow:0 0 12px #ffd23f; } 100% { transform:scale(1); text-shadow:none; } }
+#hud-novo .rodr .golpes { display:none; } #hud-novo.com-golpes .rodr .golpes { display:inline; }

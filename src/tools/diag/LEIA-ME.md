@@ -59,3 +59,10 @@ não valem como medida do passo real (medido numa árvore com só `.md` alterado
   alternando look antigo × impacto × impacto com impactos de teste, pela fila. Vite em `--port 5191 --strictPort`; Edge com perfil próprio
   (`edge-impacto`: `folhas/cdp.ts` ganhou o parâmetro `perfil` e só fecha o Edge headless daquele perfil).
 
+
+<!-- claude---(controles-manuais) -->
+## investida-medida.ts
+Medida leve da Investida em fases: `node src/tools/diag/investida-medida.ts [--sementes 16] [--segundos 30] [--rival rock-leone-145wb] [--modo bot|sem] [--ajuste investida.impulso=0.5,...]`.
+Um bot do 1P (Storm Pegasus 105RF) investe quando a barra enche e o rival está no alcance; `--modo sem` é a mesma partida sem golpes. Imprime o J do choque na estocada
+(`impulso` com o teto de força do choque arcade e `impulsoLivre` sem ele), a aproximação na linha dos centros, a perda de giro do rival nos 0,1 s seguintes, quantas investidas
+acertam e a duração da partida. ~7 s por 2 duelos.

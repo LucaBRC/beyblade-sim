@@ -28,7 +28,7 @@ contorno × chão (e × parede, no laboratório) e bey × bey resolvidos juntos 
 
 | Assunto | Arquivos |
 |---|---|
-| mundo, comandos, fatos | `mundo.ts`, `fim-corpo.ts`, `lancar.ts`, `arcade.ts`, `arcade-contatos.ts`, `arcade-estabilidade.ts`, `arcade-jogo.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
+| mundo, comandos, fatos | `mundo.ts`, `comandos-passo.ts`, `arcade-golpes.ts`, `fim-corpo.ts`, `lancar.ts`, `arcade.ts`, `arcade-contatos.ts`, `arcade-estabilidade.ts`, `arcade-jogo.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
 | chão e estádio | `mesa.ts` (mesa em volta e pós-rodada; claude---(pos-rodada)), `chao.ts` (plano), `chao-grade.ts` (mapa de altura do BB-10), `chao-lab.ts` + `perfil-lab.ts` + `parede-lab.ts` (laboratório analítico), `arena.ts` |
 | contatos | `contato-chao.ts` (ponta, contorno), `ponta-ativa.ts` (troca pelo giro), `contato-roda-chao.ts`, `contato-parede.ts`, `contato-beys.ts`, `contorno.ts`, `normal-contato.ts`, `tips/` |
 | manifold (vários pontos) | `manifold.ts` (config e escolha), `manifold-beys.ts`, `manifold-roda.ts`, `warm-start.ts`, `bloco.ts` |
@@ -122,6 +122,18 @@ uma vez por par (`macio-par.ts`) e a restituição vem depois das passadas (`res
 Comandos: `lancar` e `impulso` (o especial: `{ tick, tipo: 'impulso', corpo, impulso: Vec3 (N·s, no centro de massa),
 custoGiro: 0–1 }` faz Δv = J/m e L ← L·(1 − custoGiro), no começo do tick, na ordem da fila; fora de [0, 1] ou
 não finito, `enfileirar` recusa; corpo não lançado ou já parado: ignora). Código em `comando-impulso.ts`.
+<!-- claude---(controles-manuais) -->
+Comando `golpe` (os golpes manuais do modo Arcade: Investida, Bloqueio, Desvio; `arcade-golpes.ts`, quem pede é o `game`, `src/game/controles.ts`):
+`{ tick, tipo: 'golpe', corpo, golpe, duracao (ticks), ataque, defesa, coice, atrito, giroPonta, devolve, perfeitoTicks, perfeitoMult, ateContato }`.
+Abre uma **janela por corpo** (uma por vez; um golpe novo substitui) com multiplicadores que o comando já traz resolvidos (o replay não depende de
+`data/controles.ts`). O empurrão (Δv) e o custo de giro do golpe vão num `impulso` do mesmo tick. `enfileirar` recusa golpe fora do modo Arcade
+(sem `danoEscala`) e número ruim. Onde a janela age: `ataque` e `defesa` multiplicam o ATK e a DEF do corpo no dano extra do choque (`aplicarDano`) e
+na perda física da batida (`ganchosDeGiro`); `atrito`, o limite do atrito de translação da ponta (`tracionarPonta`); `giroPonta`, a fração do giro
+da ponta que fica; `coice`, o Δv horizontal que o choque deu ao corpo (depois do solver: o bey "planta"; o outro lado sente o choque inteiro); `devolve`,
+o dano que o corpo absorveu (antes da defesa do golpe) volta ao agressor × a parcela em que ele vinha para cima do outro (velocidade de aproximação
+antes do solver) × `perfeitoMult` nos `perfeitoTicks` do começo (o bloqueio perfeito). `ateContato` fecha a janela quando a 1ª sequência de choque do corpo
+termina (a estocada da Investida). Estado vazio e fora do hash até o 1º golpe: os replays de antes não mudam. O despacho dos comandos do tick
+mora em `comandos-passo.ts` (saiu do `mundo.ts`, no teto de 200 linhas).
 Fato `contato` (`fatos-contato.ts`): opcional, `criarMundo({ fatosContato: { cada: N } })`, desligado por padrão. A cada N
 ticks, um por contato com jn > 0: `a`, `b` (índice do corpo; −1 = estádio), `par` ('ponta-chao' | 'roda-chao' |
 'bey-bey'), `ponto`, `tocado` (<!-- claude---(crista-normal) --> onde a superfície é tocada; na ponta plana, o fundo do disco,

@@ -33,6 +33,14 @@ aparece na linha do bey no HUD. Bey sem `modos`: K não faz nada. <!-- claude---
 **Ordem das teclas 1–9:** os 9 primeiros ids em ordem alfabética; bey novo antes no alfabeto (ex.: `big-bang-…`, `diablo-…`) empurra os outros e o 10º em diante fica sem tecla. <!-- claude---(sistema-4d) -->
 Todos os beys, inclusive do 10º em diante, estão na **tela de seleção** (abaixo). <!-- claude---(selecao-hud) -->
 
+<!-- claude---(controles-manuais) -->
+**Golpes manuais** (só no modo Arcade; o Realista e a física pura não têm, e o replay não os enfileira de novo: reproduz os que estão no arquivo):
+1P **Z** Investida · **X** Bloqueio · **D** Desvio; 2P **Num 1 / 2 / 3** (ou **,** **.** **/**; o ponto só vale fora da pausa, onde ele é o passo a passo). **Y** liga e
+desliga a CPU do 2P. `?cpu=2p` (a CPU joga o 2P e cede 3 s quando o humano aperta as teclas dele; **sem `?cpu=`, ela só joga se `controles.cpu.ligado` = 1**, e a tecla Y conta como explícita) · `?cpu=nenhuma` · `?cpu=1p` · `?cpu=ambos` (CPU × CPU).
+O C é a depuração e o V, B, N e M também têm dono: por isso o Desvio do 1P é o D. O HUD mostra, sob a barra de giro de cada lado, a barra de energia (marcas nos
+custos do Desvio, do Bloqueio e da Investida; amarela quando a Investida já pode) e o nome do golpe em uso com a fase da Investida ("INVESTIDA · PREPARANDO / INVESTINDO / RECUPERANDO", "(ERROU)" na recuperação de quem errou; pulsa quando começa; "SEM ENERGIA" por 1 s se o pedido foi recusado).
+Código: `interface-batalha.ts` (teclas), `hud/energia.ts` (a barra e o aviso), `batalha.ts` (`Rodada.controle`, criado em `novaRodada` quando recebe a CPU), `../controles/`.
+
 Com a pausa ligada, **.** avança 1 tick e **Shift+.** avança 10 (na batalha e no replay; o render alcança o sim na hora). <!-- claude---(replay-visao) -->
 
 <!-- claude---(arenas-codex) -->
@@ -112,6 +120,7 @@ e a compilação usa o dado original com tuning (veja `src/tools/painel/LEIA-ME.
 | `interface-batalha.ts` | a ligação com a seleção (S), a transição, o HUD novo e o H; lê `?a`, `?b`, `?selecao`, `?comparar`, `?tecnico` <!-- claude---(selecao-hud) --> |
 | `selecao/` | tela de seleção: `escolha.ts` (o tipo da escolha), `ficha.ts` (números do cartão), `historico.ts` (revanche, trocar lados), `tela.ts` (estado e teclas), `grade.ts`, `lado.ts`, `comparacao.ts`, `rodape.ts`, `transicao.ts`, `retratos.ts` e o CSS <!-- claude---(selecao-hud) --> |
 | `hud/` | HUD novo: `marcas.ts` (escala e marcas de troca), `chamada.ts` (limite de frequência), `eventos.ts` (feed), `barra-lado.ts`, `hud-tela.ts`, `hud.css` <!-- claude---(selecao-hud) --> |
+| `hud/energia.ts` | a barra de energia dos golpes manuais e o selo do golpe em uso, sob a barra de giro <!-- claude---(controles-manuais) --> |
 | `aviso-resultado.ts` | a faixa de vitória por cima da cena (quem venceu e por quê), sem pausar; `main.ts` chama `mostrarAviso(rodada)` por quadro <!-- claude---(pos-rodada) --> |
 | `mesa-visao.ts` | a mesa de madeira (textura procedural em `CanvasTexture`), os pés e o chão da sala, da `Mesa` do contexto <!-- claude---(pos-rodada) --> |
 | `modos-visao.ts` | o modo escolhido de cada lado (K / Shift+K), sobre as funções puras de `content/modos-bey.ts` <!-- claude---(sistema-4d) --> |
@@ -136,7 +145,7 @@ Mudar o look ou a qualidade do VFX é em `vfx/` (`looks.ts`, `QUALIDADES`).
 - **Tecla ou slider novo:** ramo em `main.ts` (batalha) ou controle em `CONTROLES` de `lab/painel.ts` (o `variante` aplica no `EstadioLab`).
 - **Estádio novo na troca da tecla E:** um novo `data/estadios/lab-<id>.ts` carregado entra automaticamente no ciclo; não precisa alterar `main.ts`. <!-- claude---(arenas-codex) -->
 - **Efeito novo:** `vfx/` (receita + chamada; veja o LEIA-ME de lá). O efeito lê fatos; nunca mexe no mundo.
-- Regra: nada aqui escreve em `Mundo`, `Corpo` ou na fila de comandos fora do lançamento da rodada (`batalha.ts`).
+- Regra: nada aqui escreve em `Mundo`, `Corpo` ou na fila de comandos fora do lançamento da rodada (`batalha.ts`) e dos golpes manuais (`Rodada.controle`, que enfileira antes de cada passo; só a rodada ao vivo, nunca o replay). <!-- claude---(controles-manuais) -->
 
 ## Exceção de determinismo
 
