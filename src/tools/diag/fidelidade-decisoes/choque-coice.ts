@@ -14,7 +14,11 @@ const args = process.argv.slice(2);
 const op = (n: string, p: number) => { const i = args.indexOf(`--${n}`); return i >= 0 ? Number(args[i + 1]) : p; };
 const [nSem, teto] = [op('sementes', 20), op('teto', 20)];
 const dados = await carregarDadosNode();
-const banc = criarBancada(dados);
+const base = criarBancada(dados);
+// contrafactuais só em memória: atrito (--mm-atrito) e restituição (--mm-rest) do par metal × metal
+const mm = base.materiais['metal-metal'], mu = op('mm-atrito', mm.atrito), er = op('mm-rest', mm.restituicao);
+const banc = { ...base, materiais: { ...base.materiais, 'metal-metal': { ...mm, atrito: mu, restituicao: er } } };
+console.log(`metal × metal: atrito ${mu} (dado ${mm.atrito}), restituição ${er} (dado ${mm.restituicao})`);
 const PEG = 'storm-pegasus-105rf', alvos = ['rock-leone-145wb', PEG];
 const media = (x: number[]) => (x.length ? x.reduce((a, b) => a + b, 0) / x.length : NaN);
 console.log(rotulo(carimbar()), `atacante ${PEG} (lado 0), ${nSem} sementes, ${teto} s`);
