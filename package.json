@@ -28,6 +28,7 @@
     "sfx:propostas": "node src/tools/sfx-propostas/gerar.ts",
     "pipeline:geometria": "node pipeline/medir-malhas.ts",
     "pipeline:estadio": "node pipeline/gerar-estadio.ts && node pipeline/estadios-acervo.ts",
+    "pipeline:liso": "node pipeline/gerar-liso.ts",
     "pipeline:contornos": "node pipeline/medir-contornos.ts",
     "pipeline:modelos": "node pipeline/gerar-modelos.ts",
     "bench": "node src/tools/bancada/bench.ts",

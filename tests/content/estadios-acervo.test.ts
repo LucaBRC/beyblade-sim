@@ -44,9 +44,9 @@ describe('estádios do acervo: tamanho e inclinação', () => {
       expect(compilarArena(id, dados).raioFora).toBeLessThan(p.externo + 0.01 * esc + 1e-9);
     });
   }
-  it('a faixa de estádios fica com BB-10, BB-10 sem a bacia, laboratório padrão e os dois do acervo', () => { // claude---(bb10-variantes)
+  it('a faixa de estádios fica com BB-10, BB-10 sem a bacia, BB-10 tigela lisa, laboratório padrão e os dois do acervo', () => { // claude---(bb10-variantes)
     expect([...dados.laboratorios.keys()]).toEqual(['lab-padrao']);
-    expect(idsDosEstadios(dados).sort()).toEqual(['arena', 'bb10-sem-bacia', 'estadio-cardavid3234', 'estadio-ikpoo-modular', 'lab-padrao']); // claude---(estadio-arena) + o arena
+    expect(idsDosEstadios(dados).sort()).toEqual(['arena', 'bb10-liso', 'bb10-sem-bacia', 'estadio-cardavid3234', 'estadio-ikpoo-modular', 'lab-padrao']); // claude---(estadio-arena) + o arena claude---(tigela-lisa) + o bb10-liso
   });
 });
 

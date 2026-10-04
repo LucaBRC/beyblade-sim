@@ -54,3 +54,12 @@ Rode os testes de conteúdo e regenere o catálogo.
 `arena.ts` usa uma grade analítica gerada por `pipeline/gerar-arena.ts` (`pipeline/alturas-arena.ts`: tigela parabólica
 de 33 mm, crista gaussiana de 2,5 mm em 178 mm, parede de 217 mm com 4 bolsos de ±0,15 rad e soleira de 5 mm na boca (`BOLSOS_ARENA`); 1 u do arena = 217 mm).
 Ligação, bolsos e limiar: `docs/agentes/estadio-arena-ligacao.md`.
+
+<!-- claude---(tigela-lisa) -->
+## BB-10 tigela lisa (`bb10-liso`)
+
+Opção de teste (tecla E, como o `bb10-sem-bacia`; o padrão do jogo continua o BB-10): o mesmo BB-10 (bacia, Tornado Ridge, paredes,
+saídas, contato; tuning espelhado em `data/tuning/bb10-liso.ts`) com a tigela trocada pelo perfil radial C2 (z'' linear por partes,
+plano até 90 mm, ajustado nos 5 anéis do dump por NNLS) no mapa `bb10-liso.alturas.gerado.ts`, de 2 µm. Gerador:
+`npm run pipeline:liso` (parte do mapa do BB-10 e da tabela dos anéis, sem acervo). Medida e perguntas ao dono:
+`docs/agentes/nuvem/tigela-lisa-resultado.md`.
