@@ -30,7 +30,7 @@ export default {
     custoGiro: faixa(0, 0.05, arena(IN, 'spinDrain 4/s por 2,2 s de 900 rad/s ≈ 1%')),
     ataque: faixa(1, 2, arena(IN, 'attack 1,45')),
     // claude---(golpes-patch) o teto de força do choque arcade (45 N) limitava o J da estocada a ~0,021 N·s e apagava a Investida (medida de 04-10)
-    tetoChoque: faixa(1, 6, fonte('design', 'patch dos golpes (04-10-2026): o dono não via a Investida fazer nada', 'multiplica o teto de força do choque arcade nos pares de quem está na estocada; 1 = o teto de sempre')),
+    tetoChoque: faixa(1, 6, fonte('design', 'gameplay v2, patch dos golpes (04-10-2026): o dono não via a Investida fazer nada', 'multiplica o teto de força do choque arcade nos pares de quem está na estocada; 1 = o teto de sempre')),
     defesa: faixa(0.4, 1, arena(IN, 'defense 0,8: quem investe se expõe')),
     previsao: faixa(0, 0.6, arena('constants.ts SEEK (previsão da interceptação)', 'prevê até 0,3 s do movimento do rival')),
     puxada: faixa(0, 1, arena('constants.ts SEEK (puxada para o ponto de interceptação)', '55% para o ponto previsto, o resto para o rival')),

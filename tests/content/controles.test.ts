@@ -19,10 +19,10 @@ describe('controles (golpes manuais)', () => {
   });
   it('compila os números do arena em SI (o tuning de partida está dentro das faixas)', () => {
     const c = compilarControles(dados)!;
-    expect(c.investida).toMatchObject({ custo: 1, duracao: 0.7, impulso: 0.25, ataque: 1, defesa: 1, preparacaoS: 0.25, recuperacaoS: 0.6, recuperacaoErroS: 1.1 }); // claude---(controles-manuais) a força vem do impulso; as fases do plano v2
-    expect(c.bloqueio).toMatchObject({ custo: 0.65, duracao: 2, ataque: 0.35, defesa: 2.4, coice: 0.35, atrito: 2.2, devolve: 1.35, perfeitoS: 0.3, perfeitoMult: 2.2 });
-    expect(c.desvio).toMatchObject({ custo: 0.45, duracao: 1.6, impulso: 0.35, ataque: 0.4, defesa: 2, coice: 1.1, atrito: 0.45 });
-    expect(c.barra).toEqual({ inicial: 0.5, enchePorSegundo: 0.2, porBatida: 0.11 });
+    expect(c.investida).toMatchObject({ custo: 1, duracao: 0.7, impulso: 0.7, ataque: 1.3, defesa: 1, tetoChoque: 3, preparacaoS: 0.25, recuperacaoS: 0.6, recuperacaoErroS: 1.1 }); // claude---(controles-manuais) a força vem do impulso; as fases do plano v2
+    expect(c.bloqueio).toMatchObject({ custo: 0.65, duracao: 2, ataque: 0.35, defesa: 3, coice: 0.15, atrito: 4, devolve: 1.35, perfeitoS: 0.3, perfeitoMult: 2.2 });
+    expect(c.desvio).toMatchObject({ custo: 0.45, duracao: 1.6, impulso: 0.7, ataque: 0.5, defesa: 2, coice: 1.1, atrito: 0.45 });
+    expect(c.barra).toEqual({ inicial: 0.7, enchePorSegundo: 0.3, porBatida: 0.11 }); // claude---(golpes-patch) valores de 04-10
   });
   it('sem o arquivo, nada (sem golpes)', () => expect(compilarControles({ ...dados, controles: null })).toBeNull());
 });

@@ -40,7 +40,7 @@ export default {
   'controles.desvio.afastar': 0.6,
   'controles.desvio.bordaFracao': 0.72,
   'controles.desvio.puxadaCentro': 0.55,
-  'controles.desvio.ataque': 0.4,
+  'controles.desvio.ataque': 0.5, // claude---(golpes-patch) com a defesa 3 do Bloqueio, 0,5 mantém o Desvio > Bloqueio (0,167 × 0,175)
   'controles.desvio.defesa': 2,
   'controles.desvio.coice': 1.1,
   'controles.desvio.atrito': 0.45,

@@ -699,7 +699,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `controles.cpu.pBloqueio` | 0.6 | – | — | [0, 1] | design: beyblade-arena: ai.ts (contra-golpe ao golpe do rival) | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.perdendo` | 0.85 | – | — | [0.5, 1] | design: beyblade-arena: ai.ts (esquiva quando está perdendo) | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.afastar` | 0.6 | – | — | [0, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
-| `controles.desvio.ataque` | 0.4 | – | — | [0.1, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
+| `controles.desvio.ataque` | 0.5 | – | — | [0.1, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.atrito` | 0.45 | – | — | [0.2, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.bordaFracao` | 0.72 | – | — | [0.5, 0.95] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.coice` | 1.1 | – | — | [0.5, 2] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
@@ -726,7 +726,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `controles.investida.recuperacaoErroDefesa` | 0.6 | – | — | [0.3, 1] | design: plano gameplay v2 §6: errar deixa o bey exposto | `data/controles.ts` | sim, com tuning |
 | `controles.investida.recuperacaoErroS` | 1.1 | s | — | [0.3, 2.5] | design: plano gameplay v2 §6: errar deixa o bey exposto | `data/controles.ts` | sim, com tuning |
 | `controles.investida.recuperacaoS` | 0.6 | s | — | [0.2, 1.5] | design: plano gameplay v2 §6: recuperação ~0,6 s | `data/controles.ts` | sim, com tuning |
-| `controles.investida.tetoChoque` | 3 | – | — | [1, 6] | design: patch dos golpes (04-10-2026): o dono não via a Investida fazer nada | `data/controles.ts` | sim, com tuning |
+| `controles.investida.tetoChoque` | 3 | – | — | [1, 6] | design: gameplay v2, patch dos golpes (04-10-2026): o dono não via a Investida fazer nada | `data/controles.ts` | sim, com tuning |
 | `fisica.lancadorRpm`<br>= `arcade.lancador.rpmMax` | 497.419 | rad/s | 4750 rpm [4000–5500] | [418.879, 575.959] | wbo: tacômetro laser WBO; pesquisa-codex | `data/arcade.ts` | sim |
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
@@ -929,7 +929,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `controles.cpu.pBloqueio` | 0.6 | – | — | [0, 1] | design: beyblade-arena: ai.ts (contra-golpe ao golpe do rival) | `data/controles.ts` | sim, com tuning |
 | `controles.cpu.perdendo` | 0.85 | – | — | [0.5, 1] | design: beyblade-arena: ai.ts (esquiva quando está perdendo) | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.afastar` | 0.6 | – | — | [0, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
-| `controles.desvio.ataque` | 0.4 | – | — | [0.1, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
+| `controles.desvio.ataque` | 0.5 | – | — | [0.1, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.atrito` | 0.45 | – | — | [0.2, 1] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.bordaFracao` | 0.72 | – | — | [0.5, 0.95] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
 | `controles.desvio.coice` | 1.1 | – | — | [0.5, 2] | design: beyblade-arena: constants.ts MOVES.dodge | `data/controles.ts` | sim, com tuning |
@@ -956,7 +956,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `controles.investida.recuperacaoErroDefesa` | 0.6 | – | — | [0.3, 1] | design: plano gameplay v2 §6: errar deixa o bey exposto | `data/controles.ts` | sim, com tuning |
 | `controles.investida.recuperacaoErroS` | 1.1 | s | — | [0.3, 2.5] | design: plano gameplay v2 §6: errar deixa o bey exposto | `data/controles.ts` | sim, com tuning |
 | `controles.investida.recuperacaoS` | 0.6 | s | — | [0.2, 1.5] | design: plano gameplay v2 §6: recuperação ~0,6 s | `data/controles.ts` | sim, com tuning |
-| `controles.investida.tetoChoque` | 3 | – | — | [1, 6] | design: patch dos golpes (04-10-2026): o dono não via a Investida fazer nada | `data/controles.ts` | sim, com tuning |
+| `controles.investida.tetoChoque` | 3 | – | — | [1, 6] | design: gameplay v2, patch dos golpes (04-10-2026): o dono não via a Investida fazer nada | `data/controles.ts` | sim, com tuning |
 | `fisica.lancadorRpm`<br>= `arcade.lancador.rpmMax` | 497.419 | rad/s | 4750 rpm [4000–5500] | [418.879, 575.959] | wbo: tacômetro laser WBO; pesquisa-codex | `data/arcade.ts` | sim |
 
 ## Lacunas

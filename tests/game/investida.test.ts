@@ -55,7 +55,7 @@ describe('as fases da Investida, em ticks', () => {
     expect(fases[10 + PREP + EST + REC_ERRO]).toBeNull();
     expect(cmds.every((x) => x.tick >= 10 + PREP)).toBe(true); // nada vai ao sim na preparação
     const [est, rec] = golpeDe(cmds);
-    expect(est).toMatchObject({ tick: 10 + PREP, duracao: EST, ataque: 1, defesa: 1, ateContato: true, devolve: 0 });
+    expect(est).toMatchObject({ tick: 10 + PREP, duracao: EST, ataque: P.investida.ataque, defesa: 1, ateContato: true, devolve: 0 });
     expect(rec).toMatchObject({ tick: 10 + PREP + EST, duracao: REC_ERRO, ateContato: false, devolve: 0 });
     expect(cmds.filter((x) => x.tipo === 'impulso')).toHaveLength(1);
   });

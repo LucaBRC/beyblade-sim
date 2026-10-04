@@ -26,7 +26,7 @@ describe('barra de energia e um golpe por vez', () => {
   it('começa em `inicial`, enche 0,20 por s com o bey ativo; não passa de 1; bey fora não enche', () => {
     const c = new Controles(P, 1, [false, false]);
     for (let t = 0; t < 1000; t++) c.aoTick(foto(corpo(0, 0), corpo(0.1, 0, { ativo: false }), t), []);
-    expect(c.barra[0]).toBeCloseTo(P.barra.inicial + 0.1, 6); // 0,5 s × 0,20
+    expect(c.barra[0]).toBeCloseTo(P.barra.inicial + 0.5 * P.barra.enchePorSegundo, 6); // 0,5 s × enchePorSegundo claude---(golpes-patch)
     expect(c.barra[1]).toBe(P.barra.inicial);
     for (let t = 1000; t < 20000; t++) c.aoTick(foto(corpo(0, 0), corpo(0.1, 0), t), []);
     expect(c.barra[0]).toBe(1);
@@ -83,7 +83,7 @@ describe('os golpes como comandos', () => {
     expect(J.impulso.x).toBeCloseTo(0.04 * P.investida.impulso, 9);
     expect(J.impulso.z).toBeCloseTo(0, 12);
     expect(J.custoGiro).toBe(P.investida.custoGiro);
-    expect(G).toMatchObject({ ataque: 1, defesa: 1, ateContato: true, devolve: 0, coice: 1 });
+    expect(G).toMatchObject({ ataque: P.investida.ataque, defesa: 1, teto: P.investida.tetoChoque, ateContato: true, devolve: 0, coice: 1 });
   });
   it('a mira prevê o rival que anda: mira à frente do rival (para onde ele vai), nunca para trás', () => {
     const me = corpo(0, 0), parado = corpo(0.1, 0.0), andando = corpo(0.1, 0, { vz: 0.5 });
@@ -97,13 +97,13 @@ describe('os golpes como comandos', () => {
     const cs = comandosDoGolpe('bloqueio', 0, foto(corpo(0, 0), corpo(0.1, 0)), P);
     expect(impulsoDe(cs).impulso).toEqual({ x: 0, y: 0, z: 0 });
     expect(impulsoDe(cs).custoGiro).toBe(0.04);
-    expect(golpeDe(cs)).toMatchObject({ ataque: 0.35, defesa: 2.4, coice: 0.35, atrito: 2.2, devolve: 1.35, perfeitoTicks: 600, perfeitoMult: 2.2, ateContato: false });
+    expect(golpeDe(cs)).toMatchObject({ ataque: P.bloqueio.ataque, defesa: P.bloqueio.defesa, coice: P.bloqueio.coice, atrito: P.bloqueio.atrito, devolve: 1.35, perfeitoTicks: 600, perfeitoMult: 2.2, ateContato: false });
   });
   it('o Desvio: impulso para longe do rival, sem custo de giro; defesa ×2,0, atrito ×0,45, ponta gasta metade', () => {
     const cs = comandosDoGolpe('desvio', 0, foto(corpo(0, 0), corpo(0.1, 0)), P);
     expect(impulsoDe(cs).impulso.x).toBeLessThan(0);
     expect(impulsoDe(cs).custoGiro).toBe(0);
-    expect(golpeDe(cs)).toMatchObject({ ataque: 0.4, defesa: 2, coice: 1.1, atrito: 0.45, giroPonta: 0.5 });
+    expect(golpeDe(cs)).toMatchObject({ ataque: P.desvio.ataque, defesa: 2, coice: 1.1, atrito: 0.45, giroPonta: 0.5 });
   });
   it('o Desvio perto da borda puxa para o centro, e a velocidade depois do impulso respeita o teto', () => {
     const borda = corpo(0.15, 0), rival = corpo(0.1, 0); // o rival está do lado do centro: fugir dele é ir para fora
