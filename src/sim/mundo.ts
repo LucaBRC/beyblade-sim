@@ -1,8 +1,7 @@
 // claude---(sim-mundo)
 // O mundo da simulação e o passo fixo de 2 kHz. Ordem do passo:
 // gravidade em todos → contatos de todos, resolvidos juntos (impulsos.ts) → para cada corpo: arrasto do
-// ar → posição → rotação livre exata → saiu da arena? → parou?
-// claude---(sim-impulsos) as fases separadas deixam os contatos de vários corpos no mesmo laço
+// ar → posição → rotação livre exata → saiu da arena? → parou? claude---(sim-impulsos) as fases separadas deixam os contatos de vários corpos no mesmo laço
 import { v, add, scale, dot, UP } from '../core/vec3.ts';
 import { acos } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria
 import { rotate } from '../core/quat.ts';
@@ -41,6 +40,7 @@ import { numerosArcade, regrasArcade, type RegrasArcade } from './arcade.ts';
 import { firmarEixos } from './arcade-estabilidade.ts'; // claude---(arcade-feel)
 import { aplicarDano, atrair, ganchosDeGiro, novoEstadoArcade, numerosEstadoArcade, type EstadoArcade } from './arcade-jogo.ts'; // claude---(arcade-regras)
 import { prepararGolpes, validarGolpe } from './arcade-golpes.ts'; // claude---(controles-manuais)
+import { extraObservado, type ObservadorGiro } from './observador-giro.ts'; // claude---(diag-fins)
 
 export const DT = 1 / 2000;
 export const GRAVIDADE = 9.81;
@@ -74,6 +74,7 @@ export interface Mundo {
   readonly estadoArcade: EstadoArcade; // claude---(arcade-regras) 1º choque, giro de lançamento, dano da sequência (arcade-jogo.ts)
   readonly posRodada: PosRodada | null; // claude---(pos-rodada) null = quem sai congela; com ela, a mesa e quem saiu (fora) entram no hash
   readonly fora: Map<number, number>; // claude---(pos-rodada) corpo → tick da saída
+  observador?: ObservadorGiro; // claude---(diag-fins) só lê (observador-giro.ts); nulo por padrão, fora do hash
 }
 
 export interface OpcoesMundo {
@@ -128,15 +129,15 @@ export function passo(m: Mundo): Fato[] {
   // claude---(manifold) coleta em contatos-passo.ts; com warm start, os grupos começam do impulso guardado
   // claude---(fatos-contato) rótulos no índice dos contatos, só no tick em que o fato sai
   const emitir = m.fatosContato !== undefined && m.tick % m.fatosContato.cada === 0;
-  const coleta = coletarContatos(m, ativos, m.dt, emitir);
+  const coleta = coletarContatos(m, ativos, m.dt, emitir); m.observador?.pre(m, coleta); // claude---(diag-fins)
   const { contatos, indicePonta } = coleta;
   // claude---(arcade-choque) só com as regras: o impulso pedido sem teto (VFX) e a devolução do giro (ponta, pancada)
   const livres = m.arcade.forcaChoque === null ? undefined : ([] as number[]);
-  const extra = { ...(livres ? { livres } : {}), ...ganchosDeGiro(m.arcade, m.corpos, m.estadoArcade.golpes, m.tick) }; // claude---(arcade-regras) m.corpos: a perda da ponta por corpo claude---(controles-manuais) golpes
+  const extra = extraObservado(m.observador, m.corpos, { ...(livres ? { livres } : {}), ...ganchosDeGiro(m.arcade, m.corpos, m.estadoArcade.golpes, m.tick) }); // claude---(diag-fins) claude---(arcade-regras) m.corpos: a perda da ponta por corpo claude---(controles-manuais) golpes
   let impulsos: number[], aquecimento: readonly (Aquecimento | null)[] = [];
   if (m.contato.manifold || m.contato.warmStart) ({ impulsos, cache: m.cacheContatos, aquecimento } = resolverManifold(contatos, coleta.grupos, m.cacheContatos, m.contato, m.dt, m.diagnostico, extra));
   else impulsos = resolverContatos(contatos, m.dt, extra);
-  m.ultimoPasso = { coleta, impulsos, aquecimento };
+  m.ultimoPasso = { coleta, impulsos, aquecimento }; m.observador?.etapa('contatos', m); // claude---(diag-fins)
   const agora = new Set<number>();
   for (const p of coleta.pares) {
     // o impulso do par é a soma dos pontos; os materiais, os do ponto que mais empurrou
@@ -151,7 +152,7 @@ export function passo(m: Mundo): Fato[] {
     if (!m.emContato.has(p.chave)) fatos.push({ tick: m.tick, tipo: 'choque', a: p.i, b: p.j, impulso: jn, ...(livres ? { impulsoLivre: livre } : {}), materiais: p.materiais[dominante - p.inicio]! });
   }
   m.emContato = agora;
-  aplicarDano(m.corpos, m.arcade, m.estadoArcade, coleta.pares, impulsos, m.tick, m.dt); // claude---(arcade-regras) sem dano, nada
+  aplicarDano(m.corpos, m.arcade, m.estadoArcade, coleta.pares, impulsos, m.tick, m.dt); m.observador?.etapa('dano', m); // claude---(diag-fins) // claude---(arcade-regras) sem dano, nada
   // claude---(fatos-contato) o único ponto de extração: depois do solver, antes de integrar (um fato por ponto ativo)
   if (emitir) fatos.push(...fatosDeContato(m.tick, contatos, impulsos, coleta.rotulos, m.corpos, m.dt));
 
@@ -166,7 +167,7 @@ export function passo(m: Mundo): Fato[] {
     c.q = fluxoLivre(c.q, c.L, c.spec.I1, c.spec.I3, m.dt);
     fimDoCorpo(cenaFim, c, i, coleta.tocaRoda, fatos); // claude---(pos-rodada) fim-corpo.ts
   });
-  firmarEixos(m.corpos, m.arcade, m.dt); // claude---(arcade-feel) sem firmeza, nada
+  firmarEixos(m.corpos, m.arcade, m.dt); m.observador?.etapa('fim', m); // claude---(diag-fins) // claude---(arcade-feel) sem firmeza, nada
   corrigirPosicoes(coleta.corrigir);
   m.tick++;
   return fatos;
