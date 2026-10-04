@@ -29,6 +29,7 @@ export interface QuadroHud {
   readonly lento: boolean;
   /** claude---(preset-realista) o preset que vale nesta rodada (ARCADE, REALISTA, FÍSICA PURA); ausente = não mostra */
   readonly preset?: string;
+  readonly look?: string; // claude---(vfx-gemini-a)
 }
 
 const LADO = ['VERMELHO', 'AZUL'] as const;
@@ -52,6 +53,7 @@ export class HudNovo {
   private eventos: { e: EventoHud; classe: string }[] = [];
   private fimVisto = false;
   private chavePips = '';
+  private lookAtual = ''; // claude---(vfx-gemini-a)
 
   constructor(limiares: LimiaresVfx) {
     this.leitor = new LeitorDeFatos(limiares);
@@ -104,17 +106,25 @@ export class HudNovo {
       q.pausado ? 'PAUSA' : '', q.lento ? '×0,1' : '', q.preset ?? ''].filter(Boolean).join(' · ')); // claude---(preset-realista) o preset, discreto
     // claude---(vfx-astra) chamada vem do MESMO evento/nível que desenhou o efeito.
     this.raiz.classList.toggle('metal-ativo', q.metal?.ativo ?? false);
+    this.lookAtual = q.look ?? ''; // claude---(vfx-gemini-a)
+    const cmf = this.lookAtual === 'Corte Metal Fight';
     const novos = this.leitor.novos(r.fatos, q.metal?.ativo ? q.metal.tick : Infinity);
     for (const e of novos) {
       this.eventos.unshift({ e, classe: e.nivel === null ? 'sai' : `n${e.nivel}` });
-      if (!q.metal?.ativo && e.nivel !== null && this.chamada.pedir(e.t, e.nivel)) this.chamar(e);
+      if (!q.metal?.ativo && e.nivel !== null && this.chamada.pedir(e.t, e.nivel, cmf ? 4 : undefined, cmf ? 3 : undefined)) this.chamar(e, cmf);
     }
     const res = q.metal?.ativo && !q.metal.vencedor ? null : r.resultado; // claude---(vfx-astra)
     if (res && !this.fimVisto) {
       this.fimVisto = true;
       const quem = res.vencedor === null ? 'EMPATE' : `${LADO[res.vencedor]} VENCE`;
       this.eventos.unshift({ e: { t: res.tick * DT, texto: `Rodada ${q.numero}: ${quem} · ${FIM[res.finalizacao]}`, detalhe: '', nivel: null }, classe: 'fimr' });
-      this.fim.innerHTML = `${quem}<small>${FIM[res.finalizacao]} · ${(res.tick * DT).toFixed(1).replace('.', ',')} s · R relança · Shift+R repete</small>`;
+      if (cmf && res.finalizacao === 'ring-out') { // claude---(vfx-gemini-a) encenação ring out
+        this.fim.innerHTML = `<span class="cmf-fora">PRA FORA!</span><small>${quem} · ${(res.tick * DT).toFixed(1).replace('.', ',')} s · R relança</small>`;
+      } else if (cmf && res.finalizacao === 'sleep-out') { // claude---(vfx-gemini-a) encenação sleep out
+        this.fim.innerHTML = `<span class="cmf-sleep">ACABOU O GIRO</span><small>${quem} · ${(res.tick * DT).toFixed(1).replace('.', ',')} s · R relança</small>`;
+      } else {
+        this.fim.innerHTML = `${quem}<small>${FIM[res.finalizacao]} · ${(res.tick * DT).toFixed(1).replace('.', ',')} s · R relança · Shift+R repete</small>`;
+      }
     } else if (!res) texto(this.fim, '');
     if (novos.length > 0 || (res && this.eventos[0]?.classe === 'fimr')) this.desenharFeed();
     texto(this.rodl, `semente ${r.semente} · tick ${r.mundo.tick} · Shift+R repete esta rodada`);
@@ -129,8 +139,17 @@ export class HudNovo {
     this.pips.innerHTML = `${pp(0)}<b>RODADA<br>${q.numero}</b>${pp(1)}`;
   }
 
-  private chamar(e: EventoHud): void {
-    this.call.innerHTML = `${e.nivel === 4 ? 'FORTÍSSIMO!' : 'FORTE!'}<small>CHOQUE ${e.detalhe.toUpperCase()}</small>`;
+  private chamar(e: EventoHud, cmf = false): void { // claude---(vfx-gemini-a)
+    if (cmf) {
+      const borracha = e.detalhe.includes('borracha');
+      const palavra = borracha ? (e.nivel === 4 ? 'BUM!' : 'TUM!') : (e.nivel === 4 ? 'KRAAAM!' : 'KLANG!');
+      const ladoCls = e.lado === 1 ? 'lado-b' : 'lado-a';
+      this.call.className = `call cmf ${ladoCls} ${e.nivel === 4 ? 'fortissimo' : 'forte'}`;
+      this.call.innerHTML = palavra;
+    } else {
+      this.call.className = 'call';
+      this.call.innerHTML = `${e.nivel === 4 ? 'FORTÍSSIMO!' : 'FORTE!'}<small>CHOQUE ${e.detalhe.toUpperCase()}</small>`;
+    }
     this.call.classList.remove('on');
     void this.call.offsetWidth; // reinicia a animação
     this.call.classList.add('on');

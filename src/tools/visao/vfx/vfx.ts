@@ -93,8 +93,7 @@ export class Vfx {
     });
   }
 
-  /** claude---(vfx-opus) o look atual: um dos 3 antigos ou o de uma direção de arte (o índice passa de LOOKS.length) */
-  private lookAtual(): Look { const d = DIRECOES[this.look - LOOKS.length]; return d ? lookDe(d) : LOOKS[this.look]!; }
+  lookAtual(): Look { const d = DIRECOES[this.look - LOOKS.length]; return d ? lookDe(d) : LOOKS[this.look]!; } // claude---(vfx-gemini-a)
 
   private aplicarLook(): void {
     const l = this.lookAtual(), q = QUALIDADES[this.qualidade]!, d = this.ponte.ativar(this.look); // claude---(vfx-opus)
