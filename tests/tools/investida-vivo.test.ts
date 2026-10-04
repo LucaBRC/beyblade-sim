@@ -48,7 +48,10 @@ describe('toggle desligado: nada muda', () => {
 describe('a Investida de verdade no sim', () => {
   const pedidos = new Map<number, 0 | 1>([[2500, 0]]);
   it('preparando → investindo → recuperando → livre; os comandos entram na fila com o tick; a recuperação vem acertando ou não', () => {
-    const j = jogar(ligada, 11, 6500, [false, false], pedidos);
+    // claude---(testes-padroes) padrão do dono 04-10-2026: com o contato exato da bola e o Atributos v3 a estocada da semente 11 erra o alvo
+    // (a recuperação do erro, 1,1 s = 2200 ticks, vai de 4400 a 6600): 7000 ticks para o ciclo fechar em null (com o contato por plano,
+    // modelo 0: acertava e fechava em 3916). A regra testada é a mesma: preparando → investindo → recuperando → livre
+    const j = jogar(ligada, 11, 7000, [false, false], pedidos);
     const ordem = j.fases.filter((f, i) => f !== j.fases[i - 1]);
     expect(ordem.slice(0, 5)).toEqual([null, 'preparando', 'investindo', 'recuperando', null]);
     const golpes = j.r.mundo.fila.filter((c) => c.tipo === 'golpe');

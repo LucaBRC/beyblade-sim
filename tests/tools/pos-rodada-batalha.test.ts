@@ -19,7 +19,9 @@ const [A, B] = ['big-bang-pegasis-f-d', 'burn-fireblaze-135ms'];
 // claude---(firmeza-eixo) com o amortecedor do eixo e os atributos na batalha ao vivo, a 2 virou sleep-out; varrendo 1–90, os
 // ring-outs são 38 e 52 (o par é stamina × ataque: quase tudo acaba em sleep-out). A 38 registra ring-out mas o perdedor
 // termina a 6 mm do centro: achado anotado, fica a 52
-const RING_OUT = 52, SLEEP_OUT = 1;
+// claude---(testes-padroes) padrão do dono 04-10-2026: com o Atributos v3 (arcade.atributos.modelo = 1) a 52 virou sleep-out (com o modelo 0
+// volta a ring-out no tick 10874; contatoBolaExato e velocidade não mudam nada). Varrendo 1–45 os ring-outs são 2, 8, 19 e 41: fica a 2
+const RING_OUT = 2, SLEEP_OUT = 1;
 
 function ateOFim(c: Contexto, semente: number): Rodada {
   const r = novaRodada(c, A, B, semente);

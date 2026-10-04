@@ -35,7 +35,9 @@ describe('preset Realista: o dado', () => {
     const antes = Object.fromEntries([...git('data/tuning/arcade.ts').matchAll(/'(arcade\.[\w.]+)':\s*([\d.]+)/g)].map((m) => [m[1]!, Number(m[2])]));
     expect(Object.keys(antes)).toHaveLength(7);
     // claude---(firmeza-eixo) o amortecimento do eixo veio depois de f80447b: no Realista fica desligado (0), como era
-    expect(realista.tuning).toEqual({ ...antes, 'arcade.estabilidade.amortecimento': 0 });
+    // claude---(testes-padroes) padrão do dono 04-10-2026: a velocidade do jogo é 1× também no Realista (b973a51; em f80447b era 1,25)
+    expect(antes['arcade.jogo.velocidade']).toBe(1.25);
+    expect(realista.tuning).toEqual({ ...antes, 'arcade.estabilidade.amortecimento': 0, 'arcade.jogo.velocidade': 1 });
   });
 
   it('desliga exatamente os grupos de data/arcade.ts que não existiam em f80447b', () => {
@@ -51,7 +53,7 @@ describe('preset Realista: a compilação', () => {
     const a = arcadeDoPreset(dados, 'realista')!;
     expect(a.regras).toMatchObject({ forcaChoque: 75, giroPonta: 0.6, giroPancada: 0.6, firmeza: 0, amortecimento: 0, tracaoPonta: 1 }); // claude---(firmeza-eixo) amortecimento
     expect([a.regras.hp, a.regras.danoEscala, a.regras.danoTeto, a.regras.danoRampa, a.regras.atracao, a.regras.corpos]).toEqual([null, null, null, null, null, null]);
-    expect([a.escalaAr, a.velocidade]).toEqual([0.6, 1.25]);
+    expect([a.escalaAr, a.velocidade]).toEqual([0.6, 1]); // claude---(testes-padroes) padrão do dono 04-10-2026: 1× (era 1,25)
   });
 
   it('não depende do tuning de disco nem do F1 nas chaves dele; preset que não existe = null', () => {
@@ -63,7 +65,7 @@ describe('preset Realista: a compilação', () => {
   it('uma rodada no Realista tem as regras de dano, atração e hp nulas no mundo', () => {
     const r = novaRodada(criarContexto(dados), ids[0]!, ids[1]!, 7, arcadeDoPreset(dados, 'realista')!);
     expect(r.mundo.arcade).toMatchObject({ forcaChoque: 75, hp: null, danoEscala: null, danoTeto: null, danoRampa: null, atracao: null, corpos: null });
-    expect(r.velocidade).toBe(1.25);
+    expect(r.velocidade).toBe(1); // claude---(testes-padroes) padrão do dono 04-10-2026: 1× (era 1,25)
   });
 });
 
