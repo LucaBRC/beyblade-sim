@@ -6,6 +6,7 @@ import { TIPOS_BEY } from '../../content/tipos.ts';
 import type { TipoBey } from '../../content/tipos.ts';
 import { controleDe } from '../painel/modelo.ts';
 import { TEXTOS, textoDe } from './textos.ts';
+import { CHAVES_DE_CONTROLES_EM_TESTE } from './em-teste.ts'; // claude---(batalha-ativa)
 
 /** O lançador vale só até recarregar: a janela não o salva. */
 export const NAO_SALVA: ReadonlySet<string> = new Set(['fisica.lancadorRpm']);
@@ -17,7 +18,7 @@ export const naoSalva = (chave: string): boolean => NAO_SALVA.has(chave) || chav
 /** claude---(consertos-pequenos) as chaves `controles.*` NUMÉRICAS que aparecem na janela (a guia da Investida teleguiada); o resto do tuning dos golpes não */
 export const CONTROLES_NUMERICOS: ReadonlySet<string> = new Set(['controles.investida.guiaAceleracao', 'controles.investida.guiaCadaS']);
 /** claude---(consertos-pequenos) interruptor de golpe (liga/desliga), ao contrário das chaves numéricas acima */
-export const ehInterruptorDeGolpe = (chave: string): boolean => chave.endsWith('.ligado') || chave === 'controles.investida.teleguiada';
+export const ehInterruptorDeGolpe = (chave: string): boolean => chave.endsWith('.ligado') || CHAVES_DE_CONTROLES_EM_TESTE.has(chave); // claude---(batalha-ativa) todo controles.* do Em teste é interruptor
 
 export const SEM_CONSUMIDOR: ReadonlySet<string> = new Set<string>(); // claude---(lancamento-forca) forcaMin e forcaMax agora têm consumidor (src/content/compilar-lancador.ts, atrás do toggle)
 

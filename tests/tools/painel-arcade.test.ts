@@ -5,6 +5,7 @@ import { listarParametros } from '../../src/content/parametros.ts';
 import type { Parametro } from '../../src/content/parametros.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { CONTROLES_NUMERICOS, NAO_SALVA, SEM_CONSUMIDOR, agruparPorTipo, botoesArcade, formatar, siDe } from '../../src/tools/painel-arcade/modelo.ts';
+import { CHAVES_DE_CONTROLES_EM_TESTE } from '../../src/tools/painel-arcade/em-teste.ts'; // claude---(batalha-ativa)
 import * as P from '../../src/tools/painel-arcade/protocolo.ts';
 import { DICAS_BOTOES, SEM_DESCRICAO, TEXTOS, textoDe } from '../../src/tools/painel-arcade/textos.ts';
 
@@ -42,7 +43,7 @@ describe('protocolo do canal', () => {
 
 describe('sliders a partir do catálogo', () => {
   it('um slider por chave do bloco arcade com faixa (mais o lançador), menos as sem consumidor; nada fixo no código', () => {
-    const esperadas = catalogo.filter((p) => (p.bloco === 'arcade' || p.chave === 'fisica.lancadorRpm') && p.faixa && p.faixa.max > p.faixa.min && !SEM_CONSUMIDOR.has(p.chave) && !(p.chave.startsWith('controles.') && !p.chave.endsWith('.ligado') && p.chave !== 'controles.investida.teleguiada' && !CONTROLES_NUMERICOS.has(p.chave))).map((p) => p.chave); // claude---(painel-b) dos golpes só os interruptores
+    const esperadas = catalogo.filter((p) => (p.bloco === 'arcade' || p.chave === 'fisica.lancadorRpm') && p.faixa && p.faixa.max > p.faixa.min && !SEM_CONSUMIDOR.has(p.chave) && !(p.chave.startsWith('controles.') && !p.chave.endsWith('.ligado') && !CHAVES_DE_CONTROLES_EM_TESTE.has(p.chave) && !CONTROLES_NUMERICOS.has(p.chave))).map((p) => p.chave); // claude---(painel-b) dos golpes só os interruptores
     expect(botoes.map((b) => b.chave).sort()).toEqual(esperadas.sort());
     expect(botoes.map((b) => b.chave)).toContain('arcade.lancador.forcaMin'); // claude---(lancamento-forca) o puxão agora tem consumidor (atrás do toggle)
     expect(botoes.map((b) => b.chave)).toContain('fisica.lancadorRpm');

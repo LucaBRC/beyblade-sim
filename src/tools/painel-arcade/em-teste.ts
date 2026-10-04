@@ -20,6 +20,17 @@ export interface ItemTeste {
 }
 
 export const EM_TESTE: readonly ItemTeste[] = [
+  // claude---(batalha-ativa) as propostas do doc arcade-ativo-resultado.md, todas desligadas (a rodada de hoje não muda)
+  { id: 'duas-fases', nome: 'Investida em duas fases (tecla A)', data: '04-10-2026', chave: 'controles.investida.duasFases', ligar: 1,
+    frase: 'a preparação segue o rival e só trava nos últimos 0,08 s; na estocada, a tecla A (Num 4) gasta 0,15 da barra para girar a rota até 20° se o rival saiu do cone de 15°. Com a teleguiada ligada só a preparação segue (o toque fica desligado).', aviso: 'decisão do dono: duas fases × teleguiada (as duas valem juntas, mas com regra)' },
+  { id: 'barra-vazia', nome: 'Barra começando vazia', data: '04-10-2026', chave: 'controles.barra.vazia', ligar: 1,
+    frase: 'cada rodada começa com a barra de energia em 0, como no arena; desligado, começa em 0,7 (a Investida sai logo). Só age com algum golpe ligado.' },
+  { id: 'status-golpe', nome: 'Status por golpe (ATK, SPD)', data: '04-10-2026', chave: 'controles.investida.statusGolpe', ligar: 1,
+    frase: 'o ATK escala o impulso da Investida (até ±12,5%) e o SPD encurta a preparação (até 0,06 s) e reforça o Inclinar; sem dano extra. O SPD só existe com o modelo dos status; sem ele vale 1.' },
+  { id: 'especial', nome: 'Especial (tecla P)', data: '04-10-2026', chave: 'controles.especial.ligado', ligar: 1,
+    frase: 'uma Investida completa que gasta giro (8%), não barra: preparação 0,45 s, ataque 1,6, teto do choque ×5. Só sai com a barra cheia e giro ≥ 60% do de lançamento. Precisa da Investida ligada.', aviso: 'decisão do dono: a barra cheia só libera, ou também gasta?' },
+  { id: 'inclinar', nome: 'Inclinar / órbita (W centro, U borda)', data: '04-10-2026', chave: 'controles.orbita.ligado', ligar: 1,
+    frase: 'segurar W (Num 5) empurra o bey para o centro, U (Num 6) para a borda, sem barra, entre os golpes; a CPU o usa para sair da borda. Só age com algum golpe ligado.' },
   { id: 'investida', nome: 'Investida (tecla Z, 1P)', data: '04-10-2026', chave: 'controles.investida.ligado', ligar: 1,
     frase: 'um golpe manual em fases (mira, estocada, recuperação) com barra de energia no HUD; desligada, não há golpes nem barra.' },
   { id: 'teleguiada', nome: 'Investida teleguiada', data: '04-10-2026', chave: 'controles.investida.teleguiada', ligar: 1, // claude---(investida-guiada)
@@ -59,3 +70,6 @@ export const ligadoEm = (i: ItemTeste, valor: number | undefined): boolean => (v
 
 /** O valor que o interruptor põe ao ligar. */
 export const valorLigado = (i: ItemTeste, tuning: number | undefined): number => (i.doTuning && tuning !== undefined && tuning > 0 ? tuning : i.ligar);
+
+/** claude---(batalha-ativa) as chaves `controles.*` do Em teste que não terminam em `.ligado` (também viram interruptor na janela J) */
+export const CHAVES_DE_CONTROLES_EM_TESTE: ReadonlySet<string> = new Set(EM_TESTE.filter((i) => i.chave.startsWith('controles.')).map((i) => i.chave));

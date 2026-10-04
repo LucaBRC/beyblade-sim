@@ -17,7 +17,7 @@ import { botoesArcade, ehInterruptorDeGolpe, naoSalva } from '../painel-arcade/m
 import type { Slider } from '../painel-arcade/modelo.ts';
 import { CANAL_ARCADE, ROTULOS_PRESET, estado, lerMensagem, salvou } from '../painel-arcade/protocolo.ts';
 import type { Mensagem, PresetBatalha } from '../painel-arcade/protocolo.ts';
-import type { GolpesLigados } from '../controles/controlador.ts'; // claude---(painel-b)
+import { INTERRUPTOR_DA_CHAVE, type GolpesLigados } from '../controles/controlador.ts'; // claude---(painel-b)
 import type { Painel } from './painel.ts';
 
 export type { GolpesLigados };
@@ -121,7 +121,7 @@ export class CanalArcade {
    * vale o que foi mexido por último (a janela só ganha enquanto o F não mudou depois dela). */
   private golpesJ: Record<string, boolean> = {};
   private vistoF: Record<string, boolean | undefined> = {};
-  private golpeDe = (chave: string): string => (chave === 'controles.investida.teleguiada' ? 'teleguiada' : chave.split('.')[1] ?? ''); // claude---(investida-guiada) a guia não liga a própria Investida
+  private golpeDe = (chave: string): string => INTERRUPTOR_DA_CHAVE[chave] ?? chave.split('.')[1] ?? ''; // claude---(investida-guiada) a guia não liga a própria Investida claude---(batalha-ativa) nem os outros em teste
   private mudarGolpe(chave: string, valor: number): void {
     if (this.desligados().includes(chave)) return; // fora do Arcade os golpes não existem
     const g = this.golpeDe(chave);
