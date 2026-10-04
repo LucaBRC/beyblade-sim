@@ -21,7 +21,7 @@ describe('camada arcade: quem liga', () => {
     expect(r.mundo.arcade).toEqual(arcadeDaRodada(dados, a, ['storm-pegasus-105rf', 'rock-leone-145wb']).regras); // claude---(firmeza-eixo) com os atributos de cada lado
     expect(r.specs[0].ar.c).toBe(compilarBey('storm-pegasus-105rf', dados).ar.c * a.escalaAr * perdaPassiva(r.mundo.arcade, 0)); // claude---(firmeza-eixo) o STA do lado
     expect(r.velocidade).toBe(a.velocidade); // claude---(arcade-feel) segundos de sim por segundo real
-    expect(a.velocidade).toBeGreaterThan(1);
+    expect(a.velocidade).toBe(1); // claude---(testes-padroes) padrão do dono 04-10-2026: 1× (era 1,25)
   });
 
   it('o replay roda a física pura', () => {
