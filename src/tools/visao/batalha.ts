@@ -106,7 +106,7 @@ export function novaRodada(
 /** Avança um tick. Devolve os choques do tick (o ponto é recalculado logo depois do passo). */
 export function avancar(r: Rodada, ctx: Contexto): Choque[] {
   const { mundo } = r;
-  if (r.controle && !r.resultado) r.controle.antes(mundo); // claude---(controles-manuais) os golpes entram na fila no tick do mundo, antes do passo
+  if (r.controle) { if (r.resultado) r.controle.controles.encerrar(); else r.controle.antes(mundo); } // claude---(controles-manuais) os golpes entram na fila no tick do mundo, antes do passo; acabou a rodada, acabaram os golpes
   const fatos = passo(mundo);
   r.controle?.depois(fatos); // claude---(controles-manuais)
   r.ultimos = fatos; // claude---(vfx)

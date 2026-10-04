@@ -8,6 +8,7 @@ import type { Rodada } from '../batalha.ts';
 import { el, texto } from '../selecao/dom.ts';
 import type { LimiaresVfx } from '../vfx/niveis.ts';
 import { BarraLado } from './barra-lado.ts';
+import { EnergiaLado } from './energia.ts'; // claude---(controles-manuais)
 import { LimiteChamada } from './chamada.ts';
 import { LeitorDeFatos } from './eventos.ts';
 import type { EventoHud } from './eventos.ts';
@@ -35,6 +36,7 @@ const FIM: Readonly<Record<string, string>> = { 'ring-out': 'ring out', 'sleep-o
 export class HudNovo {
   readonly raiz: HTMLDivElement;
   private readonly barras: [BarraLado, BarraLado] = [new BarraLado(0), new BarraLado(1)];
+  private readonly energia: [EnergiaLado, EnergiaLado] = [new EnergiaLado(0), new EnergiaLado(1)]; // claude---(controles-manuais) a barra dos golpes manuais
   private readonly pips: HTMLDivElement;
   private readonly tempo: HTMLDivElement;
   private readonly relogio: HTMLSpanElement;
@@ -62,18 +64,20 @@ export class HudNovo {
     this.tempo.append(this.relogio, this.sub);
     this.fim = el('div', 'fim');
     mid.append(this.pips, this.tempo, this.fim);
+    this.barras.forEach((b, lado) => b.raiz.append(this.energia[lado]!.raiz)); // claude---(controles-manuais)
     topo.append(this.barras[0].raiz, mid, this.barras[1].raiz);
     this.feed = el('div', 'feed');
     this.call = el('div', 'call');
     this.rodl = el('div', 'rodl');
     const rodr = el('div', 'rodr');
-    rodr.innerHTML = '<kbd>Espaço</kbd> pausa <kbd>R</kbd> relança <kbd>L</kbd> lento <kbd>J</kbd> ajustes <kbd>B</kbd> Arcade/Realista <kbd>S</kbd> seleção <kbd>C</kbd> depuração <kbd>H</kbd> mais atalhos'; // claude---(preset-realista) B
+    rodr.innerHTML = '<kbd>Espaço</kbd> pausa <kbd>R</kbd> relança <kbd>L</kbd> lento <kbd>J</kbd> ajustes <kbd>B</kbd> Arcade/Realista <kbd>S</kbd> seleção <kbd>C</kbd> depuração <kbd>H</kbd> mais atalhos <span class="golpes">· golpes <kbd>Z</kbd> <kbd>X</kbd> <kbd>D</kbd> / <kbd>Num 1</kbd> <kbd>2</kbd> <kbd>3</kbd> · <kbd>Y</kbd> CPU</span>'; // claude---(preset-realista) B claude---(controles-manuais) os golpes
     this.raiz.append(topo, this.feed, this.call, this.rodl, rodr);
   }
 
   /** Rodada nova: nomes, marcas, feed e chamada recomeçam (o resultado da anterior fica apagado no feed). */
   novaRodada(r: Rodada, tipos: readonly [TipoBey | null, TipoBey | null]): void {
     r.specs.forEach((s, lado) => this.barras[lado as 0 | 1].novaRodada(s, tipos[lado] ?? null));
+    this.energia.forEach((e) => e.novaRodada(r.controle?.controles.custos ?? null)); // claude---(controles-manuais) sem golpes, some
     this.leitor.reiniciar();
     this.chamada.novaRodada();
     this.eventos = this.eventos.filter((x) => x.classe === 'fimr').slice(0, 1);
@@ -86,6 +90,9 @@ export class HudNovo {
     const { rodada: r } = q;
     r.mundo.corpos.forEach((c, lado) => this.barras[lado as 0 | 1].quadro(c, q.modos[lado as 0 | 1], r.mundo.tick));
     this.desenharPips(q);
+    const ctl = r.controle?.controles; // claude---(controles-manuais)
+    this.raiz.classList.toggle('com-golpes', ctl !== undefined);
+    this.energia.forEach((e) => e.quadro(ctl?.ver() ?? null, ctl?.custos ?? null, r.mundo.tick, r.mundo.dt));
     const t = r.mundo.tick * DT;
     texto(this.relogio, `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`);
     texto(this.sub, [r.velocidade && r.velocidade !== 1 ? `×${r.velocidade.toFixed(2).replace('.', ',')}` : '', q.estadio,

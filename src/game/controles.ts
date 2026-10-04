@@ -17,6 +17,8 @@ const SAL = 0x9e3779b9;
 
 export class Controles {
   readonly barra: [number, number];
+  /** o custo de barra de cada golpe (o HUD marca na barra) */
+  readonly custos: Readonly<Record<NomeGolpe, number>>;
   private readonly p: ParamsControles;
   private readonly prng: Prng;
   private readonly cpu: [boolean, boolean];
@@ -31,12 +33,18 @@ export class Controles {
   constructor(p: ParamsControles, semente: number, cpu: readonly [boolean, boolean] = [false, true]) {
     this.p = p;
     this.barra = [p.barra.inicial, p.barra.inicial];
+    this.custos = { investida: p.investida.custo, bloqueio: p.bloqueio.custo, desvio: p.desvio.custo };
     this.prng = criarPrng((semente ^ SAL) >>> 0);
     this.cpu = [cpu[0], cpu[1]];
   }
 
   /** O jogador pediu o golpe (a tecla). Vale no próximo `aoTick`; um pedido por lado (o último ganha). */
   pedir(lado: Lado, golpe: NomeGolpe): void { this.pedido[lado] = golpe; }
+
+  /** A rodada acabou: nenhum golpe em uso (o HUD não mostra o último para sempre). */
+  encerrar(): void {
+    if (this.estado.golpe[0] !== null || this.estado.golpe[1] !== null) this.estado = { ...this.estado, golpe: [null, null] };
+  }
 
   definirCpu(lado: Lado, ligada: boolean): void { this.cpu[lado] = ligada; }
   cpuDo(lado: Lado): boolean { return this.cpu[lado]; }
