@@ -1,0 +1,170 @@
+carimbo 40add0c · 320 duelos
+
+| camada | estádio | n | duração p10 / p50 / p90 s | < 2 s | ring-out | sleep-out | teto | ring-out pelas saídas / por cima da parede | |Δn| p99 por tick (mediana) | |Δ²n| p99 (mediana) | resíduo da inclinação (mrad rms) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fisica | bb10 | 80 | 0.5 / 3.0 / 12.0 | 28 | 71 | 9 | 0 | 69 / 2 | 9.86e-3 | 5.13e-3 | 2.128 |
+| fisica | bb10-liso | 80 | 0.5 / 2.9 / 12.0 | 30 | 72 | 8 | 0 | 72 / 0 | 8.47e-3 | 9.08e-4 | 0.926 |
+| arcade | bb10 | 80 | 0.9 / 6.8 / 14.1 | 12 | 24 | 56 | 0 | 24 / 0 | 5.24e-3 | 2.58e-3 | 1.558 |
+| arcade | bb10-liso | 80 | 1.8 / 6.7 / 13.3 | 9 | 18 | 62 | 0 | 18 / 0 | 5.29e-3 | 5.09e-4 | 0.700 |
+
+Por par e semente (fim · duração s):
+  fisica storm×rock s7919: bb10 sleep-out 15.1 · bb10-liso ring-out(1, r 185) 2.7
+  fisica storm×rock s39595: bb10 ring-out(0, r 185) 0.6 · bb10-liso ring-out(0, r 185) 1.2
+  fisica storm×rock s71271: bb10 ring-out(1, r 185) 0.6 · bb10-liso ring-out(1, r 185) 0.6
+  fisica storm×rock s102947: bb10 ring-out(1, r 185) 0.6 · bb10-liso ring-out(1, r 185) 0.6
+  fisica storm×rock s134623: bb10 ring-out(1, r 185) 0.7 · bb10-liso ring-out(1, r 185) 0.5
+  fisica storm×flame s7919: bb10 ring-out(1, r 185) 0.7 · bb10-liso ring-out(0, r 185) 0.7
+  fisica storm×flame s39595: bb10 ring-out(1, r 185) 2.5 · bb10-liso ring-out(2, r 186) 2.5
+  fisica storm×flame s71271: bb10 ring-out(0, r 185) 0.6 · bb10-liso ring-out(0, r 185) 0.6
+  fisica storm×flame s102947: bb10 ring-out(2, r 185) 1.9 · bb10-liso sleep-out 12.7
+  fisica storm×flame s134623: bb10 ring-out(0, r 185) 6.1 · bb10-liso ring-out(2, r 185) 2.9
+  fisica rock×flame s7919: bb10 ring-out(1, r 186) 7.7 · bb10-liso ring-out(1, r 185) 7.6
+  fisica rock×flame s39595: bb10 ring-out(1, r 185) 7.5 · bb10-liso ring-out(1, r 185) 7.4
+  fisica rock×flame s71271: bb10 ring-out(2, r 185) 11.8 · bb10-liso ring-out(0, r 185) 12.1
+  fisica rock×flame s102947: bb10 ring-out(0, r 185) 11.4 · bb10-liso ring-out(1, r 185) 13.0
+  fisica rock×flame s134623: bb10 ring-out(2, r 185) 7.6 · bb10-liso ring-out(1, r 185) 7.8
+  fisica dark×earth s7919: bb10 ring-out(1, r 186) 3.3 · bb10-liso ring-out(0, r 185) 5.4
+  fisica dark×earth s39595: bb10 ring-out(0, r 185) 1.0 · bb10-liso ring-out(0, r 185) 1.1
+  fisica dark×earth s71271: bb10 ring-out(parede, r 185) 4.0 · bb10-liso sleep-out 3.1
+  fisica dark×earth s102947: bb10 ring-out(2, r 185) 2.3 · bb10-liso ring-out(0, r 185) 1.1
+  fisica dark×earth s134623: bb10 sleep-out 3.2 · bb10-liso ring-out(0, r 185) 3.9
+  arcade storm×rock s7919: bb10 ring-out(2, r 185) 0.8 · bb10-liso sleep-out 8.7
+  arcade storm×rock s39595: bb10 sleep-out 12.0 · bb10-liso sleep-out 8.4
+  arcade storm×rock s71271: bb10 sleep-out 8.5 · bb10-liso ring-out(1, r 185) 4.4
+  arcade storm×rock s102947: bb10 ring-out(0, r 185) 2.9 · bb10-liso sleep-out 5.3
+  arcade storm×rock s134623: bb10 ring-out(0, r 185) 3.6 · bb10-liso sleep-out 8.7
+  arcade storm×flame s7919: bb10 sleep-out 5.3 · bb10-liso sleep-out 3.1
+  arcade storm×flame s39595: bb10 sleep-out 3.4 · bb10-liso sleep-out 5.2
+  arcade storm×flame s71271: bb10 sleep-out 4.0 · bb10-liso ring-out(0, r 185) 1.4
+  arcade storm×flame s102947: bb10 sleep-out 5.4 · bb10-liso sleep-out 3.3
+  arcade storm×flame s134623: bb10 sleep-out 5.5 · bb10-liso ring-out(2, r 185) 1.7
+  arcade rock×flame s7919: bb10 sleep-out 9.8 · bb10-liso sleep-out 9.3
+  arcade rock×flame s39595: bb10 sleep-out 8.2 · bb10-liso sleep-out 13.3
+  arcade rock×flame s71271: bb10 sleep-out 14.2 · bb10-liso sleep-out 12.5
+  arcade rock×flame s102947: bb10 sleep-out 14.6 · bb10-liso sleep-out 14.8
+  arcade rock×flame s134623: bb10 sleep-out 10.8 · bb10-liso ring-out(1, r 185) 5.9
+  arcade dark×earth s7919: bb10 sleep-out 7.4 · bb10-liso sleep-out 7.3
+  arcade dark×earth s39595: bb10 sleep-out 7.9 · bb10-liso sleep-out 4.9
+  arcade dark×earth s71271: bb10 sleep-out 12.4 · bb10-liso ring-out(2, r 185) 2.5
+  arcade dark×earth s102947: bb10 ring-out(0, r 185) 18.8 · bb10-liso sleep-out 6.7
+  arcade dark×earth s134623: bb10 sleep-out 7.8 · bb10-liso sleep-out 6.0
+  fisica rock×storm s15838: bb10 ring-out(0, r 185) 0.5 · bb10-liso sleep-out 3.0
+  fisica rock×storm s47514: bb10 ring-out(1, r 185) 1.2 · bb10-liso ring-out(0, r 185) 0.4
+  fisica rock×storm s79190: bb10 ring-out(0, r 185) 2.4 · bb10-liso ring-out(0, r 185) 0.5
+  fisica rock×storm s110866: bb10 ring-out(0, r 185) 0.6 · bb10-liso ring-out(0, r 185) 11.4
+  fisica rock×storm s142542: bb10 ring-out(2, r 185) 0.7 · bb10-liso ring-out(0, r 186) 0.5
+  fisica flame×storm s15838: bb10 ring-out(0, r 185) 0.6 · bb10-liso ring-out(1, r 185) 2.0
+  fisica flame×storm s47514: bb10 ring-out(2, r 185) 3.0 · bb10-liso ring-out(2, r 185) 2.9
+  fisica flame×storm s79190: bb10 ring-out(0, r 186) 0.6 · bb10-liso ring-out(0, r 185) 0.6
+  fisica flame×storm s110866: bb10 ring-out(2, r 185) 5.0 · bb10-liso ring-out(1, r 185) 2.8
+  fisica flame×storm s142542: bb10 ring-out(1, r 185) 2.9 · bb10-liso ring-out(1, r 185) 2.9
+  fisica flame×rock s15838: bb10 ring-out(1, r 185) 7.6 · bb10-liso ring-out(2, r 186) 7.5
+  fisica flame×rock s47514: bb10 ring-out(0, r 185) 11.3 · bb10-liso ring-out(0, r 185) 11.4
+  fisica flame×rock s79190: bb10 sleep-out 13.6 · bb10-liso ring-out(2, r 185) 12.0
+  fisica flame×rock s110866: bb10 ring-out(2, r 185) 11.5 · bb10-liso ring-out(2, r 185) 11.7
+  fisica flame×rock s142542: bb10 ring-out(0, r 185) 15.3 · bb10-liso ring-out(0, r 185) 15.3
+  fisica earth×dark s15838: bb10 ring-out(0, r 185) 1.0 · bb10-liso ring-out(2, r 185) 2.4
+  fisica earth×dark s47514: bb10 ring-out(1, r 185) 3.2 · bb10-liso ring-out(0, r 185) 3.7
+  fisica earth×dark s79190: bb10 sleep-out 3.2 · bb10-liso sleep-out 3.9
+  fisica earth×dark s110866: bb10 sleep-out 20.7 · bb10-liso ring-out(0, r 185) 8.5
+  fisica earth×dark s142542: bb10 ring-out(1, r 185) 3.2 · bb10-liso ring-out(1, r 185) 3.1
+  arcade rock×storm s15838: bb10 sleep-out 7.7 · bb10-liso sleep-out 7.0
+  arcade rock×storm s47514: bb10 ring-out(0, r 185) 0.6 · bb10-liso ring-out(0, r 185) 0.5
+  arcade rock×storm s79190: bb10 sleep-out 10.5 · bb10-liso ring-out(0, r 185) 2.1
+  arcade rock×storm s110866: bb10 ring-out(0, r 185) 0.6 · bb10-liso sleep-out 7.3
+  arcade rock×storm s142542: bb10 sleep-out 5.3 · bb10-liso ring-out(0, r 185) 0.6
+  arcade flame×storm s15838: bb10 ring-out(0, r 185) 1.0 · bb10-liso sleep-out 4.1
+  arcade flame×storm s47514: bb10 sleep-out 5.3 · bb10-liso ring-out(0, r 185) 0.6
+  arcade flame×storm s79190: bb10 sleep-out 4.9 · bb10-liso sleep-out 3.8
+  arcade flame×storm s110866: bb10 ring-out(0, r 185) 0.6 · bb10-liso sleep-out 3.9
+  arcade flame×storm s142542: bb10 ring-out(0, r 185) 0.6 · bb10-liso sleep-out 5.2
+  arcade flame×rock s15838: bb10 ring-out(1, r 185) 3.7 · bb10-liso sleep-out 11.1
+  arcade flame×rock s47514: bb10 sleep-out 11.8 · bb10-liso sleep-out 20.4
+  arcade flame×rock s79190: bb10 sleep-out 13.4 · bb10-liso sleep-out 13.0
+  arcade flame×rock s110866: bb10 sleep-out 17.1 · bb10-liso sleep-out 12.7
+  arcade flame×rock s142542: bb10 sleep-out 10.9 · bb10-liso ring-out(2, r 185) 3.8
+  arcade earth×dark s15838: bb10 ring-out(2, r 185) 5.5 · bb10-liso sleep-out 8.5
+  arcade earth×dark s47514: bb10 sleep-out 14.5 · bb10-liso sleep-out 28.4
+  arcade earth×dark s79190: bb10 sleep-out 7.5 · bb10-liso sleep-out 10.0
+  arcade earth×dark s110866: bb10 ring-out(2, r 185) 2.9 · bb10-liso sleep-out 9.2
+  arcade earth×dark s142542: bb10 sleep-out 19.6 · bb10-liso sleep-out 5.0
+  fisica storm×rock s23757: bb10 ring-out(0, r 185) 4.2 · bb10-liso ring-out(1, r 185) 0.6
+  fisica storm×rock s55433: bb10 ring-out(0, r 186) 0.5 · bb10-liso ring-out(1, r 185) 0.6
+  fisica storm×rock s87109: bb10 ring-out(1, r 185) 0.7 · bb10-liso ring-out(2, r 185) 0.5
+  fisica storm×rock s118785: bb10 ring-out(0, r 185) 2.3 · bb10-liso ring-out(2, r 185) 0.4
+  fisica storm×rock s150461: bb10 ring-out(1, r 185) 0.5 · bb10-liso ring-out(1, r 185) 0.5
+  fisica storm×flame s23757: bb10 ring-out(0, r 186) 0.6 · bb10-liso ring-out(2, r 185) 1.2
+  fisica storm×flame s55433: bb10 ring-out(2, r 185) 3.0 · bb10-liso ring-out(2, r 185) 2.9
+  fisica storm×flame s87109: bb10 ring-out(2, r 185) 3.1 · bb10-liso sleep-out 2.9
+  fisica storm×flame s118785: bb10 ring-out(1, r 185) 0.6 · bb10-liso ring-out(0, r 185) 0.6
+  fisica storm×flame s150461: bb10 ring-out(2, r 185) 2.8 · bb10-liso ring-out(1, r 185) 2.9
+  fisica rock×flame s23757: bb10 ring-out(1, r 185) 7.7 · bb10-liso ring-out(1, r 185) 7.8
+  fisica rock×flame s55433: bb10 ring-out(1, r 185) 7.6 · bb10-liso ring-out(1, r 186) 7.7
+  fisica rock×flame s87109: bb10 ring-out(parede, r 185) 11.6 · bb10-liso ring-out(2, r 185) 11.7
+  fisica rock×flame s118785: bb10 ring-out(0, r 185) 25.5 · bb10-liso ring-out(0, r 185) 25.9
+  fisica rock×flame s150461: bb10 ring-out(1, r 186) 7.4 · bb10-liso ring-out(1, r 185) 7.5
+  fisica dark×earth s23757: bb10 ring-out(0, r 186) 1.0 · bb10-liso ring-out(0, r 185) 1.1
+  fisica dark×earth s55433: bb10 ring-out(1, r 185) 3.3 · bb10-liso ring-out(0, r 185) 5.6
+  fisica dark×earth s87109: bb10 ring-out(2, r 185) 3.2 · bb10-liso ring-out(2, r 185) 2.4
+  fisica dark×earth s118785: bb10 ring-out(0, r 186) 2.4 · bb10-liso ring-out(1, r 185) 3.3
+  fisica dark×earth s150461: bb10 ring-out(0, r 185) 25.1 · bb10-liso ring-out(2, r 185) 24.5
+  arcade storm×rock s23757: bb10 sleep-out 9.8 · bb10-liso sleep-out 8.5
+  arcade storm×rock s55433: bb10 sleep-out 5.1 · bb10-liso sleep-out 8.8
+  arcade storm×rock s87109: bb10 ring-out(2, r 185) 3.4 · bb10-liso ring-out(0, r 185) 3.6
+  arcade storm×rock s118785: bb10 sleep-out 9.3 · bb10-liso sleep-out 9.0
+  arcade storm×rock s150461: bb10 sleep-out 9.6 · bb10-liso sleep-out 4.7
+  arcade storm×flame s23757: bb10 sleep-out 1.8 · bb10-liso sleep-out 3.1
+  arcade storm×flame s55433: bb10 sleep-out 4.8 · bb10-liso sleep-out 3.6
+  arcade storm×flame s87109: bb10 sleep-out 4.7 · bb10-liso sleep-out 5.6
+  arcade storm×flame s118785: bb10 sleep-out 4.2 · bb10-liso sleep-out 3.4
+  arcade storm×flame s150461: bb10 sleep-out 4.2 · bb10-liso sleep-out 4.2
+  arcade rock×flame s23757: bb10 sleep-out 13.9 · bb10-liso sleep-out 10.0
+  arcade rock×flame s55433: bb10 ring-out(1, r 185) 6.8 · bb10-liso ring-out(0, r 185) 12.1
+  arcade rock×flame s87109: bb10 sleep-out 18.3 · bb10-liso sleep-out 18.0
+  arcade rock×flame s118785: bb10 sleep-out 14.1 · bb10-liso sleep-out 11.5
+  arcade rock×flame s150461: bb10 sleep-out 12.7 · bb10-liso sleep-out 11.0
+  arcade dark×earth s23757: bb10 sleep-out 5.9 · bb10-liso sleep-out 7.3
+  arcade dark×earth s55433: bb10 ring-out(2, r 185) 10.2 · bb10-liso sleep-out 9.5
+  arcade dark×earth s87109: bb10 sleep-out 5.5 · bb10-liso sleep-out 5.4
+  arcade dark×earth s118785: bb10 sleep-out 5.3 · bb10-liso sleep-out 7.2
+  arcade dark×earth s150461: bb10 ring-out(2, r 185) 6.5 · bb10-liso sleep-out 8.0
+  fisica rock×storm s31676: bb10 ring-out(0, r 186) 0.5 · bb10-liso ring-out(0, r 185) 0.6
+  fisica rock×storm s63352: bb10 ring-out(2, r 185) 0.5 · bb10-liso ring-out(0, r 185) 0.4
+  fisica rock×storm s95028: bb10 ring-out(0, r 185) 0.5 · bb10-liso ring-out(0, r 186) 0.5
+  fisica rock×storm s126704: bb10 ring-out(2, r 186) 0.5 · bb10-liso ring-out(0, r 185) 0.4
+  fisica rock×storm s158380: bb10 ring-out(1, r 186) 0.5 · bb10-liso ring-out(0, r 185) 0.6
+  fisica flame×storm s31676: bb10 sleep-out 3.0 · bb10-liso sleep-out 6.9
+  fisica flame×storm s63352: bb10 ring-out(0, r 185) 0.5 · bb10-liso ring-out(0, r 185) 0.5
+  fisica flame×storm s95028: bb10 ring-out(0, r 185) 4.7 · bb10-liso sleep-out 9.4
+  fisica flame×storm s126704: bb10 ring-out(1, r 186) 2.9 · bb10-liso ring-out(1, r 185) 3.5
+  fisica flame×storm s158380: bb10 ring-out(0, r 185) 2.5 · bb10-liso ring-out(0, r 185) 1.9
+  fisica flame×rock s31676: bb10 sleep-out 12.0 · bb10-liso ring-out(2, r 186) 12.0
+  fisica flame×rock s63352: bb10 ring-out(2, r 185) 12.0 · bb10-liso ring-out(2, r 185) 12.0
+  fisica flame×rock s95028: bb10 ring-out(2, r 185) 12.0 · bb10-liso ring-out(2, r 185) 11.8
+  fisica flame×rock s126704: bb10 ring-out(0, r 185) 26.1 · bb10-liso sleep-out 35.2
+  fisica flame×rock s158380: bb10 ring-out(2, r 186) 7.0 · bb10-liso ring-out(2, r 185) 7.1
+  fisica earth×dark s31676: bb10 sleep-out 3.1 · bb10-liso ring-out(2, r 185) 3.2
+  fisica earth×dark s63352: bb10 ring-out(2, r 186) 2.4 · bb10-liso ring-out(2, r 185) 2.4
+  fisica earth×dark s95028: bb10 ring-out(2, r 185) 1.0 · bb10-liso ring-out(2, r 185) 1.4
+  fisica earth×dark s126704: bb10 ring-out(2, r 185) 2.5 · bb10-liso ring-out(1, r 185) 3.8
+  fisica earth×dark s158380: bb10 sleep-out 4.5 · bb10-liso ring-out(2, r 185) 1.8
+  arcade rock×storm s31676: bb10 ring-out(2, r 185) 4.0 · bb10-liso ring-out(0, r 185) 0.6
+  arcade rock×storm s63352: bb10 ring-out(0, r 185) 0.5 · bb10-liso sleep-out 6.3
+  arcade rock×storm s95028: bb10 sleep-out 11.5 · bb10-liso sleep-out 8.0
+  arcade rock×storm s126704: bb10 sleep-out 6.8 · bb10-liso sleep-out 9.1
+  arcade rock×storm s158380: bb10 ring-out(0, r 185) 0.6 · bb10-liso sleep-out 8.5
+  arcade flame×storm s31676: bb10 sleep-out 4.6 · bb10-liso ring-out(0, r 185) 0.8
+  arcade flame×storm s63352: bb10 ring-out(0, r 185) 0.6 · bb10-liso ring-out(0, r 185) 1.7
+  arcade flame×storm s95028: bb10 ring-out(0, r 185) 0.9 · bb10-liso sleep-out 4.2
+  arcade flame×storm s126704: bb10 ring-out(0, r 185) 1.9 · bb10-liso ring-out(0, r 185) 2.8
+  arcade flame×storm s158380: bb10 sleep-out 4.9 · bb10-liso ring-out(0, r 185) 1.8
+  arcade flame×rock s31676: bb10 sleep-out 13.3 · bb10-liso sleep-out 20.5
+  arcade flame×rock s63352: bb10 sleep-out 11.2 · bb10-liso sleep-out 11.9
+  arcade flame×rock s95028: bb10 sleep-out 7.5 · bb10-liso sleep-out 17.7
+  arcade flame×rock s126704: bb10 ring-out(2, r 185) 11.1 · bb10-liso sleep-out 17.1
+  arcade flame×rock s158380: bb10 sleep-out 10.4 · bb10-liso sleep-out 10.7
+  arcade earth×dark s31676: bb10 sleep-out 6.9 · bb10-liso sleep-out 11.1
+  arcade earth×dark s63352: bb10 sleep-out 6.9 · bb10-liso sleep-out 4.5
+  arcade earth×dark s95028: bb10 sleep-out 8.1 · bb10-liso sleep-out 5.0
+  arcade earth×dark s126704: bb10 sleep-out 4.8 · bb10-liso sleep-out 5.9
+  arcade earth×dark s158380: bb10 ring-out(1, r 185) 5.9 · bb10-liso ring-out(0, r 185) 2.8
