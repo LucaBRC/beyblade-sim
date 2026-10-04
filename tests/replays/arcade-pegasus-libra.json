@@ -63,10 +63,11 @@
           "def": 0.6352941176470588,
           "sta": 1.3778115882470325
         }
-      ]
+      ],
+      "senFolga": 0
     },
     "escalaAr": 0.6,
-    "velocidade": 1.25
+    "velocidade": 1
   },
   "hashes": [
     {

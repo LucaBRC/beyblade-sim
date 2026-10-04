@@ -9,13 +9,13 @@ export interface Sensacao { readonly id: string; readonly nome: string; readonly
 export const SENSACOES: readonly Sensacao[] = [
   { id: 'duelo', nome: 'Duelo clássico', resumo: 'equilibrado, o jogo de hoje', valores: { // = data/tuning/arcade.ts
     'arcade.choque.forca': 45, 'arcade.giro.ar': 0.6, 'arcade.giro.ponta': 0.6, 'arcade.giro.pancada': 0.6, 'arcade.vida.hp': 1, 'arcade.dano.escalaDano': 500,
-    'arcade.dano.tetoDano': 0.2, 'arcade.jogo.velocidade': 1.25, 'arcade.estabilidade.firmeza': 3, 'arcade.estabilidade.amortecimento': 100, 'arcade.atracao.forca': 0.02 } },
+    'arcade.dano.tetoDano': 0.2, 'arcade.jogo.velocidade': 1, 'arcade.estabilidade.firmeza': 3, 'arcade.estabilidade.amortecimento': 100, 'arcade.atracao.forca': 0.02 } },
   { id: 'torneio', nome: 'Torneio longo', resumo: 'o giro dura, ganha a stamina', valores: {
     'arcade.choque.forca': 45, 'arcade.giro.ar': 0.4, 'arcade.giro.ponta': 0.4, 'arcade.giro.pancada': 0.4, 'arcade.vida.hp': 1.5, 'arcade.dano.escalaDano': 400,
-    'arcade.dano.tetoDano': 0.2, 'arcade.jogo.velocidade': 1.25, 'arcade.estabilidade.firmeza': 3, 'arcade.estabilidade.amortecimento': 100, 'arcade.atracao.forca': 0.02 } },
+    'arcade.dano.tetoDano': 0.2, 'arcade.jogo.velocidade': 1, 'arcade.estabilidade.firmeza': 3, 'arcade.estabilidade.amortecimento': 100, 'arcade.atracao.forca': 0.02 } },
   { id: 'porrada', nome: 'Porrada', resumo: 'curto e violento, ring-out cedo', valores: {
     'arcade.choque.forca': 110, 'arcade.giro.ar': 0.6, 'arcade.giro.ponta': 0.6, 'arcade.giro.pancada': 0.8, 'arcade.vida.hp': 1, 'arcade.dano.escalaDano': 1000,
-    'arcade.dano.tetoDano': 0.3, 'arcade.jogo.velocidade': 1.25, 'arcade.estabilidade.firmeza': 1, 'arcade.estabilidade.amortecimento': 100, 'arcade.atracao.forca': 0.04 } },
+    'arcade.dano.tetoDano': 0.3, 'arcade.jogo.velocidade': 1, 'arcade.estabilidade.firmeza': 1, 'arcade.estabilidade.amortecimento': 100, 'arcade.atracao.forca': 0.04 } },
   { id: 'rapido', nome: 'Arcade rápido', resumo: 'tudo veloz, dano forte', valores: {
     'arcade.choque.forca': 45, 'arcade.giro.ar': 0.8, 'arcade.giro.ponta': 0.8, 'arcade.giro.pancada': 0.6, 'arcade.vida.hp': 1, 'arcade.dano.escalaDano': 800,
     'arcade.dano.tetoDano': 0.2, 'arcade.jogo.velocidade': 1.5, 'arcade.estabilidade.firmeza': 3, 'arcade.estabilidade.amortecimento': 100, 'arcade.atracao.forca': 0.02 } },

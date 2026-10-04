@@ -13,7 +13,7 @@ export default {
   'arcade.estabilidade.amortecimento': 100, // 1/s: claude---(firmeza-eixo) ângulo eixo × L p50 3,2° → 0,1° (Storm), 4,1° → 0,1° (Galaxy)
   'arcade.estabilidade.folga': 0, // graus: claude---(cambaleio-folga) toggle em teste, desligado (1 = só tira o cambaleio acima de 1°)
   'arcade.ponta.tracao': 1, // claude---(arcade-feel) a física: mais tração não acelerou nenhum bey na medida e custa giro
-  'arcade.jogo.velocidade': 1.25, // claude---(arcade-feel) 1,25 s de batalha por segundo na tela
+  'arcade.jogo.velocidade': 1, // claude---(arcade-feel) claude---(padroes-dono) 1 s de batalha por segundo na tela (decisão do dono, 04-10-2026; era 1,25)
   // claude---(arcade-regras) o modo Arcade (data/arcade.ts: vida, dano, atracao, atributos)
   'arcade.vida.hp': 1, // a física de giro.ar/giro.ponta: com 1,5 o stamina × stamina passa de 40 s (p50 37 s em 8 sementes)
   'arcade.dano.escalaDano': 500, // rad/s por N·s: rodada p50 14–16 s nos pares com ataque; 800 dava 6–7 s

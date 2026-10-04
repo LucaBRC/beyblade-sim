@@ -85,9 +85,9 @@ describe('contato exato da bola: chão plano e inclinado dão o contato de hoje'
 });
 
 describe('toggle fisica.contatoBolaExato', () => {
-  it('desligado (tuning 0): o PontaSpec não tem o campo; ligado (1): só a bola o recebe', () => {
+  it('padrão ligado (tuning 1, decisão do dono); desligado (0): o PontaSpec não tem o campo; ligado: só a bola o recebe', () => { // claude---(padroes-dono)
     const com = (x: number | undefined) => ({ ...dados, tuning: { ...dados.tuning, ...(x === undefined ? {} : { 'fisica.contatoBolaExato': x }) } });
-    expect('contatoExato' in compilarBey('beat-lynx-th170wd', dados).ponta).toBe(false);
+    expect(compilarBey('beat-lynx-th170wd', dados).ponta.contatoExato).toBe(true);
     expect('contatoExato' in compilarBey('beat-lynx-th170wd', com(0)).ponta).toBe(false);
     expect(compilarBey('beat-lynx-th170wd', com(1)).ponta.contatoExato).toBe(true);
     expect('contatoExato' in compilarBey('big-bang-pegasis-f-d', com(1)).ponta).toBe(compilarBey('big-bang-pegasis-f-d', dados).ponta.forma === 'bola');

@@ -18,7 +18,7 @@ export default {
       'arcade.estabilidade.firmeza': 0, // 1/s: desligada
       'arcade.estabilidade.amortecimento': 0, // 1/s: claude---(firmeza-eixo) não existia em f80447b (o Realista é o de antes, com o cambaleio de antes)
       'arcade.ponta.tracao': 1,
-      'arcade.jogo.velocidade': 1.25,
+      'arcade.jogo.velocidade': 1, // claude---(padroes-dono) 1× também no Realista
     },
     // o modo Arcade (hp, dano, atração, atributos) não existia em f80447b (git show f80447b:data/arcade.ts)
     sem: ['vida', 'dano', 'atracao', 'imaCentro', 'status', 'atributos'], // claude---(ima-centro) imaCentro claude---(arcade-status) status: o Realista não tem o modelo dos status

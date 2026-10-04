@@ -40,7 +40,7 @@ const DESCRICOES: Readonly<Record<string, string>> = {
   vReferencia: 'Choque de referência do contato macio: a velocidade.', massaReferencia: 'Choque de referência do contato macio: a massa.',
   raioBorracha: 'Raio de curvatura da borracha no contato macio.',
   arFormato: 'Formato do arrasto do ar no giro, calibrado pelos tempos reais de giro (npm run calibrar).',
-  contatoBolaExato: 'Em teste: 0 desliga, 1 liga o contato exato da ponta bola (WD, B) com o relevo; evita o salto na Tornado Ridge. Padrão 0.', // claude---(wd-crista)
+  contatoBolaExato: '1 liga o contato exato da ponta bola (WD, B) com o relevo, que evita o salto na Tornado Ridge; 0 volta ao modelo antigo (plano sob o centro). Padrão 1.', // claude---(wd-crista) claude---(padroes-dono)
   flancoDentro: 'Largura da subida da crista, do lado de dentro. Mais curta = subida mais íngreme.',
   flancoFora: 'Largura da descida da crista, do lado de fora.',
   margemFora: 'Folga além da borda antes de contar ring out.',

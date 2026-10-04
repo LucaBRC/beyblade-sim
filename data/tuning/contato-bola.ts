@@ -1,4 +1,4 @@
 // claude---(wd-crista)
 export default {
-  'fisica.contatoBolaExato': 0, // desligado: o contato da bola é o plano sob o centro (hash e replays iguais); 1 liga o contato exato
+  'fisica.contatoBolaExato': 1, // claude---(padroes-dono) ligado por decisão do dono (04-10-2026): contato exato esfera × relevo; 0 volta ao plano sob o centro
 };
