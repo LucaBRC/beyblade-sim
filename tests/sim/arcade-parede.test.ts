@@ -8,7 +8,7 @@ import { avancar, criarContexto, novaRodada } from '../../src/tools/visao/batalh
 
 // claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo 0
 const padrao = await carregarDadosNode();
-const dados = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } };
+const dados: typeof padrao = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } };
 
 describe('giroParede (arcade.giro.parede)', () => {
   it('desligado por padrão: nada entra nas regras e o hash é o de antes', () => {
