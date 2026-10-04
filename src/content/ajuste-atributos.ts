@@ -13,7 +13,7 @@ export type AjusteAtributos = Readonly<Record<string, AjusteBey>>;
 
 const ATRIBUTOS = ['atk', 'def', 'sta'] as const;
 const finito = z.number().refine(Number.isFinite, 'tem de ser finito');
-const esquemaUm = z.union([z.strictObject({ mult: finito.refine((x) => x > 0, 'mult tem de ser > 0') }), z.strictObject({ valor: finito.refine((x) => x > 0, 'valor tem de ser > 0') })]);
+const esquemaUm = z.union([z.strictObject({ mult: finito.refine((x) => x > 0, 'mult tem de ser > 0') }), z.strictObject({ valor: finito })]); // claude---(atributos-v3) zero é nota válida; os limites abaixo validam cada modelo
 const esquemaAjuste = z.record(z.string(), z.strictObject({ atk: esquemaUm.optional(), def: esquemaUm.optional(), sta: esquemaUm.optional() }));
 
 export interface Limites { readonly limiteMin: number; readonly limiteMax: number }

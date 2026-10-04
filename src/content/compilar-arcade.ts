@@ -82,6 +82,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       danoRampa: a.dano ? resolver(a.dano.rampa, 'arcade.dano.rampa', dados.tuning) : null,
       atracao: a.atracao ? resolver(a.atracao.forca, 'arcade.atracao.forca', dados.tuning) : null,
       imaCentro: ima(dados), // claude---(ima-centro)
+      ...(a.atributos && resolver(a.atributos.modelo, 'arcade.atributos.modelo', dados.tuning) >= 0.5 ? { atributosV3: true } : {}), // claude---(atributos-v3)
       ...(modeloDosStatus(dados) > 0 ? { statusModelo: modeloDosStatus(dados) } : {}), // claude---(arcade-status) só ligado: desligado, o objeto é o de antes
       ...(handicapDeMassa(dados) > 0 ? { handicapMassa: handicapDeMassa(dados) } : {}), // claude---(balanceamento-diag) só ligado
       ...(soPrimeiro(dados) ? { soPrimeiroChoque: true } : {}), // claude---(teto-primeiro-choque) só ligado: desligado, o objeto é o de antes

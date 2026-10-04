@@ -15,6 +15,7 @@ import { compilarBey } from './compilar-bey.ts';
 import type { Dados } from './carregar.ts';
 import { atributosDoBey, brutos, type ParamsAtributos } from './atributos-arcade.ts';
 import { mesclarAjuste, type AjusteAtributos } from './ajuste-atributos.ts';
+import { multiplicadoresV3 } from './atributos-v3.ts'; // claude---(atributos-v3)
 
 /** mm: o braço de contato da ponta (a medida correlaciona 0,95 com a velocidade solta) */
 export function bracoDeContato(spec: BeySpec): number {
@@ -41,6 +42,10 @@ export function atributosDoModelo(dados: Dados, id: string, k: ParamsAtributos, 
   const bey = dados.beys.get(id);
   if (!bey) return { atk: 1, def: 1, sta: 1, spd: 1, pas: 1 };
   const spec = compilarBey(id, dados, modo), medido = atributosDoBey(spec, bey.tipo, k);
+  if (k.modelo) { // claude---(atributos-v3) preserva ATK, converte só depois do ajuste em nota; SPD neutro
+    const ef = multiplicadoresV3(mesclarAjuste(medido, ajuste?.[id], k), k.notaK);
+    return { ...ef, spd: 1, pas: brutos(spec).vida / k.ancora.sta.mediana / ef.sta };
+  }
   const base = modelo === 2 ? { ...medido, atk: atkSemPonta(spec, bey.tipo, k) } : medido;
   const ef = mesclarAjuste(base, ajuste?.[id], k);
   const pas = modelo === 2 ? brutos(spec).vida / k.ancora.sta.mediana / ef.sta : medido.sta / ef.sta;

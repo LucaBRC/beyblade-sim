@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **725** parâmetros (beys 429, materiais 30, estadio 100, fisica 5, regras 3, vfx 9, arcade 149).
+Total: **727** parâmetros (beys 429, materiais 30, estadio 100, fisica 5, regras 3, vfx 9, arcade 151).
 
 ## Beys e peças
 
@@ -659,6 +659,8 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.atributos.medianaAtk` | 0.7521 | – | — | [0.7521, 0.7521] | design: arcade: a mediana do ATK bruto, catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
 | `arcade.atributos.medianaDef` | 1.1338 | – | — | [1.1338, 1.1338] | design: arcade: a mediana do DEF bruto, catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
 | `arcade.atributos.medianaSta` | 33.0682 | s | — | [33.0682, 33.0682] | design: arcade: a mediana do STA bruto (vida em s), catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
+| `arcade.atributos.modelo` | 0 | 0/1/2 | — | [0, 1] | design: atributos v3: 0 = atual; 1 = notas das peças e aplicação corrigida | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.notaK` | 0.1 | 1/nota | — | [0, 0.18] | design: v3: mult = 1 + (nota - 5) × k; padrão 0,1, faixa mantém mult positivo | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.pesoBorracha` | 1 | – | — | [0, 2] | design: arcade: a borracha do contorno absorve a batida | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.pesoForma` | 0.2 | – | — | [0, 0.5] | design: arcade: a ponta de bola segura o centro; a afiada cede | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.pesoRedonda` | 0.3 | – | — | [0, 1] | design: arcade: quanto a ponta de bola ou afiada conta como agressão | `data/arcade.ts` | sim, com tuning |
@@ -783,7 +785,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (269).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (271).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -935,6 +937,8 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.atributos.medianaAtk` | 0.7521 | – | — | [0.7521, 0.7521] | design: arcade: a mediana do ATK bruto, catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
 | `arcade.atributos.medianaDef` | 1.1338 | – | — | [1.1338, 1.1338] | design: arcade: a mediana do DEF bruto, catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
 | `arcade.atributos.medianaSta` | 33.0682 | s | — | [33.0682, 33.0682] | design: arcade: a mediana do STA bruto (vida em s), catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
+| `arcade.atributos.modelo` | 0 | 0/1/2 | — | [0, 1] | design: atributos v3: 0 = atual; 1 = notas das peças e aplicação corrigida | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.notaK` | 0.1 | 1/nota | — | [0, 0.18] | design: v3: mult = 1 + (nota - 5) × k; padrão 0,1, faixa mantém mult positivo | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.pesoBorracha` | 1 | – | — | [0, 2] | design: arcade: a borracha do contorno absorve a batida | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.pesoForma` | 0.2 | – | — | [0, 0.5] | design: arcade: a ponta de bola segura o centro; a afiada cede | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.pesoRedonda` | 0.3 | – | — | [0, 1] | design: arcade: quanto a ponta de bola ou afiada conta como agressão | `data/arcade.ts` | sim, com tuning |

@@ -103,7 +103,7 @@ describe('textos do hover', () => {
 
   it('os onze textos do dono, na ordem da janela', () => { // claude---(cambaleio-folga) claude---(atributos-tipo) os dois em teste; // claude---(arcade-feel) velocidade, firmeza e tração
     expect(Object.keys(TEXTOS)).toEqual(['arcade.choque.forca', 'arcade.giro.ar', 'arcade.giro.ponta', 'arcade.giro.pancada',
-      'arcade.jogo.velocidade', 'arcade.estabilidade.firmeza', 'arcade.estabilidade.amortecimento', 'arcade.estabilidade.folga', 'arcade.atributos.formulaTipo', 'arcade.ponta.tracao', 'fisica.lancadorRpm']); // claude---(firmeza-eixo) amortecimento
+      'arcade.jogo.velocidade', 'arcade.estabilidade.firmeza', 'arcade.estabilidade.amortecimento', 'arcade.estabilidade.folga', 'arcade.atributos.formulaTipo', 'arcade.ponta.tracao', 'fisica.lancadorRpm', 'arcade.atributos.modelo', 'arcade.atributos.notaK']); // claude---(firmeza-eixo) amortecimento claude---(atributos-v3)
     expect(TEXTOS['arcade.choque.forca']!.nome).toBe('Porrada do choque');
     expect(TEXTOS['arcade.giro.pancada']!.descricao).toMatch(/^Quanto do giro que um bey perde numa batida/);
     expect(DICAS_BOTOES.relancar).toBe('mesmos beys, semente nova');

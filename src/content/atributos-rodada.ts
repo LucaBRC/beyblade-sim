@@ -20,6 +20,7 @@ export function atributosEfetivos(dados: Dados, id: string, modo?: string, ajust
 export function arcadeDaRodada(
   dados: Dados, base: ArcadeDaBatalha, beys: readonly string[], modos: readonly (string | undefined)[] = [], ajuste?: AjusteAtributos,
 ): ArcadeDaBatalha {
-  const modelo = base.regras.statusModelo ?? 0, k = modelo > 0 ? compilarParamsAtributos(dados) : null; // claude---(arcade-status) o modelo dos status (spd, pas); sem ele, a conta de sempre
+  const modelo = base.regras.statusModelo ?? 0; // claude---(atributos-v3) v3 também precisa de pas e da conversão nota → mult
+  const k = modelo > 0 || base.regras.atributosV3 ? compilarParamsAtributos(dados) : null;
   return { ...base, regras: { ...base.regras, corpos: beys.map((id, i) => (k ? atributosDoModelo(dados, id, k, modelo, modos[i], ajuste) : atributosEfetivos(dados, id, modos[i], ajuste))) } };
 }

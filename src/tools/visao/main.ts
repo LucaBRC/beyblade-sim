@@ -85,7 +85,7 @@ const ciclo = new Ciclo();
 const indices: [number, number] = [0, Math.min(1, ids.length - 1)];
 // claude---(integra-modelos) ?beys=a,b escolhe o par da primeira rodada (capturas); id que não existe fica no padrão
 (busca.get('beys') ?? '').split(',').slice(0, 2).forEach((id, lado) => { const i = ids.indexOf(id); if (i >= 0) indices[lado] = i; });
-const modos4d = new ModosDaBatalha(), ajustes = new AjusteDoDono(dados); // claude---(sistema-4d) claude---(painel-j) ajustes: ATK/DEF/STA do dono (seleção), lembrado por bey; vale em todo lançamento
+const modos4d = new ModosDaBatalha(), ajustes = new AjusteDoDono(() => dadosAtuais) /* claude---(atributos-v3) */; // claude---(sistema-4d) claude---(painel-j) ajustes: ATK/DEF/STA do dono (seleção), lembrado por bey; vale em todo lançamento
 const idsDaRodada = (): [string, string] => [ids[indices[0]] as string, ids[indices[1]] as string];
 let rodada: Rodada;
 let beys: THREE.Group[] = [];
@@ -102,7 +102,7 @@ let sessao: SessaoReplay | null = null; // claude---(replay-visao) ?replay=<nome
 const canal = new CanalArcade({ painel, ids, indices, lancar, semente: () => semente, replay: () => sessao !== null, golpes: (): GolpesLigados => ui.golpes() }, dados); // claude---(janela-arcade) J abre a janela // claude---(painel-b) o painel F
 // claude---(selecao-hud) troca de estádio da tecla E e da seleção (sem lançar)
 const irParaEstadio = (id: string): void => { modoEstadio = id; remontarEstadio(dadosAtuais); enquadrar(); mostrarPainelLab(); };
-const ui = new InterfaceBatalha({ dados, ids, indices, modos: modos4d, limiares: limiaresDe(dados.vfx), hudTexto: hud, estadioAtual: () => modoEstadio, rotuloEstadio: () => estadio.rotulo,
+const ui = new InterfaceBatalha({ get dados() { return dadosAtuais; } /* claude---(atributos-v3) */, ids, indices, modos: modos4d, limiares: limiaresDe(dados.vfx), hudTexto: hud, estadioAtual: () => modoEstadio, rotuloEstadio: () => estadio.rotulo,
   metal: () => ({ ativo: metal.ativo, tick: vfx.nucleo.tickRender, vencedor: metal.vencedorLiberado, estado: vfx.ponte.motor.golpesMetal.estado }), /* claude---(vfx-astra) */ irParaEstadio, lancar, replay: () => sessao !== null, digitando: (e) => painel.digitando(e), preset: () => canal.rotulo(), ajuste: ajustes, lookAtual: () => vfx.lookAtual().nome, oficinaLigada: () => (painel.valorDe('arcade.oficina.ligado') ?? 0) >= 0.5, serieLigada: () => (painel.valorDe('arcade.partida.serie') ?? 0) >= 0.5 /* claude---(batalha-serie-relogio) */ }, busca); // claude---(vfx-gemini-a) claude---(oficina-tela) o toggle da Oficina // claude---(selecao-hud) claude---(preset-realista) o preset no HUD
 const tela = new TelaLancamento({ digitando: (e) => painel.digitando(e), bloqueado: () => ui.bloqueia, pausado: () => pausado }); // claude---(tela-lancamento) só com arcade.lancador.ligado
 function lancar(repetir = false): void {

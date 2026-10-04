@@ -21,6 +21,7 @@ import type { Dados } from './carregar.ts';
 import { resolver } from './carregar.ts';
 import { CAMPOS_ATRIBUTOS } from './arcade.ts';
 import { tanh } from '../core/tanh.ts';
+import { notasV3 } from './atributos-v3.ts'; // claude---(atributos-v3)
 
 /** m/s², a GRAVIDADE do sim (mundo.ts; o content não importa o mundo) */
 const G = 9.81;
@@ -31,6 +32,7 @@ export const OMEGA_REF_STA = 500;
 export interface AncoraBruto { readonly mediana: number; readonly escala: number }
 
 export interface ParamsAtributos {
+  readonly modelo: boolean; readonly notaK: number; // claude---(atributos-v3)
   /** a faixa do atributo (barras e preso): a de hoje, ou presaMin/presaMax com a fórmula por tipo ligada */
   readonly piso: number; readonly teto: number; readonly empurraoTipo: number;
   /** faixa do valor efetivo depois do ajuste do dono (ajuste-atributos.ts) */
@@ -56,11 +58,13 @@ export function compilarParamsAtributos(dados: Dados): ParamsAtributos | null {
   const base = Object.fromEntries(TIPOS.map(([t, N]) => [t, { atk: v[`base${N}Atk`], def: v[`base${N}Def`], sta: v[`base${N}Sta`] }])) as Record<TipoBey, AtributosArcade>;
   const formulaTipo = v.formulaTipo >= 0.5;
   return {
+    modelo: v.modelo >= 0.5, notaK: v.notaK, // claude---(atributos-v3)
     piso: formulaTipo ? v.presaMin : v.pisoAtributo, teto: formulaTipo ? v.presaMax : v.tetoAtributo, empurraoTipo: v.empurraoTipo,
     limiteMin: v.limiteMin, limiteMax: v.limiteMax, atkBase: v.atkBase, atkTopo: v.atkTopo, defBase: v.defBase, defTopo: v.defTopo,
     staBase: v.staBase, staTopo: v.staTopo, pesoSmash: v.pesoSmash, pesoRedonda: v.pesoRedonda, pesoForma: v.pesoForma, pesoBorracha: v.pesoBorracha,
     formulaTipo, amplitude: v.amplitude, base,
     ancora: { atk: { mediana: v.medianaAtk, escala: v.escalaAtk }, def: { mediana: v.medianaDef, escala: v.escalaDef }, sta: { mediana: v.medianaSta, escala: v.escalaSta } },
+    ...(v.modelo >= 0.5 ? { piso: 0, teto: 10, limiteMin: 0, limiteMax: 10 } : {}), // claude---(atributos-v3) UI e ajuste em notas
   };
 }
 
@@ -97,6 +101,7 @@ export function brutosAtributos(spec: BeySpec, k: ParamsAtributos): AtributosArc
 
 /** ATK, DEF, STA medidos (sem o ajuste do dono): a fórmula de hoje, ou a por tipo com o toggle ligado. */
 export function atributosDoBey(spec: BeySpec, tipo: TipoBey, k: ParamsAtributos): AtributosArcade {
+  if (k.modelo) return notasV3(spec, tipo); // claude---(atributos-v3) precede formulaTipo
   const r = brutosAtributos(spec, k);
   const prender = (x: number): number => Math.min(k.teto, Math.max(k.piso, x));
   if (k.formulaTipo) { // claude---(atributos-tipo)
