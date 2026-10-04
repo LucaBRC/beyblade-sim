@@ -27,7 +27,7 @@ import { contatoEntreBeys } from '../../sim/contato-beys.ts';
 import type { TabelaMateriais } from '../../sim/materiais.ts';
 import { criarMundo, enfileirar, passo, DT } from '../../sim/mundo.ts';
 import type { Mundo } from '../../sim/mundo.ts';
-import { lancamento, perturbar } from '../bancada/lancamentos.ts';
+import { comandosDeLancamento, forcasDaRodada } from './forca-rodada.ts'; // claude---(lancamento-forca)
 import { criarPrng } from '../../core/prng.ts';
 import { criarControlador } from '../controles/controlador.ts'; // claude---(controles-manuais)
 import type { Controlador, GolpesLigados } from '../controles/controlador.ts'; // claude---(golpes-no-jogo)
@@ -100,9 +100,8 @@ export function novaRodada(
   const specs: [BeySpec, BeySpec] = [comArcade(compilarBey(vermelho, ctx.dados, modos[0]), arcade, 0), comArcade(compilarBey(azul, ctx.dados, modos[1]), arcade, 1)]; // claude---(firmeza-eixo) o ar de cada lado com o STA dele
   const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras, ...(ctx.mesa ? { posRodada: { mesa: ctx.mesa } } : {}) }); // claude---(vfx) claude---(pos-rodada)
   const prng = criarPrng(semente);
-  specs.forEach((spec, lado) =>
-    enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }),
-  );
+  // claude---(lancamento-forca) a força de cada lado (`arcade.lancador`, toggle em teste: ausente = [1, 1], os comandos de antes; a física pura e o Realista não têm)
+  for (const c of comandosDeLancamento(specs, ctx.omegaLancador, forcasDaRodada(ctx.dados, arcade.lancador, [vermelho, azul], semente, cpu), prng)) enfileirar(mundo, c);
   const controle = cpu ? criarControlador(ctx.dados, arcade.regras, semente, cpu, cpuExplicita, golpes) : null; // claude---(controles-manuais) null fora do modo Arcade
   return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade, ...(controle ? { controle } : {}) }; // claude---(vfx) claude---(arcade-feel)
 }

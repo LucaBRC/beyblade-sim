@@ -14,7 +14,7 @@ export const NAO_SALVA: ReadonlySet<string> = new Set(['fisica.lancadorRpm']);
 export const naoSalva = (chave: string): boolean => NAO_SALVA.has(chave) || chave.startsWith('controles.');
 
 /** claude---(janela-arcade) chaves sem consumidor no sim (só o content compila): não viram slider até alguém ler. */
-export const SEM_CONSUMIDOR: ReadonlySet<string> = new Set(['arcade.lancador.forcaMin', 'arcade.lancador.forcaMax']);
+export const SEM_CONSUMIDOR: ReadonlySet<string> = new Set<string>(); // claude---(lancamento-forca) forcaMin e forcaMax agora têm consumidor (src/content/compilar-lancador.ts, atrás do toggle)
 
 export interface Slider {
   chave: string;

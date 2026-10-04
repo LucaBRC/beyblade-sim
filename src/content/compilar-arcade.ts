@@ -6,6 +6,7 @@ import { resolver } from './carregar.ts';
 import { sen } from '../core/trig/index.ts';
 import type { Dados } from './carregar.ts';
 import type { BeySpec } from '../sim/bey-spec.ts';
+import { compilarForca, type ForcaDoLancamento } from './compilar-lancador.ts'; // claude---(lancamento-forca)
 import { perdaPassiva, SEM_ARCADE, type ImaCentro, type RegrasArcade } from '../sim/arcade.ts'; // claude---(arcade-regras) perdaPassiva, SEM_ARCADE
 export { oficinaLigada } from './oficina-ligada.ts'; // claude---(oficina-tela) o toggle da Oficina mora em data/arcade.ts (o catálogo o resolve por aqui); a rodada não o lê
 
@@ -18,6 +19,8 @@ export interface ArcadeDaBatalha {
   readonly escalaAr: number;
   /** claude---(arcade-feel) segundos de sim por segundo real na tela (não é física: o laço da visão, main.ts); 1 = tempo real */
   readonly velocidade: number;
+  /** claude---(lancamento-forca) a força do lançamento (toggle em teste `arcade.lancador.ligado`); ausente = desligada (como antes: força 1, mesmo JSON e hash). Vai no replay junto com o resto */
+  readonly lancador?: ForcaDoLancamento;
 }
 
 export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: SEM_ARCADE, escalaAr: 1, velocidade: 1 }; // claude---(arcade-feel) claude---(arcade-regras) SEM_ARCADE
@@ -56,6 +59,7 @@ function modeloDosStatus(dados: Dados): number {
 export function compilarArcade(dados: Dados): ArcadeDaBatalha {
   const a = dados.arcade;
   if (!a) return ARCADE_NEUTRO;
+  const forca = compilarForca(dados); // claude---(lancamento-forca)
   return {
     regras: {
       forcaChoque: a.choque ? resolver(a.choque.forca, 'arcade.choque.forca', dados.tuning) : null,
@@ -80,6 +84,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
     },
     escalaAr: a.giro ? resolver(a.giro.ar, 'arcade.giro.ar', dados.tuning) : 1,
     velocidade: a.jogo ? resolver(a.jogo.velocidade, 'arcade.jogo.velocidade', dados.tuning) : 1, // claude---(arcade-feel)
+    ...(forca.ligado ? { lancador: forca } : {}), // claude---(lancamento-forca)
   };
 }
 

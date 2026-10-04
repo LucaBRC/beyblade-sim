@@ -14,6 +14,8 @@ export interface Arcade {
     readonly forcaMin: Faixa;
     /** fração de rpmMax no puxão mais forte, adimensional */
     readonly forcaMax: Faixa;
+    readonly ligado?: Faixa; // claude---(lancamento-forca)
+    readonly forcaJogador?: Faixa; // claude---(lancamento-forca)
   };
   // claude---(arcade-choque) só a batalha aplica (compilar-arcade.ts); ausente = a física pura
   /** choque bey × bey: força normal máxima do par, N (src/sim/arcade.ts) */
@@ -61,7 +63,7 @@ export const CAMPOS_ATRIBUTOS = ['pisoAtributo', 'tetoAtributo', 'empurraoTipo',
   'medianaAtk', 'escalaAtk', 'medianaDef', 'escalaDef', 'medianaSta', 'escalaSta'] as const;
 
 export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
-  lancador: z.strictObject({ rpmMax: esquemaValor, forcaMin: esquemaFaixa, forcaMax: esquemaFaixa }),
+  lancador: z.strictObject({ rpmMax: esquemaValor, forcaMin: esquemaFaixa, forcaMax: esquemaFaixa, ligado: esquemaFaixa.optional(), forcaJogador: esquemaFaixa.optional() }), // claude---(lancamento-forca) ligado, forcaJogador
   choque: z.strictObject({ forca: esquemaFaixa, soPrimeiro: esquemaFaixa.optional() }).optional(), // claude---(arcade-choque) claude---(teto-primeiro-choque) soPrimeiro
   giro: z.strictObject({ ar: esquemaFaixa, ponta: esquemaFaixa.optional(), pancada: esquemaFaixa.optional(), conservar: esquemaFaixa.optional() /* claude---(ganho-giro) */, parede: esquemaFaixa.optional() /* claude---(perda-de-giro) */ }).optional(), // claude---(arcade-choque)
   estabilidade: z.strictObject({ firmeza: esquemaFaixa, amortecimento: esquemaFaixa.optional(), folga: esquemaFaixa.optional() }).optional(), // claude---(firmeza-eixo) // claude---(arcade-feel)

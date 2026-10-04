@@ -42,6 +42,8 @@ export const EM_TESTE: readonly ItemTeste[] = [
     frase: 'a roda raspando o talude do estádio perde giro com o mesmo desconto da ponta (60% fica); hoje é o único contato sem desconto.' },
   { id: 'ima-centro', nome: 'Ímã do centro', data: '04-10-2026', chave: 'arcade.imaCentro.ligado', ligar: 1, // claude---(ima-centro)
     frase: 'puxa para o centro quem passa de 60% do raio, mais forte em quem corre em volta da borda (o L-Drago colado na parede).' },
+  { id: 'lancador-forca', nome: 'Força do lançamento', data: '04-10-2026', chave: 'arcade.lancador.ligado', ligar: 1, // claude---(lancamento-forca)
+    frase: 'a força de cada lado escala o giro e a velocidade de saída do lançamento: o jogador usa o ajuste "força do jogador", a CPU escolhe pelo tipo do bey e pelo nível.' },
   { id: 'oficina', nome: 'Oficina de combos (tecla O)', data: '04-10-2026', chave: 'arcade.oficina.ligado', ligar: 1, // claude---(oficina-tela)
     frase: 'na seleção, a tecla O (ou o botão Oficina) monta um bey com peças de beys diferentes; o combo salvo aparece na seleção com a marca OFICINA.' },
   { id: 'firmeza-cone', nome: 'Firmeza no cone', data: '03-10-2026', chave: 'arcade.estabilidade.firmeza', ligar: 3, doTuning: true,
