@@ -1,0 +1,69 @@
+// claude---(oficina-logica)
+// Oficina de combos, parte 1: o encaixe das peças (sistema Metal). Função pura sobre `Dados`, sem física.
+// Erro = o combo não monta (a regra já é a do jogo: referencias-bey.ts). Aviso = encaixe que a montagem do jogo
+// não mede (ou que as regras do dono ainda não decidiram): o combo compila, e `sistemaEstrito` promove o aviso a erro.
+import type { Dados } from './carregar.ts';
+import { errosDoBey } from './referencias-bey.ts';
+import type { Bey } from './tipos.ts';
+
+export type PecasDoCombo = Bey['pecas'];
+export interface Encaixe { readonly erros: string[]; readonly avisos: string[] }
+
+const NOME_DO_CAMPO: Record<string, string> = {
+  face: 'face', clearWheel: 'clear wheel', metalWheel: 'metal wheel', track: 'track', tip: 'ponta',
+};
+
+/**
+ * Rodas Hybrid Wheel System: as dos beys que a Beywiki/Fandom marcam assim (comentário de cada arquivo de `data/beys/`).
+ * Neles a clear wheel e a roda de metal são um conjunto (a clear wheel de cada um está em `CLEAR_HYBRID`).
+ */
+export const RODAS_HYBRID: readonly string[] = ['mercury', 'proto', 'twisted', 'evil', 'grand'];
+export const CLEAR_HYBRID: readonly string[] = ['anubius', 'nemesis-x', 'tempo', 'befall', 'cetus'];
+
+/** Roda 4D: toda roda de beys de fundo 4D (nenhum bey comum a usa). Derivada dos beys de fábrica, sem lista à mão. */
+export function rodasDe4D(dados: Pick<Dados, 'beys' | 'tips'>): Set<string> {
+  const com4D = new Set<string>(), comum = new Set<string>();
+  for (const b of dados.beys.values()) {
+    (dados.tips.get(b.pecas.tip)?.fundo4d ? com4D : comum).add(b.pecas.metalWheel);
+  }
+  for (const r of comum) com4D.delete(r);
+  return com4D;
+}
+
+/** Os beys de fábrica que usam a roda `id`, em ordem de id (a ordem é a do `Map`: a mesma em todo SO). */
+export function beysDaRoda(dados: Pick<Dados, 'beys'>, id: string): Bey[] {
+  return [...dados.beys.values()].filter((b) => b.pecas.metalWheel === id).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+/** As peças de montagem fixa (`*SobARoda`): a roda 4D de cubo fechado só tem montagem medida com as peças do bey de fábrica. */
+export function montagemFixa(b: Bey): boolean {
+  return b.clearWheelSobARoda !== undefined || b.trackSobARoda !== undefined || b.faceSobARoda !== undefined;
+}
+
+/**
+ * Valida as 5 peças (4 no fundo 4D). `modos` são os do combo (a variante de ponta tem de existir na ponta escolhida).
+ * Reúne todos os erros, não só o primeiro.
+ */
+export function validarEncaixe(dados: Dados, pecas: PecasDoCombo, modos: Bey['modos'] = [], sistemaEstrito = false): Encaixe {
+  const erros: string[] = [], avisos: string[] = [];
+  const mapas = { faces: dados.faces, clearWheels: dados.clearWheels, metalWheels: dados.metalWheels, tracks: dados.tracks, tips: dados.tips };
+  const sinteticoSemModos = { id: 'combo', nome: 'combo', pecas, modos } as Bey;
+  for (const [campo, msg] of errosDoBey(sinteticoSemModos, (mapa, id) => mapas[mapa].has(id), (id) => dados.tips.get(id))) {
+    const slot = NOME_DO_CAMPO[campo.split('.').pop() ?? ''] ?? campo;
+    erros.push(campo.startsWith('modos.') ? `modo ${campo.split('.')[1]}: ${msg}` : `${slot}: ${msg}`);
+  }
+  if (erros.length > 0) return { erros, avisos };
+
+  const quatroD = dados.tips.get(pecas.tip)?.fundo4d !== undefined;
+  const roda4D = rodasDe4D(dados).has(pecas.metalWheel);
+  const aviso = (msg: string): void => { (sistemaEstrito ? erros : avisos).push(msg); };
+  if (roda4D && !quatroD) aviso(`roda '${pecas.metalWheel}' é 4D (só existe com fundo 4D) e a ponta '${pecas.tip}' é comum: o cubo do core 4D foi feito para o fundo 4D, e essa montagem não foi medida`);
+  if (!roda4D && quatroD) aviso(`o fundo 4D '${pecas.tip}' entra no core de uma roda 4D, e '${pecas.metalWheel}' é roda comum: essa montagem não foi medida`);
+  const hibridaRoda = RODAS_HYBRID.includes(pecas.metalWheel), hibridaClear = CLEAR_HYBRID.includes(pecas.clearWheel);
+  if (hibridaRoda !== hibridaClear) {
+    aviso(hibridaRoda
+      ? `roda '${pecas.metalWheel}' é Hybrid Wheel System e a clear wheel '${pecas.clearWheel}' não é (no sistema Hybrid o par é um conjunto)`
+      : `clear wheel '${pecas.clearWheel}' é Hybrid Wheel System e a roda '${pecas.metalWheel}' não é (no sistema Hybrid o par é um conjunto)`);
+  }
+  return { erros, avisos };
+}

@@ -24,6 +24,7 @@ para o catálogo (`docs/parametros.md`).
 | `compilarLancador` | `compilar-lancador.ts` | giro máximo e força do puxão (`data/arcade.ts`) |
 | `arcadeDoPreset` | `presets-arcade.ts` | <!-- claude---(preset-realista) --> um preset de `data/presets-arcade.ts` (o Realista): o tuning do preset por cima, os grupos que ele desliga fora, e o `compilarArcade`; só a batalha chama |
 | `compilarArcade`, `comArcade` | `compilar-arcade.ts` | <!-- claude---(arcade-choque) --> regras da batalha (`data/arcade.ts`: força do choque, escala do ar); só a batalha chama |
+| `montarCombo`, `validarEncaixe` | `oficina-combo.ts`, `oficina-encaixe.ts` | <!-- claude---(oficina-logica) --> Oficina de combos (só a lógica, ninguém chama ainda): monta um combo de peças de beys diferentes e o compila por `compilarBey` numa cópia de `Dados`; `{ ok, spec, resumo, atributos, avisos }` ou `{ ok: false, erros }` legíveis. Fundo 4D × track e peça que não existe são erro; 4D × roda comum e Hybrid × clear wheel comum são aviso (`sistemaEstrito` os promove a erro). Combo = bey de fábrica sai bit a bit igual; hR sem bey de referência é estimado (faixa) |
 | `listarParametros` | `parametros.ts` | o catálogo: chave, valor efetivo, unidade, faixa, fonte, arquivo |
 | `perfilAtivoDe`, `comPerfil` | `perfis.ts` | <!-- claude---(ajustes) --> o perfil ativo (`data/tuning/perfis/`) e o tuning com ele por cima; só a batalha usa |
 
