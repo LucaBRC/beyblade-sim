@@ -24,7 +24,7 @@ depuração e vitrine: **só lê o sim, nunca escreve nele**. Roda com `npm run 
 
 Teclas: **Espaço** pausa · **R** relança (semente nova) · **Shift+R** repete a semente · **1–9** bey vermelho · **Shift+1–9** bey azul
 (na ordem alfabética dos ids de `data/beys/`) · **L** câmera lenta (×0,1) · **M** modelo `.glb` ou contorno da física · **C** marcas de choque ·
-**E** cicla BB-10 → lab-padrao → demais laboratórios carregados → BB-10 · **F1** painel de parâmetros · **J** janela dos botões arcade (`canal-arcade.ts`) · **F2** janela de ajustes (`canal-ajustes.ts`) <!-- claude---(ajustes) --> ·
+**E** cicla BB-10 → lab-padrao → demais laboratórios carregados → BB-10 · **F1** painel de parâmetros · **J** janela dos botões arcade (`canal-arcade.ts`) · **B** preset Arcade ↔ Realista (vale na próxima rodada; da física pura vai ao Realista) <!-- claude---(preset-realista) --> · **F2** janela de ajustes (`canal-ajustes.ts`) <!-- claude---(ajustes) --> ·
 **V**, **Q**, **I** efeitos (ver `vfx/LEIA-ME.md`) · **O** câmera viva (look de impacto, `impacto/`) · **T** fonte do rastro · **G** giro visual × ângulo verdadeiro · **N** mudo, **-** e **=** volume (ver `sfx/LEIA-ME.md`).
 <!-- claude---(arenas-codex) claude---(main-enxuto) claude---(janela-arcade) as teclas saíram do cabeçalho do main.ts -->
 **K** / **Shift+K** cicla o modo do bey vermelho / azul (4D: frame e ponta; dual-spin: o lado) e relança com a mesma semente; o nome do modo
@@ -117,7 +117,8 @@ e a compilação usa o dado original com tuning (veja `src/tools/painel/LEIA-ME.
 | `modos-visao.ts` | o modo escolhido de cada lado (K / Shift+K), sobre as funções puras de `content/modos-bey.ts` <!-- claude---(sistema-4d) --> |
 | `replay-visao.ts` | `?replay=<nome>`: carga do JSON, sessão (montagem do `rodarReplay`, conferência dos hashes, fim) e o avanço tick a tick da pausa |
 | `painel.ts`, `painel-estilo.ts` | painel F1 (Tweakpane), ver `src/tools/painel/LEIA-ME.md` |
-| `canal-arcade.ts`, `fotos-beys.ts` | o lado da batalha da janela arcade (canal, tecla J, física pura, Salvar pelo F1) e as fotos `.glb` dos cartões dela <!-- claude---(janela-arcade) --> |
+| `canal-arcade.ts`, `fotos-beys.ts` | o lado da batalha da janela arcade (canal, tecla J, preset Arcade / Realista / Física pura e tecla B, Salvar pelo F1) e as fotos `.glb` dos cartões dela <!-- claude---(janela-arcade) claude---(preset-realista) --> |
+| `preset-guardado.ts` | o preset da batalha lembrado no `localStorage` (sem ele, Arcade) <!-- claude---(preset-realista) --> |
 | `canal-ajustes.ts` | o lado da batalha da janela de ajustes (tecla F2, mudanças no `Painel`, perfil ativo por cima do tuning, teclas, Salvar); criado pelo `Painel`, sem linha no `main.ts` <!-- claude---(ajustes) --> |
 | `lab/` | `main.ts` (tela do laboratório sozinho), `painel.ts` (sliders e `variante`), `malha-lab.ts` (piso e parede) |
 | `modelos/` | vitrine `.glb` |

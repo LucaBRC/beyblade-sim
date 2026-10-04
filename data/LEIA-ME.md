@@ -21,6 +21,7 @@ O `content` lê estes arquivos, valida e compila para o `sim`; o `sim` nunca os 
 | `estadios/lab-<id>.ts` | estádio de laboratório paramétrico (perfil, cristas, parede, aberturas, blocos) |
 | `fisica.ts` | restituição, ar (`arFormato`), ângulo de transição da ponta plana, pares de materiais, contato macio |
 | `arcade.ts` | os botões de jogo: lançador (giro máximo, força do puxão); força do choque bey × bey e escala do ar, que só a batalha aplica <!-- claude---(arcade-choque) --> |
+| `presets-arcade.ts` | os presets da batalha (hoje o **Realista**, o arcade do commit `f80447b`): valores por cima do tuning e os grupos de `arcade.ts` desligados; só a batalha aplica (janela J, tecla B) <!-- claude---(preset-realista) --> |
 | `regras.ts` | pontos de ring-out e sleep-out, pontos para vencer |
 | `vfx/impactos.ts` | limiares dos níveis de impacto do VFX |
 | `tuning/` | calibração (uma chave → um valor); ver `tuning/LEIA-ME.md` |

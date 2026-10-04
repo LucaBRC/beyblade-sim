@@ -3,8 +3,8 @@
 // compila os números para BeySpec, Arena e o giro do lançador (compilar-lancador.ts). Só tipo e esquema aqui,
 // para o carregar.ts importar sem ciclo.
 import { z } from 'zod';
-import type { Faixa, Valor } from './autoria.ts';
-import { esquemaFaixa, esquemaValor } from './esquemas.ts';
+import type { Faixa, Fonte, Valor } from './autoria.ts'; // claude---(preset-realista) Fonte
+import { esquemaFaixa, esquemaFonte, esquemaValor } from './esquemas.ts'; // claude---(preset-realista) esquemaFonte
 
 export interface Arcade {
   readonly lancador: {
@@ -59,3 +59,20 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   atracao: z.strictObject({ forca: esquemaFaixa }).optional(),
   atributos: z.strictObject(Object.fromEntries(CAMPOS_ATRIBUTOS.map((k) => [k, esquemaFaixa])) as Record<(typeof CAMPOS_ATRIBUTOS)[number], typeof esquemaFaixa>).optional(),
 });
+
+// claude---(preset-realista) presets da batalha (data/presets-arcade.ts): valores por cima do tuning e os grupos desligados
+/** Os grupos opcionais de data/arcade.ts (um preset pode desligar qualquer um: fica null, como em SEM_ARCADE). */
+export const GRUPOS_OPCIONAIS = ['choque', 'giro', 'estabilidade', 'ponta', 'jogo', 'vida', 'dano', 'atracao', 'atributos'] as const;
+export type GrupoOpcional = (typeof GRUPOS_OPCIONAIS)[number];
+
+export interface PresetArcade {
+  readonly nome: string;
+  readonly fonte: Fonte;
+  /** chave do tuning → valor em SI (por cima de data/tuning/; dentro da faixa) */
+  readonly tuning: Readonly<Record<string, number>>;
+  readonly sem: readonly GrupoOpcional[];
+}
+
+export const esquemaPresetsArcade: z.ZodType<Record<string, PresetArcade>> = z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), z.strictObject({
+  nome: z.string().min(1), fonte: esquemaFonte, tuning: z.record(z.string().regex(/^arcade\./), z.number()), sem: z.array(z.enum(GRUPOS_OPCIONAIS)),
+}));

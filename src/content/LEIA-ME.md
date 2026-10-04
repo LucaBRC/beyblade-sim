@@ -22,6 +22,7 @@ para o catálogo (`docs/parametros.md`).
 | `compilarArena` | `compilar-arena.ts` | `Arena`: raio de fora e saídas medidos no anel do meio da parede, achado no próprio mapa (`medir-parede.ts`, sem raio fixo), mais o contato do estádio |
 | `compilarEstadioLab` | `compilar-lab.ts` | `LaboratorioCompilado`: parâmetros do chão e da parede (JSON) e a `Arena` do laboratório |
 | `compilarLancador` | `compilar-lancador.ts` | giro máximo e força do puxão (`data/arcade.ts`) |
+| `arcadeDoPreset` | `presets-arcade.ts` | <!-- claude---(preset-realista) --> um preset de `data/presets-arcade.ts` (o Realista): o tuning do preset por cima, os grupos que ele desliga fora, e o `compilarArcade`; só a batalha chama |
 | `compilarArcade`, `comArcade` | `compilar-arcade.ts` | <!-- claude---(arcade-choque) --> regras da batalha (`data/arcade.ts`: força do choque, escala do ar); só a batalha chama |
 | `listarParametros` | `parametros.ts` | o catálogo: chave, valor efetivo, unidade, faixa, fonte, arquivo |
 | `perfilAtivoDe`, `comPerfil` | `perfis.ts` | <!-- claude---(ajustes) --> o perfil ativo (`data/tuning/perfis/`) e o tuning com ele por cima; só a batalha usa |
