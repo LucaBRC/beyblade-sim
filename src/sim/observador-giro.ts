@@ -10,7 +10,7 @@ import { add, cross, dot, scale } from '../core/vec3.ts';
 import type { Corpo } from './corpo.ts';
 import { eixo, giro } from './corpo.ts';
 import type { ContatosDoPasso } from './contatos-passo.ts';
-import type { GanchosLaco } from './impulsos.ts';
+import type { ContatoImpulso, GanchosLaco } from './impulsos.ts';
 import type { Mundo } from './mundo.ts';
 
 export type TipoContatoGiro = 'bey' | 'ponta' | 'outro';
@@ -25,6 +25,8 @@ export interface ContatoGiro {
   brutoA: number; brutoB: number;
   /** o que a devolução das regras de giro (giroPonta, giroPancada, hp, STA) mudou depois */
   devA: number; devB: number;
+  /** claude---(giro-ldrago) o contato do solver (só leitura): o diagnóstico acha o rótulo (ponta, roda, parede) e o material pelo índice em coleta.contatos */
+  k: ContatoImpulso;
 }
 
 export type EtapaGiro = 'contatos' | 'dano' | 'fim';
@@ -39,11 +41,12 @@ export interface ObservadorGiro {
  * na mesma ordem (cada ponto só mexe no L dos seus corpos), então o resultado é bit a bit o de uma chamada só. */
 export function extraObservado<T extends Pick<GanchosLaco, 'depois'>>(obs: ObservadorGiro | undefined, corpos: readonly Corpo[], base: T): T {
   if (!obs) return base;
-  const c: ContatoGiro = { tipo: 'outro', jn: 0, a: 0, b: -1, brutoA: 0, brutoB: 0, devA: 0, devB: 0 };
+  const c: ContatoGiro = { tipo: 'outro', jn: 0, a: 0, b: -1, brutoA: 0, brutoB: 0, devA: 0, devB: 0, k: undefined as unknown as ContatoImpulso };
   const depois: GanchosLaco['depois'] = (ps) => {
     for (const p of ps) {
       const { a, b, normal: n } = p.k;
       const J = add(scale(n, p.jn), add(scale(p.t1, p.j1), scale(p.t2, p.j2)));
+      c.k = p.k; // claude---(giro-ldrago)
       c.tipo = b ? 'bey' : p.k.contensou ? 'ponta' : 'outro';
       c.jn = p.jn; c.a = corpos.indexOf(a); c.b = b ? corpos.indexOf(b) : -1;
       c.brutoA = dot(add(cross(p.rA, J), scale(n, p.js)), eixo(a)) / a.spec.I3;
