@@ -46,4 +46,11 @@ O limite `arena.raioFora` cobre o topo do segmento mais alto (inclusive bloco):
 Para a parede vertical, é apenas `raioPiso + espessura`.
 
 Para criar outra arena, use `estadioLab`, faixas com fonte e um id igual ao nome do arquivo.
-Rode os testes de conteúdo e regenere o catálogo. 
+Rode os testes de conteúdo e regenere o catálogo.
+
+<!-- claude---(estadio-arena) -->
+## Arena (beyblade-arena)
+
+`arena.ts` usa uma grade analítica gerada por `pipeline/gerar-arena.ts` (`pipeline/alturas-arena.ts`: tigela parabólica
+de 33 mm, crista gaussiana de 2,5 mm em 178 mm, parede de 217 mm com 4 bolsos de ±0,15 rad e soleira de 5 mm na boca (`BOLSOS_ARENA`); 1 u do arena = 217 mm).
+Ligação, bolsos e limiar: `docs/agentes/estadio-arena-ligacao.md`.

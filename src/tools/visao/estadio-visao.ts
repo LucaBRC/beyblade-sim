@@ -13,11 +13,12 @@ import { criarContexto } from './batalha.ts';
 import type { Contexto } from './batalha.ts';
 import { malhaEstadio } from './cena.ts';
 import { malhaMesa } from './mesa-visao.ts'; // claude---(pos-rodada)
+import { malhasArena } from './estadio-arena-visao.ts'; // claude---(estadio-arena)
 import { malhaParede, malhaPiso } from './lab/malha-lab.ts';
 import { variante } from './lab/painel.ts';
 import type { ValoresLab } from './lab/painel.ts';
 
-// claude---(arenas-codex) 'bb10' ou o id de um dado em dados.laboratorios.
+// claude---(arenas-codex) 'bb10' ou o id de um dado em dados.laboratorios. claude---(estadio-arena) ou em dados.estadios (grade)
 export type ModoEstadio = string;
 
 export interface EstadioVisao {
@@ -33,7 +34,9 @@ export function montarEstadio(modo: ModoEstadio, dados: Dados, v: ValoresLab): E
   if (modo === 'bb10' || dados.estadios.has(modo)) { // claude---(integra-assets) estádios de grade do acervo: o mesmo caminho do BB-10
     const ctx = criarContexto(dados, modo);
     const mesa = ctx.mesa ? [malhaMesa(ctx.mesa)] : []; // claude---(pos-rodada) a mesa de madeira em volta
-    return { ctx, malhas: [malhaEstadio(compilarEstadio(modo, dados), 2, mesa.length > 0), ...mesa], raio: ctx.arena.raioFora, rotulo: modo === 'bb10' ? 'BB-10' : dados.estadios.get(modo)!.nome };
+    const g = compilarEstadio(modo, dados);
+    const estadio = modo === 'arena' ? malhasArena(g, ctx.arena) : [malhaEstadio(g, 2, mesa.length > 0)]; // claude---(estadio-arena)
+    return { ctx, malhas: [...estadio, ...mesa], raio: ctx.arena.raioFora, rotulo: modo === 'bb10' ? 'BB-10' : dados.estadios.get(modo)!.nome };
   }
   // claude---(arenas-codex) As outras arenas usam seu dado original e o tuning, sem os sliders.
   const base = dados.laboratorios.get(modo);
