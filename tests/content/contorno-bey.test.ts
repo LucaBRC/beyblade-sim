@@ -2,7 +2,7 @@
 // Contorno empilhado do bey: contratos de empilhamento (sintéticos) e os 4 beys reais.
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { resolver } from '../../src/content/carregar.ts';
 import type { Dados } from '../../src/content/carregar.ts';
@@ -15,6 +15,10 @@ import { pilhaDoBey } from '../../src/content/pilha-bey.ts'; // claude---(pilha-
 import { CILINDROS, geometriaCilindro } from './fixtures.ts';
 
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
+// claude---(faxina) a carga dos dados saiu do beforeAll (o hook de 10 s estourava sob carga) e a compilação de cada bey é feita uma vez só
+const dados: Dados = await carregarDadosNode(raiz);
+const compilados = new Map<string, ReturnType<typeof compilarBey>>();
+const compilar = (id: string) => compilados.get(id) ?? compilados.set(id, compilarBey(id, dados)).get(id)!;
 const mm = 1e-3;
 const C = CILINDROS;
 const pecasSinteticas = () => ({
@@ -100,11 +104,7 @@ describe('contornoDoBey: empilhamento (sintético)', () => {
 });
 
 describe('contornoDoBey: beys reais', () => {
-  let dados: Dados;
-  beforeAll(async () => {
-    dados = await carregarDadosNode(raiz);
-    expect(dados.erros).toEqual([]);
-  });
+  it('os dados carregam sem erros', () => expect(dados.erros).toEqual([]));
 
   /** Geometrias de cada peça e a pilha, como o compilarBey as acha. claude---(pilha-assento) */
   function pecasDoBey(id: string) {
@@ -121,7 +121,7 @@ describe('contornoDoBey: beys reais', () => {
 
   it('Storm Pegasus: faixas contíguas de 1 mm, de baixo da track ao topo da clear wheel', () => {
     const { tr, mw, hR, dy, topo } = pecasDoBey('storm-pegasus-105rf');
-    const f = compilarBey('storm-pegasus-105rf', dados).contorno;
+    const f = compilar('storm-pegasus-105rf').contorno;
     expect(f[0]!.y0).toBeCloseTo(tr.yMin + dy.track!, 9);
     expect(f[0]!.y0).toBeLessThan(hR);
     expect(f.at(-1)!.y1).toBeCloseTo(topo, 9);
@@ -141,14 +141,14 @@ describe('contornoDoBey: beys reais', () => {
   it('o raio máximo bate com o raioMax da peça mais larga nos 4 beys', () => {
     for (const id of dados.beys.keys()) {
       const { tr, mw, cw } = pecasDoBey(id);
-      const maior = Math.max(...compilarBey(id, dados).contorno.flatMap((x) => [...x.raios]));
+      const maior = Math.max(...compilar(id).contorno.flatMap((x) => [...x.raios]));
       expect(Math.abs(maior - Math.max(tr.raioMax, mw.raioMax, cw.raioMax))).toBeLessThanOrEqual(0.05 * mm);
     }
   });
 
   it('L-Drago: borracha só da clear wheel, em parte dos ângulos; Pegasus e os outros sem borracha', () => {
     const id = 'meteo-l-drago-lw105lf';
-    const f = compilarBey(id, dados).contorno;
+    const f = compilar(id).contorno;
     const fracao = fracaoComBorracha(f);
     console.log(`L-Drago: fração de ângulos com borracha no bey = ${fracao.toFixed(4)}`);
     expect(fracao).toBeGreaterThan(0);
@@ -170,7 +170,7 @@ describe('contornoDoBey: beys reais', () => {
     }
 
     for (const outro of ['storm-pegasus-105rf', 'rock-leone-145wb', 'flame-libra-t125es']) {
-      const g = compilarBey(outro, dados).contorno;
+      const g = compilar(outro).contorno;
       expect(g.some((x) => x.materiais.includes('borracha'))).toBe(false);
     }
   });
@@ -188,7 +188,7 @@ describe('contornoDoBey: beys reais', () => {
   // claude---(beys-lote-a) as asas de borracha do R145 (y 3 a 8 mm no quadro da peça) chegam ao contorno do bey
   it('Rock Zurafa: borracha em toda a volta, só na altura das asas do R145', () => {
     const { dy } = pecasDoBey('rock-zurafa-r145wb');
-    const f = compilarBey('rock-zurafa-r145wb', dados).contorno;
+    const f = compilar('rock-zurafa-r145wb').contorno;
     expect(fracaoComBorracha(f)).toBe(1);
     for (const x of f.filter((s) => s.materiais.includes('borracha'))) {
       expect(x.y0).toBeGreaterThanOrEqual(dy.track! + 0.003 - 1e-9);

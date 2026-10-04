@@ -80,6 +80,20 @@ Mexeu em número que muda a física, ou no que o sim calcula: `npm run replays:r
 Cada pasta tem um `LEIA-ME.md` com o que faz, do que depende, os botões e como estender: `src/core/`, `src/sim/`, `src/sim/tips/`, `src/content/`,
 `src/game/`, `data/`, `data/tuning/`, `pipeline/`, `oraculo/`, `tests/`, `src/tools/` (e `diag/`, `painel/`, `visao/`, `visao/vfx/`).
 
+<!-- claude---(faxina) -->
+## O que entrou em 04-10-2026
+
+- **Golpes manuais (modo Arcade):** Investida, Bloqueio e Desvio com barra de energia e um golpe por vez; 1P em **Z / X / D**, 2P em **Num 1/2/3**
+  (ou vírgula / ponto / barra). A CPU do 2P joga com **Y** (`?cpu=0|1p|2p|ambos`). Números em `data/controles.ts` e `data/tuning/controles.ts`;
+  lógica em `src/game/` (`LEIA-ME.md` de lá). Função nova entra desligada: o padrão liga só a Investida.
+- **Painel F (tecla F):** "Golpes · em teste", um interruptor por golpe e pela CPU (`src/tools/visao/golpes-em-teste.ts`). Vale por cima do
+  `ligado` do tuning, relança a rodada com a mesma semente e fica no `localStorage`. Não vale no replay. A janela J (`src/tools/painel-arcade/`)
+  tem a seção Em teste, e o que mexeu por último ganha.
+- **Looks da tecla V:** o padrão é a direção D "impacto (arena)"; V vai de D para A (anime limpo), B (transmissão realista), C (grafismo de
+  transmissão) e depois para os 3 looks antigos (`src/tools/visao/vfx/LEIA-ME.md`).
+- **Salvar no app desktop:** o Salvar do F1 e da janela J grava em `D:\beyblade\app\dados\ajustes-salvos.json` (sobrevive a recompilar o exe), vale
+  ao abrir, e o F1 tem "Voltar ao padrão do jogo". `npm run ajustes:importar [arquivo]` leva os salvos para `data/tuning/` (detalhes em `electron/LEIA-ME.md`).
+
 <!-- claude---(leia-mes) -->
 ## Determinismo entre Node e navegador
 
