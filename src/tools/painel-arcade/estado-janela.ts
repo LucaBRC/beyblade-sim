@@ -1,0 +1,99 @@
+// claude---(painel-b)
+// O estado da janela como dado (sem DOM): os valores que a janela mostra, o preset, as chaves desligadas e os padrões do preset.
+// Toda ação (sensação, controle nomeado, voltar ao padrão, slider técnico) vira uma lista de mensagens do canal que o main envia:
+// uma `mudar` por chave (a batalha trata cada uma pelo preset: no Arcade vai ao F1, no Realista por cima do preset, chave de grupo
+// desligado não faz nada) e, no fim, um `pedir-estado`, porque `mudar` não responde. O valor local é otimista e preso na faixa.
+import { maxX, posicaoDe, travado, valoresEm } from './controles-nomeados.ts';
+import type { Controle } from './controles-nomeados.ts';
+import { EM_TESTE, ligadoEm, valorLigado } from './em-teste.ts';
+import type { ItemTeste } from './em-teste.ts';
+import type { Slider } from './modelo.ts';
+import * as P from './protocolo.ts';
+import type { Mensagem, PresetBatalha } from './protocolo.ts';
+import { aplicaveis, rotuloSensacao, sensacaoAtual } from './sensacoes.ts';
+import type { Sensacao } from './sensacoes.ts';
+
+export type Padroes = Readonly<Record<PresetBatalha, Readonly<Record<string, number>>>>;
+const EPS = 1e-9;
+
+export class EstadoJanela {
+  valores: Record<string, number> = {};
+  desligados = new Set<string>();
+  preset: PresetBatalha = 'arcade';
+  /** a última sensação clicada (para o "<sensação> + ajustes"); some ao trocar de preset */
+  ultima: string | null = null;
+  /** o dono está arrastando: o estado da batalha não sobrescreve o que ele vê */
+  arrastando = false;
+  private readonly porChave: ReadonlyMap<string, Slider>;
+  private readonly padroesPreset: Record<PresetBatalha, Record<string, number>>;
+
+  readonly sliders: readonly Slider[];
+
+  constructor(sliders: readonly Slider[], padroes: Padroes) {
+    this.sliders = sliders;
+    this.porChave = new Map(sliders.map((s) => [s.chave, s]));
+    this.padroesPreset = { arcade: { ...padroes.arcade }, realista: { ...padroes.realista }, pura: { ...padroes.pura } };
+    for (const s of sliders) this.valores[s.chave] = s.valorSi;
+  }
+
+  /** Os valores de partida do preset ativo (o Realista, os dele; o resto, o tuning). */
+  get padroes(): Readonly<Record<string, number>> { return this.padroesPreset[this.preset]; }
+
+  /** chave desligada no preset não conta: o valor dela é só o que o F1 guarda, a rodada não o lê */
+  mudouDoPadrao = (chave: string): boolean => { const p = this.padroes[chave], v = this.valores[chave]; return !this.desligados.has(chave) && p !== undefined && v !== undefined && Math.abs(v - p) > EPS; };
+  controleMudou = (c: Controle): boolean => c.chaves.some(this.mudouDoPadrao);
+  travadoDe = (c: Controle): 'total' | 'parcial' | null => travado(c, this.desligados);
+  /** claude---(painel-b) as chaves que a sensação não toca: as do modo desligadas e os interruptores do Em teste que estão desligados (desligado = como era antes) */
+  private semSensacao(): Set<string> { return new Set([...this.desligados, ...EM_TESTE.filter((i) => !ligadoEm(i, this.valores[i.chave])).map((i) => i.chave)]); }
+  sensacao = (): { id: string | null; ajustes: boolean } => sensacaoAtual(this.valores, this.semSensacao(), this.ultima);
+  rotulo = (): string => rotuloSensacao(this.sensacao());
+
+  /** Põe o valor (preso na faixa) e devolve a mensagem; chave desligada ou desconhecida: nada. */
+  private fixar(chave: string, si: number): Mensagem[] {
+    const s = this.porChave.get(chave);
+    if (!s || this.desligados.has(chave)) return [];
+    const v = Math.min(s.maxSi, Math.max(s.minSi, si));
+    this.valores[chave] = v;
+    return [P.mudar(chave, v)];
+  }
+
+  /** Interruptor da seção Em teste: liga (o valor de `valorLigado`) ou desliga (0) a chave e pede o estado de volta. */
+  alternarEmTeste(i: ItemTeste): Mensagem[] {
+    const ligado = ligadoEm(i, this.valores[i.chave]);
+    return [...this.fixar(i.chave, ligado ? 0 : valorLigado(i, this.padroesPreset.arcade[i.chave])), P.pedirEstado()]; // claude---(painel-b)
+  }
+
+  /** Slider técnico do Avançado. */
+  mudar(chave: string, si: number): Mensagem[] { return this.fixar(chave, si); }
+
+  /** Clique numa sensação: aplica o que o modo tem dela e pede o estado de volta. */
+  aplicarSensacao(s: Sensacao): Mensagem[] {
+    this.ultima = s.id;
+    return [...aplicaveis(s, this.semSensacao()).flatMap(([k, v]) => this.fixar(k, v)), P.pedirEstado()];
+  }
+
+  /** Slider de um controle nomeado na posição `x`; `fim` (soltou) pede o estado de volta. */
+  aplicarControle(c: Controle, x: number, fim = false): Mensagem[] {
+    const v = valoresEm(c, x);
+    return [...c.chaves.flatMap((k, i) => this.fixar(k, v[i]!)), ...(fim ? [P.pedirEstado()] : [])];
+  }
+
+  /** A posição do slider do controle (pela chave principal). */
+  posicao = (c: Controle): number => posicaoDe(c, this.valores[c.chaves[0]!] ?? c.posicoes[0]!.valores[0]!);
+  posicaoPadrao = (c: Controle): number | null => { const p = this.padroes[c.chaves[0]!]; return p === undefined ? null : Math.min(maxX(c), posicaoDe(c, p)); };
+
+  /** Volta só as chaves de um controle (ou de uma chave) aos valores do preset. */
+  voltar(chaves: readonly string[]): Mensagem[] {
+    return [...chaves.flatMap((k) => (this.padroes[k] === undefined ? [] : this.fixar(k, this.padroes[k]!))), P.pedirEstado()];
+  }
+
+  /** O estado que a batalha devolveu (valores canônicos, presos na faixa, e as chaves que o preset não tem). */
+  receber(m: Extract<Mensagem, { tipo: 'estado' }>): void {
+    const preset = m.preset ?? (m.fisicaPura ? 'pura' : 'arcade');
+    if (preset !== this.preset) this.ultima = null;
+    this.preset = preset;
+    this.desligados = new Set(m.desligados ?? []);
+    if (preset === 'arcade' && m.alterados.length === 0) this.padroesPreset.arcade = { ...m.valores }; // nada por salvar: o tuning é isto
+    if (!this.arrastando) Object.assign(this.valores, m.valores);
+  }
+}

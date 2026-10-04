@@ -42,7 +42,7 @@ describe('protocolo do canal', () => {
 
 describe('sliders a partir do catálogo', () => {
   it('um slider por chave do bloco arcade com faixa (mais o lançador), menos as sem consumidor; nada fixo no código', () => {
-    const esperadas = catalogo.filter((p) => (p.bloco === 'arcade' || p.chave === 'fisica.lancadorRpm') && p.faixa && p.faixa.max > p.faixa.min && !SEM_CONSUMIDOR.has(p.chave)).map((p) => p.chave);
+    const esperadas = catalogo.filter((p) => (p.bloco === 'arcade' || p.chave === 'fisica.lancadorRpm') && p.faixa && p.faixa.max > p.faixa.min && !SEM_CONSUMIDOR.has(p.chave) && !(p.chave.startsWith('controles.') && !p.chave.endsWith('.ligado'))).map((p) => p.chave); // claude---(painel-b) dos golpes só os interruptores
     expect(botoes.map((b) => b.chave).sort()).toEqual(esperadas.sort());
     expect(botoes.map((b) => b.chave)).not.toContain('arcade.lancador.forcaMin'); // claude---(janela-arcade) puxão sem consumidor
     expect(botoes.map((b) => b.chave)).toContain('fisica.lancadorRpm');

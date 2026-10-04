@@ -110,7 +110,7 @@ describe('Realista: os sliders valem por cima do preset', () => {
     const t = montar();
     await t.c.tratar(P.preset('pura'));
     const off = t.estado().desligados!;
-    expect(off.every((k) => k.startsWith('arcade.'))).toBe(true);
+    expect(off.every((k) => k.startsWith('arcade.') || k.startsWith('controles.'))).toBe(true); // claude---(painel-b) os golpes também só existem no Arcade
     expect(off).toContain('arcade.choque.forca');
     await t.c.tratar(P.mudar('arcade.choque.forca', 90));
     expect(t.noF1.size).toBe(0);

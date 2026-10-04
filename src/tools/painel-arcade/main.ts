@@ -9,10 +9,14 @@ import { fotografarBeys } from '../visao/fotos-beys.ts';
 import { Cartoes } from './cartoes.ts';
 import type { Lado } from './cartoes.ts';
 import { comDica, ligarDicas } from './dica.ts';
+import { Avancado } from './avancado.ts';
+import { AjusteFino } from './ajuste-fino.ts';
+import { EmTeste } from './em-teste-ui.ts';
+import { CartoesSensacao } from './cartoes-sensacao.ts';
+import { EstadoJanela } from './estado-janela.ts';
 import { agruparPorTipo, botoesArcade } from './modelo.ts';
 import * as P from './protocolo.ts';
 import type { Mensagem, PresetBatalha } from './protocolo.ts';
-import { Sliders } from './sliders.ts';
 import { DICAS_BOTOES } from './textos.ts';
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -28,10 +32,22 @@ const status = $('status');
 const conexao = $('conexao');
 const dizer = (texto: string): void => { status.textContent = texto; };
 
-const sliders = new Sliders($('sliders'), botoesArcade(listarParametros(dados)), (chave, si) => {
-  enviar(P.mudar(chave, si));
-  dizer('vale na próxima rodada: Relançar ou Repetir semente');
-});
+// claude---(painel-b) o estado da janela como dado (estado-janela.ts) e as três vistas dele: sensações, ajuste fino e Avançado
+const botoes = botoesArcade(listarParametros(dados));
+const doArcade = Object.fromEntries(botoes.map((s) => [s.chave, s.valorSi]));
+const estado = new EstadoJanela(botoes, { arcade: doArcade, realista: { ...doArcade, ...dados.presetsArcade.get('realista')?.tuning }, pura: doArcade });
+const desenhar = (): void => { emTeste.atualizar(estado); cartoesSensacao.atualizar(estado); ajuste.atualizar(estado); avancado.atualizar(estado); };
+const mandar = (ms: Mensagem[]): void => {
+  if (ms.some((m) => m.tipo === 'mudar')) dizer('vale na próxima rodada: Relançar ou Repetir semente');
+  for (const m of ms) enviar(m);
+  desenhar();
+};
+document.addEventListener('pointerup', () => { estado.arrastando = false; });
+const emTeste = new EmTeste($('em-teste'), estado, mandar); // claude---(painel-b)
+const cartoesSensacao = new CartoesSensacao($('sensacoes'), (s) => mandar(estado.aplicarSensacao(s)));
+const ajuste = new AjusteFino($('ajuste'), estado, mandar);
+const avancado = new Avancado($('avancado'), estado, mandar);
+desenhar();
 
 // o par que a janela conhece: o da batalha (pelo estado) ou, antes dele, os dois primeiros da lista, como a batalha abre
 const par: [string, string] = [ids[0] ?? '', ids[1] ?? ids[0] ?? ''];
@@ -81,9 +97,10 @@ canal.onmessage = (e: MessageEvent) => {
   replay = m.replay;
   par[0] = m.vermelho; par[1] = m.azul;
   cartoes.marcar(m.vermelho, m.azul);
-  sliders.atualizar(m.valores, m.alterados, m.desligados); // claude---(painel-j)
-  preset = m.preset ?? (m.fisicaPura ? 'pura' : 'arcade'); // claude---(preset-realista)
+  estado.receber(m); // claude---(painel-b)
+  preset = estado.preset; // claude---(preset-realista)
   marcarPreset();
+  desenhar();
   conexao.className = 'conexao ok';
   conexao.textContent = m.replay
     ? `batalha em replay (semente ${m.semente}): par e preset não valem`

@@ -10,6 +10,9 @@ import { TEXTOS, textoDe } from './textos.ts';
 /** O lançador vale só até recarregar: a janela não o salva. */
 export const NAO_SALVA: ReadonlySet<string> = new Set(['fisica.lancadorRpm']);
 
+/** claude---(painel-b) os interruptores dos golpes (controles.*) não são do arcade: valem na rodada, mas só o dono os faz padrão (F1 → Salvar). */
+export const naoSalva = (chave: string): boolean => NAO_SALVA.has(chave) || chave.startsWith('controles.');
+
 /** claude---(janela-arcade) chaves sem consumidor no sim (só o content compila): não viram slider até alguém ler. */
 export const SEM_CONSUMIDOR: ReadonlySet<string> = new Set(['arcade.lancador.forcaMin', 'arcade.lancador.forcaMax']);
 
@@ -29,6 +32,8 @@ export interface Slider {
   /** valor efetivo do catálogo (tuning de disco ou meio da faixa), SI */
   valorSi: number;
   salva: boolean;
+  /** claude---(painel-b) a fonte em data/arcade.ts (`ref` e `nota`), a descrição curta do Avançado */
+  fonte: string;
 }
 
 /** Os botões da janela: toda chave do bloco `arcade` do catálogo (que já traz `fisica.lancadorRpm`) com faixa ajustável. */
@@ -38,6 +43,7 @@ export function botoesArcade(parametros: readonly Parametro[]): Slider[] {
   const lista: Slider[] = [];
   for (const p of parametros) {
     if ((p.bloco !== 'arcade' && p.chave !== 'fisica.lancadorRpm') || SEM_CONSUMIDOR.has(p.chave)) continue; // claude---(janela-arcade)
+    if (p.chave.startsWith('controles.') && !p.chave.endsWith('.ligado')) continue; // claude---(painel-b) dos golpes manuais só os interruptores (seção Em teste); o resto é do tuning dos golpes
     const c = controleDe(p);
     if (!c.faixa) continue;
     const adimensional = c.unidade === '';
@@ -47,7 +53,7 @@ export function botoesArcade(parametros: readonly Parametro[]): Slider[] {
     lista.push({
       chave: p.chave, nome, descricao, unidade: c.unidade, fator: c.fator,
       min: c.faixa.min, max: c.faixa.max, minSi: c.faixa.minSi, maxSi: c.faixa.maxSi,
-      passo, casas: adimensional ? 2 : Math.min(1, Math.max(0, Math.round(-Math.log10(passo)))), valorSi: p.valor, salva: !NAO_SALVA.has(p.chave), // claude---(janela-arcade) no máximo 1 casa com unidade (75,0 N)
+      passo, casas: adimensional ? 2 : Math.min(1, Math.max(0, Math.round(-Math.log10(passo)))), valorSi: p.valor, salva: !naoSalva(p.chave), fonte: p.fonte ? (p.fonte.nota ? `${p.fonte.ref}: ${p.fonte.nota}` : p.fonte.ref) : '', // claude---(painel-b) claude---(janela-arcade) no máximo 1 casa com unidade (75,0 N)
     });
   }
   return lista.sort((a, b) => pos(a.chave) - pos(b.chave) || (a.chave < b.chave ? -1 : 1));
