@@ -15,6 +15,8 @@ const url = `http://localhost:${arg('porta-vite', '5191')}/src/tools/visao/${arg
 const de = Number(arg('de', '0')), ate = Number(arg('ate', '3')), cada = Number(arg('cada', '3'));
 const saida = arg('saida', 'D:/beyblade/acervo/mockups-arte/impacto-arena/quadros'), prefixo = arg('prefixo', 'q');
 const teclas = arg('teclas', '').split(',').filter(Boolean);
+/** teclas no meio da captura: "3.0:KeyI;3.5:KeyV" (s de parede) */
+const depois = arg('depois', '').split(';').filter(Boolean).map((x) => { const [t = '0', k = ''] = x.split(':'); return { q: Math.round(Number(t) * 60), k }; });
 const tela = arg('tela', '1280,720'), [W, H] = tela.split(',').map(Number) as [number, number];
 mkdirSync(saida, { recursive: true });
 
@@ -46,7 +48,10 @@ try {
   for (let q = q0; q <= q1; q += cada) {
     const arquivo = `${saida}/${prefixo}${String(q).padStart(4, '0')}.png`;
     await nav.print(arquivo, W, H);
-    await nav.avaliar(`window.__avancar(${cada})`);
+    for (let i = 0; i < cada; i++) {
+      for (const d of depois) if (d.q === q + i) await nav.avaliar(`window.dispatchEvent(new KeyboardEvent('keydown', { code: '${d.k}' }))`);
+      await nav.avaliar('window.__avancar(1)');
+    }
   }
   console.log(`${Math.floor((q1 - q0) / cada) + 1} quadros em ${saida}`);
 } finally {

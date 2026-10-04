@@ -15,7 +15,7 @@ export interface Ponto3 { x: number; y: number; z: number }
 
 export const VIVA = {
   orbita: 0.09, balanco: 0.08, balancoW: 0.35, seguir: 0.55, focoK: 3.5,
-  raioBase: 1.62, raioDist: 0.5, raioK: 2.2, alturaBase: 1.16, alturaK: 4, folga: 0.45, pisoTan: 0.5,
+  raioBase: 1.62, raioDist: 0.5, raioK: 2.2, alturaBase: 1.62, alturaK: 4, folga: 0.45, pisoTan: 0.5,
   entrada: 1.35, fovK: 9,
   /** com um bey saindo (fora do estádio, voando para a mesa), segue mais: o arco dele não some sob o HUD de cima */
   seguirSaida: 0.8, focoSaida: 6,

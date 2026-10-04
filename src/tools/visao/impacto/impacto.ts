@@ -30,7 +30,7 @@ export const RETOMA = 3;
 /** s do render que quem saiu do estádio ainda conta no enquadramento (o voo até a mesa); depois a câmera volta ao vencedor */
 export const SEGUE_SAIDA = 1.2;
 /** candela no pico: luz de cada bey (3,5 cm acima dele) e a da poça (2 cm acima do piso) */
-const LUZ = { bey: 0.003, alturaBey: 0.035, impacto: 0.004, alturaImpacto: 0.02 } as const;
+const LUZ = { bey: 0.006, alturaBey: 0.035, impacto: 0.004, alturaImpacto: 0.02 } as const;
 
 export interface OpcoesImpacto {
   readonly vfx: Vfx; readonly camera: THREE.PerspectiveCamera; readonly controles: OrbitControls; readonly cena: THREE.Scene;
@@ -64,7 +64,7 @@ export class Impacto {
 
   constructor(o: OpcoesImpacto) {
     this.o = o;
-    this.reacao = new Reacao(limiaresDaUrl(typeof location === 'undefined' ? '' : location.search, { ...o.limiares, impulsoBeyBey: LIMIARES_ARCADE }));
+    this.reacao = new Reacao(limiaresDaUrl(typeof location === 'undefined' ? '' : location.search, { ...o.limiares, impulsoBeyBey: LIMIARES_ARCADE }), o.limiares.impulsoBeyBey);
     this.reacao.manga = typeof location !== 'undefined' && new URLSearchParams(location.search).get('manga') === '1';
     this.cam = new CameraViva(o.camera.fov);
     this.fovSoco = o.camera.fov;

@@ -3,7 +3,7 @@
 //   Soco: o enquadramento aperta na troca (raio −12%, FOV −3,6° no máximo) e respira por ~0,4 s.
 //   Tremor: ROLL + PITCH em volta do eixo de visão (sen 47t e sen 31t, frequências incomensuráveis), não deslocamento:
 //   o deslocamento aleatório por quadro parece quadro perdido. Teto 0,09 → ~4,6° de roll e ~1,8° de pitch.
-// TODO choque bey × bey soma, proporcional ao impulso normalizado pelo p97 (data/vfx/impactos.ts): até o toque mexe um pouco.
+// TODO choque bey × bey soma, proporcional ao impulso sobre o forte (na batalha, o forte arcade 0,124 N·s: reacao.ts): até o toque mexe um pouco.
 
 import type { Nivel } from '../vfx/niveis.ts';
 

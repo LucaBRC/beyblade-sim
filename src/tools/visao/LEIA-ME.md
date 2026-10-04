@@ -149,8 +149,8 @@ content não chamam nenhuma (`src/sim/LEIA-ME.md`, "Determinismo"). <!-- claude-
 ### Look de impacto (`impacto/`, o padrão desde 03-10-2026)
 
 A sensação de impacto do beyblade-arena (relatório em `D:/beyblade/acervo/planos/inspiracao-arena-camera-impacto.md`), sem faísca,
-sem aura, sem bloom e sem congelar a tela. É a direção **D** de `vfx/direcoes/` (ligá-la só desliga o emissor antigo; o rastro de linha
-fica) mais a fachada `impacto/impacto.ts`, que o `main.ts` chama no lugar do `controles.update()`. **V** passa pelos outros looks, que
+sem aura, sem bloom e sem congelar a tela. É a direção **D** de `vfx/direcoes/` (ligá-la desliga o emissor antigo e o rastro de linha,
+que é depuração e volta nos looks antigos) mais a fachada `impacto/impacto.ts`, que o `main.ts` chama no lugar do `controles.update()`. **V** passa pelos outros looks, que
 voltam como eram (câmera fixa, tremor antigo).
 
 | Arquivo | Faz |

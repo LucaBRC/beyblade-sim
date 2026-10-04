@@ -12,7 +12,7 @@
 
 import type { Evento } from '../vfx/evento.ts';
 import { classificar } from '../vfx/niveis.ts';
-import type { LimiaresVfx, Nivel } from '../vfx/niveis.ts';
+import type { Limiares, LimiaresVfx, Nivel } from '../vfx/niveis.ts';
 import { Rajada, chavePar } from '../vfx/direcoes/rajada.ts';
 import { DT } from '../../../sim/mundo.ts';
 import { Abalo, forcaDoImpulso } from './abalo.ts';
@@ -56,8 +56,17 @@ export class Reacao {
   private readonly rajada = new Rajada();
   private readonly ultimaParede = [-1, -1];
   private readonly lim: LimiaresVfx;
+  /** limiares de onde sai a grandeza do impacto de teste (I: nucleo.ts, os de data/); null = os mesmos */
+  private readonly limTeste: Limiares | null;
 
-  constructor(lim: LimiaresVfx) { this.lim = lim; this.abalo = new Abalo(lim.impulsoBeyBey.forte); }
+  constructor(lim: LimiaresVfx, limTeste: Limiares | null = null) { this.lim = lim; this.limTeste = limTeste; this.abalo = new Abalo(lim.impulsoBeyBey.forte); }
+
+  /** O I sobe um nível por toque pelos limiares de data/; aqui o mesmo nível vira a grandeza na escala desta reação. */
+  private grandeza(ev: Evento): number {
+    if (ev.tipo !== 'teste' || !this.limTeste) return ev.magnitude;
+    const l = this.lim.impulsoBeyBey;
+    return [l.leve * 0.5, l.leve, l.medio, l.forte, l.fortissimo][classificar(ev.magnitude, this.limTeste)]!;
+  }
 
   novaRodada(): void {
     this.abalo.limpar(); this.ondas.limpar(); this.rajada.limpar();
@@ -69,8 +78,8 @@ export class Reacao {
   evento(ev: Evento, piso: (x: number, z: number) => number): void {
     const t = ev.tick * DT;
     if (ev.tipo === 'choque' || ev.tipo === 'teste') {
-      const n = classificar(ev.magnitude, this.lim.impulsoBeyBey), f = Math.min(1, forcaDoImpulso(ev.magnitude, this.lim.impulsoBeyBey.forte));
-      this.abalo.choque(ev.magnitude, n);
+      const m = this.grandeza(ev), n = classificar(m, this.lim.impulsoBeyBey), f = Math.min(1, forcaDoImpulso(m, this.lim.impulsoBeyBey.forte));
+      this.abalo.choque(m, n);
       for (const lado of [ev.a, ev.b]) if (lado >= 0 && lado < this.luzes.bey.length) this.luzes.bey[lado] = Math.max(this.luzes.bey[lado]!, 0.25 + 0.75 * f);
       if (n >= 2 && this.rajada.deixa(chavePar(ev.a, ev.b), t, n)) this.marcar(ev, n, piso(ev.x, ev.z));
     } else if (ev.tipo === 'saiu') {

@@ -99,7 +99,7 @@ export class Vfx {
   private aplicarLook(): void {
     const l = this.lookAtual(), q = QUALIDADES[this.qualidade]!, d = this.ponte.ativar(this.look); // claude---(vfx-opus)
     this.nucleo.definirLook(d ? 0 : this.look);
-    this.rastros.forEach((r) => { r.linha.visible = !d || d.sigla === 'D'; }); // claude---(impacto-arena) o impacto mantém o rastro de linha
+    this.rastros.forEach((r) => { r.linha.visible = !d; }); // claude---(impacto-arena) o impacto também esconde o rastro de linha (depuração: T troca a fonte)
     this.palco.aplicar(l);
     this.pos.configurar(q.bloom ? l.bloom : null);
   }

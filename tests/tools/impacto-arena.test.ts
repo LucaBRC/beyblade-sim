@@ -140,6 +140,12 @@ describe('reação aos eventos', () => {
     r.evento(ev({ magnitude: 0.121, tick: 210 }), piso); // 5 ms depois, mesmo nível: mesma batida
     expect(r.ondas.marcas.filter((m) => m.viva)).toHaveLength(3);
   });
+  it('o impacto de teste (I) mantém o nível dos limiares de data/ na escala da reação', () => {
+    const arc = { ...lim, impulsoBeyBey: { leve: 0.026, medio: 0.053, forte: 0.124, fortissimo: 0.162 } };
+    const r = new Reacao(arc, lim.impulsoBeyBey);
+    r.evento(ev({ tipo: 'teste', magnitude: lim.impulsoBeyBey.fortissimo }), () => 0);
+    expect(r.ondas.marcas.filter((m) => m.viva && m.tipo === 'onda')).toHaveLength(3); // fortíssimo: 3 frentes (sem o remapa, 0,1343 seria forte)
+  });
   it('as luzes apagam em ~0,3 s', () => {
     const r = new Reacao(lim);
     r.evento(ev({ magnitude: 0.13 }), () => 0);
