@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **524** parâmetros (beys 245, materiais 30, estadio 202, fisica 5, regras 3, vfx 9, arcade 30).
+Total: **525** parâmetros (beys 245, materiais 30, estadio 202, fisica 5, regras 3, vfx 9, arcade 31).
 
 ## Beys e peças
 
@@ -569,6 +569,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.dano.escalaDano` | 500 | rad/s/(N·s) | — | [0, 6000] | design: arcade: o ataque tira mais giro do que leva (pedido dele em 03-10-2026: "o libra vai tomar mais") | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.rampa` | 1.25 | s | — | [0.5, 2] | design: arcade: o 1º choque não decide a rodada | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.tetoDano` | 0.2 | – | — | [0.1, 0.3] | design: arcade: ninguém morre numa batida só | `data/arcade.ts` | sim, com tuning |
+| `arcade.estabilidade.amortecimento` | 100 | 1/s | — | [0, 300] | design: arcade: o bey não cambaleia (pedido dele em 04-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `arcade.estabilidade.firmeza` | 3 | 1/s | — | [0, 6] | design: arcade: o bey inclina e balança menos (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.ar` | 0.6 | – | — | [0.2, 1] | design: arcade: o giro dura mais (pedido dele em 03-10-2026: "o rpm cai muito rápido") | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.pancada` | 0.6 | – | — | [0, 1] | design: arcade: as batidas drenam menos giro (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
@@ -582,7 +583,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (214).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (215).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -790,6 +791,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.dano.escalaDano` | 500 | rad/s/(N·s) | — | [0, 6000] | design: arcade: o ataque tira mais giro do que leva (pedido dele em 03-10-2026: "o libra vai tomar mais") | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.rampa` | 1.25 | s | — | [0.5, 2] | design: arcade: o 1º choque não decide a rodada | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.tetoDano` | 0.2 | – | — | [0.1, 0.3] | design: arcade: ninguém morre numa batida só | `data/arcade.ts` | sim, com tuning |
+| `arcade.estabilidade.amortecimento` | 100 | 1/s | — | [0, 300] | design: arcade: o bey não cambaleia (pedido dele em 04-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `arcade.estabilidade.firmeza` | 3 | 1/s | — | [0, 6] | design: arcade: o bey inclina e balança menos (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.ar` | 0.6 | – | — | [0.2, 1] | design: arcade: o giro dura mais (pedido dele em 03-10-2026: "o rpm cai muito rápido") | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.pancada` | 0.6 | – | — | [0, 1] | design: arcade: as batidas drenam menos giro (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |

@@ -8,6 +8,7 @@ import { compilarArena } from '../../content/compilar-arena.ts';
 import { compilarBey } from '../../content/compilar-bey.ts';
 import { compilarArcade, comArcade } from '../../content/compilar-arcade.ts'; // claude---(arcade-choque)
 import type { ArcadeDaBatalha } from '../../content/compilar-arcade.ts'; // claude---(janela-arcade)
+import { arcadeDaRodada } from '../../content/atributos-rodada.ts'; // claude---(firmeza-eixo)
 import { compilarEstadio } from '../../content/compilar-estadio.ts';
 import { compilarMateriais } from '../../content/compilar-materiais.ts';
 import { compilarMesa } from '../../content/compilar-mesa.ts'; // claude---(pos-rodada)
@@ -84,7 +85,10 @@ export function novaRodada(
   modos: readonly [string?, string?] = [], // claude---(sistema-4d) o modo de cada lado (K)
 ): Rodada {
   // claude---(arcade-choque) só a batalha liga a camada arcade (data/arcade.ts); o replay roda a física pura
-  const specs: [BeySpec, BeySpec] = [comArcade(compilarBey(vermelho, ctx.dados, modos[0]), arcade), comArcade(compilarBey(azul, ctx.dados, modos[1]), arcade)];
+  // claude---(firmeza-eixo) os atributos ATK/DEF/STA de cada lado (com o modo 4D): sem isto a batalha ao vivo rodava com
+  // todos em 1 e o dano assimétrico só valia no replay e nos testes. Só no modo Arcade (com dano); o Realista não tem.
+  if (arcade.regras.danoEscala !== null && arcade.regras.corpos === null) arcade = arcadeDaRodada(ctx.dados, arcade, [vermelho, azul], modos);
+  const specs: [BeySpec, BeySpec] = [comArcade(compilarBey(vermelho, ctx.dados, modos[0]), arcade, 0), comArcade(compilarBey(azul, ctx.dados, modos[1]), arcade, 1)]; // claude---(firmeza-eixo) o ar de cada lado com o STA dele
   const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras, ...(ctx.mesa ? { posRodada: { mesa: ctx.mesa } } : {}) }); // claude---(vfx) claude---(pos-rodada)
   const prng = criarPrng(semente);
   specs.forEach((spec, lado) =>

@@ -35,6 +35,10 @@ export const TEXTOS: Readonly<Record<string, Texto>> = {
     nome: 'Firmeza (bey em pé)',
     descricao: 'Quão rápido o bey endireita depois do lançamento, enquanto gira alto (some com o giro: no fim ele bamboleia como antes). 0 = a física: os 10° do lançamento ficam quase a batalha inteira. 0,5: 6° em 1 s. 1,5: 2° em 1 s. O preço: em pé, o bey não desenha a flor e a batalha para; com 1 ou mais os dois estacionam no centro.',
   },
+  'arcade.estabilidade.amortecimento': { // claude---(firmeza-eixo)
+    nome: 'Sem cambaleio (eixo firme)',
+    descricao: 'Quão rápido o eixo do bey acompanha o giro. Tira o cambaleio rápido da ponta plana (o eixo rodando em volta do giro, ~135 vezes por segundo). 0 = a física: os Pegasus cambaleiam 3–4°. 30: 0,3°. 100: 0,1°. Não muda o giro nem a inclinação média; a energia só cai.',
+  },
   'arcade.ponta.tracao': {
     nome: 'Tração da ponta',
     descricao: 'Quanto a ponta agarra o chão para andar. 1 = a física. Medido: mais tração não acelerou nenhum bey (em pé, girando rápido, a ponta agarrando mais freia mais) e custa giro (Storm aos 10 s: 282 → 184 rad/s com 2).',

@@ -76,3 +76,16 @@
 .card.s1 .c1, .card.s2 .c2 { display:block; }
 .card.s2 .m4 { right:36px; }
 .card.aleatorio { border-style:dashed; background:transparent; display:flex; align-items:center; justify-content:center; text-align:center; font:700 13px Bahnschrift; letter-spacing:2px; color:#6f7590; }
+/* claude---(selecao-atributos) ATK/DEF/STA (atributos.ts): rótulo e número em cima, trilho com a cor do atributo embaixo.
+   No painel, os três numa linha (o Diablo em UB, com nota e 4 modos, não cabe com uma linha por atributo); na comparação, um por linha. */
+.atributos { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:0 0 6px; }
+.atr { display:grid; grid-template-columns:auto 1fr; align-items:baseline; row-gap:3px; font-family:Bahnschrift; }
+.atr span { font:700 11px Bahnschrift; letter-spacing:1.5px; color:var(--mut); }
+.atr b { font:700 14px Bahnschrift; text-align:right; color:#dfe2ec; }
+.atr .trilho { grid-column:1 / -1; grid-row:2; height:5px; background:rgba(255,255,255,.08); border-radius:2px; overflow:hidden; }
+.atr .trilho i { display:block; height:100%; border-radius:2px; }
+.atr.atk i { background:var(--ata); } .atr.def i { background:var(--def); } .atr.sta i { background:var(--sta); }
+.comp .atr { grid-template-columns:34px 1fr 40px; column-gap:10px; align-items:center; }
+.comp .atr .trilho { grid-column:2; grid-row:1; height:6px; }
+/* claude---(selecao-atributos) o painel ganhou a linha dos atributos: aperta foto e respiros para o pior caso (Diablo em UB) não cobrir o PRONTO */
+.jog .foto { height:140px; } .pecas td { padding:3px 0; } .nota, .modos { margin-top:7px; }

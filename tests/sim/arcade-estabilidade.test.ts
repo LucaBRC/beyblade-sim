@@ -17,7 +17,7 @@ const anguloL = (c: Corpo): number => Math.acos(Math.abs(c.L.y) / len(c.L));
 
 /** Corpo inclinado `graus` em torno de x, girando `omega` rad/s em torno do próprio eixo (sinal = sentido). */
 function inclinado(graus: number, omega: number): Corpo {
-  const c = criarCorpo(specTeste());
+  const c = criarCorpo(specTeste({ ponta: { forma: 'flat' } })); // claude---(firmeza-eixo) o cone é da ponta plana
   c.q = fromAxisAngle(v(1, 0, 0), (graus * Math.PI) / 180);
   c.L = inercia(c, scale(rotate(c.q, v(0, 1, 0)), omega));
   c.ativo = true;
@@ -50,6 +50,19 @@ describe('firmeza: o gancho num corpo', () => {
       expect(Math.sign(c.L.y)).toBe(sinal);
       expect(anguloL(c)).toBeGreaterThan(lim - 1e-9); // nunca passa para dentro do cone
       expect(anguloL(c) - lim).toBeLessThan(((20 * Math.PI) / 180 - lim) * 0.05); // 2 s a 2/s: sobra ~e^(−4) do excesso
+    }
+  });
+
+  // claude---(firmeza-eixo) ponta de esfera não tem cone (sobe até 0° sozinha): a firmeza não age nela
+  it('ponta de esfera (bola, afiada): sem limite, a firmeza não mexe', () => {
+    for (const forma of ['bola', 'afiada'] as const) {
+      const c = criarCorpo(specTeste({ ponta: { forma } }));
+      expect(senLimite(c)).toBe(1);
+      c.q = fromAxisAngle(v(1, 0, 0), (20 * Math.PI) / 180);
+      c.L = inercia(c, scale(rotate(c.q, v(0, 1, 0)), 600));
+      const L0 = { ...c.L };
+      for (let i = 0; i < 200; i++) firmar(c, 6, DT);
+      expect(c.L).toEqual(L0);
     }
   });
 
