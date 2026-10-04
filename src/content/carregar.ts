@@ -5,6 +5,7 @@ import type { AlturasGeradas, ContornoGerado, Geometria } from './formatos-gerad
 import type { Valor } from './autoria.ts';
 import * as esq from './esquemas.ts';
 import { esquemaArcade, esquemaPresetsArcade, type Arcade, type PresetArcade } from './arcade.ts'; // claude---(catalogo) claude---(preset-realista) presets
+import { esquemaControles, type Controles } from './controles.ts'; // claude---(controles-manuais)
 import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, Regras, Tip, Track } from './tipos.ts';
 import type { EstadioLab } from './tipos-lab.ts'; // claude---(arena-lab)
 import { esquemaEstadioLab } from './esquema-lab.ts';
@@ -31,6 +32,7 @@ export interface Dados {
   vfx: esq.VfxImpactos | null;
   /** claude---(catalogo) botões de jogo (data/arcade.ts); null se o arquivo não existe */
   arcade: Arcade | null;
+  controles: Controles | null; // claude---(controles-manuais) os golpes manuais do modo Arcade (data/controles.ts); null se o arquivo não existe
   /** calibração: chave → valor em SI (vale para toda faixa com essa chave) */
   tuning: Record<string, number>;
   /** claude---(ajustes) perfis (data/tuning/perfis/<nome>.ts) e o nome do ativo (`_ativo.ts`); nunca entram em `tuning` (content/perfis.ts) */
@@ -49,7 +51,7 @@ interface Achados {
 type ChaveMapa = keyof Achados;
 
 // Ordem importa: `.alturas.gerado.ts` precisa vir antes de `<id>.ts` em estadios/.
-const ROTAS: { re: RegExp; destino: ChaveMapa | 'fisica' | 'regras' | 'tuning' | 'vfx' | 'arcade' | 'presets' | 'perfil' | 'perfilAtivo'; esquema: z.ZodType }[] = [ // claude---(catalogo) claude---(ajustes)
+const ROTAS: { re: RegExp; destino: ChaveMapa | 'fisica' | 'regras' | 'tuning' | 'vfx' | 'arcade' | 'controles' | 'presets' | 'perfil' | 'perfilAtivo'; esquema: z.ZodType }[] = [ // claude---(catalogo) claude---(ajustes)
   { re: /^data\/parts\/faces\/([^/.]+)\.ts$/, destino: 'faces', esquema: esq.esquemaFace },
   { re: /^data\/parts\/clear-wheels\/([^/.]+)\.ts$/, destino: 'clearWheels', esquema: esq.esquemaClearWheel },
   { re: /^data\/parts\/metal-wheels\/([^/.]+)\.ts$/, destino: 'metalWheels', esquema: esq.esquemaMetalWheel },
@@ -68,6 +70,7 @@ const ROTAS: { re: RegExp; destino: ChaveMapa | 'fisica' | 'regras' | 'tuning' |
   { re: /^data\/tuning\/perfis\/([a-z0-9][a-z0-9-]*)\.ts$/, destino: 'perfil', esquema: esquemaPerfil },
   { re: /^data\/vfx\/impactos\.ts$/, destino: 'vfx', esquema: esq.esquemaVfxImpactos }, // claude---(vfx)
   { re: /^data\/arcade\.ts$/, destino: 'arcade', esquema: esquemaArcade }, // claude---(catalogo)
+  { re: /^data\/controles\.ts$/, destino: 'controles', esquema: esquemaControles }, // claude---(controles-manuais)
   { re: /^data\/presets-arcade\.ts$/, destino: 'presets', esquema: esquemaPresetsArcade }, // claude---(preset-realista)
 ];
 
@@ -98,13 +101,10 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
     tips: new Map(), tracks: new Map(), metalWheels: new Map(), clearWheels: new Map(), faces: new Map(),
     beys: new Map(), geometrias: new Map(), contornos: new Map(), estadios: new Map(), alturas: new Map(), laboratorios: new Map(), // claude---(arena-lab)
   };
-  let fisica: Fisica | null = null;
-  let regras: Regras | null = null; // claude---(content-1b)
-  let vfx: esq.VfxImpactos | null = null; // claude---(vfx)
-  let arcade: Arcade | null = null; // claude---(catalogo)
-  const tuning: Record<string, number> = {};
-  const perfis = new Map<string, Record<string, number>>(), presetsArcade = new Map<string, PresetArcade>(); // claude---(ajustes) claude---(preset-realista)
-  let perfilAtivo: string | null = null;
+  let fisica: Fisica | null = null, regras: Regras | null = null; // claude---(content-1b)
+  let vfx: esq.VfxImpactos | null = null, perfilAtivo: string | null = null; // claude---(vfx)
+  let arcade: Arcade | null = null, controles: Controles | null = null; // claude---(catalogo) claude---(controles-manuais)
+  const tuning: Record<string, number> = {}, perfis = new Map<string, Record<string, number>>(), presetsArcade = new Map<string, PresetArcade>(); // claude---(ajustes) claude---(preset-realista)
 
   for (const chave of Object.keys(modulos).sort()) {
     const arquivo = normalizar(chave);
@@ -131,6 +131,7 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
     if (rota.destino === 'regras') { regras = r.data as Regras; continue; } // claude---(content-1b)
     if (rota.destino === 'vfx') { vfx = r.data as esq.VfxImpactos; continue; } // claude---(vfx)
     if (rota.destino === 'arcade') { arcade = r.data as Arcade; continue; } // claude---(catalogo)
+    if (rota.destino === 'controles') { controles = r.data as Controles; continue; } // claude---(controles-manuais)
     if (rota.destino === 'presets') { for (const [k, p] of Object.entries(r.data as Record<string, PresetArcade>)) presetsArcade.set(k, p); continue; } // claude---(preset-realista)
     const valor = r.data as { id: string };
     if (valor.id !== id) {
@@ -146,7 +147,7 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
     clearWheels: valores(achados.clearWheels), faces: valores(achados.faces), beys: valores(achados.beys),
     geometrias: valores(achados.geometrias), contornos: valores(achados.contornos), estadios: valores(achados.estadios), alturas: valores(achados.alturas),
     laboratorios: valores(achados.laboratorios), // claude---(arena-lab)
-    fisica, regras, vfx, arcade, tuning, perfis, perfilAtivo, presetsArcade, erros, // claude---(vfx) claude---(catalogo) claude---(ajustes) claude---(preset-realista)
+    fisica, regras, vfx, arcade, controles, tuning, perfis, perfilAtivo, presetsArcade, erros, // claude---(vfx) claude---(catalogo) claude---(ajustes) claude---(preset-realista)
   };
 }
 
@@ -173,8 +174,7 @@ function conferirReferencias(a: Achados, erros: string[]): void {
 }
 
 // claude---(catalogo) ouvinte opcional: o catálogo (parametros.ts) vê cada chave resolvida e o valor efetivo
-export type OuvinteResolucao = (chave: string, efetivo: number) => void;
-let ouvinte: OuvinteResolucao | null = null;
+export type OuvinteResolucao = (chave: string, efetivo: number) => void; let ouvinte: OuvinteResolucao | null = null;
 export function observarResolucoes(f: OuvinteResolucao | null): void { ouvinte = f; }
 
 /**

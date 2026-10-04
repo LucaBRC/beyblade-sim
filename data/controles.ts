@@ -1,0 +1,62 @@
+// claude---(controles-manuais)
+// Os golpes manuais do modo Arcade (T3 do spec 2026-10-03-modo-arcade-design.md): Investida, Bloqueio e Desvio, com a barra de
+// energia e a CPU do lado sem jogador. Só a batalha no modo Arcade usa (src/tools/controles/); o Realista e a física pura não têm golpes.
+// Ponto de partida = os números do beyblade-arena (acervo/planos/inspiracao-arena-duracao-jogo.md §3, constants.ts MOVES) em SI:
+// 1 unidade do arena ≈ 0,217 m (a parede dele tem raio 1,0; o BB-10 tem 0,18 m de raio de parede), 900 rad/s de giro de lançamento.
+// O HP do simulador é o giro: "dano" é perda de giro (src/sim/arcade-jogo.ts). Os valores de partida moram em data/tuning/controles.ts.
+// O triângulo Investida > Desvio > Bloqueio > Investida sai dos multiplicadores (ataque, defesa, devolve), sem tabela de quem ganha.
+import { faixa, fonte } from '../src/content/autoria.ts';
+
+const arena = (onde: string, nota: string) => fonte('design', `beyblade-arena: ${onde}`, nota);
+const IN = 'constants.ts MOVES.charge', BL = 'constants.ts MOVES.block', DE = 'constants.ts MOVES.dodge';
+
+export default {
+  barra: {
+    enchePorSegundo: faixa(0.1, 0.4, arena('constants.ts METER_GAIN_PER_SECOND', '0,20 por s: sem batidas, a Investida (custo 1) sai a cada ~5 s')),
+    porBatida: faixa(0.05, 0.2, arena('constants.ts METER_GAIN_PER_HIT', '0,11 por batida, repartido pela parcela de agressor (o agressor ganha até 1,5×)')),
+  },
+  investida: {
+    custo: faixa(0.5, 1, arena(IN, 'cost 1,0: a barra inteira')),
+    duracao: faixa(1, 4, arena(IN, 'duration 2,2 s; aqui a janela acaba antes se a 1ª sequência de choque do corpo terminar')),
+    impulso: faixa(0.1, 0.8, arena(IN, 'speedKick 1,15 u/s × 0,217 m/u ≈ 0,25 m/s, na direção da interceptação (a estocada)')),
+    custoGiro: faixa(0, 0.05, arena(IN, 'spinDrain 4/s por 2,2 s de 900 rad/s ≈ 1%')),
+    ataque: faixa(1, 2, arena(IN, 'attack 1,45')),
+    defesa: faixa(0.4, 1, arena(IN, 'defense 0,8: quem investe se expõe')),
+    previsao: faixa(0, 0.6, arena('constants.ts SEEK (previsão da interceptação)', 'prevê até 0,3 s do movimento do rival')),
+    puxada: faixa(0, 1, arena('constants.ts SEEK (puxada para o ponto de interceptação)', '55% para o ponto previsto, o resto para o rival')),
+  },
+  bloqueio: {
+    custo: faixa(0.3, 1, arena(BL, 'cost 0,65')),
+    duracao: faixa(1, 3, arena(BL, 'duration 2,0 s')),
+    custoGiro: faixa(0, 0.1, arena(BL, 'spinDrain 19/s por 2 s de 900 rad/s ≈ 4%')),
+    ataque: faixa(0.1, 1, arena(BL, 'attack 0,35')),
+    defesa: faixa(1, 4, arena(BL, 'defense 2,4')),
+    coice: faixa(0.1, 1, arena(BL, 'knockback 0,35: o Δv horizontal que o choque dá ao bey que bloqueia')),
+    atrito: faixa(1, 4, arena(BL, 'friction 2,2: o bey se planta (multiplica o atrito de translação da ponta)')),
+    devolve: faixa(0, 3, arena(BL, 'reflect 1,35 do dano absorvido, na parcela em que o agressor vinha para cima')),
+    perfeitoS: faixa(0.1, 0.6, arena('constants.ts PERFECT_BLOCK_WINDOW', 'o choque em até 0,3 s do começo é o bloqueio perfeito')),
+    perfeitoMult: faixa(1, 4, arena('constants.ts PERFECT_BLOCK_REFLECT_MULT', '×2,2 na devolução')),
+  },
+  desvio: {
+    custo: faixa(0.2, 1, arena(DE, 'cost 0,45')),
+    duracao: faixa(0.8, 3, arena(DE, 'duration 1,6 s')),
+    impulso: faixa(0.1, 0.8, arena(DE, 'speedKick 1,6 u/s × 0,217 m/u ≈ 0,35 m/s, para longe do rival')),
+    velocidadeMax: faixa(0.4, 1.5, arena(DE, 'teto de 3,6 u/s ≈ 0,78 m/s depois do impulso')),
+    afastar: faixa(0, 1, arena(DE, '60% do impulso para longe do rival')),
+    bordaFracao: faixa(0.5, 0.95, arena(DE, 'passando de r 0,72 (da parede), o impulso puxa para o centro: fração do raio de fora')),
+    puxadaCentro: faixa(0, 1, arena(DE, '55% do impulso para o centro perto da borda')),
+    ataque: faixa(0.1, 1, arena(DE, 'attack 0,4')),
+    defesa: faixa(1, 4, arena(DE, 'defense 2,0')),
+    coice: faixa(0.5, 2, arena(DE, 'knockback 1,1')),
+    atrito: faixa(0.2, 1, arena(DE, 'friction 0,45: o bey fica solto')),
+    giroPonta: faixa(0.2, 1, arena(DE, 'spinRetention 2,0: a ponta gasta metade do giro (fração que fica: 0,5)')),
+  },
+  cpu: {
+    cadencia: faixa(0.12, 0.85, arena('ai.ts (decide a cada 0,85/0,35/0,12 s: novato, blader, campeão)', 'o blader: 0,35 s')),
+    alcance: faixa(0.05, 0.3, arena('ai.ts (ataca quando o rival está perto)', 'escolha de design: ~2,6 diâmetros de roda; o arena decide em unidades dele')),
+    perdendo: faixa(0.5, 1, arena('ai.ts (esquiva quando está perdendo)', 'perdendo = giro abaixo desta fração do giro do rival')),
+    pBloqueio: faixa(0, 1, arena('ai.ts (contra-golpe ao golpe do rival)', 'contra a Investida: bloqueia com esta probabilidade, senão desvia')),
+    erroLeitura: faixa(0, 0.5, arena('ai.ts (erra a leitura 45/18/3%)', 'o blader: 18% das decisões ficam sem ação')),
+    cedeS: faixa(1, 10, arena('escolha de design (03-10-2026)', 'o 2P é CPU enquanto ninguém aperta as teclas dele; apertou, a CPU cede este tempo')),
+  },
+};

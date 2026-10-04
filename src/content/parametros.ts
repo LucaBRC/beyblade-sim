@@ -11,6 +11,7 @@ import { compilarMesa } from './compilar-mesa.ts'; // claude---(pos-rodada)
 import { compilarBey } from './compilar-bey.ts';
 import { compilarLancador } from './compilar-lancador.ts';
 import { compilarArcade, compilarParamsAtributos } from './compilar-arcade.ts'; // claude---(arcade-choque) claude---(arcade-regras)
+import { compilarControles } from './compilar-controles.ts'; // claude---(controles-manuais)
 import { compilarMateriais } from './compilar-materiais.ts';
 import { compilarEstadioLab } from './compilar-lab.ts'; // claude---(arena-lab)
 import type { ParMaterial } from './tipos.ts';
@@ -43,7 +44,8 @@ export interface Parametro {
 const UNIDADES: Record<string, string> = {
   massa: 'kg', raio: 'm', raioGiro: 'm', raioInterno: 'm', altura: 'm', flancoDentro: 'm', flancoFora: 'm', alturaDaRoda: 'm', clearWheelSobARoda: 'm', trackSobARoda: 'm', faceSobARoda: 'm', margemFora: 'm', // claude---(crista-ressalto) claude---(integra-assets)
   atrito: '1', atritoInterno: '1', restituicao: '1', escoamento: 'm/s', arFormato: '1', escala: '1',
-  lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1', forca: 'N', ar: '1', ponta: '1', pancada: '1', firmeza: '1/s', amortecimento: '1/s', tracao: '1', velocidade: '1', hp: '1', escalaDano: 'rad/s/(N·s)', tetoDano: '1', rampa: 's', pisoAtributo: '1', tetoAtributo: '1', empurraoTipo: '1', limiteMin: '1', limiteMax: '1', atkBase: '1', atkTopo: '1', defBase: '1', defTopo: '1', staBase: 's', staTopo: 's', pesoSmash: '1', pesoRedonda: '1', pesoForma: '1', pesoBorracha: '1', // claude---(arcade-regras) claude---(ponta-johnson) sem anguloTransicaoFlat; claude---(arcade-choque) forca, ar; claude---(arcade-feel) firmeza
+  lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1', forca: 'N', ar: '1', ponta: '1', pancada: '1', firmeza: '1/s', amortecimento: '1/s', tracao: '1', velocidade: '1', hp: '1', escalaDano: 'rad/s/(N·s)', tetoDano: '1', rampa: 's', pisoAtributo: '1', tetoAtributo: '1', empurraoTipo: '1', limiteMin: '1', limiteMax: '1', atkBase: '1', atkTopo: '1', defBase: '1', defTopo: '1', staBase: 's', staTopo: 's', pesoSmash: '1', pesoRedonda: '1', pesoForma: '1', pesoBorracha: '1', // claude---(arcade-regras)
+  enchePorSegundo: '1/s', porBatida: '1', custo: '1', duracao: 's', impulso: 'm/s', custoGiro: '1', ataque: '1', defesa: '1', coice: '1', devolve: '1', giroPonta: '1', perfeitoS: 's', perfeitoMult: '1', previsao: 's', puxada: '1', velocidadeMax: 'm/s', afastar: '1', bordaFracao: '1', puxadaCentro: '1', cadencia: 's', alcance: 'm', perdendo: '1', pBloqueio: '1', erroLeitura: '1', cedeS: 's', // claude---(ponta-johnson) sem anguloTransicaoFlat; claude---(arcade-choque) forca, ar; claude---(arcade-feel) firmeza claude---(controles-manuais) os golpes manuais
   pontosRingOut: 'pontos', pontosSleepOut: 'pontos', pontosParaVencer: 'pontos',
   E: 'Pa', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', largura: 'm', profundidade: 'm', queda: 'm', // claude---(f2b-ligar) contato macio; claude---(pos-rodada) mesa
 };
@@ -68,10 +70,8 @@ function efetivosDasCompilacoes(dados: Dados): Map<string, number> {
     // pela compilação com ele ligado, a que o resolve quando o botão vira
     const cm = dados.fisica?.contatoMacio;
     if (dados.fisica && cm && !cm.ligado) compilarMateriais({ ...dados, fisica: { ...dados.fisica, contatoMacio: { ...cm, ligado: true } } });
-    if (dados.arcade) { compilarLancador(dados); compilarArcade(dados); compilarParamsAtributos(dados); } // claude---(arcade-choque) claude---(arcade-regras)
-  } finally {
-    observarResolucoes(null);
-  }
+    if (dados.arcade) { compilarLancador(dados); compilarArcade(dados); compilarParamsAtributos(dados); } compilarControles(dados); // // claude---(arcade-choque) claude---(arcade-regras)
+  } finally { observarResolucoes(null); }
   return vistos;
 }
 
@@ -177,9 +177,8 @@ export function listarParametros(dados: Dados): Parametro[] {
     // claude---(arcade-choque) claude---(arcade-feel) os botões da batalha (choque, giro, estabilidade...): arcade.<grupo>.<campo>
     for (const [grupo, campos] of Object.entries(dados.arcade)) if (grupo !== 'lancador') for (const [campo, x] of Object.entries(campos ?? {})) if (x) add(`arcade.${grupo}.${campo}`, x as Valor, 'arcade', 'data/arcade.ts', campo);
   }
-  if (dados.regras) {
-    for (const [campo, v] of Object.entries(dados.regras)) addCru(`regras.${campo}`, v, 'regras', 'data/regras.ts', unidadeDe(campo), null);
-  }
+  for (const [campo, v] of Object.entries(dados.regras ?? {})) addCru(`regras.${campo}`, v, 'regras', 'data/regras.ts', unidadeDe(campo), null);
+  for (const [g, campos] of Object.entries(dados.controles ?? {})) for (const [campo, x] of Object.entries(campos)) add(`controles.${g}.${campo}`, x as Valor, 'arcade', 'data/controles.ts', campo);
   const v = dados.vfx;
   if (v) {
     const grupo = (nome: 'impulsoBeyBey' | 'forcaEstadio', unidade: string): void => {

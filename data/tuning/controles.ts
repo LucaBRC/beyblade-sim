@@ -1,0 +1,43 @@
+// claude---(controles-manuais)
+// Valores de partida dos golpes manuais (data/controles.ts): o beyblade-arena em SI (o painel F1 salva aqui). Precisam estar dentro
+// das faixas de data/controles.ts. Sem estas chaves, o meio da faixa.
+export default {
+  'controles.barra.enchePorSegundo': 0.2,
+  'controles.barra.porBatida': 0.11,
+  'controles.investida.custo': 1,
+  'controles.investida.duracao': 2.2, // s
+  'controles.investida.impulso': 0.25, // m/s
+  'controles.investida.custoGiro': 0.01,
+  'controles.investida.ataque': 1.45,
+  'controles.investida.defesa': 0.8,
+  'controles.investida.previsao': 0.3, // s
+  'controles.investida.puxada': 0.55,
+  'controles.bloqueio.custo': 0.65,
+  'controles.bloqueio.duracao': 2, // s
+  'controles.bloqueio.custoGiro': 0.04,
+  'controles.bloqueio.ataque': 0.35,
+  'controles.bloqueio.defesa': 2.4,
+  'controles.bloqueio.coice': 0.35,
+  'controles.bloqueio.atrito': 2.2,
+  'controles.bloqueio.devolve': 1.35,
+  'controles.bloqueio.perfeitoS': 0.3, // s
+  'controles.bloqueio.perfeitoMult': 2.2,
+  'controles.desvio.custo': 0.45,
+  'controles.desvio.duracao': 1.6, // s
+  'controles.desvio.impulso': 0.35, // m/s
+  'controles.desvio.velocidadeMax': 0.78, // m/s
+  'controles.desvio.afastar': 0.6,
+  'controles.desvio.bordaFracao': 0.72,
+  'controles.desvio.puxadaCentro': 0.55,
+  'controles.desvio.ataque': 0.4,
+  'controles.desvio.defesa': 2,
+  'controles.desvio.coice': 1.1,
+  'controles.desvio.atrito': 0.45,
+  'controles.desvio.giroPonta': 0.5,
+  'controles.cpu.cadencia': 0.35, // s
+  'controles.cpu.alcance': 0.12, // m
+  'controles.cpu.perdendo': 0.85,
+  'controles.cpu.pBloqueio': 0.6,
+  'controles.cpu.erroLeitura': 0.18,
+  'controles.cpu.cedeS': 3, // s
+};
