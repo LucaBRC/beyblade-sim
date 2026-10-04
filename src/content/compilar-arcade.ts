@@ -61,6 +61,14 @@ function handicapDeMassa(dados: Dados): number {
   return g ? resolver(g, 'arcade.status.handicapMassa', dados.tuning) : 0;
 }
 
+/** claude---(balanceamento-v3) toggle `arcade.equilibrio.recuo` e `.inclinacao` (β em [0, 4]): o equilíbrio de massa no choque. Os dois em 0 = ausente no objeto das regras */
+function equilibrioDeMassa(dados: Dados): { recuo: number; inclinacao: number } | null {
+  const e = dados.arcade?.equilibrio;
+  if (!e) return null;
+  const recuo = resolver(e.recuo, 'arcade.equilibrio.recuo', dados.tuning), inclinacao = resolver(e.inclinacao, 'arcade.equilibrio.inclinacao', dados.tuning);
+  return recuo > 0 || inclinacao > 0 ? { recuo, inclinacao } : null;
+}
+
 /** Chaves do tuning: `arcade.choque.forca` (N), `arcade.giro.ar`, `.ponta` e `.pancada`, `arcade.estabilidade.firmeza` (1/s), `arcade.ponta.tracao`, `arcade.jogo.velocidade`.
  * Sem o arquivo ou o campo: neutro. */
 export function compilarArcade(dados: Dados): ArcadeDaBatalha {
@@ -85,6 +93,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       ...(a.atributos && resolver(a.atributos.modelo, 'arcade.atributos.modelo', dados.tuning) >= 0.5 ? { atributosV3: true } : {}), // claude---(atributos-v3)
       ...(modeloDosStatus(dados) > 0 ? { statusModelo: modeloDosStatus(dados) } : {}), // claude---(arcade-status) só ligado: desligado, o objeto é o de antes
       ...(handicapDeMassa(dados) > 0 ? { handicapMassa: handicapDeMassa(dados) } : {}), // claude---(balanceamento-diag) só ligado
+      ...(equilibrioDeMassa(dados) ? { equilibrio: equilibrioDeMassa(dados)! } : {}), // claude---(balanceamento-v3) só ligado
       ...(soPrimeiro(dados) ? { soPrimeiroChoque: true } : {}), // claude---(teto-primeiro-choque) só ligado: desligado, o objeto é o de antes
       corpos: null,
       ...(a.giro?.parede && resolver(a.giro.parede, 'arcade.giro.parede', dados.tuning) >= 0.5 ? { giroParede: true } : {}), // claude---(perda-de-giro) toggle: só entra no objeto ligado
