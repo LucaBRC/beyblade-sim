@@ -28,14 +28,14 @@ describe('scripts dos modelos', () => {
 
 describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
   // claude---(pilha-assento) a altura esperada é a da pilha do content (pilhaDoBey), a mesma que compilarBey usa
-  it('as 5 peças (4 no fundo 4D), na ordem e na altura de compilar-bey.ts, para os 24 beys', async () => { // claude---(integra-modelos) claude---(integra-stl) 24 // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
+  it('as 5 peças (4 no fundo 4D), na ordem e na altura de compilar-bey.ts, para os 27 beys', async () => { // claude---(assets-l1b) // claude---(integra-modelos) claude---(integra-stl) 24 // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
     const dados = await carregarDadosNode();
     const ids = idsDosBeys();
     expect([...ids].sort()).toEqual([
-      'big-bang-pegasis-f-d', 'burn-fireblaze-135ms', 'dark-bull-h145sd', 'dark-wolf-df145fs', 'diablo-nemesis-x-d', 'earth-eagle-145wd',
+      'big-bang-pegasis-f-d', 'burn-fireblaze-135ms', 'dark-bull-h145sd', 'dark-wolf-df145fs', 'diablo-nemesis-x-d', 'earth-eagle-145wd', 'flame-byxis-230wd',
       'flame-libra-t125es', 'flame-sagittario-c145s', 'galaxy-pegasus-w105r2f', 'gravity-destroyer-ad145wd',
       'hades-kerbecs-bd145ds', 'l-drago-destroy-f-s', 'meteo-l-drago-lw105lf', 'ray-unicorno-d125cs', 'rock-aries-ed145b', 'rock-leone-145wb',
-      'rock-scorpio-t125jb', 'rock-zurafa-r145wb', 'sol-blaze-v145as', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
+      'rock-scorpio-t125jb', 'rock-zurafa-r145wb', 'scythe-kronos-t125eds', 'sol-blaze-v145as', 'spiral-lyre-ed145mf', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
       'thermal-lacerta-wa130hf', 'vulcan-horuseus-145d', // claude---(integra-modelos) sol-blaze-v145as
     ]);
     for (const id of ids) {
