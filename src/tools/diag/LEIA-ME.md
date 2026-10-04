@@ -58,4 +58,8 @@ não valem como medida do passo real (medido numa árvore com só `.md` alterado
   (rAF e `performance.now` trocados: 60 fps exatos, quadro a quadro) e esconde os marcadores de contato; `custo.ts` mede a GPU do `Vfx.render`
   alternando look antigo × impacto × impacto com impactos de teste, pela fila. Vite em `--port 5191 --strictPort`; Edge com perfil próprio
   (`edge-impacto`: `folhas/cdp.ts` ganhou o parâmetro `perfil` e só fecha o Edge headless daquele perfil).
-
+- <!-- claude---(diag-fins) --> `fins/` (`npm run medir -- diag:fins -- --estadio lab-padrao --confrontos 0-3 --sementes 50`, depois `npm run diag:fins:relatorio`):
+  por que cada partida acaba e de onde vem a perda de giro, nos 4 beys de referência (10 confrontos, lados alternados, `lab-padrao` e `bb10`), no preset Arcade
+  de hoje (`--fisica`: sem arcade, para comparar). Usa o observador do giro do sim (só lê). Cada comando cabe em 600 s: rode em fatias (`--confrontos a-b`,
+  `--de S --sementes N`); as fatias vão para `D:\beyblade\renders\diag-fins\partes\` com o carimbo do commit, e `juntar.ts` recusa fatias de commits
+  diferentes. Saída: `relatorio.md` (tabelas) e `dados.json`. Spec: `docs/superpowers/specs/2026-10-04-gameplay-v2-design.md` §3.1.

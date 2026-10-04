@@ -132,6 +132,11 @@ depois do solver, dos `ContatoImpulso` resolvidos e do jn acumulado; não toca o
 Contato novo ou ponto novo no solver: dar o rótulo (par e materiais) no `rotulos[índice do contato]` (em `contatos-passo.ts`;
 um fato por ponto ativo do manifold).
 
+Observador do giro (`observador-giro.ts`, <!-- claude---(diag-fins) -->): opcional, `Mundo.observador`, nulo por padrão. O passo o chama em quatro pontos
+(`pre`: contatos coletados, antes do solver; `contato`: um por ponto resolvido, com o giro bruto que o solver deu a cada corpo e o que a devolução
+das regras de giro mudou; etapas `contatos`, `dano` e `fim`). Só lê: o estado, o resultado e o hash são os mesmos ligado ou desligado
+(`tests/tools/diag-fins.test.ts`, em arcade e em física pura). A devolução roda ponto a ponto, na mesma ordem. Usado por `src/tools/diag/fins/`.
+
 ## Como estender
 
 - **Ponta de forma nova:** `src/sim/tips/` (ver o LEIA-ME de lá). A forma entra no tipo `FormaPonta` (`bey-spec.ts`, contrato)
