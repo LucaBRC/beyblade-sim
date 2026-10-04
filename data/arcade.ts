@@ -50,6 +50,11 @@ export default {
     // p50): 0,25 m/s sem; 0,09 com 0,5; 0,006 com 1; 0,001 com 1,5 (os dois estacionam no centro). As pontas de
     // ataque sozinhas até andam mais em pé (Storm 0–3 s: 0,68 → 0,84 m/s com 1,5); o stamina para. A tração não compensa.
     firmeza: faixa(0, 6, fonte('design', 'arcade: o bey inclina e balança menos (pedido dele em 03-10-2026)', 'medida: p50 da inclinação aos 1 s, 9° sem, 6° com 0,5, 2° com 1,5; a batalha para acima de 1')),
+    // claude---(firmeza-eixo) Quanto o eixo do bey vai para a direção do giro (L), 1/s: tira o cambaleio rápido (o eixo
+    // rodando em volta do L a ~135 Hz, a borda da ponta plana rolando). O L e o giro ficam; a energia só cai. Medido
+    // (Storm 105RF e Galaxy W105R2F, 6 sementes, giro > 350 rad/s): ângulo eixo × L p50 3,2° / 4,1° sem; 0,3° / 0,2° com
+    // 30; 0,1° / 0,1° com 100; 0,0° / 0,1° com 300. Pedido dele (04-10-2026): "os dois pegasus cambaleiam".
+    amortecimento: faixa(0, 300, fonte('design', 'arcade: o bey não cambaleia (pedido dele em 04-10-2026)', 'medida: ângulo eixo × L p50 3,2° → 0,1° com 100 (Storm 105RF, BB-10)')),
   },
   ponta: {
     // Quanto a ponta agarra o chão para andar (multiplica o atrito de translação da ponta; o atrito de giro dela fica).

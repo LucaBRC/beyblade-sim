@@ -44,6 +44,7 @@
       "giroPonta": 0.6,
       "giroPancada": 0.6,
       "firmeza": 3,
+      "amortecimento": 100,
       "tracaoPonta": 1,
       "hp": 1,
       "danoEscala": 500,
@@ -69,83 +70,83 @@
   "hashes": [
     {
       "tick": 1000,
-      "hash": "28059441"
+      "hash": "8e02b8c9"
     },
     {
       "tick": 2000,
-      "hash": "42a0f0ea"
+      "hash": "4dcc1643"
     },
     {
       "tick": 3000,
-      "hash": "72c8f7c6"
+      "hash": "3f65b007"
     },
     {
       "tick": 4000,
-      "hash": "411e59bd"
+      "hash": "455cb039"
     },
     {
       "tick": 5000,
-      "hash": "1a0d5c4e"
+      "hash": "75e9adb4"
     },
     {
       "tick": 6000,
-      "hash": "0558f718"
+      "hash": "683d4c7f"
     },
     {
       "tick": 7000,
-      "hash": "ae69c854"
+      "hash": "a458d52f"
     },
     {
       "tick": 8000,
-      "hash": "919966ad"
+      "hash": "70f07312"
     },
     {
       "tick": 9000,
-      "hash": "76d6d18e"
+      "hash": "e2651aa8"
     },
     {
       "tick": 10000,
-      "hash": "5806427a"
+      "hash": "064086b1"
     },
     {
       "tick": 11000,
-      "hash": "050afc9a"
+      "hash": "4a898488"
     },
     {
       "tick": 12000,
-      "hash": "de3e7cef"
+      "hash": "cdfc2401"
     },
     {
       "tick": 13000,
-      "hash": "1c97838d"
+      "hash": "59971eac"
     },
     {
       "tick": 14000,
-      "hash": "dca6428a"
+      "hash": "977afadb"
     },
     {
       "tick": 15000,
-      "hash": "8d1728e3"
+      "hash": "86b9150b"
     },
     {
       "tick": 16000,
-      "hash": "448dac0c"
+      "hash": "74a79328"
     },
     {
       "tick": 17000,
-      "hash": "dc441243"
+      "hash": "ea1d107f"
     },
     {
       "tick": 18000,
-      "hash": "b951d46a"
+      "hash": "476dba2f"
     },
     {
       "tick": 19000,
-      "hash": "11e38064"
+      "hash": "950fc0ff"
     },
     {
       "tick": 20000,
-      "hash": "39d127be"
+      "hash": "22caa3de"
     }
   ]
 }

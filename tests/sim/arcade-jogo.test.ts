@@ -68,7 +68,7 @@ describe('modo Arcade: dano assimétrico no choque', () => {
       return hashMundo(m);
     };
     expect(hash({ ...base, regras: { ...base.regras, hp: null, danoEscala: null, danoTeto: null, danoRampa: null, atracao: null, corpos: null } }))
-      .toBe(hash({ ...base, regras: { ...SEM_ARCADE, forcaChoque: base.regras.forcaChoque, giroPonta: base.regras.giroPonta, giroPancada: base.regras.giroPancada, firmeza: base.regras.firmeza, tracaoPonta: base.regras.tracaoPonta } }));
+      .toBe(hash({ ...base, regras: { ...SEM_ARCADE, forcaChoque: base.regras.forcaChoque, giroPonta: base.regras.giroPonta, giroPancada: base.regras.giroPancada, firmeza: base.regras.firmeza, amortecimento: base.regras.amortecimento, tracaoPonta: base.regras.tracaoPonta } })); // claude---(firmeza-eixo) amortecimento
   });
 
   it('rampa: o 1º choque não tira giro extra', () => {

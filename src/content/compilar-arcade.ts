@@ -31,6 +31,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       giroPonta: a.giro?.ponta ? resolver(a.giro.ponta, 'arcade.giro.ponta', dados.tuning) : null,
       giroPancada: a.giro?.pancada ? resolver(a.giro.pancada, 'arcade.giro.pancada', dados.tuning) : null,
       firmeza: a.estabilidade ? resolver(a.estabilidade.firmeza, 'arcade.estabilidade.firmeza', dados.tuning) : null, // claude---(arcade-feel)
+      amortecimento: a.estabilidade?.amortecimento ? resolver(a.estabilidade.amortecimento, 'arcade.estabilidade.amortecimento', dados.tuning) : null, // claude---(firmeza-eixo)
       tracaoPonta: a.ponta ? resolver(a.ponta.tracao, 'arcade.ponta.tracao', dados.tuning) : null, // claude---(arcade-feel)
       // claude---(arcade-regras) o modo Arcade: hp, dano, atração; os atributos por bey entram por rodada (atributos-rodada.ts)
       hp: a.vida ? resolver(a.vida.hp, 'arcade.vida.hp', dados.tuning) : null,
