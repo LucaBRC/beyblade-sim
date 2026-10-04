@@ -35,8 +35,8 @@ function folga(id: string, a: PecaDaPilha, b: PecaDaPilha, k: number): number {
 const HR_DA_MONTAGEM: Record<string, number> = { 'diablo-nemesis-x-d': -1.89, 'l-drago-destroy-f-s': -2.13, 'phantom-orion-b-d': 0.122, 'variares-d-d': -2.237 }; // claude---(integra-assets) Phantom: hR 17,039 (aproximação, ver o bey)
 
 describe('pilha por assento: beys reais', () => {
-  it('as 187 geometrias têm perfil gerado', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-    expect(dados.geometrias.size).toBe(187);
+  it('as 193 geometrias têm perfil gerado', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
+    expect(dados.geometrias.size).toBe(193); // claude---(modos-assets) +6 rodas na pose do 2º modo
     for (const g of dados.geometrias.values()) expect(g.perfil, g.id).toBeDefined();
   });
 

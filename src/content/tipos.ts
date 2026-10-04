@@ -84,6 +84,9 @@ export interface ModoBey {
   readonly frameLivre?: Valor;
   /** claude---(integra-stl) frame girado no eixo (L-Drago Destroy no Absorção), rad no sentido de θ do contorno; múltiplo de 2π/n */
   readonly giroDaRoda?: Valor;
+  /** claude---(modos-assets) frame em outra pose (virado, girado sobre o core, trocado): a malha da roda neste modo, id de data/geometria.
+   *  A massa e a pilha (clear wheel e face sobre o core) são as da peça; inércia, contorno e raio vêm desta malha. */
+  readonly geometriaDaRoda?: string;
 }
 
 /** Tornado Ridge: crista anelar em ressalto, subida curta por dentro e descida longa por fora (ver crista.ts). */

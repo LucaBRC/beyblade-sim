@@ -44,7 +44,11 @@ export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
   };
   const tip = peca(dados.tips, bey.pecas.tip);
   const track = bey.pecas.track !== undefined ? peca(dados.tracks, bey.pecas.track) : null; // claude---(sistema-4d)
-  const mw = peca(dados.metalWheels, bey.pecas.metalWheel);
+  const base = peca(dados.metalWheels, bey.pecas.metalWheel);
+  // claude---(modos-assets) o modo pode pôr a roda em outra pose: mesma peça e massa, outra malha
+  const geoModo = m?.geometriaDaRoda !== undefined ? dados.geometrias.get(m.geometriaDaRoda) : undefined;
+  if (m?.geometriaDaRoda !== undefined && !geoModo) throw new Error(`bey '${id}', modo '${m.id}': geometria '${m.geometriaDaRoda}' não existe`);
+  const mw = geoModo && m?.geometriaDaRoda !== undefined ? { p: { ...base.p, geometria: m.geometriaDaRoda }, geo: geoModo } : base;
   const cw = peca(dados.clearWheels, bey.pecas.clearWheel);
   const face = peca(dados.faces, bey.pecas.face);
 
@@ -58,8 +62,8 @@ export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
     ...(bey.faceSobARoda ? { face: resolver(bey.faceSobARoda, `${bey.id}.faceSobARoda`, tuning) } : {}),
   };
   const dy = pilhaDasGeometrias(hR, {
-    ponta: tip.geo, roda: mw.geo, clearWheel: cw.geo, face: face.geo, ...(track ? { track: track.geo } : {}),
-  }, sob, fixos); // claude---(integra-assets)
+    ponta: tip.geo, roda: base.geo, clearWheel: cw.geo, face: face.geo, ...(track ? { track: track.geo } : {}),
+  }, sob, fixos); // claude---(integra-assets) claude---(modos-assets) a pilha é a da pose de fábrica: clear wheel e face apoiam no core, que o modo não mexe
   const partes = [
     contribuicao(tip.p.massa, tip.geo, dy.ponta),
     ...(track ? [contribuicao(track.p.massa, track.geo, dy.track as number)] : []),

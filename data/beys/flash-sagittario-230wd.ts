@@ -18,4 +18,9 @@ export default bey({
     'o cubo da roda é fechado: o assento por varredura erraria; a posição vem da montagem')),
   alturaDaRoda: faixaMm(24.541, 24.781, fonte('stl', 'montagem do STL do dono (acervo/modelagem/flash-sagittario-230wd/medidas-montagem.json)',
     'fundo do core (r ≥ 16 mm) a 24,661 mm do fundo da ponta; o frame começa em 27,66; a faixa é ±0,12')),
+  // claude---(modos-assets) Stamina e Ataque (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Flash): o frame girado 90° sobre o core, alinhado a ele (contorno alongado)
+  modos: [
+    { id: 'stamina', nome: 'Stamina' },
+    { id: 'ataque', nome: 'Ataque', geometriaDaRoda: 'mw-flash-ataque' },
+  ],
 });

@@ -11,4 +11,10 @@ export default bey({
   pecas: { face: 'uranus', clearWheel: 'uranus', metalWheel: 'duo', track: '230', tip: 'wd' },
   alturaDaRoda: faixaMm(22.215, 22.455, fonte('stl', 'montagem do STL do dono (acervo/modelagem/duo-uranus-230wd/ficha.json, hR_mm)',
     'fundo do core (r ≥ 16 mm) a 22,335 mm do fundo da ponta; o frame começa em 25,36; a faixa é ±0,12')),
+  // claude---(modos-assets) Stamina e Ataque (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Duo): o frame girado 90° sobre o core, a roda descentrada. Horário e anti-horário
+  // dão a mesma roda espelhada; entra o +90° (mw-duo--giro-mais90)
+  modos: [
+    { id: 'stamina', nome: 'Stamina' },
+    { id: 'ataque', nome: 'Ataque', geometriaDaRoda: 'mw-duo-ataque' },
+  ],
 });

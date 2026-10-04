@@ -21,6 +21,8 @@ export const MASSA_ASSETS: Record<string, number> = {
   'fo-dragonis': 1.0, 'cw-dragonis': 2.9, 'mw-omega': 37.8, 'tr-85': 0.86, 'bo-xf': 0.68,
   'fo-anubius': 1.0, 'cw-anubius': 2.9, 'mw-mercury': 29.0,
   'mw-wing': 45.1, 'tr-90': 0.9, 'bo-wf': 0.6,
+  // claude---(modos-assets) a roda na pose do 2º modo: a mesma peça, a mesma massa
+  'mw-kreis-ataque': 42.9, 'mw-flash-ataque': 45.6, 'mw-phantom-ataque': 42.8, 'mw-duo-ataque': 42.3, 'mw-death-defesa': 43.6, 'mw-omega-barrage': 37.8,
 };
 
 /** Teto de densidade (g/cm³) só destas peças (o padrão é 7,5 no metal e 1,6 no plástico). */
@@ -44,6 +46,9 @@ export const TETO_DENSIDADE_ASSETS: Record<string, number> = {
   // aproximação: medido 8,06 g/cm³ (43,6 g em 5,410 cm³), teto 7,5. A roda Death do STL do dono (frame + core) mede 15 a 20% acima do zinco (ficha.json,
   // "densidade da roda ~8,1 g/cm3"); o sim usa a massa da Fandom e só a forma, que é a da peça
   'mw-death': 8.1,
+  // claude---(modos-assets) as poses do 2º modo têm o mesmo problema das de fábrica: Flash 7,61 (45,6 g em 5,995 cm³), Death 8,13 (43,6 g em 5,361 cm³).
+  // O Phantom no Ataque é o STL do dono (sem a abertura do dump): 7,98 (42,8 g em 5,362 cm³); o sim usa a massa da Fandom e só a forma
+  'mw-flash-ataque': 7.7, 'mw-death-defesa': 8.2, 'mw-phantom-ataque': 8.0,
 };
 
 /** Piso de densidade (g/cm³) só destas peças (o padrão é 4,5 no metal e 0,7 no plástico). */
@@ -60,4 +65,7 @@ export const TOLERANCIA_CENTRO_ASSETS: Record<string, number> = {
   // aproximação: centroide da roda Lightning em (0,75; −1,30) mm, 1,5 mm do eixo, arredondado para 0 no jogo. A casca fina do STL do dono não é
   // simétrica (a roda tem 6 saliências, 3 cobertas pela ring); o compilar-bey.ts trata o bey como corpo de revolução e ignora o desvio horizontal
   'mw-lightning': 1.4e-3,
+  // claude---(modos-assets) aproximação: no Ataque do Duo o frame girado 90° deixa a roda descentrada (Fandom: "heavily unbalanced, lopsided"),
+  // centroide em (0,48; −0,34) mm; o compilar-bey.ts trata o bey como corpo de revolução e ignora o desvio horizontal
+  'mw-duo-ataque': 0.6e-3,
 };
