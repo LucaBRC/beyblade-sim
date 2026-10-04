@@ -1,0 +1,16 @@
+// claude---(integra-assets)
+import { estadio, faixaMm, fonte, num } from '../../src/content/autoria.ts';
+import { CONTATO_BB10 } from './bb10.ts';
+
+// Estádio modular do ikpoo (STL de impressão 3D: o Beystadium Attack Type em hexágono, 3 paredes e 3 saídas), do acervo do dono
+// (acervo/modelagem/estadio-ikpoo-modular: ficha.json, relatório). Parede interna r 154,5 mm, saídas de 15 cm, degrau do piso em r 124,75 mm
+// (3,31 mm; o análogo da Tornado Ridge, já no mapa), rampa média de 4,4°. A variante com a peça X (alturas-com-x.json) não entrou.
+export default estadio({
+  id: 'estadio-ikpoo-modular',
+  nome: 'Estádio modular (ikpoo)',
+  alturas: 'estadio-ikpoo-modular',
+  escala: num(1.0, fonte('stl', 'acervo/modelagem/estadio-ikpoo-modular/ficha.json', 'mapa de altura em mm reais, a grade do STL do dono (1 mm)')),
+  margemFora: faixaMm(2.8, 10, fonte('design', 'a mesma margem do BB-10: arcade, além da parede até contar como fora', 'a regra real é o bey sair do estádio')),
+  // o piso é de plástico (ABS do brinquedo, impresso em 3D neste modelo): o contato "plástico" do BB-10, sem relevo extra (o degrau já está no mapa)
+  contato: CONTATO_BB10,
+});

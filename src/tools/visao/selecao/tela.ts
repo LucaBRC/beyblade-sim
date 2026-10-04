@@ -37,7 +37,7 @@ export interface LigacaoSelecao {
   fechar(): void;
 }
 
-const COLUNAS = 6;
+const COLUNAS = 8; // claude---(selecao-46) igual ao repeat(8,1fr) da .grade
 
 export class TelaSelecao {
   readonly raiz: HTMLDivElement;

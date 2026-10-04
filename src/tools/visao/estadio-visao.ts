@@ -30,10 +30,10 @@ export interface EstadioVisao {
 }
 
 export function montarEstadio(modo: ModoEstadio, dados: Dados, v: ValoresLab): EstadioVisao {
-  if (modo === 'bb10') {
-    const ctx = criarContexto(dados);
+  if (modo === 'bb10' || dados.estadios.has(modo)) { // claude---(integra-assets) estádios de grade do acervo: o mesmo caminho do BB-10
+    const ctx = criarContexto(dados, modo);
     const mesa = ctx.mesa ? [malhaMesa(ctx.mesa)] : []; // claude---(pos-rodada) a mesa de madeira em volta
-    return { ctx, malhas: [malhaEstadio(compilarEstadio('bb10', dados), 2, mesa.length > 0), ...mesa], raio: ctx.arena.raioFora, rotulo: 'BB-10' };
+    return { ctx, malhas: [malhaEstadio(compilarEstadio(modo, dados), 2, mesa.length > 0), ...mesa], raio: ctx.arena.raioFora, rotulo: modo === 'bb10' ? 'BB-10' : dados.estadios.get(modo)!.nome };
   }
   // claude---(arenas-codex) As outras arenas usam seu dado original e o tuning, sem os sliders.
   const base = dados.laboratorios.get(modo);

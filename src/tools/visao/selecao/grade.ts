@@ -81,7 +81,7 @@ export class Grade {
 
   private cartaoAleatorio(): HTMLDivElement {
     const c = el('div', 'card aleatorio');
-    c.innerHTML = '<div>ALEATÓRIO<div style="font-size:30px;margin:6px 0">?</div><kbd>Q</kbd> 1P · <kbd>P</kbd> 2P</div>';
+    c.innerHTML = '<div>ALEATÓRIO<div style="font-size:22px;margin:2px 0">?</div><kbd>Q</kbd> 1P · <kbd>P</kbd> 2P</div>';
     this.ligar(c, ALEATORIO);
     return c;
   }

@@ -57,6 +57,29 @@ PALETA = {
         "fo-pegasus-iii": {"cor": (0.07, 0.22, 0.72)},
         "bo-f-d": {"cor": (0.10, 0.50, 0.78)},
     },
+    # claude---(assets-l1b) Scythe Kronos, Spiral Lyre e Flame Byxis. Fotos: searchbeyblade/lote-3/scythe-kronos-t125eds (cima-1),
+    # lote-4/spiral-lyre (cima-1, lado-1, pecas-1) e lote-2/flame-byxis-230wd (perspectiva-1, lado-1, pecas-1). As de anime não valem.
+    "scythe-kronos-t125eds": {  # cima-1: roda de zinco cinza-chumbo fosco, clear wheel violeta fumê translúcida, face dourada
+        "mw-scythe": {"cor": (0.60, 0.61, 0.65), "rug": 0.38},
+        "cw-kronos": {"cor": (0.36, 0.26, 0.66), "transl": True},
+        "fo-kronos": {"cor": (0.90, 0.64, 0.10)},
+        "tr-t125": {"cor": (0.10, 0.10, 0.12)},  # track e ponta escuros (cima-1: cinza-chumbo quase preto)
+        "bo-eds": {"cor": (0.18, 0.18, 0.20)},
+    },
+    "spiral-lyre-ed145mf": {  # cima-1, lado-1: roda cromada, clear wheel preta translúcida, face cinza-prata com a lira preta
+        "mw-spiral": {"cor": (0.82, 0.84, 0.87), "rug": 0.12},
+        "cw-lyre": {"cor": (0.03, 0.035, 0.04), "transl": True},
+        "fo-lyre": {"cor": (0.66, 0.67, 0.68)},
+        "tr-ed145": {"cor": (0.06, 0.06, 0.07)},  # track preto (hasbro-1, pecas-1)
+        "bo-mf": {"cor": (0.62, 0.63, 0.65)},  # metal flat
+    },
+    "flame-byxis-230wd": {  # perspectiva-1, lado-1: roda cromada, clear wheel verde translúcida, face magenta, track 230 magenta
+        "mw-flame": {"cor": (0.80, 0.82, 0.85), "rug": 0.12},
+        "cw-byxis": {"cor": (0.18, 0.85, 0.50), "transl": True},
+        "fo-byxis": {"cor": (0.78, 0.12, 0.72), "transl": True},
+        "tr-230": {"cor": (0.55, 0.04, 0.50)},
+        "bo-wd": {"cor": (0.12, 0.12, 0.14)},
+    },
     # Meteo: ele confirmou o branco opaco e as cores do jogo (A). Libra: sem fonte para T125/ES, fica a A.
 }
 
