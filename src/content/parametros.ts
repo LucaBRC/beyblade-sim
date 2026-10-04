@@ -10,7 +10,7 @@ import { compilarArena } from './compilar-arena.ts';
 import { compilarMesa } from './compilar-mesa.ts'; // claude---(pos-rodada)
 import { compilarBey } from './compilar-bey.ts';
 import { compilarLancador } from './compilar-lancador.ts';
-import { compilarArcade, compilarParamsAtributos } from './compilar-arcade.ts'; // claude---(arcade-choque) claude---(arcade-regras)
+import { compilarArcade, compilarParamsAtributos, oficinaLigada } from './compilar-arcade.ts'; // claude---(arcade-choque) claude---(arcade-regras) claude---(oficina-tela) oficinaLigada
 import { compilarControles } from './compilar-controles.ts'; // claude---(controles-manuais)
 import { compilarMateriais } from './compilar-materiais.ts';
 import { compilarEstadioLab } from './compilar-lab.ts'; // claude---(arena-lab)
@@ -71,7 +71,7 @@ function efetivosDasCompilacoes(dados: Dados): Map<string, number> {
     // pela compilação com ele ligado, a que o resolve quando o botão vira
     const cm = dados.fisica?.contatoMacio;
     if (dados.fisica && cm && !cm.ligado) compilarMateriais({ ...dados, fisica: { ...dados.fisica, contatoMacio: { ...cm, ligado: true } } });
-    if (dados.arcade) { compilarLancador(dados); compilarArcade(dados); compilarParamsAtributos(dados); } compilarControles(dados); // // claude---(arcade-choque) claude---(arcade-regras)
+    if (dados.arcade) { compilarLancador(dados); compilarArcade(dados); compilarParamsAtributos(dados); oficinaLigada(dados); } compilarControles(dados); // // claude---(arcade-choque) claude---(arcade-regras) claude---(oficina-tela) o toggle da Oficina
   } finally { observarResolucoes(null); }
   return vistos;
 }
