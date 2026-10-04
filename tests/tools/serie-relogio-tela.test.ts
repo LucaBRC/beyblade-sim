@@ -56,7 +56,8 @@ describe('o relógio na rodada ao vivo', () => {
     const sem = criarContexto(dados), com = criarContexto(comTuning({ 'arcade.partida.relogioS': 1 }));
     const a = novaRodada(sem, P, L, 4), b = novaRodada(com, P, L, 4);
     for (let i = 0; i < 1500; i++) { avancar(a, sem); avancar(b, com); }
-    expect(b.mundo.corpos.map((c) => [c.pos, c.vel, c.omega])).toEqual(a.mundo.corpos.map((c) => [c.pos, c.vel, c.omega]));
+    expect(b.mundo.corpos.map((c) => [c.p, c.v, c.q, c.L])).toEqual(a.mundo.corpos.map((c) => [c.p, c.v, c.q, c.L]));
+    expect(a.mundo.corpos[0]!.L).not.toEqual({ x: 0, y: 0, z: 0 }); // o teste compara de verdade
   });
 });
 
