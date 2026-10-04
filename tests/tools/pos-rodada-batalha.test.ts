@@ -19,9 +19,7 @@ const [A, B] = ['big-bang-pegasis-f-d', 'burn-fireblaze-135ms'];
 // claude---(firmeza-eixo) com o amortecedor do eixo e os atributos na batalha ao vivo, a 2 virou sleep-out; varrendo 1–90, os
 // ring-outs são 38 e 52 (o par é stamina × ataque: quase tudo acaba em sleep-out). A 38 registra ring-out mas o perdedor
 // termina a 6 mm do centro: achado anotado, fica a 52
-// claude---(cambaleio-folga) com a folga de 1° no amortecedor, a 52 virou sleep-out; varrendo 1–60, os ring-outs são 20, 51, 54 e 60
-// (a 54 tem 2 "saiu"): a 20 mantém o perdedor dormindo a 0,379 m do centro, na altura da mesa. A 1 segue sleep-out
-const RING_OUT = 20, SLEEP_OUT = 1;
+const RING_OUT = 52, SLEEP_OUT = 1;
 
 function ateOFim(c: Contexto, semente: number): Rodada {
   const r = novaRodada(c, A, B, semente);
