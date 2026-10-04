@@ -66,7 +66,7 @@ export class TelaLancamento {
       linha.raiz.addEventListener('pointerdown', (e) => { e.preventDefault(); this.travar(humanos[k]!); });
       return { lado, guia, linha, t: k === 1 ? FASE_DO_SEGUNDO : 0, pos: 0, travada: null };
     });
-    this.p = { r, ctx, lancador, ids, cpu, humanos };
+    this.p = { r, ctx, lancador, ids, cpu: [cpu[0], cpu[1]], humanos }; // cópia: a tecla Y muda o array do 1P/2P com a barra aberta, e a força da CPU não pode mudar
     this.decorrido = 0;
     this.frase.innerHTML = dois ? '1P <kbd>ESPAÇO</kbd> · 2P <kbd>NUM 0</kbd> ou <kbd>ENTER</kbd>' : 'Toque <kbd>ESPAÇO</kbd> uma vez para lançar';
     this.raiz.replaceChildren(...humanos.map((h) => h.linha.raiz), this.frase);
