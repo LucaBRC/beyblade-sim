@@ -6,7 +6,7 @@ import type { Dados } from '../../content/carregar.ts';
 import { resolver } from '../../content/carregar.ts';
 import { compilarArena } from '../../content/compilar-arena.ts';
 import { compilarBey } from '../../content/compilar-bey.ts';
-import { compilarArcade, comArcade, ARCADE_NEUTRO } from '../../content/compilar-arcade.ts'; // claude---(arcade-choque)
+import { compilarArcade, comArcade } from '../../content/compilar-arcade.ts'; // claude---(arcade-choque)
 import type { ArcadeDaBatalha } from '../../content/compilar-arcade.ts'; // claude---(janela-arcade)
 import { arcadeDaRodada } from '../../content/atributos-rodada.ts'; // claude---(firmeza-eixo)
 import type { AjusteAtributos } from '../../content/ajuste-atributos.ts'; // claude---(painel-j)
@@ -100,8 +100,8 @@ export function novaRodada(
   const specs: [BeySpec, BeySpec] = [comArcade(compilarBey(vermelho, ctx.dados, modos[0]), arcade, 0), comArcade(compilarBey(azul, ctx.dados, modos[1]), arcade, 1)]; // claude---(firmeza-eixo) o ar de cada lado com o STA dele
   const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras, ...(ctx.mesa ? { posRodada: { mesa: ctx.mesa } } : {}) }); // claude---(vfx) claude---(pos-rodada)
   const prng = criarPrng(semente);
-  // claude---(lancamento-forca) a força de cada lado (toggle arcade.lancador.ligado; desligado = [1, 1], os comandos de antes); a física pura (ARCADE_NEUTRO) não tem
-  for (const c of comandosDeLancamento(specs, ctx.omegaLancador, forcasDaRodada(ctx.dados, arcade !== ARCADE_NEUTRO, [vermelho, azul], semente, cpu), prng)) enfileirar(mundo, c);
+  // claude---(lancamento-forca) a força de cada lado (`arcade.lancador`, toggle em teste: ausente = [1, 1], os comandos de antes; a física pura e o Realista não têm)
+  for (const c of comandosDeLancamento(specs, ctx.omegaLancador, forcasDaRodada(ctx.dados, arcade.lancador, [vermelho, azul], semente, cpu), prng)) enfileirar(mundo, c);
   const controle = cpu ? criarControlador(ctx.dados, arcade.regras, semente, cpu, cpuExplicita, golpes) : null; // claude---(controles-manuais) null fora do modo Arcade
   return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade, ...(controle ? { controle } : {}) }; // claude---(vfx) claude---(arcade-feel)
 }

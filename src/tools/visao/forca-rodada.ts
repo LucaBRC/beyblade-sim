@@ -4,7 +4,7 @@
 // lado que a CPU não joga) usa `arcade.lancador.forcaJogador` até a tela do mini-jogo existir; a CPU escolhe pelo tipo do bey e pelo nível
 // (src/game/cpu-lancamento.ts). Os comandos entram no replay, que então reproduz a partida sem saber da força.
 
-import { compilarForca } from '../../content/compilar-lancador.ts';
+import type { ForcaDoLancamento } from '../../content/compilar-lancador.ts';
 import { resolver } from '../../content/carregar.ts';
 import type { Dados } from '../../content/carregar.ts';
 import { criarPrng, proximo } from '../../core/prng.ts';
@@ -14,11 +14,10 @@ import type { BeySpec } from '../../sim/bey-spec.ts';
 import type { Comando } from '../../sim/comandos.ts';
 import { comForca, lancamento, perturbar } from '../bancada/lancamentos.ts';
 
-/** a força de cada lado: [1, 1] com o toggle desligado. `cpu`: que lados a CPU joga (ausente = nenhum). O sorteio da CPU sai de um PRNG
+/** a força de cada lado: [1, 1] sem `f` (`arcade.lancador` da rodada). `cpu`: que lados a CPU joga (ausente = nenhum). O sorteio da CPU sai de um PRNG
  * próprio (`semente` + constante): nunca consome o da rodada, então ligar a força não muda a mira sorteada. */
-export function forcasDaRodada(dados: Dados, ligada: boolean, ids: readonly [string, string], semente: number, cpu?: readonly [boolean, boolean]): readonly [number, number] {
-  const f = compilarForca(dados);
-  if (!ligada || !f.ligado) return [1, 1];
+export function forcasDaRodada(dados: Dados, f: ForcaDoLancamento | undefined, ids: readonly [string, string], semente: number, cpu?: readonly [boolean, boolean]): readonly [number, number] {
+  if (!f?.ligado) return [1, 1]; // sem a força na camada arcade da rodada (desligada, Realista ou física pura)
   const prng = criarPrng(semente + 4177);
   const nivel = dados.controles ? resolver(dados.controles.cpu.nivel, 'controles.cpu.nivel', dados.tuning) : 0;
   const lado = (i: 0 | 1): number => {

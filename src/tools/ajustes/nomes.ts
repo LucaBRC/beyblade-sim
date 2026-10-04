@@ -18,7 +18,7 @@ const SEGMENTOS: Readonly<Record<string, string>> = {
   pontosRingOut: 'pontos por ring out', pontosSleepOut: 'pontos por sleep out', deslizamentoMinimoMs: 'deslizamento mínimo',
   forcaEstadio: 'força no estádio', impulsoBeyBey: 'impulso bey × bey', medio: 'médio', fortissimo: 'fortíssimo',
   plastico: 'plástico', imaCentro: 'ímã do centro', ligado: 'ligado (0 desliga, 1 liga)', aceleracao: 'aceleração na parede', inicio: 'início (fração do raio)', // claude---(ima-centro)
-  lancador: 'lançador', forcaMin: 'puxão mais fraco', forcaMax: 'puxão mais forte', forcaJogador: 'força do jogador', lancadorRpm: 'rpm do lançador',
+  lancador: 'lançador', forcaMin: 'puxão mais fraco', forcaMax: 'puxão mais forte', forcaJogador: 'força do jogador', /* claude---(lancamento-forca) */ lancadorRpm: 'rpm do lançador',
 };
 
 const DESCRICOES: Readonly<Record<string, string>> = {

@@ -40,7 +40,7 @@ if (process.argv[2] === 'filho') {
     const [a, b] = s % 2 === 0 ? [b0, a0] : [a0, b0], semente = s * 7919, ctx = criarContexto(dados, 'bb10');
     const r = novaRodada(ctx, a, b, semente, compilarArcade(dados), [], undefined, c.cpu ? [true, true] : undefined, false);
     while (!r.resultado && r.mundo.tick < TETO_S / DT) avancar(r, ctx);
-    const forcas = forcasDaRodada(dados, true, [a, b], semente, c.cpu ? [true, true] : undefined); // as mesmas que a rodada usou
+    const forcas = forcasDaRodada(dados, compilarArcade(dados).lancador, [a, b], semente, c.cpu ? [true, true] : undefined); // as mesmas que a rodada usou
     const res = r.resultado;
     saida.push({ config: c.nome, a, b, semente, fim: res ? res.finalizacao : 'teto', vencedor: res?.vencedor ?? null, duracao: res ? res.tick * DT : TETO_S, forcas });
   }
