@@ -2,6 +2,7 @@
 // X:D (Xtreme Drive), fundo 4D: ponta e track numa peça só.
 // Três pontas de plástico: Extreme Flat (XF), Sharp/Spike (S) e Stealth Semi-Defense (S²D) (Fandom, Performance Tip -
 // X Drive; Beywiki, Diablo_Nemesis_X:D). A malha BO_X_D está em XF: anel plano embaixo e a S recolhida no furo do meio.
+// claude---(integra-stl) a geometria agora é a do STL do dono (bo-x-d--plastico.stl), também em XF (anel r 1,72–2,77 mm)
 import { faixa, faixaMm, faixaRpm, fonte, g, mm, tip } from '../../../src/content/autoria.ts';
 
 const atrito = faixa(0.10, 0.45, fonte('literatura', 'POM × PA; ABS × aço'));
@@ -32,6 +33,7 @@ export default tip({
   geometria: 'bo-x-d',
   ...xf,
   fundo4d: {
+    // claude---(integra-stl) conferido na malha do STL do dono (bo-x-d--plastico.stl): até y 3 o raio vai a 4,19 mm; de 3 a 4 mm, 7,08–8,09
     contornoAcimaDe: mm(3.0, fonte('dump-3ds', 'BO_X_D', 'o perfil da ponta vai até r 3,5 mm (y 2,46); o corpo largo começa em y 3,49 (r 7,3)')),
   },
   variantes: {

@@ -65,6 +65,7 @@ export const esquemaBey: z.ZodType<Bey> = z.strictObject({
   sentido: z.enum(['direita', 'esquerda']), tipo: z.enum(TIPOS_BEY), fonteTipo: esquemaFonte, // claude---(janela-arcade)
   pecas: z.strictObject({ face: texto, clearWheel: texto, metalWheel: texto, track: texto.optional(), tip: texto }), // claude---(sistema-4d) sem track: fundo 4D
   alturaDaRoda: esquemaValor,
+  clearWheelSobARoda: esquemaValor.optional(), // claude---(integra-stl)
   modos: esquemaModos(esquemaValor), // claude---(sistema-4d) esquema-modos.ts
 });
 

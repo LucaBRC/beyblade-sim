@@ -22,9 +22,8 @@ const TOL_FUNDO = 0.01 * MM;
  */
 const TOL_FUNDO_PECA: Record<string, number> = {
   'mw-cosmic': 0.46 * MM, // aproximação: medido 0,453 mm (mw-cosmic-frame −1,082 contra −1,534 da MW_Cosmic_m)
-  'mw-diablo': 0.11 * MM, // aproximação: medido 0,101 mm (mw-diablo-frame −2,729 contra −2,830 da MW_Diablo)
   'cw-pegasus-iii': 0.04 * MM, // aproximação: medido 0,032 mm (0,053 contra 0,021 da CW_Pegasis3)
-  'cw-nemesis': 0.04 * MM, // aproximação: medido 0,030 mm (0,061 contra 0,031 da CW_Nemesis)
+  // claude---(integra-stl) o Diablo do STL do dono (glb e física das mesmas malhas) não precisa mais de exceção
 };
 
 describe('glb: leitura e escrita', () => {

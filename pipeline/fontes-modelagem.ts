@@ -1,0 +1,36 @@
+// claude---(integra-stl)
+// Peças com malha feita no Blender (acervo/modelagem/fisica/<pasta>/<arquivo>.stl), lidas cruas: mm, Y para cima, fundo em
+// y = 0, eixo em x = z = 0 (exportar_fisica.py no acervo). A massa vem sempre do dado; a malha dá forma, contorno, centro e
+// inércia (as cascas de jogo se sobrepõem: volume × densidade não vale).
+import type { Fonte } from './fontes.ts';
+
+const modelagem = (id: string, pasta: string, arquivo = id): Fonte => ({ id, origem: `modelagem/fisica/${pasta}/${arquivo}.stl` });
+
+const LDRAGO = 'l-drago-destroy-f-s';
+
+export const FONTES_MODELAGEM: readonly Fonte[] = [
+  // claude---(integra-modelos) Sol Blaze V145AS, todo feito no Blender (o dump não tem): o bo-as leva a AS inteira (a ponta e o
+  // anel solto); o tr-v145 leva a placa do modo na pose da malha
+  modelagem('mw-sol', 'sol-blaze'),
+  modelagem('cw-blaze', 'sol-blaze'),
+  modelagem('fo-blaze', 'sol-blaze'),
+  modelagem('tr-v145', 'sol-blaze'),
+  modelagem('bo-as', 'sol-blaze'),
+  // Diablo Nemesis X:D do STL do dono (acervo/modelagem/diablo-stl/relatorio.md), no lugar das malhas do dump: o mw-diablo é
+  // frame + core (a roda única do jogo), o bo-x-d está na ponta XF
+  modelagem('mw-diablo', 'diablo-nemesis-x-d', 'mw-diablo--metal'),
+  modelagem('cw-nemesis', 'diablo-nemesis-x-d', 'cw-nemesis--plastico'),
+  modelagem('fo-nemesis', 'diablo-nemesis-x-d', 'fo-nemesis--plastico'),
+  { ...modelagem('bo-x-d', 'diablo-nemesis-x-d', 'bo-x-d--plastico'), fundo4d: true },
+  // L-Drago Destroy F:S do STL do dono (acervo/modelagem/l-drago-destroy/LEIAME.md). A roda 4D vai em duas peças: o frame
+  // (metal) no lugar da roda e o core (PC + borracha) no lugar da clear wheel, que este bey não tem; o frame na pose do
+  // modo Ataque (o Absorção é o mesmo frame girado 180°: data/beys/l-drago-destroy-f-s.ts). A F:S no estado S (o do STL)
+  modelagem('mw-l-drago-destroy', LDRAGO, 'mw-l-drago-destroy-frame-ataque--metal'),
+  {
+    ...modelagem('cw-l-drago-destroy', LDRAGO, 'mw-l-drago-destroy-core--pc-e-borracha'),
+    // as aletas e os frisos de borracha; o STL deles tem o fundo a 14,760 mm no bey e o do core a 14,633 (materiais.json)
+    borrachaStl: { origem: `modelagem/fisica/${LDRAGO}/mw-l-drago-destroy-core-borracha--borracha.stl`, dyMm: 14.760 - 14.633 },
+  },
+  modelagem('fo-l-drago-iii', LDRAGO, 'fo-l-drago-iii--plastico'),
+  { ...modelagem('bo-f-s', LDRAGO, 'bo-f-s-estado-s--plastico'), fundo4d: true },
+];

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { juntar, lerObj, lerStl, limites, recentrar, transformar } from './malha.ts'; // claude---(sistema-4d) claude---(beys-lote-b) limites, transformar
 import type { Malha } from './malha.ts';
 import { escalarPara } from './escalar.ts';
+import { FONTES_MODELAGEM } from './fontes-modelagem.ts'; // claude---(integra-stl)
 
 export const ACERVO = process.env.BEY_ACERVO ?? 'D:/beyblade/acervo';
 
@@ -28,12 +29,12 @@ export interface Fonte {
    * translação ao dyM, porque o Blender abre o OBJ cru. Só o MW_Gravity tem (yMin −3,056 mm na pose do dump).
    */
   readonly baseNoZero?: true;
+  /** claude---(integra-stl) borracha num STL à parte (`origem` no acervo; `dyMm` leva o fundo dele, em 0, ao quadro da peça) */
+  readonly borrachaStl?: { readonly origem: string; readonly dyMm: number };
 }
 
 const parte = (id: string, pasta: string): Fonte => ({ id, origem: `dump-3ds/obj/parts/${pasta}/${pasta}.obj` });
 
-// claude---(integra-modelos) malha do Blender para a física (acervo/modelagem/fisica/<pasta>/<arquivo>.stl), crua: mm, Y para cima, fundo em y = 0, eixo em x = z = 0; a massa vem do dado, a malha dá forma, contorno e inércia
-const modelagem = (id: string, pasta: string, arquivo = id): Fonte => ({ id, origem: `modelagem/fisica/${pasta}/${arquivo}.stl` });
 const FD_LARGURA_MM = 27.78, FD_ALTURA_MM = 21.18; // claude---(sistema-4d) F:D pela Beywiki (Big_Bang_Pegasis_F:D): "Full Width 27.78 mm", "Full Height 21.18 mm"
 
 /**
@@ -149,10 +150,7 @@ export const FONTES: readonly Fonte[] = [
   parte('bo-hf', 'BO_HF'),
   // claude---(sistema-4d) claude---(diablo) Diablo Nemesis X:D: CW Nemesis (a de 38 mm; a CW_Nemesis_X tem 46), face, fundo X:D
   // e a MW_Diablo do dump, versão HWS oca (10,5 g/cm³ com 51,4 g): entra com o OK do dono, a massa publicada e a forma da malha
-  parte('mw-diablo', 'MW_Diablo'),
-  parte('cw-nemesis', 'CW_Nemesis'),
-  parte('fo-nemesis', 'FO_Nemesis'),
-  { ...parte('bo-x-d', 'BO_X_D'), fundo4d: true },
+  // claude---(integra-stl) as 4 peças agora vêm do STL do dono (pipeline/fontes-modelagem.ts)
   // claude---(sistema-4d) do Big Bang Pegasis F:D: roda Cosmic (MW_Cosmic_m: metal + PC Frame numa malha só, fechada),
   // Energy Ring e face Pegasis III, e o fundo F:D, que o dump não tem: a malha do X:D na medida do F:D (escalarPara)
   parte('mw-cosmic', 'MW_Cosmic_m'),
@@ -160,13 +158,7 @@ export const FONTES: readonly Fonte[] = [
   parte('fo-pegasus-iii', 'FO_Pegasus_4D'),
   // claude---(integra-modelos) a F:D volta ao X:D escalado: o dono reprovou a F:D do Blender (03-10); entra a do Big Bang refeito
   { ...parte('bo-f-d', 'BO_X_D'), preparar: (m) => escalarPara(m, FD_LARGURA_MM, FD_ALTURA_MM), fundo4d: true },
-  // claude---(integra-modelos) Sol Blaze V145AS, todo feito no Blender (o dump não tem): o bo-as leva a AS inteira (a ponta e o
-  // anel solto); o tr-v145 leva a placa do modo na pose da malha
-  modelagem('mw-sol', 'sol-blaze'),
-  modelagem('cw-blaze', 'sol-blaze'),
-  modelagem('fo-blaze', 'sol-blaze'),
-  modelagem('tr-v145', 'sol-blaze'),
-  modelagem('bo-as', 'sol-blaze'),
+  ...FONTES_MODELAGEM, // claude---(integra-stl) Sol Blaze, Diablo Nemesis e L-Drago Destroy, malhas do Blender
 ];
 
 /**
@@ -196,4 +188,12 @@ function lerMalhas(f: Fonte): Malha[] {
 /** claude---(beys-lote-b) translação em y (mm) do `baseNoZero`: −yMin da peça inteira crua; 0 sem a marca. */
 export function deslocamentoYMm(f: Fonte): number {
   return f.baseNoZero ? -limites(juntar(lerMalhas(f))).min[1] : 0;
+}
+
+/** claude---(integra-stl) Os triângulos da borracha (mm, quadro da peça): o objeto `malhaBorracha` do OBJ ou o `borrachaStl`; null sem borracha. */
+export function carregarBorracha(f: Fonte): Float64Array | null {
+  if (f.malhaBorracha !== undefined) return carregarTriangulos(f, f.malhaBorracha);
+  if (!f.borrachaStl) return null;
+  const { origem, dyMm } = f.borrachaStl;
+  return transformar(lerStl(readFileSync(join(ACERVO, origem))), (x, y, z) => [x, y + dyMm, z]).triangulos;
 }

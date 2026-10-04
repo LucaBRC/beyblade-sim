@@ -72,7 +72,8 @@ modelo de `src/sim/tips/`). Na `pipeline/fontes.ts`, a fonte leva `fundo4d: true
 Bey sem track com ponta comum, ou fundo 4D com track, é erro de carga em `pecas.track`. Bey 4D hoje: o Big Bang Pegasis F:D (o F:D não tem malha
 no dump: é a do X:D escalada para a medida da Beywiki, `escalarPara` em `pipeline/fontes.ts`). As rodas 4D do dump (MW_Diablo, MW_Cosmic_m) têm
 ~36% a menos de volume que o zamak pede; a Cosmic passou pela regra 9 (exceção de densidade só dela em `tests/pipeline/geometrias.test.ts`, a forma
-bate com as outras rodas); a Diablo (10,5 g/cm³) não, e o Diablo Nemesis X:D fica de fora (o `bo-x-d` já tem geometria e contorno).
+bate com as outras rodas). claude---(integra-stl) O Diablo Nemesis X:D e o L-Drago Destroy F:S vêm dos STL do dono (`pipeline/fontes-modelagem.ts`),
+com o hR da montagem: a folga 0 com o fundo 4D não serve, porque o cubo do fundo entra no core e as malhas se sobrepõem no encaixe.
 
 <!-- claude---(sistema-4d) -->
 **Troca de ponta pelo giro** (F:D): na ponta, `troca: { abaixoDe: faixaRpm(...), ponta: { forma, raio, atrito, raioGiro } }`; abaixo do limiar
@@ -83,7 +84,10 @@ Chaves de tuning: `tips.<id>.troca.abaixoDe` e `tips.<id>.troca.ponta.<campo>`. 
 `ponta` é uma das `variantes` da peça ponta (`variantes: { <nome>: { forma, raio, atrito, raioGiro, troca? } }`, chaves `tips.<id>.variantes.<nome>.<campo>`);
 `sentido` troca o lado (dual-spin); `frameLivre` (faixa `design`, chave `<bey>.modos.<id>.frameLivre`) escala o atrito dos choques no metal do bey
 (frame que gira solto). O mundo recebe a spec compilada no modo (`compilarBey(id, dados, modo)`), o replay guarda `modos`, e a visão cicla com **K**.
-A inversão do frame (outra malha) não existe: as rodas 4D do dump são uma malha só.
+A inversão do frame (outra malha) não existe: as rodas 4D do dump são uma malha só. claude---(integra-stl) Com o frame numa peça à parte (L-Drago Destroy), `giroDaRoda: graus(...)` no modo gira o contorno da roda no eixo (múltiplo de 360/128°; chave `<bey>.modos.<id>.giroDaRoda`); massa e inércia não mudam.
+
+<!-- claude---(integra-stl) -->
+**Roda 4D em duas peças** (L-Drago Destroy F:S, sem Energy Ring): o frame (metal) é a `metalWheel` e o core (PC + borracha) é a `clearWheel`, para o contorno ter o material de cada um. O core fica sob o frame, encaixado (as malhas se sobrepõem no encaixe, e o assento erraria): `clearWheelSobARoda: mm(...)` no bey dá a distância do fundo do core ao fundo da roda, medida na montagem.
 
 **Ponta de forma nova** (que o sim ainda não conhece): além do arquivo da peça, uma `forma` nova em `FormaPonta` (`src/sim/bey-spec.ts`), no enum de
 `src/content/esquemas.ts` e um modelo em `src/sim/tips/` (ver o LEIA-ME de lá). Ponta de forma que já existe (`flat`, `borracha`, `bola`, `afiada`) é só o arquivo.
