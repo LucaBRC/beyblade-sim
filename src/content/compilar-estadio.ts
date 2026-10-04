@@ -4,6 +4,7 @@ import { resolver } from './carregar.ts'; // claude---(estadio-real)
 import type { Dados } from './carregar.ts';
 import { relevoRessalto, validarRessalto } from './crista.ts'; // claude---(crista-ressalto)
 import { relevoBacia, validarBacia } from './bacia.ts'; // claude---(bacia-bb10)
+import { aplicarSoleira } from './soleira.ts'; // claude---(soleira-ajuste)
 import type { Ressalto } from '../core/ressalto.ts'; // claude---(crista-normal)
 import { hypot } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria
 
@@ -57,6 +58,7 @@ export function compilarEstadio(id: string, dados: Dados): EstadioCompilado {
     const relevo = (crista ? relevoRessalto(r, crista) : 0) + (bacia ? relevoBacia(r, bacia) : 0); // claude---(crista-ressalto) claude---(bacia-bb10)
     alturas[i] = (vista.getUint16(i * 2, true) * grade.unidadeMm + relevo) * kh; // claude---(estadios-ajuste)
   }
+  aplicarSoleira(alturas, id, estadio, grade, dados.tuning, kh); // claude---(soleira-ajuste) (valor − assada) × perfil; com o assado, nada
   return {
     n: grade.n, passo: grade.passoMm * k, origem: grade.origemMm * k, alturas,
     ...(crista ? { ressalto: { raio: crista.raio * k, altura: crista.altura * kh, flancoDentro: crista.flancoDentro * k, flancoFora: crista.flancoFora * k } } : {}), // claude---(crista-normal)

@@ -4,10 +4,11 @@
 // (data/estadios/arena.alturas.gerado.ts). As transcendentais ficam aqui no pipeline: o content só decodifica.
 import { codificarUint16, desfocar } from './estadio.ts';
 import type { AlturasGeradas } from '../src/content/formatos-gerados.ts';
+import { perfilSoleiraGerado } from './soleira-arena.ts'; // claude---(soleira-ajuste)
 
 export const ORIGEM_ARENA = 'beyblade-arena src/sim/constants.ts:17-44 + src/sim/physics.ts:30-45 + src/render/stadium.ts:373';
 export const GRADE_ARENA = { n: 501, passo: 1, origem: -250 };
-const SIGMA_MM = 1.5; // o mesmo desfoque do bb10 (pipeline/alturas-bb10.ts)
+export const SIGMA_MM = 1.5; // claude---(soleira-ajuste) exportado; o mesmo desfoque do bb10 (pipeline/alturas-bb10.ts)
 const UNIDADE_MM = 0.01;
 
 /**
@@ -128,6 +129,7 @@ export function gerarAlturasArena(): { dados: AlturasGeradas; alturas: Float64Ar
     sigmaMm: SIGMA_MM,
     malhas: [],
     base64: codificarUint16(alturas, UNIDADE_MM),
+    soleira: perfilSoleiraGerado(), // claude---(soleira-ajuste) o ajuste estadios.arena.soleira sem regerar o mapa
   };
   return { dados, alturas };
 }

@@ -43,6 +43,7 @@ const DESCRICOES: Readonly<Record<string, string>> = {
   flancoDentro: 'Largura da subida da crista, do lado de dentro. Mais curta = subida mais íngreme.',
   flancoFora: 'Largura da descida da crista, do lado de fora.',
   margemFora: 'Folga além da borda antes de contar ring out.',
+  soleira: 'Degrau na boca dos bolsos (arena): mais alto segura o bey dentro; 0 deixa o bolso aberto.', // claude---(soleira-ajuste)
   escala: 'Escala do mapa do estádio (medida do arquivo do jogo).',
   escalaAltura: 'Fator só das alturas do estádio (rampa mais íngreme sem mudar o diâmetro).', // claude---(estadios-ajuste)
   largura: 'Largura (da crista, das aberturas ou dos blocos da parede).', fase: 'Ângulo onde começa a primeira abertura ou bloco.',
