@@ -45,6 +45,10 @@ const MASSA_G: Record<string, number> = {
   'mw-sol': 33.6, 'cw-blaze': 3.0, 'fo-blaze': 1.0, 'tr-v145': 3.9, 'bo-as': 0.8,
   // claude---(integra-stl) do L-Drago Destroy F:S (Fandom, as de data/parts; o core, PC + borracha, no lugar da clear wheel)
   'mw-l-drago-destroy': 37.9, 'cw-l-drago-destroy': 5.8, 'fo-l-drago-iii': 1.0, 'bo-f-s': 5.7,
+  // claude---(assets-l1a) Evil Befall, Grand Cetus e Fang Leone (Fandom, as de data/parts; peças separadas do STL do dono)
+  'mw-evil': 31.2, 'cw-befall': 2.9, 'fo-befall': 1.0, 'tr-uw145': 3.5, 'bo-ewd': 1.2,
+  'mw-grand': 29.3, 'cw-cetus': 2.5, 'fo-cetus': 1.0, 'tr-wd145': 3.6, 'bo-rs': 0.8,
+  'mw-fang': 39.2, 'cw-leone-ii': 3.0, 'fo-leone-ii': 1.0, 'tr-130': 1.3, 'bo-w2d': 0.8,
 };
 
 /**
@@ -70,6 +74,10 @@ const TETO_DENSIDADE: Record<string, number> = {
   // A massa é a da Fandom; o raio (18,83 mm) e a distribuição em volta do eixo são os da malha, e a clear wheel é ~7% da massa
   // do bey, então a espessura que falta quase não move o I3 e o I1
   'cw-blaze': 2.9,
+  // claude---(assets-l1a) aproximação: medido 7,88 g/cm³ (39,2 g em 4,974 cm³), teto 7,5. A roda Fang do STL do dono (frame + core numa malha
+  // só, cópia da MW_Fang do dump) tem ~15% menos volume que o zamak (~6,6 g/cm³) pede, como o Diablo (7,75); o sim usa a massa da Fandom e só
+  // a forma, que é a da peça
+  'mw-fang': 7.95,
 };
 
 /**
@@ -112,7 +120,7 @@ const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  it('a lista cobre as 104 peças com massa conhecida', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
+  it('a lista cobre as 119 peças com massa conhecida', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 

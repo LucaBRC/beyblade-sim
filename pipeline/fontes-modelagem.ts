@@ -3,6 +3,7 @@
 // y = 0, eixo em x = z = 0 (exportar_fisica.py no acervo). A massa vem sempre do dado; a malha dá forma, contorno, centro e
 // inércia (as cascas de jogo se sobrepõem: volume × densidade não vale).
 import type { Fonte } from './fontes.ts';
+import { FONTES_L1A } from './fontes-l1a.ts'; // claude---(assets-l1a)
 
 const modelagem = (id: string, pasta: string, arquivo = id): Fonte => ({ id, origem: `modelagem/fisica/${pasta}/${arquivo}.stl` });
 
@@ -33,4 +34,5 @@ export const FONTES_MODELAGEM: readonly Fonte[] = [
   },
   modelagem('fo-l-drago-iii', LDRAGO, 'fo-l-drago-iii--plastico'),
   { ...modelagem('bo-f-s', LDRAGO, 'bo-f-s-estado-s--plastico'), fundo4d: true },
+  ...FONTES_L1A, // claude---(assets-l1a) Evil Befall, Grand Cetus e Fang Leone: as peças separadas do STL montado do dono
 ];

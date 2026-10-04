@@ -15,6 +15,9 @@ export const MODELOS_PRONTOS: Readonly<Record<string, string>> = {
   'big-bang-pegasis-f-d': 'modelagem/polidos/big-bang-pegasis-f-d.glb',
   'sol-blaze-v145as': 'modelagem/sol-blaze/sol-blaze-v145as.glb',
   'l-drago-destroy-f-s': 'modelagem/l-drago-destroy/l-drago-destroy-f-s.glb', // claude---(integra-stl) o modo Ataque
+  'evil-befall-uw145ewd': 'modelagem/evil-befall-uw145ewd/evil-befall-uw145ewd.glb', // claude---(assets-l1a) peças separadas do STL do dono, pintadas pelas fotos
+  'grand-cetus-wd145rs': 'modelagem/grand-cetus-wd145rs/grand-cetus-wd145rs.glb', // claude---(assets-l1a)
+  'fang-leone-130w2d': 'modelagem/fang-leone-130w2d/fang-leone-130w2d.glb', // claude---(assets-l1a)
 };
 
 /**
