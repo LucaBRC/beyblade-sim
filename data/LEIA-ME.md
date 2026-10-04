@@ -17,7 +17,7 @@ O `content` lê estes arquivos, valida e compila para o `sim`; o `sim` nunca os 
 |---|---|
 | `beys/<id>.ts` | um bey: `sentido`, `tipo` oficial (`ataque`, `defesa`, `stamina`, `equilibrio`) com `fonteTipo`, as 5 peças por id e `alturaDaRoda` | <!-- claude---(janela-arcade) -->
 | `parts/{faces,clear-wheels,metal-wheels,tracks,tips}/<id>.ts` | uma peça: massa (com fonte), `geometria`, e na ponta `forma`, `raio`, `atrito`, `raioGiro`; no track, a `altura` |
-| `estadios/<id>.ts` | estádio em grade (BB-10): escala, margem de saída, crista, contato do contorno |
+| `estadios/<id>.ts` | estádio em grade (BB-10 e do acervo): escala (diâmetro), escalaAltura (só a rampa, opcional), margem de saída, crista, contato do contorno |
 | `estadios/lab-<id>.ts` | estádio de laboratório paramétrico (perfil, cristas, parede, aberturas, blocos) |
 | `fisica.ts` | restituição, ar (`arFormato`), ângulo de transição da ponta plana, pares de materiais, contato macio |
 | `arcade.ts` | os botões de jogo: lançador (giro máximo, força do puxão); força do choque bey × bey e escala do ar, que só a batalha aplica <!-- claude---(arcade-choque) --> |

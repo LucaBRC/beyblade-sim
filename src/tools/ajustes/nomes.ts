@@ -43,6 +43,7 @@ const DESCRICOES: Readonly<Record<string, string>> = {
   flancoFora: 'Largura da descida da crista, do lado de fora.',
   margemFora: 'Folga além da borda antes de contar ring out.',
   escala: 'Escala do mapa do estádio (medida do arquivo do jogo).',
+  escalaAltura: 'Fator só das alturas do estádio (rampa mais íngreme sem mudar o diâmetro).', // claude---(estadios-ajuste)
   largura: 'Largura (da crista, das aberturas ou dos blocos da parede).', fase: 'Ângulo onde começa a primeira abertura ou bloco.',
   numero: 'Quantas aberturas ou blocos a parede tem (número cru: só leitura).', espessura: 'Espessura da parede.',
   inclinacao: 'Inclinação (do piso ou da face da parede).', concordancia: 'Raio da curva que liga o piso à parede.',

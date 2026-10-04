@@ -78,6 +78,7 @@ export const esquemaEstadio: z.ZodType<Estadio> = z.strictObject({
   nome: texto,
   alturas: texto,
   escala: medidaPositiva('escala'),
+  escalaAltura: medidaPositiva('escalaAltura').optional(), // claude---(estadios-ajuste)
   margemFora: esquemaFaixa, // claude---(estadio-real)
   crista: z.strictObject({ raio: medidaPositiva('raio'), altura: esquemaFaixa, flancoDentro: esquemaFaixa, flancoFora: esquemaFaixa }).optional(), // claude---(crista-ressalto)
   bacia: z.strictObject({ raioDisco: medidaPositiva('raioDisco'), raio: esquemaFaixa, profundidade: esquemaFaixa }).optional(), // claude---(bacia-bb10)

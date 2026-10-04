@@ -42,7 +42,7 @@ export interface Parametro {
 /** Unidade SI por campo. Campo novo sem unidade aqui = erro (obriga a escolher). `1` = adimensional. */
 const UNIDADES: Record<string, string> = {
   massa: 'kg', raio: 'm', raioGiro: 'm', raioInterno: 'm', altura: 'm', flancoDentro: 'm', flancoFora: 'm', alturaDaRoda: 'm', clearWheelSobARoda: 'm', trackSobARoda: 'm', faceSobARoda: 'm', margemFora: 'm', // claude---(crista-ressalto) claude---(integra-assets)
-  atrito: '1', atritoInterno: '1', restituicao: '1', escoamento: 'm/s', arFormato: '1', escala: '1',
+  atrito: '1', atritoInterno: '1', restituicao: '1', escoamento: 'm/s', arFormato: '1', escala: '1', escalaAltura: '1',
   lancadorRpm: 'rad/s', forcaMin: '1', forcaMax: '1', forca: 'N', ar: '1', ponta: '1', pancada: '1', firmeza: '1/s', amortecimento: '1/s', tracao: '1', velocidade: '1', hp: '1', escalaDano: 'rad/s/(N·s)', tetoDano: '1', rampa: 's', pisoAtributo: '1', tetoAtributo: '1', empurraoTipo: '1', limiteMin: '1', limiteMax: '1', atkBase: '1', atkTopo: '1', defBase: '1', defTopo: '1', staBase: 's', staTopo: 's', pesoSmash: '1', pesoRedonda: '1', pesoForma: '1', pesoBorracha: '1', // claude---(arcade-regras) claude---(ponta-johnson) sem anguloTransicaoFlat; claude---(arcade-choque) forca, ar; claude---(arcade-feel) firmeza
   pontosRingOut: 'pontos', pontosSleepOut: 'pontos', pontosParaVencer: 'pontos',
   E: 'Pa', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', largura: 'm', profundidade: 'm', queda: 'm', // claude---(f2b-ligar) contato macio; claude---(pos-rodada) mesa
@@ -114,7 +114,7 @@ export function listarParametros(dados: Dados): Parametro[] {
 
   for (const [id, e] of dados.estadios) {
     const arq = `data/estadios/${id}.ts`, base = `estadios.${id}`;
-    add(`${base}.escala`, e.escala, 'estadio', arq, 'escala');
+    add(`${base}.escala`, e.escala, 'estadio', arq, 'escala'); if (e.escalaAltura) add(`${base}.escalaAltura`, e.escalaAltura, 'estadio', arq, 'escalaAltura'); // claude---(estadios-ajuste)
     add(`${base}.margemFora`, e.margemFora, 'estadio', arq, 'margemFora');
     if (e.crista) {
       add(`${base}.crista.raio`, e.crista.raio, 'estadio', arq, 'raio'); add(`${base}.crista.altura`, e.crista.altura, 'estadio', arq, 'altura');

@@ -59,7 +59,7 @@ describe('histórico, revanche e trocar lados', () => {
     const h = new Historico(2);
     expect(h.revanche()).toBeNull();
     h.registrar({ escolhas: [a, b], estadio: 'bb10', resultado: 'vermelho · ring-out' });
-    h.registrar({ escolhas: [b, c], estadio: 'lab-ataque', resultado: 'empate' });
+    h.registrar({ escolhas: [b, c], estadio: 'lab-padrao', resultado: 'empate' });
     h.registrar({ escolhas: [c, a], estadio: 'bb10', resultado: 'azul · sleep-out' });
     expect(h.lista.map((p) => p.escolhas.map((e) => e.origem))).toEqual([[c.origem, a.origem], [b.origem, c.origem]]);
     expect(h.revanche()).toEqual({ escolhas: [c, a], estadio: 'bb10' });

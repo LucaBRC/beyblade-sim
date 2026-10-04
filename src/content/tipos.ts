@@ -119,6 +119,8 @@ export interface Estadio {
   readonly alturas: string;
   /** fator aplicado à grade (passo, origem e alturas), adimensional */
   readonly escala: Medida;
+  /** claude---(estadios-ajuste) fator só das alturas (multiplica depois da `escala`), adimensional, padrão 1: deixa a rampa mais íngreme sem mexer no diâmetro */
+  readonly escalaAltura?: Medida;
   // claude---(estadio-real) o raio de fora não é mais fixo: vem da parede medida no mapa de altura + esta margem
   /** distância além da face de fora da parede em que o centro do bey conta como fora, m (em mm reais; cresce com a escala) */
   readonly margemFora: Faixa;
