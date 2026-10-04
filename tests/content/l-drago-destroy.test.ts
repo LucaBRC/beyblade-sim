@@ -60,12 +60,12 @@ describe.skipIf(!prontas)('L-Drago Destroy F:S (dados reais)', () => {
     expect(absorcao.metal / 128).toBeGreaterThan(0.66);
   });
 
-  it('F:S: anel HF (flat) com o giro alto e a ponta S (afiada) abaixo de 2500 rpm; contorno do fundo acima de 4 mm', async () => {
+  it('F:S: anel HF (flat) com o giro alto e a ponta S (afiada) abaixo de 1000 rpm (decisão do dono, 03-10-2026 noite); contorno do fundo acima de 4 mm', async () => {
     const dados = await carregarDadosNode(raiz);
     const s = compilarBey(ID, dados);
     expect(s.ponta.forma).toBe('flat');
     expect(s.ponta.raio * 1000).toBeCloseTo(2.765, 9);
-    expect(rpm(s.ponta.troca!.abaixoDe)).toBeCloseTo(2500, 6);
+    expect(rpm(s.ponta.troca!.abaixoDe)).toBeCloseTo(1000, 6); // claude---(debug-c) era 2500
     expect(s.ponta.troca!.ponta.forma).toBe('afiada');
     expect(s.ponta.troca!.ponta.troca).toBeUndefined();
     expect(Math.min(...s.contorno.map((f) => f.y0)) * 1000).toBeCloseTo(4, 9);

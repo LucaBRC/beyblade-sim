@@ -105,7 +105,8 @@ e a compilação usa o dado original com tuning (veja `src/tools/painel/LEIA-ME.
 | `batalha.ts` | a rodada: monta o mundo, lança (lançamento normal perturbado pela semente), avança um tick, relata choques e o fim; `criarContexto` do BB-10 |
 | `estadio-visao.ts` | `montarEstadio`: BB-10 (grade) ou laboratório (chão analítico) → contexto da rodada e malhas |
 | `ciclo-estadio.ts` | ciclo puro de ids e seleção por URL, com o alias `lab` → `lab-padrao` | <!-- claude---(arenas-codex) -->
-| `cena.ts`, `contorno-malha.ts`, `choques.ts` | estádio em grade, bey pelo contorno da física, marcas de choque |
+| `cena.ts`, `contorno-malha.ts` | estádio em grade, bey pelo contorno da física |
+| `depuracao.ts`, `depuracao-choque.ts`, `choque-ponto.ts` | modo de depuração (C): quem atacou × quem tomou, impulso, velocidades, eixo, rastro e ponto verde; ponto de reserva do choque quando o contato some no tick (claude---(debug-c)) |
 | `modelos-batalha.ts` | bey bonito em `.glb` (`public/modelos/`, gerado por `npm run pipeline:modelos`; não versionado) |
 | `hud.ts` | texto técnico do HUD (tecla H): nomes, rpm, placar da rodada, fato que encerrou |
 | `interface-batalha.ts` | a ligação com a seleção (S), a transição, o HUD novo e o H; lê `?a`, `?b`, `?selecao`, `?comparar`, `?tecnico` <!-- claude---(selecao-hud) --> |
