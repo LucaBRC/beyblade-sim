@@ -65,7 +65,7 @@ export class HudNovo {
     this.call = el('div', 'call');
     this.rodl = el('div', 'rodl');
     const rodr = el('div', 'rodr');
-    rodr.innerHTML = '<kbd>Espaço</kbd> pausa <kbd>R</kbd> relança <kbd>L</kbd> lento <kbd>J</kbd> ajustes <kbd>S</kbd> seleção <kbd>H</kbd> mais atalhos';
+    rodr.innerHTML = '<kbd>Espaço</kbd> pausa <kbd>R</kbd> relança <kbd>L</kbd> lento <kbd>J</kbd> ajustes <kbd>S</kbd> seleção <kbd>C</kbd> depuração <kbd>H</kbd> mais atalhos';
     this.raiz.append(topo, this.feed, this.call, this.rodl, rodr);
   }
 

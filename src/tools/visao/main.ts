@@ -8,7 +8,7 @@ import type { Dados } from '../../content/carregar.ts';
 import { DT } from '../../sim/mundo.ts';
 import { CADA_CONTATO, novaRodada } from './batalha.ts';
 import type { Rodada } from './batalha.ts';
-import { Choques } from './choques.ts';
+import { Depuracao } from './depuracao.ts'; // claude---(debug-c) o C virou o modo de depuração inteiro
 import { descartarEstadio, montarEstadio } from './estadio-visao.ts'; // claude---(batalha-lab)
 import type { EstadioVisao, ModoEstadio } from './estadio-visao.ts';
 import { proximoEstadio, estadioDaUrl } from './ciclo-estadio.ts'; // claude---(arenas-codex)
@@ -67,16 +67,16 @@ function trocarEstadio(novo: EstadioVisao): void { // claude---(replay-visao) ta
   cena.add(...estadio.malhas);
 }
 const marcadores = CORES.map(() => new THREE.Mesh(new THREE.SphereGeometry(0.0015), new THREE.MeshBasicMaterial({ color: 0x33ff88 })));
-const choques = new Choques();
-choques.grupo.visible = false; // claude---(vfx) as marcas de choque viraram depuração (C): o VFX é o que aparece
-cena.add(...marcadores, choques.grupo);
+const depuracao = new Depuracao(CORES); // claude---(debug-c) marcas de choque, vetores, rastro e ponto verde só no C
+cena.add(...marcadores, depuracao.grupo);
 // claude---(vfx) os rastros de linha agora são do Vfx (alimentados no tempo do render)
 if (!dados.vfx) throw new Error('data/vfx/impactos.ts não carregou: ' + dados.erros.join('; '));
 const vfx = new Vfx({ cena, camera, renderer, hemi, sol, limiares: limiaresDe(dados.vfx), cores: CORES, dtContato: CADA_CONTATO * DT });
 modelos.preparar = (o) => vfx.aquecer(o); // claude---(vfx-desempenho) shaders do glb compilados antes de ele aparecer
 const aquecida = vfx.aquecer(); // claude---(vfx-desempenho) cena e bloom, em paralelo com o carregamento
 const sfx = new Sfx(limiaresDe(dados.vfx), window); // claude---(sfx-gemini)
-vfx.nucleo.aoEvento = (ev) => { sfx.aoEvento(ev); if (ev.tipo === 'choque') choques.adicionar({ x: ev.x, y: ev.y, z: ev.z }, { x: ev.nx, y: ev.ny, z: ev.nz }, ev.tick * DT); }; // claude---(sfx-gemini)
+vfx.nucleo.aoEvento = (ev) => { sfx.aoEvento(ev); }; // claude---(sfx-gemini)
+{ const aoTick = vfx.nucleo.aoTick.bind(vfx.nucleo); vfx.nucleo.aoTick = (r, ch) => { depuracao.registrar(r, ch); aoTick(r, ch); }; } // claude---(debug-c)
 vfx.fonte = fonteDaUrl(location.search); // claude---(rastro-visao)
 const ciclo = new Ciclo();
 const indices: [number, number] = [0, Math.min(1, ids.length - 1)];
@@ -115,7 +115,7 @@ function lancar(repetir = false): void {
   visuais = rodada.specs.map((spec, lado) => new BeyVisual(spec, nomes[lado] as string, CORES[lado] as number, modelos, modo)); // claude---(visao-glb)
   beys = visuais.map((v) => v.raiz);
   cena.add(...beys);
-  choques.limpar();
+  depuracao.limpar(); // claude---(debug-c)
   ciclo.reiniciar(); // claude---(vfx)
   vfx.novaRodada(rodada, ctx);
   sfx.novaRodada(rodada); // claude---(sfx-gemini)
@@ -134,7 +134,7 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyI') vfx.testeImpacto();
   else if (e.code === 'KeyT') vfx.alternarFonte(); // claude---(rastro-visao)
   else if (e.code === 'KeyM') { modo = modo === 'modelo' ? 'contorno' : 'modelo'; for (const v of visuais) v.definirModo(modo); } // claude---(visao-glb)
-  else if (e.code === 'KeyC') choques.grupo.visible = !choques.grupo.visible;
+  else if (e.code === 'KeyC') depuracao.alternar(); // claude---(debug-c)
   else if (e.code === 'KeyG') giroVisual.ligado = !giroVisual.ligado; // claude---(giro-visual)
   else if (e.code === 'KeyK' && !sessao) { const lado = e.shiftKey ? 1 : 0; if (modos4d.ciclar(lado, dadosAtuais, idsDaRodada()[lado])) lancar(true); } // claude---(sistema-4d)
   else if (e.code === 'KeyE' && !sessao) { irParaEstadio(proximoEstadio(modoEstadio, [...dadosAtuais.laboratorios.keys()])); lancar(true); } // claude---(batalha-lab) claude---(replay-visao) E e números não valem no replay claude---(selecao-hud) irParaEstadio
@@ -163,10 +163,11 @@ function quadro(agora: number): void {
   giroVisual.aplicar(beys, rodada.mundo.corpos, vfx.tRender); // claude---(giro-visual)
   rodada.mundo.corpos.forEach((c, lado) => {
     const m = marcadores[lado]!;
-    m.visible = c.contato !== null && vfx.nucleo.poses.ultimo <= vfx.nucleo.tickRender;
+    m.visible = depuracao.ligado && c.contato !== null && vfx.nucleo.poses.ultimo <= vfx.nucleo.tickRender; // claude---(debug-c) ponto verde só no C
     if (c.contato) m.position.set(c.contato.ponto.x, c.contato.ponto.y, c.contato.ponto.z);
   });
-  choques.atualizar(vfx.tRender);
+  depuracao.quadro(vfx.nucleo.tickRender, beys, rodada.mundo.corpos); // claude---(debug-c)
+  vfx.rastros.forEach((r) => { r.linha.visible = depuracao.ligado; }); // claude---(debug-c) rastro da trajetória só no C
   // claude---(batalha-lab) a primeira linha do HUD diz o estádio; claude---(replay-visao) no replay, a conferência
   ui.quadro((sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo, modos: sessao ? undefined : modos4d.nomes(dadosAtuais, idsDaRodada()) }) + painel.linhaHud() + sfx.linhaHud() + canal.linhaHud(), pausado, lento); // claude---(selecao-hud) o texto de antes vai para trás do H claude---(sfx-gemini) claude---(janela-arcade) claude---(sistema-4d) modos
   mostrarAviso(rodada); // claude---(pos-rodada) vitória registrada sem congelar
