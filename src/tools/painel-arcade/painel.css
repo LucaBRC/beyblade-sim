@@ -118,3 +118,19 @@ details.avancado[open] > summary::after { content: 'Esconder'; }
 .teste.ligado .teste-estado { color: var(--ambar); font-weight: 700; }
 .teste.travado { opacity: 0.4; cursor: not-allowed; }
 .aviso-plano { margin: 2px 0 0; font-size: 11px; color: var(--ambar); }
+
+/* claude---(painel-j-limpeza) o Em teste em grupos: título, números sob o interruptor, botões de escolha e o que o v3 anula */
+.teste-grupo h3 { margin: 16px 0 2px; font-size: 12px; font-weight: 600; color: var(--destaque); text-transform: uppercase; letter-spacing: 1px; }
+.teste-grupo h3 .sub { margin-left: 8px; font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 12px; color: var(--fraco); }
+.teste-bloco { border-bottom: 1px solid var(--borda); }
+.teste-bloco:last-child { border-bottom: 0; }
+.teste-bloco > .teste { border-bottom: 0; }
+.teste-bloco .teste-numero { margin: 0 0 6px 26px; padding: 6px 10px 6px; background: #181b22; border: 0; border-radius: 8px; }
+.teste .muda { margin: 3px 0 0; color: var(--fraco); font-size: 12px; line-height: 1.4; }
+.opcoes { display: flex; gap: 6px; margin: 6px 0 2px; flex-wrap: wrap; }
+.opcao { background: #222734; color: var(--texto); border: 1px solid var(--borda); border-radius: 8px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+.opcao:hover:not(:disabled) { background: #2a3040; }
+.opcao.ligado { background: #3a2a14; border-color: var(--ambar); color: var(--ambar); }
+.opcao:disabled { opacity: 0.4; cursor: not-allowed; }
+.teste.anulado, .av-linha.anulado { opacity: 0.45; }
+.teste.anulado .aviso, .av-linha.anulado .aviso { color: var(--ambar); }

@@ -47,11 +47,11 @@ Sem a batalha aberta, o topo da janela avisa em cerca de 1 s. Se a batalha abrir
 | `index.html`, `main.ts` | a página e a ligação de tudo |
 | `protocolo.ts` | mensagens do canal (puro) |
 | `modelo.ts` | sliders a partir do catálogo, conversão humano ↔ SI, grupos por tipo (puro) |
-| `textos.ts` | nomes e hovers (puro) |
+| `textos.ts`, `textos-novos.ts` | nomes e hovers (puro); `curtaDe` é a linha curta sob o nome. Todo item visível precisa de texto aqui (o teste `painel-j-limpeza` confere); o F1 usa os mesmos nomes |
 | `sensacoes.ts`, `cartoes-sensacao.ts` | as 5 sensações prontas (valores reais das chaves; as 4 mini-barras saem deles) e os cartões |
 | `controles-nomeados.ts` | **o mapa controle → chaves**, posições nomeadas e a interpolação entre elas (as regras de dano vão mudar: é aqui que se mexe) |
 | `estimativas.ts`, `ajuste-fino.ts` | o valor em unidade de jogo, as estimativas (marcadas) e o DOM do Ajuste fino |
-| `categorias.ts`, `avancado.ts` | o Avançado (recolhido): sliders técnicos por categoria, pelo prefixo da chave |
+| `categorias.ts`, `avancado.ts`, `linha-slider.ts` | o Avançado (recolhido): lista curada de ajustes extras em grupos (`GRUPOS_AVANCADO`; o resto do catálogo fica só no F1), e a linha de slider que ele divide com os números do Em teste |
 | `em-teste.ts`, `em-teste-ui.ts` | **a lista da seção Em teste** (uma linha por novidade atrás de toggle) e o DOM dos interruptores |
 | `estado-janela.ts` | o estado da janela como dado: toda ação vira uma lista de mensagens do canal |
 | `cartoes.ts`, `dica.ts`, `dom.ts`, `painel.css` | cartões dos beys, balão do hover, ajudantes de DOM, estilos |

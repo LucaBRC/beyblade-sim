@@ -1,36 +1,21 @@
 // claude---(painel-b)
-// As categorias do Avançado: o prefixo da chave decide (nenhum nome de chave escrito aqui, então o grupo Atributos lista o que o
-// catálogo trouxer). Chave de prefixo novo cai em "Outros", e o slider aparece do mesmo jeito. Puro.
+// O Avançado: a lista curada do que a janela J mostra além do Ajuste fino e do Em teste, em grupos com nome em português.
+// claude---(painel-j-limpeza) antes o prefixo da chave decidia e toda chave nova caía aqui; agora a lista é escrita: o que não está nela
+// (fórmulas cruas dos atributos, faixas do lançador, o resto do catálogo) fica só no F1. Cada chave precisa de texto em textos.ts.
+// Também não entram: o que já é interruptor ou número do Em teste, e as chaves de um controle do Ajuste fino que mexe só nelas (choque,
+// cambaleio, velocidade) ou que já são interruptor do Em teste (firmeza). Puro.
 import type { Slider } from './modelo.ts';
 
-export const CATEGORIAS = ['Choque', 'Giro', 'Vida e dano', 'Atração', 'Estabilidade', 'Atributos', 'Jogo', 'Outros'] as const;
-export type Categoria = (typeof CATEGORIAS)[number];
+export interface GrupoAvancado { readonly titulo: string; readonly chaves: readonly string[] }
 
-const POR_PREFIXO: Readonly<Record<string, Categoria>> = {
-  'arcade.choque.': 'Choque', 'arcade.giro.': 'Giro', 'arcade.vida.': 'Vida e dano', 'arcade.dano.': 'Vida e dano', 'arcade.atracao.': 'Atração',
-  'arcade.estabilidade.': 'Estabilidade', 'arcade.ponta.': 'Estabilidade', 'arcade.atributos.': 'Atributos', 'arcade.jogo.': 'Jogo', 'fisica.': 'Jogo',
-};
+export const GRUPOS_AVANCADO: readonly GrupoAvancado[] = [
+  { titulo: 'Giro e duração', chaves: ['arcade.giro.ar', 'arcade.giro.ponta', 'arcade.giro.pancada', 'arcade.vida.hp'] },
+  { titulo: 'Dano da batida', chaves: ['arcade.dano.escalaDano', 'arcade.dano.tetoDano', 'arcade.dano.rampa'] },
+  { titulo: 'Ponta, atração e lançador', chaves: ['arcade.ponta.tracao', 'arcade.atracao.forca', 'fisica.lancadorRpm'] },
+  { titulo: 'Atributos (fórmula de hoje)', chaves: ['arcade.atributos.pisoAtributo', 'arcade.atributos.tetoAtributo'] },
+];
 
-// nomes de reserva do Avançado para chaves sem texto em textos.ts (nenhuma chave de Atributos aqui: o grupo é o que o catálogo trouxer)
-const NOMES_RESERVA: Readonly<Record<string, string>> = {
-  'arcade.vida.hp': 'Vida (HP) da batalha', 'arcade.dano.escalaDano': 'Dano: escala por batida', 'arcade.dano.tetoDano': 'Dano: teto por batida', 'arcade.dano.rampa': 'Dano: rampa do 1º choque',
-};
-
-/** O nome da linha do Avançado: o de textos.ts; sem ele, o de reserva; sem ele, o último segmento da chave em palavras ("escalaDano" → "Escala dano"). */
-export function nomeLegivel(s: Slider): string {
-  if (s.nome !== s.chave) return s.nome;
-  const reserva = NOMES_RESERVA[s.chave];
-  if (reserva) return reserva;
-  const palavras = (s.chave.split('.').pop() ?? s.chave).replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase();
-  return palavras.charAt(0).toUpperCase() + palavras.slice(1);
-}
-
-export function categoriaDe(chave: string): Categoria {
-  const prefixo = Object.keys(POR_PREFIXO).find((p) => chave.startsWith(p));
-  return prefixo ? POR_PREFIXO[prefixo]! : 'Outros';
-}
-
-/** Os sliders agrupados na ordem de CATEGORIAS (só as que têm slider); dentro, na ordem em que vieram. */
-export function agruparPorCategoria(sliders: readonly Slider[]): { categoria: Categoria; sliders: Slider[] }[] {
-  return CATEGORIAS.map((categoria) => ({ categoria, sliders: sliders.filter((s) => categoriaDe(s.chave) === categoria) })).filter((g) => g.sliders.length > 0);
+/** Os sliders da lista, agrupados e na ordem dela; chave da lista que o catálogo não tem some, chave do catálogo fora da lista também. */
+export function agruparPorCategoria(sliders: readonly Slider[]): { categoria: string; sliders: Slider[] }[] {
+  return GRUPOS_AVANCADO.map((g) => ({ categoria: g.titulo, sliders: g.chaves.flatMap((k) => sliders.filter((s) => s.chave === k)) })).filter((g) => g.sliders.length > 0);
 }

@@ -1,47 +1,100 @@
 // claude---(painel-b)
-// A seção "Em teste" no topo do Arcade: um interruptor por novidade (em-teste.ts) com a frase, a data e "desligado = como era antes".
-// Fora do Arcade o interruptor trava com "não existe neste modo" (os grupos do preset ou os golpes). Itens cuja chave o catálogo não
-// tem (novidade que ainda não entrou no master) nem aparecem.
+// A seção "Em teste" do Arcade: as novidades (em-teste.ts) em grupos com título. Cada uma tem o interruptor (ou, no modelo dos
+// status, botões de escolha) com o nome e a frase; os números dela ficam logo abaixo (linha-slider.ts). Fora do Arcade o interruptor trava
+// com "não existe neste modo". Itens cuja chave o catálogo não tem (novidade que ainda não entrou no master) nem aparecem.
+// claude---(painel-j-limpeza) sem a data nem o "Desligado = como era antes" em cada linha (o subtítulo da seção diz uma vez); a chave só no hover.
+import { comDica } from './dica.ts';
 import { el } from './dom.ts';
-import { EM_TESTE, ligadoEm } from './em-teste.ts';
+import { EM_TESTE, GRUPOS_TESTE, anuladaPeloV3, ligadoEm } from './em-teste.ts';
 import type { ItemTeste } from './em-teste.ts';
 import type { EstadoJanela } from './estado-janela.ts';
+import { LinhaSlider } from './linha-slider.ts';
+import { pedirEstado } from './protocolo.ts';
 import type { Mensagem } from './protocolo.ts';
+import { curtaDe, textoDe } from './textos.ts';
 
-interface Linha { i: ItemTeste; raiz: HTMLElement; chave: HTMLInputElement; estado: HTMLElement; aviso: HTMLElement }
+interface Linha { i: ItemTeste; raiz: HTMLElement; chave: HTMLInputElement | null; botoes: Map<number, HTMLButtonElement>; estado: HTMLElement; aviso: HTMLElement; numeros: LinhaSlider[] }
 
 export class EmTeste {
   private readonly linhas: Linha[] = [];
 
   constructor(raiz: HTMLElement, e: EstadoJanela, enviar: (m: Mensagem[]) => void) {
-    for (const i of EM_TESTE) {
-      if (!e.sliders.some((s) => s.chave === i.chave)) continue;
-      const linha = el('label', 'teste');
-      const chave = el('input', 'interruptor');
-      chave.type = 'checkbox';
-      const texto = el('div', 'teste-texto');
-      const estado = el('span', 'teste-estado'), aviso = el('span', 'aviso');
-      const topo = el('div', 'topo');
-      topo.append(el('b', 'nome', i.nome), el('span', 'data', i.data), estado);
-      texto.append(topo, el('p', 'muda', `${i.frase} Desligado = como era antes.`));
-      if (i.aviso) texto.append(el('p', 'aviso-plano', i.aviso));
-      texto.append(aviso);
-      linha.append(chave, texto);
-      chave.addEventListener('change', () => enviar(e.alternarEmTeste(i)));
-      raiz.append(linha);
-      this.linhas.push({ i, raiz: linha, chave, estado, aviso });
+    const tem = (k: string): boolean => e.sliders.some((s) => s.chave === k);
+    for (const g of GRUPOS_TESTE) {
+      const itens = EM_TESTE.filter((i) => i.grupo === g.id && tem(i.chave));
+      if (itens.length === 0) continue;
+      const secao = el('section', 'teste-grupo');
+      const titulo = el('h3', '', g.titulo);
+      titulo.append(el('span', 'sub', g.sub));
+      secao.append(titulo);
+      for (const i of itens) secao.append(this.linha(i, e, enviar, tem));
+      raiz.append(secao);
     }
+  }
+
+  private linha(i: ItemTeste, e: EstadoJanela, enviar: (m: Mensagem[]) => void, tem: (k: string) => boolean): HTMLElement {
+    const bloco = el('div', 'teste-bloco');
+    if (i.soNumero) { // sem interruptor: só o slider, com o nome e a frase da novidade
+      const n = new LinhaSlider(e.sliders.find((x) => x.chave === i.chave)!, e, enviar, i.nome, i.frase, i.frase);
+      bloco.append(n.raiz);
+      this.linhas.push({ i, raiz: bloco, chave: null, botoes: new Map(), estado: el('span', ''), aviso: el('span', ''), numeros: [n] });
+      return bloco;
+    }
+    const linha = comDica(el(i.opcoes ? 'div' : 'label', 'teste'), i.frase, `${i.nome} · ${i.chave}`);
+    const texto = el('div', 'teste-texto'), estado = el('span', 'teste-estado'), aviso = el('span', 'aviso'), topo = el('div', 'topo');
+    topo.append(el('b', 'nome', i.nome), estado);
+    texto.append(topo, el('p', 'muda', i.frase));
+    if (i.aviso) texto.append(el('p', 'aviso-plano', i.aviso));
+    texto.append(aviso);
+    let chave: HTMLInputElement | null = null;
+    const botoes = new Map<number, HTMLButtonElement>();
+    if (!i.opcoes) {
+      chave = el('input', 'interruptor');
+      chave.type = 'checkbox';
+      chave.addEventListener('change', () => enviar(e.alternarEmTeste(i)));
+      linha.append(chave);
+    }
+    linha.append(texto);
+    if (i.opcoes) {
+      const grupo = el('div', 'opcoes');
+      for (const o of i.opcoes) {
+        const b = comDica(el('button', 'opcao', o.nome), `${o.nome}: ${o.frase}`);
+        b.type = 'button';
+        b.addEventListener('click', () => enviar([...e.mudar(i.chave, o.valor), pedirEstado()]));
+        botoes.set(o.valor, b);
+        grupo.append(b);
+      }
+      texto.append(grupo, el('p', 'muda', i.opcoes.map((o) => `${o.valor} = ${o.nome.toLowerCase()}: ${o.frase}.`).join(' ')));
+    }
+    bloco.append(linha);
+    const numeros: LinhaSlider[] = [];
+    for (const k of i.numeros ?? []) {
+      if (!tem(k)) continue;
+      const n = new LinhaSlider(e.sliders.find((x) => x.chave === k)!, e, enviar, textoDe(k).nome, curtaDe(k), textoDe(k).descricao);
+      n.raiz.classList.add('teste-numero');
+      numeros.push(n);
+      bloco.append(n.raiz);
+    }
+    const l: Linha = { i, raiz: linha, chave, botoes, estado, aviso, numeros };
+    this.linhas.push(l);
+    return bloco;
   }
 
   atualizar(e: EstadoJanela): void {
     for (const l of this.linhas) {
-      const off = e.desligados.has(l.i.chave), on = !off && ligadoEm(l.i, e.valores[l.i.chave]);
-      l.chave.checked = on;
-      l.chave.disabled = off;
+      const off = e.desligados.has(l.i.chave), on = !off && ligadoEm(l.i, e.valores[l.i.chave]), anulada = !off && anuladaPeloV3(l.i.chave, e.valores);
+      if (l.chave) { l.chave.checked = on; l.chave.disabled = off; }
+      for (const [valor, b] of l.botoes) {
+        const atual = Math.round(e.valores[l.i.chave] ?? 0) === valor;
+        b.classList.toggle('ligado', atual);
+        b.disabled = off;
+      }
       l.raiz.classList.toggle('travado', off);
       l.raiz.classList.toggle('ligado', on);
+      l.raiz.classList.toggle('anulado', anulada);
       l.estado.textContent = off ? '—' : on ? 'LIGADO' : 'desligado';
-      l.aviso.textContent = off ? 'não existe neste modo' : '';
+      l.aviso.textContent = off ? 'não existe neste modo' : anulada ? 'não vale com Atributos v3 ligado' : '';
+      for (const n of l.numeros) n.atualizar(e);
     }
   }
 }

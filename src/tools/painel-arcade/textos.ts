@@ -1,13 +1,16 @@
 // claude---(janela-arcade)
 // Os textos da janela arcade num lugar só (o dono revisa os números aqui): nome legível e descrição do hover de cada
 // botão do catálogo, e a dica dos botões de ação. Chave sem texto aparece com o nome da chave e "sem descrição ainda".
+import { CURTAS, TEXTOS_NOVOS } from './textos-novos.ts'; // claude---(painel-j-limpeza)
 
 export interface Texto { readonly nome: string; readonly descricao: string }
 
+
 export const SEM_DESCRICAO = 'sem descrição ainda';
 
-/** chave do catálogo (a do tuning) → nome e descrição. A ordem daqui é a ordem dos sliders na janela. */
-export const TEXTOS: Readonly<Record<string, Texto>> = {
+
+/** chave do catálogo (a do tuning) → nome e descrição. A ordem daqui é a ordem dos sliders na janela (as dos grupos novos vêm depois, de textos-novos.ts). */
+const TEXTOS_BASE: Readonly<Record<string, Texto>> = {
   'arcade.choque.forca': {
     nome: 'Porrada do choque',
     // claude---(janela-arcade) o teto vale para o par inteiro (os pontos de contato dividem), com a medida de 03-10-2026
@@ -57,10 +60,13 @@ export const TEXTOS: Readonly<Record<string, Texto>> = {
     nome: 'Rpm do lançador',
     descricao: 'Giro máximo no lançamento (o puxão mais forte). Mais rpm: o bey dura mais e as batidas ficam mais fortes, porque a borda gira mais rápido. Este não é salvo pela janela (vale só até recarregar).',
   },
-  // claude---(atributos-v3)
-  'arcade.atributos.modelo': { nome: 'Atributos v3', descricao: '0 = atual; 1 = notas 0–10 das peças, dano moderado e perda passiva normalizada. Prevalece sobre formulaTipo e status.modelo.' },
-  'arcade.atributos.notaK': { nome: 'Força das notas v3', descricao: 'Multiplicador = 1 + (nota − 5) × k. Padrão 0,1: nota 0 vale 0,5; nota 5 vale 1; nota 10 vale 1,5.' },
 };
+
+/** claude---(painel-j-limpeza) o texto completo é o do hover; os grupos novos (textos-novos.ts) entram depois dos primeiros */
+export const TEXTOS: Readonly<Record<string, Texto>> = { ...TEXTOS_BASE, ...TEXTOS_NOVOS };
+
+/** claude---(painel-j-limpeza) a linha curta que a janela mostra sob o nome (uma ou duas frases); sem ela, a descrição inteira */
+export const curtaDe = (chave: string): string => CURTAS[chave] ?? textoDe(chave).descricao;
 
 /** O texto da chave; sem texto, o próprio nome da chave e "sem descrição ainda". */
 export function textoDe(chave: string): Texto {
