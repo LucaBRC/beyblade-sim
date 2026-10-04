@@ -1,0 +1,52 @@
+// claude---(oficina-tela)
+// A lista de peças por encaixe da Oficina (com o motivo do cadeado) e a troca de peça (ponta 4D tira o track e devolve depois).
+import { describe, expect, it } from 'vitest';
+import { conferir, origemDaPeca, pecasDisponiveis, trocarPeca } from '../../src/content/oficina-pecas.ts';
+import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+
+const dados = await carregarDadosNode();
+const galaxy = { pecas: { ...dados.beys.get('galaxy-pegasus-w105r2f')!.pecas } };
+
+describe('oficina: peças por encaixe', () => {
+  it('toda peça de data/ aparece no encaixe dela, com o bey de origem; as do próprio bey encaixam', () => {
+    const t0 = performance.now();
+    for (const [encaixe, mapa] of [['face', dados.faces], ['clearWheel', dados.clearWheels], ['metalWheel', dados.metalWheels], ['track', dados.tracks], ['tip', dados.tips]] as const) {
+      const lista = pecasDisponiveis(dados, galaxy, encaixe);
+      expect(lista.map((p) => p.id).sort()).toEqual([...mapa.keys()].sort());
+      expect(lista.find((p) => p.id === galaxy.pecas[encaixe])?.bloqueio).toBeNull();
+      for (const p of lista) expect(p.origem?.pecas[encaixe], p.id).toBe(p.id);
+    }
+    expect(performance.now() - t0).toBeLessThan(5000); // a grade inteira sem compilar (a tela refaz a cada troca)
+  });
+
+  it('a roda de cubo fechado do L-Drago Destroy com as peças do Galaxy: cadeado "L-Drago Destroy não mistura", com o motivo inteiro', () => {
+    const roda = pecasDisponiveis(dados, galaxy, 'metalWheel').find((p) => p.id === 'l-drago-destroy')!;
+    expect(roda.bloqueio?.curto).toBe('L-Drago Destroy não mistura');
+    expect(roda.bloqueio?.completo).toMatch(/cubo fechado/);
+    expect(origemDaPeca(dados, 'metalWheel', 'l-drago-destroy')?.id).toBe('l-drago-destroy-f-s');
+  });
+
+  it('Hybrid com clear wheel comum: monta, com aviso (a peça não fica cinza)', () => {
+    const merc = pecasDisponiveis(dados, galaxy, 'metalWheel').find((p) => p.id === 'mercury')!;
+    expect(merc.bloqueio).toBeNull();
+    expect(merc.aviso).toMatch(/Hybrid/);
+  });
+});
+
+describe('oficina: troca de peça', () => {
+  it('ponta 4D tira o track (guarda); com ela, os tracks ficam bloqueados; ponta comum devolve o guardado', () => {
+    const a = trocarPeca(dados, galaxy, 'tip', 'x-d');
+    expect(a.pecas.track).toBeUndefined();
+    expect(a.trackGuardado).toBe('w105');
+    expect(conferir(dados, { ...a.pecas, metalWheel: 'diablo' }).erro).toBeNull();
+    expect(pecasDisponiveis(dados, a, 'track').every((p) => p.bloqueio?.curto === 'ponta 4D: sem track')).toBe(true);
+    const b = trocarPeca(dados, a, 'tip', 'rf');
+    expect(b.pecas).toEqual({ ...galaxy.pecas, tip: 'rf' });
+    expect(b.trackGuardado).toBeUndefined();
+  });
+
+  it('ponta comum num combo 4D sem track guardado: o track do bey de fábrica da ponta', () => {
+    const fd = { pecas: { ...dados.beys.get('big-bang-pegasis-f-d')!.pecas } };
+    expect(trocarPeca(dados, fd, 'tip', 'r2f').pecas.track).toBe('w105');
+  });
+});
