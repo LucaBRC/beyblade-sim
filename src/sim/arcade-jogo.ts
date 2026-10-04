@@ -18,6 +18,7 @@ import type { RegrasArcade } from './arcade.ts';
 import { aplicarCoice, fatoresDe, novoEstadoGolpes, numerosGolpes, parcelaAgressor, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)
 /** o gancho do giro (ponta e batida por corpo) mora em arcade-contatos.ts; daqui o mundo importa as regras do passo num lugar só */
 export { ganchosDeGiro } from './arcade-contatos.ts';
+export { imaDoCentro } from './arcade-ima.ts'; // claude---(ima-centro)
 
 /** m: abaixo desta distância horizontal entre os centros a atração cai em linha reta até zero (≈ 1 diâmetro de roda: 46 mm) */
 export const PERTO = 0.05;

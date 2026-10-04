@@ -6,7 +6,7 @@ import { resolver } from './carregar.ts';
 import { sen } from '../core/trig/index.ts';
 import type { Dados } from './carregar.ts';
 import type { BeySpec } from '../sim/bey-spec.ts';
-import { perdaPassiva, SEM_ARCADE, type RegrasArcade } from '../sim/arcade.ts'; // claude---(arcade-regras) perdaPassiva, SEM_ARCADE
+import { perdaPassiva, SEM_ARCADE, type ImaCentro, type RegrasArcade } from '../sim/arcade.ts'; // claude---(arcade-regras) perdaPassiva, SEM_ARCADE
 
 export { compilarParamsAtributos } from './atributos-arcade.ts'; // claude---(arcade-regras) para o catálogo (parametros.ts)
 
@@ -23,6 +23,20 @@ export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: SEM_ARCADE, escalaAr: 1,
 
 /** claude---(cambaleio-folga) a folga do tuning está em graus; o sim usa o seno (0 = sem folga). */
 const senDosGraus = (g: number): number => (g > 0 ? sen(g * Math.PI / 180) : 0);
+
+/** claude---(ima-centro) o ímã do centro: só com o toggle `arcade.imaCentro.ligado` em 1 (0 = desligado, o jogo de antes); sem o grupo, null */
+function ima(dados: Dados): ImaCentro | null {
+  const g = dados.arcade?.imaCentro;
+  if (!g) return null;
+  // resolve as 4 chaves mesmo desligado: o catálogo marca como "sem uso" a chave que a compilação não lê
+  const ligado = resolver(g.ligado, 'arcade.imaCentro.ligado', dados.tuning) >= 0.5;
+  const regra = {
+    aceleracao: resolver(g.aceleracao, 'arcade.imaCentro.aceleracao', dados.tuning),
+    inicio: resolver(g.inicio, 'arcade.imaCentro.inicio', dados.tuning),
+    vReferencia: resolver(g.vReferencia, 'arcade.imaCentro.vReferencia', dados.tuning),
+  };
+  return ligado ? regra : null;
+}
 
 /** Chaves do tuning: `arcade.choque.forca` (N), `arcade.giro.ar`, `.ponta` e `.pancada`, `arcade.estabilidade.firmeza` (1/s), `arcade.ponta.tracao`, `arcade.jogo.velocidade`.
  * Sem o arquivo ou o campo: neutro. */
@@ -43,6 +57,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       danoTeto: a.dano ? resolver(a.dano.tetoDano, 'arcade.dano.tetoDano', dados.tuning) : null,
       danoRampa: a.dano ? resolver(a.dano.rampa, 'arcade.dano.rampa', dados.tuning) : null,
       atracao: a.atracao ? resolver(a.atracao.forca, 'arcade.atracao.forca', dados.tuning) : null,
+      imaCentro: ima(dados), // claude---(ima-centro)
       corpos: null,
       ...(a.estabilidade?.folga ? { senFolga: senDosGraus(resolver(a.estabilidade.folga, 'arcade.estabilidade.folga', dados.tuning)) } : {}), // claude---(cambaleio-folga) só com a regra no data
     },
