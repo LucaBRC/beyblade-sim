@@ -12,10 +12,10 @@ const dados = await carregarDadosNode();
 const ids = [...dados.beys.keys()].sort();
 
 function montar(replay = false) {
-  const valores = new Map<string, number>();
+  const valores = new Map<string, number>(); // claude---(consertos-pequenos) o painel de mentira aceita também controles.* numérico
   const salvos: string[][] = [];
   const painel: PainelDoCanal = {
-    mudar: (chave, si) => { if (!chave.startsWith('arcade.') && chave !== 'fisica.lancadorRpm' && !chave.startsWith('tips.')) return false; valores.set(chave, si); return true; },
+    mudar: (chave, si) => { if (!chave.startsWith('arcade.') && chave !== 'fisica.lancadorRpm' && !chave.startsWith('tips.') && !chave.startsWith('controles.')) return false; valores.set(chave, si); return true; },
     valorDe: (chave) => valores.get(chave) ?? 1,
     alterada: (chave) => valores.has(chave),
     salvar: async (filtro = () => true) => { const s = [...valores.keys()].filter((k) => filtro(k)); salvos.push(s); return `salvo ${s.join(', ')}`; },
@@ -56,6 +56,22 @@ describe('canal da janela arcade, lado da batalha', () => {
     await t.receber(P.mudar('tips.rf.atrito', 0.3));
     expect([...t.valores]).toEqual([['arcade.giro.ar', 0.5]]);
     expect(t.lancados).toEqual([]);
+  });
+
+  it('claude---(consertos-pequenos) a guia numérica da Investida vai ao valor do painel (tuning da próxima rodada), não ao interruptor de golpe', async () => {
+    const t = montar();
+    await t.receber(P.mudar('controles.investida.guiaAceleracao', 5));
+    await t.receber(P.mudar('controles.investida.guiaCadaS', 0.02));
+    expect([...t.valores]).toEqual([['controles.investida.guiaAceleracao', 5], ['controles.investida.guiaCadaS', 0.02]]);
+    expect(t.c.golpes()).toEqual({}); // nada virou interruptor (valor >= 0,5 não liga a "guiaAceleracao")
+    await t.receber(P.pedirEstado());
+    const e = t.enviadas.at(-1)!;
+    if (e.tipo !== 'estado') throw new Error('sem estado');
+    expect(e.valores['controles.investida.guiaAceleracao']).toBe(5);
+    expect(e.alterados).toContain('controles.investida.guiaCadaS');
+    // o interruptor continua sendo interruptor
+    await t.receber(P.mudar('controles.investida.teleguiada', 1));
+    expect(t.c.golpes()).toEqual({ teleguiada: true });
   });
 
   it('relançar: semente nova; repetir: a mesma; par: troca os índices e relança com semente nova', async () => {

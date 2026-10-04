@@ -16,7 +16,8 @@ import type { Escolha } from './escolha.ts';
 import { fichaDoBey } from './ficha.ts';
 import type { Ficha } from './ficha.ts';
 import { ALEATORIO, Grade } from './grade.ts';
-import { trocarLados } from './historico.ts';
+import { origemDaRevanche, trocarLados } from './historico.ts';
+import { ehCombo } from '../oficina/combos-no-jogo.ts'; // claude---(consertos-pequenos)
 import type { Historico, Partida } from './historico.ts';
 import { PainelJogador } from './lado.ts';
 import { Retratos } from './retratos.ts';
@@ -38,6 +39,8 @@ export interface LigacaoSelecao {
   confirmar(par: readonly [Escolha, Escolha], estadio: string): void;
   /** Esc: volta à batalha sem lançar */
   fechar(): void;
+  /** claude---(consertos-pequenos) mostra um aviso ao dono (revanche com combo apagado); ausente = só o console */
+  readonly avisar?: (texto: string) => void;
   /** claude---(oficina-tela) tecla O / botão Oficina; ausente = a Oficina desligada (nem tecla nem botão) */
   readonly abrirOficina?: () => void;
 }
@@ -155,7 +158,11 @@ export class TelaSelecao {
   }
 
   private repetir(p: Pick<Partida, 'escolhas' | 'estadio'>): void {
-    this.par = [p.escolhas[0].origem, p.escolhas[1].origem];
+    // claude---(consertos-pequenos) combo apagado depois da partida: cai no bey de fábrica com aviso, em vez de estourar em escolhaDoBey
+    const fabrica = this.l.ids.filter((id) => !ehCombo(id)), dados = this.l.dados;
+    const r = p.escolhas.map((e) => origemDaRevanche(e, (id) => dados.beys.has(id), fabrica, (id) => dados.beys.get(id)?.pecas));
+    for (const x of r) if (x!.aviso) { console.warn(x!.aviso); this.l.avisar?.(x!.aviso); }
+    this.par = [r[0]!.id, r[1]!.id];
     this.estadio = p.estadio;
     this.lancar();
   }
