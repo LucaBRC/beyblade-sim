@@ -35,6 +35,32 @@ export function beysDaRoda(dados: Pick<Dados, 'beys'>, id: string): Bey[] {
   return [...dados.beys.values()].filter((b) => b.pecas.metalWheel === id).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
+/** claude---(oficina-regras) regra 3 do dono (03-10-2026): estes não se misturam com nenhum outro; entram só como bey pronto. */
+export const BEYS_BLOQUEADOS: readonly string[] = [
+  'gravity-destroyer-ad145wd', 'l-drago-destroy-f-s', 'lightning-l-drago-100hf', 'meteo-l-drago-lw105lf', 'big-bang-pegasis-f-d', 'diablo-nemesis-x-d',
+];
+
+/** claude---(oficina-regras) os beys de fábrica que usam a peça `id` no encaixe `campo` */
+const usam = (dados: Pick<Dados, 'beys'>, campo: keyof PecasDoCombo, id: string): Bey[] => [...dados.beys.values()].filter((b) => b.pecas[campo] === id);
+
+/** claude---(oficina-regras) regras 2 e 3 do dono: peça só de bey bloqueado exige o bey inteiro; peça só de giro esquerdo não mistura com
+ *  peça só de giro direito. Peça usada também por um bey livre (um track ou uma ponta comuns) é livre. */
+function errosDasRegras(dados: Pick<Dados, 'beys'>, pecas: PecasDoCombo): string[] {
+  const erros: string[] = [], sentidos = new Set<string>();
+  for (const campo of Object.keys(pecas) as (keyof PecasDoCombo)[]) {
+    const id = pecas[campo]; if (id === undefined) continue;
+    const donos = usam(dados, campo, id);
+    if (donos.length === 0) continue;
+    const bloq = donos.every((b) => BEYS_BLOQUEADOS.includes(b.id)) ? donos[0] : undefined;
+    if (bloq && (Object.keys(pecas) as (keyof PecasDoCombo)[]).some((c) => pecas[c] !== bloq.pecas[c]) || bloq && Object.keys(bloq.pecas).length !== Object.keys(pecas).length) {
+      erros.push(`${NOME_DO_CAMPO[campo] ?? campo}: a peça '${id}' é do ${bloq.nome}, que não mistura com outras peças (só o bey pronto)`);
+    }
+    if (donos.every((b) => b.sentido === donos[0]!.sentido)) sentidos.add(donos[0]!.sentido);
+  }
+  if (sentidos.size > 1) erros.push('giro esquerdo só com giro esquerdo: o combo mistura peças só de bey esquerdo com peças só de bey direito');
+  return erros;
+}
+
 /** As peças de montagem fixa (`*SobARoda`): a roda 4D de cubo fechado só tem montagem medida com as peças do bey de fábrica. */
 export function montagemFixa(b: Bey): boolean {
   return b.clearWheelSobARoda !== undefined || b.trackSobARoda !== undefined || b.faceSobARoda !== undefined;
@@ -52,6 +78,8 @@ export function validarEncaixe(dados: Dados, pecas: PecasDoCombo, modos: Bey['mo
     const slot = NOME_DO_CAMPO[campo.split('.').pop() ?? ''] ?? campo;
     erros.push(campo.startsWith('modos.') ? `modo ${campo.split('.')[1]}: ${msg}` : `${slot}: ${msg}`);
   }
+  if (erros.length > 0) return { erros, avisos };
+  erros.push(...errosDasRegras(dados, pecas)); // claude---(oficina-regras)
   if (erros.length > 0) return { erros, avisos };
 
   const quatroD = dados.tips.get(pecas.tip)?.fundo4d !== undefined;

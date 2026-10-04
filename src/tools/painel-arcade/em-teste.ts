@@ -22,6 +22,8 @@ export interface ItemTeste {
 export const EM_TESTE: readonly ItemTeste[] = [
   { id: 'investida', nome: 'Investida (tecla Z, 1P)', data: '04-10-2026', chave: 'controles.investida.ligado', ligar: 1,
     frase: 'um golpe manual em fases (mira, estocada, recuperação) com barra de energia no HUD; desligada, não há golpes nem barra.' },
+  { id: 'teleguiada', nome: 'Investida teleguiada', data: '04-10-2026', chave: 'controles.investida.teleguiada', ligar: 1, // claude---(investida-guiada)
+    frase: 'a estocada vira para o rival até o 1º contato, com aceleração limitada (o Desvio rápido ainda escapa). Só age com a Investida ligada.' },
   { id: 'cpu', nome: 'CPU usa golpes', data: '04-10-2026', chave: 'controles.cpu.ligado', ligar: 1,
     frase: 'a CPU do 2P joga com os golpes ligados (investe, bloqueia, desvia); desligada, o 2P só gira.' },
   { id: 'bloqueio', nome: 'Bloqueio (tecla X)', data: '04-10-2026', chave: 'controles.bloqueio.ligado', ligar: 1,

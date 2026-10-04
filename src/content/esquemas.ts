@@ -10,8 +10,7 @@ import { esquemasMacio } from './esquema-macio.ts'; // claude---(f2b-ligar)
 import { esquemaRestituicao } from './esquema-restituicao.ts'; // claude---(restituicao-rapier)
 import { esquemaPonta } from './esquema-ponta.ts'; // claude---(sistema-4d)
 import { esquemaModos } from './esquema-modos.ts'; // claude---(sistema-4d)
-import { TIPOS_BEY } from './tipos.ts'; // claude---(janela-arcade)
-import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, ParMaterial, Regras, Tip, Track } from './tipos.ts';
+import { TIPOS_BEY, type Bey, type ClearWheel, type Estadio, type Face, type Fisica, type MetalWheel, type ParMaterial, type Regras, type Tip, type Track } from './tipos.ts'; // claude---(janela-arcade)
 
 const texto = z.string().min(1);
 

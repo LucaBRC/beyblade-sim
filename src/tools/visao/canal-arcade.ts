@@ -121,7 +121,7 @@ export class CanalArcade {
    * vale o que foi mexido por último (a janela só ganha enquanto o F não mudou depois dela). */
   private golpesJ: Record<string, boolean> = {};
   private vistoF: Record<string, boolean | undefined> = {};
-  private golpeDe = (chave: string): string => chave.split('.')[1] ?? '';
+  private golpeDe = (chave: string): string => (chave === 'controles.investida.teleguiada' ? 'teleguiada' : chave.split('.')[1] ?? ''); // claude---(investida-guiada) a guia não liga a própria Investida
   private mudarGolpe(chave: string, valor: number): void {
     if (this.desligados().includes(chave)) return; // fora do Arcade os golpes não existem
     const g = this.golpeDe(chave);

@@ -496,7 +496,7 @@ Escala, margem de saída, Tornado Ridge e contato do contorno com a tigela (`dat
 | `estadios.arena.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/arena.ts` | sim |
 | `estadios.arena.escala` | 1 | – | — | — | medicao: pipeline/alturas-arena.ts | `data/estadios/arena.ts` | não |
 | `estadios.arena.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: beyblade-arena src/sim/constants.ts:19 | `data/estadios/arena.ts` | sim |
-| `estadios.arena.soleira` | 0.005 | m | 5 mm [0–7] | [0, 0.007] | design: trilha soleira-ajuste: pedido do dono (04-10-2026), subir ou descer a soleira | `data/estadios/arena.ts` | sim, com tuning |
+| `estadios.arena.soleira` | 0.005 | m | 5 mm [0–6] | [0, 0.006] | design: trilha soleira-ajuste: pedido do dono (04-10-2026), subir ou descer a soleira | `data/estadios/arena.ts` | sim, com tuning |
 | `estadios.bb10-sem-bacia.contato.borracha.atrito` | 0.244949 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/bb10-sem-bacia.ts` | sim, com tuning |
 | `estadios.bb10-sem-bacia.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/bb10-sem-bacia.ts` | sim |
 | `estadios.bb10-sem-bacia.contato.metal.atrito` | 0.0374684 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/bb10-sem-bacia.ts` | sim, com tuning |
@@ -818,7 +818,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `estadios.arena.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/arena.ts` | sim |
 | `estadios.arena.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/arena.ts` | sim |
 | `estadios.arena.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: beyblade-arena src/sim/constants.ts:19 | `data/estadios/arena.ts` | sim |
-| `estadios.arena.soleira` | 0.005 | m | 5 mm [0–7] | [0, 0.007] | design: trilha soleira-ajuste: pedido do dono (04-10-2026), subir ou descer a soleira | `data/estadios/arena.ts` | sim, com tuning |
+| `estadios.arena.soleira` | 0.005 | m | 5 mm [0–6] | [0, 0.006] | design: trilha soleira-ajuste: pedido do dono (04-10-2026), subir ou descer a soleira | `data/estadios/arena.ts` | sim, com tuning |
 | `estadios.bb10-sem-bacia.contato.borracha.atrito` | 0.244949 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/bb10-sem-bacia.ts` | sim, com tuning |
 | `estadios.bb10-sem-bacia.contato.metal.atrito` | 0.0374684 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/bb10-sem-bacia.ts` | sim, com tuning |
 | `estadios.bb10-sem-bacia.contato.plastico.atrito` | 0.1 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/bb10-sem-bacia.ts` | sim, com tuning |

@@ -119,28 +119,26 @@ describe('oficina: cinco combos trocados', () => {
     const f = dados.beys.get('l-drago-destroy-f-s')!;
     const r = montarCombo(dados, { ...f.pecas, clearWheel: 'pegasus-iii' });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.erros).toEqual([expect.stringMatching(/cubo fechado.*clearWheel só tem a medida do STL com 'l-drago-destroy' \(pedido: 'pegasus-iii'\)/)]);
-    // a face troca livre (o STL fixa só o core e o resto)
-    const ok = montarCombo(dados, { ...f.pecas, face: 'pegasus-iii' });
-    expect(ok.ok, ok.ok ? '' : ok.erros.join('; ')).toBe(true);
+    if (!r.ok) expect(r.erros.join(' ')).toMatch(/L-Drago Destroy F:S, que não mistura/); // claude---(oficina-regras) a regra 3 recusa antes do cubo fechado
+    // claude---(oficina-regras) regra 3 do dono: o L-Drago não mistura nem a face; o bey pronto monta
+    const face = montarCombo(dados, { ...f.pecas, face: 'pegasus-iii' });
+    expect(face.ok).toBe(false);
+    if (!face.ok) expect(face.erros.join('\n')).toMatch(/não mistura/);
+    const pronto = montarCombo(dados, f.pecas);
+    expect(pronto.ok, pronto.ok ? '' : pronto.erros.join('; ')).toBe(true);
   });
 
-  it('4D × 4D: roda Diablo no F:D aceita, hR estimado pelo cubo, e os modos da ponta X:D saem (a F:D não tem a variante)', () => {
+  it('4D × 4D: roda Diablo no F:D recusa (regra 3 do dono: os 4D não misturam)', () => { // claude---(oficina-regras)
     const r = montarCombo(dados, { face: 'nemesis', clearWheel: 'nemesis', metalWheel: 'diablo', tip: 'f-d' });
-    expect(r.ok, r.ok ? '' : r.erros.join('; ')).toBe(true);
-    if (!r.ok) return;
-    expect(r.avisos.join('\n')).toMatch(/alturaDaRoda estimada pelo cubo/);
-    expect(r.avisos.join('\n')).toMatch(/modo 'ataque-s' descartado.*variante 's'/);
-    expect(r.bey.modos?.map((m) => m.id)).toEqual(['ataque-xf']);
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.erros.join('\n')).toMatch(/Big Bang Pegasis F:D, que não mistura/);
   });
 
   it('sistema: roda 4D com ponta comum e Hybrid com clear wheel comum avisam; com `sistemaEstrito` recusam', () => {
     const quatro = { face: 'nemesis', clearWheel: 'nemesis', metalWheel: 'diablo', track: '105', tip: 'rf' };
-    const a = montarCombo(dados, quatro);
-    expect(a.ok, a.ok ? '' : a.erros.join('; ')).toBe(true);
-    if (a.ok) expect(a.avisos.join('\n')).toMatch(/roda 'diablo' é 4D/);
-    const e = montarCombo(dados, quatro, { sistemaEstrito: true });
-    expect(e.ok).toBe(false);
+    const a = montarCombo(dados, quatro); // claude---(oficina-regras) hoje a roda 4D é de bey bloqueado: recusa pela regra 3
+    expect(a.ok).toBe(false);
+    if (!a.ok) expect(a.erros.join('\n')).toMatch(/Diablo Nemesis X:D, que não mistura/);
     const hib = { face: 'pegasus', clearWheel: 'pegasus', metalWheel: 'mercury', track: '85', tip: 'xf' };
     const h = montarCombo(dados, hib);
     expect(h.ok, h.ok ? '' : h.erros.join('; ')).toBe(true);

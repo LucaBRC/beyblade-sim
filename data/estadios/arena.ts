@@ -41,7 +41,7 @@ export default estadio({
   // claude---(soleira-ajuste) soleira dos bolsos ajustável sem regerar o mapa: a compilação soma (valor − 5) × o perfil de 1 mm
   // (src/content/soleira.ts). Padrão 5 mm em data/tuning/estadio.ts (o meio da faixa seria 3,5). Teto 7: o declive máximo da
   // face no mapa vai a 1,47 com 6 mm e 1,90 com 8 (docs/agentes/estadio-arena-ligacao.md); acima de ~7 passa do √3
-  soleira: faixaMm(0, 7, fonte('design', 'trilha soleira-ajuste: pedido do dono (04-10-2026), subir ou descer a soleira', '0 = sem soleira (7/20 < 2 s na física); teto pelo declive √3 da face')),
+  soleira: faixaMm(0, 6, fonte('design', 'trilha soleira-ajuste: pedido do dono (04-10-2026), subir ou descer a soleira', '0 = sem soleira (7/20 < 2 s na física); teto 6 mm: declive medido 1,47 (limite √3 = 1,73); 7 mm não foi medido')),
   margemFora: faixaMm(2.8, 10, arena('src/sim/constants.ts:19', 'EXIT_RADIUS 1,04: centro do bey além da borda + margem')),
   // o mesmo plástico do BB-10 (lab-padrao.ts exporta as mesmas faixas de bb10.ts)
   contato: plastico,

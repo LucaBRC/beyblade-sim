@@ -1,6 +1,6 @@
 // claude---(soleira-ajuste)
-// A soleira dos bolsos do arena como ajuste (`estadios.arena.soleira`, mm, 0 a 7, padrão 5): a compilação soma
-// (valor − assada) × perfil à grade assada. Com 5 a grade sai bit a bit igual; 0 e 7 mexem só na boca dos bolsos.
+// A soleira dos bolsos do arena como ajuste (`estadios.arena.soleira`, mm, 0 a 6, padrão 5): a compilação soma
+// (valor − assada) × perfil à grade assada. Com 5 a grade sai bit a bit igual; 0 e 6 mexem só na boca dos bolsos.
 import { describe, it, expect } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarEstadio } from '../../src/content/compilar-estadio.ts';
@@ -22,7 +22,7 @@ describe('soleira do arena como ajuste', () => {
     expect(Buffer.from(bytes(agora)).equals(Buffer.from(bytes(antes)))).toBe(true);
   });
 
-  for (const mm of [0, 7]) {
+  for (const mm of [0, 6]) {
     it(`com ${mm} mm só mudam células na boca dos bolsos; saídas e raio de fora iguais`, () => {
       const g0 = compilarEstadio('arena', dados), g = compilarEstadio('arena', comSoleira(mm));
       let mudou = 0, fora = 0;

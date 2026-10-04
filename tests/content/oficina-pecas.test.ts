@@ -1,7 +1,7 @@
 // claude---(oficina-tela)
 // A lista de peças por encaixe da Oficina (com o motivo do cadeado) e a troca de peça (ponta 4D tira o track e devolve depois).
 import { describe, expect, it } from 'vitest';
-import { conferir, origemDaPeca, pecasDisponiveis, trocarPeca } from '../../src/content/oficina-pecas.ts';
+import { conferir, origemDaPeca, pecasDisponiveis, trocarPeca, motivoCurto } from '../../src/content/oficina-pecas.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 
 const dados = await carregarDadosNode();
@@ -22,7 +22,7 @@ describe('oficina: peças por encaixe', () => {
   it('a roda de cubo fechado do L-Drago Destroy com as peças do Galaxy: cadeado "L-Drago Destroy não mistura", com o motivo inteiro', () => {
     const roda = pecasDisponiveis(dados, galaxy, 'metalWheel').find((p) => p.id === 'l-drago-destroy')!;
     expect(roda.bloqueio?.curto).toBe('L-Drago Destroy não mistura');
-    expect(roda.bloqueio?.completo).toMatch(/cubo fechado/);
+    expect(roda.bloqueio?.completo).toMatch(/não mistura/); // claude---(oficina-regras) regra 3 do dono
     expect(origemDaPeca(dados, 'metalWheel', 'l-drago-destroy')?.id).toBe('l-drago-destroy-f-s');
   });
 
@@ -33,12 +33,23 @@ describe('oficina: peças por encaixe', () => {
   });
 });
 
+describe('oficina: regras do dono (03-10-2026)', () => { // claude---(oficina-regras)
+  it('peça só de bey bloqueado exige o bey pronto; peça comum segue livre', () => {
+    const gd = dados.beys.get('gravity-destroyer-ad145wd')!;
+    expect(conferir(dados, gd.pecas).erro).toBeNull();
+    const erro = conferir(dados, { ...galaxy.pecas, metalWheel: gd.pecas.metalWheel }).erro;
+    expect(erro).toMatch(/que não mistura/);
+    expect(motivoCurto(dados, erro!)).toMatch(/não mistura$/);
+    expect(conferir(dados, galaxy.pecas).erro).toBeNull();
+  });
+});
+
 describe('oficina: troca de peça', () => {
   it('ponta 4D tira o track (guarda); com ela, os tracks ficam bloqueados; ponta comum devolve o guardado', () => {
     const a = trocarPeca(dados, galaxy, 'tip', 'x-d');
     expect(a.pecas.track).toBeUndefined();
     expect(a.trackGuardado).toBe('w105');
-    expect(conferir(dados, { ...a.pecas, metalWheel: 'diablo' }).erro).toBeNull();
+    expect(conferir(dados, { ...a.pecas, metalWheel: 'diablo' }).erro).toMatch(/não mistura/); // claude---(oficina-regras) a X:D é do Diablo, bloqueado
     expect(pecasDisponiveis(dados, a, 'track').every((p) => p.bloqueio?.curto === 'ponta 4D: sem track')).toBe(true);
     const b = trocarPeca(dados, a, 'tip', 'rf');
     expect(b.pecas).toEqual({ ...galaxy.pecas, tip: 'rf' });
