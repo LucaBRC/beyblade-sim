@@ -1,4 +1,4 @@
-// claude---(janela-arcade)
+﻿// claude---(janela-arcade)
 // A lógica pura da janela arcade: protocolo do canal, sliders a partir do catálogo, textos do hover e grupos por tipo.
 import { describe, it, expect } from 'vitest';
 import { listarParametros } from '../../src/content/parametros.ts';
@@ -91,9 +91,9 @@ describe('textos do hover', () => {
     expect(botoesArcade([p])[0]).toMatchObject({ nome: 'arcade.inventada.agora', descricao: SEM_DESCRICAO });
   });
 
-  it('os nove textos do dono, na ordem da janela', () => { // claude---(arcade-feel) velocidade, firmeza e tração
+  it('os onze textos do dono, na ordem da janela', () => { // claude---(cambaleio-folga) claude---(atributos-tipo) os dois em teste; // claude---(arcade-feel) velocidade, firmeza e tração
     expect(Object.keys(TEXTOS)).toEqual(['arcade.choque.forca', 'arcade.giro.ar', 'arcade.giro.ponta', 'arcade.giro.pancada',
-      'arcade.jogo.velocidade', 'arcade.estabilidade.firmeza', 'arcade.estabilidade.amortecimento', 'arcade.ponta.tracao', 'fisica.lancadorRpm']); // claude---(firmeza-eixo) amortecimento
+      'arcade.jogo.velocidade', 'arcade.estabilidade.firmeza', 'arcade.estabilidade.amortecimento', 'arcade.estabilidade.folga', 'arcade.atributos.formulaTipo', 'arcade.ponta.tracao', 'fisica.lancadorRpm']); // claude---(firmeza-eixo) amortecimento
     expect(TEXTOS['arcade.choque.forca']!.nome).toBe('Porrada do choque');
     expect(TEXTOS['arcade.giro.pancada']!.descricao).toMatch(/^Quanto do giro que um bey perde numa batida/);
     expect(DICAS_BOTOES.relancar).toBe('mesmos beys, semente nova');
