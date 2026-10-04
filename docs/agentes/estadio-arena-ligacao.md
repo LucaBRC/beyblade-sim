@@ -25,7 +25,7 @@ geometria**: sem parede em ±0,26 rad, a tigela segue até r = 217 mm e desce em
   topo da rampa (r = 216): Δh = 4,9 mm medidos no mapa, v = √(2gΔh) = **0,31 m/s**, contra 0,7 u/s × 0,217 = 0,15 m/s
   no arena (razão ~2). Mas é um limiar de energia da ponta, não uma porta: o corpo do bey (raio 23 mm) bate nos lados do
   recorte, e a janela efetiva do centro fica em ~±0,15 rad.
-- **Sanidade (Pegasus × L-Drago, 20 sementes, teto 75 s; `src/tools/diag/arena-sanidade.ts`, commit bd5053e):**
+- **Sanidade (Pegasus × L-Drago, 20 sementes, teto 75 s; `src/tools/diag/arena-sanidade.ts`, rodada na árvore limpa em efe035e):**
 
   | Estádio · camada | p10 | p50 | p90 | < 2 s | Fins |
   |---|---|---|---|---|---|
