@@ -3,68 +3,103 @@
 // aprovar). Acrescentar uma novidade = uma linha aqui; a janela desenha o interruptor, trava no modo que não a tem e liga/desliga
 // pela chave. "Desligado = como era antes" vale para todas. As `controles.*` não são do arcade: o canal as leva ao F1 em qualquer
 // preset (a batalha compila os golpes do tuning dele na rodada seguinte) e as trava fora do Arcade. Puro.
+// claude---(painel-j-limpeza) agora em grupos com título, nome e frase em português corrido, e os números de cada novidade (o nível da
+// CPU, a força do jogador, o ímã...) ao lado do interruptor dela em vez de soltos no Avançado.
+
+export interface GrupoTeste { readonly id: string; readonly titulo: string; readonly sub: string }
+
+export const GRUPOS_TESTE: readonly GrupoTeste[] = [
+  { id: 'golpes', titulo: 'Golpes manuais', sub: 'teclas na batalha; só no modo Arcade' },
+  { id: 'partida', titulo: 'Partida e telas', sub: 'série de rodadas, relógio, oficina' },
+  { id: 'lancamento', titulo: 'Lançamento', sub: 'a força do puxão' },
+  { id: 'giro', titulo: 'Giro e batidas', sub: 'onde o bey perde ou ganha giro' },
+  { id: 'ima', titulo: 'Ímã do centro', sub: 'puxa quem corre colado na borda' },
+  { id: 'atributos', titulo: 'Atributos e dano', sub: 'como ATK, DEF e STA mexem na batalha' },
+  { id: 'estabilidade', titulo: 'Estabilidade do bey', sub: 'o cambaleio e a inclinação' },
+];
+
+export interface OpcaoTeste { readonly valor: number; readonly nome: string; readonly frase: string }
 
 export interface ItemTeste {
   readonly id: string;
   readonly nome: string;
-  /** uma frase do que muda quando liga */
+  /** uma ou duas frases do que muda quando liga */
   readonly frase: string;
-  /** quando entrou (dd-mm-aaaa) */
-  readonly data: string;
+  /** o grupo (GRUPOS_TESTE) onde a linha aparece */
+  readonly grupo: string;
   readonly chave: string;
   /** o valor ligado (SI); com `doTuning`, o do tuning do Arcade quando ele for maior que zero (o valor que o dono já usa) */
   readonly ligar: number;
   readonly doTuning?: true;
-  /** aviso extra (ex.: ainda não aprovado no plano) */
+  /** aviso extra (ex.: decisão que é do dono) */
   readonly aviso?: string;
+  /** em vez do interruptor, botões de escolha (0, 1, 2...) */
+  readonly opcoes?: readonly OpcaoTeste[];
+  /** sem interruptor: a própria chave é um número (0 = desligado) */
+  readonly soNumero?: true;
+  /** chaves numéricas que ficam sob a linha (texto próprio em textos.ts) */
+  readonly numeros?: readonly string[];
 }
 
 export const EM_TESTE: readonly ItemTeste[] = [
-  { id: 'atributos-v3', nome: 'Atributos v3 (notas 0–10)', data: '04-10-2026', chave: 'arcade.atributos.modelo', ligar: 1, // claude---(atributos-v3)
-    frase: 'notas das peças, ajuste por bey em 0–10 e aplicação corrigida: dano moderado, perda passiva normalizada e SPD neutro. Prevalece sobre atributos por tipo e os protótipos dos status.' },
-  // claude---(batalha-ativa) as propostas do doc arcade-ativo-resultado.md, todas desligadas (a rodada de hoje não muda)
-  { id: 'duas-fases', nome: 'Investida em duas fases (tecla A)', data: '04-10-2026', chave: 'controles.investida.duasFases', ligar: 1,
-    frase: 'a preparação segue o rival e só trava nos últimos 0,08 s; na estocada, a tecla A (Num 4) gasta 0,15 da barra para girar a rota até 20° se o rival saiu do cone de 15°. Com a teleguiada ligada só a preparação segue (o toque fica desligado).', aviso: 'decisão do dono: duas fases × teleguiada (as duas valem juntas, mas com regra)' },
-  { id: 'barra-vazia', nome: 'Barra começando vazia', data: '04-10-2026', chave: 'controles.barra.vazia', ligar: 1,
-    frase: 'cada rodada começa com a barra de energia em 0, como no arena; desligado, começa em 0,7 (a Investida sai logo). Só age com algum golpe ligado.' },
-  { id: 'status-golpe', nome: 'Status por golpe (ATK, SPD)', data: '04-10-2026', chave: 'controles.investida.statusGolpe', ligar: 1,
-    frase: 'o ATK escala o impulso da Investida (até ±12,5%) e o SPD encurta a preparação (até 0,06 s) e reforça o Inclinar; sem dano extra. O SPD só existe com o modelo dos status; sem ele vale 1.' },
-  { id: 'especial', nome: 'Especial (tecla P)', data: '04-10-2026', chave: 'controles.especial.ligado', ligar: 1,
-    frase: 'uma Investida completa que gasta giro (8%), não barra: preparação 0,45 s, ataque 1,6, teto do choque ×5. Só sai com a barra cheia e giro ≥ 60% do de lançamento. Precisa da Investida ligada.', aviso: 'decisão do dono: a barra cheia só libera, ou também gasta?' },
-  { id: 'inclinar', nome: 'Inclinar / órbita (W centro, U borda)', data: '04-10-2026', chave: 'controles.orbita.ligado', ligar: 1,
-    frase: 'segurar W (Num 5) empurra o bey para o centro, U (Num 6) para a borda, sem barra, entre os golpes; a CPU o usa para sair da borda. Só age com algum golpe ligado.' },
-  { id: 'investida', nome: 'Investida (tecla Z, 1P)', data: '04-10-2026', chave: 'controles.investida.ligado', ligar: 1,
-    frase: 'um golpe manual em fases (mira, estocada, recuperação) com barra de energia no HUD; desligada, não há golpes nem barra.' },
-  { id: 'teleguiada', nome: 'Investida teleguiada', data: '04-10-2026', chave: 'controles.investida.teleguiada', ligar: 1, // claude---(investida-guiada)
-    frase: 'a estocada vira para o rival até o 1º contato, com aceleração limitada (o Desvio rápido ainda escapa). Só age com a Investida ligada.' },
-  { id: 'cpu', nome: 'CPU usa golpes', data: '04-10-2026', chave: 'controles.cpu.ligado', ligar: 1,
-    frase: 'a CPU do 2P joga com os golpes ligados (investe, bloqueia, desvia); desligada, o 2P só gira.' },
-  { id: 'bloqueio', nome: 'Bloqueio (tecla X)', data: '04-10-2026', chave: 'controles.bloqueio.ligado', ligar: 1,
-    frase: 'defesa manual: aguenta a batida e devolve parte dela.', aviso: 'ainda não aprovado no plano: testar depois da Investida' },
-  { id: 'desvio', nome: 'Desvio (tecla D)', data: '04-10-2026', chave: 'controles.desvio.ligado', ligar: 1,
-    frase: 'esquiva manual: o bey sai da linha do golpe.', aviso: 'ainda não aprovado no plano: testar depois da Investida' },
-  { id: 'folga', nome: 'Folga do eixo firme (1°)', data: '04-10-2026', chave: 'arcade.estabilidade.folga', ligar: 1,
-    frase: 'o eixo firme só corrige o cambaleio acima de 1°: tira o balanço grande e deixa o natural. Só age com o Eixo firme ligado.' },
-  { id: 'formula-tipo', nome: 'Atributos pelo tipo', data: '04-10-2026', chave: 'arcade.atributos.formulaTipo', ligar: 1,
-    frase: 'ATK/DEF/STA saem do tipo oficial do bey (base do tipo + tanh das peças) em vez da fórmula de hoje.' },
-  { id: 'eixo-firme', nome: 'Eixo firme (sem cambaleio)', data: '04-10-2026', chave: 'arcade.estabilidade.amortecimento', ligar: 100, doTuning: true,
-    frase: 'o eixo acompanha o giro e o tremor rápido da ponta plana some.' },
-  { id: 'teto-primeiro-choque', nome: 'Teto só no 1º choque', data: '04-10-2026', chave: 'arcade.choque.soPrimeiro', ligar: 1, // claude---(teto-primeiro-choque)
-    frase: 'o teto de força do choque vale só no 1º choque de cada par; depois o empurrão segue a velocidade real (mais rápido, empurra mais).' },
-  { id: 'giro-parede', nome: 'Giro na parede', data: '04-10-2026', chave: 'arcade.giro.parede', ligar: 1, // claude---(perda-de-giro)
-    frase: 'a roda raspando o talude do estádio perde giro com o mesmo desconto da ponta (60% fica); hoje é o único contato sem desconto.' },
-  { id: 'ima-centro', nome: 'Ímã do centro', data: '04-10-2026', chave: 'arcade.imaCentro.ligado', ligar: 1, // claude---(ima-centro)
-    frase: 'puxa para o centro quem passa de 60% do raio, mais forte em quem corre em volta da borda (o L-Drago colado na parede).' },
-  { id: 'lancador-forca', nome: 'Força do lançamento', data: '04-10-2026', chave: 'arcade.lancador.ligado', ligar: 1, // claude---(lancamento-forca)
-    frase: 'a força de cada lado escala o giro e a velocidade de saída do lançamento: o jogador usa o ajuste "força do jogador", a CPU escolhe pelo tipo do bey e pelo nível.' },
-  { id: 'oficina', nome: 'Oficina de combos (tecla O)', data: '04-10-2026', chave: 'arcade.oficina.ligado', ligar: 1, // claude---(oficina-tela)
-    frase: 'na seleção, a tecla O (ou o botão Oficina) monta um bey com peças de beys diferentes; o combo salvo aparece na seleção com a marca OFICINA.' },
-  { id: 'serie', nome: 'Série ao vivo (R = próxima rodada)', data: '04-10-2026', chave: 'arcade.partida.serie', ligar: 1, // claude---(batalha-serie-relogio)
-    frase: 'a batalha vira série: placar entre as rodadas, pontos por fim (data/regras.ts), fim da série e revanche; desligada, é uma rodada e R recomeça.' },
-  { id: 'relogio', nome: 'Relógio da rodada (25 s)', data: '04-10-2026', chave: 'arcade.partida.relogioS', ligar: 25, // claude---(batalha-serie-relogio)
-    frase: 'a rodada tem no máximo 25 s; ao acabar, vence a maior barra de giro (folga de 3 pontos), senão empate e a rodada se repete.', aviso: 'não decide nada no sim: só encerra a leitura da rodada; os beys seguem na tela' },
-  { id: 'firmeza-cone', nome: 'Firmeza no cone', data: '03-10-2026', chave: 'arcade.estabilidade.firmeza', ligar: 3, doTuning: true,
-    frase: 'o bey volta para dentro do cone da ponta em vez de inclinar até 10°, sem estacionar no centro.' },
+  { id: 'investida', grupo: 'golpes', nome: 'Investida (tecla Z, jogador 1)', chave: 'controles.investida.ligado', ligar: 1,
+    frase: 'Golpe de ataque manual: você mira, estoca e recupera, gastando a barra de energia que aparece na tela. Desligada, não há golpes nem barra.' },
+  { id: 'teleguiada', grupo: 'golpes', nome: 'Investida teleguiada', chave: 'controles.investida.teleguiada', ligar: 1, // claude---(investida-guiada)
+    frase: 'A estocada vira para o rival até o primeiro contato, com curva limitada (o Desvio ainda escapa). Precisa da Investida ligada.' },
+  { id: 'duas-fases', grupo: 'golpes', nome: 'Investida em duas fases (tecla A)', chave: 'controles.investida.duasFases', ligar: 1,
+    frase: 'A preparação segue o rival e só trava no último instante. Na estocada, a tecla A (Num 4) gasta um pouco de barra para corrigir a rota se o rival saiu da mira. Com a teleguiada, só a preparação segue.',
+    aviso: 'decisão sua: duas fases e teleguiada juntas (valem as duas, com regra)' },
+  { id: 'status-golpe', grupo: 'golpes', nome: 'Notas mudam o golpe (ATK e SPD)', chave: 'controles.investida.statusGolpe', ligar: 1,
+    frase: 'O ATK do bey reforça ou enfraquece a Investida (até 12,5%) e o SPD encurta a preparação e reforça o Inclinar. Não dá dano extra. O SPD só conta com o modelo dos status ligado (no Atributos v3 ele é neutro).' },
+  { id: 'especial', grupo: 'golpes', nome: 'Especial (tecla P)', chave: 'controles.especial.ligado', ligar: 1,
+    frase: 'Uma Investida completa que gasta giro (8%) em vez de barra, e bate bem mais forte. Só sai com a barra cheia e o giro acima de 60% do lançamento. Precisa da Investida ligada.',
+    aviso: 'decisão sua: a barra cheia só libera o Especial, ou também gasta?' },
+  { id: 'inclinar', grupo: 'golpes', nome: 'Inclinar (W para o centro, U para a borda)', chave: 'controles.orbita.ligado', ligar: 1,
+    frase: 'Segurar W (Num 5) empurra o bey para o centro; U (Num 6), para a borda. Não gasta barra e funciona entre os golpes; a CPU usa para sair da borda. Precisa de algum golpe ligado.' },
+  { id: 'bloqueio', grupo: 'golpes', nome: 'Bloqueio (tecla X)', chave: 'controles.bloqueio.ligado', ligar: 1,
+    frase: 'Defesa manual: o bey aguenta a batida e devolve parte dela.', aviso: 'ainda não aprovado no plano: testar depois da Investida' },
+  { id: 'desvio', grupo: 'golpes', nome: 'Desvio (tecla D)', chave: 'controles.desvio.ligado', ligar: 1,
+    frase: 'Esquiva manual: o bey sai da linha do golpe.', aviso: 'ainda não aprovado no plano: testar depois da Investida' },
+  { id: 'barra-vazia', grupo: 'golpes', nome: 'Barra de energia começa vazia', chave: 'controles.barra.vazia', ligar: 1,
+    frase: 'Cada rodada começa com a barra em 0, como no beyblade-arena. Desligado, começa em 70% e a Investida já sai. Precisa de algum golpe ligado.' },
+  { id: 'cpu', grupo: 'golpes', nome: 'CPU usa golpes', chave: 'controles.cpu.ligado', ligar: 1, numeros: ['controles.cpu.nivel'],
+    frase: 'A CPU do jogador 2 joga com os golpes ligados (investe, bloqueia, desvia). Desligada, o jogador 2 só gira.' },
+  { id: 'serie', grupo: 'partida', nome: 'Série de rodadas (R = próxima)', chave: 'arcade.partida.serie', ligar: 1, // claude---(batalha-serie-relogio)
+    frase: 'A batalha vira uma série: placar entre as rodadas, pontos por tipo de fim, fim da série e revanche. Desligada, é uma rodada só e R recomeça.' },
+  { id: 'relogio', grupo: 'partida', nome: 'Relógio da rodada (25 s)', chave: 'arcade.partida.relogioS', ligar: 25, numeros: ['arcade.partida.folgaGiro'],
+    frase: 'A rodada dura no máximo 25 s. Ao acabar, vence quem tem a maior barra de giro; se a diferença for pequena, empata e a rodada se repete.',
+    aviso: 'só encerra a leitura da rodada: os beys seguem girando na tela' },
+  { id: 'oficina', grupo: 'partida', nome: 'Oficina de combos (tecla O)', chave: 'arcade.oficina.ligado', ligar: 1, // claude---(oficina-tela)
+    frase: 'Na seleção, a tecla O (ou o botão Oficina) monta um bey com peças de beys diferentes. O combo salvo aparece na seleção com a marca OFICINA.' },
+  { id: 'lancador-forca', grupo: 'lancamento', nome: 'Força do lançamento', chave: 'arcade.lancador.ligado', ligar: 1, numeros: ['arcade.lancador.forcaJogador'], // claude---(lancamento-forca)
+    frase: 'A força do puxão muda o giro e a velocidade de saída de cada lado. O jogador usa o ajuste abaixo; a CPU escolhe pelo tipo do bey e pelo nível.' },
+  { id: 'teto-primeiro-choque', grupo: 'giro', nome: 'Teto de força só no 1º choque', chave: 'arcade.choque.soPrimeiro', ligar: 1, // claude---(teto-primeiro-choque)
+    frase: 'O teto de força da batida vale só no primeiro choque de cada par. Depois, o empurrão segue a velocidade real: mais rápido, empurra mais.' },
+  { id: 'giro-parede', grupo: 'giro', nome: 'Giro perdido na parede', chave: 'arcade.giro.parede', ligar: 1, // claude---(perda-de-giro)
+    frase: 'A roda raspando a parede do estádio perde giro com o mesmo desconto da ponta (fica 60% da perda). Hoje é o único contato sem desconto.' },
+  { id: 'conservar', grupo: 'giro', nome: 'Giro conservado na batida', chave: 'arcade.giro.conservar', ligar: 1, // claude---(ganho-giro)
+    frase: 'A batida não cria giro do nada: quando um bey perde giro e o outro ganha (giros opostos, como L-Drago contra Pegasus), o ganho não passa do que o outro perdeu.' },
+  { id: 'ima-centro', grupo: 'ima', nome: 'Ímã do centro', chave: 'arcade.imaCentro.ligado', ligar: 1, numeros: ['arcade.imaCentro.aceleracao', 'arcade.imaCentro.inicio', 'arcade.imaCentro.vReferencia'], // claude---(ima-centro)
+    frase: 'Puxa para o centro quem passa de 60% do raio do estádio, mais forte em quem corre em volta da borda (o L-Drago colado na parede).' },
+  { id: 'atributos-v3', grupo: 'atributos', nome: 'Atributos v3 (notas de 0 a 10)', chave: 'arcade.atributos.modelo', ligar: 1, numeros: ['arcade.atributos.notaK'], // claude---(atributos-v3)
+    frase: 'Cada peça tem uma nota de 0 a 10 e o ajuste por bey também é em nota. Dano moderado, perda de giro parada normalizada e SPD neutro. Vale no lugar dos atributos pelo tipo, do piso e do teto e do modelo dos status.' },
+  { id: 'formula-tipo', grupo: 'atributos', nome: 'Atributos pelo tipo', chave: 'arcade.atributos.formulaTipo', ligar: 1,
+    frase: 'ATK, DEF e STA partem do tipo oficial do bey (ataque, defesa, stamina ou equilíbrio) e as peças variam em volta dele, em vez da fórmula de hoje.' },
+  { id: 'status-modelo', grupo: 'atributos', nome: 'Modelo dos status (como ATK e DEF dão dano)', chave: 'arcade.status.modelo', ligar: 1,
+    frase: 'Escolha como o ATK de quem bate e a DEF de quem apanha entram no dano extra da batida.',
+    opcoes: [
+      { valor: 0, nome: 'Como hoje', frase: 'o jogo de agora, sem mudar nada' },
+      { valor: 1, nome: 'Conserto mínimo', frase: 'o dano usa uma razão só, ATK ÷ DEF, sem contar duas vezes; SPD vem da ponta' },
+      { valor: 2, nome: 'Parcela do impulso', frase: 'o dano divide o impulso entre os dois (2·ATK ÷ (ATK+DEF)); STA vira os segundos de vida; SPD vem da ponta' },
+    ] },
+  { id: 'handicap-massa', grupo: 'atributos', nome: 'Handicap de massa', chave: 'arcade.status.handicapMassa', ligar: 4, soNumero: true,
+    frase: 'O bey leve toma menos dano de giro e o pesado toma mais, conforme a diferença de massa. 0 = desligado; 4 = o máximo. Soma por cima de qualquer modelo.' },
+  { id: 'eixo-firme', grupo: 'estabilidade', nome: 'Eixo firme (sem cambaleio)', chave: 'arcade.estabilidade.amortecimento', ligar: 100, doTuning: true,
+    frase: 'O eixo acompanha o giro e o tremor rápido da ponta plana some. Atalho do Ajuste fino > Cambaleio (Firme).' },
+  { id: 'firmeza-cone', grupo: 'estabilidade', nome: 'Firmeza no cone', chave: 'arcade.estabilidade.firmeza', ligar: 3, doTuning: true,
+    frase: 'O bey volta para dentro do cone da ponta em vez de inclinar até 10°, sem estacionar no centro. Atalho do Ajuste fino > Facilidade de ring-out.' },
+  { id: 'folga', grupo: 'estabilidade', nome: 'Folga do eixo firme (1°)', chave: 'arcade.estabilidade.folga', ligar: 1,
+    frase: 'O eixo firme só corrige o cambaleio acima de 1°: tira o balanço grande e deixa o natural. Só age com o Eixo firme ligado.' },
 ];
 
 /** Ligado quando passa do limiar: 0,5 nos interruptores 0/1 (como o jogo os lê), qualquer valor acima de zero nos graduados. */
@@ -73,5 +108,9 @@ export const ligadoEm = (i: ItemTeste, valor: number | undefined): boolean => (v
 /** O valor que o interruptor põe ao ligar. */
 export const valorLigado = (i: ItemTeste, tuning: number | undefined): number => (i.doTuning && tuning !== undefined && tuning > 0 ? tuning : i.ligar);
 
-/** claude---(batalha-ativa) as chaves `controles.*` do Em teste que não terminam em `.ligado` (também viram interruptor na janela J) */
+/** claude---(batalha-ativa) as chaves `controles.*` do Em teste que não terminam em `.ligado` (também viram interruptor na janela J). Os `numeros` ficam de fora: são valor, não golpe. */
 export const CHAVES_DE_CONTROLES_EM_TESTE: ReadonlySet<string> = new Set(EM_TESTE.filter((i) => i.chave.startsWith('controles.')).map((i) => i.chave));
+
+/** claude---(painel-j-limpeza) o que o Atributos v3 passa por cima (src/content/atributos-arcade.ts e arcade-status.ts): com ele ligado, a janela avisa */
+const ANULADAS_PELO_V3: ReadonlySet<string> = new Set(['arcade.atributos.formulaTipo', 'arcade.status.modelo', 'arcade.atributos.pisoAtributo', 'arcade.atributos.tetoAtributo']);
+export const anuladaPeloV3 = (chave: string, valores: Readonly<Record<string, number>>): boolean => ANULADAS_PELO_V3.has(chave) && (valores['arcade.atributos.modelo'] ?? 0) >= 0.5;

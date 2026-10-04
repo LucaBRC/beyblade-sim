@@ -3,7 +3,7 @@
 import { describe, it, expect } from 'vitest';
 import { CONTROLES, valoresEm } from '../../src/tools/painel-arcade/controles-nomeados.ts';
 import { EstadoJanela } from '../../src/tools/painel-arcade/estado-janela.ts';
-import { agruparPorCategoria, nomeLegivel } from '../../src/tools/painel-arcade/categorias.ts';
+import { GRUPOS_AVANCADO, agruparPorCategoria } from '../../src/tools/painel-arcade/categorias.ts';
 import * as P from '../../src/tools/painel-arcade/protocolo.ts';
 import { SENSACOES, barras, sensacaoAtual } from '../../src/tools/painel-arcade/sensacoes.ts';
 import { botoes, montar, padroes, porChave } from './painel-b-base.ts';
@@ -91,22 +91,13 @@ describe('Realista: grupos desligados travam', () => {
   });
 });
 
-describe('Avançado', () => {
-  it('nenhum slider técnico aparece com a chave crua no lugar do nome', () => {
-    for (const b of botoes.filter((x) => !x.chave.startsWith('controles.'))) {
-      const n = nomeLegivel(b);
-      expect(n, b.chave).not.toBe(b.chave);
-      expect(n.includes('.'), n).toBe(false);
+describe('Avançado', () => { // claude---(painel-j-limpeza) a lista é curada (categorias.ts): o resto do catálogo fica só no F1
+  it('agrupa só as chaves da lista, em grupos com nome em português, e cada slider mostrado tem nome próprio e a linha curta', () => {
+    const grupos = agruparPorCategoria(botoes);
+    expect(grupos.map((g) => g.categoria)).toEqual(GRUPOS_AVANCADO.map((g) => g.titulo));
+    for (const s of grupos.flatMap((g) => g.sliders)) {
+      expect(s.nome, s.chave).not.toBe(s.chave);
+      expect(s.curta.length, s.chave).toBeGreaterThan(20);
     }
-    expect(nomeLegivel({ ...botoes[0]!, chave: 'arcade.nova.corteFino', nome: 'arcade.nova.corteFino' })).toBe('Corte fino');
-  });
-
-  it('agrupa por categoria pelo prefixo, sem os interruptores dos golpes, e todo slider cai em algum grupo', () => {
-    const tecnicos = botoes.filter((b) => !b.chave.startsWith('controles.'));
-    const grupos = agruparPorCategoria(tecnicos);
-    expect(grupos.reduce((n, g) => n + g.sliders.length, 0)).toBe(tecnicos.length);
-    expect(grupos.map((g) => g.categoria)).toEqual(expect.arrayContaining(['Choque', 'Giro', 'Vida e dano', 'Estabilidade', 'Atributos', 'Jogo']));
-    expect(grupos.find((g) => g.categoria === 'Choque')!.sliders.map((s) => s.chave)).toContain('arcade.choque.forca');
-    for (const b of tecnicos) expect(b.fonte.length, b.chave).toBeGreaterThan(0);
   });
 });

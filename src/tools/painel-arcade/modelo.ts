@@ -5,7 +5,7 @@ import type { Parametro } from '../../content/parametros.ts';
 import { TIPOS_BEY } from '../../content/tipos.ts';
 import type { TipoBey } from '../../content/tipos.ts';
 import { controleDe } from '../painel/modelo.ts';
-import { TEXTOS, textoDe } from './textos.ts';
+import { TEXTOS, curtaDe, textoDe } from './textos.ts';
 import { CHAVES_DE_CONTROLES_EM_TESTE } from './em-teste.ts'; // claude---(batalha-ativa)
 
 /** O lançador vale só até recarregar: a janela não o salva. */
@@ -16,7 +16,7 @@ export const naoSalva = (chave: string): boolean => NAO_SALVA.has(chave) || chav
 
 /** claude---(janela-arcade) chaves sem consumidor no sim (só o content compila): não viram slider até alguém ler. */
 /** claude---(consertos-pequenos) as chaves `controles.*` NUMÉRICAS que aparecem na janela (a guia da Investida teleguiada); o resto do tuning dos golpes não */
-export const CONTROLES_NUMERICOS: ReadonlySet<string> = new Set(['controles.investida.guiaAceleracao', 'controles.investida.guiaCadaS']);
+export const CONTROLES_NUMERICOS: ReadonlySet<string> = new Set(['controles.investida.guiaAceleracao', 'controles.investida.guiaCadaS', 'controles.cpu.nivel']); // claude---(painel-j-limpeza) o nível da CPU é número, ao lado da CPU no Em teste
 /** claude---(consertos-pequenos) interruptor de golpe (liga/desliga), ao contrário das chaves numéricas acima */
 export const ehInterruptorDeGolpe = (chave: string): boolean => chave.endsWith('.ligado') || CHAVES_DE_CONTROLES_EM_TESTE.has(chave); // claude---(batalha-ativa) todo controles.* do Em teste é interruptor
 
@@ -26,6 +26,8 @@ export interface Slider {
   chave: string;
   nome: string;
   descricao: string;
+  /** claude---(painel-j-limpeza) a linha curta sob o nome (textos.ts: curtaDe) */
+  curta: string;
   /** unidade humana (`N`, `rpm`; vazio = adimensional) */
   unidade: string;
   /** humano = SI × fator */
@@ -57,7 +59,7 @@ export function botoesArcade(parametros: readonly Parametro[]): Slider[] {
     const passo = adimensional ? Math.min(0.01, (c.faixa.max - c.faixa.min) / 10) : c.faixa.passo;
     const { nome, descricao } = textoDe(p.chave);
     lista.push({
-      chave: p.chave, nome, descricao, unidade: c.unidade, fator: c.fator,
+      chave: p.chave, nome, descricao, curta: curtaDe(p.chave), unidade: c.unidade, fator: c.fator,
       min: c.faixa.min, max: c.faixa.max, minSi: c.faixa.minSi, maxSi: c.faixa.maxSi,
       passo, casas: adimensional ? 2 : Math.min(1, Math.max(0, Math.round(-Math.log10(passo)))), valorSi: p.valor, salva: !naoSalva(p.chave), fonte: p.fonte ? (p.fonte.nota ? `${p.fonte.ref}: ${p.fonte.nota}` : p.fonte.ref) : '', // claude---(painel-b) claude---(janela-arcade) no máximo 1 casa com unidade (75,0 N)
     });

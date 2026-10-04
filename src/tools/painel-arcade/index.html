@@ -22,23 +22,27 @@
             <button id="preset-realista" class="modo" type="button" role="radio"><b>Realista</b><small>o arcade de antes · os controles valem por cima dele</small></button>
             <button id="preset-pura" class="modo" type="button" role="radio"><b>Física pura</b><small>sem camada arcade · controles travados</small></button>
           </div>
-          <h2>Em teste<span class="sub">novidades desligadas até você aprovar</span></h2>
-          <div id="em-teste"></div>
-          <h2>Sensação</h2>
-          <div id="sensacoes"></div>
-        </section>
-        <section class="cartao" style="margin-top: 18px">
-          <h2>Ajuste fino<span class="sub">sobre a sensação escolhida</span></h2>
-          <div id="ajuste"></div>
-        </section>
-        <section class="cartao" style="margin-top: 18px">
-                    <div class="acoes tres">
+          <!-- claude---(painel-j-limpeza) os botões de ação sobem para o topo: com o Em teste longo, o Relançar ficava lá embaixo -->
+          <div class="acoes tres">
             <button id="relancar" type="button">Relançar</button>
             <button id="repetir" type="button">Repetir semente</button>
             <button id="salvar" type="button">Salvar</button>
           </div>
-          <details class="avancado" id="avancado"><summary><span class="quantos"></span> · recolhido</summary></details>
           <pre id="status">os valores valem a partir da próxima rodada</pre>
+          <h2>Sensação<span class="sub">um jogo de valores pronto; clique para aplicar</span></h2>
+          <div id="sensacoes"></div>
+        </section>
+        <section class="cartao" style="margin-top: 18px">
+          <h2>Ajuste fino<span class="sub">mexe nos valores da sensação escolhida</span></h2>
+          <div id="ajuste"></div>
+        </section>
+        <!-- claude---(painel-j-limpeza) o Em teste (longo, em grupos) vem depois da Sensação e do Ajuste fino, que são o que se mexe a cada rodada -->
+        <section class="cartao" style="margin-top: 18px">
+          <h2>Em teste<span class="sub">novidades: desligado = o jogo como era antes</span></h2>
+          <div id="em-teste"></div>
+        </section>
+        <section class="cartao" style="margin-top: 18px">
+          <details class="avancado" id="avancado"><summary>Ajustes extras: <span class="quantos"></span></summary></details>
         </section>
       </div>
       <section class="cartao">
