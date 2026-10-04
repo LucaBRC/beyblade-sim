@@ -17,7 +17,7 @@ export const LAMBDA_SPD = 0.5;
 /** m/s: a marcha não acelera acima disto (o L-Drago de borda já corre a 0,9–1,9 m/s sozinho; a marcha só freia abaixo de SPD 1) */
 export const V_TETO = 1.5;
 
-export const modeloStatus = (r: RegrasArcade): number => r.statusModelo ?? 0;
+export const modeloStatus = (r: RegrasArcade): number => r.atributosV3 ? 2 : r.statusModelo ?? 0; // claude---(atributos-v3) dano e giroPancada corrigidos
 
 const entre = (x: number, a: number, b: number): number => (x < a ? a : x > b ? b : x);
 
@@ -28,6 +28,7 @@ export function razaoDano(r: RegrasArcade, atk: number, def: number): number {
 
 /** Multiplicador do recuo (Δv horizontal do choque) do bey que apanha: 1 no modelo 0. */
 export function coiceStatus(r: RegrasArcade, atk: number, def: number): number {
+  if (r.atributosV3) return 1; // claude---(atributos-v3) seção 4: recuo físico, sem canal adicional de ATK/DEF
   const m = modeloStatus(r);
   if (m === 0) return 1;
   const rho = razaoDano(r, atk, def);
@@ -36,6 +37,7 @@ export function coiceStatus(r: RegrasArcade, atk: number, def: number): number {
 
 /** A marcha do SPD, com a gravidade (antes dos contatos): sem `statusModelo` ou sem `spd` por corpo, nada. `fora`: corpos que saíram (pós-rodada). */
 export function marchar(corpos: readonly Corpo[], r: RegrasArcade, fora: ReadonlyMap<number, number>, dt: number): void {
+  if (r.atributosV3) return; // claude---(atributos-v3) SPD neutro mesmo se status.modelo estiver ligado
   if (modeloStatus(r) === 0 || !r.corpos) return;
   corpos.forEach((c, i) => {
     const spd = r.corpos?.[i]?.spd;

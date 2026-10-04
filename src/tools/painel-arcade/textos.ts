@@ -57,6 +57,9 @@ export const TEXTOS: Readonly<Record<string, Texto>> = {
     nome: 'Rpm do lançador',
     descricao: 'Giro máximo no lançamento (o puxão mais forte). Mais rpm: o bey dura mais e as batidas ficam mais fortes, porque a borda gira mais rápido. Este não é salvo pela janela (vale só até recarregar).',
   },
+  // claude---(atributos-v3)
+  'arcade.atributos.modelo': { nome: 'Atributos v3', descricao: '0 = atual; 1 = notas 0–10 das peças, dano moderado e perda passiva normalizada. Prevalece sobre formulaTipo e status.modelo.' },
+  'arcade.atributos.notaK': { nome: 'Força das notas v3', descricao: 'Multiplicador = 1 + (nota − 5) × k. Padrão 0,1: nota 0 vale 0,5; nota 5 vale 1; nota 10 vale 1,5.' },
 };
 
 /** O texto da chave; sem texto, o próprio nome da chave e "sem descrição ainda". */

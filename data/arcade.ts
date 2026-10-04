@@ -144,10 +144,10 @@ export default {
     relogioS: faixa(0, 75, fonte('design', 'tempo máximo da rodada, s (0 = sem relógio); acabado o tempo, vence a maior barra de giro (ω ÷ ω do começo) com folga, senão empate', 'medida: docs/agentes/nuvem/batalha-serie-relogio-resultado.md')),
     folgaGiro: faixa(0.01, 0.2, fonte('design', 'diferença mínima entre as barras de giro para o relógio dar vitória (fração do giro do começo); abaixo disso é empate e a rodada se repete', 'doc arcade-batalha §3 (F2): 3 pontos')),
   },
-  // ATK, DEF e STA das peças (fórmula no cabeçalho de src/content/atributos-arcade.ts). Cada bruto vai em linha reta da
-  // âncora base (→ piso) à topo (→ teto); as âncoras saíram do elenco de 03-10-2026 (tabela: npm run arcade:elenco), para os
-  // beys caberem em 0,6–1,6 e o tipo oficial aparecer. O tipo é só um empurrão: o resto vem das peças.
+  // claude---(atributos-v3) ATK/DEF/STA: modelo 0 mantém as âncoras antigas; modelo 1 usa notas 0–10 das peças.
   atributos: {
+    modelo: faixa(0, 1, fonte('design', 'atributos v3: 0 = atual; 1 = notas das peças e aplicação corrigida')), // claude---(atributos-v3)
+    notaK: faixa(0, 0.18, fonte('design', 'v3: mult = 1 + (nota - 5) × k; padrão 0,1, faixa mantém mult positivo')), // claude---(atributos-v3)
     // claude---(atributos-tipo) FÓRMULA NOVA (opção A do plano de gameplay v2, §5; decisão do dono em 04-10-2026), atrás do toggle
     // `formulaTipo` (0 = a fórmula de hoje, o padrão; 1 = a nova, só depois do dono testar e aprovar): atributo = base do tipo
     // oficial + amplitude · tanh((bruto − mediana)/escala), preso em [presaMin, presaMax]. Os brutos são os mesmos da fórmula
