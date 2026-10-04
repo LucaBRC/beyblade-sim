@@ -16,6 +16,7 @@ const [fatia, de, sementes, estadios] = [Number(process.argv[2]), Number(process
 const comGolpes = process.argv[6] === 'golpes';
 const escalaOmega = Number(process.env.ESCALA_OMEGA ?? '1'); // multiplica o giro do lançador dos dois lados (a "força" do lançamento)
 const dados = await carregarDadosNode();
+if (process.env.TUNING) Object.assign(dados.tuning, JSON.parse(process.env.TUNING) as Record<string, number>); // ex.: TUNING='{"controles.barra.inicial":0}'
 const jobs: [string, string, string, number][] = [];
 for (const est of estadios) for (const [a, b] of est === 'bb10' ? PARES : PARES.slice(0, 4)) for (let s = 1; s <= sementes; s++) jobs.push([est, s % 2 === 0 ? b : a, s % 2 === 0 ? a : b, s * 7919]);
 const saida: Medida[] = [];

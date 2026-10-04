@@ -2,6 +2,7 @@
 // Medida leve da batalha do Arcade: duelos em filhos (um por núcleo), bruto em JSON. Uso:
 //   node src/tools/diag/arcade-batalha/medir.ts <saida.json> [sementes=10] [estadios=bb10] [golpes]  (golpes: CPU joga os dois lados com a Investida)
 // ESCALA_OMEGA=0.7 multiplica o giro do lançador dos dois lados (força do lançamento).
+// TUNING='{"chave":valor}' troca chaves de data/tuning/ (em SI) só nesta medida.
 // Depois: node src/tools/diag/arcade-batalha/resumo.ts <saida.json>
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
