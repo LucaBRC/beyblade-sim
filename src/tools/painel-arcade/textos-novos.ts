@@ -29,6 +29,14 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
     descricao: '0 = como hoje. 1 = conserto mínimo: o dano extra usa uma razão só, ATK ÷ DEF, sem contar duas vezes. 2 = parcela do impulso: o dano divide o impulso entre os dois (2·ATK ÷ (ATK+DEF)), STA vira os segundos de vida e SPD vem da ponta. Não vale com o Atributos v3 ligado (ele já usa o 2).' },
   'arcade.status.handicapMassa': { nome: 'Handicap de massa',
     descricao: 'O bey leve toma menos dano de giro e o pesado toma mais, conforme a diferença de massa entre os dois. 0 = desligado, como hoje; 4 = o máximo (o leve toma até 60% menos, o pesado até 60% mais). Vale por cima de qualquer modelo.' },
+  'arcade.equilibrio.recuo': { nome: 'Recuo por massa', // claude---(balanceamento-v3)
+    descricao: 'O choque joga o bey leve menos longe e o pesado mais, conforme a diferença de massa (até 60% a menos ou a mais). 0 = desligado; 2 = o valor medido; 4 = o máximo.' },
+  'arcade.equilibrio.inclinacao': { nome: 'Inclinação por massa', // claude---(balanceamento-v3)
+    descricao: 'O choque inclina menos o bey leve e mais o pesado, pela diferença de giro acumulado (momento angular). 0 = desligado; 2 = o valor medido; 4 = o máximo.' },
+  'arcade.equilibrio.elastico': { nome: 'Equilíbrio entre beys', // claude---(balanceamento-v3)
+    descricao: 'Quem passa da vantagem tolerada de giro sobre o outro perde giro mais depressa, proporcional ao excesso. 0 = desligado; 20 = o valor medido; 50 = o máximo.' },
+  'arcade.equilibrio.tetoElastico': { nome: 'Vantagem tolerada', // claude---(balanceamento-v3)
+    descricao: 'Quanto um bey pode girar acima do outro antes do Equilíbrio agir: 0,1 = 10% a mais. Só vale com o Equilíbrio entre beys ligado.' },
   'arcade.imaCentro.aceleracao': { nome: 'Força do ímã do centro',
     descricao: 'O puxão para o centro, em m/s², de quem está na borda do estádio. Mais alto: segura o L-Drago colado na parede, mas arrasta todo mundo. Só vale com o Ímã do centro ligado.' },
   'arcade.imaCentro.inicio': { nome: 'Onde o ímã começa',
