@@ -1,0 +1,50 @@
+carimbo 40add0c · 80 duelos
+
+| camada | estádio | n | duração p10 / p50 / p90 s | < 2 s | ring-out | sleep-out | teto | ring-out pelas saídas / por cima da parede | |Δn| p99 por tick (mediana) | |Δ²n| p99 (mediana) | resíduo da inclinação (mrad rms) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| fisica | bb10 | 20 | 0.6 / 3.0 / 12.0 | 9 | 16 | 4 | 0 | 16 / 0 | 1.45e-2 | 8.19e-3 | 1.987 |
+| fisica | bb10-liso | 20 | 0.7 / 2.7 / 7.8 | 8 | 18 | 2 | 0 | 18 / 0 | 1.00e-2 | 9.45e-4 | 0.929 |
+| arcade | bb10 | 20 | 1.8 / 6.9 / 13.3 | 3 | 5 | 15 | 0 | 5 / 0 | 5.47e-3 | 2.70e-3 | 1.586 |
+| arcade | bb10-liso | 20 | 3.1 / 8.4 / 13.3 | 2 | 2 | 18 | 0 | 2 / 0 | 5.07e-3 | 5.19e-4 | 0.734 |
+
+Por par e semente (fim · duração s):
+  fisica storm×rock s7919: bb10 sleep-out 15.1 · bb10-liso ring-out(1, r 185) 2.7
+  fisica storm×rock s39595: bb10 ring-out(0, r 185) 0.6 · bb10-liso ring-out(0, r 185) 1.2
+  fisica flame×storm s31676: bb10 sleep-out 3.0 · bb10-liso sleep-out 6.9
+  fisica rock×flame s23757: bb10 ring-out(1, r 185) 7.7 · bb10-liso ring-out(1, r 185) 7.8
+  fisica earth×dark s15838: bb10 ring-out(0, r 185) 1.0 · bb10-liso ring-out(2, r 185) 2.4
+  arcade storm×rock s7919: bb10 ring-out(2, r 185) 0.8 · bb10-liso sleep-out 8.7
+  arcade storm×rock s39595: bb10 sleep-out 12.0 · bb10-liso sleep-out 8.4
+  arcade flame×storm s31676: bb10 sleep-out 4.6 · bb10-liso ring-out(0, r 185) 0.8
+  arcade rock×flame s23757: bb10 sleep-out 13.9 · bb10-liso sleep-out 10.0
+  arcade earth×dark s15838: bb10 ring-out(2, r 185) 5.5 · bb10-liso sleep-out 8.5
+  fisica rock×storm s15838: bb10 ring-out(0, r 185) 0.5 · bb10-liso sleep-out 3.0
+  fisica storm×flame s7919: bb10 ring-out(1, r 185) 0.7 · bb10-liso ring-out(0, r 185) 0.7
+  fisica storm×flame s39595: bb10 ring-out(1, r 185) 2.5 · bb10-liso ring-out(2, r 186) 2.5
+  fisica flame×rock s31676: bb10 sleep-out 12.0 · bb10-liso ring-out(2, r 186) 12.0
+  fisica dark×earth s23757: bb10 ring-out(0, r 186) 1.0 · bb10-liso ring-out(0, r 185) 1.1
+  arcade rock×storm s15838: bb10 sleep-out 7.7 · bb10-liso sleep-out 7.0
+  arcade storm×flame s7919: bb10 sleep-out 5.3 · bb10-liso sleep-out 3.1
+  arcade storm×flame s39595: bb10 sleep-out 3.4 · bb10-liso sleep-out 5.2
+  arcade flame×rock s31676: bb10 sleep-out 13.3 · bb10-liso sleep-out 20.5
+  arcade dark×earth s23757: bb10 sleep-out 5.9 · bb10-liso sleep-out 7.3
+  fisica storm×rock s23757: bb10 ring-out(0, r 185) 4.2 · bb10-liso ring-out(1, r 185) 0.6
+  fisica flame×storm s15838: bb10 ring-out(0, r 185) 0.6 · bb10-liso ring-out(1, r 185) 2.0
+  fisica rock×flame s7919: bb10 ring-out(1, r 186) 7.7 · bb10-liso ring-out(1, r 185) 7.6
+  fisica rock×flame s39595: bb10 ring-out(1, r 185) 7.5 · bb10-liso ring-out(1, r 185) 7.4
+  fisica earth×dark s31676: bb10 sleep-out 3.1 · bb10-liso ring-out(2, r 185) 3.2
+  arcade storm×rock s23757: bb10 sleep-out 9.8 · bb10-liso sleep-out 8.5
+  arcade flame×storm s15838: bb10 ring-out(0, r 185) 1.0 · bb10-liso sleep-out 4.1
+  arcade rock×flame s7919: bb10 sleep-out 9.8 · bb10-liso sleep-out 9.3
+  arcade rock×flame s39595: bb10 sleep-out 8.2 · bb10-liso sleep-out 13.3
+  arcade earth×dark s31676: bb10 sleep-out 6.9 · bb10-liso sleep-out 11.1
+  fisica rock×storm s31676: bb10 ring-out(0, r 186) 0.5 · bb10-liso ring-out(0, r 185) 0.6
+  fisica storm×flame s23757: bb10 ring-out(0, r 186) 0.6 · bb10-liso ring-out(2, r 185) 1.2
+  fisica flame×rock s15838: bb10 ring-out(1, r 185) 7.6 · bb10-liso ring-out(2, r 186) 7.5
+  fisica dark×earth s7919: bb10 ring-out(1, r 186) 3.3 · bb10-liso ring-out(0, r 185) 5.4
+  fisica dark×earth s39595: bb10 ring-out(0, r 185) 1.0 · bb10-liso ring-out(0, r 185) 1.1
+  arcade rock×storm s31676: bb10 ring-out(2, r 185) 4.0 · bb10-liso ring-out(0, r 185) 0.6
+  arcade storm×flame s23757: bb10 sleep-out 1.8 · bb10-liso sleep-out 3.1
+  arcade flame×rock s15838: bb10 ring-out(1, r 185) 3.7 · bb10-liso sleep-out 11.1
+  arcade dark×earth s7919: bb10 sleep-out 7.4 · bb10-liso sleep-out 7.3
+  arcade dark×earth s39595: bb10 sleep-out 7.9 · bb10-liso sleep-out 4.9

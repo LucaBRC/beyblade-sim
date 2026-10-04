@@ -1,74 +1,88 @@
 <!-- claude---(atributos-v3) -->
-# Atributos v3 — implementação incompleta
+# Atributos v3 — implementação e medida
 
-Carimbo: `27dd2c53f55b9be7164302733c06742f89c7cc0e*` (alterações sem commit).
-Branch: `trilha/atributos-v3`. Data: 04-10-2026.
+Carimbo: 15298b8326728eafab9e6567c75d6e999a9d9c6a. Comando: `node src/tools/diag/atributos-v3/medir.ts`.
 
-**Não está pronto para integrar.** Parei após duas tentativas na integração dos textos do painel, conforme a regra do dono.
-O código ficou na worktree; não houve push, merge, acesso ao vault ou alteração de chaves.
+CPU medida por process.cpuUsage(): 1797.7 s; relógio: 560.5 s; 4 trabalhadores.
+Escopo planejado: os mesmos 261 pares de referência, seis sementes (7919 × 1…6), lados alternados, BB-10, Arcade, modo padrão, sem CPU de golpes.
+Concluídos nas quatro versões: **15/261 pares**, 360 duelos comparáveis; 380 duelos concluídos ao todo.
+**MEDIDA PARCIAL pelo orçamento de 30 min de CPU/580 s de relógio.** Só pares completos nas quatro versões entram nas tabelas; nenhum duelo cortado vira empate. Não extrapolar para os 261 pares.
 
-## Implementado
+A ordem dos pares é embaralhada com PRNG fixo antes da divisão, para não medir só os primeiros beys em ordem alfabética.
+Taxa = (vitórias + ½ empates)/duelos, sem espelhos. A cobertura de adversários continua desigual; esta taxa não é força global.
 
-- Descritores J/H/T/A/D/E e notas 0–10 em `src/content/atributos-v3.ts`, incluindo ponderação das pontas com troca em 0–600 rad/s.
-- Conversão centralizada `1 + (nota − 5) × k`; `arcade.atributos.notaK` = 0,1, faixa [0; 0,18].
-- `arcade.atributos.modelo` = 0 por padrão, com interruptor Em teste na janela J.
-- V3 preserva o ATK calculado, usa 2ATK/(ATK+DEF) no dano extra, não reaplica ATK/DEF no giroPancada e mantém SPD neutro.
-- Perda passiva `vida/(33,0682 × multSTA)`; não aplica novamente 1/STA sobre a vida física desigual.
-- Campo opcional `atributosV3` no contrato do sim e marcador −12 no hash apenas quando ligado.
-- Ajustes por bey em notas; guarda separada `beyblade.ajuste-atributos-v3`. Trocar o toggle restaura os ajustes da respectiva escala.
-- Seleção lê os dados atualizados após aplicar o tuning; elenco aceita `npm run arcade:elenco -- --v3`.
-- Catálogo regenerado por `npm run catalogo`.
+| versão | pares 100–0 (sem espelhos) | duração média (s) | ring-out | sleep-out | empate/teto/tempo |
+|---|---:|---:|---:|---:|---:|
+| (a) atual | 4/15 | 11.09 | 25/90 | 65/90 | 0/90 |
+| (b) todos 1, aplicação atual | 4/15 | 14.99 | 28/90 | 60/90 | 2/90 |
+| (c) atributos atuais, aplicação corrigida | 4/15 | 16.63 | 25/90 | 62/90 | 3/90 |
+| (d) notas v3, aplicação corrigida | 5/15 | 13.19 | 26/90 | 63/90 | 1/90 |
 
-## Validação e impedimentos
+## (a) atual — topo e fundo
 
-| verificação | resultado |
-|---|---|
-| `npx tsc --noEmit -p .` | passou, inclusive com os scripts de medição adicionados |
-| `npx vitest run tests/content tests/sim/arcade tests/tools/painel-arcade` | ambiente impediu início: `spawn EPERM` ao carregar a configuração |
-| mesmo recorte com `--configLoader native --pool threads`, última execução | **352 passaram, 1 falhou**, em 57 arquivos; 60,40 s informados pelo Vitest |
-| cinco sanidades v3, faixa aberta (0,10), ajustes 0/10, ponderação das trocas, integração da rodada e guarda por escala | passaram |
-| replay Arcade gravado, 20 checkpoints até 20.000 ticks | passou sem regerar o replay |
-| ATK/DEF variados com dano extra desligado no v3 | mesma pancada física no choque controlado |
-| limite de linhas, inspeção por contagem em disco | nenhum arquivo TypeScript de implementação alterado acima de 200; `data/arcade.ts` 199, `parametros.ts` 199 |
-| portão e suíte inteira | não executados, por instrução |
-| commits | nenhum: `git add -- src/sim/arcade.ts` recusado por falta de permissão para criar `D:/beyblade/sim/.git/worktrees/atributos-v3/index.lock` |
+| posição | bey | taxa | V–D–E |
+|---|---|---:|---:|
+| topo | blitz-striker-100rsf | 100.0% | 6–0–0 |
+| topo | rock-scorpio-t125jb | 100.0% | 6–0–0 |
+| topo | big-bang-pegasis-f-d | 91.7% | 11–1–0 |
+| topo | death-quetzalcoatl-125rdf | 91.7% | 11–1–0 |
+| topo | fang-leone-130w2d | 83.3% | 5–1–0 |
+| fundo | flame-libra-t125es | 8.3% | 1–11–0 |
+| fundo | dark-wolf-df145fs | 11.1% | 2–16–0 |
+| fundo | mercury-anubis-85xf | 16.7% | 1–5–0 |
+| fundo | dark-bull-h145sd | 16.7% | 1–5–0 |
+| fundo | burn-fireblaze-135ms | 16.7% | 1–5–0 |
 
-Falha pendente: `tests/tools/painel-arcade.test.ts:93`, teste “toda chave da janela tem texto ou cai no sem descrição ainda”.
-Primeira tentativa adicionou os dois textos ao registro `TEXTOS`; o teste da lista exata dos onze textos falhou.
-Segunda tentativa separou os textos novos em `TEXTOS_ATRIBUTOS_V3`; o teste de fallback continuou consultando apenas `TEXTOS` e falhou.
-Nenhuma tolerância foi afrouxada. A integração entre o registro de textos e as expectativas desses testes precisa ser concluída.
+## (b) todos 1, aplicação atual — topo e fundo
 
-## Medida (a)–(d)
+| posição | bey | taxa | V–D–E |
+|---|---|---:|---:|
+| topo | big-bang-pegasis-f-d | 100.0% | 12–0–0 |
+| topo | blitz-striker-100rsf | 100.0% | 6–0–0 |
+| topo | fang-leone-130w2d | 83.3% | 5–1–0 |
+| topo | death-quetzalcoatl-125rdf | 75.0% | 9–3–0 |
+| topo | duo-uranus-230wd | 66.7% | 4–2–0 |
+| fundo | dark-wolf-df145fs | 16.7% | 3–15–0 |
+| fundo | kreis-cygnus-145wd | 33.3% | 2–4–0 |
+| fundo | flame-libra-t125es | 33.3% | 4–8–0 |
+| fundo | earth-eagle-145wd | 33.3% | 4–8–0 |
+| fundo | dark-bull-h145sd | 33.3% | 2–4–0 |
 
-**Não executada.** O trabalho parou no limite de tentativas antes da medição pesada; não há taxas de vitória novas.
+## (c) atributos atuais, aplicação corrigida — topo e fundo
 
-| versão | situação |
-|---|---|
-| (a) modelo atual | não medido |
-| (b) atributos todos 1 | não medido |
-| (c) atributos atuais + aplicação corrigida | não medido |
-| (d) notas v3 + aplicação corrigida | não medido |
+| posição | bey | taxa | V–D–E |
+|---|---|---:|---:|
+| topo | blitz-striker-100rsf | 100.0% | 6–0–0 |
+| topo | rock-scorpio-t125jb | 100.0% | 6–0–0 |
+| topo | big-bang-pegasis-f-d | 91.7% | 11–1–0 |
+| topo | duo-uranus-230wd | 66.7% | 4–2–0 |
+| topo | fang-leone-130w2d | 66.7% | 4–2–0 |
+| fundo | flame-libra-t125es | 16.7% | 2–10–0 |
+| fundo | dark-wolf-df145fs | 22.2% | 4–14–0 |
+| fundo | earth-eagle-145wd | 25.0% | 3–9–0 |
+| fundo | ray-unicorno-d125cs | 33.3% | 2–4–0 |
+| fundo | kreis-cygnus-145wd | 33.3% | 2–4–0 |
 
-Scripts preparados, mas ainda não validados por execução: `src/tools/diag/atributos-v3/{medir,trabalhador,variantes,relatorio}.ts`.
-Planejam os mesmos 261 pares, seis sementes por par (7919 × 1…6), lados alternados, quatro versões,
-orçamento somado de 30 min de CPU e teto de 580 s de relógio. Só pares completos nas quatro versões entram na comparação.
-Há outro impedimento conhecido antes de executá-los: o ambiente também recusou `execFileSync('git', ...)` no Node (`spawnSync git EPERM`).
-O carimbo do script precisará ser fornecido sem esse subprocesso neste ambiente. Não se gastou o orçamento da medida (a)–(d).
+## (d) notas v3, aplicação corrigida — topo e fundo
 
-## Decisões tomadas
+| posição | bey | taxa | V–D–E |
+|---|---|---:|---:|
+| topo | big-bang-pegasis-f-d | 100.0% | 12–0–0 |
+| topo | blitz-striker-100rsf | 100.0% | 6–0–0 |
+| topo | kreis-cygnus-145wd | 100.0% | 6–0–0 |
+| topo | burn-fireblaze-135ms | 83.3% | 5–1–0 |
+| topo | death-quetzalcoatl-125rdf | 83.3% | 10–2–0 |
+| fundo | dark-wolf-df145fs | 11.1% | 2–16–0 |
+| fundo | dark-bull-h145sd | 16.7% | 1–5–0 |
+| fundo | flame-libra-t125es | 25.0% | 3–9–0 |
+| fundo | rock-leone-145wb | 28.3% | 8–21–1 |
+| fundo | storm-pegasus-105rf | 38.9% | 7–11–0 |
 
-- Faixa de k [0; 0,18] mantém multiplicadores positivos mesmo nas notas manuais 0 e 10; padrão aprovado preservado em 0,1.
-- V3 prevalece sobre `formulaTipo` e os protótipos `status.modelo`, mantendo recuo físico (sem acrescentar outro canal ATK/DEF).
-- Ajustes antigos não são migrados silenciosamente para notas; as duas escalas têm guardas separadas. Passo manual continua 0,05.
-- Referência de STA preservada na mediana congelada existente, 33,0682 s. A normalização instantânea não garante duração solo proporcional; não houve ensaio solo novo.
-- Scripts de medição preparados para trabalhar apenas nesta worktree, sem a fila que grava fora dela. A medição não chegou a começar.
+## Notas dos 46 beys
 
-## Tabela de notas dos 46 beys
+Calculadas das peças com tuning carregado, modo padrão, sem ajustes individuais; k = 0,1 só afeta a conversão para o sim.
 
-Cálculo leve com `carregarDadosNode()` e `atributosEfetivos()`, tuning carregado, modo padrão e `arcade.atributos.modelo = 1`, sem ajustes individuais.
-São notas de design das peças, não resultados de confrontos. O elenco também as imprime com `npm run arcade:elenco -- --v3`.
-
-| Bey | ATK | DEF | STA |
+| bey | ATK | DEF | STA |
 |---|---:|---:|---:|
 | Big Bang Pegasis F:D | 8.46 | 3.55 | 3.37 |
 | Blitz Striker 100RSF | 8.37 | 5.89 | 2.90 |
@@ -116,3 +130,11 @@ São notas de design das peças, não resultados de confrontos. O elenco também
 | Hades Kerbecs BD145DS | 5.41 | 4.13 | 8.82 |
 | Phantom Orion B:D | 5.19 | 7.19 | 8.86 |
 | Scythe Kronos T125EDS | 4.40 | 4.55 | 8.77 |
+
+## Decisões e limites
+
+- Toggle desligado por padrão; v3 prevalece sobre formulaTipo/status.modelo. SPD neutro e recuo físico (sem introduzir outro canal ATK/DEF).
+- k ajustável em [0; 0,18], padrão 0,1: mantém multiplicadores positivos inclusive nas notas manuais 0 e 10.
+- Ajustes separados no localStorage (`beyblade.ajuste-atributos-v3`), sem migrar silenciosamente multiplicadores antigos para notas. Passo manual preservado em 0,05.
+- Perda passiva usa vida/(33,0682 × multSTA), a referência congelada existente. É aproximação instantânea, não garantia de duração solo proporcional; não calibrei tolerâncias nem resultados.
+- Execução local restrita à worktree: não usa a fila que escreveria no repositório principal. Limites de CPU e relógio são aplicados pelo próprio script.

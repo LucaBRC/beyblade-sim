@@ -136,6 +136,8 @@ export interface Estadio {
 export interface Fisica {
   /** multiplicador do arrasto de disco liso (lâminas e borda), ≥ 1 */ // claude---(ar-geometrico)
   readonly arFormato: Valor;
+  /** claude---(wd-crista) toggle 0/1 (> 0,5 liga): contato exato da bola com o relevo; padrão desligado (tuning 0) */
+  readonly contatoBolaExato?: Valor;
   readonly restituicao: Valor;
   // claude---(ponta-johnson) anguloTransicaoFlat aposentado: a ponta plana usa a elasticidade (rigidez-ponta.ts)
   readonly lancadorRpm: Valor;
