@@ -3,7 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { criarChaoPlano } from '../../src/sim/chao.ts';
 import { criarMundo, enfileirar, passo, hashMundo, inclinacao } from '../../src/sim/mundo.ts';
 import { regrasArcade, type RegrasArcade } from '../../src/sim/arcade.ts';
-import { firmar, OMEGA_REF } from '../../src/sim/arcade-estabilidade.ts';
+import { firmar, OMEGA_REF, senLimite } from '../../src/sim/arcade-estabilidade.ts'; // claude---(firmeza-cone)
 import { criarCorpo, inercia } from '../../src/sim/corpo.ts';
 import type { Corpo } from '../../src/sim/corpo.ts';
 import { fromAxisAngle, rotate } from '../../src/core/quat.ts';
@@ -39,16 +39,24 @@ describe('firmeza: contrato e hash', () => {
 });
 
 describe('firmeza: o gancho num corpo', () => {
-  it('giro alto, os dois sentidos: L vai para a vertical a e^(−f·t), sem virar, e |L| fica', () => {
+  // claude---(firmeza-cone) a firmeza puxa só o excesso, até o cone natural da ponta (θ* + 3°), não até a vertical
+  it('giro alto, os dois sentidos: L vai para a borda do cone (θ* + 3°), sem virar, e |L| fica', () => {
     for (const omega of [600, -600]) {
-      const c = inclinado(10, omega), n0 = len(c.L), sinal = Math.sign(c.L.y);
-      for (let i = 0; i < 2000; i++) {
+      const c = inclinado(20, omega), n0 = len(c.L), sinal = Math.sign(c.L.y), lim = Math.asin(senLimite(c));
+      for (let i = 0; i < 4000; i++) {
         firmar(c, 2, DT);
         expect(Math.abs(len(c.L) - n0)).toBeLessThan(n0 * 1e-12);
       }
       expect(Math.sign(c.L.y)).toBe(sinal);
-      expect(anguloL(c)).toBeCloseTo((10 * Math.PI) / 180 * Math.exp(-2), 3); // 1 s a 2/s
+      expect(anguloL(c)).toBeGreaterThan(lim - 1e-9); // nunca passa para dentro do cone
+      expect(anguloL(c) - lim).toBeLessThan(((20 * Math.PI) / 180 - lim) * 0.05); // 2 s a 2/s: sobra ~e^(−4) do excesso
     }
+  });
+
+  it('dentro do cone natural: não mexe (bit a bit)', () => {
+    const c = inclinado(1, 600), L0 = { ...c.L };
+    for (let i = 0; i < 2000; i++) firmar(c, 6, DT);
+    expect(c.L).toEqual(L0);
   });
 
   it('giro baixo (5% de ω_ref): quase não age', () => {
@@ -60,7 +68,7 @@ describe('firmeza: o gancho num corpo', () => {
 
 const banc = criarBancada(await carregarDadosNode());
 describe('firmeza no BB-10', () => {
-  it('bey sozinho, os dois sentidos: aos 1 s fica mais em pé com firmeza', () => {
+  it('bey sozinho, os dois sentidos: aos 1 s fica mais em pé com firmeza (sem passar para dentro do cone)', () => {
     for (const id of ['storm-pegasus-105rf', 'meteo-l-drago-lw105lf']) {
       const spec = banc.spec(id);
       const solo = (arcade?: Partial<RegrasArcade>) => {
@@ -71,7 +79,7 @@ describe('firmeza no BB-10', () => {
       };
       const fisica = solo(), firme = solo({ firmeza: 3 });
       expect(fisica).toBeGreaterThan((4 * Math.PI) / 180);
-      expect(firme).toBeLessThan(fisica / 2);
+      expect(firme).toBeLessThan(fisica); // claude---(firmeza-cone) agora só tira o excesso acima do cone
     }
   });
 
