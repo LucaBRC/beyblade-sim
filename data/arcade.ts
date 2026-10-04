@@ -15,20 +15,17 @@ const fixo = (x: number, f: ReturnType<typeof fonte>) => faixa(x, x, f);
 
 export default {
   lancador: {
-    // O padrão é a faixa real do tacômetro laser da WBO; a camada arcade pode passar disso (aumente o max).
-    // data/fisica.ts aponta para este valor: a bancada e a batalha continuam lendo `fisica.lancadorRpm`.
+    // O padrão é a faixa real do tacômetro laser da WBO; a camada arcade pode passar disso (aumente o max). data/fisica.ts aponta para este valor: a bancada e a batalha continuam lendo `fisica.lancadorRpm`.
     rpmMax: faixaRpm(4000, 5500, fonte('wbo', 'tacômetro laser WBO; pesquisa-codex', 'camada arcade: pode passar da faixa real')),
     // Fração do giro máximo no puxão mais fraco e no mais forte (sem consumidor no sim ainda: só o content compila).
     forcaMin: faixa(0.3, 0.9, fonte('design', 'arcade: puxão mais fraco do lançador', 'padrão 60% (meio da faixa)')),
     forcaMax: faixa(0.8, 1.2, fonte('design', 'arcade: puxão mais forte do lançador', 'padrão 100% (meio da faixa); acima de 1 passa do giro máximo')),
-    // claude---(lancamento-forca) TOGGLE em teste (04-10-2026), desligado: a força de cada lado (fração entre forcaMin e forcaMax) escala o giro E a
-    // velocidade de saída do lançamento. 0 = como antes (força 1 nos dois lados, mesmos hashes); 1 = liga. Medida: docs/agentes/nuvem/lancamento-forca-resultado.md
+    // claude---(lancamento-forca) TOGGLE em teste (04-10-2026), desligado: a força de cada lado (fração entre forcaMin e forcaMax) escala o giro E a velocidade de saída do lançamento. 0 = como antes (força 1 nos dois lados, mesmos hashes); 1 = liga. Medida: docs/agentes/nuvem/lancamento-forca-resultado.md
     ligado: faixa(0, 1, fonte('design', 'toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = a força do lançamento vale', 'giro ×0,7 → ring out 35% → 8%; ×1,2 → 53% (arcade-batalha-resultado.md)')),
     // a força do jogador (lado 0, até a tela do mini-jogo existir): ajuste simples no painel; a CPU escolhe a dela (src/game/cpu-lancamento.ts)
     forcaJogador: faixa(0.6, 1.2, fonte('design', 'arcade: a força que o jogador escolhe no lançamento (ajuste simples até a tela existir)', 'presa entre forcaMin e forcaMax; 1 = o giro máximo, como antes')),
   },
-  // claude---(arcade-choque) só a batalha aplica estes dois (src/content/compilar-arcade.ts); a bancada, a calibração, a
-  // fidelidade e os replays rodam a física pura. Valor de partida em data/tuning/arcade.ts (o painel F1 salva lá).
+  // claude---(arcade-choque) só a batalha aplica estes dois (src/content/compilar-arcade.ts); a bancada, a calibração, a fidelidade e os replays rodam a física pura. Valor de partida em data/tuning/arcade.ts (o painel F1 salva lá).
   choque: {
     // Força normal máxima do par bey × bey, N: os pontos do par dividem F·dt por passo (src/sim/arcade.ts). Sem ela, o
     // 1º choque é instantâneo e joga longe: 67% dos duelos acabam em ring out até 1,5 s depois dele. 50 N → 13%;
@@ -92,8 +89,7 @@ export default {
     // o que a firmeza e a tração não fazem. O replay roda sempre em 1; a câmera lenta (L) multiplica por cima.
     velocidade: faixa(1, 1.5, fonte('design', 'arcade: o jogo mais rápido (pedido dele em 03-10-2026: anda devagar pela arena)', 'tempo de sim por tempo real; não muda a física nem o replay')),
   },
-  // claude---(arcade-regras) o modo Arcade (docs/superpowers/specs/2026-10-03-modo-arcade-design.md): HP = o giro real, dano
-  // assimétrico, stamina e atração. Só a batalha aplica (src/sim/arcade-jogo.ts, compilar-arcade.ts); valores em data/tuning/arcade.ts.
+  // claude---(arcade-regras) o modo Arcade (docs/superpowers/specs/2026-10-03-modo-arcade-design.md): HP = o giro real, dano assimétrico, stamina e atração. Só a batalha aplica (src/sim/arcade-jogo.ts, compilar-arcade.ts); valores em data/tuning/arcade.ts.
   vida: {
     // "Mais HP": divide a perda passiva (ar + ponta) de todos os beys, por cima de giro.ar e giro.ponta. Não mexe no dano.
     hp: faixa(1, 3, fonte('design', 'arcade: mais HP para os beys (pedido dele em 03-10-2026)', 'HP = o giro real (ω); a barra é ω ÷ ω do lançamento')),
@@ -127,13 +123,16 @@ export default {
     // m/s: velocidade tangencial que dobra a força (o que segura o bey correndo na borda sem frear quem está no meio).
     vReferencia: faixa(0.3, 3, fonte('design', 'arcade: a força cresce com a velocidade em volta do centro', 'o L-Drago corre a 1,4–1,9 m/s na borda')),
   },
-  // claude---(arcade-status) TOGGLE em teste (04-10-2026), desligado: o modelo dos status ATK/DEF/STA/SPD (src/sim/arcade-status.ts). 0 = hoje; 1 = razão ATK/DEF contada uma vez (dano e recuo), STA só pelo ajuste do dono; 2 = parcela do impulso 2·ATK/(ATK+DEF),
-  // STA = a vida em s, ATK sem o termo da ponta. Em 1 e 2 o SPD (da ponta) liga a marcha. 3 e 4 existem só no documento.
+  // claude---(arcade-status) TOGGLE em teste (04-10-2026), desligado: o modelo dos status ATK/DEF/STA/SPD (src/sim/arcade-status.ts). 0 = hoje; 1 = razão ATK/DEF contada uma vez (dano e recuo), STA só pelo ajuste do dono; 2 = parcela do impulso 2·ATK/(ATK+DEF), STA = a vida em s, ATK sem o termo da ponta. Em 1 e 2 o SPD (da ponta) liga a marcha. 3 e 4 existem só no documento.
   status: {
     modelo: faixa(0, 2, fonte('design', 'toggle em teste (04-10-2026): 0 = hoje; 1 e 2 = os protótipos dos status', 'medida: docs/agentes/nuvem/arcade-status-resultado.md')),
     // claude---(balanceamento-diag) TOGGLE em teste, desligado (0): handicap de massa no dano, f = 1 + β·(m_i − m_j)/(m_i + m_j) (src/sim/arcade-handicap.ts)
     handicapMassa: faixa(0, 4, fonte('design', 'toggle em teste (04-10-2026): 0 = hoje; β > 0 faz o bey leve tomar menos dano de giro e o pesado mais', 'medida: docs/agentes/nuvem/balanceamento-diag-resultado.md')),
   },
+  // claude---(balanceamento-v3) TOGGLE em teste, desligado (0): equilibrio de massa no choque (src/sim/arcade-equilibrio.ts); o leve toma menos recuo e menos inclinação, o pesado mais (por massa e |L|, sem nome de bey)
+  equilibrio: { recuo: faixa(0, 4, fonte('design', 'toggle em teste (04-10-2026): β do Δv horizontal do choque, f = 1 + β·(m_i − m_j)/(m_i + m_j); 0 = hoje', 'medida: docs/agentes/nuvem/balanceamento-v3-resultado.md')),
+    inclinacao: faixa(0, 4, fonte('design', 'toggle em teste (04-10-2026): β do ΔL horizontal do choque, g = 1 + β·(|L_i| − |L_j|)/(|L_i| + |L_j|); 0 = hoje', 'medida: docs/agentes/nuvem/balanceamento-v3-resultado.md')),
+    elastico: faixa(0, 50, fonte('design', 'toggle em teste (04-10-2026): κ (1/s) do teto de vantagem: quem passa do teto de giro sobre o outro perde giro; 0 = hoje', 'medida: docs/agentes/nuvem/balanceamento-v3-resultado.md')), tetoElastico: faixa(0, 1, fonte('design', 'fração acima do giro médio dos outros a partir da qual o elástico age', 'medida: docs/agentes/nuvem/balanceamento-v3-resultado.md')) },
   // claude---(oficina-tela) a Oficina de combos (tecla O na seleção): monta um bey com peças de beys diferentes e salva. Só a tela lê (src/tools/visao/oficina/); nada da física nem do hash. DESLIGADA por padrão (regra do dono: função nova só vira padrão depois que ele aprovar).
   oficina: {
     ligado: faixa(0, 1, fonte('design', 'tela: liga a Oficina de combos na seleção (0 = desligada, 1 = ligada); só vira padrão depois que ele aprovar', 'toggle: desligada, a seleção e o jogo são os de antes')),

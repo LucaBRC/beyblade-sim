@@ -93,6 +93,8 @@ export const EM_TESTE: readonly ItemTeste[] = [
     ] },
   { id: 'handicap-massa', grupo: 'atributos', nome: 'Handicap de massa', chave: 'arcade.status.handicapMassa', ligar: 4, soNumero: true,
     frase: 'O bey leve toma menos dano de giro e o pesado toma mais, conforme a diferença de massa. 0 = desligado; 4 = o máximo. Soma por cima de qualquer modelo.' },
+  { id: 'equilibrio-massa', grupo: 'atributos', nome: 'Equilíbrio entre beys (teto de vantagem)', chave: 'arcade.equilibrio.elastico', ligar: 20, soNumero: true, // claude---(balanceamento-v3) só o elástico na janela; recuo, inclinação e teto: textos em textos-novos.ts (janela J)
+    frase: 'Quem passa de 10% de vantagem de giro sobre o outro perde giro mais depressa, e o duelo fica mais parelho. 0 = desligado, 20 = o valor medido (50 = o máximo). Sozinho, deixa o Big Bang no topo; junto com o recuo e a inclinação (2 e 2) nenhum bey passa de 72%.' },
   // claude---(j-ajustes) 'Eixo firme' e 'Firmeza no cone' saíram daqui: repetiam o Ajuste fino (Cambaleio e Facilidade de ring-out); o valor no tuning não mudou
   { id: 'folga', grupo: 'estabilidade', nome: 'Folga do cambaleio (1°)', chave: 'arcade.estabilidade.folga', ligar: 1,
     frase: 'O eixo firme só corrige o cambaleio acima de 1°: tira o balanço grande e deixa o natural. Só age com o Cambaleio do Ajuste fino ligado (acima de 0).' },

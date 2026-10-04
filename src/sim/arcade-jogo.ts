@@ -16,11 +16,13 @@ import type { Corpo } from './corpo.ts';
 import { giro } from './corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
 import { fatorMassa } from './arcade-handicap.ts'; // claude---(balanceamento-diag)
+import { elastico, equilibrar, novoInstantaneo, type InstantaneoEquilibrio } from './arcade-equilibrio.ts'; // claude---(balanceamento-v3)
 import { coiceStatus, marchar, modeloStatus, razaoDano } from './arcade-status.ts'; // claude---(arcade-status)
 import { aplicarCoice, fatoresDe, novoEstadoGolpes, numerosGolpes, parcelaAgressor, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)
 /** o gancho do giro (ponta e batida por corpo) mora em arcade-contatos.ts; daqui o mundo importa as regras do passo num lugar só */
 export { ganchosDeGiro } from './arcade-contatos.ts';
 export { imaDoCentro } from './arcade-ima.ts'; // claude---(ima-centro)
+export { fotografar } from './arcade-equilibrio.ts'; // claude---(balanceamento-v3)
 
 /** m: abaixo desta distância horizontal entre os centros a atração cai em linha reta até zero (≈ 1 diâmetro de roda: 46 mm) */
 export const PERTO = 0.05;
@@ -36,9 +38,11 @@ export interface EstadoArcade {
   readonly golpes: EstadoGolpes;
   /** claude---(teto-primeiro-choque) chaves (i·n + j) dos pares cujo 1º choque já acabou; só enche com `soPrimeiroChoque` */
   readonly choqueFeito: number[];
+  /** claude---(balanceamento-v3) v e L de antes do solver, para o equilíbrio (arcade-equilibrio.ts); fora do hash */
+  readonly instantaneo: InstantaneoEquilibrio;
 }
 
-export const novoEstadoArcade = (n: number): EstadoArcade => ({ primeiroChoque: -1, lancamento: new Array<number>(n).fill(0), sequencia: new Array<number>(n).fill(0), golpes: novoEstadoGolpes(n), choqueFeito: [] }); // claude---(controles-manuais) claude---(teto-primeiro-choque)
+export const novoEstadoArcade = (n: number): EstadoArcade => ({ primeiroChoque: -1, lancamento: new Array<number>(n).fill(0), sequencia: new Array<number>(n).fill(0), golpes: novoEstadoGolpes(n), choqueFeito: [], instantaneo: novoInstantaneo(n) }); // claude---(controles-manuais) claude---(teto-primeiro-choque)
 
 /** O estado que entra no hash: só com o dano ligado (sem ele, o estado não muda nada e os hashes ficam os de antes). */
 export const numerosEstadoArcade = (r: RegrasArcade, e: EstadoArcade): number[] => {
@@ -78,6 +82,7 @@ export interface ParComImpulso { readonly i: number; readonly j: number; readonl
 export function aplicarDano(
   corpos: readonly Corpo[], r: RegrasArcade, e: EstadoArcade, pares: readonly ParComImpulso[], impulsos: readonly number[], tick: number, dt: number,
 ): void {
+  equilibrar(corpos, r, e.instantaneo, pares, impulsos); elastico(corpos, r, dt); // claude---(balanceamento-v3) sem a regra, nada
   if (r.danoEscala === null) { if (modeloStatus(r) > 0) recuarSemDano(corpos, r, e.golpes, pares, impulsos); return; } // claude---(arcade-status) o recuo dos status vale sem o dano extra
   corpos.forEach((c, i) => { if (c.ativo && e.lancamento[i] === 0) e.lancamento[i] = Math.abs(giro(c)); });
   const tocou = new Array<boolean>(corpos.length).fill(false);
