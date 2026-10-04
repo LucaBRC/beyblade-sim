@@ -23,7 +23,7 @@ function atributosDoCorpo(m: Mundo, i: number): { atk?: number; spd?: number } {
 export function fotoDoMundo(m: Mundo): Foto {
   const corpo = (i: number): CorpoFoto => {
     const c = m.corpos[i]!;
-    return { ativo: c.ativo && !m.fora.has(i), x: c.p.x, z: c.p.z, vx: c.v.x, vz: c.v.z, giro: Math.abs(giro(c)), massa: c.spec.massa, golpe: golpeAtivo(m.estadoArcade.golpes, i, m.tick), ...atributosDoCorpo(m, i) }; // claude---(batalha-ativa) ATK e SPD para o status por golpe
+    return { ativo: c.ativo && !m.fora.has(i), x: c.p.x, z: c.p.z, vx: c.v.x, vz: c.v.z, giro: Math.abs(giro(c)), massa: c.spec.massa, golpe: golpeAtivo(m.estadoArcade.golpes, i, m.tick), ...atributosDoCorpo(m, i), ...(m.estadoArcade.lancamento[i]! > 0 ? { giroInicial: m.estadoArcade.lancamento[i]! } : {}) }; // claude---(batalha-ativa) ATK e SPD para o status por golpe
   };
   return { tick: m.tick, dt: m.dt, raioFora: m.arena?.raioFora ?? Infinity, corpos: [corpo(0), corpo(1)] };
 }
@@ -51,7 +51,7 @@ export class Controlador {
 
 /** O controlador da rodada: só no modo Arcade (o dano ligado, como o resto do modo) e com data/controles.ts. Senão null: sem golpes. */
 /** claude---(golpes-no-jogo) os interruptores do painel F da batalha: por cima do `ligado` de data/tuning/controles.ts (ausente = o do tuning) */
-export type GolpesLigados = Readonly<Partial<Record<NomeGolpe | 'cpu' | 'teleguiada' | 'duasFases' | 'statusGolpe' | 'barraVazia' | 'orbita', boolean>>>; // claude---(investida-guiada) teleguiada: a guia da estocada claude---(batalha-ativa) os outros interruptores em teste
+export type GolpesLigados = Readonly<Partial<Record<NomeGolpe | 'cpu' | 'teleguiada' | 'duasFases' | 'statusGolpe' | 'barraVazia' | 'orbita' | 'especial', boolean>>>; // claude---(investida-guiada) teleguiada: a guia da estocada claude---(batalha-ativa) os outros interruptores em teste
 
 /** claude---(golpes-no-jogo) os params com o `ligado` de cada golpe (e da CPU) trocado pelo do painel */
 export function comLigados(p: ParamsControles, ligados: GolpesLigados): ParamsControles {
@@ -59,7 +59,7 @@ export function comLigados(p: ParamsControles, ligados: GolpesLigados): ParamsCo
   const investida = ligados.teleguiada === undefined ? um('investida') : { ...um('investida'), teleguiada: ligados.teleguiada ? 1 : 0 }; // claude---(investida-guiada) não mexe no ligado
   const flag = (k: keyof GolpesLigados, atual: number): number => (ligados[k] === undefined ? atual : ligados[k] ? 1 : 0); // claude---(batalha-ativa)
   return { ...p, investida: { ...investida, duasFases: flag('duasFases', p.investida.duasFases), statusGolpe: flag('statusGolpe', p.investida.statusGolpe) }, bloqueio: um('bloqueio'), desvio: um('desvio'), cpu: um('cpu'),
-    barra: { ...p.barra, vazia: flag('barraVazia', p.barra.vazia) }, orbita: { ...p.orbita, ligado: flag('orbita', p.orbita.ligado) } };
+    barra: { ...p.barra, vazia: flag('barraVazia', p.barra.vazia) }, orbita: { ...p.orbita, ligado: flag('orbita', p.orbita.ligado) }, especial: { ...p.especial, ligado: flag('especial', p.especial.ligado) } };
 }
 
 /** claude---(batalha-ativa) a chave do tuning → o interruptor de `GolpesLigados` (os que não são o `ligado` do próprio grupo); as demais, o grupo (`controles.<grupo>.ligado`) */

@@ -58,6 +58,12 @@ export default {
   'controles.desvio.coice': 1.1,
   'controles.desvio.atrito': 0.45,
   'controles.desvio.giroPonta': 0.5,
+  'controles.especial.ligado': 0, // claude---(batalha-ativa) Especial: toggle em teste
+  'controles.especial.giroMin': 0.6, // fração do giro de lançamento
+  'controles.especial.custoGiro': 0.08, // fração do giro tirada no impulso
+  'controles.especial.preparacaoS': 0.45, // s
+  'controles.especial.tetoChoque': 5,
+  'controles.especial.ataque': 1.6,
   'controles.orbita.ligado': 0, // claude---(batalha-ativa) Inclinar: toggle em teste
   'controles.orbita.aceleracao': 0.15, // m/s²
   'controles.orbita.cadaS': 0.01, // s entre dois impulsos enquanto segura

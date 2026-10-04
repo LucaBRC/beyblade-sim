@@ -83,6 +83,15 @@ export default {
     // claude---(gameplay-v2) só a Investida no começo (como o Bloqueio)
     ligado: faixa(0, 1, fonte('design', 'plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste', '0 = desligado (padrão), 1 = ligado; vale ligado a partir de 0,5')),
   },
+  // claude---(batalha-ativa) proposta D (§2D): o Especial, uma Investida completa que gasta giro; toggle em teste
+  especial: {
+    ligado: faixa(0, 1, fonte('design', 'gameplay v2, batalha ativa, proposta D; regra do dono: toggle em teste', '0 = sem Especial (padrão); 1 = a tecla P (Num 7) faz uma Investida completa que gasta giro. Precisa da Investida ligada; vale ligado a partir de 0,5')),
+    giroMin: faixa(0.3, 1, fonte('design', 'gameplay v2, batalha ativa, proposta D: só destrava com ≥ 60% do giro', 'fração do giro de lançamento abaixo da qual o Especial não sai (senão mataria o jogador)')),
+    custoGiro: faixa(0, 0.3, fonte('design', 'gameplay v2, batalha ativa, proposta D: gasta ~8% do giro', 'fração do giro tirada no impulso do Especial (a Investida gasta 1%)')),
+    preparacaoS: faixa(0.1, 1, fonte('design', 'gameplay v2, batalha ativa, proposta D: preparação mais longa, 0,45 s', 's: o aviso do Especial (a mira trava, ou segue com as duas fases)')),
+    tetoChoque: faixa(1, 10, fonte('design', 'gameplay v2, batalha ativa, proposta D: teto do choque ×5', 'multiplica o teto de força do choque no par do Especial (a Investida usa 3)')),
+    ataque: faixa(1, 3, fonte('design', 'gameplay v2, batalha ativa, proposta D: ataque 1,6', 'multiplica o ATK no dano do choque na estocada do Especial (a Investida: 1,3)')),
+  },
   // claude---(batalha-ativa) proposta C (§2C): Inclinar, o controle contínuo entre os golpes (sem barra); toggle em teste
   orbita: {
     ligado: faixa(0, 1, fonte('design', 'gameplay v2, batalha ativa, proposta C; regra do dono: toggle em teste', '0 = sem Inclinar (padrão); 1 = segurar uma tecla empurra o bey para o centro ou para a borda. Só age com algum golpe ligado (sem controlador não há teclas); vale ligado a partir de 0,5')),

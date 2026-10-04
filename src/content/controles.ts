@@ -12,6 +12,7 @@ export const CAMPOS_CONTROLES = {
   bloqueio: ['custo', 'duracao', 'custoGiro', 'ataque', 'defesa', 'coice', 'atrito', 'devolve', 'perfeitoS', 'perfeitoMult', 'ligado'], // claude---(gameplay-v2) ligado
   desvio: ['custo', 'duracao', 'impulso', 'velocidadeMax', 'afastar', 'bordaFracao', 'puxadaCentro', 'ataque', 'defesa', 'coice', 'atrito', 'giroPonta', 'ligado'],
   orbita: ['ligado', 'aceleracao', 'cadaS'], // claude---(batalha-ativa) Inclinar
+  especial: ['ligado', 'giroMin', 'custoGiro', 'preparacaoS', 'tetoChoque', 'ataque'], // claude---(batalha-ativa) proposta D
   cpu: ['cadencia', 'alcance', 'perdendo', 'pBloqueio', 'erroLeitura', 'cedeS', 'ligado', 'nivel', 'reacaoFacil', 'reacaoMedio', 'reacaoDificil', 'erroFacil', 'erroMedio', 'erroDificil', 'velRapida', 'velLenta'], // claude---(cpu-esperta)
 } as const;
 

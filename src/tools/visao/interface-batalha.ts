@@ -81,7 +81,7 @@ export class InterfaceBatalha {
     this.oficina = new PonteOficina({ dados: l.dados, ids: l.ids, ligada: () => this.oficinaLigada(), par: () => this.par(), // claude---(oficina-tela)
       definirPar: (p) => p.forEach((id, k) => { l.indices[k as 0 | 1] = Math.max(0, l.ids.indexOf(id)); }), aSelecao: (id) => { l.indices[0] = l.ids.indexOf(id); this.abrir(); }, voltar: () => this.abrir() });
     window.addEventListener('keydown', (e) => this.tecla(e), true); // captura: antes das teclas da batalha
-    window.addEventListener('keyup', (e) => { const t = TECLAS_ATIVAS[e.code]; if (t && t[1] !== 'toque') this.rodada?.controle?.controles.inclinar(t[0], 0); }); // claude---(batalha-ativa) solta o Inclinar
+    window.addEventListener('keyup', (e) => { const t = TECLAS_ATIVAS[e.code]; if (t && (t[1] === 'centro' || t[1] === 'borda')) this.rodada?.controle?.controles.inclinar(t[0], 0); }); // claude---(batalha-ativa) solta o Inclinar
   }
 
   /** claude---(controles-manuais) que lados a CPU joga na próxima rodada (a tecla Y liga e desliga a do 2P) */
@@ -178,7 +178,7 @@ export class InterfaceBatalha {
     else if (TECLAS_ATIVAS[e.code] && this.rodada?.controle && !this.pausado && !this.l.replay()) { // claude---(batalha-ativa) o toque da Investida e o Inclinar (só agem com o toggle ligado)
       engolir();
       const [lado, acao] = TECLAS_ATIVAS[e.code]!, c = this.rodada.controle.controles;
-      if (acao === 'toque') { if (!e.repeat) c.corrigir(lado); } else c.inclinar(lado, acao === 'centro' ? -1 : 1);
+      if (acao === 'toque' || acao === 'especial') { if (!e.repeat) { if (acao === 'toque') c.corrigir(lado); else c.pedirEspecial(lado); } } else c.inclinar(lado, acao === 'centro' ? -1 : 1);
     }
     else if (GOLPES_DAS_TECLAS[e.code] && this.rodada?.controle && !this.pausado && !this.l.replay()) { // claude---(controles-manuais) um golpe manual
       engolir();

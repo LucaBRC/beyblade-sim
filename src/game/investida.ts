@@ -21,6 +21,8 @@ export interface EstadoInvestida {
   readonly contato: boolean;
   /** claude---(batalha-ativa) o toque da estocada já foi usado (investida-toque.ts) */
   readonly toque?: boolean;
+  /** claude---(batalha-ativa) o Especial (investida-especial.ts): o mesmo ciclo com os números dele */
+  readonly especial?: boolean;
 }
 
 export interface Passo { readonly estado: EstadoInvestida | null; readonly comandos: Comando[]; /** definido no tick em que a estocada acabou */ readonly acertou: boolean | null }
@@ -43,7 +45,7 @@ export function avancarInvestida(e: EstadoInvestida, lado: Lado, foto: Foto, fat
   if (!foto.corpos[lado].ativo) return { estado: null, comandos: [], acertou: null };
   if (e.fase === 'preparando') {
     if (T < e.fim) { const mira = miraSeguida(e, lado, foto, p); return ficar(mira === e.mira ? e : { ...e, mira }); } // claude---(batalha-ativa) duas fases: a preparação segue o rival até travaS
-    return { estado: { fase: 'investindo', inicio: T, fim: T + ticks(p.duracao, foto.dt), mira: e.mira, contato: false }, comandos: comandosDoGolpe('investida', lado, foto, pc, e.mira), acertou: null };
+    return { estado: { fase: 'investindo', inicio: T, fim: T + ticks(p.duracao, foto.dt), mira: e.mira, contato: false, ...(e.especial ? { especial: true } : {}) }, comandos: comandosDoGolpe('investida', lado, foto, pc, e.mira), acertou: null };
   }
   if (e.fase === 'investindo') {
     const contato = e.contato || (T > e.inicio && fatos.some((f) => f.tipo === 'choque' && f.tick >= e.inicio));

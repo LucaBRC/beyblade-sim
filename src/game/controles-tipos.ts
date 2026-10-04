@@ -18,6 +18,8 @@ export interface CorpoFoto {
   readonly massa: number;
   /** claude---(batalha-ativa) ATK e SPD do corpo (1 = neutro; SPD só existe com o modelo dos status ligado): o status por golpe lê */
   readonly atk?: number; readonly spd?: number;
+  /** claude---(batalha-ativa) |giro| de lançamento, rad/s (o Especial só destrava com uma fração dele); ausente = sem a condição */
+  readonly giroInicial?: number;
   /** o golpe com janela aberta agora (lida do sim), ou null */
   readonly golpe: NomeGolpe | null;
 }
@@ -47,6 +49,7 @@ export interface ParamsControles {
     readonly custo: number; readonly duracao: number; readonly impulso: number; readonly velocidadeMax: number; readonly afastar: number; readonly bordaFracao: number;
     readonly puxadaCentro: number; readonly ataque: number; readonly defesa: number; readonly coice: number; readonly atrito: number; readonly giroPonta: number; readonly ligado: number;
   };
+  readonly especial: { readonly ligado: number; readonly giroMin: number; readonly custoGiro: number; readonly preparacaoS: number; readonly tetoChoque: number; readonly ataque: number }; // claude---(batalha-ativa) Especial (investida-especial.ts)
   readonly orbita: { readonly ligado: number; readonly aceleracao: number; readonly cadaS: number }; // claude---(batalha-ativa) Inclinar (orbita.ts)
   readonly cpu: { readonly cadencia: number; readonly alcance: number; readonly perdendo: number; readonly pBloqueio: number; readonly erroLeitura: number; readonly cedeS: number; readonly ligado: number;
     // claude---(cpu-esperta) 0 = a CPU de sempre; 1/2/3 = fácil/média/difícil (cpu-esperta.ts)
