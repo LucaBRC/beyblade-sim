@@ -1,5 +1,5 @@
 <!-- claude---(estadio-arena) -->
-# Estádio arena: ligação, limiar dos bolsos e o que fica para depois da `bacia-bb10`
+# Estádio arena: ligação, bolsos (soleira e largura) e convivência com a `bacia-bb10`
 
 Trilha `estadio-arena`. O estádio carrega pelo caminho do BB-10 **sem tocar** em `compilar-estadio.ts` nem em `bb10.ts`:
 `compilarEstadio`, `compilarArena` (saídas medidas no mapa), `compilarMesa`, `criarBancada(dados, 'arena')` e
@@ -10,10 +10,10 @@ Trilha `estadio-arena`. O estádio carrega pelo caminho do BB-10 **sem tocar** e
 - Batalha: `?estadio=arena` (com `?a=…&b=…`), tecla **E** e o rodapé da seleção (tecla E na seleção).
 - Bancada / Node: `criarBancada(dados, 'arena')`; sanidade: `node src/tools/diag/arena-sanidade.ts [n] [arena,bb10]`.
 - Ganchos (linhas em arquivos que outras trilhas tocam):
-  - `src/tools/visao/estadio-visao.ts`: o ramo de grade vale para todo id de `dados.estadios` e chama `criarContexto(dados, modo)`;
-    `modo === 'arena'` usa `malhasArena` (arquivo novo `estadio-arena-visao.ts`).
-  - `src/tools/visao/main.ts`: as duas listas de ids (`?estadio=` e tecla E) passam por `outrosEstadios(dados)`.
-  - `src/tools/visao/interface-batalha.ts` (`criarTela`): idem, para o rodapé da seleção. A trilha T4 (UI) mexe aí.
+  - `src/tools/visao/estadio-visao.ts:16` (import) e `:38`: no ramo de grade do master (todo id de `dados.estadios`),
+    `modo === 'arena'` usa `malhasArena` (arquivo novo `estadio-arena-visao.ts`) no lugar de `malhaEstadio`.
+  - A seleção (`main.ts`, `interface-batalha.ts`) ficou igual ao master: o `idsDosEstadios` de `ciclo-estadio.ts` já
+    inclui todo estádio de grade, então o `outrosEstadios` desta trilha saiu no merge de 04-10 (36d150a).
 
 ## Bolsos: soleira de 5 mm e ±0,15 rad (conserto só por dado e gerador, 04-10-2026)
 
@@ -32,7 +32,7 @@ aprovou consertar sem tocar em `src/sim`:
     o raio do bey) o corpo não passa.
 - **Limites da forma:** o compilador mede as saídas no anel do meio da parede (222 mm), com limite de 50% do topo do anel
   (61,3 mm → 30,7 mm). O chão do bolso em 222 mm fica em 25,4 mm; soleira mais larga ou mais para fora fecharia o bolso.
-  Acima de ~6 mm a face desfocada passa de √3.
+  Declive máximo da face medido no mapa: 1,26 com 5 mm, 1,47 com 6 mm, 1,90 com 8 mm: o √3 cai perto de 7 mm.
 - Os dois números ficam fora do esquema do estádio (são do gerador, como a grade): **não** aparecem em `docs/parametros.md`.
 
 ### Sanidade (Pegasus × L-Drago, 20 sementes, teto 75 s; `node src/tools/diag/arena-sanidade.ts 20 arena,bb10`)
@@ -63,12 +63,12 @@ Rodadas de ajuste (sempre ±0,15 rad; árvore com mudança sem commit, só para 
 - O limiar de velocidade de verdade (porta em `src/sim`: `Saida.velocidadeMinima` e reflexão no passo) continua não feito;
   com a soleira, não parece mais necessário.
 
-## Depois do merge da `bacia-bb10`
+## Convivência com a `bacia-bb10` (já no master)
 
-- Nada no compilador depende desta trilha. Se a `bacia-bb10` mudar a assinatura de `compilarEstadio` ou o formato da
-  grade, regerar `data/estadios/arena.alturas.gerado.ts` (`node pipeline/gerar-arena.ts`) e rodar
-  `tests/pipeline/arena.test.ts` e `tests/content/estadio-arena.test.ts`.
-- Se a bacia passar a ler um campo novo do estádio (ex.: `bacia`), o arena não precisa dele: a tigela já é parabólica.
+- O merge de 04-10 (36d150a) trouxe a bacia; nada no compilador depende desta trilha e o mapa do arena regerado saiu
+  idêntico. Se `compilarEstadio` ou o formato da grade mudarem de novo, regerar `data/estadios/arena.alturas.gerado.ts`
+  (`node pipeline/gerar-arena.ts`) e rodar `tests/pipeline/arena*.test.ts` e `tests/content/estadio-arena.test.ts`.
+- O arena não tem campo `bacia`: a tigela já é parabólica.
 - O tuning calibrado do contato do BB-10 (`data/tuning/calibracao.ts`: atrito 0,037 / 0,10 / 0,24) **não** vale para o
   arena: as chaves são `estadios.arena.contato.*` e ficam no meio da faixa (0,235 / 0,26 / 0,625), como nos labs.
-  Testado: copiar o atrito do BB-10 não muda o quadro de ring-out (19 de 20 saem, 10 em até 1,2 s).
+  Testado em 03-10, com os bolsos antigos: copiar o atrito do BB-10 não mudava o quadro de ring-out (19 de 20 saíam).

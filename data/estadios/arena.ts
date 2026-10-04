@@ -21,8 +21,8 @@ const arena = (ref: string, nota: string) => fonte('design', `beyblade-arena ${r
  */
 export const BOLSOS_ARENA = {
   // degrau na boca do bolso, somado à rampa; sanidade Pegasus × L-Drago (20 sementes): 0 mm → 7/20 < 2 s na física,
-  // 3 mm → arcade p50 13,5 s, 5 mm → 4/20 e p50 24,7 s (física), 15,9 s (arcade). Teto ~6 mm: a face desfocada passa de
-  // declive √3 (normal da ponta a 60° da vertical, como a crista do bb10)
+  // 3 mm → arcade p50 13,5 s, 5 mm → 4/20 e p50 24,7 s (física), 15,9 s (arcade). Declive máximo da face no mapa: 1,26
+  // com 5 mm, 1,47 com 6, 1,90 com 8; o teto √3 (normal da ponta a 60° da vertical, como a crista do bb10) fica perto de 7
   soleira: faixaMm(4, 6, fonte('design', 'trilha estadio-arena: src/tools/diag/arena-sanidade.ts', 'soleira de 5 mm: ritmo perto do bb10 (física p50 27 s, 4/20 < 2 s)')),
   // meia-largura do bolso, rad: abaixo de ~0,11 (= asen(23/217), o raio do bey) o corpo não passa; 0,15 deixa ~0,04 de janela
   meiaLargura: faixa(0.13, 0.17, fonte('design', 'trilha estadio-arena: src/tools/diag/arena-sanidade.ts', 'POCKET_HALF_WIDTH 0,26 (constants.ts:33-39) estreitado para 0,15')),
