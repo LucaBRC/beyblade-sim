@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **724** parâmetros (beys 429, materiais 30, estadio 100, fisica 5, regras 3, vfx 9, arcade 148).
+Total: **725** parâmetros (beys 429, materiais 30, estadio 100, fisica 5, regras 3, vfx 9, arcade 149).
 
 ## Beys e peças
 
@@ -696,6 +696,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.partida.relogioS` | 0 | s | — | [0, 75] | design: tempo máximo da rodada, s (0 = sem relógio); acabado o tempo, vence a maior barra de giro (ω ÷ ω do começo) com folga, senão empate | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.serie` | 0 | 0/1 | — | [0, 1] | design: tela: a batalha vira série (placar entre rodadas, fim da série, revanche); 0 = uma rodada e R recomeça, como antes | `data/arcade.ts` | sim, com tuning |
 | `arcade.ponta.tracao` | 1 | – | — | [0.5, 2] | design: arcade: a ponta agarra mais o chão (pedido dele em 03-10-2026: anda devagar) | `data/arcade.ts` | sim, com tuning |
+| `arcade.status.handicapMassa` | 0 | – | — | [0, 4] | design: toggle em teste (04-10-2026): 0 = hoje; β > 0 faz o bey leve tomar menos dano de giro e o pesado mais | `data/arcade.ts` | sim, com tuning |
 | `arcade.status.modelo` | 0 | 0/1/2 | — | [0, 2] | design: toggle em teste (04-10-2026): 0 = hoje; 1 e 2 = os protótipos dos status | `data/arcade.ts` | sim, com tuning |
 | `arcade.vida.hp` | 1 | – | — | [1, 3] | design: arcade: mais HP para os beys (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `controles.barra.enchePorSegundo` | 0.3 | 1/s | — | [0.1, 0.4] | design: beyblade-arena: constants.ts METER_GAIN_PER_SECOND | `data/controles.ts` | sim, com tuning |
@@ -782,7 +783,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (268).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (269).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -971,6 +972,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.partida.relogioS` | 0 | s | — | [0, 75] | design: tempo máximo da rodada, s (0 = sem relógio); acabado o tempo, vence a maior barra de giro (ω ÷ ω do começo) com folga, senão empate | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.serie` | 0 | 0/1 | — | [0, 1] | design: tela: a batalha vira série (placar entre rodadas, fim da série, revanche); 0 = uma rodada e R recomeça, como antes | `data/arcade.ts` | sim, com tuning |
 | `arcade.ponta.tracao` | 1 | – | — | [0.5, 2] | design: arcade: a ponta agarra mais o chão (pedido dele em 03-10-2026: anda devagar) | `data/arcade.ts` | sim, com tuning |
+| `arcade.status.handicapMassa` | 0 | – | — | [0, 4] | design: toggle em teste (04-10-2026): 0 = hoje; β > 0 faz o bey leve tomar menos dano de giro e o pesado mais | `data/arcade.ts` | sim, com tuning |
 | `arcade.status.modelo` | 0 | 0/1/2 | — | [0, 2] | design: toggle em teste (04-10-2026): 0 = hoje; 1 e 2 = os protótipos dos status | `data/arcade.ts` | sim, com tuning |
 | `arcade.vida.hp` | 1 | – | — | [1, 3] | design: arcade: mais HP para os beys (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `controles.barra.enchePorSegundo` | 0.3 | 1/s | — | [0.1, 0.4] | design: beyblade-arena: constants.ts METER_GAIN_PER_SECOND | `data/controles.ts` | sim, com tuning |

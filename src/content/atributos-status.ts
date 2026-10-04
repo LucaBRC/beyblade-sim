@@ -44,5 +44,5 @@ export function atributosDoModelo(dados: Dados, id: string, k: ParamsAtributos, 
   const base = modelo === 2 ? { ...medido, atk: atkSemPonta(spec, bey.tipo, k) } : medido;
   const ef = mesclarAjuste(base, ajuste?.[id], k);
   const pas = modelo === 2 ? brutos(spec).vida / k.ancora.sta.mediana / ef.sta : medido.sta / ef.sta;
-  return { ...ef, spd: spdDoBey(spec, k), pas };
+  return { ...ef, spd: dados.tuning['arcade.status.semSpd'] === 1 ? 1 : spdDoBey(spec, k), pas }; // claude---(balanceamento-diag) chave só de diagnóstico (não declarada em data/tuning): 1 = SPD neutro (λ = 0 da marcha)
 }

@@ -46,7 +46,7 @@ export interface Arcade {
   /** claude---(ima-centro) ímã do centro: toggle 0/1, aceleração (m/s²), início (fração do raio), velocidade de referência (m/s) */
   readonly imaCentro?: { readonly ligado: Faixa; readonly aceleracao: Faixa; readonly inicio: Faixa; readonly vReferencia: Faixa };
   /** claude---(arcade-status) modelo dos status: toggle 0 (hoje), 1 ou 2 (os protótipos de docs/agentes/nuvem/arcade-status-resultado.md) */
-  readonly status?: { readonly modelo: Faixa };
+  readonly status?: { readonly modelo: Faixa; readonly handicapMassa?: Faixa }; // claude---(balanceamento-diag) handicapMassa
   /** claude---(oficina-tela) a Oficina de combos na seleção: toggle 0/1 (só a tela lê; nada da física) */
   readonly oficina?: { readonly ligado: Faixa };
   /** claude---(batalha-serie-relogio) a partida ao vivo: série (toggle 0/1), tempo da rodada (s; 0 = sem relógio) e folga do desempate (fração da barra de giro) */
@@ -75,7 +75,7 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   dano: z.strictObject({ escalaDano: esquemaFaixa, tetoDano: esquemaFaixa, rampa: esquemaFaixa }).optional(),
   atracao: z.strictObject({ forca: esquemaFaixa }).optional(),
   imaCentro: z.strictObject({ ligado: esquemaFaixa, aceleracao: esquemaFaixa, inicio: esquemaFaixa, vReferencia: esquemaFaixa }).optional(), // claude---(ima-centro)
-  status: z.strictObject({ modelo: esquemaFaixa }).optional(), // claude---(arcade-status)
+  status: z.strictObject({ modelo: esquemaFaixa, handicapMassa: esquemaFaixa.optional() }).optional(), // claude---(arcade-status)
   oficina: z.strictObject({ ligado: esquemaFaixa }).optional(), // claude---(oficina-tela)
   partida: z.strictObject({ serie: esquemaFaixa, relogioS: esquemaFaixa, folgaGiro: esquemaFaixa }).optional(), // claude---(batalha-serie-relogio)
   atributos: z.strictObject(Object.fromEntries(CAMPOS_ATRIBUTOS.map((k) => [k, esquemaValor])) as Record<(typeof CAMPOS_ATRIBUTOS)[number], typeof esquemaValor>).optional(),

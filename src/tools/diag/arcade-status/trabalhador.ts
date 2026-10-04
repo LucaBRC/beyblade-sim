@@ -1,7 +1,7 @@
 // claude---(arcade-status)
 // Um processo-filho da medida dos status: uma fatia dos pares do subconjunto, no preset Arcade, com o modelo e os ajustes de tuning
 // dados. Imprime um JSON de contagens por par (o mesmo formato do confrontos, mais o tipo de cada bey).
-// Uso interno: node trabalhador.ts <fatia> <de-fatias> <sementes> <modelo> <chave=valor,chave=valor|-> <semente-inicial> [def1|atk1|-]
+// Uso interno: node trabalhador.ts <fatia> <de-fatias> <sementes> <modelo> <chave=valor,chave=valor|-> <semente-inicial> [def1|atk1|todos|-]
 // O último (opcional) fixa DEF (ou ATK) = 1 em todos os beys pelo ajuste do dono: a pergunta "e se esse status não diferenciasse ninguém?"
 import { carregarDadosNode } from '../../node/carregar-dados.ts';
 import { arcadeDoPresetNome, contexto, type Fim } from '../confrontos/duelo.ts';
@@ -13,13 +13,13 @@ export interface Linha {
   fins: Record<Fim, number>; duracaoMedia: number;
 }
 const [fatia, fatias, sementes, modelo, extras, primeira] = [Number(process.argv[2]), Number(process.argv[3]), Number(process.argv[4]), Number(process.argv[5]), process.argv[6]!, Number(process.argv[7])];
-const neutro = process.argv[8] === 'def1' ? 'def' : process.argv[8] === 'atk1' ? 'atk' : null;
+const neutro = process.argv[8] === 'def1' ? ['def'] : process.argv[8] === 'atk1' ? ['atk'] : process.argv[8] === 'todos' ? ['atk', 'def', 'sta'] : null; // claude---(balanceamento-diag) `todos`: ATK = DEF = STA = 1
 const base = await carregarDadosNode();
 const ajustes = extras === '-' ? {} : Object.fromEntries(extras.split(',').map((kv) => { const [k, x] = kv.split('='); return [k!, Number(x)]; }));
 const dados = { ...base, tuning: { ...base.tuning, 'arcade.status.modelo': modelo, ...ajustes } }; // o override vale para as regras E para os atributos (novaRodada lê ctx.dados)
 const ctx = contexto(dados), arcade = arcadeDoPresetNome(dados, 'arcade');
 const tipo = (id: string): string => dados.beys.get(id)!.tipo;
-const ajuste = neutro ? Object.fromEntries([...dados.beys.keys()].map((id) => [id, { [neutro]: { valor: 1 } }])) : undefined;
+const ajuste = neutro ? Object.fromEntries([...dados.beys.keys()].map((id) => [id, Object.fromEntries(neutro.map((k) => [k, { valor: 1 }]))])) : undefined;
 const linhas: Linha[] = [];
 for (const [a, b] of paresDoSubconjunto(dados).filter((_, k) => k % fatias === fatia)) {
   const l: Linha = { a, b, tipoA: tipo(a), tipoB: tipo(b), sementes, vitoriasA: 0, vitoriasB: 0, empates: 0, fins: { 'ring-out': 0, 'sleep-out': 0, empate: 0, teto: 0, burst: 0, tempo: 0 /* claude---(batalha-serie-relogio) */ }, duracaoMedia: 0 };

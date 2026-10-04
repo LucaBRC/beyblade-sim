@@ -1,0 +1,3 @@
+[8d966d1] modelo 0 [todos]: 46 pares × 6 sementes em 215 s de relógio com 4 filhos → docs/medidas/balanceamento-diag/m0-todos.json
+[8d966d1] modelo 2 (arcade.status.semSpd=1): 46 pares × 6 sementes em 179 s de relógio com 4 filhos → docs/medidas/balanceamento-diag/m2-semspd.json
+[8d966d1] modelo 2 [todos]: 46 pares × 6 sementes em 218 s de relógio com 4 filhos → docs/medidas/balanceamento-diag/m2-todos.json

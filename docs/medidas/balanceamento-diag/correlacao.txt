@@ -1,0 +1,23 @@
+massa 0.77
+I3 0.79
+l -0.08
+rp 0.33
+mu 0.03
+S 0.39
+atk 0.22
+def 0.67
+sta 0.26
+blitz-striker-100rsf 100% S=243 m=49.8
+phantom-orion-b-d 100% S=193.2 m=50.3
+hades-kerbecs-bd145ds 91% S=190.8 m=52.8
+death-quetzalcoatl-125rdf 87% S=203.5 m=49.3
+twisted-tempo-145wd 79% S=180.7 m=53.5
+diablo-nemesis-x-d 70% S=210.8 m=62.8
+kreis-cygnus-145wd 70% S=159.4 m=49.4
+lightning-l-drago-100hf 62% S=248 m=36.5
+storm-pegasus-105rf 38% S=187.1 m=36.2
+rock-leone-145wb 35% S=174.3 m=37.4
+flame-libra-t125es 33% S=175.7 m=39.2
+dark-wolf-df145fs 23% S=174.2 m=37.8
+mercury-anubis-85xf 20% S=223.7 m=34.4
+grand-cetus-wd145rs 8% S=151.8 m=37.2
