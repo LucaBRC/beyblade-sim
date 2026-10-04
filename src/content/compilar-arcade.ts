@@ -36,7 +36,6 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       giroPancada: a.giro?.pancada ? resolver(a.giro.pancada, 'arcade.giro.pancada', dados.tuning) : null,
       firmeza: a.estabilidade ? resolver(a.estabilidade.firmeza, 'arcade.estabilidade.firmeza', dados.tuning) : null, // claude---(arcade-feel)
       amortecimento: a.estabilidade?.amortecimento ? resolver(a.estabilidade.amortecimento, 'arcade.estabilidade.amortecimento', dados.tuning) : null, // claude---(firmeza-eixo)
-      senFolga: a.estabilidade?.folga ? senDosGraus(resolver(a.estabilidade.folga, 'arcade.estabilidade.folga', dados.tuning)) : null, // claude---(cambaleio-folga)
       tracaoPonta: a.ponta ? resolver(a.ponta.tracao, 'arcade.ponta.tracao', dados.tuning) : null, // claude---(arcade-feel)
       // claude---(arcade-regras) o modo Arcade: hp, dano, atração; os atributos por bey entram por rodada (atributos-rodada.ts)
       hp: a.vida ? resolver(a.vida.hp, 'arcade.vida.hp', dados.tuning) : null,
@@ -45,6 +44,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       danoRampa: a.dano ? resolver(a.dano.rampa, 'arcade.dano.rampa', dados.tuning) : null,
       atracao: a.atracao ? resolver(a.atracao.forca, 'arcade.atracao.forca', dados.tuning) : null,
       corpos: null,
+      ...(a.estabilidade?.folga ? { senFolga: senDosGraus(resolver(a.estabilidade.folga, 'arcade.estabilidade.folga', dados.tuning)) } : {}), // claude---(cambaleio-folga) só com a regra no data
     },
     escalaAr: a.giro ? resolver(a.giro.ar, 'arcade.giro.ar', dados.tuning) : 1,
     velocidade: a.jogo ? resolver(a.jogo.velocidade, 'arcade.jogo.velocidade', dados.tuning) : 1, // claude---(arcade-feel)

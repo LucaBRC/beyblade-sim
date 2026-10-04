@@ -29,7 +29,7 @@ export interface RegrasArcade {
   /** claude---(firmeza-eixo) 1/s: taxa com que o eixo vai para a direção do L (amortece a nutação; o L fica); null = sem */
   readonly amortecimento: number | null;
   /** claude---(cambaleio-folga) sen da folga (ângulo eixo × L) abaixo da qual o amortecimento não age; null ou 0 = sem folga (age sempre, como antes) */
-  readonly senFolga: number | null;
+  readonly senFolga?: number | null; // opcional: os replays gravados antes não têm o campo
   /** claude---(arcade-feel) multiplica o limite do atrito de translação da ponta no chão (1 = a física); null = 1 */
   readonly tracaoPonta: number | null;
   // claude---(arcade-regras) o modo Arcade (spec docs/superpowers/specs/2026-10-03-modo-arcade-design.md); onde: arcade-jogo.ts
@@ -51,7 +51,7 @@ export interface RegrasArcade {
 export interface AtributosArcade { readonly atk: number; readonly def: number; readonly sta: number }
 
 export const SEM_ARCADE: RegrasArcade = {
-  forcaChoque: null, giroPonta: null, giroPancada: null, firmeza: null, amortecimento: null, senFolga: null, tracaoPonta: null, // claude---(firmeza-eixo) amortecimento // claude---(cambaleio-folga)
+  forcaChoque: null, giroPonta: null, giroPancada: null, firmeza: null, amortecimento: null, tracaoPonta: null, // claude---(firmeza-eixo) amortecimento
   hp: null, danoEscala: null, danoTeto: null, danoRampa: null, atracao: null, corpos: null, // claude---(arcade-regras)
 };
 
@@ -72,7 +72,7 @@ export function regrasArcade(sobre: Partial<RegrasArcade> = {}): RegrasArcade {
   if (r.amortecimento !== null && !(r.amortecimento >= 0 && Number.isFinite(r.amortecimento))) { // claude---(firmeza-eixo)
     throw new Error(`amortecimento ${r.amortecimento}: tem de ser ≥ 0 e finito (ou null, a física pura)`);
   }
-  if (r.senFolga !== null && !(r.senFolga >= 0 && r.senFolga < 1)) { // claude---(cambaleio-folga)
+  if (r.senFolga != null && !(r.senFolga >= 0 && r.senFolga < 1)) { // claude---(cambaleio-folga)
     throw new Error(`senFolga ${r.senFolga}: tem de estar em [0, 1) (ou null, sem folga)`);
   }
   if (r.tracaoPonta !== null && !(r.tracaoPonta > 0 && Number.isFinite(r.tracaoPonta))) { // claude---(arcade-feel)
@@ -108,5 +108,5 @@ export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcad
   // claude---(firmeza-eixo) o amortecimento só entra quando ligado (marcado com −2 antes do valor): os hashes de antes não mudam
   const comAmort = r.amortecimento === null ? base : [...base, -2, r.amortecimento];
   // claude---(cambaleio-folga) a folga só entra quando ligada (marcada com −3): com 0 ou null o hash é o de antes
-  return r.senFolga === null || r.senFolga === 0 ? comAmort : [...comAmort, -3, r.senFolga];
+  return !r.senFolga ? comAmort : [...comAmort, -3, r.senFolga];
 };
