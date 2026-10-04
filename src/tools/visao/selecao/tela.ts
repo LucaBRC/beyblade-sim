@@ -8,6 +8,7 @@ import { proximoEstadio } from '../ciclo-estadio.ts';
 import { marcasDeTroca } from '../hud/marcas.ts';
 import type { ModosDaBatalha } from '../modos-visao.ts';
 import { atributosDaFicha } from './atributos.ts'; // claude---(selecao-atributos)
+import type { AcaoAtributo, Atributo } from './ajuste.ts'; // claude---(painel-j)
 import { Comparacao } from './comparacao.ts';
 import { el, encaixar } from './dom.ts';
 import { escolhaDoBey } from './escolha.ts';
@@ -31,6 +32,8 @@ export interface LigacaoSelecao {
   readonly historico: Historico;
   /** claude---(selecao-atributos) o ajuste do dono em vigor (o mesmo que vai para a batalha); ausente = o medido */
   readonly ajuste?: () => AjusteAtributos | undefined;
+  /** claude---(painel-j) − / + / padrão de um atributo do bey (ajuste.ts); a tela redesenha depois */
+  readonly ajustar?: (id: string, modo: string | undefined, chave: Atributo, acao: AcaoAtributo) => void;
   /** LANÇAR: o par [1P, 2P] e o estádio */
   confirmar(par: readonly [Escolha, Escolha], estadio: string): void;
   /** Esc: volta à batalha sem lançar */
@@ -61,7 +64,10 @@ export class TelaSelecao {
     this.grade.aoEscolher = (lado, id) => this.escolher(lado, id);
     this.grade.aoFiltro = (f) => this.grade.definirFiltro(f);
     this.lados = [new PainelJogador(0), new PainelJogador(1)];
-    this.lados.forEach((p, lado) => { p.aoModo = (i) => this.escolherModo(lado as 0 | 1, i); });
+    this.lados.forEach((p, lado) => {
+      p.aoModo = (i) => this.escolherModo(lado as 0 | 1, i);
+      p.aoAtributo = (chave, acao) => { l.ajustar?.(this.par[lado as 0 | 1], l.modos.para(this.par)[lado as 0 | 1], chave, acao); this.redesenhar(); }; // claude---(painel-j)
+    });
     this.comp = new Comparacao(this.fichas.values());
     this.rodape = new Rodape(l.estadios, {
       estadio: (id) => { this.estadio = id; this.redesenhar(); },

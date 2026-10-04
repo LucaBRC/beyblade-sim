@@ -169,3 +169,12 @@ voltam como eram (câmera fixa, tremor antigo).
 - O fim dispara quando o RENDER chega no tick do resultado; quem saiu conta no enquadramento só durante o voo (1,2 s).
 - Capturas e custo: `src/tools/diag/impacto/` (`capturar.ts` quadro a quadro num relógio virtual, `custo.ts` pela fila).
 
+
+### Atributos do dono na seleção (claude---(painel-j))
+
+Ao lado das barras ATK / DEF / STA de cada jogador, **−** e **+** (passo 0,05, preso em `limiteMin`..`limiteMax` de `data/arcade.ts`) e **padrão**
+(volta ao valor das peças; só aparece quando há ajuste). O número mostra o efetivo e fica âmbar com • quando personalizado. Um dono só:
+`selecao/ajuste.ts` (`AjusteDoDono`, criado no `main.ts`) guarda `{ valor }` por bey e atributo no `localStorage` (`beyblade.ajuste-atributos`,
+com try/catch) e o `main.ts` o passa a `novaRodada(..., ajuste)` em **todo** lançamento (R, K, E, 1–9, janela J, LANÇAR). O ajuste entra em
+`regras.corpos` (o que o replay guarda). Vale só onde há atributos: no Arcade; o Realista e a Física pura não têm dano e ignoram.
+

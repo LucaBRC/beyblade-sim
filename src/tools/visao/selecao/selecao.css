@@ -86,6 +86,13 @@
 .atr .trilho { grid-column:1 / -1; grid-row:2; height:5px; background:rgba(255,255,255,.08); border-radius:2px; overflow:hidden; }
 .atr .trilho i { display:block; height:100%; border-radius:2px; }
 .atr.atk i { background:var(--ata); } .atr.def i { background:var(--def); } .atr.sta i { background:var(--sta); }
+/* claude---(painel-j) − + e "padrão" do ajuste do dono; o número personalizado fica âmbar */
+.atr .ajuste { grid-column:1 / -1; display:flex; gap:4px; margin-top:5px; align-items:center; }
+.atr .ajuste button { font:700 14px Bahnschrift; line-height:1; min-width:22px; height:22px; padding:0 5px; color:#dfe2ec; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); border-radius:4px; cursor:pointer; }
+.atr .ajuste button:hover:not(:disabled) { background:rgba(255,255,255,.16); }
+.atr .ajuste button:disabled { opacity:.3; cursor:default; }
+.atr .ajuste .padrao { font-size:10px; letter-spacing:0; margin-left:auto; color:#ffb04a; border-color:#ffb04a; }
+.atr.custom b { color:#ffb04a; } .atr.custom b::after { content:' •'; }
 .comp .atr { grid-template-columns:34px 1fr 40px; column-gap:10px; align-items:center; }
 .comp .atr .trilho { grid-column:2; grid-row:1; height:6px; }
 /* claude---(selecao-atributos) o painel ganhou a linha dos atributos: aperta foto e respiros para o pior caso (Diablo em UB) não cobrir o PRONTO */

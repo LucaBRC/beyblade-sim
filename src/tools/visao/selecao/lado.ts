@@ -13,6 +13,8 @@ export class PainelJogador {
   readonly raiz: HTMLDivElement;
   /** clique num modo: o índice dele em `ficha.modos` */
   aoModo: (indice: number) => void = () => {};
+  /** claude---(painel-j) clique em − / + / padrão de um atributo (ajuste do dono) */
+  aoAtributo: (chave: 'atk' | 'def' | 'sta', acao: 'menos' | 'mais' | 'padrao') => void = () => {};
   private readonly lado: 0 | 1;
   private chave = '';
 
@@ -22,6 +24,8 @@ export class PainelJogador {
     this.raiz.addEventListener('click', (e) => {
       const m = (e.target as HTMLElement).closest<HTMLElement>('[data-modo]');
       if (m) this.aoModo(Number(m.dataset['modo']));
+      const a = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-atr]'); // claude---(painel-j)
+      if (a && !a.disabled) this.aoAtributo(a.dataset['atr'] as 'atk' | 'def' | 'sta', a.dataset['acao'] as 'menos' | 'mais' | 'padrao');
     });
   }
 
@@ -42,7 +46,7 @@ export class PainelJogador {
     const modos = f.modos.length === 0 ? '' : `<div class="modos">${f.modos.map((m, i) =>
       `<div data-modo="${i}" class="${i === modo ? 'on' : ''}">${m}</div>`).join('')}</div><div class="kk"><kbd>${l.k}</kbd> ou clique troca o modo</div>`;
     this.raiz.innerHTML = `<div class="tag">${tag}</div><div class="foto"><img alt="" src="${foto}"></div>
-      <div class="nome">${f.nome}<span>${f.combo}</span></div><div class="chips">${chips.join('')}</div>${htmlAtributos(atr)}
+      <div class="nome">${f.nome}<span>${f.combo}</span></div><div class="chips">${chips.join('')}</div>${htmlAtributos(atr, true)}
       <table class="pecas">${pecas}</table>
       <div class="massa"><i>soma das peças de data/parts · altura da roda ${num(f.alturaDaRodaMm)} mm</i><b>${num(f.massaG)}<small> g</small></b></div>
       ${troca}${modos}<div class="pronto">${l.tag} PRONTO!</div>`;

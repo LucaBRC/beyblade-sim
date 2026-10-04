@@ -26,13 +26,13 @@ import { Vfx } from './vfx/vfx.ts';
 import { Painel } from './painel.ts'; // claude---(painel)
 import { GiroVisual } from './giro-visual.ts'; // claude---(giro-visual)
 import { montarPalco } from './palco-batalha.ts'; // claude---(main-enxuto)
+import { AjusteDoDono } from './selecao/ajuste.ts'; // claude---(painel-j)
 import { CanalArcade } from './canal-arcade.ts'; // claude---(janela-arcade)
 import { ModosDaBatalha } from './modos-visao.ts'; // claude---(sistema-4d) K / Shift+K ciclam o modo (4D, dual-spin) do vermelho / azul
 import { InterfaceBatalha } from './interface-batalha.ts';
 import { Impacto } from './impacto/impacto.ts'; // claude---(impacto-arena) o look padrão: câmera viva (O), soco, tremor, ondas, luzes, fim // claude---(selecao-hud) seleção (S), transição, HUD novo e texto técnico (H)
 
 const CORES = [0xe0504a, 0x5a8dee] as const;
-
 const dados = carregarDadosNavegador();
 const hud = document.getElementById('hud') as HTMLDivElement;
 hud.style.zIndex = '10'; // claude---(vfx) fica por cima da sobreposição de tela
@@ -84,7 +84,7 @@ const ciclo = new Ciclo();
 const indices: [number, number] = [0, Math.min(1, ids.length - 1)];
 // claude---(integra-modelos) ?beys=a,b escolhe o par da primeira rodada (capturas); id que não existe fica no padrão
 (busca.get('beys') ?? '').split(',').slice(0, 2).forEach((id, lado) => { const i = ids.indexOf(id); if (i >= 0) indices[lado] = i; });
-const modos4d = new ModosDaBatalha(); // claude---(sistema-4d)
+const modos4d = new ModosDaBatalha(), ajustes = new AjusteDoDono(dados); // claude---(sistema-4d) claude---(painel-j) ajustes: ATK/DEF/STA do dono (seleção), lembrado por bey; vale em todo lançamento
 const idsDaRodada = (): [string, string] => [ids[indices[0]] as string, ids[indices[1]] as string];
 let rodada: Rodada;
 let beys: THREE.Group[] = [];
@@ -102,7 +102,7 @@ const canal = new CanalArcade({ painel, ids, indices, lancar, semente: () => sem
 // claude---(selecao-hud) troca de estádio da tecla E e da seleção (sem lançar)
 const irParaEstadio = (id: string): void => { modoEstadio = id; remontarEstadio(dadosAtuais); enquadrar(); mostrarPainelLab(); };
 const ui = new InterfaceBatalha({ dados, ids, indices, modos: modos4d, limiares: limiaresDe(dados.vfx), hudTexto: hud, estadioAtual: () => modoEstadio, rotuloEstadio: () => estadio.rotulo,
-  irParaEstadio, lancar, replay: () => sessao !== null, digitando: (e) => painel.digitando(e), preset: () => canal.rotulo() }, busca); // claude---(selecao-hud) claude---(preset-realista) o preset no HUD
+  irParaEstadio, lancar, replay: () => sessao !== null, digitando: (e) => painel.digitando(e), preset: () => canal.rotulo(), ajuste: ajustes }, busca); // claude---(selecao-hud) claude---(preset-realista) o preset no HUD
 
 function lancar(repetir = false): void {
   if (sessao) { rodada = sessao.nova(); ctx = sessao.ctx; } // claude---(replay-visao) o replay recomeça do zero, com os dados de data/
@@ -110,7 +110,7 @@ function lancar(repetir = false): void {
     // claude---(painel) valor mexido no painel vale daqui: recompila o content (contexto e malha do estádio) antes de lançar
     painel.aplicar(remontarEstadio); // claude---(batalha-lab)
     if (!repetir) semente = sementeNova();
-    rodada = novaRodada(ctx, ...idsDaRodada(), semente, canal.arcade(), modos4d.para(idsDaRodada())); // claude---(janela-arcade) física pura claude---(sistema-4d) modo de cada lado
+    rodada = novaRodada(ctx, ...idsDaRodada(), semente, canal.arcade(), modos4d.para(idsDaRodada()), ajustes.atual()); // claude---(janela-arcade) física pura claude---(sistema-4d) modo de cada lado
   }
   const nomes = sessao ? sessao.replay.beys : [ids[indices[0]], ids[indices[1]]]; // claude---(replay-visao)
   for (const b of beys) cena.remove(b);
