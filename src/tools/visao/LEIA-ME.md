@@ -196,7 +196,7 @@ voltam como eram (câmera fixa, tremor antigo).
 
 ### Atributos do dono na seleção (claude---(painel-j))
 
-Ao lado das barras ATK / DEF / STA de cada jogador, **−** e **+** (passo 0,05, preso em `limiteMin`..`limiteMax` de `data/arcade.ts`) e **padrão**
+Ao lado das barras ATK / DEF / STA de cada jogador, **−** e **+** (passo 0,05 na escala de 0–2; **0,25 na nota 0–10** do Atributos v3, que é o padrão; preso em `limiteMin`..`limiteMax` de `data/arcade.ts`; claude---(j-ajustes)) e **padrão**
 (volta ao valor das peças; só aparece quando há ajuste). O número mostra o efetivo e fica âmbar com • quando personalizado. Um dono só:
 `selecao/ajuste.ts` (`AjusteDoDono`, criado no `main.ts`) guarda `{ valor }` por bey e atributo no `localStorage` (`beyblade.ajuste-atributos`,
 com try/catch) e o `main.ts` o passa a `novaRodada(..., ajuste)` em **todo** lançamento (R, K, E, 1–9, janela J, LANÇAR). O ajuste entra em
