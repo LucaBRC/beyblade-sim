@@ -3,6 +3,7 @@
 // Em SI; precisam estar dentro das faixas de data/arcade.ts. Sem estas chaves, o meio da faixa.
 export default {
   'arcade.choque.forca': 45, // N: claude---(arcade-regras) era 75 (20% de ring out no 1º choque); com o dano e a atração do modo Arcade, 45 N dá 5/64 = 8% (4 pares × 16 sementes, alvo ≤ 10%; 75 N dava 7/48)
+  'arcade.choque.soPrimeiro': 0, // claude---(teto-primeiro-choque) toggle: 0 = o teto vale em todo choque (padrão), 1 = só no 1º choque de cada par
   'arcade.giro.ar': 0.6, // o ar gasta 60% do que a física calibrada gasta
   'arcade.giro.ponta': 0.6, // a ponta gasta 60% do giro que gastaria no chão
   'arcade.giro.pancada': 0.6, // de cada perda de giro numa batida, 60% fica e 40% volta

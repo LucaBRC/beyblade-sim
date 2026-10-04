@@ -20,6 +20,8 @@
 export interface RegrasArcade {
   /** N: força normal máxima do par bey × bey; null = sem teto (a física pura) */
   readonly forcaChoque: number | null;
+  /** claude---(teto-primeiro-choque) o teto de forcaChoque vale só no 1º choque de cada par (a abertura); depois o empurrão segue a velocidade real. Opcional: os replays gravados antes não têm o campo */
+  readonly soPrimeiroChoque?: boolean;
   /** fração do giro tirado pelo contato da ponta que fica (1 = todo, a física); null = 1 */
   readonly giroPonta: number | null;
   /** fração da perda de giro por batida bey × bey que fica (1 = toda, a física); null = 1 */
@@ -120,12 +122,13 @@ export const perdaPassiva = (r: RegrasArcade, i: number): number => 1 / ((r.hp ?
 /** Os números das regras que entram no hash; vazio sem regras (os hashes da física pura não mudam). */
 export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcade-feel) firmeza, tracaoPonta
   const n = [r.forcaChoque, r.giroPonta, r.giroPancada, r.firmeza, r.tracaoPonta, r.hp, r.danoEscala, r.danoTeto, r.danoRampa, r.atracao]; // claude---(arcade-regras)
-  if (n.every((x) => x === null) && r.corpos === null && r.amortecimento === null && r.imaCentro === null) return []; // claude---(ima-centro)
+  if (n.every((x) => x === null) && r.corpos === null && r.amortecimento === null && r.imaCentro === null && !r.soPrimeiroChoque) return []; // claude---(ima-centro) claude---(teto-primeiro-choque)
   const base = [...n.map((x) => x ?? -1), ...(r.corpos ?? []).flatMap((a) => [a.atk, a.def, a.sta])]; // claude---(arcade-regras) atributos por corpo
   // claude---(firmeza-eixo) o amortecimento só entra quando ligado (marcado com −2 antes do valor): os hashes de antes não mudam
   const comAmort = r.amortecimento === null ? base : [...base, -2, r.amortecimento];
   // claude---(cambaleio-folga) a folga só entra quando ligada (marcada com −3): com 0 ou null o hash é o de antes
   const comFolga = !r.senFolga ? comAmort : [...comAmort, -3, r.senFolga];
   const ima = r.imaCentro; // claude---(ima-centro) idem, marcado com −4 e os 3 números
-  return ima === null ? comFolga : [...comFolga, -4, ima.aceleracao, ima.inicio, ima.vReferencia];
+  const comIma = ima === null ? comFolga : [...comFolga, -4, ima.aceleracao, ima.inicio, ima.vReferencia];
+  return r.soPrimeiroChoque ? [...comIma, -6, 1] : comIma; // claude---(teto-primeiro-choque) marcado com −6; o estado (pares que já tiveram o 1º choque) entra com −7 em numerosEstadoArcade
 };

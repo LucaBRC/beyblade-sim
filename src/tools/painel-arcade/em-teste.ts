@@ -34,6 +34,8 @@ export const EM_TESTE: readonly ItemTeste[] = [
     frase: 'ATK/DEF/STA saem do tipo oficial do bey (base do tipo + tanh das peças) em vez da fórmula de hoje.' },
   { id: 'eixo-firme', nome: 'Eixo firme (sem cambaleio)', data: '04-10-2026', chave: 'arcade.estabilidade.amortecimento', ligar: 100, doTuning: true,
     frase: 'o eixo acompanha o giro e o tremor rápido da ponta plana some.' },
+  { id: 'teto-primeiro-choque', nome: 'Teto só no 1º choque', data: '04-10-2026', chave: 'arcade.choque.soPrimeiro', ligar: 1, // claude---(teto-primeiro-choque)
+    frase: 'o teto de força do choque vale só no 1º choque de cada par; depois o empurrão segue a velocidade real (mais rápido, empurra mais).' },
   { id: 'ima-centro', nome: 'Ímã do centro', data: '04-10-2026', chave: 'arcade.imaCentro.ligado', ligar: 1, // claude---(ima-centro)
     frase: 'puxa para o centro quem passa de 60% do raio, mais forte em quem corre em volta da borda (o L-Drago colado na parede).' },
   { id: 'firmeza-cone', nome: 'Firmeza no cone', data: '03-10-2026', chave: 'arcade.estabilidade.firmeza', ligar: 3, doTuning: true,

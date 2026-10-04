@@ -32,13 +32,24 @@ export interface EstadoArcade {
   readonly sequencia: number[];
   /** claude---(controles-manuais) as janelas dos golpes manuais (arcade-golpes.ts); vazio até o 1º golpe */
   readonly golpes: EstadoGolpes;
+  /** claude---(teto-primeiro-choque) chaves (i·n + j) dos pares cujo 1º choque já acabou; só enche com `soPrimeiroChoque` */
+  readonly choqueFeito: number[];
 }
 
-export const novoEstadoArcade = (n: number): EstadoArcade => ({ primeiroChoque: -1, lancamento: new Array<number>(n).fill(0), sequencia: new Array<number>(n).fill(0), golpes: novoEstadoGolpes(n) }); // claude---(controles-manuais)
+export const novoEstadoArcade = (n: number): EstadoArcade => ({ primeiroChoque: -1, lancamento: new Array<number>(n).fill(0), sequencia: new Array<number>(n).fill(0), golpes: novoEstadoGolpes(n), choqueFeito: [] }); // claude---(controles-manuais) claude---(teto-primeiro-choque)
 
 /** O estado que entra no hash: só com o dano ligado (sem ele, o estado não muda nada e os hashes ficam os de antes). */
-export const numerosEstadoArcade = (r: RegrasArcade, e: EstadoArcade): number[] =>
-  r.danoEscala === null ? [] : [e.primeiroChoque, ...e.lancamento, ...e.sequencia, ...numerosGolpes(e.golpes)]; // claude---(controles-manuais) vazio sem golpe
+export const numerosEstadoArcade = (r: RegrasArcade, e: EstadoArcade): number[] => {
+  const dano = r.danoEscala === null ? [] : [e.primeiroChoque, ...e.lancamento, ...e.sequencia, ...numerosGolpes(e.golpes)]; // claude---(controles-manuais) vazio sem golpe
+  return r.soPrimeiroChoque && e.choqueFeito.length ? [...dano, -7, ...e.choqueFeito] : dano; // claude---(teto-primeiro-choque) marcado com −7 (a ordem é a de entrada, determinística)
+};
+
+/** claude---(teto-primeiro-choque) O 1º choque de um par acaba quando ele sai de `emContato` (o mesmo sinal do fato `choque`):
+ * a chave vai para `choqueFeito` e o teto não vale mais nele. `antes` = os pares em contato no passo anterior, `agora` = neste. */
+export function fecharPrimeiroChoque(e: EstadoArcade, r: RegrasArcade, antes: ReadonlySet<number>, agora: ReadonlySet<number>): void {
+  if (!r.soPrimeiroChoque) return;
+  for (const chave of antes) if (!agora.has(chave) && !e.choqueFeito.includes(chave)) e.choqueFeito.push(chave);
+}
 
 /** Atração entre os beys ativos (com a gravidade, antes dos contatos). `fora`: corpos que saíram (pós-rodada). */
 export function atrair(corpos: readonly Corpo[], r: RegrasArcade, fora: ReadonlyMap<number, number>, dt: number): void {

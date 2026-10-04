@@ -38,6 +38,12 @@ function ima(dados: Dados): ImaCentro | null {
   return ligado ? regra : null;
 }
 
+/** claude---(teto-primeiro-choque) toggle `arcade.choque.soPrimeiro` (0/1): o teto do choque vale só no 1º choque de cada par. Resolve a chave mesmo desligado (o catálogo) */
+function soPrimeiro(dados: Dados): boolean {
+  const g = dados.arcade?.choque?.soPrimeiro;
+  return g ? resolver(g, 'arcade.choque.soPrimeiro', dados.tuning) >= 0.5 : false;
+}
+
 /** Chaves do tuning: `arcade.choque.forca` (N), `arcade.giro.ar`, `.ponta` e `.pancada`, `arcade.estabilidade.firmeza` (1/s), `arcade.ponta.tracao`, `arcade.jogo.velocidade`.
  * Sem o arquivo ou o campo: neutro. */
 export function compilarArcade(dados: Dados): ArcadeDaBatalha {
@@ -58,6 +64,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       danoRampa: a.dano ? resolver(a.dano.rampa, 'arcade.dano.rampa', dados.tuning) : null,
       atracao: a.atracao ? resolver(a.atracao.forca, 'arcade.atracao.forca', dados.tuning) : null,
       imaCentro: ima(dados), // claude---(ima-centro)
+      ...(soPrimeiro(dados) ? { soPrimeiroChoque: true } : {}), // claude---(teto-primeiro-choque) só ligado: desligado, o objeto é o de antes
       corpos: null,
       ...(a.estabilidade?.folga ? { senFolga: senDosGraus(resolver(a.estabilidade.folga, 'arcade.estabilidade.folga', dados.tuning)) } : {}), // claude---(cambaleio-folga) só com a regra no data
     },

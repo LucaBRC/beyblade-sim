@@ -62,7 +62,7 @@ export interface CenaDoPasso {
   readonly arcade?: RegrasArcade; // claude---(arcade-choque) ausente = sem regras
   readonly posRodada?: PosRodada | null; // claude---(pos-rodada) com a mesa, o par da madeira fora do estádio
   /** claude---(controles-manuais) a janela dos golpes (o atrito da ponta) e o tick dela; ausente = sem golpes */
-  readonly estadoArcade?: { readonly golpes: EstadoGolpes };
+  readonly estadoArcade?: { readonly golpes: EstadoGolpes; readonly choqueFeito?: readonly number[] }; // claude---(teto-primeiro-choque) choqueFeito
   readonly tick?: number;
 }
 
@@ -126,7 +126,7 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
       marcarParMacio(contatos, inicio); // claude---(f2b-ligar)
       const g = m.estadoArcade?.golpes; // claude---(golpes-patch) a estocada da Investida passa do teto (o maior dos dois lados)
       const tetoGolpe = g?.usou ? Math.max(fatoresDe(g, i, m.tick ?? 0).teto, fatoresDe(g, j, m.tick ?? 0).teto) : 1;
-      limitarChoque(contatos, inicio, m.arcade ?? SEM_ARCADE, dt, tetoGolpe); // claude---(arcade-choque) sem regras, não faz nada
+      limitarChoque(contatos, inicio, m.arcade ?? SEM_ARCADE, dt, tetoGolpe, m.estadoArcade?.choqueFeito?.includes(i * n + j)); // claude---(arcade-choque) sem regras, não faz nada claude---(teto-primeiro-choque) o par já teve o 1º choque
       const par = { chave: i * n + j, i, j, inicio, fim: contatos.length, materiais: pontos.map((p) => p.materiais) };
       pares.push(par);
       grupos.push(par);
