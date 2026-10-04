@@ -28,7 +28,11 @@ describe('montagem das pastas a partir do catálogo', () => {
     const leitura = (bloco: string): boolean[] => pastas.find((p) => p.bloco === bloco)!.grupos.flatMap((g) => g.controles.map((c) => c.somenteLeitura));
     expect(leitura('regras').every(Boolean)).toBe(true);
     expect(leitura('vfx').every(Boolean)).toBe(true);
-    for (const b of ['materiais', 'fisica', 'arcade']) expect(leitura(b).some(Boolean)).toBe(false);
+    for (const b of ['materiais', 'fisica']) expect(leitura(b).some(Boolean)).toBe(false);
+    // claude---(atributos-tipo) no arcade, só leitura = os valores congelados do grupo `atributos` (bases do tipo, amplitude, faixa e âncoras: faixa min = max)
+    const arcade = pastas.find((p) => p.bloco === 'arcade')!.grupos.flatMap((g) => g.controles);
+    for (const c of arcade) if (c.somenteLeitura) expect(c.chave, c.chave).toMatch(/^arcade\.atributos\.(base|mediana|escala|amplitude|presa)/);
+    expect(arcade.some((c) => !c.somenteLeitura)).toBe(true);
     expect(leitura('beys').some(Boolean) && leitura('beys').some((x) => !x)).toBe(true); // massas medidas (leitura) e pontas (faixa)
   });
 
