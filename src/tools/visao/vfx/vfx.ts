@@ -195,5 +195,5 @@ export class Vfx {
   }
 
   /** Marca dos choques de depuração no tempo do render (depuracao.ts). */
-  get tRender(): number { return this.nucleo.relogio.tRender; }
+  get tRender(): number { return this.nucleo.relogio.tRender; } get lookNome(): string { return this.lookAtual().nome; } // claude---(vfx-gemini-b)
 }

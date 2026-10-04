@@ -5,8 +5,9 @@ import { IMPACTO } from './impacto.ts'; // claude---(impacto-arena) o look padr√
 import { GRAFISMO } from './grafismo.ts';
 import { TRANSMISSAO } from './transmissao.ts';
 import { CORTE_METAL_FIGHT } from './corte-metal-fight.ts'; // claude---(vfx-gemini-a) novo look
+import { FAISCA_POEIRA } from './faisca-poeira.ts'; // claude---(vfx-gemini-b)
 import type { Direcao } from './direcao.ts';
 
-import { METAL } from './metal.ts'; // claude---(vfx-astra) claude---(vfx-gemini-a)
+import { METAL } from './metal.ts'; // claude---(vfx-astra)
 
-export const DIRECOES: readonly Direcao[] = [IMPACTO, ANIME, TRANSMISSAO, GRAFISMO, METAL, CORTE_METAL_FIGHT]; // claude---(vfx-astra) claude---(vfx-gemini-a)
+export const DIRECOES: readonly Direcao[] = [IMPACTO, ANIME, TRANSMISSAO, GRAFISMO, METAL, CORTE_METAL_FIGHT, FAISCA_POEIRA]; // claude---(vfx-astra) claude---(vfx-gemini-a) claude---(vfx-gemini-b)

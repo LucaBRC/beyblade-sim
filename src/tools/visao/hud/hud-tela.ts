@@ -29,7 +29,7 @@ export interface QuadroHud {
   readonly lento: boolean;
   /** claude---(preset-realista) o preset que vale nesta rodada (ARCADE, REALISTA, FÍSICA PURA); ausente = não mostra */
   readonly preset?: string;
-  readonly look?: string; // claude---(vfx-gemini-a)
+  readonly look?: string; // claude---(vfx-gemini-a) claude---(vfx-gemini-b)
 }
 
 const LADO = ['VERMELHO', 'AZUL'] as const;
@@ -53,7 +53,8 @@ export class HudNovo {
   private eventos: { e: EventoHud; classe: string }[] = [];
   private fimVisto = false;
   private chavePips = '';
-  private lookAtual = ''; // claude---(vfx-gemini-a)
+  private lookAtual = ''; // claude---(vfx-gemini-a) claude---(vfx-gemini-b)
+  private ultimaPalavra = ''; // claude---(vfx-gemini-b)
 
   constructor(limiares: LimiaresVfx) {
     this.leitor = new LeitorDeFatos(limiares);
@@ -86,12 +87,13 @@ export class HudNovo {
     this.chamada.novaRodada();
     this.eventos = this.eventos.filter((x) => x.classe === 'fimr').slice(0, 1);
     this.fimVisto = false;
-    this.call.classList.remove('on');
+    this.call.classList.remove('on', 'fp'); // claude---(vfx-gemini-b)
     this.desenharFeed();
   }
 
   quadro(q: QuadroHud): void {
     const { rodada: r } = q;
+    this.lookAtual = q.look ?? ''; // claude---(vfx-gemini-b)
     r.mundo.corpos.forEach((c, lado) => this.barras[lado as 0 | 1].quadro(c, q.modos[lado as 0 | 1], r.mundo.tick));
     this.desenharPips(q);
     const ctl = r.controle?.controles; // claude---(controles-manuais)
@@ -140,6 +142,10 @@ export class HudNovo {
   }
 
   private chamar(e: EventoHud, cmf = false): void { // claude---(vfx-gemini-a)
+    if (this.lookAtual === 'Faísca e Poeira') { // claude---(vfx-gemini-b)
+      this.chamarFaiscaPoeira(e);
+      return;
+    }
     if (cmf) {
       const borracha = e.detalhe.includes('borracha');
       const palavra = borracha ? (e.nivel === 4 ? 'BUM!' : 'TUM!') : (e.nivel === 4 ? 'KRAAAM!' : 'KLANG!');
@@ -152,6 +158,27 @@ export class HudNovo {
     }
     this.call.classList.remove('on');
     void this.call.offsetWidth; // reinicia a animação
+    this.call.classList.add('on');
+  }
+
+  // claude---(vfx-gemini-b) chamada com mais emoção, sem repetir palavra consecutiva
+  private chamarFaiscaPoeira(e: EventoHud): void {
+    const lista = e.nivel === 4
+      ? ['PANCADA!', 'ESTRONDO!', 'DEMOLIÇÃO!', 'COLISÃO BRUTAL!']
+      : ['IMPACTO!', 'CRANQUE!', 'BATIDA!', 'GOLPE!'];
+    const disponiveis = lista.filter((p) => p !== this.ultimaPalavra);
+    const escolhida = disponiveis[Math.floor(Math.abs(Math.sin(e.t * 13.7)) * disponiveis.length)] ?? lista[0]!;
+    this.ultimaPalavra = escolhida;
+
+    let sub = e.detalhe.toUpperCase();
+    if (e.detalhe.includes('metal')) sub = e.nivel === 4 ? 'INCANDESCÊNCIA TOTAL' : 'METAL EM BRASA';
+    else if (e.detalhe.includes('borracha')) sub = e.nivel === 4 ? 'TRAÇÃO MÁXIMA' : 'ATRITO DE BORRACHA';
+    else if (e.detalhe) sub = e.nivel === 4 ? 'RUPTURA DE IMPACTO' : 'CONTATO PESADO';
+
+    this.call.innerHTML = `${escolhida}<small>${sub}</small>`;
+    this.call.classList.add('fp');
+    this.call.classList.remove('on');
+    void this.call.offsetWidth;
     this.call.classList.add('on');
   }
 

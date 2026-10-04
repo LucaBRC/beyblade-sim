@@ -102,7 +102,7 @@ export class InterfaceBatalha {
     this.hud.novaRodada(r, [this.l.dados.beys.get(ids[0])?.tipo ?? null, this.l.dados.beys.get(ids[1])?.tipo ?? null]);
   }
 
-  quadro(tecnico: string, pausado: boolean, lento: boolean): void {
+  quadro(tecnico: string, pausado: boolean, lento: boolean, lookNome?: string): void {
     const r = this.rodada;
     if (!r) return;
     this.pausado = pausado; // claude---(controles-manuais)
@@ -110,7 +110,7 @@ export class InterfaceBatalha {
     if (this.l.hudTexto.textContent !== tecnico) this.l.hudTexto.textContent = tecnico;
     document.body.classList.add('hud-novo');
     const modos = this.l.replay() ? ['', ''] as const : this.l.modos.nomes(this.l.dados, this.par());
-    this.hud.quadro({ rodada: r, modos, estadio: this.l.rotuloEstadio(), numero: this.numero, placar: null, pontosParaVencer: this.l.dados.regras?.pontosParaVencer ?? 3, pausado, lento, preset: this.l.preset?.(), metal: this.l.metal?.(), look: this.l.lookAtual?.() }); // claude---(vfx-astra) claude---(vfx-gemini-a) // claude---(preset-realista)
+    this.hud.quadro({ rodada: r, modos, estadio: this.l.rotuloEstadio(), numero: this.numero, placar: null, pontosParaVencer: this.l.dados.regras?.pontosParaVencer ?? 3, pausado, lento, preset: this.l.preset?.(), metal: this.l.metal?.(), look: this.l.lookAtual?.() ?? lookNome }); // claude---(vfx-astra) claude---(vfx-gemini-a) claude---(vfx-gemini-b) // claude---(preset-realista)
     if (r.resultado && this.registrada !== r && !this.l.replay()) {
       this.registrada = r;
       const v = r.resultado.vencedor;

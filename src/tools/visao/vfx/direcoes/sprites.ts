@@ -62,7 +62,13 @@ export class CamadaSprites {
         eixo[i * 3] = d[o + P.ex] as number; eixo[i * 3 + 1] = d[o + P.ey] as number; eixo[i * 3 + 2] = d[o + P.ez] as number;
       }
       tam[i * 2] = comp; tam[i * 2 + 1] = d[o + P.larg] as number;
-      cor[i * 4] = d[o + P.r] as number; cor[i * 4 + 1] = d[o + P.g] as number; cor[i * 4 + 2] = d[o + P.b] as number;
+      let r = d[o + P.r] as number, g = d[o + P.g] as number, b = d[o + P.b] as number;
+      // claude---(vfx-gemini-b) faíscas balísticas esfriam: azul e verde decaem mais rápido que vermelho
+      if (forma === 1 && (d[o + P.grav] as number) > 0) {
+        g *= Math.max(0, 1 - t * 0.8);
+        b *= Math.max(0, 1 - t * 2.0);
+      }
+      cor[i * 4] = r; cor[i * 4 + 1] = g; cor[i * 4 + 2] = b;
       cor[i * 4 + 3] = (d[o + P.a] as number) * opacidade(d[o + P.curva] as number, t);
       // espessura do anel: a largura dividida pelo raio (fica fina enquanto abre)
       fo[i * 4] = forma; fo[i * 4 + 1] = d[o + P.dureza] as number;
