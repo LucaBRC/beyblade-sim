@@ -57,9 +57,9 @@ async function verificar({ janela, criarJanela, mensagens, registrar, saida }) {
   exigir(prefArcade.contextIsolation && !prefArcade.nodeIntegration && prefArcade.sandbox, 'Arcade sem isolamento');
   registrar('ARCADE OK: J abriu BrowserWindow isolada; BroadcastChannel recebeu estado e alterou a rodada.');
   const seguranca = await conteudo.executeJavaScript(sondas.seguranca);
-  exigir(seguranca.redeBloqueada && seguranca.janelaRemotaBloqueada && seguranca.salvarStatus === 501 && !seguranca.salvar.ok,
+  exigir(seguranca.redeBloqueada && seguranca.janelaRemotaBloqueada && seguranca.salvarStatus === 422 && !seguranca.salvar.ok && seguranca.salvosStatus === 200, // claude---(salvar-exe)
     'Rede, janela remota ou Salvar não foram bloqueados');
-  registrar('SEGURANÇA OK: rede e window.open remoto recusados; Salvar retorna 501 com explicação.');
+  registrar('SEGURANÇA OK: rede e window.open remoto recusados; Salvar recusa valor inválido (422) sem gravar e a leitura dos salvos responde 200.');
   // claude---(electron) aguarda o fechamento nativo antes de criar outro renderer da mesma origem.
   await new Promise((resolver) => { arcade.once('closed', resolver); arcade.close(); });
 

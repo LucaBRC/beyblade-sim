@@ -88,3 +88,19 @@ isso evita abortar a próxima navegação enquanto o renderer anterior está fec
   respeita o teto e contém a marca `claude---(electron)`.
 - O Vitest usa quatro workers para não saturar os hooks de carregamento de dados;
   tolerâncias, timeouts e referências dos testes continuam iguais.
+
+## Ajustes salvos no app <!-- claude---(salvar-exe) -->
+
+O Salvar do F1 (e da janela J) no app grava em `D:eybladepp\dadosjustes-salvos.json` (`ajustes.cjs`), fora do
+pacote: sobrevive a recompilar o exe. Formato `{ versao, gravadoEm, valores: { chave: número } }`.
+
+- Rotas (só `app://beyblade`; `Origin` de fora dá 403): `POST /__painel/salvar` `{chave, valor}`, `GET /__painel/salvos`,
+  `POST /__painel/salvos/limpar`. O main só valida forma (chave de nome simples, número finito); o catálogo e a faixa
+  conferem ao abrir (`src/tools/painel/ajustes-salvos.ts`): chave que sumiu ou fora da faixa é ignorada com `console.warn`.
+- Ao abrir, `main.ts` da visão faz `dadosComSalvos` antes da 1ª rodada (`cliente-salvar.ts`). No dev (Vite) e em `?replay=`
+  nada muda (replay confere hash com `data/`).
+- F1 no app tem o botão **Voltar ao padrão do jogo** (pede confirmação, apaga o arquivo, recarrega).
+- `npm run ajustes:importar [arquivo]` leva os salvos para `data/tuning/` pelo `salvarTuning` (o mesmo do plugin do Vite),
+  regera `docs/parametros.md` e imprime o que mudou. Não faz commit nem apaga o JSON do app.
+- A prova (`app:prova`) testa a rota só com pedido inválido (422): nunca grava no arquivo real.
+- `app:pacote` gera só `win-unpacked` (target `dir`); o `-portatil.exe` antigo de 03/10 não é refeito.
