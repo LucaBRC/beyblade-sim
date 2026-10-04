@@ -31,6 +31,8 @@ export interface LigacaoInterface {
   replay(): boolean;
   /** digitando num campo (painel F1, sliders): as teclas não são da interface */
   digitando(e: KeyboardEvent): boolean;
+  /** claude---(preset-realista) o preset da rodada, para o HUD (canal-arcade.ts) */
+  preset?(): string;
 }
 
 const FIM: Readonly<Record<string, string>> = { 'ring-out': 'ring out', 'sleep-out': 'sleep out', empate: 'empate' };
@@ -84,7 +86,7 @@ export class InterfaceBatalha {
     if (this.l.hudTexto.textContent !== tecnico) this.l.hudTexto.textContent = tecnico;
     document.body.classList.add('hud-novo');
     const modos = this.l.replay() ? ['', ''] as const : this.l.modos.nomes(this.l.dados, this.par());
-    this.hud.quadro({ rodada: r, modos, estadio: this.l.rotuloEstadio(), numero: this.numero, placar: null, pontosParaVencer: this.l.dados.regras?.pontosParaVencer ?? 3, pausado, lento });
+    this.hud.quadro({ rodada: r, modos, estadio: this.l.rotuloEstadio(), numero: this.numero, placar: null, pontosParaVencer: this.l.dados.regras?.pontosParaVencer ?? 3, pausado, lento, preset: this.l.preset?.() }); // claude---(preset-realista)
     if (r.resultado && this.registrada !== r && !this.l.replay()) {
       this.registrada = r;
       const v = r.resultado.vencedor;

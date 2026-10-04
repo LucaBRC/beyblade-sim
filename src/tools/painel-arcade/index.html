@@ -35,7 +35,10 @@
         font: inherit; cursor: pointer; transition: background 0.12s, border-color 0.12s; }
       .acoes button:hover { background: #2a3040; border-color: #3a4152; }
       .acoes #salvar { border-color: #3d5a8a; }
-      .acoes #fisica-pura.ligado { background: #3a2a14; border-color: var(--ambar); color: var(--ambar); }
+      /* claude---(preset-realista) o seletor de preset: os mesmos botões, em 3 colunas; o escolhido aceso em âmbar, como era o botão Física pura */
+      .acoes.tres { grid-template-columns: 1fr 1fr 1fr; }
+      #presets { margin: 0 0 6px; }
+      .acoes .preset.ligado { background: #3a2a14; border-color: var(--ambar); color: var(--ambar); }
       #status { margin: 12px 0 0; min-height: 1.4em; color: var(--fraco); font: 12px/1.5 Consolas, monospace; white-space: pre-wrap; }
       .legenda { margin: -6px 0 10px; color: var(--fraco); font-size: 12px; }
       .legenda b.v { color: var(--vermelho); } .legenda b.a { color: var(--azul); }
@@ -67,12 +70,18 @@
     <main>
       <section class="cartao">
         <h2>Botões da batalha</h2>
+        <!-- claude---(preset-realista) o preset da batalha: Arcade (o de hoje), Realista (data/presets-arcade.ts) ou Física pura; no topo do cartão,
+             acima dos sliders (que só valem no Arcade) -->
+        <div class="acoes tres" id="presets" role="radiogroup" aria-label="preset da batalha">
+          <button id="preset-arcade" class="preset" type="button" role="radio">Arcade</button>
+          <button id="preset-realista" class="preset" type="button" role="radio">Realista</button>
+          <button id="preset-pura" class="preset" type="button" role="radio">Física pura</button>
+        </div>
         <div id="sliders"></div>
-        <div class="acoes">
+        <div class="acoes tres">
           <button id="relancar" type="button">Relançar</button>
           <button id="repetir" type="button">Repetir semente</button>
           <button id="salvar" type="button">Salvar</button>
-          <button id="fisica-pura" type="button">Física pura</button>
         </div>
         <pre id="status">os valores valem a partir da próxima rodada</pre>
       </section>

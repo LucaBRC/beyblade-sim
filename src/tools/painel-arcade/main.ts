@@ -11,7 +11,7 @@ import type { Lado } from './cartoes.ts';
 import { comDica, ligarDicas } from './dica.ts';
 import { agruparPorTipo, botoesArcade } from './modelo.ts';
 import * as P from './protocolo.ts';
-import type { Mensagem } from './protocolo.ts';
+import type { Mensagem, PresetBatalha } from './protocolo.ts';
 import { Sliders } from './sliders.ts';
 import { DICAS_BOTOES } from './textos.ts';
 
@@ -44,7 +44,7 @@ const cartoes = new Cartoes($('beys'), agruparPorTipo(dados.beys.values()), (id:
 });
 cartoes.marcar(par[0], par[1]);
 
-let fisicaPura = false;
+let preset: PresetBatalha = 'arcade'; // claude---(preset-realista) o da batalha (só ela guarda)
 const botao = (id: string, dica: string, acao: () => void): HTMLButtonElement => {
   const b = comDica($<HTMLButtonElement>(id), dica);
   b.addEventListener('click', acao);
@@ -61,12 +61,15 @@ botao('salvar', DICAS_BOTOES.salvar, () => {
   clearTimeout(esperaSalvar);
   esperaSalvar = setTimeout(() => dizer('a batalha não respondeu em 8 s: confira se ela está aberta e se o npm run dev está de pé'), 8000);
 });
-const botaoPura = botao('fisica-pura', DICAS_BOTOES.fisicaPura, () => {
-  fisicaPura = !fisicaPura;
-  botaoPura.classList.toggle('ligado', fisicaPura);
-  enviar(P.fisicaPura(fisicaPura));
-  dizer(`física pura ${fisicaPura ? 'ligada' : 'desligada'}: vale na próxima rodada (Relançar ou Repetir semente)`);
+// claude---(preset-realista) o seletor de preset (era o botão Física pura): vale na próxima rodada, e a batalha lembra
+const marcarPreset = (): void => { for (const p of P.PRESETS) { const b = $(`preset-${p}`); b.classList.toggle('ligado', p === preset); b.setAttribute('aria-checked', String(p === preset)); } };
+for (const p of P.PRESETS) botao(`preset-${p}`, DICAS_BOTOES[p], () => {
+  preset = p;
+  marcarPreset();
+  enviar(P.preset(p));
+  dizer(`${P.ROTULOS_PRESET[p]}: vale na próxima rodada (Relançar ou Repetir semente)${p === 'realista' ? '\nno Realista os sliders não valem: os valores são os de data/presets-arcade.ts' : ''}`);
 });
+marcarPreset();
 
 let conectada = false;
 canal.onmessage = (e: MessageEvent) => {
@@ -79,12 +82,12 @@ canal.onmessage = (e: MessageEvent) => {
   par[0] = m.vermelho; par[1] = m.azul;
   cartoes.marcar(m.vermelho, m.azul);
   sliders.atualizar(m.valores, m.alterados);
-  fisicaPura = m.fisicaPura;
-  botaoPura.classList.toggle('ligado', fisicaPura);
+  preset = m.preset ?? (m.fisicaPura ? 'pura' : 'arcade'); // claude---(preset-realista)
+  marcarPreset();
   conexao.className = 'conexao ok';
   conexao.textContent = m.replay
-    ? `batalha em replay (semente ${m.semente}): par e física pura não valem`
-    : `batalha conectada · ${nomeDe(m.vermelho)} × ${nomeDe(m.azul)} · semente ${m.semente}${m.fisicaPuraNaRodada ? ' · física pura nesta rodada' : ''}`;
+    ? `batalha em replay (semente ${m.semente}): par e preset não valem`
+    : `batalha conectada · ${nomeDe(m.vermelho)} × ${nomeDe(m.azul)} · semente ${m.semente} · ${P.ROTULOS_PRESET[m.presetNaRodada ?? (m.fisicaPuraNaRodada ? 'pura' : 'arcade')]} nesta rodada`; // claude---(preset-realista)
 };
 
 enviar(P.pedirEstado());

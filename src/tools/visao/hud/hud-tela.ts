@@ -24,6 +24,8 @@ export interface QuadroHud {
   readonly pontosParaVencer: number;
   readonly pausado: boolean;
   readonly lento: boolean;
+  /** claude---(preset-realista) o preset que vale nesta rodada (ARCADE, REALISTA, FÍSICA PURA); ausente = não mostra */
+  readonly preset?: string;
 }
 
 const LADO = ['VERMELHO', 'AZUL'] as const;
@@ -65,7 +67,7 @@ export class HudNovo {
     this.call = el('div', 'call');
     this.rodl = el('div', 'rodl');
     const rodr = el('div', 'rodr');
-    rodr.innerHTML = '<kbd>Espaço</kbd> pausa <kbd>R</kbd> relança <kbd>L</kbd> lento <kbd>J</kbd> ajustes <kbd>S</kbd> seleção <kbd>C</kbd> depuração <kbd>H</kbd> mais atalhos';
+    rodr.innerHTML = '<kbd>Espaço</kbd> pausa <kbd>R</kbd> relança <kbd>L</kbd> lento <kbd>J</kbd> ajustes <kbd>B</kbd> Arcade/Realista <kbd>S</kbd> seleção <kbd>C</kbd> depuração <kbd>H</kbd> mais atalhos'; // claude---(preset-realista) B
     this.raiz.append(topo, this.feed, this.call, this.rodl, rodr);
   }
 
@@ -87,7 +89,7 @@ export class HudNovo {
     const t = r.mundo.tick * DT;
     texto(this.relogio, `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`);
     texto(this.sub, [r.velocidade && r.velocidade !== 1 ? `×${r.velocidade.toFixed(2).replace('.', ',')}` : '', q.estadio,
-      q.pausado ? 'PAUSA' : '', q.lento ? '×0,1' : ''].filter(Boolean).join(' · '));
+      q.pausado ? 'PAUSA' : '', q.lento ? '×0,1' : '', q.preset ?? ''].filter(Boolean).join(' · ')); // claude---(preset-realista) o preset, discreto
     const novos = this.leitor.novos(r.fatos);
     for (const e of novos) {
       this.eventos.unshift({ e, classe: e.nivel === null ? 'sai' : `n${e.nivel}` });

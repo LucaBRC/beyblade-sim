@@ -19,8 +19,12 @@ Sem a batalha aberta, o topo da janela avisa em cerca de 1 s. Se a batalha abrir
 - **Um dono só do estado:** os valores entram no mesmo estado do painel F1 (`Painel.mudar`). A janela manda só a chave que o dono
   arrastou e mostra o que a batalha devolve: ao abrir, a cada lançamento e depois de salvar. Os valores valem a partir da próxima
   rodada. **Relançar** e **Repetir semente** relançam, e escolher um bey relança com o par e semente nova.
-- **Física pura:** a próxima rodada usa `ARCADE_NEUTRO` (`novaRodada(..., arcade)`). Não mexe no `fisica.lancadorRpm`, que é do
-  lançador e não da camada arcade. No replay, a troca de par e a física pura não valem.
+- **Preset** (claude---(preset-realista)): três botões, **Arcade** (o modo Arcade de hoje: `data/arcade.ts` + tuning + os sliders),
+  **Realista** (o arcade de antes do modo Arcade, commit `f80447b`: `data/presets-arcade.ts`, compilado por `arcadeDoPreset` em
+  `src/content/presets-arcade.ts`; os sliders não valem nele) e **Física pura** (`ARCADE_NEUTRO`). Vale a partir da próxima rodada
+  (`novaRodada(..., arcade)`), a tecla **B** da batalha alterna Arcade ↔ Realista e a batalha lembra a escolha no `localStorage`
+  (`visao/preset-guardado.ts`; sem ele, Arcade). O HUD mostra o preset da rodada. A mensagem antiga `fisica-pura` (a janela F2 usa)
+  continua: liga = Física pura, desliga = Arcade. Não mexe no `fisica.lancadorRpm`. No replay, a troca de par e o preset não valem.
 - **Salvar:** a batalha faz o POST em `/__painel/salvar` (o Salvar do F1), uma chave por vez, só das chaves arcade alteradas e nunca
   do `fisica.lancadorRpm`. Chave sem linha em `data/tuning/` volta recusada, com o motivo na janela.
 - **Sliders:** toda chave do bloco `arcade` do catálogo (`listarParametros`) com faixa ajustável, que já inclui `fisica.lancadorRpm`.
@@ -42,4 +46,5 @@ Sem a batalha aberta, o topo da janela avisa em cerca de 1 s. Se a batalha abrir
 | `sliders.ts`, `cartoes.ts`, `dica.ts` | o DOM: cartão de sliders, cartões dos beys, balão do hover |
 
 O `three` não entra nesta pasta (o bloco `tools` não tem pacote de navegador). A foto mora em `src/tools/visao/fotos-beys.ts`.
-Testes: `tests/tools/painel-arcade.test.ts` (protocolo, sliders, textos, grupos) e `tests/tools/canal-arcade.test.ts` (o lado da batalha).
+Testes: `tests/tools/painel-arcade.test.ts` (protocolo, sliders, textos, grupos), `tests/tools/canal-arcade.test.ts` (o lado da batalha) e
+`tests/tools/preset-realista.test.ts` (o preset contra o git `f80447b`, o canal, a guarda e o replay). <!-- claude---(preset-realista) -->
