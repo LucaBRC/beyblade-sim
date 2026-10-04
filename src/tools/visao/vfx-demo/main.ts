@@ -51,6 +51,7 @@ if (direcao) {
   hemi.intensity = direcao.palco.hemi; sol.intensity = direcao.palco.sol;
 }
 pos.configurar(direcao?.palco.bloom ?? null);
+if (direcao?.sigla === 'Q') tela.quarks.ativar(true); // claude---(vfx-quarks)
 
 const modelos = new Modelos(renderer);
 const specs = IDS.map((id) => compilarBey(id, dados));
@@ -58,6 +59,7 @@ await Promise.all(IDS.map((id) => modelos.carregar(id)));
 const beys = specs.map((s, i) => new BeyVisual(s, IDS[i]!, CORES[i]!, modelos, 'modelo'));
 mundo.add(...beys.map((b) => b.raiz));
 await new Promise((r) => setTimeout(r, 50)); // o .then do BeyVisual põe o glb no grupo
+await tela.quarks.pronto(); // claude---(vfx-quarks)
 await aquecerVfx({ renderer, camera, cena: mundo }, pos, tela.preparar());
 
 const pd: PoseDemo = { x: 0, z: 0, h: 0, ativo: true };
@@ -88,6 +90,7 @@ function andar(ate: number): void {
     posar(t);
     motor.quadro(PASSO, t, altura);
     tela.alimentar(t);
+    tela.passoQuarks(PASSO); // claude---(vfx-quarks)
   }
 }
 

@@ -51,6 +51,9 @@ export class PonteDirecoes {
       this.motor.novaRodada(); this.motor.semVoo(); this.tela.limpar(); this.tAnterior = this.nucleo.relogio.tRender;
       this.nucleo.relogio.congelado = 0; this.nucleo.sinais.hitstop = 0;
     }
+    if (d !== this.motor.direcao && (d?.sigla === 'Q' || this.motor.direcao?.sigla === 'Q')) { // claude---(vfx-quarks)
+      this.tela.limpar();
+    }
     this.motor.direcao = d;
     this.nucleo.desvio = d ? (ev) => this.motor.evento(ev) : null;
     if (!d) this.tela.esconder();
@@ -73,7 +76,7 @@ export class PonteDirecoes {
     const altura = n.altura ?? ((): number => 0);
     // claude---(vfx-astra) poeira do fim assenta mesmo quando o sim terminou sem pós-rodada.
     this.motor.quadro(this.motor.direcao.sigla === 'M' && this.motor.metal.fim ? dtTela : dt, t, altura);
-    this.tela.escrever(t, camera, alturaTela);
+    this.tela.escrever(t, camera, alturaTela, dt); // claude---(vfx-quarks)
     return this.motor.tirarTremor();
   }
 }
