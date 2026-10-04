@@ -194,6 +194,6 @@ export class Vfx {
       `próximo impacto de teste (I): ${NIVEIS[this.nivelTeste]}${this.nucleo.relogio.congelado > 0 ? ' · HITSTOP' : atraso > 0.001 ? ` · render ${(atraso * 1000).toFixed(0)} ms atrás` : ''}`;
   }
 
-  /** Marca dos choques de depuração no tempo do render (choques.ts). */
+  /** Marca dos choques de depuração no tempo do render (depuracao.ts). */
   get tRender(): number { return this.nucleo.relogio.tRender; }
 }
