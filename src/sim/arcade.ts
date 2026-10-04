@@ -55,6 +55,7 @@ export interface RegrasArcade {
   readonly imaCentro: ImaCentro | null;
   /** claude---(arcade-status) modelo dos status (arcade-status.ts): 0 ou ausente = hoje; 1 = razão única; 2 = parcela do impulso. Opcional: os replays gravados antes não têm o campo */
   readonly statusModelo?: number;
+  readonly atributosV3?: boolean; // claude---(atributos-v3) ausente/false preserva regras e replays anteriores
   /** claude---(balanceamento-diag) β do handicap de massa (arcade-handicap.ts): 0 ou ausente = hoje. Opcional: os replays gravados antes não têm o campo */
   readonly handicapMassa?: number;
 }
@@ -132,14 +133,14 @@ function validarJogo(r: RegrasArcade): void {
  * (compilar-arcade.ts, comArcade) e o sim na ponta (arcade-contatos.ts, ganchosDeGiro): os dois do mesmo número. */
 export const perdaPassiva = (r: RegrasArcade, i: number): number => {
   const c = r.corpos?.[i];
-  const comPas = (r.statusModelo === 1 || r.statusModelo === 2) && c?.pas !== undefined; // claude---(arcade-status) pas só com o modelo 1 ou 2 ligado
+  const comPas = (r.atributosV3 || r.statusModelo === 1 || r.statusModelo === 2) && c?.pas !== undefined; // claude---(atributos-v3) pas normalizado no content
   return comPas ? (c.pas as number) / (r.hp ?? 1) : 1 / ((r.hp ?? 1) * (c?.sta ?? 1)); // claude---(arcade-status) pas: o fator do modelo, no lugar de 1/STA; sem ele a conta é a de antes, bit a bit
 };
 
 /** Os números das regras que entram no hash; vazio sem regras (os hashes da física pura não mudam). */
 export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcade-feel) firmeza, tracaoPonta
   const n = [r.forcaChoque, r.giroPonta, r.giroPancada, r.firmeza, r.tracaoPonta, r.hp, r.danoEscala, r.danoTeto, r.danoRampa, r.atracao]; // claude---(arcade-regras)
-  if (n.every((x) => x === null) && r.corpos === null && r.amortecimento === null && r.imaCentro === null && !r.soPrimeiroChoque && !r.conservarEnergia && !r.statusModelo && !r.giroParede && !r.handicapMassa) return []; // claude---(ima-centro) claude---(teto-primeiro-choque) claude---(ganho-giro)
+  if (n.every((x) => x === null) && r.corpos === null && r.amortecimento === null && r.imaCentro === null && !r.soPrimeiroChoque && !r.conservarEnergia && !r.statusModelo && !r.giroParede && !r.handicapMassa && !r.atributosV3) return []; // claude---(atributos-v3)
   const base = [...n.map((x) => x ?? -1), ...(r.corpos ?? []).flatMap((a) => [a.atk, a.def, a.sta])]; // claude---(arcade-regras) atributos por corpo
   // claude---(firmeza-eixo) o amortecimento só entra quando ligado (marcado com −2 antes do valor): os hashes de antes não mudam
   const comAmort = r.amortecimento === null ? base : [...base, -2, r.amortecimento];
@@ -153,5 +154,6 @@ export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcad
   // claude---(arcade-status) marcado com −9: o modelo e, por corpo, o SPD e o fator passivo EFETIVO (perdaPassiva: pas ausente e pas = 1
   // dão perdas diferentes, então hashes diferentes); modelo 0 ou ausente, o hash é o de antes
   const comStatus = r.statusModelo ? [...comParede, -9, r.statusModelo, ...(r.corpos ?? []).flatMap((a, i) => [a.spd ?? 1, perdaPassiva(r, i)])] : comParede;
-  return r.handicapMassa ? [...comStatus, -11, r.handicapMassa] : comStatus; // claude---(balanceamento-diag) marcado com −11 (o −10 é o giroParede); desligado, o hash é o de antes
+  const comMassa = r.handicapMassa ? [...comStatus, -11, r.handicapMassa] : comStatus; // claude---(atributos-v3)
+  return r.atributosV3 ? [...comMassa, -12, 1, ...(r.corpos ?? []).map((_, i) => perdaPassiva(r, i))] : comMassa; // claude---(atributos-v3)
 };

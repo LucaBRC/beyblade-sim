@@ -142,7 +142,7 @@ export class InterfaceBatalha {
 
   private abrir(comparar = false): void {
     if (this.oficinaLigada() && !this.oficina.preparada) { void this.oficina.preparar().then(() => this.abrir(comparar)); return; } // claude---(oficina-tela) os combos salvos antes da 1ª seleção
-    const chave = `${this.oficinaLigada()}|${this.oficina.versao}`;
+    const chave = `${this.oficinaLigada()}|${this.oficina.versao}|${JSON.stringify(this.l.dados.tuning)}` /* claude---(atributos-v3) */;
     if (chave !== this.chaveTela) { this.tela?.raiz.remove(); this.tela = null; this.chaveTela = chave; } // claude---(oficina-tela)
     this.tela ??= this.criarTela();
     document.body.append(this.tela.raiz);

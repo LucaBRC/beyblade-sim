@@ -20,6 +20,8 @@ export interface ItemTeste {
 }
 
 export const EM_TESTE: readonly ItemTeste[] = [
+  { id: 'atributos-v3', nome: 'Atributos v3 (notas 0–10)', data: '04-10-2026', chave: 'arcade.atributos.modelo', ligar: 1, // claude---(atributos-v3)
+    frase: 'notas das peças, ajuste por bey em 0–10 e aplicação corrigida: dano moderado, perda passiva normalizada e SPD neutro. Prevalece sobre atributos por tipo e os protótipos dos status.' },
   // claude---(batalha-ativa) as propostas do doc arcade-ativo-resultado.md, todas desligadas (a rodada de hoje não muda)
   { id: 'duas-fases', nome: 'Investida em duas fases (tecla A)', data: '04-10-2026', chave: 'controles.investida.duasFases', ligar: 1,
     frase: 'a preparação segue o rival e só trava nos últimos 0,08 s; na estocada, a tecla A (Num 4) gasta 0,15 da barra para girar a rota até 20° se o rival saiu do cone de 15°. Com a teleguiada ligada só a preparação segue (o toque fica desligado).', aviso: 'decisão do dono: duas fases × teleguiada (as duas valem juntas, mas com regra)' },
