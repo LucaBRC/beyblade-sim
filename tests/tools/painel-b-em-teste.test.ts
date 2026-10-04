@@ -65,16 +65,17 @@ describe('seção Em teste', () => {
     expect(t.f1.valorDe(eixo.chave)).toBe(padroes.arcade[eixo.chave]);
   });
 
-  it('o Salvar não grava os interruptores dos golpes (só o dono os faz padrão)', async () => {
+  it('o Salvar grava também os interruptores dos golpes ligados na janela', async () => { // claude---(salvar-j) antes ficavam de fora sem aviso
     const t = montar();
     const investida = EM_TESTE.find((i) => i.id === 'investida')!;
     await t.enviar(t.janela.alternarEmTeste(investida));
-    await t.enviar(t.janela.alternarEmTeste(EM_TESTE.find((i) => i.id === 'folga')!)); // uma do arcade, para o Salvar ter o que gravar
+    await t.enviar(t.janela.alternarEmTeste(EM_TESTE.find((i) => i.id === 'folga')!));
     await t.c.tratar(P.salvar());
     const salvou = t.enviadas.filter((m) => m.tipo === 'salvou').at(-1);
-    expect(t.ultimo().alterados).not.toContain(investida.chave); // não é do arcade: nem conta como alteração a salvar
-    expect(salvou && salvou.tipo === 'salvou' ? salvou.texto : '').toBe('salvou arcade.estabilidade.folga'); // o F1 de mentira devolve as chaves que o filtro deixou passar
-    expect(botoes.find((b) => b.chave === investida.chave)!.salva).toBe(false);
+    const texto = salvou && salvou.tipo === 'salvou' ? salvou.texto : '';
+    expect(texto).toContain(investida.chave); // o F1 de mentira devolve as chaves que o filtro deixou passar
+    expect(texto).toContain('arcade.estabilidade.folga');
+    expect(botoes.find((b) => b.chave === investida.chave)!.salva).toBe(true);
   });
 });
 

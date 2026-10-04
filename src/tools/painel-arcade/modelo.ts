@@ -11,8 +11,8 @@ import { CHAVES_DE_CONTROLES_EM_TESTE } from './em-teste.ts'; // claude---(batal
 /** O lançador vale só até recarregar: a janela não o salva. */
 export const NAO_SALVA: ReadonlySet<string> = new Set(['fisica.lancadorRpm']);
 
-/** claude---(painel-b) os interruptores dos golpes (controles.*) não são do arcade: valem na rodada, mas só o dono os faz padrão (F1 → Salvar). */
-export const naoSalva = (chave: string): boolean => NAO_SALVA.has(chave) || chave.startsWith('controles.');
+/** claude---(salvar-j) o Salvar da J grava tudo o que ela mostra, golpes e CPU (controles.*) inclusive; antes eles ficavam de fora sem aviso e o dono via o Salvar "não funcionar". */
+export const naoSalva = (chave: string): boolean => NAO_SALVA.has(chave);
 
 /** claude---(janela-arcade) chaves sem consumidor no sim (só o content compila): não viram slider até alguém ler. */
 /** claude---(consertos-pequenos) as chaves `controles.*` NUMÉRICAS que aparecem na janela (a guia da Investida teleguiada); o resto do tuning dos golpes não */

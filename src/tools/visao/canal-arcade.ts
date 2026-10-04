@@ -181,6 +181,9 @@ export class CanalArcade {
       }
       case 'salvar': {
         if (this.ativo() !== 'arcade') { this.canal.postMessage(salvou('o Salvar grava no modo Arcade (data/tuning/arcade.ts): escolha o preset Arcade para salvar')); return this.avisar(); } // claude---(painel-j)
+        // claude---(salvar-j) os golpes mexidos NA JANELA vivem fora do painel: entram nele antes, para o Salvar gravá-los (o estado do painel F não vai ao disco)
+        this.golpes(); // descarta os da janela que o F mexeu depois
+        for (const k of this.chaves) { const g = this.golpeDe(k); const v = k.startsWith('controles.') && ehInterruptorDeGolpe(k) && g in this.golpesJ ? (this.golpesJ[g] ? 1 : 0) : undefined; if (v !== undefined && v !== b.painel.valorDe(k)) b.painel.mudar(k, v); }
         const texto = await b.painel.salvar((k) => this.chaves.includes(k) && !naoSalva(k));
         this.canal.postMessage(salvou(texto));
         return this.avisar();

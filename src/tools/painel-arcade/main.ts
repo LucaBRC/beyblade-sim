@@ -75,7 +75,7 @@ botao('salvar', DICAS_BOTOES.salvar, () => {
   dizer('salvando…');
   enviar(P.salvar());
   clearTimeout(esperaSalvar);
-  esperaSalvar = setTimeout(() => dizer('a batalha não respondeu em 8 s: confira se ela está aberta e se o npm run dev está de pé'), 8000);
+  esperaSalvar = setTimeout(() => dizer('a batalha não respondeu em 8 s: confira se a janela da batalha está aberta' /* claude---(salvar-j) vale no app e no dev */), 8000);
 });
 // claude---(preset-realista) o seletor de preset (era o botão Física pura): vale na próxima rodada, e a batalha lembra
 const marcarPreset = (): void => { for (const p of P.PRESETS) { const b = $(`preset-${p}`); b.classList.toggle('ligado', p === preset); b.setAttribute('aria-checked', String(p === preset)); } };
