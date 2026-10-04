@@ -29,3 +29,25 @@ export function omegaDoLancamento(l: Lancador, forca: number): number {
   const f = Math.min(Math.max(forca, l.forcaMin), l.forcaMax);
   return l.omegaMax * f;
 }
+
+/** claude---(lancamento-forca) A força do lançamento da batalha (toggle em teste `arcade.lancador.ligado`, desligado = como antes). */
+export interface ForcaDoLancamento {
+  readonly ligado: boolean;
+  /** a força do jogador (lado 0): fração do giro máximo, já presa entre `min` e `max` */
+  readonly jogador: number;
+  readonly min: number;
+  readonly max: number;
+}
+
+export const FORCA_NEUTRA: ForcaDoLancamento = { ligado: false, jogador: 1, min: 1, max: 1 };
+
+/** Chaves do tuning: `arcade.lancador.ligado` (0/1) e `arcade.lancador.forcaJogador`. Sem o arquivo: neutra. Resolve as duas chaves mesmo desligada
+ * (o catálogo marca como "sem uso" a que a compilação não lê). */
+export function compilarForca(dados: Dados): ForcaDoLancamento {
+  const g = dados.arcade?.lancador;
+  if (!g) return FORCA_NEUTRA;
+  const { forcaMin: min, forcaMax: max } = compilarLancador(dados);
+  const ligado = g.ligado ? resolver(g.ligado, 'arcade.lancador.ligado', dados.tuning) >= 0.5 : false;
+  const jogador = g.forcaJogador ? resolver(g.forcaJogador, 'arcade.lancador.forcaJogador', dados.tuning) : 1;
+  return { ligado, jogador: Math.min(Math.max(jogador, min), max), min, max };
+}

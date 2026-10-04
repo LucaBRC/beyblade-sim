@@ -21,6 +21,11 @@ export default {
     // Fração do giro máximo no puxão mais fraco e no mais forte (sem consumidor no sim ainda: só o content compila).
     forcaMin: faixa(0.3, 0.9, fonte('design', 'arcade: puxão mais fraco do lançador', 'padrão 60% (meio da faixa)')),
     forcaMax: faixa(0.8, 1.2, fonte('design', 'arcade: puxão mais forte do lançador', 'padrão 100% (meio da faixa); acima de 1 passa do giro máximo')),
+    // claude---(lancamento-forca) TOGGLE em teste (04-10-2026), desligado: a força de cada lado (fração entre forcaMin e forcaMax) escala o giro E a
+    // velocidade de saída do lançamento. 0 = como antes (força 1 nos dois lados, mesmos hashes); 1 = liga. Medida: docs/agentes/nuvem/lancamento-forca-resultado.md
+    ligado: faixa(0, 1, fonte('design', 'toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = a força do lançamento vale', 'giro ×0,7 → ring out 35% → 8%; ×1,2 → 53% (arcade-batalha-resultado.md)')),
+    // a força do jogador (lado 0, até a tela do mini-jogo existir): ajuste simples no painel; a CPU escolhe a dela (src/game/cpu-lancamento.ts)
+    forcaJogador: faixa(0.6, 1.2, fonte('design', 'arcade: a força que o jogador escolhe no lançamento (ajuste simples até a tela existir)', 'presa entre forcaMin e forcaMax; 1 = o giro máximo, como antes')),
   },
   // claude---(arcade-choque) só a batalha aplica estes dois (src/content/compilar-arcade.ts); a bancada, a calibração, a
   // fidelidade e os replays rodam a física pura. Valor de partida em data/tuning/arcade.ts (o painel F1 salva lá).

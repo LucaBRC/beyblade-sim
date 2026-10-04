@@ -18,7 +18,7 @@ function folhas(x: unknown): number {
 }
 const contarFolhas = (d: Dados): number =>
   folhas([d.tips, d.tracks, d.metalWheels, d.clearWheels, d.faces, d.beys, d.estadios, d.laboratorios, d.fisica, d.regras, d.vfx, d.controles, // claude---(arena-lab) os lab-*.ts claude---(controles-manuais)
-    d.arcade && { ...d.arcade, lancador: { forcaMin: d.arcade.lancador.forcaMin, forcaMax: d.arcade.lancador.forcaMax } }]); // rpmMax já conta como fisica.lancadorRpm (mesmo número); claude---(arcade-feel) todo grupo novo conta sozinho
+    d.arcade && { ...d.arcade, lancador: { forcaMin: d.arcade.lancador.forcaMin, forcaMax: d.arcade.lancador.forcaMax, ligado: d.arcade.lancador.ligado, forcaJogador: d.arcade.lancador.forcaJogador } }]); // claude---(lancamento-forca) ligado, forcaJogador // rpmMax já conta como fisica.lancadorRpm (mesmo número); claude---(arcade-feel) todo grupo novo conta sozinho
 
 const semCR = (s: string): string => s.replace(/\r\n/g, '\n');
 

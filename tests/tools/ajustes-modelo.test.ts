@@ -70,8 +70,8 @@ describe('etiquetas e selos', () => {
     expect(item('tips.f-d.troca.abaixoDe').selo).toBe('fixo'); // 2500–2500, decisão do dono
     expect(itens.find((i) => i.chave.startsWith('faces.') && i.chave.endsWith('.massa'))!.selo).toBe('fixo'); // medida publicada
     expect(item('regras.pontosParaVencer').selo).toBe('fixo');
-    expect(item('arcade.lancador.forcaMin')).toMatchObject({ selo: 'sem-efeito', faixa: null });
-    expect(item('arcade.lancador.forcaMax').selo).toBe('sem-efeito');
+    expect(item('arcade.lancador.forcaMin').selo).toBe('nao-salvavel'); // claude---(lancamento-forca) agora tem consumidor (atrás do toggle), mas não tem linha no tuning
+    expect(item('arcade.lancador.forcaJogador')).toMatchObject({ selo: 'salva', arquivoTuning: 'data/tuning/arcade.ts' });
   });
   it('as 23 chaves salváveis de hoje são exatamente as de data/tuning/*.ts', () => {
     expect(itens.filter((i) => i.selo === 'salva').map((i) => i.chave).sort()).toEqual(Object.keys(dados.tuning).sort());
