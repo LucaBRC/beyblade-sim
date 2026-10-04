@@ -19,7 +19,7 @@ const SEMENTES = Number(opcao('sementes', '20')), TETO_S = Number(opcao('segundo
 const BEYS = [opcao('bey-a', 'storm-pegasus-105rf'), opcao('bey-b', 'rock-leone-145wb')] as const;
 
 const base = await carregarDadosNode();
-const NIVEIS = [0, 1, 2, 3], NOME = ['hoje (0)', 'fácil (1)', 'média (2)', 'difícil (3)'];
+const NIVEIS = (process.env.NV ?? '0,1,2,3').split(',').map(Number), NOME = ['hoje (0)', 'fácil (1)', 'média (2)', 'difícil (3)']; // claude---(consertos-pequenos) NV=2,3 mede só alguns níveis
 
 function rodada(nivel: number, semente: number, troca: boolean) {
   const dados = { ...base, tuning: { ...base.tuning, 'controles.investida.ligado': 1, 'controles.bloqueio.ligado': 1, 'controles.desvio.ligado': 1, 'controles.cpu.ligado': 1, 'controles.cpu.nivel': nivel } };
@@ -37,7 +37,7 @@ function rodada(nivel: number, semente: number, troca: boolean) {
       if (g !== null && ctl.ver().fase[0] === null) ctl.pedir(0, g);
     }
     avancar(r, ctx);
-    const u = ctl?.ver().ultimo; if (u && u.lado === 1 && u.tick === r.mundo.tick - 1) golpes++;
+    const u = ctl?.ver().ultimo; if (u && u.lado === 1 && u.tick === r.mundo.tick - 1 && u.golpe === 'investida') golpes++; // claude---(consertos-pequenos) só Investidas
   }
   const [a, b] = r.mundo.corpos;
   return { vence2P: r.resultado ? (r.resultado.vencedor === 1 ? 1 : r.resultado.vencedor === 0 ? 0 : 0.5) : 0.5, giro2P: Math.abs(giro(b!)), giro1P: Math.abs(giro(a!)), s: r.mundo.tick * r.mundo.dt, golpes };
@@ -51,6 +51,6 @@ for (const nivel of NIVEIS) {
   for (let s = 1; s <= SEMENTES; s++) for (const troca of [false, true]) rs.push(rodada(nivel, s * 7919, troca));
   const m = (k: 'vence2P' | 'giro2P' | 'giro1P' | 's' | 'golpes'): number => rs.reduce((t, x) => t + x[k], 0) / rs.length;
   resumo[NOME[nivel]!] = { vitorias2P: m('vence2P'), giro2P: m('giro2P'), giro1P: m('giro1P'), duracaoS: m('s'), golpes2P: m('golpes') };
-  console.log(`${NOME[nivel]!.padEnd(12)} vitória do 2P ${f(100 * m('vence2P'), 0)}% | giro final 2P ${f(m('giro2P'), 0)} × 1P ${f(m('giro1P'), 0)} rad/s | ${f(m('s'), 1)} s | ${f(m('golpes'), 1)} golpes do 2P/rodada`);
+  console.log(`${NOME[nivel]!.padEnd(12)} vitória do 2P ${f(100 * m('vence2P'), 0)}% | giro final 2P ${f(m('giro2P'), 0)} × 1P ${f(m('giro1P'), 0)} rad/s | ${f(m('s'), 1)} s | ${f(m('golpes'), 1)} Investidas do 2P/rodada`);
 }
 console.log(JSON.stringify(resumo));

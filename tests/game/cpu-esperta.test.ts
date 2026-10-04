@@ -30,15 +30,15 @@ describe('o triângulo, por situação (nível difícil, sem erro)', () => {
   it('perto da borda: Desvio', () => {
     expect(decide(p, foto(corpo(0.05, 0), corpo(0.14, 0.0))), 'o lado 1 está em r = 0,14 > 0,72 × 0,18').toBe('desvio');
   });
-  it('rival vindo rápido e perto: Desvio', () => {
-    expect(decide(p, foto(corpo(0, 0, { vx: 0.9 }), corpo(0.1, 0)))).toBe('desvio');
+  it('rival vindo rápido e perto: Desvio (o médio; o difícil guarda a barra para a Investida, ver "Investida por nível")', () => {
+    expect(decide(com(2), foto(corpo(0, 0, { vx: 0.9 }), corpo(0.1, 0)))).toBe('desvio');
   });
   it('rival recuperando (exposto) e ao alcance: Investida', () => {
     expect(decide(p, perto, 'recuperando')).toBe('investida');
   });
   it('rival lento e ao alcance: Investida; rival médio (nem lento nem rápido): nada', () => {
     expect(decide(p, perto)).toBe('investida');
-    expect(decide(p, foto(corpo(0, 0, { vx: 0.3 }), corpo(0.1, 0)))).toBeNull();
+    expect(decide(p, foto(corpo(0, 0, { vx: 0.5 }), corpo(0.1, 0)))).toBeNull(); // claude---(consertos-pequenos) o "lento" do difícil é 3 × velLenta = 0,45 m/s
   });
   it('rival longe e parado: nada', () => {
     expect(decide(p, foto(corpo(-0.3, 0), corpo(0.03, 0)))).toBeNull();
@@ -57,7 +57,7 @@ describe('os níveis', () => {
     expect(decide(com(3), f, 'investindo')).toBe('bloqueio');
   });
   it('o fácil ataca sem ler o rival; o difícil espera a hora certa', () => {
-    const f = foto(corpo(0, 0, { vx: 0.3 }), corpo(0.1, 0));
+    const f = foto(corpo(0, 0, { vx: 0.5 }), corpo(0.1, 0));
     expect(decide(com(1), f)).toBe('investida');
     expect(decide(com(3), f)).toBeNull();
   });
@@ -96,5 +96,27 @@ describe('o padrão é a CPU de hoje', () => {
     const p = { ...com(0), cpu: { ...com(0).cpu, erroLeitura: 0 } };
     const f = foto(corpo(0, 0, { golpe: 'investida' }), corpo(0.1, 0));
     expect(decidirCpu(1, f, 1, p, criarPrng(3))).toBe(decidirCpu(1, f, 1, p, criarPrng(3), ['recuperando', 'preparando']));
+  });
+});
+
+// claude---(consertos-pequenos) a frequência de Investida cresce com o nível: o "lento" é velLenta × (1, 2, 3) e a barra sobra para ela
+describe('Investida por nível (frequência crescente)', () => {
+  const alvo = (vx: number) => foto(corpo(0, 0, { vx }), corpo(0.1, 0)); // rival ao alcance, com velocidade vx (m/s; velLenta = 0,15)
+  it('rival a 0,25 m/s (acima do velLenta de 0,15): médio e difícil investem, e o fácil também (ramo próprio)', () => {
+    expect(decide(com(2), alvo(0.25))).toBe('investida');
+    expect(decide(com(3), alvo(0.25))).toBe('investida');
+    expect(decide(com(1, { erroFacil: 0 }), alvo(0.25))).toBe('investida'); // o fácil ataca sem ler o rival (ramo próprio)
+  });
+  it('rival a 0,4 m/s: médio e difícil leem como lento (3 × 0,15 = 0,45); a 0,5 nenhum', () => {
+    expect(decide(com(2), alvo(0.4))).toBe('investida');
+    expect(decide(com(3), alvo(0.4))).toBe('investida');
+    expect(decide(com(2), alvo(0.5))).toBeNull();
+  });
+  it('rival rápido e perto: o Desvio só gasta a barra que sobra além da guarda de Investida (médio ½, difícil 1)', () => {
+    const rapido = alvo(0.9);
+    expect(decide(com(2), rapido, null, 1)).toBe('desvio'); // 1 − 0,45 = 0,55 ≥ 0,5
+    expect(decide(com(2), rapido, null, 0.9)).toBeNull(); // 0,45 < 0,5: guarda a barra
+    expect(decide(com(3), rapido, null, 1)).toBeNull(); // 0,55 < 1: o difícil guarda para a Investida
+    expect(decide(com(3), foto(corpo(0.05, 0, { vx: 0.9 }), corpo(0.14, 0)), null, 1)).toBe('desvio'); // mas na borda o Desvio vale sempre
   });
 });
