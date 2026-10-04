@@ -3,6 +3,7 @@
 import { resolver } from './carregar.ts'; // claude---(estadio-real)
 import type { Dados } from './carregar.ts';
 import { relevoRessalto, validarRessalto } from './crista.ts'; // claude---(crista-ressalto)
+import { relevoBacia, validarBacia } from './bacia.ts'; // claude---(bacia-bb10)
 import type { Ressalto } from '../core/ressalto.ts'; // claude---(crista-normal)
 import { hypot } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria
 
@@ -40,10 +41,19 @@ export function compilarEstadio(id: string, dados: Dados): EstadioCompilado {
     flancoFora: resolver(c.flancoFora, `estadios.${id}.crista.flancoFora`, dados.tuning) * 1000,
   };
   if (crista) validarRessalto(crista); // claude---(crista-ressalto) faixas acopladas: sem vale e sem parede
+  // claude---(bacia-bb10) rebaixo central em mm reais (tuning: estadios.<id>.bacia.raio|profundidade), sem desfoque; acaba antes da crista
+  const b = estadio.bacia;
+  const bacia = b && {
+    raioDisco: b.raioDisco.si * 1000,
+    raio: resolver(b.raio, `estadios.${id}.bacia.raio`, dados.tuning) * 1000,
+    profundidade: resolver(b.profundidade, `estadios.${id}.bacia.profundidade`, dados.tuning) * 1000,
+  };
+  if (bacia) validarBacia(bacia, crista ? crista.raio - crista.flancoDentro : Infinity);
   const alturas = new Float64Array(grade.n * grade.n);
   for (let i = 0; i < alturas.length; i++) {
     const x = grade.origemMm + (i % grade.n) * grade.passoMm, z = grade.origemMm + Math.floor(i / grade.n) * grade.passoMm;
-    const relevo = crista ? relevoRessalto(hypot(x, z), crista) : 0; // claude---(crista-ressalto)
+    const r = hypot(x, z);
+    const relevo = (crista ? relevoRessalto(r, crista) : 0) + (bacia ? relevoBacia(r, bacia) : 0); // claude---(crista-ressalto) claude---(bacia-bb10)
     alturas[i] = (vista.getUint16(i * 2, true) * grade.unidadeMm + relevo) * k;
   }
   return {

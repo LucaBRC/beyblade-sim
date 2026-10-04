@@ -14,6 +14,8 @@
 //    sobre trilha/integra2 9411664: muda CoM, I1 e o contorno dos beys; regerada com manifold e warm start desligados.
 // claude---(ponta-johnson) 6) ponta plana com o centro de pressão da punção inclinada (Johnson; k = (4/3)·E*·a³ no lugar do
 //    anguloTransicao), sobre o master cc9217a: regerada com manifold e warm start desligados (muda a partir do tick 2000).
+// claude---(bacia-bb10) 7) rebaixo central no BB-10 (o estádio mudou, não o solver), sobre o master c3396b1: regerada com
+//    manifold e warm start desligados (muda a partir do tick 1000).
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
