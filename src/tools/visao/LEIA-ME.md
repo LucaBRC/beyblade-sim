@@ -36,9 +36,9 @@ Todos os beys, inclusive do 10º em diante, estão na **tela de seleção** (aba
 <!-- claude---(controles-manuais) -->
 **Golpes manuais** (só no modo Arcade; o Realista e a física pura não têm, e o replay não os enfileira de novo: reproduz os que estão no arquivo):
 1P **Z** Investida · **X** Bloqueio · **D** Desvio; 2P **Num 1 / 2 / 3** (ou **,** **.** **/**; o ponto só vale fora da pausa, onde ele é o passo a passo). **Y** liga e
-desliga a CPU do 2P. `?cpu=2p` (padrão: a CPU joga o 2P e cede 3 s quando o humano aperta as teclas dele) · `?cpu=nenhuma` · `?cpu=1p` · `?cpu=ambos` (CPU × CPU).
+desliga a CPU do 2P. `?cpu=2p` (a CPU joga o 2P e cede 3 s quando o humano aperta as teclas dele; **sem `?cpu=`, ela só joga se `controles.cpu.ligado` = 1**, e a tecla Y conta como explícita) · `?cpu=nenhuma` · `?cpu=1p` · `?cpu=ambos` (CPU × CPU).
 O C é a depuração e o V, B, N e M também têm dono: por isso o Desvio do 1P é o D. O HUD mostra, sob a barra de giro de cada lado, a barra de energia (marcas nos
-custos do Desvio, do Bloqueio e da Investida; amarela quando a Investida já pode) e o nome do golpe em uso (pulsa quando começa; "SEM ENERGIA" por 1 s se o pedido foi recusado).
+custos do Desvio, do Bloqueio e da Investida; amarela quando a Investida já pode) e o nome do golpe em uso com a fase da Investida ("INVESTIDA · PREPARANDO / INVESTINDO / RECUPERANDO", "(ERROU)" na recuperação de quem errou; pulsa quando começa; "SEM ENERGIA" por 1 s se o pedido foi recusado).
 Código: `interface-batalha.ts` (teclas), `hud/energia.ts` (a barra e o aviso), `batalha.ts` (`Rodada.controle`, criado em `novaRodada` quando recebe a CPU), `../controles/`.
 
 Com a pausa ligada, **.** avança 1 tick e **Shift+.** avança 10 (na batalha e no replay; o render alcança o sim na hora). <!-- claude---(replay-visao) -->
