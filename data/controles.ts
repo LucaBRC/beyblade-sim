@@ -75,6 +75,16 @@ export default {
     erroLeitura: faixa(0, 0.5, arena('ai.ts (erra a leitura 45/18/3%)', 'o blader: 18% das decisões ficam sem ação')),
     // claude---(controles-manuais) a CPU joga golpes só com este toggle (ou com ?cpu= explícito): o dono testa a própria Investida sem ela
     ligado: faixa(0, 1, fonte('design', 'plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste', '0 = a CPU não usa golpes (padrão), 1 = a CPU do 2P joga; vale ligado a partir de 0,5. ?cpu= na URL ignora o toggle')),
+    // claude---(cpu-esperta) a CPU que joga o triângulo (cpu-esperta.ts): nível 0 = a de sempre
+    nivel: faixa(0, 3, fonte('design', 'plano gameplay v2 + brief cpu-esperta (04-10-2026); regra do dono: toggle em teste', '0 = a CPU de hoje (padrão); 1 fácil, 2 média, 3 difícil (arredonda para o inteiro mais perto)')),
+    reacaoFacil: faixa(0.1, 1, arena('ai.ts (decide a cada 0,85 s: novato)', 'tempo de reação do fácil = o intervalo entre decisões, s')),
+    reacaoMedio: faixa(0.1, 1, arena('ai.ts (decide a cada 0,35 s: blader)', 'tempo de reação do médio, s')),
+    reacaoDificil: faixa(0.05, 1, arena('ai.ts (decide a cada 0,12 s: campeão)', 'tempo de reação do difícil, s')),
+    erroFacil: faixa(0, 0.6, arena('ai.ts (erra a leitura 45/18/3%)', 'fácil: 45% das decisões ficam sem ação')),
+    erroMedio: faixa(0, 0.6, arena('ai.ts (erra a leitura 45/18/3%)', 'médio: 18%')),
+    erroDificil: faixa(0, 0.6, arena('ai.ts (erra a leitura 45/18/3%)', 'difícil: 3%')),
+    velRapida: faixa(0.1, 2, fonte('design', 'plano gameplay v2, brief cpu-esperta: Desvio quando o rival vem rápido', 'velocidade horizontal do rival (m/s) a partir da qual ele "vem rápido"; abaixo do teto de 1,2 m/s do Desvio')),
+    velLenta: faixa(0.02, 1, fonte('design', 'plano gameplay v2, brief cpu-esperta: Investida quando o rival está lento', 'velocidade do rival (m/s) abaixo da qual ele está lento/exposto')),
     cedeS: faixa(1, 10, arena('escolha de design (03-10-2026)', 'o 2P é CPU enquanto ninguém aperta as teclas dele; apertou, a CPU cede este tempo')),
   },
 };

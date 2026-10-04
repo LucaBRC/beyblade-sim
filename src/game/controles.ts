@@ -7,6 +7,7 @@
 import { criarPrng, type Prng } from '../core/prng.ts';
 import type { Comando, Fato, NomeGolpe } from '../sim/comandos.ts';
 import { decidirCpu } from './cpu.ts';
+import { cadenciaEsperta, nivelDaCpu } from './cpu-esperta.ts'; // claude---(cpu-esperta)
 import { golpeLigado, type EstadoControles, type Foto, type Lado, type ParamsControles } from './controles-tipos.ts';
 import { comandosDoGolpe } from './golpes.ts';
 import { avancarInvestida, prepararInvestida, type EstadoInvestida } from './investida.ts'; // claude---(controles-manuais) a Investida em fases
@@ -59,7 +60,7 @@ export class Controles {
     const { p } = this;
     for (const l of LADOS) if (foto.corpos[l].ativo) this.barra[l] = Math.min(1, this.barra[l] + p.barra.enchePorSegundo * foto.dt);
     for (const f of fatos) if (f.tipo === 'choque' && (f.a === 0 || f.a === 1) && (f.b === 0 || f.b === 1)) this.batida(f.a, f.b, this.anterior ?? foto);
-    const cadencia = Math.max(1, Math.round(p.cpu.cadencia / foto.dt)), saida: Comando[] = [];
+    const cadencia = Math.max(1, Math.round((nivelDaCpu(p.cpu) > 0 ? cadenciaEsperta(p.cpu) : p.cpu.cadencia) / foto.dt)), saida: Comando[] = []; // claude---(cpu-esperta) a cadência é o tempo de reação do nível
     for (const l of LADOS) { // claude---(controles-manuais) as fases da Investida avançam antes dos pedidos do tick
       const e = this.inv[l];
       if (!e) continue;
@@ -74,7 +75,7 @@ export class Controles {
       const humano = golpe !== null;
       if (humano) this.humano[l] = foto.tick;
       let ia: NomeGolpe | null = null;
-      if (foto.tick % cadencia === 0 && this.cpu[l]) ia = decidirCpu(l, foto, this.barra[l], p, this.prng); // o sorteio sai com ou sem humano
+      if (foto.tick % cadencia === 0 && this.cpu[l]) ia = decidirCpu(l, foto, this.barra[l], p, this.prng, [this.inv[0]?.fase ?? null, this.inv[1]?.fase ?? null]); // o sorteio sai com ou sem humano; claude---(cpu-esperta) as fases
       if (!humano && ia !== null && foto.tick - this.humano[l] > p.cpu.cedeS / foto.dt) golpe = ia;
       if (golpe !== null) saida.push(...this.iniciar(l, golpe, foto, humano));
     }

@@ -36,6 +36,7 @@ raiz quadrada (regra 7). Quem liga ao mundo é `src/tools/controles/controlador.
   defesa ×2,0, a ponta gasta metade do giro. O **triângulo** Investida > Desvio > Bloqueio > Investida sai desses multiplicadores (teste em `tests/game/controles.test.ts`);
   o Desvio × Bloqueio empata no contato e o Bloqueio paga o custo de giro (0,04).
 - **CPU** (`cpu.ts`): só joga com `controles.cpu.ligado` (padrão 0), com `?cpu=` na URL ou com a tecla Y;  decide a cada `cpu.cadencia` s; contra a Investida do rival bloqueia (`pBloqueio`) ou desvia; perdendo (giro < `perdendo` × o do rival) desvia;
+- **CPU esperta** (`cpu-esperta.ts`, claude---(cpu-esperta)): `controles.cpu.nivel` 0 = a de cima (padrão); 1/2/3 = fácil/média/difícil. Joga o triângulo: Bloqueio quando o rival está na fase preparando/investindo e perto, Desvio perto da borda (`desvio.bordaFracao`) ou com o rival acima de `velRapida`, Investida com o rival recuperando ou abaixo de `velLenta`. O tempo de reação do nível (`reacaoFacil/Medio/Dificil`) é o intervalo entre decisões; `erroFacil/Medio/Dificil` a chance de ficar sem ação. Mesmo PRNG semeado. Medida: `node src/tools/diag/cpu-esperta-medida.ts`.
   rival a menos de `alcance` e barra cheia, investe. Erra a leitura em `erroLeitura` das decisões. Semente = a da rodada (PRNG do `core`, nunca o do mundo); nunca muda atributo.
   O lado dela cede por `cedeS` s quando o humano aperta as teclas do lado.
 - Os números: `data/controles.ts` (faixa e fonte do arena), valores de partida em `data/tuning/controles.ts`.
