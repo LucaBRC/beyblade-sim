@@ -53,9 +53,13 @@ export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
   // claude---(pilha-assento) pilha por assento (core/pilha-do-bey.ts): ponta no chão, roda no hR, track sobe até a
   // roda, clear wheel e face descem até encostar
   const sob = bey.clearWheelSobARoda ? resolver(bey.clearWheelSobARoda, `${bey.id}.clearWheelSobARoda`, tuning) : undefined; // claude---(integra-stl)
+  const fixos = { // claude---(integra-assets) track e face fixos pela montagem do STL, quando o cubo da roda é fechado
+    ...(bey.trackSobARoda ? { track: resolver(bey.trackSobARoda, `${bey.id}.trackSobARoda`, tuning) } : {}),
+    ...(bey.faceSobARoda ? { face: resolver(bey.faceSobARoda, `${bey.id}.faceSobARoda`, tuning) } : {}),
+  };
   const dy = pilhaDasGeometrias(hR, {
     ponta: tip.geo, roda: mw.geo, clearWheel: cw.geo, face: face.geo, ...(track ? { track: track.geo } : {}),
-  }, sob);
+  }, sob, fixos); // claude---(integra-assets)
   const partes = [
     contribuicao(tip.p.massa, tip.geo, dy.ponta),
     ...(track ? [contribuicao(track.p.massa, track.geo, dy.track as number)] : []),

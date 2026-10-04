@@ -5,11 +5,12 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ACERVO } from '../../pipeline/fontes.ts';
+import { ACERVO, FONTES, deslocamentoYMm } from '../../pipeline/fontes.ts';
 import { faixaY, gravarGlb, lerGlb, raizes } from '../../pipeline/glb.ts';
 import { manifestoDoBey } from '../../pipeline/manifesto-bey.ts';
 import { MODELOS_PRONTOS, glbNaPilha } from '../../pipeline/modelos-prontos.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { TOL_FUNDO_BEY } from './tolerancias-assets.ts'; // claude---(integra-assets)
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const MM = 1e-3;
@@ -47,9 +48,9 @@ for (const [bey, rel] of Object.entries(MODELOS_PRONTOS)) {
       expect([...nos.keys()].sort()).toEqual(pecas.map((p) => p.id).sort());
       for (const p of pecas) {
         const no = nos.get(p.id)!;
-        expect(no.translation).toEqual([0, p.dyM, 0]);
+        expect(no.translation).toEqual([0, p.dyM - deslocamentoYMm(FONTES.find((f) => f.id === p.id)!) / 1000, 0]); // claude---(integra-assets) sem a translação do baseNoZero (do OBJ cru)
         const [y0] = faixaY(json, no);
-        const tol = TOL_FUNDO_PECA[p.id] ?? TOL_FUNDO;
+        const tol = TOL_FUNDO_BEY[`${bey}/${p.id}`] ?? TOL_FUNDO_PECA[p.id] ?? TOL_FUNDO; // claude---(integra-assets)
         expect(Math.abs(y0 - dados.geometrias.get(p.id)!.yMin), `${bey} ${p.id}`).toBeLessThanOrEqual(tol);
       }
     });

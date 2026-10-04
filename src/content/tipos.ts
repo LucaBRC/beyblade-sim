@@ -64,6 +64,9 @@ export interface Bey {
   readonly alturaDaRoda: Valor;
   /** claude---(integra-stl) roda 4D com o core no lugar da clear wheel (L-Drago Destroy): o fundo do core fica tanto abaixo do da roda */
   readonly clearWheelSobARoda?: Valor;
+  /** claude---(integra-assets) idem para o track e a face (roda 4D de cubo fechado: o assento por varredura não acha a montagem) */
+  readonly trackSobARoda?: Valor;
+  readonly faceSobARoda?: Valor;
   /** claude---(sistema-4d) modos escolhidos antes do lançamento (4D, dual-spin); o primeiro é o padrão */
   readonly modos?: readonly ModoBey[];
 }

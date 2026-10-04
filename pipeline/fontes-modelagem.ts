@@ -5,6 +5,10 @@
 import type { Fonte } from './fontes.ts';
 import { FONTES_L1A } from './fontes-l1a.ts'; // claude---(assets-l1a)
 import { FONTES_L1B } from './fontes-l1b.ts'; // claude---(assets-l1b)
+import { FONTES_M1 } from './fontes-m1.ts'; // claude---(integra-assets)
+import { FONTES_M2 } from './fontes-m2.ts'; // claude---(integra-assets)
+import { FONTES_M3 } from './fontes-m3.ts'; // claude---(integra-assets)
+import { FONTES_M4 } from './fontes-m4.ts'; // claude---(integra-assets)
 
 const modelagem = (id: string, pasta: string, arquivo = id): Fonte => ({ id, origem: `modelagem/fisica/${pasta}/${arquivo}.stl` });
 
@@ -37,4 +41,8 @@ export const FONTES_MODELAGEM: readonly Fonte[] = [
   { ...modelagem('bo-f-s', LDRAGO, 'bo-f-s-estado-s--plastico'), fundo4d: true },
   ...FONTES_L1A, // claude---(assets-l1a) Evil Befall, Grand Cetus e Fang Leone: as peças separadas do STL montado do dono
   ...FONTES_L1B, // claude---(assets-l1b) Scythe Kronos, Spiral Lyre e Flame Byxis (peças do dump)
+  ...FONTES_M1, // claude---(integra-assets) Storm Pegasus v2, Lightning L-Drago, Kreis Cygnus e Flash Sagittario
+  ...FONTES_M2, // claude---(integra-assets) Beat Lynx, Twisted Tempo, Blitz Striker e Proto Nemesis
+  ...FONTES_M3, // claude---(integra-assets) Phantom Orion, Variares, Duo Uranus e Fusion Hades
+  ...FONTES_M4, // claude---(integra-assets) Death Quetzalcoatl, Omega Dragonis, Mercury Anubis e Wing Pegasis
 ];

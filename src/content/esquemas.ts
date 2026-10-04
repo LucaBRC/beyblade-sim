@@ -66,6 +66,7 @@ export const esquemaBey: z.ZodType<Bey> = z.strictObject({
   pecas: z.strictObject({ face: texto, clearWheel: texto, metalWheel: texto, track: texto.optional(), tip: texto }), // claude---(sistema-4d) sem track: fundo 4D
   alturaDaRoda: esquemaValor,
   clearWheelSobARoda: esquemaValor.optional(), // claude---(integra-stl)
+  trackSobARoda: esquemaValor.optional(), faceSobARoda: esquemaValor.optional(), // claude---(integra-assets)
   modos: esquemaModos(esquemaValor), // claude---(sistema-4d) esquema-modos.ts
 });
 
