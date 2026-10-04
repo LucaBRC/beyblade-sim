@@ -66,6 +66,7 @@ Medida leve da Investida em fases: `node src/tools/diag/investida-medida.ts [--s
 Um bot do 1P (Storm Pegasus 105RF) investe quando a barra enche e o rival está no alcance; `--modo sem` é a mesma partida sem golpes. Imprime o J do choque na estocada
 (`impulso` com o teto de força do choque arcade e `impulsoLivre` sem ele), a aproximação na linha dos centros, a perda de giro do rival nos 0,1 s seguintes, quantas investidas
 acertam e a duração da partida. ~7 s por 2 duelos.
+- <!-- claude---(giro-ldrago) --> `giro-canais/` (`npm run medir -- diag:giro-canais -- --beys a,b --sementes 10 --segundos 8 [--metal]`): perda de giro de um bey SOZINHO no BB-10, em física pura e no Arcade, por canal (ponta, contorno no piso e no talude por material, ar, eixo, resíduo; a soma fecha em inicial − final). Usa o observador do giro com o contato que ele agora entrega (`ContatoGiro.k`, só leitura). Resultado do L-Drago: `docs/agentes/nuvem/giro-ldrago-resultado.md`.
 - <!-- claude---(diag-fins) --> `fins/` (`npm run medir -- diag:fins -- --estadio lab-padrao --confrontos 0-3 --sementes 50`, depois `npm run diag:fins:relatorio`):
   por que cada partida acaba e de onde vem a perda de giro, nos 4 beys de referência (10 confrontos, lados alternados, `lab-padrao` e `bb10`), no preset Arcade
   de hoje (`--fisica`: sem arcade, para comparar). Usa o observador do giro do sim (só lê). Cada comando cabe em 600 s: rode em fatias (`--confrontos a-b`,
