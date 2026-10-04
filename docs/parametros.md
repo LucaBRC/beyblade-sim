@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **700** parâmetros (beys 429, materiais 30, estadio 100, fisica 5, regras 3, vfx 9, arcade 124).
+Total: **701** parâmetros (beys 429, materiais 30, estadio 100, fisica 5, regras 3, vfx 9, arcade 125).
 
 ## Beys e peças
 
@@ -680,6 +680,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.giro.ar` | 0.6 | – | — | [0.2, 1] | design: arcade: o giro dura mais (pedido dele em 03-10-2026: "o rpm cai muito rápido") | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.conservar` | 0 | – | — | [0, 1] | design: arcade: a devolução do giro da batida não cria energia (0 = desligado, como antes) | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.pancada` | 0.6 | – | — | [0, 1] | design: arcade: as batidas drenam menos giro (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
+| `arcade.giro.parede` | 0 | – | — | [0, 1] | design: arcade: a raspada da roda no talude drena menos giro (0 = desligado, como antes) | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.ponta` | 0.6 | – | — | [0.2, 1] | design: arcade: a ponta gasta menos giro (pedido dele em 03-10-2026: o Galaxy de ponta de borracha morre rápido) | `data/arcade.ts` | sim, com tuning |
 | `arcade.imaCentro.aceleracao` | 4 | m/s² | — | [0, 40] | design: arcade: o puxão para o centro na parede (queixa dele em 04-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `arcade.imaCentro.inicio` | 0.6 | – | — | [0.3, 0.9] | design: arcade: onde o ímã começa, fração do raio do estádio | `data/arcade.ts` | sim, com tuning |
@@ -758,7 +759,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (244).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (245).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -931,6 +932,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.giro.ar` | 0.6 | – | — | [0.2, 1] | design: arcade: o giro dura mais (pedido dele em 03-10-2026: "o rpm cai muito rápido") | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.conservar` | 0 | – | — | [0, 1] | design: arcade: a devolução do giro da batida não cria energia (0 = desligado, como antes) | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.pancada` | 0.6 | – | — | [0, 1] | design: arcade: as batidas drenam menos giro (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
+| `arcade.giro.parede` | 0 | – | — | [0, 1] | design: arcade: a raspada da roda no talude drena menos giro (0 = desligado, como antes) | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.ponta` | 0.6 | – | — | [0.2, 1] | design: arcade: a ponta gasta menos giro (pedido dele em 03-10-2026: o Galaxy de ponta de borracha morre rápido) | `data/arcade.ts` | sim, com tuning |
 | `arcade.imaCentro.aceleracao` | 4 | m/s² | — | [0, 40] | design: arcade: o puxão para o centro na parede (queixa dele em 04-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `arcade.imaCentro.inicio` | 0.6 | – | — | [0.3, 0.9] | design: arcade: onde o ímã começa, fração do raio do estádio | `data/arcade.ts` | sim, com tuning |

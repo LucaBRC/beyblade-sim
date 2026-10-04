@@ -38,6 +38,8 @@ export const EM_TESTE: readonly ItemTeste[] = [
     frase: 'o eixo acompanha o giro e o tremor rápido da ponta plana some.' },
   { id: 'teto-primeiro-choque', nome: 'Teto só no 1º choque', data: '04-10-2026', chave: 'arcade.choque.soPrimeiro', ligar: 1, // claude---(teto-primeiro-choque)
     frase: 'o teto de força do choque vale só no 1º choque de cada par; depois o empurrão segue a velocidade real (mais rápido, empurra mais).' },
+  { id: 'giro-parede', nome: 'Giro na parede', data: '04-10-2026', chave: 'arcade.giro.parede', ligar: 1, // claude---(perda-de-giro)
+    frase: 'a roda raspando o talude do estádio perde giro com o mesmo desconto da ponta (60% fica); hoje é o único contato sem desconto.' },
   { id: 'ima-centro', nome: 'Ímã do centro', data: '04-10-2026', chave: 'arcade.imaCentro.ligado', ligar: 1, // claude---(ima-centro)
     frase: 'puxa para o centro quem passa de 60% do raio, mais forte em quem corre em volta da borda (o L-Drago colado na parede).' },
   { id: 'oficina', nome: 'Oficina de combos (tecla O)', data: '04-10-2026', chave: 'arcade.oficina.ligado', ligar: 1, // claude---(oficina-tela)
