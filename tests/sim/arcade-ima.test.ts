@@ -94,7 +94,7 @@ describe('ímã do centro: desligado é o jogo de antes', () => {
     expect(ligado.imaCentro).not.toBeNull();
     expect(numerosArcade({ ...base, imaCentro: null })).toEqual(numerosArcade(base));
     expect(numerosArcade(ligado).slice(0, numerosArcade(base).length)).toEqual(numerosArcade(base));
-    expect(numerosArcade(ligado).slice(numerosArcade(base).length)).toEqual([-3, ligado.imaCentro!.aceleracao, ligado.imaCentro!.inicio, ligado.imaCentro!.vReferencia]);
+    expect(numerosArcade(ligado).slice(numerosArcade(base).length)).toEqual([-4, ligado.imaCentro!.aceleracao, ligado.imaCentro!.inicio, ligado.imaCentro!.vReferencia]);
     expect(numerosArcade(SEM_ARCADE)).toEqual([]);
   });
 });
