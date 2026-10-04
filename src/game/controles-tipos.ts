@@ -5,6 +5,8 @@
 import type { NomeGolpe } from '../sim/comandos.ts';
 
 export type Lado = 0 | 1;
+/** claude---(controles-manuais) as fases da Investida (src/game/investida.ts) */
+export type FaseInvestida = 'preparando' | 'investindo' | 'recuperando';
 
 /** O que a barra, a CPU e a mira veem de um corpo, no tick de fora do passo. */
 export interface CorpoFoto {
@@ -30,19 +32,27 @@ export interface Foto {
 
 export interface ParamsControles {
   readonly barra: { readonly inicial: number; readonly enchePorSegundo: number; readonly porBatida: number };
-  readonly investida: { readonly custo: number; readonly duracao: number; readonly impulso: number; readonly custoGiro: number; readonly ataque: number; readonly defesa: number; readonly previsao: number; readonly puxada: number; readonly ligado: number };
+  readonly investida: { readonly custo: number; readonly duracao: number; readonly impulso: number; readonly custoGiro: number; readonly ataque: number; readonly defesa: number; readonly previsao: number; readonly puxada: number; readonly ligado: number;
+    // claude---(controles-manuais) as fases (investida.ts): preparação, estocada (`duracao`), recuperação
+    readonly preparacaoS: number; readonly recuperacaoS: number; readonly recuperacaoErroS: number; readonly recuperacaoAtrito: number; readonly recuperacaoDefesa: number; readonly recuperacaoErroDefesa: number;
+  };
   readonly bloqueio: { readonly custo: number; readonly duracao: number; readonly custoGiro: number; readonly ataque: number; readonly defesa: number; readonly coice: number; readonly atrito: number; readonly devolve: number; readonly perfeitoS: number; readonly perfeitoMult: number; readonly ligado: number }; // claude---(gameplay-v2) ligado ≥ 0,5
   readonly desvio: {
     readonly custo: number; readonly duracao: number; readonly impulso: number; readonly velocidadeMax: number; readonly afastar: number; readonly bordaFracao: number;
     readonly puxadaCentro: number; readonly ataque: number; readonly defesa: number; readonly coice: number; readonly atrito: number; readonly giroPonta: number; readonly ligado: number;
   };
-  readonly cpu: { readonly cadencia: number; readonly alcance: number; readonly perdendo: number; readonly pBloqueio: number; readonly erroLeitura: number; readonly cedeS: number };
+  readonly cpu: { readonly cadencia: number; readonly alcance: number; readonly perdendo: number; readonly pBloqueio: number; readonly erroLeitura: number; readonly cedeS: number; readonly ligado: number };
 }
 
 /** O que o HUD mostra: a barra de cada lado (0 a 1), o golpe em uso e o último pedido recusado. */
 export interface EstadoControles {
   readonly barra: readonly [number, number];
   readonly golpe: readonly [NomeGolpe | null, NomeGolpe | null];
+  /** claude---(controles-manuais) a fase da Investida de cada lado (null = fora dela) e a mira travada na preparação (x, z unitário) */
+  readonly fase: readonly [FaseInvestida | null, FaseInvestida | null];
+  readonly mira: readonly [readonly [number, number] | null, readonly [number, number] | null];
+  /** como a última Investida acabou a estocada (acertou ou errou) */
+  readonly investidaFim: { readonly lado: Lado; readonly tick: number; readonly acertou: boolean } | null;
   /** o último golpe iniciado (para o realce do HUD) */
   readonly ultimo: { readonly lado: Lado; readonly golpe: NomeGolpe; readonly tick: number } | null;
   /** o último pedido humano que não saiu (sem barra, golpe em curso...) */

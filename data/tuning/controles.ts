@@ -7,11 +7,17 @@ export default {
   'controles.barra.porBatida': 0.11,
   'controles.investida.ligado': 0, // claude---(gameplay-v2) toggle em teste: desligado até o dono aprovar
   'controles.investida.custo': 1,
-  'controles.investida.duracao': 2.2, // s
+  'controles.investida.duracao': 0.7, // s, a estocada (teto de tempo)
+  'controles.investida.preparacaoS': 0.25, // s
+  'controles.investida.recuperacaoS': 0.6, // s
+  'controles.investida.recuperacaoErroS': 1.1, // s
+  'controles.investida.recuperacaoAtrito': 0.5,
+  'controles.investida.recuperacaoDefesa': 0.85,
+  'controles.investida.recuperacaoErroDefesa': 0.6,
   'controles.investida.impulso': 0.25, // m/s
   'controles.investida.custoGiro': 0.01,
-  'controles.investida.ataque': 1.45,
-  'controles.investida.defesa': 0.8,
+  'controles.investida.ataque': 1, // a força vem do impulso (plano v2 §6); o multiplicador só se a medida pedir
+  'controles.investida.defesa': 1, // a exposição está na recuperação
   'controles.investida.previsao': 0.3, // s
   'controles.investida.puxada': 0.55,
   'controles.bloqueio.ligado': 0, // claude---(gameplay-v2) só a Investida no começo
@@ -38,6 +44,7 @@ export default {
   'controles.desvio.coice': 1.1,
   'controles.desvio.atrito': 0.45,
   'controles.desvio.giroPonta': 0.5,
+  'controles.cpu.ligado': 0, // a CPU não joga golpes até o dono ligar (?cpu= na URL ignora)
   'controles.cpu.cadencia': 0.35, // s
   'controles.cpu.alcance': 0.12, // m
   'controles.cpu.perdendo': 0.85,

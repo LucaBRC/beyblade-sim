@@ -7,7 +7,7 @@ import { v } from '../core/vec3.ts';
 import type { Comando, NomeGolpe } from '../sim/comandos.ts';
 import type { CorpoFoto, Foto, Lado, ParamsControles } from './controles-tipos.ts';
 
-type V2 = readonly [number, number];
+export type V2 = readonly [number, number];
 const norma = (a: V2): number => Math.sqrt(a[0] * a[0] + a[1] * a[1]);
 /** unitário; o vetor nulo continua nulo */
 const unit = (a: V2): V2 => { const n = norma(a); return n > 1e-9 ? [a[0] / n, a[1] / n] : [0, 0]; };
@@ -36,12 +36,12 @@ export function empurraoDoDesvio(me: CorpoFoto, riv: CorpoFoto, raioFora: number
 }
 
 /** Os comandos do golpe `golpe` do `lado` no tick da foto (o impulso e a janela). Vazio se faltar rival para mirar. */
-export function comandosDoGolpe(golpe: NomeGolpe, lado: Lado, foto: Foto, p: ParamsControles): Comando[] {
+export function comandosDoGolpe(golpe: NomeGolpe, lado: Lado, foto: Foto, p: ParamsControles, mira?: V2): Comando[] { // claude---(controles-manuais) mira: a direção travada na preparação (Investida)
   const me = foto.corpos[lado], riv = foto.corpos[lado === 0 ? 1 : 0];
-  if (golpe !== 'bloqueio' && !riv.ativo) return [];
+  if (golpe !== 'bloqueio' && !riv.ativo && !(golpe === 'investida' && mira)) return [];
   const g = p[golpe], tick = foto.tick, ticks = (s: number): number => Math.max(1, Math.round(s / foto.dt));
   let dir: V2 = [0, 0], dv = 0;
-  if (golpe === 'investida') { dir = direcaoInvestida(me, riv, p.investida); dv = p.investida.impulso; }
+  if (golpe === 'investida') { dir = mira ?? direcaoInvestida(me, riv, p.investida); dv = p.investida.impulso; }
   if (golpe === 'desvio') ({ dir, dv } = empurraoDoDesvio(me, riv, foto.raioFora, p.desvio));
   const J = me.massa * dv;
   const impulso: Comando = { tick, tipo: 'impulso', corpo: lado, impulso: v(dir[0] * J, 0, dir[1] * J), custoGiro: golpe === 'desvio' ? 0 : p[golpe].custoGiro };

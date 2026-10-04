@@ -52,9 +52,12 @@ describe('barra de energia e um golpe por vez', () => {
     c.barra[0] = 1;
     c.pedir(0, 'investida');
     const cs = c.aoTick(foto(corpo(0, 0), corpo(0.1, 0), 1), []);
-    expect(cs.map((x) => x.tipo).sort()).toEqual(['golpe', 'impulso']);
+    expect(cs).toEqual([]); // claude---(controles-manuais) a Investida abre pela preparação: a estocada sai ~0,25 s depois (tests/game/investida.test.ts)
+    expect(c.ver().fase[0]).toBe('preparando');
     expect(c.barra[0]).toBeCloseTo(0, 3);
-    expect(cs.every((x) => x.tick === 1 && x.corpo === 0)).toBe(true);
+    const ao = c.aoTick(foto(corpo(0, 0), corpo(0.1, 0), 1 + Math.round(P.investida.preparacaoS / DT)), []);
+    expect(ao.map((x) => x.tipo).sort()).toEqual(['golpe', 'impulso']);
+    expect(ao.every((x) => x.tick === 1 + Math.round(P.investida.preparacaoS / DT) && x.corpo === 0)).toBe(true);
   });
 
   it('um golpe por vez: com a janela aberta (lida da foto) o pedido é recusado', () => {
@@ -66,21 +69,21 @@ describe('barra de energia e um golpe por vez', () => {
     expect(c.barra[0]).toBeGreaterThanOrEqual(1 - 1e-9);
   });
 
-  it('os custos de barra: Investida 1,0 > Bloqueio 0,65 > Desvio 0,45; as janelas em ticks (2,2 s, 2,0 s, 1,6 s)', () => {
+  it('os custos de barra: Investida 1,0 > Bloqueio 0,65 > Desvio 0,45; as janelas em ticks (a estocada 0,7 s, 2,0 s, 1,6 s)', () => {
     expect([P.investida.custo, P.bloqueio.custo, P.desvio.custo]).toEqual([1, 0.65, 0.45]);
     const f = foto(corpo(0, 0), corpo(0.1, 0));
-    expect(['investida', 'bloqueio', 'desvio'].map((g) => golpeDe(comandosDoGolpe(g as 'investida', 0, f, P)).duracao)).toEqual([4400, 4000, 3200]);
+    expect(['investida', 'bloqueio', 'desvio'].map((g) => golpeDe(comandosDoGolpe(g as 'investida', 0, f, P)).duracao)).toEqual([1400, 4000, 3200]);
   });
 });
 
 describe('os golpes como comandos', () => {
-  it('a Investida: estocada na direção do rival (m·Δv), ataque ×1,45, defesa ×0,8, acaba no 1º contato', () => {
+  it('a Investida: estocada na direção do rival (m·Δv), ataque ×1,0 e defesa ×1,0 (a força vem do impulso), acaba no 1º contato', () => {
     const cs = comandosDoGolpe('investida', 0, foto(corpo(0, 0), corpo(0.1, 0)), P);
     const J = impulsoDe(cs), G = golpeDe(cs);
     expect(J.impulso.x).toBeCloseTo(0.04 * P.investida.impulso, 9);
     expect(J.impulso.z).toBeCloseTo(0, 12);
     expect(J.custoGiro).toBe(P.investida.custoGiro);
-    expect(G).toMatchObject({ ataque: 1.45, defesa: 0.8, ateContato: true, devolve: 0, coice: 1 });
+    expect(G).toMatchObject({ ataque: 1, defesa: 1, ateContato: true, devolve: 0, coice: 1 });
   });
   it('a mira prevê o rival que anda: mira à frente do rival (para onde ele vai), nunca para trás', () => {
     const me = corpo(0, 0), parado = corpo(0.1, 0.0), andando = corpo(0.1, 0, { vz: 0.5 });
@@ -195,7 +198,8 @@ describe('toggles: padrão tudo desligado; só a Investida ligada', () => {
       expect(c.barra[0]).toBe(1);
     }
     c.pedir(0, 'investida');
-    expect(c.aoTick(foto(corpo(0, 0), corpo(0.1, 0), 1), []).length).toBeGreaterThan(0);
+    c.aoTick(foto(corpo(0, 0), corpo(0.1, 0), 1), []);
+    expect(c.ver().fase[0]).toBe('preparando'); // claude---(controles-manuais) a Investida abre pela preparação
   });
   it('a CPU do padrão nunca escolhe Bloqueio nem Desvio, nem contra a Investida nem perdendo', () => {
     const prng = criarPrng(5);

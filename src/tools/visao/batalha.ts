@@ -88,6 +88,7 @@ export function novaRodada(
   ctx: Contexto, vermelho: string, azul: string, semente: number, arcade: ArcadeDaBatalha = compilarArcade(ctx.dados),
   modos: readonly [string?, string?] = [], // claude---(sistema-4d) o modo de cada lado (K)
   cpu?: readonly [boolean, boolean], // claude---(controles-manuais) que lados a CPU joga (os golpes); ausente = sem golpes (testes, bancada)
+  cpuExplicita = true, // claude---(controles-manuais) false: a CPU só joga se controles.cpu.ligado (o ?cpu= e a tecla Y passam true)
 ): Rodada {
   // claude---(arcade-choque) só a batalha liga a camada arcade (data/arcade.ts); o replay roda a física pura
   // claude---(firmeza-eixo) os atributos ATK/DEF/STA de cada lado (com o modo 4D): sem isto a batalha ao vivo rodava com
@@ -99,7 +100,7 @@ export function novaRodada(
   specs.forEach((spec, lado) =>
     enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }),
   );
-  const controle = cpu ? criarControlador(ctx.dados, arcade.regras, semente, cpu) : null; // claude---(controles-manuais) null fora do modo Arcade
+  const controle = cpu ? criarControlador(ctx.dados, arcade.regras, semente, cpu, cpuExplicita) : null; // claude---(controles-manuais) null fora do modo Arcade
   return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade, ...(controle ? { controle } : {}) }; // claude---(vfx) claude---(arcade-feel)
 }
 

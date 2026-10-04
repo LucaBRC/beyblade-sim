@@ -51,6 +51,7 @@ export class InterfaceBatalha {
   private numero = 0;
   private pausado = false; // claude---(controles-manuais) os golpes não valem na pausa
   private readonly cpuLados: [boolean, boolean]; // claude---(controles-manuais)
+  private cpuTocada = false; // claude---(controles-manuais) apertou Y: vale como ?cpu= explícito (o toggle controles.cpu.ligado não manda mais)
 
   constructor(l: LigacaoInterface, busca: URLSearchParams) {
     this.l = l;
@@ -68,6 +69,8 @@ export class InterfaceBatalha {
 
   /** claude---(controles-manuais) que lados a CPU joga na próxima rodada (a tecla Y liga e desliga a do 2P) */
   cpu(): readonly [boolean, boolean] { return this.cpuLados; }
+  /** claude---(controles-manuais) `?cpu=` na URL ou a tecla Y: a CPU joga mesmo com controles.cpu.ligado = 0 */
+  cpuExplicita(): boolean { return this.busca.has('cpu') || this.cpuTocada; }
 
   /** Seleção ou transição na frente: a batalha fica pausada e sem teclas. */
   get bloqueia(): boolean { return (this.tela?.aberta ?? false) || this.transicao.ativa; }
@@ -139,7 +142,7 @@ export class InterfaceBatalha {
     if (this.tela?.aberta) { engolir(); this.tela.tecla(e); return; }
     if (e.code === 'KeyH') { engolir(); document.body.classList.toggle('tecnico'); }
     else if ((e.code === 'KeyS' || e.code === 'Escape') && !this.l.replay() && this.rodada) { engolir(); this.abrir(); }
-    else if (e.code === TECLA_CPU && this.rodada?.controle) { engolir(); this.cpuLados[1] = !this.cpuLados[1]; this.rodada.controle.controles.definirCpu(1, this.cpuLados[1]); } // claude---(controles-manuais) CPU do 2P
+    else if (e.code === TECLA_CPU && this.rodada?.controle) { engolir(); const c = this.rodada.controle.controles; c.definirCpu(1, !c.cpuDo(1)); this.cpuLados[1] = c.cpuDo(1); this.cpuTocada = true; } // claude---(controles-manuais) CPU do 2P
     else if (GOLPES_DAS_TECLAS[e.code] && this.rodada?.controle && !this.pausado && !this.l.replay()) { // claude---(controles-manuais) um golpe manual
       engolir();
       if (!e.repeat) this.rodada.controle.controles.pedir(...GOLPES_DAS_TECLAS[e.code]!);

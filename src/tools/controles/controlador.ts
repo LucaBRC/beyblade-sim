@@ -44,9 +44,9 @@ export class Controlador {
 }
 
 /** O controlador da rodada: só no modo Arcade (o dano ligado, como o resto do modo) e com data/controles.ts. Senão null: sem golpes. */
-export function criarControlador(dados: Dados, regras: RegrasArcade, semente: number, cpu: readonly [boolean, boolean]): Controlador | null {
+export function criarControlador(dados: Dados, regras: RegrasArcade, semente: number, cpu: readonly [boolean, boolean], cpuExplicita = true): Controlador | null {
   const params: ParamsControles | null = compilarControles(dados); // o mesmo desenho: o tsc confere
   // claude---(gameplay-v2) toggle do dono: sem nenhum golpe ligado (o padrão), não há controlador; a rodada é a de antes, sem HUD de energia
   const algum = params !== null && (['investida', 'bloqueio', 'desvio'] as const).some((g) => golpeLigado(params, g));
-  return params && algum && regras.danoEscala !== null ? new Controlador(params, semente, cpu) : null;
+  return params && algum && regras.danoEscala !== null ? new Controlador(params, semente, cpuExplicita || params.cpu.ligado >= 0.5 ? cpu : [false, false]) : null; // claude---(controles-manuais) a CPU de golpes tem toggle próprio
 }

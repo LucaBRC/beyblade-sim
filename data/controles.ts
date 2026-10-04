@@ -18,7 +18,14 @@ export default {
   },
   investida: {
     custo: faixa(0.5, 1, arena(IN, 'cost 1,0: a barra inteira')),
-    duracao: faixa(1, 4, arena(IN, 'duration 2,2 s; aqui a janela acaba antes se a 1ª sequência de choque do corpo terminar')),
+    // claude---(controles-manuais) a Investida em fases (plano v2 §6): preparação, estocada, recuperação
+    duracao: faixa(0.3, 4, fonte('design', `${IN} (duration 2,2 s) + plano gameplay v2 §6`, 'a ESTOCADA: o teto de tempo da janela; ela acaba antes se a 1ª sequência de choque terminar. Sem contato até o teto = errou. 0,7 s: o impulso de 0,25 m/s cruza ~0,18 m')),
+    preparacaoS: faixa(0.1, 0.5, fonte('design', 'plano gameplay v2 §6: preparação ~0,25 s', 'o bey avisa e a mira trava no começo; sem golpe nem impulso nesse tempo')),
+    recuperacaoS: faixa(0.2, 1.5, fonte('design', 'plano gameplay v2 §6: recuperação ~0,6 s', 'depois de acertar: sem golpe novo, solto (atrito e defesa menores)')),
+    recuperacaoErroS: faixa(0.3, 2.5, fonte('design', 'plano gameplay v2 §6: errar deixa o bey exposto', 'depois de errar (nenhum contato na estocada): recuperação mais longa')),
+    recuperacaoAtrito: faixa(0.2, 1, fonte('design', 'plano gameplay v2 §6: recuperação solta', 'multiplica o atrito de translação da ponta na recuperação: <1 = o bey escorrega')),
+    recuperacaoDefesa: faixa(0.4, 1, fonte('design', 'plano gameplay v2 §6: o arena dá defesa 0,8 a quem investe', 'a defesa na recuperação depois de acertar (a exposição saiu da estocada, que fica em 1,0)')),
+    recuperacaoErroDefesa: faixa(0.3, 1, fonte('design', 'plano gameplay v2 §6: errar deixa o bey exposto', 'a defesa na recuperação depois de errar: menor que a de quem acertou')),
     impulso: faixa(0.1, 0.8, arena(IN, 'speedKick 1,15 u/s × 0,217 m/u ≈ 0,25 m/s, na direção da interceptação (a estocada)')),
     custoGiro: faixa(0, 0.05, arena(IN, 'spinDrain 4/s por 2,2 s de 900 rad/s ≈ 1%')),
     ataque: faixa(1, 2, arena(IN, 'attack 1,45')),
@@ -64,6 +71,8 @@ export default {
     perdendo: faixa(0.5, 1, arena('ai.ts (esquiva quando está perdendo)', 'perdendo = giro abaixo desta fração do giro do rival')),
     pBloqueio: faixa(0, 1, arena('ai.ts (contra-golpe ao golpe do rival)', 'contra a Investida: bloqueia com esta probabilidade, senão desvia')),
     erroLeitura: faixa(0, 0.5, arena('ai.ts (erra a leitura 45/18/3%)', 'o blader: 18% das decisões ficam sem ação')),
+    // claude---(controles-manuais) a CPU joga golpes só com este toggle (ou com ?cpu= explícito): o dono testa a própria Investida sem ela
+    ligado: faixa(0, 1, fonte('design', 'plano gameplay v2 (docs/superpowers/specs/2026-10-04-gameplay-v2-design.md §6); regra do dono: toggle em teste', '0 = a CPU não usa golpes (padrão), 1 = a CPU do 2P joga; vale ligado a partir de 0,5. ?cpu= na URL ignora o toggle')),
     cedeS: faixa(1, 10, arena('escolha de design (03-10-2026)', 'o 2P é CPU enquanto ninguém aperta as teclas dele; apertou, a CPU cede este tempo')),
   },
 };

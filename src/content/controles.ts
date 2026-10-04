@@ -8,10 +8,10 @@ import { esquemaFaixa } from './esquemas.ts';
 /** Os campos de cada grupo (a chave do tuning é `controles.<grupo>.<campo>`). */
 export const CAMPOS_CONTROLES = {
   barra: ['inicial', 'enchePorSegundo', 'porBatida'],
-  investida: ['custo', 'duracao', 'impulso', 'custoGiro', 'ataque', 'defesa', 'previsao', 'puxada', 'ligado'],
+  investida: ['custo', 'duracao', 'impulso', 'custoGiro', 'ataque', 'defesa', 'previsao', 'puxada', 'ligado', 'preparacaoS', 'recuperacaoS', 'recuperacaoErroS', 'recuperacaoAtrito', 'recuperacaoDefesa', 'recuperacaoErroDefesa'],
   bloqueio: ['custo', 'duracao', 'custoGiro', 'ataque', 'defesa', 'coice', 'atrito', 'devolve', 'perfeitoS', 'perfeitoMult', 'ligado'], // claude---(gameplay-v2) ligado
   desvio: ['custo', 'duracao', 'impulso', 'velocidadeMax', 'afastar', 'bordaFracao', 'puxadaCentro', 'ataque', 'defesa', 'coice', 'atrito', 'giroPonta', 'ligado'],
-  cpu: ['cadencia', 'alcance', 'perdendo', 'pBloqueio', 'erroLeitura', 'cedeS'],
+  cpu: ['cadencia', 'alcance', 'perdendo', 'pBloqueio', 'erroLeitura', 'cedeS', 'ligado'],
 } as const;
 
 export type GrupoControles = keyof typeof CAMPOS_CONTROLES;

@@ -68,8 +68,9 @@ describe('golpes na rodada ao vivo', () => {
     expect(cedo.golpes).toEqual([]);
     expect(cedo.r.controle!.controles.ver().recusa).toMatchObject({ lado: 0, golpe: 'investida', motivo: 'sem energia' });
     const dois = jogar(11, 800, [false, false], new Map([[100, [0, 'investida']], [300, [0, 'investida']]]), (r) => { r.controle!.controles.barra[0] = 1; });
-    expect(dois.golpes.filter((c) => c.tipo === 'golpe').map((c) => c.tick)).toEqual([100]);
-    expect(dois.r.controle!.controles.ver().recusa?.tick).toBe(300);
+    // claude---(controles-manuais) a estocada sai depois da preparação (0,25 s = 500 ticks); o 2º pedido, no meio dela, é recusado
+    expect(dois.golpes.filter((c) => c.tipo === 'golpe' && c.golpe === 'investida').map((c) => c.tick)).toEqual([600]);
+    expect(dois.r.controle!.controles.ver().recusa).toMatchObject({ tick: 300, motivo: 'golpe em curso' });
   });
 });
 

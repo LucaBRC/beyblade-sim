@@ -64,5 +64,9 @@ body.hud-novo.tecnico #hud { display:block; top:150px; left:auto; right:16px; ma
 #hud-novo .energia .selo:empty { display:none; }
 #hud-novo .energia .selo.on { color:#ffd23f; } #hud-novo .energia .selo.no { color:#ff6b6b; }
 #hud-novo .energia .selo.pulsa { animation:pulsa-golpe .5s ease-out; }
+/* claude---(controles-manuais) as fases da Investida: preparando avisa (laranja, pisca), investindo é o golpe, recuperando é o bey exposto (cinza-azulado) */
+#hud-novo .energia .selo[data-fase=preparando] { color:#ff9f43; animation:pisca-prep .25s steps(2) infinite; }
+#hud-novo .energia .selo[data-fase=recuperando] { color:#9db4c8; }
+@keyframes pisca-prep { 50% { opacity:.45; } }
 @keyframes pulsa-golpe { 0% { transform:scale(1.5); text-shadow:0 0 12px #ffd23f; } 100% { transform:scale(1); text-shadow:none; } }
 #hud-novo .rodr .golpes { display:none; } #hud-novo.com-golpes .rodr .golpes { display:inline; }
