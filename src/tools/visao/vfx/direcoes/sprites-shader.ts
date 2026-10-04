@@ -19,7 +19,15 @@ void main() {
   vUv = q; vCor = aCor; vForma = aForma;
   float forma = aForma.x;
   vec4 mv;
-  if (forma < 0.5 || (forma > 2.5 && forma < 3.5)) {
+  // claude---(vfx-astra) crescente achatado no piso, orientado pela normal horizontal.
+  if (forma > 5.5) {
+    mv = viewMatrix * vec4(aPos, 1.0);
+    mv.xy += q * aTam.x * vec2(0.45, 1.0);
+  } else if (forma > 4.5) {
+    vec3 n = normalize(vec3(aEixo.x, 0.0, aEixo.z));
+    vec3 lateral = vec3(-n.z, 0.0, n.x);
+    mv = viewMatrix * vec4(aPos + (n * q.x * 0.45 + lateral * q.y) * aTam.x, 1.0);
+  } else if (forma < 0.5 || (forma > 2.5 && forma < 3.5)) {
     mv = viewMatrix * vec4(aPos, 1.0);
     float r = max(aTam.x, 1.2 * uPx * -mv.z);
     mv.xy += q * r;
@@ -53,7 +61,15 @@ void main() {
   float forma = vForma.x, dura = vForma.y, esp = vForma.z, nucleo = vForma.w;
   vec2 a = abs(vUv);
   float r = length(vUv), m, miolo, borda = 0.0, sombra = 0.0;
-  if (forma < 0.5) {
+  // claude---(vfx-astra) s? a frente da meia-lua; centro vazio preserva a silhueta.
+  if (forma > 5.5) {
+    m = (1.0 - smoothstep(0.5, 1.0, r));
+    miolo = 1.0;
+  } else if (forma > 4.5) {
+    float arco = abs(length(vec2(vUv.x + 0.35, vUv.y)) - 0.88);
+    m = (1.0 - smoothstep(0.05, 0.14, arco)) * smoothstep(-0.15, 0.2, vUv.x);
+    miolo = 0.0;
+  } else if (forma < 0.5) {
     m = mix(exp(-r * r * 4.0) * (1.0 - smoothstep(0.7, 1.0, r)), 1.0 - smoothstep(0.9, 0.98, r), dura);
     miolo = 1.0 - smoothstep(0.35, 0.5, r);
     borda = smoothstep(0.74, 0.8, r);

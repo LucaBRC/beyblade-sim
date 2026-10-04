@@ -31,8 +31,8 @@ export function textoAviso(r: Rodada): { titulo: string; detalhe: string; cor: s
 let faixa: HTMLDivElement | null = null;
 
 /** Mostra (ou esconde) a faixa do resultado. */
-export function mostrarAviso(r: Rodada): void {
-  const t = textoAviso(r);
+export function mostrarAviso(r: Rodada, liberado = true): void { // claude---(vfx-astra)
+  const t = liberado ? textoAviso(r) : null;
   if (!faixa) {
     faixa = document.createElement('div');
     faixa.style.cssText = 'position:fixed;bottom:9%;left:50%;transform:translateX(-50%);z-index:11;pointer-events:none;text-align:center;' +

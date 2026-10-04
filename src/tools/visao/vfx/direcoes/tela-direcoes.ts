@@ -45,6 +45,8 @@ export class TelaDirecoes {
     this.fitas.forEach((f, lado) => {
       const p = this.motor.poses[lado];
       if ((so !== undefined && so !== lado) || !p?.ativo) return;
+      // claude---(vfx-astra) fita só na separação real e na estocada; nada permanente.
+      if (d.sigla === 'M' && agora > Math.max(this.motor.metal.rastroAte, this.motor.golpesMetal.rastroAte[lado] ?? -1)) return;
       const v = Math.sqrt(p.vx * p.vx + p.vz * p.vz);
       if (d.fitaNoPiso) f.adicionar(p.px, p.py, p.pz, agora, v); else f.adicionar(p.x, p.y, p.z, agora, v);
     });
@@ -55,7 +57,10 @@ export class TelaDirecoes {
     const d = this.motor.direcao;
     if (!d) { this.esconder(); return; }
     for (const x of this.extras) x.visible = false;
-    this.fitas.forEach((f, lado) => { f.estilo = d.fita; this.alimentar(agora, lado); f.escrever(agora); });
+    this.fitas.forEach((f, lado) => {
+      if (d.sigla === 'M' && this.motor.metal.fim) { f.limpar(); return; } // claude---(vfx-astra)
+      f.estilo = d.fita; this.alimentar(agora, lado); f.escrever(agora);
+    });
     const px = (2 * Math.tan((camera.fov * Math.PI) / 360)) / Math.max(1, alturaTela);
     this.luz.escrever(px);
     this.materia.escrever(px);

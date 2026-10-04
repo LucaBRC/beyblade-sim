@@ -3,6 +3,7 @@
 // rodada), tempo, feed de eventos, chamada de impacto com limite de frequência e atalhos. Lê a rodada; não escreve nela.
 import type { TipoBey } from '../../../content/tipos.ts';
 import type { Placar } from '../../../game/placar.ts';
+import type { EstadoControles } from '../../../game/controles-tipos.ts'; // claude---(vfx-astra)
 import { DT } from '../../../sim/mundo.ts';
 import type { Rodada } from '../batalha.ts';
 import { el, texto } from '../selecao/dom.ts';
@@ -15,6 +16,7 @@ import type { EventoHud } from './eventos.ts';
 
 export interface QuadroHud {
   readonly rodada: Rodada;
+  readonly metal?: { ativo: boolean; tick: number; vencedor: boolean; estado?: EstadoControles | null }; // claude---(vfx-astra)
   /** nome do modo (K) de cada lado; '' sem modos */
   readonly modos: readonly [string, string];
   readonly estadio: string;
@@ -92,17 +94,22 @@ export class HudNovo {
     this.desenharPips(q);
     const ctl = r.controle?.controles; // claude---(controles-manuais)
     this.raiz.classList.toggle('com-golpes', ctl !== undefined);
-    this.energia.forEach((e) => e.quadro(ctl?.ver() ?? null, ctl?.custos ?? null, r.mundo.tick, r.mundo.dt));
+    // claude---(vfx-astra) fases do selo sincronizadas com os arcos; a barra continua lendo o controle.
+    const atual = ctl?.ver(), mostrado = q.metal?.ativo ? q.metal.estado : atual;
+    const estado = atual ? { ...atual, fase: mostrado?.fase ?? [null, null] as const, golpe: mostrado?.golpe ?? [null, null] as const } : null;
+    this.energia.forEach((e) => e.quadro(estado, ctl?.custos ?? null, q.metal?.ativo ? q.metal.tick : r.mundo.tick, r.mundo.dt));
     const t = r.mundo.tick * DT;
     texto(this.relogio, `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`);
     texto(this.sub, [r.velocidade && r.velocidade !== 1 ? `×${r.velocidade.toFixed(2).replace('.', ',')}` : '', q.estadio,
       q.pausado ? 'PAUSA' : '', q.lento ? '×0,1' : '', q.preset ?? ''].filter(Boolean).join(' · ')); // claude---(preset-realista) o preset, discreto
-    const novos = this.leitor.novos(r.fatos);
+    // claude---(vfx-astra) chamada vem do MESMO evento/nível que desenhou o efeito.
+    this.raiz.classList.toggle('metal-ativo', q.metal?.ativo ?? false);
+    const novos = this.leitor.novos(r.fatos, q.metal?.ativo ? q.metal.tick : Infinity);
     for (const e of novos) {
       this.eventos.unshift({ e, classe: e.nivel === null ? 'sai' : `n${e.nivel}` });
-      if (e.nivel !== null && this.chamada.pedir(e.t, e.nivel)) this.chamar(e);
+      if (!q.metal?.ativo && e.nivel !== null && this.chamada.pedir(e.t, e.nivel)) this.chamar(e);
     }
-    const res = r.resultado;
+    const res = q.metal?.ativo && !q.metal.vencedor ? null : r.resultado; // claude---(vfx-astra)
     if (res && !this.fimVisto) {
       this.fimVisto = true;
       const quem = res.vencedor === null ? 'EMPATE' : `${LADO[res.vencedor]} VENCE`;

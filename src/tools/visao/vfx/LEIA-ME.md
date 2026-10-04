@@ -1,5 +1,21 @@
 <!-- claude---(vfx) -->
 # visao/vfx
+<!-- claude---(vfx-astra) -->
+**Look opcional “Metal sob pressão”:** a tecla V o encontra depois de C (quatro toques a partir do padrão D).
+O padrão permanece `impacto (arena)`. `direcoes/metal.ts` contém as receitas; `metal-estado.ts` coordena rajadas,
+nível e chamadas; `metal-golpes.ts` guarda as transições dos controles por tick; `metal-tela.ts` cuida da câmera e faixa inferior.
+Forte: cunha, dois crescentes aos 80 ms e seis nuvens. Fortíssimo: núcleo comprimido, ruptura aos 45 ms,
+14 nuvens, oito riscos e fita por 120 ms na separação real. Até 96 sprites, sem bloom, aura permanente ou hitstop.
+A câmera admite um acento a cada 250 ms e respeita o mouse por três segundos após soltar. A chamada surge aos 60 ms,
+dura 320 ms, exige intervalo de seis segundos e suprime repetição seguida (sem inventar um nível diferente).
+O mesmo nível do evento alimenta efeito e chamada; `?limiares=` também vale aqui. O som existente não foi alterado.
+Ring out: porte da receita original Gemini `0580144`, limitado a 24 nuvens, oito detritos cinza e clarão de 40 ms;
+render a 0,55× por 450 ms, “FORA!” aos 120 ms e resultado aos 600 ms. Sleep out: quatro nuvens, “SEM GIRO”/“TOMBOU” aos 180 ms.
+O rastro e primeiro pouso de `2685ca8` foram adaptados aos pools de sprites. A Investida tem arcos de preparação,
+mira travada, rastro da estocada e arco cinza de recuperação; chamada contextual só no contato durante a estocada ou acerto confirmado.
+Bloqueio perfeito e Desvio não ganharam efeitos próprios nesta versão. Não há medição nova de custo GPU.
+Verificação visual: `/src/tools/visao/vfx-demo/?direcao=M&cena=niveis` (também `choque-forte`, `ring-out`, `lancamento`).
+
 Efeitos especiais da batalha, vindos dos FATOS da física (`choque`, `contato`, `saiu`). O render só lê; nunca escreve no sim.
 Ver: `npm run dev` → `/src/tools/visao/`. Teclas: **V** troca o look (1 realista contido · 2 transmissão · 3 transmissão + anime),
 **Q** qualidade (alto/médio/baixo), **I** impacto de teste (sobe um nível a cada toque: toque → fortíssimo), **C** marcas de choque de depuração.

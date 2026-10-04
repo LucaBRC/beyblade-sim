@@ -48,7 +48,7 @@ export class Vfx {
   private readonly tela = new Sobreposicao();
   private readonly tremor = new Tremor();
   private readonly auras: Aura[]; // claude---(vfx-gemini)
-  private readonly ponte: PonteDirecoes; // claude---(vfx-opus)
+  readonly ponte: PonteDirecoes; // claude---(vfx-astra) apresentação compartilha o coordenador do look
   private readonly ponto = new THREE.Vector3();
   private readonly aplicado = new THREE.Vector3();
   private ultimoTickRastro = 0;
@@ -99,6 +99,7 @@ export class Vfx {
   private aplicarLook(): void {
     const l = this.lookAtual(), q = QUALIDADES[this.qualidade]!, d = this.ponte.ativar(this.look); // claude---(vfx-opus)
     this.nucleo.definirLook(d ? 0 : this.look);
+    if (d?.sigla === 'M') { for (const c of Object.values(this.nucleo.camadas)) c.limpar(); this.tremor.limpar(); this.tela.limpar(); limparSinais(this.nucleo.sinais); } // claude---(vfx-astra)
     this.rastros.forEach((r) => { r.linha.visible = !d; }); // claude---(impacto-arena) o impacto também esconde o rastro de linha (depuração: T troca a fonte)
     this.palco.aplicar(l);
     this.pos.configurar(q.bloom ? l.bloom : null);
@@ -126,7 +127,7 @@ export class Vfx {
   }
 
   /** Depois de `ciclo.quadro`: escreve as camadas, os rastros de linha, o tremor, as luzes e a tela. */
-  aposCiclo(dtReal: number): void {
+  aposCiclo(dtReal: number, pausado = false): void { // claude---(vfx-astra)
     const n = this.nucleo, s = n.sinais, ch = this.contexto?.chao;
     const altura = (x: number, z: number): number => (ch ? ch.altura(x, z) : 0); // claude---(rastro-visao)
     for (let t = this.ultimoTickRastro + 1; t <= n.tickRender; t++) {
@@ -138,7 +139,7 @@ export class Vfx {
     }
     this.ultimoTickRastro = Math.max(this.ultimoTickRastro, n.tickRender);
     for (const c of this.camadas) c.escrever();
-    const tremorDirecao = this.ponte.quadro(this.o.camera, window.innerHeight); // claude---(vfx-opus)
+    const tremorDirecao = this.ponte.quadro(this.o.camera, window.innerHeight, pausado ? 0 : dtReal); // claude---(vfx-astra)
     if (s.tremor > 0 || tremorDirecao > 0) this.tremor.adicionar(Math.max(s.tremor, tremorDirecao));
     if (s.luz > 0) this.palco.acender(s.luz, s.lx, s.ly, s.lz);
     if (s.clarao > 0 || s.anime > 0) {

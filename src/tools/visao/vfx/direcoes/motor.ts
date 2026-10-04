@@ -12,6 +12,8 @@ import type { Direcao, Lance } from './direcao.ts';
 import { Particulas } from './particulas.ts';
 import { Pincel } from './pincel.ts';
 import { Rajada, chavePar } from './rajada.ts';
+import { MetalEstado } from './metal-estado.ts'; // claude---(vfx-astra)
+import { MetalGolpes } from './metal-golpes.ts';
 
 export interface PoseBey { x: number; y: number; z: number; px: number; py: number; pz: number; vx: number; vz: number; ativo: boolean }
 export const poseVazia = (): PoseBey => ({ x: 0, y: 0, z: 0, px: 0, py: 0, pz: 0, vx: 0, vz: 0, ativo: false });
@@ -22,6 +24,9 @@ export const JANELA_VOO = 0.6;
 const RESPIRO_PAREDE = 0.12;
 
 export class MotorDirecoes {
+  readonly metal = new MetalEstado(); // claude---(vfx-astra)
+  readonly golpesMetal = new MetalGolpes();
+  private lancamentoMetal = true; // claude---(vfx-astra)
   readonly luz = new Particulas(4000);
   readonly materia = new Particulas(1500);
   readonly frente = new Particulas(400);
@@ -48,12 +53,14 @@ export class MotorDirecoes {
   }
 
   novaRodada(): void {
+    this.metal.limpar(); this.golpesMetal.limpar(); // claude---(vfx-astra)
+    this.lancamentoMetal = true; // claude---(vfx-astra)
     this.luz.limpar(); this.materia.limpar(); this.frente.limpar(); this.rajada.limpar();
     this.pousou.fill(false); this.ultimaParede.fill(-1); this.tremor = 0;
   }
 
   /** sem a janela do lançamento (cenas da demo que já começam no piso) */
-  semVoo(): void { this.pousou.fill(true); }
+  semVoo(): void { this.pousou.fill(true); this.lancamentoMetal = false; } // claude---(vfx-astra)
 
   tirarTremor(): number { const t = this.tremor; this.tremor = 0; return t; }
   private pedir(t: number): void { this.tremor = Math.max(this.tremor, t); }
@@ -73,6 +80,18 @@ export class MotorDirecoes {
   evento(ev: Evento, nivel?: Nivel): void {
     const d = this.direcao, p = this.pincel, lim = this.lim, t = ev.tick * DT;
     if (!d) return;
+    // claude---(vfx-astra) orçamento total 96 sprites; outros looks conservam seus tetos.
+    this.luz.teto = d.sigla === 'M' ? 8 : this.luz.capacidade;
+    this.materia.teto = d.sigla === 'M' ? 88 : this.materia.capacidade;
+    this.frente.teto = d.sigla === 'M' ? 0 : this.frente.capacidade;
+    if (d.sigla === 'M') {
+      this.golpesMetal.avancar(ev.tick);
+      const l = this.lance(ev, Math.max(0, ev.a));
+      if (ev.tipo === 'choque' || ev.tipo === 'teste') this.metal.choque(p, l,
+        nivel ?? classificar(ev.magnitude, lim.impulsoBeyBey), t, this.golpesMetal.investindo(ev.a, ev.b, ev.tick));
+      else if (ev.tipo === 'saiu' || ev.tipo === 'parou') this.metal.terminar(p, l, ev.tipo, t);
+      return;
+    }
     const lado = Math.max(0, ev.a);
     if (ev.tipo === 'choque' || ev.tipo === 'teste') {
       const n = nivel ?? classificar(ev.magnitude, lim.impulsoBeyBey);
@@ -95,12 +114,23 @@ export class MotorDirecoes {
   quadro(dt: number, agora: number, altura: (x: number, z: number) => number): void {
     const d = this.direcao;
     this.altura = altura;
+    // claude---(vfx-astra) passos de apresentação e golpes no tick que a tela mostra.
+    if (d?.sigla === 'M') {
+      this.luz.teto = 8; this.materia.teto = 88; this.frente.teto = 0;
+      this.metal.quadro(this.pincel, dt, agora); this.golpesMetal.avancar(Math.floor(agora / DT + 1e-9));
+      this.poses.forEach((ps, lado) => {
+        if (!ps.ativo || this.metal.fim) return;
+        const l = this.lance({ x: ps.x, y: ps.y, z: ps.z, nx: 1, ny: 0, nz: 0, materiais: ['metal', 'metal'] }, lado);
+        this.golpesMetal.quadro(this.pincel, l, agora);
+        if (this.lancamentoMetal && dt > 0 && agora < 0.5) d.voo(this.pincel, l, Math.max(0, 1 - agora / 0.5), dt);
+      });
+    }
     if (d && dt > 0) {
       this.poses.forEach((ps, lado) => {
         if (!ps.ativo || this.pousou[lado] || agora > JANELA_VOO + 0.4) return;
         const piso = altura(ps.px, ps.pz);
         const l = this.lance({ x: ps.px, y: ps.py, z: ps.pz, nx: 0, ny: 1, nz: 0, materiais: ['metal', 'metal'] }, lado);
-        if (ps.py > piso + 0.002) d.voo(this.pincel, { ...l, x: ps.x, y: ps.y, z: ps.z }, Math.max(0, 1 - agora / JANELA_VOO), dt);
+        if (ps.py > piso + (d.sigla === 'M' ? 0.005 : 0.002)) { if (d.sigla !== 'M') d.voo(this.pincel, { ...l, x: ps.x, y: ps.y, z: ps.z }, Math.max(0, 1 - agora / JANELA_VOO), dt); } // claude---(vfx-astra)
         else { this.pousou[lado] = true; this.pedir(d.pouso(this.pincel, { ...l, y: piso })); }
       });
     }

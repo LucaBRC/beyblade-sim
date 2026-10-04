@@ -25,9 +25,10 @@ export class LeitorDeFatos {
   constructor(limiares: LimiaresVfx) { this.limiares = limiares; }
 
   /** Os eventos dos fatos que chegaram desde a última chamada (choque abaixo de `leve` fica de fora). */
-  novos(fatos: readonly Fato[]): EventoHud[] {
+  novos(fatos: readonly Fato[], tickAte = Infinity): EventoHud[] /* claude---(vfx-astra) */ {
     const saida: EventoHud[] = [];
     for (; this.lidos < fatos.length; this.lidos++) {
+      if (fatos[this.lidos]!.tick > tickAte) break; // claude---(vfx-astra)
       const e = this.evento(fatos[this.lidos]!);
       if (e) saida.push(e);
     }

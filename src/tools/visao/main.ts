@@ -1,7 +1,6 @@
 // claude---(visao-batalha)
 // Visão de batalha: dois beys no estádio, com rastro, contato da ponta, choques, VFX, som e HUD do placar.
 // Teclas e parâmetros de URL: src/tools/visao/LEIA-ME.md. claude---(main-enxuto) o palco saiu para palco-batalha.ts
-
 import * as THREE from 'three';
 import { carregarDadosNavegador } from '../../content/dados-navegador.ts';
 import type { Dados } from '../../content/carregar.ts';
@@ -30,8 +29,8 @@ import { AjusteDoDono } from './selecao/ajuste.ts'; // claude---(painel-j)
 import { CanalArcade, type GolpesLigados } from './canal-arcade.ts'; // claude---(janela-arcade) claude---(painel-b)
 import { ModosDaBatalha } from './modos-visao.ts'; // claude---(sistema-4d) K / Shift+K ciclam o modo (4D, dual-spin) do vermelho / azul
 import { InterfaceBatalha } from './interface-batalha.ts';
+import { MetalTela } from './vfx/direcoes/metal-tela.ts'; // claude---(vfx-astra)
 import { Impacto } from './impacto/impacto.ts'; // claude---(impacto-arena) o look padrão: câmera viva (O), soco, tremor, ondas, luzes, fim // claude---(selecao-hud) seleção (S), transição, HUD novo e texto técnico (H)
-
 const CORES = [0xe0504a, 0x5a8dee] as const;
 const dados = carregarDadosNavegador();
 const hud = document.getElementById('hud') as HTMLDivElement;
@@ -47,7 +46,6 @@ let ctx = estadio.ctx;
 const painel = new Painel(dados, new URLSearchParams(location.search).has('painel')); // claude---(painel) F1
 const ids = [...dados.beys.keys()].sort();
 const regras = dados.regras;
-
 const { renderer, cena, hemi, sol, camera, controles } = montarPalco(); // claude---(main-enxuto)
 const modelos = new Modelos(renderer); // claude---(visao-glb) ambiente só nos materiais do glb
 // claude---(batalha-lab) câmera na proporção do raio de saída (no BB-10 dá os 0,42 m de antes)
@@ -74,11 +72,12 @@ cena.add(...marcadores, depuracao.grupo);
 if (!dados.vfx) throw new Error('data/vfx/impactos.ts não carregou: ' + dados.erros.join('; '));
 const vfx = new Vfx({ cena, camera, renderer, hemi, sol, limiares: limiaresDe(dados.vfx), cores: CORES, dtContato: CADA_CONTATO * DT });
 const impacto = new Impacto({ vfx, camera, controles, cena, limiares: limiaresDe(dados.vfx), raio: () => estadio.raio, enquadrar, ocupado: (e) => painel.digitando(e) || ui.bloqueia }); // claude---(impacto-arena)
+const metal = new MetalTela(vfx, camera, controles); // claude---(vfx-astra)
 modelos.preparar = (o) => vfx.aquecer(o); // claude---(vfx-desempenho) shaders do glb compilados antes de ele aparecer
 impacto.preparar(); const aquecida = vfx.aquecer(); // claude---(impacto-arena) as malhas das ondas entram no aquecimento // claude---(vfx-desempenho) cena e bloom, em paralelo com o carregamento
 const sfx = new Sfx(limiaresDe(dados.vfx), window); // claude---(sfx-gemini)
 vfx.nucleo.aoEvento = (ev) => { sfx.aoEvento(ev); impacto.aoEvento(ev); }; // claude---(sfx-gemini) claude---(impacto-arena)
-{ const aoTick = vfx.nucleo.aoTick.bind(vfx.nucleo); vfx.nucleo.aoTick = (r, ch) => { depuracao.registrar(r, ch); aoTick(r, ch); }; } // claude---(debug-c)
+{ const aoTick = vfx.nucleo.aoTick.bind(vfx.nucleo); vfx.nucleo.aoTick = (r, ch) => { depuracao.registrar(r, ch); if (metal.ativo) vfx.ponte.motor.golpesMetal.registrar(r.mundo.tick, r.controle?.controles.ver()); aoTick(r, ch); /* claude---(vfx-astra) */ }; } // claude---(debug-c)
 vfx.fonte = fonteDaUrl(location.search); // claude---(rastro-visao)
 const ciclo = new Ciclo();
 const indices: [number, number] = [0, Math.min(1, ids.length - 1)];
@@ -102,7 +101,7 @@ const canal = new CanalArcade({ painel, ids, indices, lancar, semente: () => sem
 // claude---(selecao-hud) troca de estádio da tecla E e da seleção (sem lançar)
 const irParaEstadio = (id: string): void => { modoEstadio = id; remontarEstadio(dadosAtuais); enquadrar(); mostrarPainelLab(); };
 const ui = new InterfaceBatalha({ dados, ids, indices, modos: modos4d, limiares: limiaresDe(dados.vfx), hudTexto: hud, estadioAtual: () => modoEstadio, rotuloEstadio: () => estadio.rotulo,
-  irParaEstadio, lancar, replay: () => sessao !== null, digitando: (e) => painel.digitando(e), preset: () => canal.rotulo(), ajuste: ajustes }, busca); // claude---(selecao-hud) claude---(preset-realista) o preset no HUD
+  metal: () => ({ ativo: metal.ativo, tick: vfx.nucleo.tickRender, vencedor: metal.vencedorLiberado, estado: vfx.ponte.motor.golpesMetal.estado }), /* claude---(vfx-astra) */ irParaEstadio, lancar, replay: () => sessao !== null, digitando: (e) => painel.digitando(e), preset: () => canal.rotulo(), ajuste: ajustes }, busca); // claude---(selecao-hud) claude---(preset-realista) o preset no HUD
 
 function lancar(repetir = false): void {
   if (sessao) { rodada = sessao.nova(); ctx = sessao.ctx; } // claude---(replay-visao) o replay recomeça do zero, com os dados de data/
@@ -154,9 +153,9 @@ window.addEventListener('resize', () => {
 let anterior = performance.now();
 function quadro(agora: number): void {
   const real = Math.min(0.05, (agora - anterior) / 1000);
-  anterior = agora;
+  anterior = agora; metal.antes(); // claude---(vfx-astra)
   (sessao ?? ciclo).quadro(real, (lento ? 0.1 : 1) * (rodada.velocidade ?? 1), pausado || ui.bloqueia, rodada, ctx, vfx.nucleo); // claude---(replay-visao) o replay anda até o último tick; claude---(arcade-feel) velocidade do jogo (o replay não tem: 1)
-  vfx.aposCiclo(real);
+  vfx.aposCiclo(real, pausado || ui.bloqueia); // claude---(vfx-astra)
   sfx.quadro(rodada, pausado || ui.bloqueia, vfx.tRender); // claude---(sfx-gemini) claude---(selecao-hud) mudo com a seleção na frente
   vfx.aplicarPoses(beys);
   giroVisual.aplicar(beys, rodada.mundo.corpos, vfx.tRender); // claude---(giro-visual)
@@ -169,8 +168,9 @@ function quadro(agora: number): void {
   vfx.rastros.forEach((r) => { r.linha.visible = depuracao.ligado; }); // claude---(debug-c) rastro da trajetória só no C
   // claude---(batalha-lab) a primeira linha do HUD diz o estádio; claude---(replay-visao) no replay, a conferência
   ui.quadro((sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo, modos: sessao ? undefined : modos4d.nomes(dadosAtuais, idsDaRodada()) }) + painel.linhaHud() + sfx.linhaHud() + canal.linhaHud() + impacto.linhaHud(), pausado, lento); // claude---(selecao-hud) o texto de antes vai para trás do H claude---(sfx-gemini) claude---(janela-arcade) claude---(sistema-4d) modos
-  mostrarAviso(rodada); // claude---(pos-rodada) vitória registrada sem congelar
+  mostrarAviso(rodada, metal.vencedorLiberado); // claude---(vfx-astra) // claude---(pos-rodada) vitória registrada sem congelar
   impacto.quadro(real, rodada, pausado || ui.bloqueia); // claude---(impacto-arena) câmera (viva ou fixa) e controles.update; nos looks antigos, o tremor de antes
+  metal.quadro(real, rodada, pausado || ui.bloqueia); // claude---(vfx-astra)
   vfx.render();
   requestAnimationFrame(quadro);
 }
