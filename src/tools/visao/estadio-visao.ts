@@ -31,7 +31,7 @@ export interface EstadioVisao {
 }
 
 export function montarEstadio(modo: ModoEstadio, dados: Dados, v: ValoresLab): EstadioVisao {
-  if (modo === 'bb10' || dados.estadios.has(modo)) { // claude---(estadio-arena) todo estádio de grade (bb10, arena)
+  if (modo === 'bb10' || dados.estadios.has(modo)) { // claude---(integra-assets) estádios de grade do acervo: o mesmo caminho do BB-10
     const ctx = criarContexto(dados, modo);
     const mesa = ctx.mesa ? [malhaMesa(ctx.mesa)] : []; // claude---(pos-rodada) a mesa de madeira em volta
     const g = compilarEstadio(modo, dados);

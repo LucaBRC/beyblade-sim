@@ -3,14 +3,10 @@
 // malha do próprio mapa de altura, pintada por zona (tigela azul-marinho, parede, rampas dos bolsos), mais os anéis-guia,
 // o anel ciano da crista, os riscos radiais da faixa de fora e os postes laranja dos bolsos. Só desenha.
 import * as THREE from 'three';
-import type { Dados } from '../../content/carregar.ts';
 import type { EstadioCompilado } from '../../content/compilar-estadio.ts';
 import { alturaNaGrade } from '../../content/medir-parede.ts';
 import { saidaNoAngulo } from '../../sim/arena.ts';
 import type { Arena } from '../../sim/arena.ts';
-
-/** Ids que a batalha cicla além do bb10 (tecla E, ?estadio=, seleção): estádios de grade e laboratórios. */
-export const outrosEstadios = (d: Dados): string[] => [...[...d.estadios.keys()].filter((id) => id !== 'bb10'), ...d.laboratorios.keys()];
 
 // tema "Arena" do beyblade-arena (theme.ts:234-245), um pouco mais claro: a cena daqui tem menos luz que a dele
 const COR = { prato: 0x2c3a55, guia: 0x51627f, crista: 0x38bdf8, parede: 0x3a475e, poste: 0xf97316 };

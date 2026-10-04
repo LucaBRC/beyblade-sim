@@ -46,7 +46,7 @@ export function idsDosBeys(): string[] {
 
 /** O ponto do `alturaDaRoda` (m), ou de outro campo de medida em mm do bey (claude---(integra-stl) `campo`); null se o campo opcional falta. Faixa sem calibração vale o meio, como em `resolver`. */
 function medidaDoBey(texto: string, id: string, campo = 'alturaDaRoda', opcional = false): number | null {
-  const m = new RegExp(campo + String.raw`:\s*(mm|faixaMm)\(\s*([\d.]+)(?:\s*,\s*([\d.]+))?`).exec(texto);
+  const m = new RegExp(campo + String.raw`:\s*(mm|faixaMm)\(\s*(-?[\d.]+)(?:\s*,\s*(-?[\d.]+))?`).exec(texto);
   if (!m && opcional) return null;
   if (!m) throw new Error(`${id}: ${campo} não reconhecida em data/beys/${id}.ts`);
   const a = Number(m[2]);
@@ -96,7 +96,10 @@ export function manifestoDoBey(id: string): ManifestoDoBey {
     entrada[c] = { yMinMm: limites(tri).min[1], mapa: decodificarPerfil(perfilDaMalha(tri)) };
   });
   const sob = medidaDoBey(texto, id, 'clearWheelSobARoda', true); // claude---(integra-stl) core de roda 4D sob o frame
-  const mm = pilhaPorAssento(medidaDoBey(texto, id)! * 1000, entrada, undefined, sob === null ? undefined : sob * 1000);
+  const sobTrack = medidaDoBey(texto, id, 'trackSobARoda', true), sobFace = medidaDoBey(texto, id, 'faceSobARoda', true); // claude---(integra-assets)
+  const mm = pilhaPorAssento(medidaDoBey(texto, id)! * 1000, entrada, undefined, sob === null ? undefined : sob * 1000, {
+    ...(sobTrack === null ? {} : { track: sobTrack * 1000 }), ...(sobFace === null ? {} : { face: sobFace * 1000 }),
+  });
   return {
     bey: id,
     pecas: categorias.map((c, i) => ({

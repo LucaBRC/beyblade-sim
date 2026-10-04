@@ -3,7 +3,7 @@
 // (sem three, testado sem tela). Diferente do pool.ts antigo, cada partícula diz a FORMA com que é desenhada (sprites.ts)
 // e a CURVA de opacidade; o tamanho anda de tam0 a tam1 com saída suave (anel que abre rápido e assenta).
 
-export const FORMA = { disco: 0, risco: 1, anel: 2, estrela: 3, lasca: 4 } as const;
+export const FORMA = { disco: 0, risco: 1, anel: 2, estrela: 3, lasca: 4, crescente: 5, nucleo: 6 /* claude---(vfx-astra) */ } as const;
 export type Forma = (typeof FORMA)[keyof typeof FORMA];
 /** linear: some aos poucos · estalo: cai rápido ((1−t)³) · fumaca: entra e sai suave · cel: cheia até 75% e corta */
 export const CURVA = { linear: 0, estalo: 1, fumaca: 2, cel: 3 } as const;

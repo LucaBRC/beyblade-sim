@@ -64,6 +64,9 @@ export interface Bey {
   readonly alturaDaRoda: Valor;
   /** claude---(integra-stl) roda 4D com o core no lugar da clear wheel (L-Drago Destroy): o fundo do core fica tanto abaixo do da roda */
   readonly clearWheelSobARoda?: Valor;
+  /** claude---(integra-assets) idem para o track e a face (roda 4D de cubo fechado: o assento por varredura não acha a montagem) */
+  readonly trackSobARoda?: Valor;
+  readonly faceSobARoda?: Valor;
   /** claude---(sistema-4d) modos escolhidos antes do lançamento (4D, dual-spin); o primeiro é o padrão */
   readonly modos?: readonly ModoBey[];
 }
@@ -81,6 +84,9 @@ export interface ModoBey {
   readonly frameLivre?: Valor;
   /** claude---(integra-stl) frame girado no eixo (L-Drago Destroy no Absorção), rad no sentido de θ do contorno; múltiplo de 2π/n */
   readonly giroDaRoda?: Valor;
+  /** claude---(modos-assets) frame em outra pose (virado, girado sobre o core, trocado): a malha da roda neste modo, id de data/geometria.
+   *  A massa e a pilha (clear wheel e face sobre o core) são as da peça; inércia, contorno e raio vêm desta malha. */
+  readonly geometriaDaRoda?: string;
 }
 
 /** Tornado Ridge: crista anelar em ressalto, subida curta por dentro e descida longa por fora (ver crista.ts). */
@@ -96,6 +102,16 @@ export interface Crista {
   readonly flancoFora: Faixa;
 }
 
+/** claude---(bacia-bb10) rebaixo central de revolução, somado ao mapa gerado (ver bacia.ts) */
+export interface Bacia {
+  /** raio do disco plano do mapa gerado, onde a rampa existente começa, m */
+  readonly raioDisco: Medida;
+  /** raio onde o rebaixo acaba, m */
+  readonly raio: Faixa;
+  /** quanto o centro desce, m */
+  readonly profundidade: Faixa;
+}
+
 export interface Estadio {
   readonly id: string;
   readonly nome: string;
@@ -103,11 +119,14 @@ export interface Estadio {
   readonly alturas: string;
   /** fator aplicado à grade (passo, origem e alturas), adimensional */
   readonly escala: Medida;
+  /** claude---(estadios-ajuste) fator só das alturas (multiplica depois da `escala`), adimensional, padrão 1: deixa a rampa mais íngreme sem mexer no diâmetro */
+  readonly escalaAltura?: Medida;
   // claude---(estadio-real) o raio de fora não é mais fixo: vem da parede medida no mapa de altura + esta margem
   /** distância além da face de fora da parede em que o centro do bey conta como fora, m (em mm reais; cresce com a escala) */
   readonly margemFora: Faixa;
   /** claude---(estadio-real) relevo que o mapa gerado não traz (Tornado Ridge); somado na compilação */
   readonly crista?: Crista;
+  readonly bacia?: Bacia; // claude---(bacia-bb10)
   // claude---(arena-contato) atrito e quique do contorno do bey contra a superfície do estádio, por material
   readonly contato: Readonly<Record<Material, ParMaterial>>;
 }

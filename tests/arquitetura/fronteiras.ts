@@ -23,8 +23,8 @@ export const REGRAS: Regra[] = [
     porque: 'transforma dados em BeySpec, materiais, arena e regras arcade; do sim só conhece os contratos' },
   { bloco: 'tools', pasta: 'src/tools/', pode: ['src/'], pacotes: ['node:'],
     porque: 'ferramentas usam todos os blocos; nenhum bloco usa as ferramentas' },
-  { bloco: 'visao', pasta: 'src/tools/visao/', pode: ['src/'], pacotes: ['three', 'tweakpane'], // claude---(painel)
-    porque: 'roda no navegador: three sim, node: não; tweakpane (MIT) é o painel F1 de parâmetros' },
+  { bloco: 'visao', pasta: 'src/tools/visao/', pode: ['src/'], pacotes: ['three', 'tweakpane', 'three.quarks'], // claude---(painel) claude---(vfx-quarks)
+    porque: 'roda no navegador: three sim, node: não; tweakpane (MIT) é o painel F1 de parâmetros; three.quarks (MIT) é o look "Partículas (quarks)" da tecla V' },
   // claude---(contratos-1b)
   { bloco: 'determinismo', pasta: 'src/tools/determinismo/', pode: ['src/'], pacotes: [],
     porque: 'roda no navegador: sem node:; lê tests/replays/*.json por import.meta.glob (não é import)' },

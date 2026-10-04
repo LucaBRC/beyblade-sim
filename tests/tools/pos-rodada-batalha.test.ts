@@ -12,9 +12,14 @@ import type { NucleoVfx } from '../../src/tools/visao/vfx/nucleo.ts';
 const dados = await carregarDadosNode();
 const ctx = criarContexto(dados);
 const semMesa: Contexto = { ...ctx, mesa: null };
-const ids = [...dados.beys.keys()].sort();
-const [A, B] = [ids[0]!, ids[1]!];
-const RING_OUT = 2, SLEEP_OUT = 3;
+// claude---(integra-assets) o par é fixo (os dois primeiros beys do catálogo antes da integração dos assets do dono): os novos ordenam antes e trocariam o par
+const [A, B] = ['big-bang-pegasis-f-d', 'burn-fireblaze-135ms'];
+// claude---(firmeza-cone) com a bacia do BB-10, o modo Arcade e a firmeza no excesso, as sementes do par padrão mudaram de
+// desfecho: a 2 é ring-out (o perdedor dorme na mesa) e a 1 é sleep-out com o vencedor girando (achadas varrendo 1–40)
+// claude---(firmeza-eixo) com o amortecedor do eixo e os atributos na batalha ao vivo, a 2 virou sleep-out; varrendo 1–90, os
+// ring-outs são 38 e 52 (o par é stamina × ataque: quase tudo acaba em sleep-out). A 38 registra ring-out mas o perdedor
+// termina a 6 mm do centro: achado anotado, fica a 52
+const RING_OUT = 52, SLEEP_OUT = 1;
 
 function ateOFim(c: Contexto, semente: number): Rodada {
   const r = novaRodada(c, A, B, semente);

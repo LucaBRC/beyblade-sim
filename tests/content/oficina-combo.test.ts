@@ -1,0 +1,158 @@
+// claude---(oficina-logica)
+// Oficina de combos (lógica): os 46 beys de fábrica remontados pelas peças dão a mesma spec e os mesmos atributos (bit a bit),
+// e combos trocados validam ou recusam com erro legível.
+import { beforeAll, describe, expect, it } from 'vitest';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { Dados } from '../../src/content/carregar.ts';
+import { atributosEfetivos } from '../../src/content/atributos-rodada.ts';
+import { compilarBey } from '../../src/content/compilar-bey.ts';
+import { hRPelaFolga, montarCombo } from '../../src/content/oficina-combo.ts';
+import { beysDaRoda, rodasDe4D } from '../../src/content/oficina-encaixe.ts';
+import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+
+const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
+let dados: Dados;
+beforeAll(async () => {
+  dados = await carregarDadosNode(raiz);
+  expect(dados.erros).toEqual([]);
+});
+
+describe('oficina: os beys de fábrica remontados pelas peças', () => {
+  it('são 46 e as peças de cada um são únicas (o combo achava o bey certo)', () => {
+    expect(dados.beys.size).toBe(46);
+    const chaves = new Set([...dados.beys.values()].map((b) => JSON.stringify(b.pecas)));
+    expect(chaves.size).toBe(46);
+  });
+
+  it('spec e atributos idênticos, bit a bit, em todo modo de todo bey', () => {
+    let casos = 0;
+    for (const bey of dados.beys.values()) {
+      for (const modo of bey.modos?.map((m) => m.id) ?? [undefined]) {
+        const r = montarCombo(dados, bey.pecas, modo === undefined ? {} : { modo });
+        expect(r.ok, `${bey.id} ${modo}: ${r.ok ? '' : r.erros.join('; ')}`).toBe(true);
+        if (!r.ok) continue;
+        expect(r.avisos, `${bey.id} ${modo}`).toEqual([]);
+        expect(r.spec, `${bey.id} ${modo}`).toStrictEqual(compilarBey(bey.id, dados, modo));
+        expect(r.atributos, `${bey.id} ${modo}`).toStrictEqual(atributosEfetivos(dados, bey.id, modo));
+        expect(r.bey.sentido).toBe(bey.sentido);
+        casos++;
+      }
+    }
+    expect(casos).toBeGreaterThanOrEqual(46);
+  });
+
+  it('com outro id e sem ser o bey de fábrica, o hR e os modos vêm do doador e a spec só muda no id e no nome', () => {
+    for (const bey of dados.beys.values()) {
+      const r = montarCombo(dados, bey.pecas, { id: 'outro', nome: 'Outro' });
+      expect(r.ok, bey.id).toBe(true);
+      if (!r.ok) continue;
+      expect(r.spec, bey.id).toStrictEqual({ ...compilarBey(bey.id, dados), id: 'outro', nome: 'Outro' });
+    }
+  });
+
+  it('todo bey com a mesma roda gira para o mesmo lado (o sentido do combo vem da roda)', () => {
+    for (const b of dados.beys.values()) {
+      for (const outro of beysDaRoda(dados, b.pecas.metalWheel)) expect(outro.sentido, `${b.id} × ${outro.id}`).toBe(b.sentido);
+    }
+  });
+
+  it('o hR estimado pela folga ponta × track erra, nos 41 beys com track, uma mediana < 0,6 mm e no máximo 3,5 mm', () => {
+    const erros = [...dados.beys.values()].filter((b) => b.pecas.track !== undefined)
+      .map((b) => Math.abs(hRPelaFolga(dados, b.pecas) - compilarBey(b.id, dados).roda.alturaBase) * 1000).sort((a, b) => a - b);
+    expect(erros.length).toBe(41);
+    expect(erros[20]!).toBeLessThan(0.6);
+    expect(erros[40]!).toBeLessThan(3.5);
+  });
+
+  it('as rodas 4D de fábrica são as das 5 pontas de fundo 4D', () => {
+    expect([...rodasDe4D(dados)].sort()).toEqual(['cosmic', 'diablo', 'l-drago-destroy', 'phantom', 'variares-frame']);
+  });
+});
+
+describe('oficina: cinco combos trocados', () => {
+  const comum = { face: 'pegasus', clearWheel: 'pegasus', metalWheel: 'storm' };
+
+  it('1. Storm com track 105 e a ponta WD do Earth Eagle: aceita, hR estimado, massa pelas peças', () => {
+    const r = montarCombo(dados, { ...comum, track: '105', tip: 'wd' });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    const massa = dados.faces.get('pegasus')!.massa.si + dados.clearWheels.get('pegasus')!.massa.si
+      + dados.metalWheels.get('storm')!.massa.si + dados.tracks.get('105')!.massa.si + dados.tips.get('wd')!.massa.si;
+    expect(r.resumo.massa).toBeCloseTo(massa, 12);
+    expect(r.spec.ponta.forma).not.toBe(compilarBey('storm-pegasus-105rf', dados).ponta.forma);
+    expect(r.resumo.alturaDaRoda).toBeGreaterThan(0.012);
+    expect(r.resumo.alturaDaRoda).toBeLessThan(0.018);
+    expect(r.resumo.alturaTotal).toBeGreaterThan(r.resumo.alturaDaRoda);
+    expect(r.avisos.join()).toMatch(/alturaDaRoda estimada/);
+    expect(r.atributos.atk).toBeGreaterThan(0);
+  });
+
+  it('2. face do Libra e clear wheel do Lyre numa Rock com track 145 e ponta WB: aceita, sentido da Rock', () => {
+    const r = montarCombo(dados, { face: 'libra', clearWheel: 'lyre', metalWheel: 'rock', track: '145', tip: 'wb' });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.spec.sentido).toBe(dados.beys.get('rock-leone-145wb')!.sentido === 'direita' ? 1 : -1);
+    expect(r.avisos).toEqual([]); // fundo e roda de fábrica (Rock Leone): hR do STL
+    expect(r.resumo.alturaDaRoda).toBe(compilarBey('rock-leone-145wb', dados).roda.alturaBase);
+  });
+
+  it('3. fundo 4D (X:D) com track por cima: recusa, dizendo qual peça sai', () => {
+    const r = montarCombo(dados, { ...comum, track: '105', tip: 'x-d' });
+    expect(r.ok).toBe(false);
+    if (r.ok) return;
+    expect(r.erros).toEqual([expect.stringMatching(/^track: a ponta 'x-d' é um fundo 4D \(inclui o track\): tire o track/)]);
+  });
+
+  it('4. ponta comum (RF) sem track, e ids que não existem ou de outra categoria: recusa, todos os erros juntos', () => {
+    const sem = montarCombo(dados, { ...comum, tip: 'rf' });
+    expect(sem.ok).toBe(false);
+    if (!sem.ok) expect(sem.erros).toEqual([expect.stringMatching(/^track: sem track, a ponta 'rf' precisa ser um fundo 4D/)]);
+    const ruim = montarCombo(dados, { face: 'nao-existe', clearWheel: 'pegasus', metalWheel: 'rf', track: '105', tip: 'storm' });
+    expect(ruim.ok).toBe(false);
+    if (!ruim.ok) expect(ruim.erros).toEqual([
+      "face: peça 'nao-existe' não existe", "metal wheel: peça 'rf' não existe", "ponta: peça 'storm' não existe",
+    ]);
+  });
+
+  it('5. roda 4D de cubo fechado (L-Drago Destroy) com outra clear wheel: recusa, e com a dele e a ponta F:S, aceita', () => {
+    const f = dados.beys.get('l-drago-destroy-f-s')!;
+    const r = montarCombo(dados, { ...f.pecas, clearWheel: 'pegasus-iii' });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.erros).toEqual([expect.stringMatching(/cubo fechado.*clearWheel só tem a medida do STL com 'l-drago-destroy' \(pedido: 'pegasus-iii'\)/)]);
+    // a face troca livre (o STL fixa só o core e o resto)
+    const ok = montarCombo(dados, { ...f.pecas, face: 'pegasus-iii' });
+    expect(ok.ok, ok.ok ? '' : ok.erros.join('; ')).toBe(true);
+  });
+
+  it('4D × 4D: roda Diablo no F:D aceita, hR estimado pelo cubo, e os modos da ponta X:D saem (a F:D não tem a variante)', () => {
+    const r = montarCombo(dados, { face: 'nemesis', clearWheel: 'nemesis', metalWheel: 'diablo', tip: 'f-d' });
+    expect(r.ok, r.ok ? '' : r.erros.join('; ')).toBe(true);
+    if (!r.ok) return;
+    expect(r.avisos.join('\n')).toMatch(/alturaDaRoda estimada pelo cubo/);
+    expect(r.avisos.join('\n')).toMatch(/modo 'ataque-s' descartado.*variante 's'/);
+    expect(r.bey.modos?.map((m) => m.id)).toEqual(['ataque-xf']);
+  });
+
+  it('sistema: roda 4D com ponta comum e Hybrid com clear wheel comum avisam; com `sistemaEstrito` recusam', () => {
+    const quatro = { face: 'nemesis', clearWheel: 'nemesis', metalWheel: 'diablo', track: '105', tip: 'rf' };
+    const a = montarCombo(dados, quatro);
+    expect(a.ok, a.ok ? '' : a.erros.join('; ')).toBe(true);
+    if (a.ok) expect(a.avisos.join('\n')).toMatch(/roda 'diablo' é 4D/);
+    const e = montarCombo(dados, quatro, { sistemaEstrito: true });
+    expect(e.ok).toBe(false);
+    const hib = { face: 'pegasus', clearWheel: 'pegasus', metalWheel: 'mercury', track: '85', tip: 'xf' };
+    const h = montarCombo(dados, hib);
+    expect(h.ok, h.ok ? '' : h.erros.join('; ')).toBe(true);
+    if (h.ok) expect(h.avisos.join('\n')).toMatch(/Hybrid Wheel System/);
+    expect(montarCombo(dados, hib, { sistemaEstrito: true }).ok).toBe(false);
+  });
+
+  it('modo que o combo não tem vira erro legível, e a entrada não é mexida', () => {
+    const antes = dados.beys.size;
+    const r = montarCombo(dados, dados.beys.get('storm-pegasus-105rf')!.pecas, { modo: 'xis' });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.erros[0]).toMatch(/modo 'xis' não existe/);
+    expect(dados.beys.size).toBe(antes);
+  });
+});

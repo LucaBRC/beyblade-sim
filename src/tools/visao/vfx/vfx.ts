@@ -37,18 +37,18 @@ export interface OpcoesVfx {
 export class Vfx {
   readonly nucleo: NucleoVfx;
   readonly rastros: Rastro[];
-  look = 0;
+  look = LOOKS.length; // claude---(impacto-arena) padrão: a 1ª direção, impacto (arena); V passa pelas outras e pelos 3 looks antigos
   qualidade = 0;
   nivelTeste: Nivel = 0;
   fonte: FonteRastro = 'cm'; // claude---(rastro-visao)
   private readonly o: OpcoesVfx;
   private readonly camadas: CamadaInstanciada[];
-  private readonly palco: Palco;
+  readonly palco: Palco; // claude---(impacto-arena) o impacto mexe nas luzes
   private readonly pos: PosProcesso;
   private readonly tela = new Sobreposicao();
   private readonly tremor = new Tremor();
   private readonly auras: Aura[]; // claude---(vfx-gemini)
-  private readonly ponte: PonteDirecoes; // claude---(vfx-opus)
+  readonly ponte: PonteDirecoes; // claude---(vfx-astra) apresentação compartilha o coordenador do look
   private readonly ponto = new THREE.Vector3();
   private readonly aplicado = new THREE.Vector3();
   private ultimoTickRastro = 0;
@@ -93,13 +93,13 @@ export class Vfx {
     });
   }
 
-  /** claude---(vfx-opus) o look atual: um dos 3 antigos ou o de uma direção de arte (o índice passa de LOOKS.length) */
-  private lookAtual(): Look { const d = DIRECOES[this.look - LOOKS.length]; return d ? lookDe(d) : LOOKS[this.look]!; }
+  lookAtual(): Look { const d = DIRECOES[this.look - LOOKS.length]; return d ? lookDe(d) : LOOKS[this.look]!; } // claude---(vfx-gemini-a)
 
   private aplicarLook(): void {
     const l = this.lookAtual(), q = QUALIDADES[this.qualidade]!, d = this.ponte.ativar(this.look); // claude---(vfx-opus)
     this.nucleo.definirLook(d ? 0 : this.look);
-    this.rastros.forEach((r) => { r.linha.visible = !d; });
+    if (d?.sigla === 'M') { for (const c of Object.values(this.nucleo.camadas)) c.limpar(); this.tremor.limpar(); this.tela.limpar(); limparSinais(this.nucleo.sinais); } // claude---(vfx-astra)
+    this.rastros.forEach((r) => { r.linha.visible = !d; }); // claude---(impacto-arena) o impacto também esconde o rastro de linha (depuração: T troca a fonte)
     this.palco.aplicar(l);
     this.pos.configurar(q.bloom ? l.bloom : null);
   }
@@ -126,7 +126,7 @@ export class Vfx {
   }
 
   /** Depois de `ciclo.quadro`: escreve as camadas, os rastros de linha, o tremor, as luzes e a tela. */
-  aposCiclo(dtReal: number): void {
+  aposCiclo(dtReal: number, pausado = false): void { // claude---(vfx-astra)
     const n = this.nucleo, s = n.sinais, ch = this.contexto?.chao;
     const altura = (x: number, z: number): number => (ch ? ch.altura(x, z) : 0); // claude---(rastro-visao)
     for (let t = this.ultimoTickRastro + 1; t <= n.tickRender; t++) {
@@ -138,7 +138,7 @@ export class Vfx {
     }
     this.ultimoTickRastro = Math.max(this.ultimoTickRastro, n.tickRender);
     for (const c of this.camadas) c.escrever();
-    const tremorDirecao = this.ponte.quadro(this.o.camera, window.innerHeight); // claude---(vfx-opus)
+    const tremorDirecao = this.ponte.quadro(this.o.camera, window.innerHeight, pausado ? 0 : dtReal); // claude---(vfx-astra)
     if (s.tremor > 0 || tremorDirecao > 0) this.tremor.adicionar(Math.max(s.tremor, tremorDirecao));
     if (s.luz > 0) this.palco.acender(s.luz, s.lx, s.ly, s.lz);
     if (s.clarao > 0 || s.anime > 0) {
@@ -194,6 +194,6 @@ export class Vfx {
       `próximo impacto de teste (I): ${NIVEIS[this.nivelTeste]}${this.nucleo.relogio.congelado > 0 ? ' · HITSTOP' : atraso > 0.001 ? ` · render ${(atraso * 1000).toFixed(0)} ms atrás` : ''}`;
   }
 
-  /** Marca dos choques de depuração no tempo do render (choques.ts). */
-  get tRender(): number { return this.nucleo.relogio.tRender; }
+  /** Marca dos choques de depuração no tempo do render (depuracao.ts). */
+  get tRender(): number { return this.nucleo.relogio.tRender; } get lookNome(): string { return this.lookAtual().nome; } // claude---(vfx-gemini-b)
 }

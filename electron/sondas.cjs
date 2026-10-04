@@ -45,9 +45,10 @@ const seguranca = `(async () => {
   try { await fetch('https://example.org/'); } catch { redeBloqueada = true; }
   const janelaRemota = window.open('https://example.org/', 'remoto');
   const salvar = await fetch('/__painel/salvar', { method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ chave: 'teste', valor: 1 }) });
+    body: JSON.stringify({ chave: 'teste', valor: 'x' }) }); // claude---(salvar-exe) valor inválido: a rota existe mas NÃO grava no arquivo real do dono
+  const salvos = await fetch('/__painel/salvos');
   return { redeBloqueada, janelaRemotaBloqueada: janelaRemota === null,
-    salvarStatus: salvar.status, salvar: await salvar.json() };
+    salvarStatus: salvar.status, salvar: await salvar.json(), salvosStatus: salvos.status };
 })()`;
 
 module.exports = { batalha, hashes, canal, sons, seguranca };

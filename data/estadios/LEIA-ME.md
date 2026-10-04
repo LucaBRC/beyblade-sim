@@ -1,32 +1,42 @@
 <!-- claude---(arenas-codex) -->
 # Estádios
 
-`bb10.ts` usa uma grade gerada. Os `lab-*.ts` usam somente o esquema paramétrico existente:
+`bb10.ts` usa uma grade gerada. O `lab-padrao.ts` usa o esquema paramétrico:
 perfil radial, cristas com entalhes e parede circular com aberturas e blocos.
 O Node descobre `data/**/*.ts`; o navegador usa o mesmo padrão via Vite. A rota `lab-*`
 preenche `dados.laboratorios` automaticamente, sem lista explícita.
 
-## Arenas de laboratório
+## Arena de laboratório
 
-Valores abaixo são os meios das faixas de design, antes de tuning; comprimentos em mm.
-As referências reais e suas URLs estão no topo de cada arquivo. São inspirações, não réplicas medidas.
+Só o `lab-padrao` ficou no jogo (pedido do dono, 04-10-2026: "deixa só o padrão"). Os cinco laboratórios de variedade
+(`lab-ataque`, `lab-blocos`, `lab-compacta`, `lab-crista-dupla`, `lab-stamina`) foram apagados: nenhuma ferramenta, bancada
+ou teste os usava além dos testes de variedade, que saíram junto. Estão no histórico do git (commit anterior a esta trilha).
+Valores do padrão, antes de tuning; comprimentos em mm. As referências estão no topo do arquivo.
 
-| Id / arquivo | Nome | Inspiração | Raio do piso | Perfil | Cristas | Parede / saídas / blocos |
-|---|---|---|---|---|---|---|
-| `lab-padrao` | Laboratório (padrão) | Referência visual do dono | 300 | Disco, 3° | Um anel, um entalhe | Vertical, 45; 3 × 16°; 6 blocos de 70 |
-| `lab-ataque` | Ataque aberto | Beystadium Attack Type (BB-10 / conjunto BB-09) | 220 | Disco, 4° | Um anel baixo | Vertical, 20; 3 × 40°; sem blocos |
-| `lab-stamina` | Stamina fechado | Beystadium Stamina Type (BB-18) | 165 | Tigela, 14° | Nenhuma | Vertical, 60; sem saídas nem blocos |
-| `lab-crista-dupla` | Crista dupla | Super Control Beyblade Stadium | 190 | Disco, 6° | Dois anéis; entalhe no interno | 80°, 30; 3 × 22°; sem blocos |
-| `lab-blocos` | Seis blocos | Beystadium Balance Type (BB-14) | 180 | Disco, 5° | Um patamar em degrau, um entalhe | 75°, 24; 6 × 18°; 6 blocos de 45 |
-| `lab-compacta` | Combate compacto | Beystadium Super Attack Type (BB-41) | 115 | Tigela, 8° | Nenhuma | Vertical, 26; 3 × 30°; sem blocos |
+| Id / arquivo | Nome | Raio do piso | Perfil | Cristas | Parede / saídas / blocos |
+|---|---|---|---|---|---|
+| `lab-padrao` | Laboratório (padrão) | 300 | Disco, 3° | Um anel, um entalhe | Vertical, 45; 3 × 16°; 6 blocos de 70 |
 
-O anel interno de `lab-crista-dupla` e a distribuição em seis setores de `lab-blocos` são adaptações
-de design. O piso e as paredes continuam radiais: não há polígono, bolsão ou mecanismo móvel.
-Sem saídas significa parede contínua; não impede um bey de saltar sobre ela.
+O piso e as paredes são radiais: não há polígono, bolsão ou mecanismo móvel.
+
+## Estádios de grade do acervo: tamanho e inclinação
+
+`estadio-ikpoo-modular` e `estadio-cardavid3234` vêm do STL do dono em mm reais (Ø interno ~309 e ~324 mm). A pedido dele
+("são muito pequenos", "mais inclinados"), cada um tem dois fatores no contrato do estádio:
+`escala` (igual em x, z e altura: o diâmetro) e `escalaAltura` (opcional, adimensional, padrão 1: multiplica só as alturas,
+depois da `escala`: a rampa). A margem de fora e o raio de fora crescem com a `escala`. Medido no mapa compilado
+(`node src/tools/diag/rampa-estadios.ts`; duelos: `node src/tools/diag/duelos-estadios.ts`):
+
+| Estádio | escala | escalaAltura | Ø interno | rampa do piso (centro → degrau) |
+|---|---|---|---|---|
+| ikpoo | 1 → 1,85 | 1 → 1,8 | 308 → 571 mm | 6,2° → 11,1° |
+| cardavid | 1 → 1,8 | 1 → 1,25 | 324 → 583 mm | 12,0° → 14,9° |
+
+A parede e o degrau sobem junto com o fator vertical (a parede do ikpoo fica com ~130 mm acima do patamar).
 
 ## Materiais e limite externo
 
-Todas as arenas importam o mesmo `plastico`, exportado por `lab-padrao.ts`, para piso e parede.
+Os estádios de laboratório importam o mesmo `plastico`, exportado por `lab-padrao.ts`, para piso e parede.
 Essa reutilização preserva os valores do laboratório original e seu replay. Um módulo auxiliar `.ts`
 nesta pasta também seria descoberto e exigiria uma nova exceção no carregador; por isso o objeto
 compartilhado permanece no módulo de estádio existente.
@@ -36,8 +46,7 @@ O limite `arena.raioFora` cobre o topo do segmento mais alto (inclusive bloco):
 Para a parede vertical, é apenas `raioPiso + espessura`.
 
 Para criar outra arena, use `estadioLab`, faixas com fonte e um id igual ao nome do arquivo.
-Rode os testes de conteúdo e regenere o catálogo. A seleção na visão ainda usa os ids fixos
-descritos em `src/tools/visao/LEIA-ME.md`; este passo adiciona somente dados.
+Rode os testes de conteúdo e regenere o catálogo.
 
 <!-- claude---(estadio-arena) -->
 ## Arena (beyblade-arena)

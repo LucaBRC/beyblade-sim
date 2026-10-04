@@ -27,7 +27,7 @@
     "sfx:gerar": "node src/tools/sfx-propostas/gerar-final.ts",
     "sfx:propostas": "node src/tools/sfx-propostas/gerar.ts",
     "pipeline:geometria": "node pipeline/medir-malhas.ts",
-    "pipeline:estadio": "node pipeline/gerar-estadio.ts",
+    "pipeline:estadio": "node pipeline/gerar-estadio.ts && node pipeline/estadios-acervo.ts",
     "pipeline:contornos": "node pipeline/medir-contornos.ts",
     "pipeline:modelos": "node pipeline/gerar-modelos.ts",
     "bench": "node src/tools/bancada/bench.ts",
@@ -39,11 +39,21 @@
     "oraculo": "node src/tools/oraculo/comparar.ts",
     "diag:coice": "node src/tools/coice/coice.ts",
     "catalogo": "node src/tools/catalogo/gerar-catalogo.ts",
+    "ajustes:importar": "node src/tools/painel/importar-ajustes.ts",
     "vfx:impactos": "node src/tools/diag/impactos-vfx.ts",
-    "vfx:impactos-arcade": "node src/tools/diag/impactos-arcade.ts"
+    "vfx:impactos-arcade": "node src/tools/diag/impactos-arcade.ts",
+    "arcade:duracao": "node src/tools/diag/arcade-regras/duracao.ts",
+    "arcade:elenco": "node src/tools/diag/arcade-regras/elenco.ts",
+    "arcade:ancoras": "node src/tools/diag/arcade-regras/ancoras.ts",
+    "diag:giro-canais": "node src/tools/diag/giro-canais/medir.ts",
+    "diag:fins": "node src/tools/diag/fins/fins.ts",
+    "diag:fins:relatorio": "node src/tools/diag/fins/juntar.ts",
+    "diag:ima-centro": "node src/tools/diag/ima-centro/medir.ts",
+    "diag:teto-primeiro": "node src/tools/diag/teto-primeiro/medir.ts"
   },
   "dependencies": {
     "three": "^0.186.1",
+    "three.quarks": "^0.17.1",
     "tweakpane": "^4.0.5",
     "zod": "^4.6.5"
   },

@@ -44,7 +44,40 @@ export interface ComandoImpulso {
   readonly custoGiro: number;
 }
 
-export type Comando = ComandoLancar | ComandoImpulso;
+// claude---(controles-manuais) o golpe manual do modo Arcade: abre uma janela por corpo com multiplicadores (os números já
+// resolvidos vão no comando, então o replay não depende de data/controles.ts). O empurrão e o custo de giro do golpe vão num
+// ComandoImpulso do mesmo tick. Onde a janela age: src/sim/arcade-golpes.ts.
+export type NomeGolpe = 'investida' | 'bloqueio' | 'desvio';
+
+export interface ComandoGolpe {
+  readonly tick: number;
+  readonly tipo: 'golpe';
+  readonly corpo: number;
+  readonly golpe: NomeGolpe;
+  /** ticks de janela */
+  readonly duracao: number;
+  /** multiplicam o ATK e a DEF do corpo no dano do choque (1 = neutro) */
+  readonly ataque: number;
+  readonly defesa: number;
+  /** multiplica o Δv horizontal que o choque dá ao corpo (o "coice"; 1 = a física) */
+  readonly coice: number;
+  /** multiplica o limite do atrito de translação da ponta (1 = a física) */
+  readonly atrito: number;
+  /** multiplica a fração do giro tirado pela ponta que fica (1 = a física; 0,5 = a ponta gasta metade) */
+  readonly giroPonta: number;
+  /** fração do dano absorvido (antes da defesa do golpe) devolvida ao agressor; 0 = não devolve */
+  readonly devolve: number;
+  /** ticks, do começo da janela, em que a devolução vale × perfeitoMult (o bloqueio perfeito) */
+  readonly perfeitoTicks: number;
+  readonly perfeitoMult: number;
+  /** a janela acaba quando a 1ª sequência de choque do corpo termina (a estocada da Investida) */
+  readonly ateContato: boolean;
+  /** claude---(golpes-patch) multiplica o teto de força do choque arcade nos pares deste corpo durante a janela (a estocada da Investida
+   *  passa do teto de 45 N); ausente = 1 */
+  readonly teto?: number;
+}
+
+export type Comando = ComandoLancar | ComandoImpulso | ComandoGolpe; // claude---(controles-manuais)
 
 export type MotivoParada = 'sem-giro' | 'tombou';
 

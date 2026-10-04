@@ -38,6 +38,19 @@ describe('compilarEstadio', () => {
     expect(base64Grade()).toHaveLength(24);
   });
 
+  // claude---(estadios-ajuste)
+  it('escalaAltura multiplica só as alturas, depois da escala; sem ela nada muda', () => {
+    const m = modulosMinimos();
+    const est = (m['/data/estadios/e1.ts'] as Mod).default as { escala: { fonte: object } };
+    m['/data/estadios/e1.ts'] = { default: { ...est, escala: { ...est.escala, si: 1.5 }, escalaAltura: { si: 2, fonte: est.escala.fonte } } };
+    const d = validarModulos(m);
+    expect(d.erros).toEqual([]);
+    const e = compilarEstadio('e1', d);
+    expect(e.passo).toBeCloseTo(0.015, 12);
+    expect(e.origem).toBeCloseTo(-0.015, 12);
+    expect(e.alturas[8]).toBeCloseTo(8 * 0.0005 * 1.5 * 2, 12);
+  });
+
   it('estádio inexistente lança', () => {
     const d = validarModulos(modulosMinimos());
     expect(() => compilarEstadio('x', d)).toThrow("estádio 'x'");

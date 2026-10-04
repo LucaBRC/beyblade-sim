@@ -5,11 +5,17 @@
 
 export const CANAL_ARCADE = 'beyblade-arcade';
 
+// claude---(preset-realista) o preset da batalha: o modo Arcade de hoje, o Realista (data/presets-arcade.ts) ou a física pura
+export const PRESETS = ['arcade', 'realista', 'pura'] as const;
+export type PresetBatalha = (typeof PRESETS)[number];
+export const ROTULOS_PRESET: Readonly<Record<PresetBatalha, string>> = { arcade: 'Arcade', realista: 'Realista', pura: 'Física pura' };
+export const ehPreset = (x: unknown): x is PresetBatalha => typeof x === 'string' && (PRESETS as readonly string[]).includes(x);
+
 export type Mensagem =
   /** janela → batalha: quero o estado atual (ao abrir) */
   | { tipo: 'pedir-estado' }
   /** batalha → janela: depois de cada lançamento, de salvar e quando pedem */
-  | { tipo: 'estado'; vermelho: string; azul: string; semente: number; valores: Record<string, number>; alterados: string[]; fisicaPura: boolean; fisicaPuraNaRodada: boolean; replay: boolean }
+  | { tipo: 'estado'; vermelho: string; azul: string; semente: number; valores: Record<string, number>; alterados: string[]; fisicaPura: boolean; fisicaPuraNaRodada: boolean; replay: boolean; preset?: PresetBatalha; presetNaRodada?: PresetBatalha; desligados?: string[] } // claude---(preset-realista) fisicaPura = (preset === 'pura') claude---(painel-j) desligados: as chaves que o preset ativo não tem (o slider fica desabilitado)
   /** janela → batalha: o dono arrastou um slider (só a chave mexida; vale na próxima rodada) */
   | { tipo: 'mudar'; chave: string; valor: number }
   | { tipo: 'relancar' }
@@ -17,6 +23,8 @@ export type Mensagem =
   /** janela → batalha: par novo; a batalha relança com ele */
   | { tipo: 'par'; vermelho: string; azul: string }
   | { tipo: 'fisica-pura'; ligada: boolean }
+  /** claude---(preset-realista) janela → batalha: o preset da próxima rodada */
+  | { tipo: 'preset'; preset: PresetBatalha }
   /** janela → batalha: salve os botões arcade alterados (a batalha faz o POST, uma chave por vez) */
   | { tipo: 'salvar' }
   /** batalha → janela: o que salvou ou o erro, uma linha por chave */
@@ -30,6 +38,7 @@ export const relancar = (): Mensagem => ({ tipo: 'relancar' });
 export const repetir = (): Mensagem => ({ tipo: 'repetir' });
 export const trocarPar = (vermelho: string, azul: string): Mensagem => ({ tipo: 'par', vermelho, azul });
 export const fisicaPura = (ligada: boolean): Mensagem => ({ tipo: 'fisica-pura', ligada });
+export const preset = (p: PresetBatalha): Mensagem => ({ tipo: 'preset', preset: p }); // claude---(preset-realista)
 export const salvar = (): Mensagem => ({ tipo: 'salvar' });
 export const salvou = (texto: string): Mensagem => ({ tipo: 'salvou', texto });
 export const estado = (e: Omit<Extract<Mensagem, { tipo: 'estado' }>, 'tipo'>): Mensagem => ({ tipo: 'estado', ...e });
@@ -62,6 +71,7 @@ export function lerMensagem(x: unknown): Mensagem | null {
       return ehTexto(x.vermelho) && ehTexto(x.azul) ? { tipo: 'par', vermelho: x.vermelho, azul: x.azul } : null;
     case 'fisica-pura':
       return ehBool(x.ligada) ? { tipo: 'fisica-pura', ligada: x.ligada } : null;
+    case 'preset': return ehPreset(x.preset) ? { tipo: 'preset', preset: x.preset } : null; // claude---(preset-realista)
     case 'salvou':
       return typeof x.texto === 'string' ? { tipo: 'salvou', texto: x.texto } : null;
     case 'estado': {
@@ -69,9 +79,13 @@ export function lerMensagem(x: unknown): Mensagem | null {
       const alterados = Array.isArray(x.alterados) && x.alterados.every(ehTexto) ? (x.alterados as string[]) : null;
       if (!ehTexto(x.vermelho) || !ehTexto(x.azul) || !ehNumero(x.semente) || !valores || !alterados) return null;
       if (!ehBool(x.fisicaPura) || !ehBool(x.fisicaPuraNaRodada) || !ehBool(x.replay)) return null;
+      if ((x.preset !== undefined && !ehPreset(x.preset)) || (x.presetNaRodada !== undefined && !ehPreset(x.presetNaRodada))) return null; // claude---(preset-realista)
+      const desligados = Array.isArray(x.desligados) && x.desligados.every(ehTexto) ? (x.desligados as string[]) : undefined; // claude---(painel-j) opcional
       return {
         tipo: 'estado', vermelho: x.vermelho, azul: x.azul, semente: x.semente, valores, alterados: [...alterados],
         fisicaPura: x.fisicaPura, fisicaPuraNaRodada: x.fisicaPuraNaRodada, replay: x.replay,
+        ...(ehPreset(x.preset) ? { preset: x.preset } : {}), ...(ehPreset(x.presetNaRodada) ? { presetNaRodada: x.presetNaRodada } : {}), // claude---(preset-realista)
+        ...(desligados ? { desligados: [...desligados] } : {}), // claude---(painel-j)
       };
     }
     default:

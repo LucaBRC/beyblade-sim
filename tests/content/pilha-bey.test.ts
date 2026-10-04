@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EROSAO_CELULAS, erodir, folgaMinima } from '../../src/core/assento.ts';
+import { resolver } from '../../src/content/carregar.ts'; // claude---(integra-assets)
 import type { Dados } from '../../src/content/carregar.ts';
 import { geometriasDoBey, mapaDaPeca, pilhaDoBey } from '../../src/content/pilha-bey.ts';
 import { RAIO_DA_BORDA_MM, fundoDaBorda } from '../../src/core/pilha-do-bey.ts'; // claude---(pilha-assento)
@@ -31,11 +32,11 @@ function folga(id: string, a: PecaDaPilha, b: PecaDaPilha, k: number): number {
  * que sobra. O cubo do X:D entra no core do Diablo e o pescoço da F:S no cubo do core do L-Drago (as malhas se sobrepõem no
  * encaixe), então a folga 0 poria a roda 1,9 e 2,1 mm acima da montagem.
  */
-const HR_DA_MONTAGEM: Record<string, number> = { 'diablo-nemesis-x-d': -1.89, 'l-drago-destroy-f-s': -2.13 };
+const HR_DA_MONTAGEM: Record<string, number> = { 'diablo-nemesis-x-d': -1.89, 'l-drago-destroy-f-s': -2.13, 'phantom-orion-b-d': 0.122, 'variares-d-d': -2.237 }; // claude---(integra-assets) Phantom: hR 17,039 (aproximação, ver o bey)
 
 describe('pilha por assento: beys reais', () => {
-  it('as 104 geometrias têm perfil gerado', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
-    expect(dados.geometrias.size).toBe(104);
+  it('as 193 geometrias têm perfil gerado', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
+    expect(dados.geometrias.size).toBe(193); // claude---(modos-assets) +6 rodas na pose do 2º modo
     for (const g of dados.geometrias.values()) expect(g.perfil, g.id).toBeDefined();
   });
 
@@ -68,15 +69,18 @@ describe('pilha por assento: beys reais', () => {
       const temTrack = dados.beys.get(id)!.pecas.track !== undefined;
       const montagem = HR_DA_MONTAGEM[id]; // claude---(integra-stl)
       if (montagem !== undefined) expect(folga(id, 'ponta', 'roda', EROSAO_CELULAS), id).toBeCloseTo(montagem, 2);
-      else expect(folga(id, temTrack ? 'track' : 'ponta', 'roda', EROSAO_CELULAS), id).toBeCloseTo(0, temTrack ? 6 : 2);
+      else if (!dados.beys.get(id)!.trackSobARoda) expect(folga(id, temTrack ? 'track' : 'ponta', 'roda', EROSAO_CELULAS), id).toBeCloseTo(0, temTrack ? 6 : 2); // claude---(integra-assets)
       // claude---(integra-stl) o core de roda 4D fica sob o frame, na posição da montagem (clearWheelSobARoda)
-      const sob = dados.beys.get(id)!.clearWheelSobARoda;
-      if (sob) {
-        const { geos } = geometriasDoBey(id, dados), dy = pilhaDoBey(id, dados);
-        expect((geos.roda.yMin + dy.roda - geos.clearWheel.yMin - dy.clearWheel) * 1000, id).toBeCloseTo(1.823, 6);
-      } else expect(folga(id, 'roda', 'clearWheel', EROSAO_CELULAS), id).toBeCloseTo(0, 6);
-      const face = Math.min(folga(id, 'clearWheel', 'face', EROSAO_CELULAS), folga(id, 'roda', 'face', EROSAO_CELULAS));
-      expect(face, id).toBeCloseTo(0, 6);
+      // claude---(integra-assets) idem para o track e a face (trackSobARoda, faceSobARoda), com o valor da montagem de cada bey
+      const b = dados.beys.get(id)!, { geos } = geometriasDoBey(id, dados), dy = pilhaDoBey(id, dados);
+      const sobDe = (v: typeof b.clearWheelSobARoda) => (v ? resolver(v, `${id}.sob`, dados.tuning) * 1000 : undefined);
+      const sob = sobDe(b.clearWheelSobARoda), sobFace = sobDe(b.faceSobARoda), sobTrack = sobDe(b.trackSobARoda);
+      const fundoSob = (g: typeof geos.roda, d: number | undefined) => (geos.roda.yMin + dy.roda - g.yMin - (d as number)) * 1000;
+      if (sob !== undefined) expect(fundoSob(geos.clearWheel, dy.clearWheel), id).toBeCloseTo(sob, 6);
+      else expect(folga(id, 'roda', 'clearWheel', EROSAO_CELULAS), id).toBeCloseTo(0, 6);
+      if (sobFace !== undefined) expect(fundoSob(geos.face, dy.face), id).toBeCloseTo(sobFace, 6);
+      else expect(Math.min(folga(id, 'clearWheel', 'face', EROSAO_CELULAS), folga(id, 'roda', 'face', EROSAO_CELULAS)), id).toBeCloseTo(0, 6);
+      if (sobTrack !== undefined) expect(fundoSob(geos.track!, dy.track), id).toBeCloseTo(sobTrack, 6);
     }
   });
 

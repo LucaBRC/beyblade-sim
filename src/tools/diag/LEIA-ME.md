@@ -54,3 +54,28 @@ não valem como medida do passo real (medido numa árvore com só `.md` alterado
   a distribuição dos choques na batalha COM a camada arcade, pelo `novaRodada`/`avancar` da visão; um registro por choque (impulso livre e com teto)
   para juntar os lotes e fundir as rajadas. `folhas/`: Edge headless por CDP (`cdp.ts`; o Chromium do Playwright falha aqui), `capturar.ts` salva as
   folhas da demo das direções de VFX e `custo.ts` mede a GPU de cada direção (pega o cadeado da fila). Suba antes `npx vite --port 5182 --strictPort`.
+- <!-- claude---(impacto-arena) --> `impacto/`: `capturar.ts` grava quadros da batalha de verdade (glb, sim, look de impacto) num relógio virtual
+  (rAF e `performance.now` trocados: 60 fps exatos, quadro a quadro) e esconde os marcadores de contato; `custo.ts` mede a GPU do `Vfx.render`
+  alternando look antigo × impacto × impacto com impactos de teste, pela fila. Vite em `--port 5191 --strictPort`; Edge com perfil próprio
+  (`edge-impacto`: `folhas/cdp.ts` ganhou o parâmetro `perfil` e só fecha o Edge headless daquele perfil).
+
+
+<!-- claude---(controles-manuais) -->
+## investida-medida.ts
+Medida leve da Investida em fases: `node src/tools/diag/investida-medida.ts [--sementes 16] [--segundos 30] [--rival rock-leone-145wb] [--modo bot|sem] [--ajuste investida.impulso=0.5,...]`.
+Um bot do 1P (Storm Pegasus 105RF) investe quando a barra enche e o rival está no alcance; `--modo sem` é a mesma partida sem golpes. Imprime o J do choque na estocada
+(`impulso` com o teto de força do choque arcade e `impulsoLivre` sem ele), a aproximação na linha dos centros, a perda de giro do rival nos 0,1 s seguintes, quantas investidas
+acertam e a duração da partida. ~7 s por 2 duelos.
+- <!-- claude---(giro-ldrago) --> `giro-canais/` (`npm run medir -- diag:giro-canais -- --beys a,b --sementes 10 --segundos 8 [--metal]`): perda de giro de um bey SOZINHO no BB-10, em física pura e no Arcade, por canal (ponta, contorno no piso e no talude por material, ar, eixo, resíduo; a soma fecha em inicial − final). Usa o observador do giro com o contato que ele agora entrega (`ContatoGiro.k`, só leitura). Resultado do L-Drago: `docs/agentes/nuvem/giro-ldrago-resultado.md`.
+- <!-- claude---(diag-fins) --> `fins/` (`npm run medir -- diag:fins -- --estadio lab-padrao --confrontos 0-3 --sementes 50`, depois `npm run diag:fins:relatorio`):
+  por que cada partida acaba e de onde vem a perda de giro, nos 4 beys de referência (10 confrontos, lados alternados, `lab-padrao` e `bb10`), no preset Arcade
+  de hoje (`--fisica`: sem arcade, para comparar). Usa o observador do giro do sim (só lê). Cada comando cabe em 600 s: rode em fatias (`--confrontos a-b`,
+  `--de S --sementes N`); as fatias vão para `D:\beyblade\renders\diag-fins\partes\` com o carimbo do commit, e `juntar.ts` recusa fatias de commits
+  diferentes. Saída: `relatorio.md` (tabelas) e `dados.json`. Spec: `docs/superpowers/specs/2026-10-04-gameplay-v2-design.md` §3.1.
+
+<!-- claude---(ganho-giro) -->
+## ganho-giro/ (trilha `ganho-giro`)
+`node src/tools/diag/ganho-giro/energia.ts <vermelho> <azul> <semente> [--tuning k=v,...] [--rpm 4750] [--pontos] [--sem-devolucao] [--varrer N]`:
+roda a rodada da batalha arcade (`novaRodada`) e, por sequência de contato bey × bey, separa a variação da energia (translação + rotação) em
+solver puro, devolução do giro da batida, devolução da ponta e dano extra (`--varrer N` conta, em N sementes, os choques em que a energia subiu e
+o mecanismo: a = sinais mistos no mesmo corpo, b = transferência entre giros opostos, c = os dois só perdem giro). Só lê (ObservadorGiro). Leve.

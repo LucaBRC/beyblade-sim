@@ -10,3 +10,6 @@ __pycache__/
 public/modelos/
 # claude---(sfx-gemini) os wav e o manifesto são copiados do acervo, não versionados
 public/sfx/
+
+# claude---(nuvem) o .npmrc põe o cache em D:/beyblade/cache; no Linux da nuvem isso vira uma pasta "D:" dentro do repo
+D:/

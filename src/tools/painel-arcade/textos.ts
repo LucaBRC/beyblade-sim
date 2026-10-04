@@ -35,6 +35,20 @@ export const TEXTOS: Readonly<Record<string, Texto>> = {
     nome: 'Firmeza (bey em pé)',
     descricao: 'Quão rápido o bey endireita depois do lançamento, enquanto gira alto (some com o giro: no fim ele bamboleia como antes). 0 = a física: os 10° do lançamento ficam quase a batalha inteira. 0,5: 6° em 1 s. 1,5: 2° em 1 s. O preço: em pé, o bey não desenha a flor e a batalha para; com 1 ou mais os dois estacionam no centro.',
   },
+  'arcade.estabilidade.amortecimento': { // claude---(firmeza-eixo)
+    nome: 'Sem cambaleio (eixo firme)',
+    descricao: 'Quão rápido o eixo do bey acompanha o giro. Tira o cambaleio rápido da ponta plana (o eixo rodando em volta do giro, ~135 vezes por segundo). 0 = a física: os Pegasus cambaleiam 3–4°. 30: 0,3°. 100: 0,1°. Não muda o giro nem a inclinação média; a energia só cai.',
+  },
+  // claude---(cambaleio-folga) toggle em teste (04-10-2026)
+  'arcade.estabilidade.folga': {
+    nome: 'EM TESTE · Folga do "sem cambaleio" (°)',
+    descricao: 'Zona morta do eixo firme: abaixo deste ângulo de cambaleio ele não age; acima, corrige só o excesso. 0 = como hoje (apaga todo balanço, os beys ficam "duros"). 1° = tira o cambaleio grande (3–4° dos Pegasus) e deixa o balanço natural. Só vale com "Sem cambaleio" acima de 0.',
+  },
+  // claude---(atributos-tipo) toggle em teste (04-10-2026)
+  'arcade.atributos.formulaTipo': {
+    nome: 'EM TESTE · Atributos pelo tipo (0 = hoje, 1 = novo)',
+    descricao: 'Liga a fórmula nova de ATK/DEF/STA: a base vem do tipo oficial (ataque 1,30 de ATK, defesa 1,30 de DEF, stamina 1,30 de STA, equilíbrio 1,05 em tudo) e as peças variam ±0,20 em volta dela. 0 = a fórmula de hoje. Vale a partir da próxima rodada; a seleção mostra os números.',
+  },
   'arcade.ponta.tracao': {
     nome: 'Tração da ponta',
     descricao: 'Quanto a ponta agarra o chão para andar. 1 = a física. Medido: mais tração não acelerou nenhum bey (em pé, girando rápido, a ponta agarrando mais freia mais) e custa giro (Storm aos 10 s: 282 → 184 rad/s com 2).',
@@ -55,5 +69,8 @@ export const DICAS_BOTOES = {
   relancar: 'mesmos beys, semente nova',
   repetir: 'a mesma partida de novo, para comparar valores',
   salvar: 'grava os botões arcade em data/tuning/arcade.ts; vira o padrão do jogo',
-  fisicaPura: 'desliga a camada arcade (a física calibrada, como nos testes); clique de novo para religar',
+  // claude---(preset-realista) o seletor de 3 presets (tecla B na batalha alterna Arcade ↔ Realista)
+  arcade: 'o modo Arcade de hoje: os sliders desta janela, com dano, atração, HP e atributos',
+  realista: 'o arcade de antes do modo Arcade (commit f80447b): choque 75 N, giro 0,6, sem firmeza, sem dano, atração nem HP. Os sliders partem destes valores e valem por cima deles (data/presets-arcade.ts); os grupos que ele não tem ficam travados',
+  pura: 'desliga a camada arcade (a física calibrada, como nos testes)',
 } as const;

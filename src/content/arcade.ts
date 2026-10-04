@@ -3,8 +3,8 @@
 // compila os números para BeySpec, Arena e o giro do lançador (compilar-lancador.ts). Só tipo e esquema aqui,
 // para o carregar.ts importar sem ciclo.
 import { z } from 'zod';
-import type { Faixa, Valor } from './autoria.ts';
-import { esquemaFaixa, esquemaValor } from './esquemas.ts';
+import type { Faixa, Fonte, Valor } from './autoria.ts'; // claude---(preset-realista) Fonte
+import { esquemaFaixa, esquemaFonte, esquemaValor } from './esquemas.ts'; // claude---(preset-realista) esquemaFonte
 
 export interface Arcade {
   readonly lancador: {
@@ -17,7 +17,7 @@ export interface Arcade {
   };
   // claude---(arcade-choque) só a batalha aplica (compilar-arcade.ts); ausente = a física pura
   /** choque bey × bey: força normal máxima do par, N (src/sim/arcade.ts) */
-  readonly choque?: { readonly forca: Faixa };
+  readonly choque?: { readonly forca: Faixa; readonly soPrimeiro?: Faixa }; // claude---(teto-primeiro-choque) soPrimeiro;
   /** giro: multiplicador do arrasto do ar de cada bey, adimensional (1 = a física; menor = o giro dura mais) */
   readonly giro?: {
     readonly ar: Faixa;
@@ -25,20 +25,63 @@ export interface Arcade {
     readonly ponta?: Faixa;
     /** fração da perda de giro por batida bey × bey que fica */
     readonly pancada?: Faixa;
+    readonly conservar?: Faixa; // claude---(ganho-giro)
   };
   /** claude---(arcade-feel) estabilidade: taxa com que o L vai para a vertical no giro alto, 1/s (src/sim/arcade-estabilidade.ts) */
-  readonly estabilidade?: { readonly firmeza: Faixa };
+  readonly estabilidade?: { readonly firmeza: Faixa; readonly amortecimento?: Faixa; readonly folga?: Faixa }; // claude---(firmeza-eixo) amortecimento
   /** claude---(arcade-feel) ponta: multiplicador do atrito de translação da ponta no chão, adimensional */
   readonly ponta?: { readonly tracao: Faixa };
   /** claude---(arcade-feel) jogo: segundos de sim por segundo real na batalha, adimensional (não é física) */
   readonly jogo?: { readonly velocidade: Faixa };
+  // claude---(arcade-regras) o modo Arcade (spec 2026-10-03-modo-arcade-design.md); ausente = a física de antes
+  /** vida: divide a perda passiva (ar + ponta), adimensional */
+  readonly vida?: { readonly hp: Faixa };
+  /** dano extra do choque: rad/s por N·s, teto (fração do giro de lançamento), rampa (s) */
+  readonly dano?: { readonly escalaDano: Faixa; readonly tetoDano: Faixa; readonly rampa: Faixa };
+  /** atração entre os beys, N */
+  readonly atracao?: { readonly forca: Faixa };
+  /** claude---(ima-centro) ímã do centro: toggle 0/1, aceleração (m/s²), início (fração do raio), velocidade de referência (m/s) */
+  readonly imaCentro?: { readonly ligado: Faixa; readonly aceleracao: Faixa; readonly inicio: Faixa; readonly vReferencia: Faixa };
+  /** atributos ATK/DEF/STA das peças (src/content/atributos-arcade.ts) */
+  readonly atributos?: Readonly<Record<(typeof CAMPOS_ATRIBUTOS)[number], Valor>>;
 }
+
+/** claude---(arcade-regras) os campos do grupo `atributos` */
+export const CAMPOS_ATRIBUTOS = ['pisoAtributo', 'tetoAtributo', 'empurraoTipo', 'limiteMin', 'limiteMax', 'atkBase', 'atkTopo', 'defBase', 'defTopo',
+  'staBase', 'staTopo', 'pesoSmash', 'pesoRedonda', 'pesoForma', 'pesoBorracha',
+  // claude---(atributos-tipo) fórmula por tipo: toggle, amplitude, faixa, base por tipo (12) e âncoras congeladas (6)
+  'formulaTipo', 'amplitude', 'presaMin', 'presaMax',
+  'baseAtaqueAtk', 'baseAtaqueDef', 'baseAtaqueSta', 'baseDefesaAtk', 'baseDefesaDef', 'baseDefesaSta',
+  'baseStaminaAtk', 'baseStaminaDef', 'baseStaminaSta', 'baseEquilibrioAtk', 'baseEquilibrioDef', 'baseEquilibrioSta',
+  'medianaAtk', 'escalaAtk', 'medianaDef', 'escalaDef', 'medianaSta', 'escalaSta'] as const;
 
 export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   lancador: z.strictObject({ rpmMax: esquemaValor, forcaMin: esquemaFaixa, forcaMax: esquemaFaixa }),
-  choque: z.strictObject({ forca: esquemaFaixa }).optional(), // claude---(arcade-choque)
-  giro: z.strictObject({ ar: esquemaFaixa, ponta: esquemaFaixa.optional(), pancada: esquemaFaixa.optional() }).optional(), // claude---(arcade-choque)
-  estabilidade: z.strictObject({ firmeza: esquemaFaixa }).optional(), // claude---(arcade-feel)
+  choque: z.strictObject({ forca: esquemaFaixa, soPrimeiro: esquemaFaixa.optional() }).optional(), // claude---(arcade-choque) claude---(teto-primeiro-choque) soPrimeiro
+  giro: z.strictObject({ ar: esquemaFaixa, ponta: esquemaFaixa.optional(), pancada: esquemaFaixa.optional(), conservar: esquemaFaixa.optional() /* claude---(ganho-giro) */ }).optional(), // claude---(arcade-choque)
+  estabilidade: z.strictObject({ firmeza: esquemaFaixa, amortecimento: esquemaFaixa.optional(), folga: esquemaFaixa.optional() }).optional(), // claude---(firmeza-eixo) // claude---(arcade-feel)
   ponta: z.strictObject({ tracao: esquemaFaixa }).optional(), // claude---(arcade-feel)
   jogo: z.strictObject({ velocidade: esquemaFaixa }).optional(), // claude---(arcade-feel)
+  vida: z.strictObject({ hp: esquemaFaixa }).optional(), // claude---(arcade-regras)
+  dano: z.strictObject({ escalaDano: esquemaFaixa, tetoDano: esquemaFaixa, rampa: esquemaFaixa }).optional(),
+  atracao: z.strictObject({ forca: esquemaFaixa }).optional(),
+  imaCentro: z.strictObject({ ligado: esquemaFaixa, aceleracao: esquemaFaixa, inicio: esquemaFaixa, vReferencia: esquemaFaixa }).optional(), // claude---(ima-centro)
+  atributos: z.strictObject(Object.fromEntries(CAMPOS_ATRIBUTOS.map((k) => [k, esquemaValor])) as Record<(typeof CAMPOS_ATRIBUTOS)[number], typeof esquemaValor>).optional(),
 });
+
+// claude---(preset-realista) presets da batalha (data/presets-arcade.ts): valores por cima do tuning e os grupos desligados
+/** Os grupos opcionais de data/arcade.ts (um preset pode desligar qualquer um: fica null, como em SEM_ARCADE). */
+export const GRUPOS_OPCIONAIS = ['choque', 'giro', 'estabilidade', 'ponta', 'jogo', 'vida', 'dano', 'atracao', 'imaCentro', 'atributos'] as const; // claude---(ima-centro) imaCentro
+export type GrupoOpcional = (typeof GRUPOS_OPCIONAIS)[number];
+
+export interface PresetArcade {
+  readonly nome: string;
+  readonly fonte: Fonte;
+  /** chave do tuning → valor em SI (por cima de data/tuning/; dentro da faixa) */
+  readonly tuning: Readonly<Record<string, number>>;
+  readonly sem: readonly GrupoOpcional[];
+}
+
+export const esquemaPresetsArcade: z.ZodType<Record<string, PresetArcade>> = z.record(z.string().regex(/^[a-z][a-z0-9-]*$/), z.strictObject({
+  nome: z.string().min(1), fonte: esquemaFonte, tuning: z.record(z.string().regex(/^arcade\./), z.number()), sem: z.array(z.enum(GRUPOS_OPCIONAIS)),
+}));

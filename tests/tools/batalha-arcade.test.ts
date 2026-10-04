@@ -8,6 +8,8 @@ import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { criarContexto, novaRodada } from '../../src/tools/visao/batalha.ts';
 import { montarMundoDoReplay, type Replay } from '../../src/tools/replay.ts';
 import { SEM_ARCADE } from '../../src/sim/arcade.ts';
+import { arcadeDaRodada } from '../../src/content/atributos-rodada.ts'; // claude---(firmeza-eixo)
+import { perdaPassiva } from '../../src/sim/arcade.ts'; // claude---(firmeza-eixo)
 
 const dados = await carregarDadosNode();
 
@@ -16,8 +18,8 @@ describe('camada arcade: quem liga', () => {
     const a = compilarArcade(dados);
     expect(a.regras.forcaChoque).not.toBeNull();
     const r = novaRodada(criarContexto(dados), 'storm-pegasus-105rf', 'rock-leone-145wb', 1);
-    expect(r.mundo.arcade).toEqual(a.regras);
-    expect(r.specs[0].ar.c).toBe(compilarBey('storm-pegasus-105rf', dados).ar.c * a.escalaAr);
+    expect(r.mundo.arcade).toEqual(arcadeDaRodada(dados, a, ['storm-pegasus-105rf', 'rock-leone-145wb']).regras); // claude---(firmeza-eixo) com os atributos de cada lado
+    expect(r.specs[0].ar.c).toBe(compilarBey('storm-pegasus-105rf', dados).ar.c * a.escalaAr * perdaPassiva(r.mundo.arcade, 0)); // claude---(firmeza-eixo) o STA do lado
     expect(r.velocidade).toBe(a.velocidade); // claude---(arcade-feel) segundos de sim por segundo real
     expect(a.velocidade).toBeGreaterThan(1);
   });

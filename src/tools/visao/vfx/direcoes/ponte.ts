@@ -46,6 +46,14 @@ export class PonteDirecoes {
   /** Índice de look da batalha → direção (os primeiros são os LOOKS antigos). */
   ativar(look: number): Direcao | null {
     const d = DIRECOES[look - LOOKS.length] ?? null;
+    // claude---(vfx-astra) trocar look limpa resíduos sem refazer um lançamento no meio da rodada.
+    if (d !== this.motor.direcao && (d?.sigla === 'M' || this.motor.direcao?.sigla === 'M')) {
+      this.motor.novaRodada(); this.motor.semVoo(); this.tela.limpar(); this.tAnterior = this.nucleo.relogio.tRender;
+      this.nucleo.relogio.congelado = 0; this.nucleo.sinais.hitstop = 0;
+    }
+    if (d !== this.motor.direcao && (d?.sigla === 'Q' || this.motor.direcao?.sigla === 'Q')) { // claude---(vfx-quarks)
+      this.tela.limpar();
+    }
     this.motor.direcao = d;
     this.nucleo.desvio = d ? (ev) => this.motor.evento(ev) : null;
     if (!d) this.tela.esconder();
@@ -55,7 +63,7 @@ export class PonteDirecoes {
   novaRodada(): void { this.motor.novaRodada(); this.tela.limpar(); this.tAnterior = 0; }
 
   /** Depois de `ciclo.quadro`: poses do tick de render → motor → tela. Devolve o tremor pedido, m. */
-  quadro(camera: THREE.PerspectiveCamera, alturaTela: number): number {
+  quadro(camera: THREE.PerspectiveCamera, alturaTela: number, dtTela = 0): number { // claude---(vfx-astra)
     const n = this.nucleo, d = n.poses.d, t = n.relogio.tRender, dt = Math.max(0, t - this.tAnterior);
     if (!this.motor.direcao) { this.tela.esconder(); return 0; }
     this.tAnterior = t;
@@ -66,8 +74,9 @@ export class PonteDirecoes {
       p.vx = (d[k]! - d[k0]!) / passou; p.vz = (d[k + 2]! - d[k0 + 2]!) / passou; p.ativo = d[k + 10]! > 0;
     });
     const altura = n.altura ?? ((): number => 0);
-    this.motor.quadro(dt, t, altura);
-    this.tela.escrever(t, camera, alturaTela);
+    // claude---(vfx-astra) poeira do fim assenta mesmo quando o sim terminou sem pós-rodada.
+    this.motor.quadro(this.motor.direcao.sigla === 'M' && this.motor.metal.fim ? dtTela : dt, t, altura);
+    this.tela.escrever(t, camera, alturaTela, dt); // claude---(vfx-quarks)
     return this.motor.tirarTremor();
   }
 }

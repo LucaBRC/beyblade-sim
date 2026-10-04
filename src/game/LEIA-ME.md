@@ -17,6 +17,30 @@ Placar da saga Metal: lê os fatos do sim e decide a rodada (ring out, sleep out
 - O que chega no mesmo tick vale **empate** (sem ponto, relança). A ordem dos fatos no array não importa.
 - `somarRodada` soma o ponto e fecha a partida quando alguém chega a `pontosParaVencer`. Placar fechado recusa rodada nova (lança erro). Hoje só o teste chama `somarRodada`: nenhuma ferramenta soma partidas ainda.
 
+<!-- claude---(controles-manuais) -->
+## Golpes manuais (modo Arcade)
+
+`controles.ts` (a barra de energia, um golpe por vez, o pedido do jogador), `golpes.ts` (a mira e os comandos do sim), `cpu.ts` (a CPU) e
+`controles-tipos.ts` (a `Foto` que o game lê do mundo e os números). Inspirado no beyblade-arena (`acervo/planos/inspiracao-arena-duracao-jogo.md` §3).
+O `game` não importa o `mundo`: recebe uma `Foto` (só leitura) e devolve `Comando[]` do sim (`impulso` + `golpe`, com o tick do mundo). Só `+ − × ÷` e
+raiz quadrada (regra 7). Quem liga ao mundo é `src/tools/controles/controlador.ts`.
+
+- **Barra** por lado: começa em `barra.inicial`, enche `enchePorSegundo` por s com o bey ativo e `porBatida` por batida (repartida pela parcela de agressor:
+  quem vinha para cima leva até 1,5×). Custos: Investida 1,0 · Bloqueio 0,65 · Desvio 0,45. **Um golpe por vez** (a janela aberta vem da foto, lida do sim).
+- **Investida (em fases, `investida.ts`; só com `controles.investida.ligado`):** PREPARAÇÃO (`preparacaoS` 0,25 s: a mira trava no pedido, nada vai ao sim, o selo do HUD mostra
+  "PREPARANDO") → ESTOCADA (impulso de `impulso` m/s na mira travada; ataque ×1,0 e defesa ×1,0, a força vem do impulso; a janela acaba na 1ª sequência de choque ou em `duracao` 0,7 s)
+  → RECUPERAÇÃO (sem golpe novo, atrito ×`recuperacaoAtrito`, defesa ×`recuperacaoDefesa`; `recuperacaoS` 0,6 s se acertou; se errou, isto é, nenhum choque na estocada, `recuperacaoErroS` 1,1 s e
+  defesa ×`recuperacaoErroDefesa`). Sem reflexão. As fases moram no game: o que vai ao sim são comandos (a estocada e a recuperação são `ComandoGolpe` com o tick), então o replay as reproduz
+  sem o game. **Bloqueio:** sem empurrão; coice ×0,35, defesa ×2,4, atrito ×2,2, devolve 1,35 do dano absorvido (×2,2 nos 0,3 s do começo).
+  **Desvio:** impulso para longe do rival (misturado com a velocidade que o bey já tem, para o centro perto da borda, com teto de velocidade), solto (atrito ×0,45),
+  defesa ×2,0, a ponta gasta metade do giro. O **triângulo** Investida > Desvio > Bloqueio > Investida sai desses multiplicadores (teste em `tests/game/controles.test.ts`);
+  o Desvio × Bloqueio empata no contato e o Bloqueio paga o custo de giro (0,04).
+- **CPU** (`cpu.ts`): só joga com `controles.cpu.ligado` (padrão 0), com `?cpu=` na URL ou com a tecla Y;  decide a cada `cpu.cadencia` s; contra a Investida do rival bloqueia (`pBloqueio`) ou desvia; perdendo (giro < `perdendo` × o do rival) desvia;
+- **CPU esperta** (`cpu-esperta.ts`, claude---(cpu-esperta)): `controles.cpu.nivel` 0 = a de cima (padrão); 1/2/3 = fácil/média/difícil. Joga o triângulo: Bloqueio quando o rival está na fase preparando/investindo e perto, Desvio perto da borda (`desvio.bordaFracao`) ou com o rival acima de `velRapida`, Investida com o rival recuperando ou abaixo de `velLenta`. O tempo de reação do nível (`reacaoFacil/Medio/Dificil`) é o intervalo entre decisões; `erroFacil/Medio/Dificil` a chance de ficar sem ação. Mesmo PRNG semeado. Medida: `node src/tools/diag/cpu-esperta-medida.ts`.
+  rival a menos de `alcance` e barra cheia, investe. Erra a leitura em `erroLeitura` das decisões. Semente = a da rodada (PRNG do `core`, nunca o do mundo); nunca muda atributo.
+  O lado dela cede por `cedeS` s quando o humano aperta as teclas do lado.
+- Os números: `data/controles.ts` (faixa e fonte do arena), valores de partida em `data/tuning/controles.ts`.
+
 ## Os botões
 
 Os três números moram em `data/regras.ts` e aparecem no catálogo ([`docs/parametros.md`](../../docs/parametros.md), bloco "Regras"):

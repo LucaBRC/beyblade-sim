@@ -46,6 +46,7 @@ chave, a fonte e a faixa no tooltip) e só leitura para medida única e número 
 | `salvar.ts` | valida contra o catálogo e grava em `data/tuning/` |
 | `rota-salvar.ts` | manipulador HTTP e códigos (403, 405, 415, 400, 422, 500, 200) |
 | `perfis.ts`, `rota-perfil.ts` | <!-- claude---(ajustes) --> perfis da janela F2: `POST /__painel/perfil` (`gravar` ou `ativar`, mesmos códigos, corpo até 64 KB) grava `data/tuning/perfis/<nome>.ts` e `_ativo.ts` (ver `../ajustes/LEIA-ME.md`) |
+| `ajustes-salvos.ts`, `cliente-salvar.ts`, `importar-ajustes.ts` | <!-- claude---(salvar-exe) --> app desktop: mescla os salvos (puro), o lado navegador do Salvar e o `npm run ajustes:importar` (ver `electron/LEIA-ME.md`) |
 | `plugin-vite.ts` | pendura as duas rotas no Vite, segura o HMR, regera o catálogo |
 | `../visao/painel.ts` | a interface Tweakpane (navegador) |
 

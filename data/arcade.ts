@@ -10,6 +10,9 @@
 // aceitar faixa `design` nela (pendente).
 import { faixa, faixaRpm, fonte } from '../src/content/autoria.ts';
 
+// claude---(atributos-tipo) valor de design congelado: faixa degenerada (min = max), que o esquema exige para a fonte `design`; sem tuning, sem slider
+const fixo = (x: number, f: ReturnType<typeof fonte>) => faixa(x, x, f);
+
 export default {
   lancador: {
     // O padrão é a faixa real do tacômetro laser da WBO; a camada arcade pode passar disso (aumente o max).
@@ -27,6 +30,9 @@ export default {
     // 75 N → 20%; 100 N → 36%; 125 N → 46% (03-10-2026, 135 duelos; vault claude/beyblade/fisica/primeiro-choque).
     // Menor = choque mais macio. Abaixo de 40 N a sobreposição que sobra passa de alguns mm (os beys se atravessam).
     forca: faixa(40, 125, fonte('design', 'arcade: a porrada do 1º choque (pedido dele em 03-10-2026)', 'medida: 50 N → 13% de ring out no 1º choque; 75 N → 20%; 100 N → 36%; sem teto → 67%')),
+    // claude---(teto-primeiro-choque) TOGGLE em teste: 0 = desligado, o teto vale em todo choque (achata a dependência da velocidade no
+    // empurrão); 1 = o teto vale só no 1º choque de cada par (o de abertura, que dava ring out na hora) e depois o empurrão segue a velocidade real.
+    soPrimeiro: faixa(0, 1, fonte('design', 'toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = o teto só no 1º choque do par', 'medida: ver docs/agentes/nuvem/teto-primeiro-choque.md')),
   },
   giro: {
     // Multiplica o arrasto do ar de cada bey (1 = a física calibrada; menor = o giro dura mais). O ar é a maior parte da
@@ -39,6 +45,10 @@ export default {
     // Da queda do giro numa batida bey × bey, a fração que fica (1 = a física; 0,5 = metade volta). Não muda o empurrão
     // nem o giro que um bey rouba do outro (só devolve perda).
     pancada: faixa(0, 1, fonte('design', 'arcade: as batidas drenam menos giro (pedido dele em 03-10-2026)', 'só devolve giro ao longo do eixo; empurrão e recuo ficam físicos')),
+    // claude---(ganho-giro) TOGGLE em teste (04-10-2026), desligado: 1 = a devolução da batida só vale até a energia do par voltar à de antes
+    // do solver (src/sim/arcade-conservar.ts). Sem ele, em giros opostos (L-Drago × Pegasus) um bey perde giro, o outro ganha, e o que perdeu é
+    // devolvido: a energia do par sobe no choque (npm run ... diag/ganho-giro/energia.ts: até +0,03 J por choque).
+    conservar: faixa(0, 1, fonte('design', 'arcade: a devolução do giro da batida não cria energia (0 = desligado, como antes)', 'toggle: desligado, o jogo é o de antes (mesmos hashes)')),
   },
   // claude---(arcade-feel) só a batalha aplica (src/sim/arcade-estabilidade.ts); valor de partida em data/tuning/arcade.ts
   estabilidade: {
@@ -50,6 +60,15 @@ export default {
     // p50): 0,25 m/s sem; 0,09 com 0,5; 0,006 com 1; 0,001 com 1,5 (os dois estacionam no centro). As pontas de
     // ataque sozinhas até andam mais em pé (Storm 0–3 s: 0,68 → 0,84 m/s com 1,5); o stamina para. A tração não compensa.
     firmeza: faixa(0, 6, fonte('design', 'arcade: o bey inclina e balança menos (pedido dele em 03-10-2026)', 'medida: p50 da inclinação aos 1 s, 9° sem, 6° com 0,5, 2° com 1,5; a batalha para acima de 1')),
+    // claude---(firmeza-eixo) Quanto o eixo do bey vai para a direção do giro (L), 1/s: tira o cambaleio rápido (o eixo
+    // rodando em volta do L a ~135 Hz, a borda da ponta plana rolando). O L e o giro ficam; a energia só cai. Medido
+    // (Storm 105RF e Galaxy W105R2F, 6 sementes, giro > 350 rad/s): ângulo eixo × L p50 3,2° / 4,1° sem; 0,3° / 0,2° com
+    // 30; 0,1° / 0,1° com 100; 0,0° / 0,1° com 300. Pedido dele (04-10-2026): "os dois pegasus cambaleiam".
+    amortecimento: faixa(0, 300, fonte('design', 'arcade: o bey não cambaleia (pedido dele em 04-10-2026)', 'medida: ângulo eixo × L p50 3,2° → 0,1° com 100 (Storm 105RF, BB-10)')),
+    // claude---(cambaleio-folga) TOGGLE em teste do dono (04-10-2026), em graus: o amortecimento só age no excesso acima dessa
+    // folga de cambaleio (ângulo eixo × L). 0 = desligado, como antes (age sempre). Ideia dele: "o jogo identificasse o
+    // cambaleio e aplicasse uma força contrária". Medido (diag/cambaleio/folga.ts): com 1°, cambaleio p90 3,5–4,8° → 1,0–1,6°.
+    folga: faixa(0, 3, fonte('design', 'toggle em teste do dono (04-10-2026): 0 = desligado, como antes; 1° = só tira o cambaleio grande', 'medida: cambaleio p90 3,5–4,8° → 1,0–1,6° com 1° (diag/cambaleio/folga.ts)')),
   },
   ponta: {
     // Quanto a ponta agarra o chão para andar (multiplica o atrito de translação da ponta; o atrito de giro dela fica).
@@ -64,5 +83,92 @@ export default {
     // 1,25 = tudo 25% mais rápido: as investidas, a flor, as batidas e o giro caindo. Acelera todos os beys por igual,
     // o que a firmeza e a tração não fazem. O replay roda sempre em 1; a câmera lenta (L) multiplica por cima.
     velocidade: faixa(1, 1.5, fonte('design', 'arcade: o jogo mais rápido (pedido dele em 03-10-2026: anda devagar pela arena)', 'tempo de sim por tempo real; não muda a física nem o replay')),
+  },
+  // claude---(arcade-regras) o modo Arcade (docs/superpowers/specs/2026-10-03-modo-arcade-design.md): HP = o giro real, dano
+  // assimétrico, stamina e atração. Só a batalha aplica (src/sim/arcade-jogo.ts, compilar-arcade.ts); valores em data/tuning/arcade.ts.
+  vida: {
+    // "Mais HP": divide a perda passiva (ar + ponta) de todos os beys, por cima de giro.ar e giro.ponta. Não mexe no dano.
+    hp: faixa(1, 3, fonte('design', 'arcade: mais HP para os beys (pedido dele em 03-10-2026)', 'HP = o giro real (ω); a barra é ω ÷ ω do lançamento')),
+  },
+  dano: {
+    // Em cada tick de contato bey × bey, cada lado perde Δω = escalaDano · jn · ATK do outro / DEF próprio (jn em N·s, a soma
+    // dos pontos do par). Por cima da perda física da batida (giro.pancada). Inspirado no beyblade-arena (dreno ∝ impacto ×
+    // ataque / defesa, acervo/planos/inspiracao-arena-duracao-jogo.md §1.1).
+    escalaDano: faixa(0, 6000, fonte('design', 'arcade: o ataque tira mais giro do que leva (pedido dele em 03-10-2026: "o libra vai tomar mais")', 'aceitação: Storm Pegasus × Flame Libra, o Libra perde ≥ 2× no mesmo choque')),
+    // Teto do dano extra numa sequência de choque, fração do giro de lançamento do bey que apanha (o arena usa 20%).
+    tetoDano: faixa(0.1, 0.3, fonte('design', 'arcade: ninguém morre numa batida só', 'beyblade-arena: MAX_SPIN_LOSS_PER_HIT = 0,2')),
+    // s: o dano extra sobe de 0 a 100% (smoothstep) nesse tempo, contado do 1º choque (o arena conta do lançamento, 1,25 s).
+    rampa: faixa(0.5, 2, fonte('design', 'arcade: o 1º choque não decide a rodada', 'beyblade-arena: SETTLE_TIME = 1,25 s')),
+  },
+  atracao: {
+    // N: força horizontal que puxa um bey para o outro, sempre ligada no modo Arcade (cai a zero com os dois encostados).
+    // Com ~40 g, 0,04 N dá ~1 m/s² (≈ uma rampa de 6°; a tigela do BB-10 tem ~15° perto da crista).
+    forca: faixa(0, 0.1, fonte('design', 'arcade: os beys se atraem sempre um pouco (pedido dele em 03-10-2026)', 'força fraca e limitada; não liga fora do modo Arcade')),
+  },
+  // claude---(ima-centro) "ímã do centro" (queixa do dono em 04-10-2026: "L drago destroy vs fusion hades 973229 (BB-10). o L drago
+  // sempre está girando com tudo pra fora do stadium. e aquilo lá do imã não está funcionando direito"). Só a batalha aplica
+  // (src/sim/arcade-ima.ts); DESLIGADO por padrão (regra dele, 04-10-2026: função nova só vira padrão depois que ele aprovar).
+  // a = aceleracao · s² · (1 + v_t/vReferencia), s = (r/R − inicio)/(1 − inicio) em [0, 1], R = raio de fora do estádio.
+  imaCentro: {
+    ligado: faixa(0, 1, fonte('design', 'arcade: liga o ímã do centro (0 = desligado, 1 = ligado); só vira padrão depois que ele aprovar', 'toggle: desligado, o jogo é o de antes (mesmos hashes)')),
+    // m/s²: puxão para o centro na parede com v_t = 0. O ímã bey × bey de hoje (atracao.forca = 0,02 N) dá ~0,5 m/s² e não
+    // segura nada: o L-Drago de ponta plana corre colado na borda (r 136–146 mm) a 1,4–1,9 m/s, curva que pede v²/r ≈ 14 m/s².
+    aceleracao: faixa(0, 40, fonte('design', 'arcade: o puxão para o centro na parede (queixa dele em 04-10-2026)', 'medida na semente 973229 (L-Drago Destroy F:S × Fusion Hades): v 1,4–1,9 m/s a r 136–146 mm')),
+    // fração do raio de fora do estádio (arena.raioFora, BB-10: 185 mm) abaixo da qual não há força: o meio da arena fica livre.
+    inicio: faixa(0.3, 0.9, fonte('design', 'arcade: onde o ímã começa, fração do raio do estádio', 'o L-Drago corre a 0,74–0,79 do raio de fora (BB-10)')),
+    // m/s: velocidade tangencial que dobra a força (o que segura o bey correndo na borda sem frear quem está no meio).
+    vReferencia: faixa(0.3, 3, fonte('design', 'arcade: a força cresce com a velocidade em volta do centro', 'o L-Drago corre a 1,4–1,9 m/s na borda')),
+  },
+  // ATK, DEF e STA das peças (fórmula no cabeçalho de src/content/atributos-arcade.ts). Cada bruto vai em linha reta da
+  // âncora base (→ piso) à topo (→ teto); as âncoras saíram do elenco de 03-10-2026 (tabela: npm run arcade:elenco), para os
+  // beys caberem em 0,6–1,6 e o tipo oficial aparecer. O tipo é só um empurrão: o resto vem das peças.
+  atributos: {
+    // claude---(atributos-tipo) FÓRMULA NOVA (opção A do plano de gameplay v2, §5; decisão do dono em 04-10-2026), atrás do toggle
+    // `formulaTipo` (0 = a fórmula de hoje, o padrão; 1 = a nova, só depois do dono testar e aprovar): atributo = base do tipo
+    // oficial + amplitude · tanh((bruto − mediana)/escala), preso em [presaMin, presaMax]. Os brutos são os mesmos da fórmula
+    // de hoje. Bases, amplitude, faixa e âncoras são valores fixos (`fixo`, faixa de largura zero): sem tuning nem slider.
+    formulaTipo: faixa(0, 1, fonte('design', 'arcade: liga a fórmula de atributos por tipo (base do tipo + tanh das peças); 0 = a de hoje', 'toggle do dono, 04-10-2026: desligado até ele aprovar')),
+    amplitude: fixo(0.2, fonte('design', 'arcade: quanto as peças movem o atributo em volta da base do tipo (a tanh vai a ±1)', 'decisão do dono 04-10-2026, plano gameplay v2 §5 opção A')),
+    presaMin: fixo(0.7, fonte('design', 'arcade: o menor atributo da fórmula por tipo', 'decisão do dono 04-10-2026: faixa 0,70–1,50')),
+    presaMax: fixo(1.5, fonte('design', 'arcade: o maior atributo da fórmula por tipo', 'decisão do dono 04-10-2026: faixa 0,70–1,50')),
+    baseAtaqueAtk: fixo(1.3, fonte('design', 'arcade: base do tipo ataque', 'decisão do dono 04-10-2026')),
+    baseAtaqueDef: fixo(0.95, fonte('design', 'arcade: base do tipo ataque', 'decisão do dono 04-10-2026')),
+    baseAtaqueSta: fixo(0.9, fonte('design', 'arcade: base do tipo ataque', 'decisão do dono 04-10-2026')),
+    baseDefesaAtk: fixo(0.9, fonte('design', 'arcade: base do tipo defesa', 'decisão do dono 04-10-2026')),
+    baseDefesaDef: fixo(1.3, fonte('design', 'arcade: base do tipo defesa', 'decisão do dono 04-10-2026')),
+    baseDefesaSta: fixo(0.95, fonte('design', 'arcade: base do tipo defesa', 'decisão do dono 04-10-2026')),
+    baseStaminaAtk: fixo(0.95, fonte('design', 'arcade: base do tipo stamina', 'decisão do dono 04-10-2026')),
+    baseStaminaDef: fixo(0.9, fonte('design', 'arcade: base do tipo stamina', 'decisão do dono 04-10-2026')),
+    baseStaminaSta: fixo(1.3, fonte('design', 'arcade: base do tipo stamina', 'decisão do dono 04-10-2026')),
+    baseEquilibrioAtk: fixo(1.05, fonte('design', 'arcade: base do tipo equilíbrio', 'decisão do dono 04-10-2026')),
+    baseEquilibrioDef: fixo(1.05, fonte('design', 'arcade: base do tipo equilíbrio', 'decisão do dono 04-10-2026')),
+    baseEquilibrioSta: fixo(1.05, fonte('design', 'arcade: base do tipo equilíbrio', 'decisão do dono 04-10-2026')),
+    // Âncoras CONGELADAS do catálogo de 46 beys em 04-10-2026 (npm run arcade:ancoras). Beys novos não as mudam; para renormalizar, rode o script e cole.
+    medianaAtk: fixo(0.7521, fonte('design', 'arcade: a mediana do ATK bruto, catálogo de 46 beys, 04-10-2026')),
+    escalaAtk: fixo(0.4135, fonte('design', 'arcade: a escala (IQR/1,349) do ATK bruto, catálogo de 46 beys, 04-10-2026')),
+    medianaDef: fixo(1.1338, fonte('design', 'arcade: a mediana do DEF bruto, catálogo de 46 beys, 04-10-2026')),
+    escalaDef: fixo(0.3044, fonte('design', 'arcade: a escala (IQR/1,349) do DEF bruto, catálogo de 46 beys, 04-10-2026')),
+    medianaSta: fixo(33.0682, fonte('design', 'arcade: a mediana do STA bruto (vida em s), catálogo de 46 beys, 04-10-2026')),
+    escalaSta: fixo(4.7025, fonte('design', 'arcade: a escala (IQR/1,349) do STA bruto (vida em s), catálogo de 46 beys, 04-10-2026')),
+    pisoAtributo: faixa(0.5, 0.8, fonte('design', 'arcade: o menor atributo', 'faixa legível 0,6–1,6')),
+    tetoAtributo: faixa(1.4, 2, fonte('design', 'arcade: o maior atributo', 'faixa legível 0,6–1,6')),
+    empurraoTipo: faixa(0, 0.3, fonte('design', 'arcade: o tipo oficial (Beywiki) soma isto no atributo dele (equilíbrio: um terço em cada)', 'empurrão pequeno: as peças decidem')),
+    limiteMin: faixa(0.2, 0.6, fonte('design', 'arcade: o menor valor que o ajuste do dono aceita', 'painel de ajuste (T4)')),
+    limiteMax: faixa(2, 4, fonte('design', 'arcade: o maior valor que o ajuste do dono aceita', 'painel de ajuste (T4)')),
+    // ATK bruto = μ da ponta × raio de contato (mm) [× pesoRedonda em bola e afiada] + pesoSmash × irregularidade da roda.
+    // A ponta plana ou de borracha é a que anda e investe (RF, R2F, LF, Q); os dentes da roda são o que bate.
+    atkBase: faixa(0, 0.5, fonte('design', 'arcade: ATK bruto que vira o piso', 'elenco: Flame Libra ~0,1')),
+    atkTopo: faixa(1.2, 3, fonte('design', 'arcade: ATK bruto que vira o teto', 'elenco: Galaxy Pegasus R2F ~2,3')),
+    pesoSmash: faixa(0, 10, fonte('design', 'arcade: quanto os dentes da roda somam no ATK', 'irregularidade 0,01 (Libra) a 0,12 (Lacerta)')),
+    pesoRedonda: faixa(0, 1, fonte('design', 'arcade: quanto a ponta de bola ou afiada conta como agressão', 'ela não investe como a plana')),
+    // DEF bruto = massa/40 g × (1 + pesoBorracha × fração de borracha do contorno) ± pesoForma (+ ponta de bola, firme;
+    // − ponta afiada, que bambeia quando apanha: o dono, 03-10-2026, "o libra [...] tem pouca defesa").
+    defBase: faixa(0.6, 1, fonte('design', 'arcade: DEF bruto que vira o piso', 'elenco: Flame Libra ~0,78 (afiada)')),
+    defTopo: faixa(1.2, 2, fonte('design', 'arcade: DEF bruto que vira o teto', 'elenco: Diablo Nemesis 63 g ~1,6')),
+    pesoBorracha: faixa(0, 2, fonte('design', 'arcade: a borracha do contorno absorve a batida', 'Rock Zurafa R145, Meteo L-Drago')),
+    pesoForma: faixa(0, 0.5, fonte('design', 'arcade: a ponta de bola segura o centro; a afiada cede', 'defesa: B, WB, WD, JB, D; stamina: S, ES, MS, DS')),
+    // STA bruto = vida em s (giro de 500 rad/s ÷ a perda passiva nele: ar + ponta, a mesma conta do sim).
+    staBase: faixa(20, 30, fonte('design', 'arcade: vida (s) que vira o piso', 'elenco: Galaxy Pegasus R2F ~25 s')),
+    staTopo: faixa(40, 50, fonte('design', 'arcade: vida (s) que vira o teto', 'elenco: Diablo Nemesis ~46 s')),
   },
 };

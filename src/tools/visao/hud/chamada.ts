@@ -10,6 +10,7 @@ export const NIVEL_MINIMO_CHAMADA: Nivel = 3;
 
 export class LimiteChamada {
   private ultima = -Infinity;
+  private contagem = 0; // claude---(vfx-gemini-a)
   private readonly intervalo: number;
   private readonly nivelMinimo: Nivel;
   constructor(intervalo = INTERVALO_CHAMADA_S, nivelMinimo: Nivel = NIVEL_MINIMO_CHAMADA) {
@@ -18,11 +19,12 @@ export class LimiteChamada {
   }
 
   /** true = mostrar a chamada deste choque (no tempo `t`, s do sim); conta como a última. */
-  pedir(t: number, nivel: Nivel): boolean {
-    if (nivel < this.nivelMinimo || t - this.ultima < this.intervalo) return false;
+  pedir(t: number, nivel: Nivel, intervalo = this.intervalo, maxPorRodada = Infinity): boolean { // claude---(vfx-gemini-a)
+    if (nivel < this.nivelMinimo || this.contagem >= maxPorRodada || t - this.ultima < intervalo) return false;
     this.ultima = t;
+    this.contagem++;
     return true;
   }
 
-  novaRodada(): void { this.ultima = -Infinity; }
+  novaRodada(): void { this.ultima = -Infinity; this.contagem = 0; } // claude---(vfx-gemini-a)
 }

@@ -8,12 +8,15 @@ import { compilarArena } from '../../content/compilar-arena.ts';
 import { compilarBey } from '../../content/compilar-bey.ts';
 import { compilarArcade, comArcade } from '../../content/compilar-arcade.ts'; // claude---(arcade-choque)
 import type { ArcadeDaBatalha } from '../../content/compilar-arcade.ts'; // claude---(janela-arcade)
+import { arcadeDaRodada } from '../../content/atributos-rodada.ts'; // claude---(firmeza-eixo)
+import type { AjusteAtributos } from '../../content/ajuste-atributos.ts'; // claude---(painel-j)
 import { compilarEstadio } from '../../content/compilar-estadio.ts';
 import { compilarMateriais } from '../../content/compilar-materiais.ts';
 import { compilarMesa } from '../../content/compilar-mesa.ts'; // claude---(pos-rodada)
 import type { Mesa } from '../../sim/mesa.ts';
 import type { Vec3 } from '../../core/vec3.ts';
 import { resultadoDaRodada } from '../../game/placar.ts';
+import { pontoDeReserva } from './choque-ponto.ts'; // claude---(debug-c)
 import type { ResultadoRodada } from '../../game/placar.ts';
 import type { Arena } from '../../sim/arena.ts';
 import type { BeySpec, Material } from '../../sim/bey-spec.ts';
@@ -26,6 +29,8 @@ import { criarMundo, enfileirar, passo, DT } from '../../sim/mundo.ts';
 import type { Mundo } from '../../sim/mundo.ts';
 import { lancamento, perturbar } from '../bancada/lancamentos.ts';
 import { criarPrng } from '../../core/prng.ts';
+import { criarControlador } from '../controles/controlador.ts'; // claude---(controles-manuais)
+import type { Controlador, GolpesLigados } from '../controles/controlador.ts'; // claude---(golpes-no-jogo)
 
 export interface Contexto {
   readonly dados: Dados;
@@ -50,6 +55,8 @@ export interface Rodada {
   resultado: ResultadoRodada | null;
   /** claude---(arcade-feel) segundos de sim por segundo real (arcade.jogo.velocidade); ausente = 1 (o replay) */
   readonly velocidade?: number;
+  /** claude---(controles-manuais) os golpes manuais (Z X D e Num 1 2 3, e a CPU): só a rodada ao vivo no modo Arcade; o replay não tem */
+  readonly controle?: Controlador;
 }
 
 // claude---(vfx) o choque leva o que o VFX precisa dos fatos: impulso, materiais e os corpos
@@ -81,28 +88,40 @@ export function criarContexto(dados: Dados, estadio = 'bb10'): Contexto {
 export function novaRodada(
   ctx: Contexto, vermelho: string, azul: string, semente: number, arcade: ArcadeDaBatalha = compilarArcade(ctx.dados),
   modos: readonly [string?, string?] = [], // claude---(sistema-4d) o modo de cada lado (K)
+  ajuste?: AjusteAtributos, // claude---(painel-j) o ajuste do dono sobre ATK/DEF/STA (seleção); sem ele, o medido
+  cpu?: readonly [boolean, boolean], // claude---(controles-manuais) que lados a CPU joga (os golpes); ausente = sem golpes (testes, bancada)
+  cpuExplicita = true, // claude---(controles-manuais) false: a CPU só joga se controles.cpu.ligado (o ?cpu= e a tecla Y passam true)
+  golpes: GolpesLigados = {}, // claude---(golpes-no-jogo) os interruptores do painel F (por cima do tuning)
 ): Rodada {
   // claude---(arcade-choque) só a batalha liga a camada arcade (data/arcade.ts); o replay roda a física pura
-  const specs: [BeySpec, BeySpec] = [comArcade(compilarBey(vermelho, ctx.dados, modos[0]), arcade), comArcade(compilarBey(azul, ctx.dados, modos[1]), arcade)];
+  // claude---(firmeza-eixo) os atributos ATK/DEF/STA de cada lado (com o modo 4D): sem isto a batalha ao vivo rodava com
+  // todos em 1 e o dano assimétrico só valia no replay e nos testes. Só no modo Arcade (com dano); o Realista não tem.
+  if (arcade.regras.danoEscala !== null && arcade.regras.corpos === null) arcade = arcadeDaRodada(ctx.dados, arcade, [vermelho, azul], modos, ajuste); // claude---(painel-j)
+  const specs: [BeySpec, BeySpec] = [comArcade(compilarBey(vermelho, ctx.dados, modos[0]), arcade, 0), comArcade(compilarBey(azul, ctx.dados, modos[1]), arcade, 1)]; // claude---(firmeza-eixo) o ar de cada lado com o STA dele
   const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras, ...(ctx.mesa ? { posRodada: { mesa: ctx.mesa } } : {}) }); // claude---(vfx) claude---(pos-rodada)
   const prng = criarPrng(semente);
   specs.forEach((spec, lado) =>
     enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }),
   );
-  return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade }; // claude---(vfx) claude---(arcade-feel)
+  const controle = cpu ? criarControlador(ctx.dados, arcade.regras, semente, cpu, cpuExplicita, golpes) : null; // claude---(controles-manuais) null fora do modo Arcade
+  return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade, ...(controle ? { controle } : {}) }; // claude---(vfx) claude---(arcade-feel)
 }
 
 /** Avança um tick. Devolve os choques do tick (o ponto é recalculado logo depois do passo). */
 export function avancar(r: Rodada, ctx: Contexto): Choque[] {
   const { mundo } = r;
+  if (r.controle) { if (r.resultado) r.controle.controles.encerrar(); else r.controle.antes(mundo); } // claude---(controles-manuais) os golpes entram na fila no tick do mundo, antes do passo; acabou a rodada, acabaram os golpes
   const fatos = passo(mundo);
+  r.controle?.depois(fatos); // claude---(controles-manuais)
   r.ultimos = fatos; // claude---(vfx)
   for (const f of fatos) if (f.tipo !== 'contato') r.fatos.push(f);
   const choques: Choque[] = [];
   for (const f of fatos) {
     if (f.tipo !== 'choque') continue;
-    const k = contatoEntreBeys(mundo.corpos[f.a]!, mundo.corpos[f.b]!, mundo.materiais, DT);
-    if (k) choques.push({ ponto: k.contato.ponto, normal: k.contato.normal, tick: f.tick, impulso: f.impulsoLivre ?? f.impulso, materiais: f.materiais, a: f.a, b: f.b }); // claude---(vfx)
+    const ca = mundo.corpos[f.a]!, cb = mundo.corpos[f.b]!;
+    const k = contatoEntreBeys(ca, cb, mundo.materiais, DT);
+    const onde = k ? k.contato : pontoDeReserva(ca, cb); // claude---(debug-c) sem contato depois do passo o choque não some
+    choques.push({ ponto: onde.ponto, normal: onde.normal, tick: f.tick, impulso: f.impulsoLivre ?? f.impulso, materiais: f.materiais, a: f.a, b: f.b }); // claude---(vfx)
   }
   if (ctx.dados.regras && !r.resultado) r.resultado = resultadoDaRodada(r.fatos, ctx.dados.regras); // claude---(pos-rodada) registrado uma vez
   return choques;

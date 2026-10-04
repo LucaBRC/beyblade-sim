@@ -1,0 +1,123 @@
+// claude---(arcade-regras)
+// As regras do modo Arcade que agem por tick (contrato em arcade.ts; spec docs/superpowers/specs/2026-10-03-modo-arcade-design.md).
+// Sem as regras (null), nada: nenhuma conta, nada no hash. São duas:
+// - atração: força horizontal F que puxa cada bey para o outro, aplicada com a gravidade (Δv = F·dt/m). Cai em linha reta
+//   a zero abaixo de PERTO (encostados, a física do contato decide sozinha; sem isso a força empurra os dois um contra o
+//   outro a cada passo). Só entre beys lançados, ativos e dentro do estádio (quem saiu não é puxado de volta).
+// - dano: no tick em que o par bey × bey tem impulso normal jn (N·s, a soma dos pontos depois do solver), cada lado perde
+//   giro EXTRA Δω = escala·jn·ATK do outro / DEF próprio · rampa, com teto por sequência de choque (fração do giro de
+//   lançamento do corpo). A rampa é o smoothstep de (t − t do 1º choque)/danoRampa: o 1º choque não tira giro extra (o
+//   beyblade-arena faz o mesmo contado do lançamento: acervo/planos/inspiracao-arena-duracao-jogo.md §1.1). Aplicado como o
+//   custo de giro do comando 'impulso' (comando-impulso.ts): L ← L·(1 − Δω/|giro|). A perda física da batida fica
+//   (giroPancada); o extra vem por cima.
+// Estado entre ticks (entra no hash com o dano ligado): o tick do 1º choque, o giro de lançamento e o dano da sequência.
+import { scale, v } from '../core/vec3.ts';
+import type { Corpo } from './corpo.ts';
+import { giro } from './corpo.ts';
+import type { RegrasArcade } from './arcade.ts';
+import { aplicarCoice, fatoresDe, novoEstadoGolpes, numerosGolpes, parcelaAgressor, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)
+/** o gancho do giro (ponta e batida por corpo) mora em arcade-contatos.ts; daqui o mundo importa as regras do passo num lugar só */
+export { ganchosDeGiro } from './arcade-contatos.ts';
+export { imaDoCentro } from './arcade-ima.ts'; // claude---(ima-centro)
+
+/** m: abaixo desta distância horizontal entre os centros a atração cai em linha reta até zero (≈ 1 diâmetro de roda: 46 mm) */
+export const PERTO = 0.05;
+
+export interface EstadoArcade {
+  /** tick do 1º choque bey × bey da rodada; −1 = ainda não houve */
+  primeiroChoque: number;
+  /** |giro| de lançamento de cada corpo, rad/s (0 = ainda não lançado) */
+  readonly lancamento: number[];
+  /** dano extra já tirado na sequência de choque em curso, rad/s (0 fora de contato) */
+  readonly sequencia: number[];
+  /** claude---(controles-manuais) as janelas dos golpes manuais (arcade-golpes.ts); vazio até o 1º golpe */
+  readonly golpes: EstadoGolpes;
+  /** claude---(teto-primeiro-choque) chaves (i·n + j) dos pares cujo 1º choque já acabou; só enche com `soPrimeiroChoque` */
+  readonly choqueFeito: number[];
+}
+
+export const novoEstadoArcade = (n: number): EstadoArcade => ({ primeiroChoque: -1, lancamento: new Array<number>(n).fill(0), sequencia: new Array<number>(n).fill(0), golpes: novoEstadoGolpes(n), choqueFeito: [] }); // claude---(controles-manuais) claude---(teto-primeiro-choque)
+
+/** O estado que entra no hash: só com o dano ligado (sem ele, o estado não muda nada e os hashes ficam os de antes). */
+export const numerosEstadoArcade = (r: RegrasArcade, e: EstadoArcade): number[] => {
+  const dano = r.danoEscala === null ? [] : [e.primeiroChoque, ...e.lancamento, ...e.sequencia, ...numerosGolpes(e.golpes)]; // claude---(controles-manuais) vazio sem golpe
+  return r.soPrimeiroChoque && e.choqueFeito.length ? [...dano, -7, ...e.choqueFeito] : dano; // claude---(teto-primeiro-choque) marcado com −7 (a ordem é a de entrada, determinística)
+};
+
+/** claude---(teto-primeiro-choque) O 1º choque de um par acaba quando ele sai de `emContato` (o mesmo sinal do fato `choque`):
+ * a chave vai para `choqueFeito` e o teto não vale mais nele. `antes` = os pares em contato no passo anterior, `agora` = neste. */
+export function fecharPrimeiroChoque(e: EstadoArcade, r: RegrasArcade, antes: ReadonlySet<number>, agora: ReadonlySet<number>): void {
+  if (!r.soPrimeiroChoque) return;
+  for (const chave of antes) if (!agora.has(chave) && !e.choqueFeito.includes(chave)) e.choqueFeito.push(chave);
+}
+
+/** Atração entre os beys ativos (com a gravidade, antes dos contatos). `fora`: corpos que saíram (pós-rodada). */
+export function atrair(corpos: readonly Corpo[], r: RegrasArcade, fora: ReadonlyMap<number, number>, dt: number): void {
+  const F = r.atracao;
+  if (F === null || F === 0) return;
+  for (let i = 0; i < corpos.length; i++) {
+    for (let j = i + 1; j < corpos.length; j++) {
+      const a = corpos[i] as Corpo, b = corpos[j] as Corpo;
+      if (!a.ativo || !b.ativo || fora.has(i) || fora.has(j)) continue;
+      const dx = b.p.x - a.p.x, dz = b.p.z - a.p.z, d = Math.sqrt(dx * dx + dz * dz);
+      if (d === 0) continue;
+      const k = (F * (d < PERTO ? d / PERTO : 1) * dt) / d; // impulso por metro de separação
+      a.v = v(a.v.x + (k * dx) / a.spec.massa, a.v.y, a.v.z + (k * dz) / a.spec.massa);
+      b.v = v(b.v.x - (k * dx) / b.spec.massa, b.v.y, b.v.z - (k * dz) / b.spec.massa);
+    }
+  }
+}
+
+/** Um par do passo: corpos i < j e o intervalo [inicio, fim) dos pontos dele nos impulsos do solver. */
+export interface ParComImpulso { readonly i: number; readonly j: number; readonly inicio: number; readonly fim: number }
+
+/** Dano extra do choque, depois do solver. Sem `danoEscala`, nada. */
+export function aplicarDano(
+  corpos: readonly Corpo[], r: RegrasArcade, e: EstadoArcade, pares: readonly ParComImpulso[], impulsos: readonly number[], tick: number, dt: number,
+): void {
+  if (r.danoEscala === null) return;
+  corpos.forEach((c, i) => { if (c.ativo && e.lancamento[i] === 0) e.lancamento[i] = Math.abs(giro(c)); });
+  const tocou = new Array<boolean>(corpos.length).fill(false);
+  const g = e.golpes, coiceFeito = new Set<number>(); // claude---(controles-manuais)
+  for (const p of pares) {
+    let jn = 0;
+    for (let k = p.inicio; k < p.fim; k++) jn += impulsos[k] as number;
+    if (jn <= 0) continue;
+    tocou[p.i] = tocou[p.j] = true;
+    if (e.primeiroChoque < 0) e.primeiroChoque = tick;
+    const gi = fatoresDe(g, p.i, tick), gj = fatoresDe(g, p.j, tick); // claude---(controles-manuais)
+    for (const [i, f] of [[p.i, gi], [p.j, gj]] as const) if (!coiceFeito.has(i)) { coiceFeito.add(i); aplicarCoice(g, corpos[i] as Corpo, i, f.coice); }
+    const rampa = fatorRampa(r.danoRampa, (tick - e.primeiroChoque) * dt);
+    if (rampa === 0) continue;
+    const base = r.danoEscala * jn * rampa;
+    const ai = r.corpos?.[p.i], aj = r.corpos?.[p.j];
+    // claude---(controles-manuais) os multiplicadores do golpe entram no ATK e na DEF (1 sem golpe: a mesma conta de antes)
+    const emJ = (base * (ai?.atk ?? 1) * gi.ataque) / ((aj?.def ?? 1) * gj.defesa), emI = (base * (aj?.atk ?? 1) * gj.ataque) / ((ai?.def ?? 1) * gi.defesa);
+    tirar(corpos[p.j] as Corpo, p.j, emJ, r, e);
+    tirar(corpos[p.i] as Corpo, p.i, emI, r, e);
+    // a devolução: o que o corpo absorveu (antes da defesa do golpe) volta ao agressor, na proporção em que ele vinha para cima
+    if (gj.devolve > 0) tirar(corpos[p.i] as Corpo, p.i, emJ * gj.defesa * gj.devolve * parcelaAgressor(g, corpos, p.i, p.j), r, e);
+    if (gi.devolve > 0) tirar(corpos[p.j] as Corpo, p.j, emI * gi.defesa * gi.devolve * parcelaAgressor(g, corpos, p.j, p.i), r, e);
+  }
+  for (let i = 0; i < corpos.length; i++) {
+    if (!tocou[i]) e.sequencia[i] = 0;
+    const w = g.janelas[i]; // claude---(controles-manuais) a estocada acaba quando a 1ª sequência de choque termina
+    if (w && tocou[i]) w.tocou = true;
+    else if (w?.ateContato && w.tocou) g.janelas[i] = null;
+  }
+}
+
+/** smoothstep de t/rampa em [0, 1]; sem rampa (null ou 0), 1. */
+export function fatorRampa(rampa: number | null, t: number): number {
+  if (rampa === null || rampa === 0) return 1;
+  const x = Math.min(1, Math.max(0, t / rampa));
+  return x * x * (3 - 2 * x);
+}
+
+function tirar(c: Corpo, i: number, dano: number, r: RegrasArcade, e: EstadoArcade): void {
+  const teto = r.danoTeto === null ? Infinity : r.danoTeto * (e.lancamento[i] as number) - (e.sequencia[i] as number);
+  const d = Math.min(dano, Math.max(0, teto)), w = Math.abs(giro(c));
+  if (d <= 0 || w === 0) return;
+  c.L = scale(c.L, 1 - Math.min(1, d / w));
+  e.sequencia[i] = (e.sequencia[i] as number) + d;
+}

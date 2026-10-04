@@ -24,8 +24,8 @@ depuração e vitrine: **só lê o sim, nunca escreve nele**. Roda com `npm run 
 
 Teclas: **Espaço** pausa · **R** relança (semente nova) · **Shift+R** repete a semente · **1–9** bey vermelho · **Shift+1–9** bey azul
 (na ordem alfabética dos ids de `data/beys/`) · **L** câmera lenta (×0,1) · **M** modelo `.glb` ou contorno da física · **C** marcas de choque ·
-**E** cicla BB-10 → lab-padrao → demais laboratórios carregados → BB-10 · **F1** painel de parâmetros · **J** janela dos botões arcade (`canal-arcade.ts`) · **F2** janela de ajustes (`canal-ajustes.ts`) <!-- claude---(ajustes) --> ·
-**V**, **Q**, **I** efeitos (ver `vfx/LEIA-ME.md`) · **T** fonte do rastro · **G** giro visual × ângulo verdadeiro · **N** mudo, **-** e **=** volume (ver `sfx/LEIA-ME.md`).
+**E** cicla BB-10 → lab-padrao → estádios do acervo → BB-10 · **F1** painel de parâmetros · **J** janela dos botões arcade (`canal-arcade.ts`) · **B** preset Arcade ↔ Realista (vale na próxima rodada; da física pura vai ao Realista) <!-- claude---(preset-realista) --> · **F2** janela de ajustes (`canal-ajustes.ts`) <!-- claude---(ajustes) --> ·
+**V**, **Q**, **I** efeitos (ver `vfx/LEIA-ME.md`) · **O** câmera viva (look de impacto, `impacto/`) · **T** fonte do rastro · **G** giro visual × ângulo verdadeiro · **N** mudo, **-** e **=** volume (ver `sfx/LEIA-ME.md`).
 <!-- claude---(arenas-codex) claude---(main-enxuto) claude---(janela-arcade) as teclas saíram do cabeçalho do main.ts -->
 **K** / **Shift+K** cicla o modo do bey vermelho / azul (4D: frame e ponta; dual-spin: o lado) e relança com a mesma semente; o nome do modo
 aparece na linha do bey no HUD. Bey sem `modos`: K não faz nada. <!-- claude---(sistema-4d) -->
@@ -33,11 +33,19 @@ aparece na linha do bey no HUD. Bey sem `modos`: K não faz nada. <!-- claude---
 **Ordem das teclas 1–9:** os 9 primeiros ids em ordem alfabética; bey novo antes no alfabeto (ex.: `big-bang-…`, `diablo-…`) empurra os outros e o 10º em diante fica sem tecla. <!-- claude---(sistema-4d) -->
 Todos os beys, inclusive do 10º em diante, estão na **tela de seleção** (abaixo). <!-- claude---(selecao-hud) -->
 
+<!-- claude---(controles-manuais) -->
+**Golpes manuais** (só no modo Arcade; o Realista e a física pura não têm, e o replay não os enfileira de novo: reproduz os que estão no arquivo):
+1P **Z** Investida · **X** Bloqueio · **D** Desvio; 2P **Num 1 / 2 / 3** (ou **,** **.** **/**; o ponto só vale fora da pausa, onde ele é o passo a passo). **Y** liga e
+desliga a CPU do 2P. `?cpu=2p` (a CPU joga o 2P e cede 3 s quando o humano aperta as teclas dele; **sem `?cpu=`, ela só joga se `controles.cpu.ligado` = 1**, e a tecla Y conta como explícita) · `?cpu=nenhuma` · `?cpu=1p` · `?cpu=ambos` (CPU × CPU).
+O C é a depuração e o V, B, N e M também têm dono: por isso o Desvio do 1P é o D. O HUD mostra, sob a barra de giro de cada lado, a barra de energia (marcas nos
+custos do Desvio, do Bloqueio e da Investida; amarela quando a Investida já pode) e o nome do golpe em uso com a fase da Investida ("INVESTIDA · PREPARANDO / INVESTINDO / RECUPERANDO", "(ERROU)" na recuperação de quem errou; pulsa quando começa; "SEM ENERGIA" por 1 s se o pedido foi recusado).
+Código: `interface-batalha.ts` (teclas), `hud/energia.ts` (a barra e o aviso), `batalha.ts` (`Rodada.controle`, criado em `novaRodada` quando recebe a CPU), `../controles/`.
+
 Com a pausa ligada, **.** avança 1 tick e **Shift+.** avança 10 (na batalha e no replay; o render alcança o sim na hora). <!-- claude---(replay-visao) -->
 
 <!-- claude---(arenas-codex) -->
 Parâmetros de URL: `?semente=N` (repete uma rodada), `?modo=contorno`, `?painel=1` (painel F1 já aberto), `?estadio=lab` (alias de `lab-padrao`)
-ou `?estadio=<id>` (ex.: `lab-stamina`; id desconhecido abre BB-10). Só no `lab-padrao` valem os sliders
+ou `?estadio=<id>` (ex.: `estadio-ikpoo-modular`; id desconhecido abre BB-10). Só no `lab-padrao` valem os sliders
 (`?altura=45&inclinacao=90&aberturas=3&largura=16&raio=300&crista=1`, em mm e graus). `?replay=<nome>` abre um replay gravado (abaixo).
 <!-- claude---(selecao-hud) --> `?a=<id>&b=<id>` escolhe o par (ids de `data/beys`; os dois válidos pulam a seleção, id inválido é ignorado),
 `?selecao=1` abre a seleção mesmo com o par, `?comparar=1` abre já na comparação (Tab), `?tecnico=1` abre com o texto técnico (H) à vista.
@@ -90,7 +98,7 @@ nome passa por `^[a-z0-9/-]+$` antes do `fetch('/tests/replays/<nome>.json')`: o
 
 <!-- claude---(arenas-codex) -->
 A tecla **E** percorre `bb10`, `lab-padrao` e os outros ids na ordem de `dados.laboratorios` (carga ordenada por arquivo).
-Hoje: `bb10` → `lab-padrao` → `lab-ataque` → `lab-blocos` → `lab-compacta` → `lab-crista-dupla` → `lab-stamina` → `bb10`.
+Hoje: `bb10` → `lab-padrao` → `estadio-cardavid3234` → `estadio-ikpoo-modular` → `bb10` (só o laboratório padrão ficou; os outros cinco `lab-*` foram apagados em 04-10-2026).
 O HUD mostra o nome do dado, altura da parede, número de saídas e raio do piso nas arenas novas.
 No `lab-padrao` aparece o painel de sliders de `lab/painel.ts` (altura e inclinação da parede, número e largura das aberturas, raio do piso, **caixa da crista**
 liga/desliga, semente). Mexer num slider recompila o estádio e relança com a mesma semente. A caixa da crista tira a crista de `lab-padrao` (`?crista=0`).
@@ -105,22 +113,26 @@ e a compilação usa o dado original com tuning (veja `src/tools/painel/LEIA-ME.
 | `batalha.ts` | a rodada: monta o mundo, lança (lançamento normal perturbado pela semente), avança um tick, relata choques e o fim; `criarContexto` do BB-10 |
 | `estadio-visao.ts` | `montarEstadio`: BB-10 (grade) ou laboratório (chão analítico) → contexto da rodada e malhas |
 | `ciclo-estadio.ts` | ciclo puro de ids e seleção por URL, com o alias `lab` → `lab-padrao` | <!-- claude---(arenas-codex) -->
-| `cena.ts`, `contorno-malha.ts`, `choques.ts` | estádio em grade, bey pelo contorno da física, marcas de choque |
+| `cena.ts`, `contorno-malha.ts` | estádio em grade, bey pelo contorno da física |
+| `depuracao.ts`, `depuracao-choque.ts`, `choque-ponto.ts` | modo de depuração (C): quem atacou × quem tomou, impulso, velocidades, eixo, rastro e ponto verde; ponto de reserva do choque quando o contato some no tick (claude---(debug-c)) |
 | `modelos-batalha.ts` | bey bonito em `.glb` (`public/modelos/`, gerado por `npm run pipeline:modelos`; não versionado) |
 | `hud.ts` | texto técnico do HUD (tecla H): nomes, rpm, placar da rodada, fato que encerrou |
 | `interface-batalha.ts` | a ligação com a seleção (S), a transição, o HUD novo e o H; lê `?a`, `?b`, `?selecao`, `?comparar`, `?tecnico` <!-- claude---(selecao-hud) --> |
 | `selecao/` | tela de seleção: `escolha.ts` (o tipo da escolha), `ficha.ts` (números do cartão), `historico.ts` (revanche, trocar lados), `tela.ts` (estado e teclas), `grade.ts`, `lado.ts`, `comparacao.ts`, `rodape.ts`, `transicao.ts`, `retratos.ts` e o CSS <!-- claude---(selecao-hud) --> |
 | `hud/` | HUD novo: `marcas.ts` (escala e marcas de troca), `chamada.ts` (limite de frequência), `eventos.ts` (feed), `barra-lado.ts`, `hud-tela.ts`, `hud.css` <!-- claude---(selecao-hud) --> |
+| `hud/energia.ts` | a barra de energia dos golpes manuais e o selo do golpe em uso, sob a barra de giro <!-- claude---(controles-manuais) --> |
 | `aviso-resultado.ts` | a faixa de vitória por cima da cena (quem venceu e por quê), sem pausar; `main.ts` chama `mostrarAviso(rodada)` por quadro <!-- claude---(pos-rodada) --> |
 | `mesa-visao.ts` | a mesa de madeira (textura procedural em `CanvasTexture`), os pés e o chão da sala, da `Mesa` do contexto <!-- claude---(pos-rodada) --> |
 | `modos-visao.ts` | o modo escolhido de cada lado (K / Shift+K), sobre as funções puras de `content/modos-bey.ts` <!-- claude---(sistema-4d) --> |
 | `replay-visao.ts` | `?replay=<nome>`: carga do JSON, sessão (montagem do `rodarReplay`, conferência dos hashes, fim) e o avanço tick a tick da pausa |
 | `painel.ts`, `painel-estilo.ts` | painel F1 (Tweakpane), ver `src/tools/painel/LEIA-ME.md` |
-| `canal-arcade.ts`, `fotos-beys.ts` | o lado da batalha da janela arcade (canal, tecla J, física pura, Salvar pelo F1) e as fotos `.glb` dos cartões dela <!-- claude---(janela-arcade) --> |
+| `canal-arcade.ts`, `fotos-beys.ts` | o lado da batalha da janela arcade (canal, tecla J, preset Arcade / Realista / Física pura e tecla B, Salvar pelo F1) e as fotos `.glb` dos cartões dela <!-- claude---(janela-arcade) claude---(preset-realista) --> |
+| `preset-guardado.ts` | o preset da batalha lembrado no `localStorage` (sem ele, Arcade) <!-- claude---(preset-realista) --> |
 | `canal-ajustes.ts` | o lado da batalha da janela de ajustes (tecla F2, mudanças no `Painel`, perfil ativo por cima do tuning, teclas, Salvar); criado pelo `Painel`, sem linha no `main.ts` <!-- claude---(ajustes) --> |
 | `lab/` | `main.ts` (tela do laboratório sozinho), `painel.ts` (sliders e `variante`), `malha-lab.ts` (piso e parede) |
 | `modelos/` | vitrine `.glb` |
 | `vfx/` | efeitos vindos dos fatos do sim (`vfx/LEIA-ME.md`) |
+| `impacto/` | o look padrão "impacto (arena)" (abaixo) <!-- claude---(impacto-arena) --> |
 
 ## Os botões
 
@@ -133,7 +145,7 @@ Mudar o look ou a qualidade do VFX é em `vfx/` (`looks.ts`, `QUALIDADES`).
 - **Tecla ou slider novo:** ramo em `main.ts` (batalha) ou controle em `CONTROLES` de `lab/painel.ts` (o `variante` aplica no `EstadioLab`).
 - **Estádio novo na troca da tecla E:** um novo `data/estadios/lab-<id>.ts` carregado entra automaticamente no ciclo; não precisa alterar `main.ts`. <!-- claude---(arenas-codex) -->
 - **Efeito novo:** `vfx/` (receita + chamada; veja o LEIA-ME de lá). O efeito lê fatos; nunca mexe no mundo.
-- Regra: nada aqui escreve em `Mundo`, `Corpo` ou na fila de comandos fora do lançamento da rodada (`batalha.ts`).
+- Regra: nada aqui escreve em `Mundo`, `Corpo` ou na fila de comandos fora do lançamento da rodada (`batalha.ts`) e dos golpes manuais (`Rodada.controle`, que enfileira antes de cada passo; só a rodada ao vivo, nunca o replay). <!-- claude---(controles-manuais) -->
 
 ## Exceção de determinismo
 
@@ -143,3 +155,35 @@ content não chamam nenhuma (`src/sim/LEIA-ME.md`, "Determinismo"). <!-- claude-
 <!-- claude---(vfx-opus) -->
 `/src/tools/visao/vfx-demo/?direcao=A|B|C&cena=<id>` monta a folha de 8 quadros de um efeito sobre o BB-10 e os .glb (roteiro em `cenas.ts` e
 `cenas-movimento.ts`, sem o sim); `?medir=A|B|C|0&cena=rastro` mede o custo de GPU (`medir.ts`). Precisa de `public/modelos/` (copie do master).
+
+<!-- claude---(impacto-arena) -->
+### Look de impacto (`impacto/`, o padrão desde 03-10-2026)
+
+A sensação de impacto do beyblade-arena (relatório em `D:/beyblade/acervo/planos/inspiracao-arena-camera-impacto.md`), sem faísca,
+sem aura, sem bloom e sem congelar a tela. É a direção **D** de `vfx/direcoes/` (ligá-la desliga o emissor antigo e o rastro de linha,
+que é depuração e volta nos looks antigos) mais a fachada `impacto/impacto.ts`, que o `main.ts` chama no lugar do `controles.update()`. **V** passa pelos outros looks, que
+voltam como eram (câmera fixa, tremor antigo).
+
+| Arquivo | Faz |
+|---|---|
+| `camera-viva.ts` | órbita 0,09 rad/s, balanço ±0,08 R, alvo = meio dos beys × 0,55, raio (1,62 R + 0,5 · distância) · (1 − 0,12 · soco), piso de ~26°, entrada 35% mais aberta; puro |
+| `abalo.ts` | soco (raio −12%, FOV −3,6°, some em ~0,42 s) e tremor por roll + pitch (sen 47t, sen 31t, teto ~4,6°/1,8°) em todo choque, pelo impulso / forte arcade; puro |
+| `ondas.ts`, `tela-impacto.ts` | trem de frentes no piso (nasce a 22%, sen(π·t), 0,42 s) e a poça de luz (0,26 s); as malhas, aquecidas na carga |
+| `reacao.ts` | evento → abalo, ondas, luzes e clarão por nível (limiares arcade do som; a rajada vira uma onda só) |
+| `fim-rodada.ts` | blackout (−55% / −50%, 0,55 s) e câmera lenta só do render (0,35× por 1,15 s, rampa até 1,5× e alcança o sim: `vfx/relogio.ts`, `ritmo`) |
+| `impacto.ts` | a fachada: luzes do `Palco` seguindo os beys (nenhuma luz nova), mouse e tecla **O** |
+
+- **O**: liga e desliga a câmera viva. Arrastar ou girar a roda pausa; ela volta 3 s depois de soltar, do ângulo onde ficou.
+- `?manga=1`: quadro de mangá (a sobreposição anime) no fortíssimo, no máximo 1 por rodada. `?limiares=a,b,c,d` troca os níveis.
+- O fim dispara quando o RENDER chega no tick do resultado; quem saiu conta no enquadramento só durante o voo (1,2 s).
+- Capturas e custo: `src/tools/diag/impacto/` (`capturar.ts` quadro a quadro num relógio virtual, `custo.ts` pela fila).
+
+
+### Atributos do dono na seleção (claude---(painel-j))
+
+Ao lado das barras ATK / DEF / STA de cada jogador, **−** e **+** (passo 0,05, preso em `limiteMin`..`limiteMax` de `data/arcade.ts`) e **padrão**
+(volta ao valor das peças; só aparece quando há ajuste). O número mostra o efetivo e fica âmbar com • quando personalizado. Um dono só:
+`selecao/ajuste.ts` (`AjusteDoDono`, criado no `main.ts`) guarda `{ valor }` por bey e atributo no `localStorage` (`beyblade.ajuste-atributos`,
+com try/catch) e o `main.ts` o passa a `novaRodada(..., ajuste)` em **todo** lançamento (R, K, E, 1–9, janela J, LANÇAR). O ajuste entra em
+`regras.corpos` (o que o replay guarda). Vale só onde há atributos: no Arcade; o Realista e a Física pura não têm dano e ignoram.
+

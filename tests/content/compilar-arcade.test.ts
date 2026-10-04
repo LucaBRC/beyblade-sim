@@ -6,6 +6,7 @@ import { ARCADE_NEUTRO, comArcade, compilarArcade } from '../../src/content/comp
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { modulosMinimos } from './fixtures.ts';
+import { SEM_ARCADE } from '../../src/sim/arcade.ts'; // claude---(arcade-regras) os campos novos do modo Arcade, null
 
 const d = fonte('design', 'teste');
 const lancador = { rpmMax: faixa(400, 600, d), forcaMin: faixa(0.3, 0.9, d), forcaMax: faixa(0.8, 1.2, d) };
@@ -20,9 +21,9 @@ describe('camada arcade da batalha (compilar-arcade.ts)', () => {
   it('com os campos: o meio da faixa, ou o tuning', () => {
     const dados = comArcadeTs({ lancador, choque: { forca: faixa(20, 60, d) }, giro: { ar: faixa(0.2, 1, d) } });
     expect(dados.erros).toEqual([]);
-    expect(compilarArcade(dados)).toEqual({ regras: { forcaChoque: 40, giroPonta: null, giroPancada: null, firmeza: null, tracaoPonta: null }, escalaAr: 0.6, velocidade: 1 });
+    expect(compilarArcade(dados)).toEqual({ regras: { ...SEM_ARCADE, forcaChoque: 40 }, escalaAr: 0.6, velocidade: 1 });
     const comTuning = { ...dados, tuning: { 'arcade.choque.forca': 25, 'arcade.giro.ar': 0.5 } };
-    expect(compilarArcade(comTuning)).toEqual({ regras: { forcaChoque: 25, giroPonta: null, giroPancada: null, firmeza: null, tracaoPonta: null }, escalaAr: 0.5, velocidade: 1 });
+    expect(compilarArcade(comTuning)).toEqual({ regras: { ...SEM_ARCADE, forcaChoque: 25 }, escalaAr: 0.5, velocidade: 1 });
   });
 
   it('claude---(arcade-feel) velocidade do jogo: o tuning, o meio da faixa, ou 1 (neutro)', async () => {
@@ -40,7 +41,7 @@ describe('camada arcade da batalha (compilar-arcade.ts)', () => {
     const dados = await carregarDadosNode();
     const spec = compilarBey('rock-leone-145wb', dados);
     expect(comArcade(spec, ARCADE_NEUTRO)).toBe(spec);
-    const meio = comArcade(spec, { regras: { forcaChoque: null, giroPonta: null, giroPancada: null, firmeza: null, tracaoPonta: null }, escalaAr: 0.5, velocidade: 1 });
+    const meio = comArcade(spec, { regras: SEM_ARCADE, escalaAr: 0.5, velocidade: 1 });
     expect(meio.ar.c).toBe(spec.ar.c * 0.5);
     expect({ ...meio, ar: spec.ar }).toEqual(spec);
   });

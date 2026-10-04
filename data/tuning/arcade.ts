@@ -2,11 +2,41 @@
 // Valores de partida dos botões arcade da batalha (data/arcade.ts). Ele escolhe jogando: o painel F1 (?painel=1) salva aqui.
 // Em SI; precisam estar dentro das faixas de data/arcade.ts. Sem estas chaves, o meio da faixa.
 export default {
-  'arcade.choque.forca': 75, // N: entre 50 N (13% de ring out no 1º choque) e 100 N (35%)
+  'arcade.choque.forca': 45, // N: claude---(arcade-regras) era 75 (20% de ring out no 1º choque); com o dano e a atração do modo Arcade, 45 N dá 5/64 = 8% (4 pares × 16 sementes, alvo ≤ 10%; 75 N dava 7/48)
+  'arcade.choque.soPrimeiro': 0, // claude---(teto-primeiro-choque) toggle: 0 = o teto vale em todo choque (padrão), 1 = só no 1º choque de cada par
   'arcade.giro.ar': 0.6, // o ar gasta 60% do que a física calibrada gasta
   'arcade.giro.ponta': 0.6, // a ponta gasta 60% do giro que gastaria no chão
+  'arcade.giro.conservar': 0, // claude---(ganho-giro) toggle: 0 = desligado (como antes), 1 = a devolução da batida não cria energia
   'arcade.giro.pancada': 0.6, // de cada perda de giro numa batida, 60% fica e 40% volta
-  'arcade.estabilidade.firmeza': 0, // 1/s: claude---(arcade-feel) desligada: com 1,5 a batalha estaciona (3–10 s: 0,001 m/s); 0,5 anda (0,09 m/s) e inclina 6° aos 1 s. Ele escolhe na janela (J)
+  'arcade.estabilidade.firmeza': 3, // 1/s: claude---(firmeza-cone) só puxa o excesso acima do cone da ponta (θ* + 3°): não estaciona. Medido (L-Drago Destroy e Meteo, 4 pares): inclinação p50 6,6° → 4,5°, velocidade média 0,29 → 0,27–0,33 m/s
+  'arcade.estabilidade.amortecimento': 100, // 1/s: claude---(firmeza-eixo) ângulo eixo × L p50 3,2° → 0,1° (Storm), 4,1° → 0,1° (Galaxy)
+  'arcade.estabilidade.folga': 0, // graus: claude---(cambaleio-folga) toggle em teste, desligado (1 = só tira o cambaleio acima de 1°)
   'arcade.ponta.tracao': 1, // claude---(arcade-feel) a física: mais tração não acelerou nenhum bey na medida e custa giro
   'arcade.jogo.velocidade': 1.25, // claude---(arcade-feel) 1,25 s de batalha por segundo na tela
+  // claude---(arcade-regras) o modo Arcade (data/arcade.ts: vida, dano, atracao, atributos)
+  'arcade.vida.hp': 1, // a física de giro.ar/giro.ponta: com 1,5 o stamina × stamina passa de 40 s (p50 37 s em 8 sementes)
+  'arcade.dano.escalaDano': 500, // rad/s por N·s: rodada p50 14–16 s nos pares com ataque; 800 dava 6–7 s
+  'arcade.dano.tetoDano': 0.2,
+  'arcade.dano.rampa': 1.25,
+  'arcade.atracao.forca': 0.02, // N: ~0,5 m/s² num bey de 40 g; 0 e 0,02 deram o mesmo ring out no 1º choque (3/32)
+  'arcade.atributos.formulaTipo': 0, // claude---(atributos-tipo) toggle: 0 = fórmula de hoje, 1 = base do tipo + tanh (desligado até o dono aprovar)
+  'arcade.imaCentro.ligado': 0, // claude---(ima-centro) toggle: 0 = desligado (padrão até ele aprovar), 1 = ligado
+  'arcade.imaCentro.aceleracao': 4, // m/s²: claude---(ima-centro) calibrado: ring outs < 5 s de 31% para 6% (Storm × Leone, 16 sementes) sem zerar
+  'arcade.imaCentro.inicio': 0.6, // fração do raio de fora do estádio (BB-10: 111 mm)
+  'arcade.imaCentro.vReferencia': 0.3, // m/s: o L-Drago orbita a 0,9–1,9 m/s, então o fator (1 + v_t/v_ref) vale ~4–7 nele e ~1 no bey parado
+  'arcade.atributos.pisoAtributo': 0.6,
+  'arcade.atributos.tetoAtributo': 1.6,
+  'arcade.atributos.empurraoTipo': 0.2,
+  'arcade.atributos.limiteMin': 0.3,
+  'arcade.atributos.limiteMax': 3,
+  'arcade.atributos.atkBase': 0.1,
+  'arcade.atributos.atkTopo': 2.3,
+  'arcade.atributos.pesoSmash': 3,
+  'arcade.atributos.pesoRedonda': 0.3,
+  'arcade.atributos.defBase': 0.75,
+  'arcade.atributos.defTopo': 1.6,
+  'arcade.atributos.pesoBorracha': 1,
+  'arcade.atributos.pesoForma': 0.2,
+  'arcade.atributos.staBase': 25,
+  'arcade.atributos.staTopo': 45,
 };

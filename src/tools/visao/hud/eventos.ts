@@ -14,6 +14,8 @@ export interface EventoHud {
   readonly detalhe: string;
   /** choque: o nível; saída e parada: null */
   readonly nivel: Nivel | null;
+  /** bey principal do evento (0 = vermelho, 1 = azul) */
+  readonly lado?: number; // claude---(vfx-gemini-a)
 }
 
 const LADO = ['Vermelho', 'Azul'] as const;
@@ -25,9 +27,10 @@ export class LeitorDeFatos {
   constructor(limiares: LimiaresVfx) { this.limiares = limiares; }
 
   /** Os eventos dos fatos que chegaram desde a última chamada (choque abaixo de `leve` fica de fora). */
-  novos(fatos: readonly Fato[]): EventoHud[] {
+  novos(fatos: readonly Fato[], tickAte = Infinity): EventoHud[] /* claude---(vfx-astra) */ {
     const saida: EventoHud[] = [];
     for (; this.lidos < fatos.length; this.lidos++) {
+      if (fatos[this.lidos]!.tick > tickAte) break; // claude---(vfx-astra)
       const e = this.evento(fatos[this.lidos]!);
       if (e) saida.push(e);
     }
@@ -42,7 +45,7 @@ export class LeitorDeFatos {
     if (f.tipo === 'choque') {
       const nivel = classificar(f.impulsoLivre ?? f.impulso, this.limiares.impulsoBeyBey);
       if (nivel === 0) return null;
-      return { t, texto: `Choque ${NIVEIS[nivel]}`, detalhe: `${f.materiais[0]} × ${f.materiais[1]}`, nivel };
+      return { t, texto: `Choque ${NIVEIS[nivel]}`, detalhe: `${f.materiais[0]} × ${f.materiais[1]}`, nivel, lado: f.a }; // claude---(vfx-gemini-a)
     }
     if (f.tipo === 'saiu') return { t, texto: `${LADO[f.corpo] ?? f.corpo} saiu do estádio`, detalhe: '', nivel: null };
     if (f.tipo === 'parou') return { t, texto: `${LADO[f.corpo] ?? f.corpo} parou (${MOTIVO[f.motivo] ?? f.motivo})`, detalhe: '', nivel: null };

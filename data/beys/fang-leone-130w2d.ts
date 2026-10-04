@@ -1,0 +1,18 @@
+// claude---(assets-l1a) Fang Leone 130W2D (Takara BB-106; 4D System), do STL do dono (acervo/modelagem/fang-leone-130w2d).
+// Massas da Fandom (wikitext pela API do MediaWiki, 04-10-2026): face 1,0 + Energy Ring 3,0 + Fang 39,2 + 130 1,3 + W2D 0,8 = 45,3 g
+import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';
+
+export default bey({
+  id: 'fang-leone-130w2d',
+  nome: 'Fang Leone 130W2D',
+  sentido: 'direita',
+  tipo: 'defesa',
+  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Fang_Leone_130W2D', 'Type=Defense, SpinDirection=Right-Spin (infobox, wikitext pela API do MediaWiki, 04-10-2026)'),
+  pecas: { face: 'leone-ii', clearWheel: 'leone-ii', metalWheel: 'fang', track: '130', tip: 'w2d' },
+  // aproximação: o assento do jogo põe o track 0,29 mm acima da posição do STL do dono (5,590 contra 5,301 mm), a Energy Ring 0,15 acima (17,073
+  // contra 16,920) e a face 0,14 (13,087 contra 12,951); a roda e a ponta batem. Arredondado para o assento: o track tem 1,3 g e a ring 3,0 g, e
+  // 0,29 mm em 1,3 g move o centro de massa do bey em 0,01 mm
+  // o hR da montagem do STL: fundo da roda (borda r ≥ 16 mm) a 14,007 mm do fundo da ponta (acervo/modelagem/fang-leone-130w2d/montagem.json); a faixa é ±0,12
+  alturaDaRoda: faixaMm(13.887, 14.127, fonte('stl', 'montagem do STL do dono (acervo/modelagem/fang-leone-130w2d/montagem.json)',
+    'fundo do MW_Fang em z 15,247 e da ponta em 1,240: 14,007 mm')),
+});

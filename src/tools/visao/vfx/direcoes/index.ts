@@ -1,8 +1,14 @@
 // claude---(vfx-opus)
 // As direções de arte do VFX, na ordem em que a tecla V as alcança depois dos 3 looks antigos.
 import { ANIME } from './anime.ts';
+import { IMPACTO } from './impacto.ts'; // claude---(impacto-arena) o look padrão vem primeiro
 import { GRAFISMO } from './grafismo.ts';
 import { TRANSMISSAO } from './transmissao.ts';
+import { CORTE_METAL_FIGHT } from './corte-metal-fight.ts'; // claude---(vfx-gemini-a) novo look
+import { FAISCA_POEIRA } from './faisca-poeira.ts'; // claude---(vfx-gemini-b)
 import type { Direcao } from './direcao.ts';
 
-export const DIRECOES: readonly Direcao[] = [ANIME, TRANSMISSAO, GRAFISMO];
+import { METAL } from './metal.ts'; // claude---(vfx-astra)
+import { PARTICULAS_QUARKS } from './quarks.ts'; // claude---(vfx-quarks)
+
+export const DIRECOES: readonly Direcao[] = [IMPACTO, ANIME, TRANSMISSAO, GRAFISMO, METAL, CORTE_METAL_FIGHT, FAISCA_POEIRA, PARTICULAS_QUARKS]; // claude---(vfx-quarks)

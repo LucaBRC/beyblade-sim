@@ -53,6 +53,7 @@ export function pilhaPorAssento(
   p: EntradasDaPilha<EntradaDaPilha>,
   k: number = EROSAO_CELULAS,
   clearWheelSobARodaMm?: number, // claude---(integra-stl) core de roda 4D: o fundo dele fica tanto abaixo do fundo da roda
+  fixos?: { readonly track?: number; readonly face?: number }, // claude---(integra-assets) idem para o track e a face (mm), quando o cubo da roda é fechado
 ): DeslocamentosDaPilha {
   const e = (c: PecaFixa) => erodir(p[c].mapa, k);
   const roda = e('roda'), cw = e('clearWheel'), face = e('face');
@@ -66,13 +67,15 @@ export function pilhaPorAssento(
   const dyCw = clearWheelSobARodaMm === undefined ? dyRoda - folga(roda, cw, 'roda × clearWheel')
     : dyRoda + p.roda.yMinMm - p.clearWheel.yMinMm - clearWheelSobARodaMm;
   // a face pode não ter célula comum com uma das duas (folga +∞ → −∞ aqui, e o max ignora)
-  const dyFace = Math.max(dyCw - folgaMinima(cw, face), dyRoda - folgaMinima(roda, face));
-  if (dyFace === -Infinity) throw new Error('pilha: face sem célula em comum com a clearWheel nem com a roda');
+  const dyFaceAssento = Math.max(dyCw - folgaMinima(cw, face), dyRoda - folgaMinima(roda, face));
+  const dyFace = fixos?.face === undefined ? dyFaceAssento : dyRoda + p.roda.yMinMm - p.face.yMinMm - fixos.face; // claude---(integra-assets)
+  if (dyFaceAssento === -Infinity && fixos?.face === undefined) throw new Error('pilha: face sem célula em comum com a clearWheel nem com a roda');
   const ponta = -p.ponta.yMinMm;
   if (!p.track) return { ponta, roda: dyRoda, clearWheel: dyCw, face: dyFace }; // claude---(sistema-4d) fundo 4D
   return {
     ponta,
-    track: dyRoda + folga(erodir(p.track.mapa, k), roda, 'track × roda'),
+    track: fixos?.track === undefined ? dyRoda + folga(erodir(p.track.mapa, k), roda, 'track × roda') // claude---(integra-assets)
+      : dyRoda + p.roda.yMinMm - p.track.yMinMm - fixos.track,
     roda: dyRoda,
     clearWheel: dyCw,
     face: dyFace,

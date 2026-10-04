@@ -67,6 +67,7 @@ Mudar um contrato é mudar a arquitetura: faça num commit próprio e rode `npm 
 | ponta de forma que já existe (`flat`, `borracha`, `bola`, `afiada`) | `data/parts/tips/` | 1 arquivo |
 | ponta de forma nova | `src/sim/tips/` | modelo + 1 linha em `tips/index.ts` + `FormaPonta` em `sim/bey-spec.ts` (contrato) + enum `forma` em `content/esquemas.ts` + teste |
 | estádio novo | `data/estadios/` | grade: arquivo + mapa de altura gerado (hoje `pipeline:estadio` só gera o do BB-10); laboratório: `lab-<id>.ts` paramétrico |
+| golpe manual (Investida, Bloqueio, Desvio), barra ou CPU | `data/controles.ts` (números, com `data/tuning/controles.ts`); golpe novo: `src/game/golpes.ts` + `NomeGolpe` em `sim/comandos.ts` + a janela em `sim/arcade-golpes.ts` <!-- claude---(controles-manuais) --> | 1 linha; golpe novo: o game e o contrato do comando |
 | regra de pontuação | `data/regras.ts`; regra nova em `src/game/` | números: 1 linha; regra nova: `Regras` + `resultadoDaRodada` |
 | calibrar em lote | `npm run medir -- calibrar` | grava `data/tuning/calibracao.ts` |
 | contato novo (bey × bey, parede) | `src/sim/` | 1 arquivo + a coleta em `contatos-passo.ts` <!-- claude---(plano-fisica-v1) --> |
@@ -78,6 +79,21 @@ Mexeu em número que muda a física, ou no que o sim calcula: `npm run replays:r
 
 Cada pasta tem um `LEIA-ME.md` com o que faz, do que depende, os botões e como estender: `src/core/`, `src/sim/`, `src/sim/tips/`, `src/content/`,
 `src/game/`, `data/`, `data/tuning/`, `pipeline/`, `oraculo/`, `tests/`, `src/tools/` (e `diag/`, `painel/`, `visao/`, `visao/vfx/`).
+
+<!-- claude---(faxina) -->
+## O que entrou em 04-10-2026
+
+- **Golpes manuais (modo Arcade):** Investida, Bloqueio e Desvio com barra de energia e um golpe por vez; 1P em **Z / X / D**, 2P em **Num 1/2/3**
+  (ou vírgula / ponto / barra). A CPU do 2P joga com **Y** (`?cpu=0|1p|2p|ambos`). Números em `data/controles.ts` e `data/tuning/controles.ts`;
+  lógica em `src/game/` (`LEIA-ME.md` de lá). Função nova entra desligada: o padrão liga só a Investida.
+- **Painel F (tecla F):** "Golpes · em teste", um interruptor por golpe e pela CPU (`src/tools/visao/golpes-em-teste.ts`). Vale por cima do
+  `ligado` do tuning, relança a rodada com a mesma semente e fica no `localStorage`. Não vale no replay. A janela J (`src/tools/painel-arcade/`)
+  tem a seção Em teste, e o que mexeu por último ganha.
+- **Looks da tecla V:** o padrão é a direção D "impacto (arena)"; V vai de D para A (anime limpo), B (transmissão realista), C (grafismo de
+  transmissão), M "Metal sob pressão", CMF "Corte Metal Fight", FP "Faísca e Poeira" e depois os 3 looks antigos (ordem de `DIRECOES` em
+  `src/tools/visao/vfx/direcoes/index.ts`; `src/tools/visao/vfx/LEIA-ME.md`). <!-- claude---(faxina) os 3 looks novos, corrigido pelo Claude principal -->
+- **Salvar no app desktop:** o Salvar do F1 e da janela J grava em `D:\beyblade\app\dados\ajustes-salvos.json` (sobrevive a recompilar o exe), vale
+  ao abrir, e o F1 tem "Voltar ao padrão do jogo". `npm run ajustes:importar [arquivo]` leva os salvos para `data/tuning/` (detalhes em `electron/LEIA-ME.md`).
 
 <!-- claude---(leia-mes) -->
 ## Determinismo entre Node e navegador

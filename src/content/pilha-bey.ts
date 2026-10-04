@@ -20,19 +20,20 @@ const entradaDe = (g: Geometria): EntradaDaPilha => ({ yMinMm: g.yMin * 1000, ma
 
 /** Deslocamento em y (m) de cada peça, do quadro dela ao quadro do bey; hR = fundo da borda da roda (r ≥ 16 mm) acima do
  * fundo da ponta (m). Sem `track` nas geometrias (fundo 4D), sem `track` na saída. */
-export function pilhaDasGeometrias(hR: number, geos: EntradasDaPilha<Geometria>, clearWheelSobARoda?: number): DeslocamentosDaPilha { // claude---(integra-stl) m
+export function pilhaDasGeometrias(hR: number, geos: EntradasDaPilha<Geometria>, clearWheelSobARoda?: number, fixos?: { track?: number; face?: number }): DeslocamentosDaPilha { // claude---(integra-stl) m claude---(integra-assets)
   const entrada = {
     ponta: entradaDe(geos.ponta), roda: entradaDe(geos.roda), clearWheel: entradaDe(geos.clearWheel), face: entradaDe(geos.face),
     ...(geos.track ? { track: entradaDe(geos.track) } : {}),
   };
-  const mm = pilhaPorAssento(hR * 1000, entrada, undefined, clearWheelSobARoda === undefined ? undefined : clearWheelSobARoda * 1000); // claude---(integra-stl)
+  const mm = pilhaPorAssento(hR * 1000, entrada, undefined, clearWheelSobARoda === undefined ? undefined : clearWheelSobARoda * 1000, // claude---(integra-stl)
+    { ...(fixos?.track !== undefined ? { track: fixos.track * 1000 } : {}), ...(fixos?.face !== undefined ? { face: fixos.face * 1000 } : {}) }); // claude---(integra-assets)
   const dy: DeslocamentosDaPilha = { ponta: mm.ponta / 1000, roda: mm.roda / 1000, clearWheel: mm.clearWheel / 1000, face: mm.face / 1000 };
   if (mm.track !== undefined) dy.track = mm.track / 1000;
   return dy;
 }
 
 /** As geometrias das peças do bey (erro claro se faltar alguma) e o hR resolvido com o tuning. */
-export function geometriasDoBey(id: string, dados: Dados): { hR: number; geos: EntradasDaPilha<Geometria>; sob?: number } { // claude---(integra-stl) sob
+export function geometriasDoBey(id: string, dados: Dados): { hR: number; geos: EntradasDaPilha<Geometria>; sob?: number; fixos?: { track?: number; face?: number } } { // claude---(integra-stl) sob claude---(integra-assets)
   const bey = dados.beys.get(id);
   if (!bey) throw new Error(`bey '${id}' não existe (ou foi recusado; ver Dados.erros)`);
   const geo = (mapa: ReadonlyMap<string, { geometria: string }>, pid: string): Geometria => {
@@ -46,6 +47,10 @@ export function geometriasDoBey(id: string, dados: Dados): { hR: number; geos: E
   return {
     hR: resolver(bey.alturaDaRoda, `${bey.id}.alturaDaRoda`, dados.tuning),
     ...(bey.clearWheelSobARoda ? { sob: resolver(bey.clearWheelSobARoda, `${bey.id}.clearWheelSobARoda`, dados.tuning) } : {}), // claude---(integra-stl)
+    ...(bey.trackSobARoda || bey.faceSobARoda ? { fixos: { // claude---(integra-assets)
+      ...(bey.trackSobARoda ? { track: resolver(bey.trackSobARoda, `${bey.id}.trackSobARoda`, dados.tuning) } : {}),
+      ...(bey.faceSobARoda ? { face: resolver(bey.faceSobARoda, `${bey.id}.faceSobARoda`, dados.tuning) } : {}),
+    } } : {}),
     geos: {
       ponta: geo(dados.tips, p.tip), roda: geo(dados.metalWheels, p.metalWheel),
       clearWheel: geo(dados.clearWheels, p.clearWheel), face: geo(dados.faces, p.face),
@@ -56,6 +61,6 @@ export function geometriasDoBey(id: string, dados: Dados): { hR: number; geos: E
 
 /** A pilha do bey `id` (m), a mesma que compilarBey usa. */
 export function pilhaDoBey(id: string, dados: Dados): DeslocamentosDaPilha {
-  const { hR, geos, sob } = geometriasDoBey(id, dados);
-  return pilhaDasGeometrias(hR, geos, sob); // claude---(integra-stl)
+  const { hR, geos, sob, fixos } = geometriasDoBey(id, dados);
+  return pilhaDasGeometrias(hR, geos, sob, fixos); // claude---(integra-stl) claude---(integra-assets)
 }

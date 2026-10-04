@@ -1,0 +1,153 @@
+{
+  "beys": [
+    "storm-pegasus-105rf",
+    "flame-libra-t125es"
+  ],
+  "estadio": "bb10",
+  "semente": 1,
+  "ticks": 20000,
+  "comandos": [
+    {
+      "tick": 0,
+      "tipo": "lancar",
+      "corpo": 0,
+      "params": {
+        "x": 0.12127073940588161,
+        "z": -0.004972642788197846,
+        "inclinacao": 0.17740717250279867,
+        "direcao": 1.6211718663086057,
+        "velocidade": 0.482488280236721,
+        "omega": 534.6956351097822,
+        "alturaQueda": 0.01,
+        "fase": 3.8505801245980553
+      }
+    },
+    {
+      "tick": 0,
+      "tipo": "lancar",
+      "corpo": 1,
+      "params": {
+        "x": -0.11779256858862935,
+        "z": -0.0007420304790139199,
+        "inclinacao": 0.22635066289848535,
+        "direcao": -1.5754803234046326,
+        "velocidade": 0.47111468667164447,
+        "omega": 496.52653248141235,
+        "alturaQueda": 0.01,
+        "fase": 2.536803175874764
+      }
+    }
+  ],
+  "arcade": {
+    "regras": {
+      "forcaChoque": 45,
+      "giroPonta": 0.6,
+      "giroPancada": 0.6,
+      "firmeza": 3,
+      "amortecimento": 100,
+      "tracaoPonta": 1,
+      "hp": 1,
+      "danoEscala": 500,
+      "danoTeto": 0.2,
+      "danoRampa": 1.25,
+      "atracao": 0.02,
+      "imaCentro": null,
+      "corpos": [
+        {
+          "atk": 1.4958183775468588,
+          "def": 0.7823529411764706,
+          "sta": 0.9967455430306114
+        },
+        {
+          "atk": 0.6,
+          "def": 0.6352941176470588,
+          "sta": 1.3778115882470325
+        }
+      ]
+    },
+    "escalaAr": 0.6,
+    "velocidade": 1.25
+  },
+  "hashes": [
+    {
+      "tick": 1000,
+      "hash": "8e02b8c9"
+    },
+    {
+      "tick": 2000,
+      "hash": "4dcc1643"
+    },
+    {
+      "tick": 3000,
+      "hash": "3f65b007"
+    },
+    {
+      "tick": 4000,
+      "hash": "455cb039"
+    },
+    {
+      "tick": 5000,
+      "hash": "75e9adb4"
+    },
+    {
+      "tick": 6000,
+      "hash": "683d4c7f"
+    },
+    {
+      "tick": 7000,
+      "hash": "a458d52f"
+    },
+    {
+      "tick": 8000,
+      "hash": "70f07312"
+    },
+    {
+      "tick": 9000,
+      "hash": "e2651aa8"
+    },
+    {
+      "tick": 10000,
+      "hash": "064086b1"
+    },
+    {
+      "tick": 11000,
+      "hash": "4a898488"
+    },
+    {
+      "tick": 12000,
+      "hash": "cdfc2401"
+    },
+    {
+      "tick": 13000,
+      "hash": "59971eac"
+    },
+    {
+      "tick": 14000,
+      "hash": "977afadb"
+    },
+    {
+      "tick": 15000,
+      "hash": "86b9150b"
+    },
+    {
+      "tick": 16000,
+      "hash": "74a79328"
+    },
+    {
+      "tick": 17000,
+      "hash": "ea1d107f"
+    },
+    {
+      "tick": 18000,
+      "hash": "476dba2f"
+    },
+    {
+      "tick": 19000,
+      "hash": "950fc0ff"
+    },
+    {
+      "tick": 20000,
+      "hash": "22caa3de"
+    }
+  ]
+}

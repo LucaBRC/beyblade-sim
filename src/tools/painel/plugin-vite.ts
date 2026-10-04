@@ -15,7 +15,8 @@ type Manipulador = (req: IncomingMessage, res: ServerResponse, next: () => void)
 interface ServidorMinimo { config: { root: string }; middlewares: { use(rota: string, fn: Manipulador): unknown } }
 
 /** O catálogo mexe com `docs/parametros.md` (o teste compara com data/): depois de salvar, regera num processo novo. */
-function regerarCatalogo(raiz: string): Promise<string> {
+// claude---(salvar-exe) exportada: o ajustes:importar também regera
+export function regerarCatalogo(raiz: string): Promise<string> {
   return new Promise((resolver) => {
     execFile(process.execPath, [join(raiz, 'src', 'tools', 'catalogo', 'gerar-catalogo.ts')], { cwd: raiz, timeout: 60_000 }, (erro) =>
       resolver(erro ? `falhou (${erro.message.split('\n')[0]}): rode \`npm run catalogo\`` : 'regenerado'));

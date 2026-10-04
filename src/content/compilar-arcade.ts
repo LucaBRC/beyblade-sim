@@ -3,9 +3,12 @@
 // não chamam isto: rodam a física pura (decisão de 03-10-2026; senão a calibração reajustaria o ar e desfaria o botão).
 // O sim valida as regras no criarMundo (src/sim/arcade.ts); aqui só os números.
 import { resolver } from './carregar.ts';
+import { sen } from '../core/trig/index.ts';
 import type { Dados } from './carregar.ts';
 import type { BeySpec } from '../sim/bey-spec.ts';
-import type { RegrasArcade } from '../sim/arcade.ts';
+import { perdaPassiva, SEM_ARCADE, type ImaCentro, type RegrasArcade } from '../sim/arcade.ts'; // claude---(arcade-regras) perdaPassiva, SEM_ARCADE
+
+export { compilarParamsAtributos } from './atributos-arcade.ts'; // claude---(arcade-regras) para o catálogo (parametros.ts)
 
 export interface ArcadeDaBatalha {
   /** vai para OpcoesMundo.arcade */
@@ -16,7 +19,30 @@ export interface ArcadeDaBatalha {
   readonly velocidade: number;
 }
 
-export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: { forcaChoque: null, giroPonta: null, giroPancada: null, firmeza: null, tracaoPonta: null }, escalaAr: 1, velocidade: 1 }; // claude---(arcade-feel)
+export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: SEM_ARCADE, escalaAr: 1, velocidade: 1 }; // claude---(arcade-feel) claude---(arcade-regras) SEM_ARCADE
+
+/** claude---(cambaleio-folga) a folga do tuning está em graus; o sim usa o seno (0 = sem folga). */
+const senDosGraus = (g: number): number => (g > 0 ? sen(g * Math.PI / 180) : 0);
+
+/** claude---(ima-centro) o ímã do centro: só com o toggle `arcade.imaCentro.ligado` em 1 (0 = desligado, o jogo de antes); sem o grupo, null */
+function ima(dados: Dados): ImaCentro | null {
+  const g = dados.arcade?.imaCentro;
+  if (!g) return null;
+  // resolve as 4 chaves mesmo desligado: o catálogo marca como "sem uso" a chave que a compilação não lê
+  const ligado = resolver(g.ligado, 'arcade.imaCentro.ligado', dados.tuning) >= 0.5;
+  const regra = {
+    aceleracao: resolver(g.aceleracao, 'arcade.imaCentro.aceleracao', dados.tuning),
+    inicio: resolver(g.inicio, 'arcade.imaCentro.inicio', dados.tuning),
+    vReferencia: resolver(g.vReferencia, 'arcade.imaCentro.vReferencia', dados.tuning),
+  };
+  return ligado ? regra : null;
+}
+
+/** claude---(teto-primeiro-choque) toggle `arcade.choque.soPrimeiro` (0/1): o teto do choque vale só no 1º choque de cada par. Resolve a chave mesmo desligado (o catálogo) */
+function soPrimeiro(dados: Dados): boolean {
+  const g = dados.arcade?.choque?.soPrimeiro;
+  return g ? resolver(g, 'arcade.choque.soPrimeiro', dados.tuning) >= 0.5 : false;
+}
 
 /** Chaves do tuning: `arcade.choque.forca` (N), `arcade.giro.ar`, `.ponta` e `.pancada`, `arcade.estabilidade.firmeza` (1/s), `arcade.ponta.tracao`, `arcade.jogo.velocidade`.
  * Sem o arquivo ou o campo: neutro. */
@@ -29,13 +55,28 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       giroPonta: a.giro?.ponta ? resolver(a.giro.ponta, 'arcade.giro.ponta', dados.tuning) : null,
       giroPancada: a.giro?.pancada ? resolver(a.giro.pancada, 'arcade.giro.pancada', dados.tuning) : null,
       firmeza: a.estabilidade ? resolver(a.estabilidade.firmeza, 'arcade.estabilidade.firmeza', dados.tuning) : null, // claude---(arcade-feel)
+      amortecimento: a.estabilidade?.amortecimento ? resolver(a.estabilidade.amortecimento, 'arcade.estabilidade.amortecimento', dados.tuning) : null, // claude---(firmeza-eixo)
       tracaoPonta: a.ponta ? resolver(a.ponta.tracao, 'arcade.ponta.tracao', dados.tuning) : null, // claude---(arcade-feel)
+      // claude---(arcade-regras) o modo Arcade: hp, dano, atração; os atributos por bey entram por rodada (atributos-rodada.ts)
+      hp: a.vida ? resolver(a.vida.hp, 'arcade.vida.hp', dados.tuning) : null,
+      danoEscala: a.dano ? resolver(a.dano.escalaDano, 'arcade.dano.escalaDano', dados.tuning) : null,
+      danoTeto: a.dano ? resolver(a.dano.tetoDano, 'arcade.dano.tetoDano', dados.tuning) : null,
+      danoRampa: a.dano ? resolver(a.dano.rampa, 'arcade.dano.rampa', dados.tuning) : null,
+      atracao: a.atracao ? resolver(a.atracao.forca, 'arcade.atracao.forca', dados.tuning) : null,
+      imaCentro: ima(dados), // claude---(ima-centro)
+      ...(soPrimeiro(dados) ? { soPrimeiroChoque: true } : {}), // claude---(teto-primeiro-choque) só ligado: desligado, o objeto é o de antes
+      corpos: null,
+      ...(a.giro?.conservar && resolver(a.giro.conservar, 'arcade.giro.conservar', dados.tuning) >= 0.5 ? { conservarEnergia: true } : {}), // claude---(ganho-giro) toggle: só entra no objeto ligado
+      ...(a.estabilidade?.folga ? { senFolga: senDosGraus(resolver(a.estabilidade.folga, 'arcade.estabilidade.folga', dados.tuning)) } : {}), // claude---(cambaleio-folga) só com a regra no data
     },
     escalaAr: a.giro ? resolver(a.giro.ar, 'arcade.giro.ar', dados.tuning) : 1,
     velocidade: a.jogo ? resolver(a.jogo.velocidade, 'arcade.jogo.velocidade', dados.tuning) : 1, // claude---(arcade-feel)
   };
 }
 
-/** O bey com o ar da camada arcade (o mesmo objeto se a escala é 1). */
-export const comArcade = (spec: BeySpec, a: ArcadeDaBatalha): BeySpec =>
-  a.escalaAr === 1 ? spec : { ...spec, ar: { ...spec.ar, c: spec.ar.c * a.escalaAr } };
+/** O bey com o ar da camada arcade (o mesmo objeto se a escala é 1). claude---(arcade-regras) `corpo`: o índice no mundo, para
+ * a perda passiva do modo Arcade (1/(hp·STA), perdaPassiva em sim/arcade.ts); sem hp nem atributos ela é 1 e o ar é o de antes. */
+export const comArcade = (spec: BeySpec, a: ArcadeDaBatalha, corpo = 0): BeySpec => {
+  const escala = a.escalaAr * perdaPassiva(a.regras, corpo);
+  return escala === 1 ? spec : { ...spec, ar: { ...spec.ar, c: spec.ar.c * escala } };
+};

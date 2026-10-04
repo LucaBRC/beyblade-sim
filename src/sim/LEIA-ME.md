@@ -28,7 +28,7 @@ contorno × chão (e × parede, no laboratório) e bey × bey resolvidos juntos 
 
 | Assunto | Arquivos |
 |---|---|
-| mundo, comandos, fatos | `mundo.ts`, `fim-corpo.ts`, `lancar.ts`, `arcade.ts`, `arcade-contatos.ts`, `arcade-estabilidade.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
+| mundo, comandos, fatos | `mundo.ts`, `comandos-passo.ts`, `arcade-golpes.ts`, `fim-corpo.ts`, `lancar.ts`, `arcade.ts`, `arcade-contatos.ts`, `arcade-estabilidade.ts`, `arcade-jogo.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
 | chão e estádio | `mesa.ts` (mesa em volta e pós-rodada; claude---(pos-rodada)), `chao.ts` (plano), `chao-grade.ts` (mapa de altura do BB-10), `chao-lab.ts` + `perfil-lab.ts` + `parede-lab.ts` (laboratório analítico), `arena.ts` |
 | contatos | `contato-chao.ts` (ponta, contorno), `ponta-ativa.ts` (troca pelo giro), `contato-roda-chao.ts`, `contato-parede.ts`, `contato-beys.ts`, `contorno.ts`, `normal-contato.ts`, `tips/` |
 | manifold (vários pontos) | `manifold.ts` (config e escolha), `manifold-beys.ts`, `manifold-roda.ts`, `warm-start.ts`, `bloco.ts` |
@@ -78,8 +78,15 @@ fidelidade e os replays rodam sem. Com regras, os números entram no `hashMundo`
 | Campo de `RegrasArcade` | Padrão | O que faz |
 |---|---|---|
 | `forcaChoque` | `null` | N: o impulso normal do par bey × bey num passo fica ≤ F·dt (dividido igual pelos pontos, campo `tetoNormal` do contato, aplicado na passada normal). Atrito, Δv e ΔL saem do mesmo jn; o choque dura ~J/F e o ponto sai do flanco do dente |
+| `soPrimeiroChoque` | ausente (`false`) | <!-- claude---(teto-primeiro-choque) --> toggle: o teto de `forcaChoque` vale só no 1º choque de cada par (até a chave sair de `emContato`; `EstadoArcade.choqueFeito`, `fecharPrimeiroChoque`); depois o empurrão segue a velocidade real. Hash: marcadores −6 (regra) e −7 (pares feitos) |
 | `firmeza` | `null` | <!-- claude---(arcade-feel) --> 1/s: depois do passo, o L de cada bey ativo gira para a vertical (s·|L|·ŷ, s = sinal de L·ŷ) à taxa f·min(1, \|giro\|/300 rad/s), com \|L\| fixo (`arcade-estabilidade.ts`) |
 | `tracaoPonta` | `null` | <!-- claude---(arcade-feel) --> multiplica o F̂ de Contensou do contato da ponta (campo `tracao` do contato, `tracionarPonta` em `arcade-contatos.ts`, lido no `preparar`): só o limite da translação; o atrito de giro (a·M̂) fica |
+| `hp` | `null` | <!-- claude---(arcade-regras) --> divide a perda passiva (ar + ponta) de todos; com `corpos`, a de cada um é 1/(hp·STA) (`perdaPassiva`): a ponta no gancho de giro (`arcade-contatos.ts`), o ar no `spec.ar.c` (o content, `comArcade(spec, a, corpo)`) |
+| `danoEscala`, `danoTeto`, `danoRampa` | `null` | rad/s por N·s, fração do giro de lançamento, s: no tick com jn > 0 no par bey × bey, cada lado perde Δω = escala·jn·ATK do outro/DEF próprio·smoothstep((t − 1º choque)/rampa), até o teto por sequência de choque, como custo de giro (L·(1 − Δω/\|giro\|)); `arcade-jogo.ts`. Estado (1º choque, giro de lançamento, dano da sequência) em `Mundo.estadoArcade`, no hash só com o dano ligado |
+| `atracao` | `null` | N: força horizontal que puxa cada bey para o outro, com a gravidade; cai a zero abaixo de 5 cm entre centros; ignora quem saiu (`arcade-jogo.ts`) |
+| `corpos` | `null` | ATK, DEF e STA por corpo (do content: `atributos-arcade.ts` + o ajuste do dono, `ajuste-atributos.ts`). Com eles, a fração da batida (`giroPancada`) fica por corpo: min(1, giroPancada·ATK do outro/DEF próprio) |
+
+O replay com `arcade` (`src/tools/replay.ts`, `Replay.arcade`) leva tudo isso resolvido; ausente, a física pura (os replays de antes, mesmos hashes).
 
 
 | Campo de `ConfigContato` | Padrão | O que faz |
@@ -116,6 +123,18 @@ uma vez por par (`macio-par.ts`) e a restituição vem depois das passadas (`res
 Comandos: `lancar` e `impulso` (o especial: `{ tick, tipo: 'impulso', corpo, impulso: Vec3 (N·s, no centro de massa),
 custoGiro: 0–1 }` faz Δv = J/m e L ← L·(1 − custoGiro), no começo do tick, na ordem da fila; fora de [0, 1] ou
 não finito, `enfileirar` recusa; corpo não lançado ou já parado: ignora). Código em `comando-impulso.ts`.
+<!-- claude---(controles-manuais) -->
+Comando `golpe` (os golpes manuais do modo Arcade: Investida, Bloqueio, Desvio; `arcade-golpes.ts`, quem pede é o `game`, `src/game/controles.ts`):
+`{ tick, tipo: 'golpe', corpo, golpe, duracao (ticks), ataque, defesa, coice, atrito, giroPonta, devolve, perfeitoTicks, perfeitoMult, ateContato }`.
+Abre uma **janela por corpo** (uma por vez; um golpe novo substitui) com multiplicadores que o comando já traz resolvidos (o replay não depende de
+`data/controles.ts`). O empurrão (Δv) e o custo de giro do golpe vão num `impulso` do mesmo tick. `enfileirar` recusa golpe fora do modo Arcade
+(sem `danoEscala`) e número ruim. Onde a janela age: `ataque` e `defesa` multiplicam o ATK e a DEF do corpo no dano extra do choque (`aplicarDano`) e
+na perda física da batida (`ganchosDeGiro`); `atrito`, o limite do atrito de translação da ponta (`tracionarPonta`); `giroPonta`, a fração do giro
+da ponta que fica; `coice`, o Δv horizontal que o choque deu ao corpo (depois do solver: o bey "planta"; o outro lado sente o choque inteiro); `devolve`,
+o dano que o corpo absorveu (antes da defesa do golpe) volta ao agressor × a parcela em que ele vinha para cima do outro (velocidade de aproximação
+antes do solver) × `perfeitoMult` nos `perfeitoTicks` do começo (o bloqueio perfeito). `ateContato` fecha a janela quando a 1ª sequência de choque do corpo
+termina (a estocada da Investida). Estado vazio e fora do hash até o 1º golpe: os replays de antes não mudam. O despacho dos comandos do tick
+mora em `comandos-passo.ts` (saiu do `mundo.ts`, no teto de 200 linhas).
 Fato `contato` (`fatos-contato.ts`): opcional, `criarMundo({ fatosContato: { cada: N } })`, desligado por padrão. A cada N
 ticks, um por contato com jn > 0: `a`, `b` (índice do corpo; −1 = estádio), `par` ('ponta-chao' | 'roda-chao' |
 'bey-bey'), `ponto`, `tocado` (<!-- claude---(crista-normal) --> onde a superfície é tocada; na ponta plana, o fundo do disco,
@@ -125,6 +144,11 @@ as outras pontas = plástico, porque a spec não guarda o material da ponta). S�
 depois do solver, dos `ContatoImpulso` resolvidos e do jn acumulado; não toca o estado, então o hash é o mesmo ligado ou desligado.
 Contato novo ou ponto novo no solver: dar o rótulo (par e materiais) no `rotulos[índice do contato]` (em `contatos-passo.ts`;
 um fato por ponto ativo do manifold).
+
+Observador do giro (`observador-giro.ts`, <!-- claude---(diag-fins) -->): opcional, `Mundo.observador`, nulo por padrão. O passo o chama em quatro pontos
+(`pre`: contatos coletados, antes do solver; `contato`: um por ponto resolvido, com o giro bruto que o solver deu a cada corpo e o que a devolução
+das regras de giro mudou; etapas `contatos`, `dano` e `fim`). Só lê: o estado, o resultado e o hash são os mesmos ligado ou desligado
+(`tests/tools/diag-fins.test.ts`, em arcade e em física pura). A devolução roda ponto a ponto, na mesma ordem. Usado por `src/tools/diag/fins/`.
 
 ## Como estender
 

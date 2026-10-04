@@ -101,7 +101,9 @@ describe('hitstop não altera a física', () => {
   });
 
   it('fim da rodada: o render alcança o sim e o contato não entra nos fatos do placar', () => {
-    const { rodada, nucleo, ciclo } = montar(SEMPRE, 5);
+    // claude---(bacia-bb10) com a bacia a semente 5 vira sleep-out em 91 s; claude---(firmeza-cone) com o Arcade e a firmeza
+    // a 4 não termina em 33 s; a 3 termina em 17,6 s (sleep-out) com choque (varredura 1–30)
+    const { rodada, nucleo, ciclo } = montar(SEMPRE, 3);
     for (let q = 0; q < 2000 && !rodada.resultado; q++) ciclo.quadro(1 / 60, 1, false, rodada, ctx, nucleo);
     expect(rodada.resultado).not.toBeNull();
     for (let q = 0; q < 60; q++) ciclo.quadro(1 / 60, 1, false, rodada, ctx, nucleo);

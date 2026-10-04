@@ -17,6 +17,8 @@ export class Palco {
   private readonly impacto = new THREE.PointLight(0xffd9a0, 0, 0.15, 2);
   private readonly fundo = new THREE.Color();
   private forca = 0;
+  private readonly cantos: THREE.Vector3[]; // claude---(impacto-arena) onde as luzes de bey ficam nos looks de transmissão
+  private base = { hemi: 1, sol: 1 };
 
   constructor(cena: THREE.Scene, hemi: THREE.HemisphereLight, sol: THREE.DirectionalLight, cores: readonly number[]) {
     this.cena = cena;
@@ -27,6 +29,7 @@ export class Palco {
       l.position.set(i === 0 ? -0.13 : 0.13, 0.09, i === 0 ? 0.05 : -0.05);
       return l;
     });
+    this.cantos = this.luzesDeBey.map((l) => l.position.clone()); // claude---(impacto-arena)
     cena.add(this.impacto, ...this.luzesDeBey);
   }
 
@@ -34,7 +37,8 @@ export class Palco {
     this.cena.background = this.fundo.setHex(look.fundo);
     this.hemi.intensity = look.hemi;
     this.sol.intensity = look.sol;
-    for (const l of this.luzesDeBey) l.intensity = PICO_PALCO * look.luzes;
+    this.base = { hemi: look.hemi, sol: look.sol }; // claude---(impacto-arena)
+    this.luzesDeBey.forEach((l, i) => { l.intensity = PICO_PALCO * look.luzes; l.position.copy(this.cantos[i]!); });
     if (look.luzes === 0) { this.forca = 0; this.impacto.intensity = 0; }
   }
 
@@ -50,4 +54,16 @@ export class Palco {
     if (this.forca < 1e-3) this.forca = 0;
     this.impacto.intensity = PICO_IMPACTO * this.forca;
   }
+
+  // claude---(impacto-arena) o look de impacto usa as MESMAS 3 luzes (nenhuma luz nova: o número de luzes entra na chave do
+  // programa de shader e recompilaria todo material iluminado): as de bey seguem o bey, a do impacto ilumina a poça.
+  /** Blackout do fim: multiplica a intensidade do look (1 = normal). */
+  escurecer(fatorHemi: number, fatorSol: number): void { this.hemi.intensity = this.base.hemi * fatorHemi; this.sol.intensity = this.base.sol * fatorSol; }
+  /** A luz do bey `lado` em (x, y, z), candela. */
+  luzDeBey(lado: number, x: number, y: number, z: number, cd: number): void {
+    const l = this.luzesDeBey[lado];
+    if (l) { l.position.set(x, y, z); l.intensity = cd; }
+  }
+  /** A luz do impacto, direto (sem o decaimento do `passo`; quem chama depois do `passo` decide), candela. */
+  luzDoImpacto(cd: number, x: number, y: number, z: number): void { this.impacto.intensity = cd; this.impacto.position.set(x, y, z); }
 }

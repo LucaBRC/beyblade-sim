@@ -1,5 +1,21 @@
 <!-- claude---(vfx) -->
 # visao/vfx
+<!-- claude---(vfx-astra) -->
+**Look opcional “Metal sob pressão”:** a tecla V o encontra depois de C (quatro toques a partir do padrão D).
+O padrão permanece `impacto (arena)`. `direcoes/metal.ts` contém as receitas; `metal-estado.ts` coordena rajadas,
+nível e chamadas; `metal-golpes.ts` guarda as transições dos controles por tick; `metal-tela.ts` cuida da câmera e faixa inferior.
+Forte: cunha, dois crescentes aos 80 ms e seis nuvens. Fortíssimo: núcleo comprimido, ruptura aos 45 ms,
+14 nuvens, oito riscos e fita por 120 ms na separação real. Até 96 sprites, sem bloom, aura permanente ou hitstop.
+A câmera admite um acento a cada 250 ms e respeita o mouse por três segundos após soltar. A chamada surge aos 60 ms,
+dura 320 ms, exige intervalo de seis segundos e suprime repetição seguida (sem inventar um nível diferente).
+O mesmo nível do evento alimenta efeito e chamada; `?limiares=` também vale aqui. O som existente não foi alterado.
+Ring out: porte da receita original Gemini `0580144`, limitado a 24 nuvens, oito detritos cinza e clarão de 40 ms;
+render a 0,55× por 450 ms, “FORA!” aos 120 ms e resultado aos 600 ms. Sleep out: quatro nuvens, “SEM GIRO”/“TOMBOU” aos 180 ms.
+O rastro e primeiro pouso de `2685ca8` foram adaptados aos pools de sprites. A Investida tem arcos de preparação,
+mira travada, rastro da estocada e arco cinza de recuperação; chamada contextual só no contato durante a estocada ou acerto confirmado.
+Bloqueio perfeito e Desvio não ganharam efeitos próprios nesta versão. Não há medição nova de custo GPU.
+Verificação visual: `/src/tools/visao/vfx-demo/?direcao=M&cena=niveis` (também `choque-forte`, `ring-out`, `lancamento`).
+
 Efeitos especiais da batalha, vindos dos FATOS da física (`choque`, `contato`, `saiu`). O render só lê; nunca escreve no sim.
 Ver: `npm run dev` → `/src/tools/visao/`. Teclas: **V** troca o look (1 realista contido · 2 transmissão · 3 transmissão + anime),
 **Q** qualidade (alto/médio/baixo), **I** impacto de teste (sobe um nível a cada toque: toque → fortíssimo), **C** marcas de choque de depuração.
@@ -26,3 +42,7 @@ Ver: `npm run dev` → `/src/tools/visao/`. Teclas: **V** troca o look (1 realis
   profundidade; a forma sai do shader: disco, risco, anel, estrela, lasca) e a fita de rastro (`fita.ts`, opacidade proporcional à velocidade).
   Direção nova = um arquivo com a interface de `direcao.ts` + uma linha em `direcoes/index.ts`. `?limiares=a,b,c,d` troca só nas direções os limiares
   do impulso (prova da proposta, sem gravar `data/`). Demo e folhas: `../vfx-demo/` e `src/tools/diag/folhas/`.
+- <!-- claude---(impacto-arena) --> **Padrão: direção D "impacto (arena)"** (`direcoes/impacto.ts`, sem partícula): a tecla **V** vai de D para A, B, C e
+  depois para os 3 looks antigos. O efeito dela mora em `../impacto/` (ver `../LEIA-ME.md`). O `RelogioVisual` ganhou `ritmo` (câmera lenta só do
+  render no fim da rodada, ignorada acima de 1,5 s de atraso: o anel de poses guarda 2,048 s) e o `Palco` ganhou `escurecer`, `luzDeBey` e `luzDoImpacto`.
+

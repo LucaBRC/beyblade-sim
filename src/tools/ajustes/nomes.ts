@@ -17,7 +17,8 @@ const SEGMENTOS: Readonly<Record<string, string>> = {
   raioPiso: 'raio do piso', entalhes: 'entalhe', angulo: 'ângulo', arFormato: 'formato do ar', pontosParaVencer: 'pontos para vencer',
   pontosRingOut: 'pontos por ring out', pontosSleepOut: 'pontos por sleep out', deslizamentoMinimoMs: 'deslizamento mínimo',
   forcaEstadio: 'força no estádio', impulsoBeyBey: 'impulso bey × bey', medio: 'médio', fortissimo: 'fortíssimo',
-  plastico: 'plástico', lancador: 'lançador', forcaMin: 'puxão mais fraco', forcaMax: 'puxão mais forte', lancadorRpm: 'rpm do lançador',
+  plastico: 'plástico', imaCentro: 'ímã do centro', ligado: 'ligado (0 desliga, 1 liga)', aceleracao: 'aceleração na parede', inicio: 'início (fração do raio)', // claude---(ima-centro)
+  lancador: 'lançador', forcaMin: 'puxão mais fraco', forcaMax: 'puxão mais forte', lancadorRpm: 'rpm do lançador',
 };
 
 const DESCRICOES: Readonly<Record<string, string>> = {
@@ -43,6 +44,7 @@ const DESCRICOES: Readonly<Record<string, string>> = {
   flancoFora: 'Largura da descida da crista, do lado de fora.',
   margemFora: 'Folga além da borda antes de contar ring out.',
   escala: 'Escala do mapa do estádio (medida do arquivo do jogo).',
+  escalaAltura: 'Fator só das alturas do estádio (rampa mais íngreme sem mudar o diâmetro).', // claude---(estadios-ajuste)
   largura: 'Largura (da crista, das aberturas ou dos blocos da parede).', fase: 'Ângulo onde começa a primeira abertura ou bloco.',
   numero: 'Quantas aberturas ou blocos a parede tem (número cru: só leitura).', espessura: 'Espessura da parede.',
   inclinacao: 'Inclinação (do piso ou da face da parede).', concordancia: 'Raio da curva que liga o piso à parede.',
@@ -74,7 +76,7 @@ export function legivel(trechos: readonly string[]): string {
 }
 
 const PECAS: Readonly<Record<string, string>> = { faces: 'face', clearWheels: 'clear wheel', metalWheels: 'metal wheel', tracks: 'track' };
-const ARCADE: Readonly<Record<string, string>> = { choque: 'Choque', giro: 'Giro', estabilidade: 'Estabilidade', ponta: 'Ponta', jogo: 'Ritmo', lancador: 'Lançador' };
+const ARCADE: Readonly<Record<string, string>> = { imaCentro: 'Ímã do centro', choque: 'Choque', giro: 'Giro', estabilidade: 'Estabilidade', ponta: 'Ponta', jogo: 'Ritmo', lancador: 'Lançador' };
 
 /** Contexto (o grupo da aba) e o nome curto do item, a partir da chave. */
 export function nomear(chave: string, nomes: NomesDoJogo): { contexto: string; nome: string } {
@@ -101,9 +103,19 @@ export function nomear(chave: string, nomes: NomesDoJogo): { contexto: string; n
   return { contexto: legivel(s.slice(1)), nome: bey };
 }
 
+// claude---(ima-centro) texto por chave inteira quando o último campo já existe em outro assunto (vReferencia é do contato macio)
+const DESCRICAO_DA_CHAVE: Readonly<Record<string, string>> = {
+  'arcade.choque.soPrimeiro': 'Teto só no 1º choque: 0 = o teto de força vale em todo choque, o jogo de antes; 1 = vale só no 1º choque de cada par e depois o empurrão segue a velocidade real. Só vira padrão depois que você testar e aprovar.', // claude---(teto-primeiro-choque)
+  'arcade.imaCentro.ligado': 'Liga o ímã do centro (queixa do L-Drago correndo na borda): 0 = desligado, o jogo de antes; 1 = ligado. Só vira padrão depois que você testar e aprovar.',
+  'arcade.imaCentro.aceleracao': 'Puxão para o centro (m/s²) com o bey na parede e sem correr em volta. Cresce com o quadrado da distância além do início.',
+  'arcade.imaCentro.inicio': 'Fração do raio do estádio onde o ímã começa: de lá para o centro não há força, então quem luta no meio não é freado.',
+  'arcade.imaCentro.vReferencia': 'Velocidade em volta do centro (m/s) que dobra o puxão do ímã: segura quem corre colado na borda sem frear quem está parado.',
+};
+
 /** A descrição: o texto revisado da J, senão a do último campo, senão "sem descrição ainda". */
 export function descrever(chave: string): string {
   const t = TEXTOS[chave];
   if (t) return t.descricao;
+  if (DESCRICAO_DA_CHAVE[chave]) return DESCRICAO_DA_CHAVE[chave]!; // claude---(ima-centro)
   return DESCRICOES[chave.slice(chave.lastIndexOf('.') + 1)] ?? SEM_DESCRICAO;
 }

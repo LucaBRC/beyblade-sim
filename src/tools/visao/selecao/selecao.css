@@ -55,24 +55,45 @@
 .filtros div { white-space:nowrap; font:700 12.5px Bahnschrift; letter-spacing:1.5px; padding:6px 12px; border-radius:3px; background:rgba(255,255,255,.05); color:#c8ccd8; transform:skewX(-12deg); cursor:pointer; text-transform:uppercase; }
 .filtros div.on { background:#fff; color:#0a0c14; }
 .filtros .d { margin-left:auto; background:none; color:var(--mut); transform:none; font-weight:600; letter-spacing:.5px; cursor:default; text-transform:none; }
-.grade { display:grid; grid-template-columns:repeat(6,1fr); gap:9px; }
-.card { position:relative; height:150px; border-radius:5px; background:#141828; border:2px solid #23293f; overflow:hidden; cursor:pointer; }
+/* claude---(selecao-46) 46 beys + aleatório: 8 colunas × 6 linhas cabem nos 700 px do centro; se o elenco crescer, a grade rola em vez de cobrir o rodapé */
+.grade { display:grid; grid-template-columns:repeat(8,1fr); gap:6px; max-height:652px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#3a4160 transparent; }
+.card { position:relative; height:102px; border-radius:5px; background:#141828; border:2px solid #23293f; overflow:hidden; cursor:pointer; }
 .card:hover { border-color:#4a5276; }
-.card .ft { height:104px; background:radial-gradient(ellipse at 50% 40%,#f2f2f4,#b9bcc4 80%); position:relative; overflow:hidden; }
+.card .ft { height:64px; background:radial-gradient(ellipse at 50% 40%,#f2f2f4,#b9bcc4 80%); position:relative; overflow:hidden; }
 .card.gerado .ft { background:radial-gradient(ellipse at 50% 45%,#2a3048,#151a2b 75%); }
-.card .ft img { position:absolute; left:50%; top:50%; width:150px; transform:translate(-50%,-50%); }
-.card .faixa { position:absolute; left:0; top:0; bottom:46px; width:5px; z-index:2; }
-.card b { display:block; font:700 13px/1.1 Bahnschrift; padding:5px 7px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.card i { display:block; font:600 11px Bahnschrift; font-style:normal; color:var(--mut); padding:1px 7px; letter-spacing:1px; white-space:nowrap; }
-.card .k { position:absolute; right:6px; bottom:5px; font:700 10px Bahnschrift; color:#6f7590; }
-.card .m4 { position:absolute; right:5px; top:5px; font:800 10px Bahnschrift; letter-spacing:1px; background:#0a0c14; color:var(--sta); padding:2px 5px; border-radius:2px; z-index:2; }
-.card .esq { position:absolute; left:9px; bottom:50px; font:800 10px Bahnschrift; letter-spacing:1px; background:#0a0c14; color:#9fd0ff; padding:2px 5px; border-radius:2px; z-index:2; }
+.card .ft img { position:absolute; left:50%; top:50%; width:100px; transform:translate(-50%,-50%); }
+.card .faixa { position:absolute; left:0; top:0; bottom:34px; width:4px; z-index:2; }
+.card b { display:block; font:700 11.5px/1.1 Bahnschrift; padding:4px 6px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card i { display:block; font:600 9.5px Bahnschrift; font-style:normal; color:var(--mut); padding:1px 6px; letter-spacing:.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card .k { position:absolute; right:4px; top:3px; z-index:2; font:700 9px Bahnschrift; color:#6f7590; }
+.card .m4 { position:absolute; right:4px; bottom:38px; font:800 9px Bahnschrift; letter-spacing:.5px; background:#0a0c14; color:var(--sta); padding:2px 5px; border-radius:2px; z-index:2; }
+.card .esq { position:absolute; left:7px; bottom:38px; font:800 9px Bahnschrift; letter-spacing:1px; background:#0a0c14; color:#9fd0ff; padding:2px 5px; border-radius:2px; z-index:2; }
 .card.s1 { border-color:var(--p1); box-shadow:0 0 0 2px var(--p1),0 0 22px rgba(224,80,74,.7); }
 .card.s2 { border-color:var(--p2); box-shadow:0 0 0 2px var(--p2),0 0 22px rgba(90,141,238,.7); }
 .card.s1.s2 { border-color:#fff; box-shadow:-4px 0 0 0 var(--p1),4px 0 0 0 var(--p2),0 0 22px rgba(255,255,255,.4); }
-.card .cur { position:absolute; top:-2px; font:800 13px Impact,Bahnschrift; font-style:italic; padding:2px 7px; letter-spacing:1px; z-index:3; display:none; color:#fff; }
+.card .cur { position:absolute; top:-2px; font:800 11px Impact,Bahnschrift; font-style:italic; padding:2px 7px; letter-spacing:1px; z-index:3; display:none; color:#fff; }
 .card .c1 { left:-2px; background:var(--p1); clip-path:polygon(0 0,100% 0,82% 100%,0 100%); }
 .card .c2 { right:-2px; background:var(--p2); clip-path:polygon(18% 0,100% 0,100% 100%,0 100%); }
 .card.s1 .c1, .card.s2 .c2 { display:block; }
-.card.s2 .m4 { right:36px; }
-.card.aleatorio { border-style:dashed; background:transparent; display:flex; align-items:center; justify-content:center; text-align:center; font:700 13px Bahnschrift; letter-spacing:2px; color:#6f7590; }
+.card.s2 .k { display:none; }
+.card.aleatorio { border-style:dashed; background:transparent; display:flex; align-items:center; justify-content:center; text-align:center; font:700 11px Bahnschrift; letter-spacing:1px; color:#6f7590; }
+/* claude---(selecao-atributos) ATK/DEF/STA (atributos.ts): rótulo e número em cima, trilho com a cor do atributo embaixo.
+   No painel, os três numa linha (o Diablo em UB, com nota e 4 modos, não cabe com uma linha por atributo); na comparação, um por linha. */
+.atributos { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:0 0 6px; }
+.atr { display:grid; grid-template-columns:auto 1fr; align-items:baseline; row-gap:3px; font-family:Bahnschrift; }
+.atr span { font:700 11px Bahnschrift; letter-spacing:1.5px; color:var(--mut); }
+.atr b { font:700 14px Bahnschrift; text-align:right; color:#dfe2ec; }
+.atr .trilho { grid-column:1 / -1; grid-row:2; height:5px; background:rgba(255,255,255,.08); border-radius:2px; overflow:hidden; }
+.atr .trilho i { display:block; height:100%; border-radius:2px; }
+.atr.atk i { background:var(--ata); } .atr.def i { background:var(--def); } .atr.sta i { background:var(--sta); }
+/* claude---(painel-j) − + e "padrão" do ajuste do dono; o número personalizado fica âmbar */
+.atr .ajuste { grid-column:1 / -1; display:flex; gap:4px; margin-top:5px; align-items:center; }
+.atr .ajuste button { font:700 14px Bahnschrift; line-height:1; min-width:22px; height:22px; padding:0 5px; color:#dfe2ec; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); border-radius:4px; cursor:pointer; }
+.atr .ajuste button:hover:not(:disabled) { background:rgba(255,255,255,.16); }
+.atr .ajuste button:disabled { opacity:.3; cursor:default; }
+.atr .ajuste .padrao { font-size:10px; letter-spacing:0; margin-left:auto; color:#ffb04a; border-color:#ffb04a; }
+.atr.custom b { color:#ffb04a; } .atr.custom b::after { content:' •'; }
+.comp .atr { grid-template-columns:34px 1fr 40px; column-gap:10px; align-items:center; }
+.comp .atr .trilho { grid-column:2; grid-row:1; height:6px; }
+/* claude---(selecao-atributos) o painel ganhou a linha dos atributos: aperta foto e respiros para o pior caso (Diablo em UB) não cobrir o PRONTO */
+.jog .foto { height:140px; } .pecas td { padding:3px 0; } .nota, .modos { margin-top:7px; }
