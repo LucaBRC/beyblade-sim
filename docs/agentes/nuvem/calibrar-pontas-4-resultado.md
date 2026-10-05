@@ -87,6 +87,27 @@ Leitura:
 - **O 22 (Libra × Leone "minutos") não fecha com nenhum valor** nos 10 duelos da fidelidade: 28 s com tan 0. O bench
   com tan 0 deu 92 s em 20 sementes; a diferença é a amostra pequena e os lançamentos de cada um.
 
+### A tela do jogo com a opção (medida da sessão de gameplay, 05-10-2026)
+
+Medida da sessão de gameplay (branch `claude-gameplay-batalhas`) num merge LOCAL da minha `2d520b6` com a branch dela,
+sem push. Usa o `novaRodada` + `avancar`, com o preset Arcade (a tela, não a física pura), 10 beys e 45 pares × 3
+sementes. Os números são dela; não os repeti.
+
+| variante | mediana | saída da arena até 1,5 s do 1º choque | golpes | saída da arena no total | tombou |
+|---|---|---|---|---|---|
+| opção desligada | 10,8 s | 13% | 9 | 24% | 61% |
+| tan 0,18 | 16,1 s | 1% | 13 | 3% | 76% |
+| tan 0 | 17,0 s | 4% | 15 | 7% | 73% |
+| 0,18 + `arcade.atracao.familia` (atração por forma de ponta, dela) | 19,9 s | 3% | 10 | 5% | 77% |
+| CPU com Investida + 0,18 | 9,4 s | 13% | 10 | 27% | 57% |
+
+- Por tipo, com 0,18: ataque × ataque 11 s, defesa × stamina 19 s, stamina × stamina 57 s (sem a opção: 9, 12 e 61 s).
+- Com a CPU usando a Investida, o 0,18 tira o stamina das saídas da arena em massa: stamina × stamina cai de 89% para
+  17% de saídas.
+- **Custo para o jogo (leitura dela):** sem golpes ativos, as saídas da arena quase somem da tela (24% → 3%). O ataque
+  perde a principal forma de vencer; com a Investida, voltam a 27%. É uma troca entre a física e o jogo, e a decisão é
+  do dono: a física recomenda 0,18, e o jogo pode precisar que a Investida, ou outra regra do Arcade, devolva as saídas.
+
 ## 3. O que fica
 
 - **Ligar a opção por padrão, e com qual valor, é decisão do dono.** Muda os replays, a âncora sem manifold e os
