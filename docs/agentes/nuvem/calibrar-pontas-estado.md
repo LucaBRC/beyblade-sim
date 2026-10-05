@@ -34,7 +34,10 @@ estão nos resultados de cada etapa:
    - auto-KO por taxa, com tombo só acima de `GIRO_TOMBO_KO` = 20 rad/s;
    - `npm run calibrar:ruido`;
    - o arquivo gerado mantém as chaves de hoje.
-4. **Vermelho:** 10 testes da camada Arcade (o ar e os raioGiro mudaram).
+4. **Duas opções novas, DESLIGADAS** (`f81bda0`, pedido do dono de 05-10; medida em `calibrar-pontas-5-resultado.md`):
+   - `fisica.cristaSegura` + `cristaSeguraVelocidade`: a Tornado Ridge segura quem sai andando (`src/sim/crista-segura.ts`).
+   - `fisica.paradoSegue`: na batalha, o bey parado segue com colisão e desliza até assentar (`fim-corpo.ts`).
+5. **Vermelho:** 10 testes da camada Arcade (o ar e os raioGiro mudaram).
    - A sessão de gameplay consertou 9 na branch dela (STA relativo ao elenco e cenários com lançamento explícito).
    - Falta "Diablo com STA no teto", que depende da estabilidade da x-d.
 
@@ -93,11 +96,24 @@ de o giro importar.
 Recomendação da física: **0,18**. O jogo pode precisar de uma regra do Arcade que devolva as saídas da arena; isso é da
 sessão de gameplay.
 
+## Por que a xf e a x-d tombam (diagnóstico de 05-10)
+
+- Rastro do Mercury 85XF e do Diablo X:D no solo: cruzam a crista (r = 125 mm) a 0,1–0,3 m/s, andando (na ponta ou na
+  roda), e rodam por fora em r = 128–141 mm a ~1,2 m/s com a **roda** apoiada na tigela (a ponta fora do chão). O giro
+  cai de 450 para 40 rad/s em 10 s e eles deitam. O Pegasus 105 fica por dentro e vai para o centro.
+- **É geometria:** com a ponta a 130–135 mm, a tigela sobe 10–14 mm sob a borda da roda (raio ~24 mm), e a roda do 85
+  fica só 8,6–10,8 mm acima da ponta (x-d: 12,7; 105: 15; 145: 15,2–15,8). Por fora da crista, o bey baixo só fica de
+  pé apoiado na roda.
+- Os 2,12 mm da crista não seguram: muitos cruzam com a ponta fora do chão. A saída por golpe cruza **no ar** a
+  0,5–3 m/s; a saída sozinho, a 0,1–0,4 m/s, apoiado. Daí a regra: frear só quem está apoiado e devagar.
+- 1ª versão (freio no flanco de fora, 17 mm) **não segurou**: ~10 m/s² de freio contra ~10–16 m/s² de curva (v²/r).
+  A versão do commit freia na subida de dentro (2,5 mm): o Omega fica colado na crista a ~1 m/s, em pé, sem raspar.
+
 ## Decisões que esperam o dono
 
 1. Ligar `fisica.choqueNormalLimitada` por padrão, e com que valor? Recomendo 0,18. Ligar muda os replays e os cenários
    do Arcade.
-2. Abrir a trilha da **estabilidade da xf e da x-d**? Elas tombam aos 10–13 s com 30–110 rad/s, e o raioGiro não
+2. (Em andamento, opção desligada) A **estabilidade da xf e da x-d**: Elas tombam aos 10–13 s com 30–110 rad/s, e o raioGiro não
    resolve. Isso também resolveria o teste do Diablo.
 3. Merge: juntar com a branch da sessão de gameplay, que conserta 9 dos 10 testes do Arcade. O conflito esperado é só
    numa linha de `src/content/parametros.ts` e no `docs/parametros.md` (gerado).
