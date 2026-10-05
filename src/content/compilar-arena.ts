@@ -1,7 +1,6 @@
 // claude---(content-compilar-arena)
 // A Arena do sim (src/sim/arena.ts): o raio de fora e as saídas são medidos no mapa de altura.
-import type { Arena, Saida } from '../sim/arena.ts';
-import type { CristaSegura } from '../sim/crista-segura.ts'; // claude---(calibrar-pontas)
+import type { Arena, CristaSegura, Saida } from '../sim/arena.ts'; // claude---(calibrar-pontas) CristaSegura
 import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
 import { compilarPar, comMacio } from './compilar-materiais.ts'; // claude---(f2b-ligar) comMacio

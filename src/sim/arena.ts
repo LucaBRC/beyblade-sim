@@ -5,7 +5,6 @@
 import type { Material } from './bey-spec.ts';
 import type { ParContato } from './materiais.ts';
 import { hypot } from '../core/trig/index.ts'; // claude---(troca-trig)
-import type { CristaSegura } from './crista-segura.ts'; // claude---(calibrar-pontas)
 
 export interface Saida {
   /** ângulo do meio da saída, rad (de +x para +z, em torno do centro do estádio) */
@@ -39,6 +38,16 @@ export function saidaNoAngulo(arena: Arena, angulo: number): number | null {
 // claude---(sim-arena) a checagem que vira o fato 'saiu'
 /** O centro (x, z) já passou do raio de fora? */
 export const foraDaArena = (arena: Arena, x: number, z: number): boolean => hypot(x, z) > arena.raioFora; // claude---(troca-trig) trig própria
+
+// claude---(calibrar-pontas) a crista que segura (o que faz: crista-segura.ts)
+export interface CristaSegura {
+  /** raio do pico da crista (fim da faixa), m */
+  readonly raio: number;
+  /** largura da faixa que freia (a subida de dentro da crista), m */
+  readonly largura: number;
+  /** velocidade radial (m/s) a partir da qual o bey passa a crista sem perder nada */
+  readonly vPassa: number;
+}
 
 // claude---(pos-rodada) a mesa em volta do estádio e a opção de pós-rodada (o que fazer com quem sai); onde entram: mesa.ts
 export interface Mesa {

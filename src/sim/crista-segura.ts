@@ -18,15 +18,8 @@
 // Só + − × ÷ e sqrt (regra 7). Sem estado entre ticks. Sem a opção (Arena sem `cristaSegura`), nada.
 import { v } from '../core/vec3.ts';
 import type { Corpo } from './corpo.ts';
-
-export interface CristaSegura {
-  /** raio do pico da crista (fim da faixa), m */
-  readonly raio: number;
-  /** largura da faixa que freia (a subida de dentro da crista), m */
-  readonly largura: number;
-  /** velocidade radial (m/s) a partir da qual o bey passa a crista sem perder nada */
-  readonly vPassa: number;
-}
+import type { CristaSegura } from './arena.ts'; // o contrato mora no arena.ts (o content conhece)
+export type { CristaSegura } from './arena.ts';
 
 /** Freia a velocidade radial para fora (abaixo de vPassa) de quem está na faixa. `fora`: corpos encerrados (pós-rodada). */
 export function segurarNaCrista(corpos: readonly Corpo[], crista: CristaSegura | undefined, fora: ReadonlyMap<number, number>, dt: number): void {

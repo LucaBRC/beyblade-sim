@@ -6,7 +6,8 @@ estão nos resultados de cada etapa:
 - `calibrar-pontas-resultado.md`: 1ª tentativa, **descartada pelo ruído**;
 - `calibrar-pontas-2-resultado.md`: ruído e calibrador arrumado;
 - `calibrar-pontas-3-resultado.md`: calibração da opção B;
-- `calibrar-pontas-4-resultado.md`: auto-KO e normal do choque.
+- `calibrar-pontas-4-resultado.md`: auto-KO e normal do choque;
+- `calibrar-pontas-5-resultado.md`: crista que segura e parado que segue.
 
 ## Onde está
 
@@ -106,15 +107,21 @@ sessão de gameplay.
   pé apoiado na roda.
 - Os 2,12 mm da crista não seguram: muitos cruzam com a ponta fora do chão. A saída por golpe cruza **no ar** a
   0,5–3 m/s; a saída sozinho, a 0,1–0,4 m/s, apoiado. Daí a regra: frear só quem está apoiado e devagar.
-- 1ª versão (freio no flanco de fora, 17 mm) **não segurou**: ~10 m/s² de freio contra ~10–16 m/s² de curva (v²/r).
-  A versão do commit freia na subida de dentro (2,5 mm): o Omega fica colado na crista a ~1 m/s, em pé, sem raspar.
+- 3 versões (detalhe no resultado 5). A do commit: na subida de dentro (2,5 mm), quem chega abaixo de vPassa (no chão ou
+  no ar) para antes do pico, e a parede dá a curva de quem corre colado. Quem chega com vPassa ou mais passa sem perder.
+- **Com 0,6:**
+  - solo: auto-KO de 0/10 nos 5 beys baixos;
+  - duelos: as saídas por golpe ficam em 44 de 60 (eram 47), e o auto-KO vai de 3 para 0;
+  - o tempo solo da xf, da x-d e da wf sobe para 123–244 s. Ligar pede recalibrar o raioGiro delas.
 
 ## Decisões que esperam o dono
 
 1. Ligar `fisica.choqueNormalLimitada` por padrão, e com que valor? Recomendo 0,18. Ligar muda os replays e os cenários
    do Arcade.
-2. (Em andamento, opção desligada) A **estabilidade da xf e da x-d**: Elas tombam aos 10–13 s com 30–110 rad/s, e o raioGiro não
-   resolve. Isso também resolveria o teste do Diablo.
+2. Ligar `fisica.cristaSegura` (0,6)? Resolve o auto-KO; pede recalibrar o raioGiro do flat de plástico (~1 h), regerar
+   os replays e rodar os testes do Arcade. Com essa recalibração, deve resolver também o teste do Arcade "Diablo com STA
+   no teto": o STA vem do μ·raioGiro, e o raioGiro da x-d volta a subir. Não foi medido.
+   E ligar `fisica.paradoSegue` (só a tela da batalha)?
 3. Merge: juntar com a branch da sessão de gameplay, que conserta 9 dos 10 testes do Arcade. O conflito esperado é só
    numa linha de `src/content/parametros.ts` e no `docs/parametros.md` (gerado).
 
@@ -122,6 +129,8 @@ sessão de gameplay.
 
 - **O sim solo é caótico.** 1 ulp no raioGiro troca o fim de uma semente. Meça sempre pela mediana de várias sementes
   (10), nunca pela média de 3.
+- **`pkill -f <nome>` mata o próprio shell** (o padrão casa com a linha de comando). Mate pelo PID.
+- **Worker de medida carrega o código no início:** mudar `src/sim` no meio da medida não vale para ela. Pare e rode de novo.
 - **Medida longa em primeiro plano é interrompida** quando chega mensagem do dono. Rode sempre em segundo plano
   (`run_in_background`).
 - **O branch `claude` no GitHub** é velho (03-10, 10 beys, fora da história do master) e bloqueia o push de qualquer
