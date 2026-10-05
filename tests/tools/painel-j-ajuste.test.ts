@@ -11,11 +11,13 @@ import { compilarArcade } from '../../src/content/compilar-arcade.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { primeiraDivergencia, rodarReplay, type Replay } from '../../src/tools/replay.ts';
 import { avancar, criarContexto, novaRodada } from '../../src/tools/visao/batalha.ts';
-import { AjusteDoDono, CHAVE_AJUSTE, PASSO } from '../../src/tools/visao/selecao/ajuste.ts';
+import { AjusteDoDono, CHAVE_AJUSTE, CHAVE_AJUSTE_V3, PASSO, PASSO_NOTA } from '../../src/tools/visao/selecao/ajuste.ts';
 import { atributosDaFicha, chaveAtributos, htmlAtributos } from '../../src/tools/visao/selecao/atributos.ts';
 import type { Guarda } from '../../src/tools/visao/preset-guardado.ts';
 
-const dados = await carregarDadosNode();
+// claude---(j-ajustes) o padrão agora é o Atributos v3 (nota 0–10); estes testes são da escala antiga de 0–2, então desligam o v3 (o v3 tem os seus no fim)
+const padrao = await carregarDadosNode();
+const dados = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } };
 const k = compilarParamsAtributos(dados)!;
 const GALAXY = 'galaxy-pegasus-w105r2f', LIBRA = 'flame-libra-t125es';
 const memoria = (inicial?: string): Guarda & { mapa: Map<string, string> } => {
@@ -132,5 +134,23 @@ describe('o ajuste chega à rodada e ao replay', () => {
     expect(primeiraDivergencia(a, b)).toBeNull();
     const medido = JSON.parse(JSON.stringify({ ...ponto, arcade: arcadeDaRodada(dados, base, ponto.beys) })) as Omit<Replay, 'hashes'>;
     expect(rodarReplay(medido, dados).at(-1)!.hash).not.toBe(a.at(-1)!.hash);
+  });
+});
+
+// claude---(j-ajustes) com o v3 (padrão), o − / + anda em nota: 0,25, preso em 0 e 10, guardado na chave da nota
+describe('AjusteDoDono com o v3 (nota 0–10)', () => {
+  it('+ soma 0,25 (não 0,05), − tira, para exatamente em 0 e em 10, e guarda na chave do v3', () => {
+    const g = memoria(), a = new AjusteDoDono(padrao, g);
+    const medido = atributosEfetivos(padrao, LIBRA).def;
+    a.mudar(LIBRA, undefined, 'def', 'mais');
+    expect(atributosEfetivos(padrao, LIBRA, undefined, a.atual()).def).toBeCloseTo(Math.round((medido + PASSO_NOTA) * 100) / 100, 12);
+    for (let n = 0; n < 60; n++) a.mudar(LIBRA, undefined, 'def', 'mais');
+    expect(atributosEfetivos(padrao, LIBRA, undefined, a.atual()).def).toBe(10);
+    expect(a.mudar(LIBRA, undefined, 'def', 'mais')).toBe(false);
+    for (let n = 0; n < 60; n++) a.mudar(LIBRA, undefined, 'def', 'menos');
+    expect(atributosEfetivos(padrao, LIBRA, undefined, a.atual()).def).toBe(0);
+    expect(a.mudar(LIBRA, undefined, 'def', 'menos')).toBe(false);
+    expect(g.mapa.has(CHAVE_AJUSTE_V3)).toBe(true);
+    expect(g.mapa.has(CHAVE_AJUSTE)).toBe(false);
   });
 });

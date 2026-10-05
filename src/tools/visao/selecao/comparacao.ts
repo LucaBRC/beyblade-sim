@@ -2,7 +2,7 @@
 // Comparação 1P × 2P da oficina (mockup selecao-c), aberta pela tecla Tab por cima da grade: peças com massa, massa
 // total em barra (escala do bey mais pesado do jogo), altura da roda, giro, modos e troca de ponta.
 import { classe, el } from './dom.ts';
-import { barraAtributo, chaveAtributos } from './atributos.ts'; // claude---(selecao-atributos)
+import { barraAtributo, chaveAtributos, escalaTexto } from './atributos.ts'; // claude---(selecao-atributos)
 import type { AtributosDaFicha } from './atributos.ts'; // claude---(selecao-atributos)
 import { NOME_TIPO, num } from './ficha.ts';
 import type { Ficha } from './ficha.ts';
@@ -45,7 +45,7 @@ export class Comparacao {
     // claude---(selecao-atributos) uma linha por atributo, a barra de cada lado na escala piso–teto
     const atributo = (i: 0 | 1 | 2) => (_x: Ficha, lado: 0 | 1): string => { const l = atr[lado]?.linhas[i]; return l ? barraAtributo(l) : '—'; };
     const linhasAtr = atr[0] && atr[1] ? `${linha('ataque', atributo(0))}${linha('defesa', atributo(1))}${linha('stamina', atributo(2))}` : '';
-    const escalaAtr = atr[0] ? ` ATK/DEF/STA: os da batalha (peças no modo + ajuste), barra de ${num(atr[0].piso, 2)} a ${num(atr[0].teto, 2)}.` : '';
+    const escalaAtr = atr[0] ? ` ATK/DEF/STA: os da batalha (peças no modo + ajuste), barra de ${escalaTexto(atr[0])}.` : '';
     this.raiz.innerHTML = `<h2>COMPARAÇÃO · 1P × 2P<small>Tab fecha · números de data/beys e data/parts</small></h2>
       <div class="fotos"><div></div>${foto(a, 0)}${foto(b, 1)}</div>
       <table>

@@ -47,6 +47,10 @@ export interface Arcade {
   readonly imaCentro?: { readonly ligado: Faixa; readonly aceleracao: Faixa; readonly inicio: Faixa; readonly vReferencia: Faixa };
   /** claude---(arcade-status) modelo dos status: toggle 0 (hoje), 1 ou 2 (os protótipos de docs/agentes/nuvem/arcade-status-resultado.md) */
   readonly status?: { readonly modelo: Faixa; readonly handicapMassa?: Faixa }; // claude---(balanceamento-diag) handicapMassa
+  /** claude---(balanceamento-v3) equilíbrio de massa no choque: recuo e inclinação (β de 0 a 4 cada), elástico (κ, 1/s) e o teto dele (fração); tudo em 0 = hoje */
+  readonly equilibrio?: { readonly recuo: Faixa; readonly inclinacao: Faixa; readonly elastico: Faixa; readonly tetoElastico: Faixa };
+  /** claude---(triangulo-tipos) o dano cresce com a velocidade de aproximação: toggle 0/1, ganho (adimensional), velocidade de referência (m/s) */
+  readonly triangulo?: { readonly ligado: Faixa; readonly ganho: Faixa; readonly vReferencia: Faixa; readonly pressao?: Faixa; readonly janela?: Faixa; readonly desgaste?: Faixa }; // claude---(triangulo-tipos-2) pressão (ganho), janela (s) e desgaste (fração do dano), 0 = desligado
   /** claude---(oficina-tela) a Oficina de combos na seleção: toggle 0/1 (só a tela lê; nada da física) */
   readonly oficina?: { readonly ligado: Faixa };
   /** claude---(batalha-serie-relogio) a partida ao vivo: série (toggle 0/1), tempo da rodada (s; 0 = sem relógio) e folga do desempate (fração da barra de giro) */
@@ -59,7 +63,7 @@ export interface Arcade {
 export const CAMPOS_ATRIBUTOS = ['pisoAtributo', 'tetoAtributo', 'empurraoTipo', 'limiteMin', 'limiteMax', 'atkBase', 'atkTopo', 'defBase', 'defTopo',
   'staBase', 'staTopo', 'pesoSmash', 'pesoRedonda', 'pesoForma', 'pesoBorracha',
   // claude---(atributos-tipo) fórmula por tipo: toggle, amplitude, faixa, base por tipo (12) e âncoras congeladas (6)
-  'modelo', 'notaK', 'formulaTipo', 'amplitude', 'presaMin', 'presaMax', // claude---(atributos-v3)
+  'modelo', 'notaK', 'coice' /* claude---(coice-v3) */, 'formulaTipo', 'amplitude', 'presaMin', 'presaMax', // claude---(atributos-v3)
   'baseAtaqueAtk', 'baseAtaqueDef', 'baseAtaqueSta', 'baseDefesaAtk', 'baseDefesaDef', 'baseDefesaSta',
   'baseStaminaAtk', 'baseStaminaDef', 'baseStaminaSta', 'baseEquilibrioAtk', 'baseEquilibrioDef', 'baseEquilibrioSta',
   'medianaAtk', 'escalaAtk', 'medianaDef', 'escalaDef', 'medianaSta', 'escalaSta'] as const;
@@ -76,6 +80,8 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   atracao: z.strictObject({ forca: esquemaFaixa }).optional(),
   imaCentro: z.strictObject({ ligado: esquemaFaixa, aceleracao: esquemaFaixa, inicio: esquemaFaixa, vReferencia: esquemaFaixa }).optional(), // claude---(ima-centro)
   status: z.strictObject({ modelo: esquemaFaixa, handicapMassa: esquemaFaixa.optional() }).optional(), // claude---(arcade-status)
+  equilibrio: z.strictObject({ recuo: esquemaFaixa, inclinacao: esquemaFaixa, elastico: esquemaFaixa, tetoElastico: esquemaFaixa }).optional(), // claude---(balanceamento-v3)
+  triangulo: z.strictObject({ ligado: esquemaFaixa, ganho: esquemaFaixa, vReferencia: esquemaFaixa, pressao: esquemaFaixa.optional(), janela: esquemaFaixa.optional(), desgaste: esquemaFaixa.optional() }).optional(), // claude---(triangulo-tipos) claude---(triangulo-tipos-2)
   oficina: z.strictObject({ ligado: esquemaFaixa }).optional(), // claude---(oficina-tela)
   partida: z.strictObject({ serie: esquemaFaixa, relogioS: esquemaFaixa, folgaGiro: esquemaFaixa }).optional(), // claude---(batalha-serie-relogio)
   atributos: z.strictObject(Object.fromEntries(CAMPOS_ATRIBUTOS.map((k) => [k, esquemaValor])) as Record<(typeof CAMPOS_ATRIBUTOS)[number], typeof esquemaValor>).optional(),

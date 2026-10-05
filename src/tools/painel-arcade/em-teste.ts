@@ -81,23 +81,37 @@ export const EM_TESTE: readonly ItemTeste[] = [
     frase: 'A batida não cria giro do nada: quando um bey perde giro e o outro ganha (giros opostos, como L-Drago contra Pegasus), o ganho não passa do que o outro perdeu.' },
   { id: 'ima-centro', grupo: 'ima', nome: 'Ímã do centro', chave: 'arcade.imaCentro.ligado', ligar: 1, numeros: ['arcade.imaCentro.aceleracao', 'arcade.imaCentro.inicio', 'arcade.imaCentro.vReferencia'], // claude---(ima-centro)
     frase: 'Puxa para o centro quem passa de 60% do raio do estádio, mais forte em quem corre em volta da borda (o L-Drago colado na parede).' },
+  { id: 'triangulo', grupo: 'atributos', nome: 'Triângulo dos tipos', chave: 'arcade.triangulo.ligado', ligar: 1, // claude---(triangulo-tipos)
+    frase: 'Ataque vence stamina, stamina vence defesa, defesa vence ataque: o choque tira mais giro de quem apanha de um bey que vinha correndo para cima dele; a DEF continua dividindo o dano.' },
+  { id: 'triangulo-pressao', grupo: 'atributos', nome: 'Triângulo: pressão por choques repetidos', chave: 'arcade.triangulo.pressao', ligar: 1, soNumero: true, numeros: ['arcade.triangulo.janela'], // claude---(triangulo-tipos-2)
+    frase: 'Quem toma vários choques em pouco tempo toma cada vez mais dano de giro: o ataque que não larga o adversário fura até a defesa alta. 0 = desligado. Vale com o Triângulo ligado ou sozinho.' },
+  { id: 'triangulo-desgaste', grupo: 'atributos', nome: 'Triângulo: desgaste do contato lento', chave: 'arcade.triangulo.desgaste', ligar: 0.3, soNumero: true, // claude---(triangulo-tipos-2)
+    frase: 'Empurrar sem acertar (contato longo e devagar) tira giro dos dois, mais de quem tem DEF alta; bater de frente não paga nada. 0 = desligado.' },
   { id: 'atributos-v3', grupo: 'atributos', nome: 'Atributos v3 (notas de 0 a 10)', chave: 'arcade.atributos.modelo', ligar: 1, numeros: ['arcade.atributos.notaK'], // claude---(atributos-v3)
     frase: 'Cada peça tem uma nota de 0 a 10 e o ajuste por bey também é em nota. Dano moderado, perda de giro parada normalizada e SPD neutro. Vale no lugar dos atributos pelo tipo, do piso e do teto e do modelo dos status.' },
+  { id: 'coice-atributos', grupo: 'atributos', nome: 'Empurrão por ATK e DEF', chave: 'arcade.atributos.coice', ligar: 1, soNumero: true, // claude---(coice-v3)
+    frase: 'O bey de ataque joga o outro mais longe no choque e o de defesa fica mais firme. 0 = desligado, 1 = normal, 2 = o dobro.' },
   { id: 'formula-tipo', grupo: 'atributos', nome: 'Atributos pelo tipo', chave: 'arcade.atributos.formulaTipo', ligar: 1,
     frase: 'ATK, DEF e STA partem do tipo oficial do bey (ataque, defesa, stamina ou equilíbrio) e as peças variam em volta dele, em vez da fórmula de hoje.' },
   { id: 'status-modelo', grupo: 'atributos', nome: 'Modelo dos status (como ATK e DEF dão dano)', chave: 'arcade.status.modelo', ligar: 1,
     frase: 'Escolha como o ATK de quem bate e a DEF de quem apanha entram no dano extra da batida.',
     opcoes: [
       { valor: 0, nome: 'Como hoje', frase: 'o jogo de agora, sem mudar nada' },
-      { valor: 1, nome: 'Conserto mínimo', frase: 'o dano usa uma razão só, ATK ÷ DEF, sem contar duas vezes; SPD vem da ponta' },
       { valor: 2, nome: 'Parcela do impulso', frase: 'o dano divide o impulso entre os dois (2·ATK ÷ (ATK+DEF)); STA vira os segundos de vida; SPD vem da ponta' },
     ] },
   { id: 'handicap-massa', grupo: 'atributos', nome: 'Handicap de massa', chave: 'arcade.status.handicapMassa', ligar: 4, soNumero: true,
     frase: 'O bey leve toma menos dano de giro e o pesado toma mais, conforme a diferença de massa. 0 = desligado; 4 = o máximo. Soma por cima de qualquer modelo.' },
+  { id: 'recuo-massa', grupo: 'atributos', nome: 'Recuo por massa', chave: 'arcade.equilibrio.recuo', ligar: 2, soNumero: true, // claude---(balanceamento-v3) o dono pediu na janela (04-10-2026)
+    frase: 'O choque joga o bey leve menos longe e o pesado mais, conforme a diferença de massa. 0 = desligado; 2 = o valor medido; 4 = o máximo. Soma com o Handicap de massa (que mexe no giro, não no empurrão).' },
+  { id: 'inclinacao-massa', grupo: 'atributos', nome: 'Inclinação por massa', chave: 'arcade.equilibrio.inclinacao', ligar: 2, soNumero: true, // claude---(balanceamento-v3)
+    frase: 'O choque inclina menos o bey leve (que perde giro quando tomba) e mais o pesado. 0 = desligado; 2 = o valor medido; 4 = o máximo.' },
+  { id: 'equilibrio-massa', grupo: 'atributos', nome: 'Equilíbrio entre beys (teto de vantagem)', chave: 'arcade.equilibrio.elastico', ligar: 20, soNumero: true, // claude---(balanceamento-v3)
+    frase: 'Quem passa de 10% de vantagem de giro sobre o outro perde giro mais depressa, e o duelo fica mais parelho. 0 = desligado, 20 = o valor medido (50 = o máximo). Sozinho, deixa o Big Bang no topo; junto com o recuo e a inclinação (2 e 2) nenhum bey passa de 72%.' },
+  // claude---(volta-estabilidade) o dono quer os dois de volta (04-10-2026): a Firmeza não tem controle próprio no Ajuste fino (vem junto com o ímã)
   { id: 'eixo-firme', grupo: 'estabilidade', nome: 'Eixo firme (sem cambaleio)', chave: 'arcade.estabilidade.amortecimento', ligar: 100, doTuning: true,
-    frase: 'O eixo acompanha o giro e o tremor rápido da ponta plana some. Atalho do Ajuste fino > Cambaleio (Firme).' },
+    frase: 'O eixo acompanha o giro e o tremor rápido da ponta plana some. Também no Ajuste fino > Cambaleio.' },
   { id: 'firmeza-cone', grupo: 'estabilidade', nome: 'Firmeza no cone', chave: 'arcade.estabilidade.firmeza', ligar: 3, doTuning: true,
-    frase: 'O bey volta para dentro do cone da ponta em vez de inclinar até 10°, sem estacionar no centro. Atalho do Ajuste fino > Facilidade de ring-out.' },
+    frase: 'O bey volta para dentro do cone da ponta em vez de inclinar até 10°, sem estacionar no centro. O Ajuste fino > Facilidade de ring-out mexe nela junto com o ímã.' },
   { id: 'folga', grupo: 'estabilidade', nome: 'Folga do eixo firme (1°)', chave: 'arcade.estabilidade.folga', ligar: 1,
     frase: 'O eixo firme só corrige o cambaleio acima de 1°: tira o balanço grande e deixa o natural. Só age com o Eixo firme ligado.' },
 ];
@@ -107,6 +121,9 @@ export const ligadoEm = (i: ItemTeste, valor: number | undefined): boolean => (v
 
 /** O valor que o interruptor põe ao ligar. */
 export const valorLigado = (i: ItemTeste, tuning: number | undefined): number => (i.doTuning && tuning !== undefined && tuning > 0 ? tuning : i.ligar);
+
+/** claude---(j-ajustes) sem item no Em teste, mas a sensação não as liga quando estão em 0 (Realista, ou o dono zerou no Ajuste fino): o que o antigo interruptor garantia */
+export const SENSACAO_SO_SE_LIGADAS: readonly string[] = ['arcade.estabilidade.amortecimento', 'arcade.estabilidade.firmeza'];
 
 /** claude---(batalha-ativa) as chaves `controles.*` do Em teste que não terminam em `.ligado` (também viram interruptor na janela J). Os `numeros` ficam de fora: são valor, não golpe. */
 export const CHAVES_DE_CONTROLES_EM_TESTE: ReadonlySet<string> = new Set(EM_TESTE.filter((i) => i.chave.startsWith('controles.')).map((i) => i.chave));

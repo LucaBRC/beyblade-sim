@@ -59,7 +59,7 @@ main { display: grid; grid-template-columns: minmax(340px, 720px) 1fr; gap: 18px
 #dica p { margin: 0; color: #c8ccd4; }
 
 /* claude---(painel-b) os três modos, os cartões de sensação, o ajuste fino e o Avançado */
-.modos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.modos { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); /* claude---(realista-custom) 4 modos */ gap: 10px; margin-bottom: 14px; }
 .modo { background: #222734; color: var(--texto); border: 1px solid var(--borda); border-radius: 10px; padding: 10px 12px; font: inherit; cursor: pointer; text-align: center; }
 .modo b { display: block; font-weight: 600; }
 .modo small { display: block; margin-top: 2px; color: var(--fraco); font-size: 11px; line-height: 1.3; }

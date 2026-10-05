@@ -21,9 +21,14 @@ export default {
   'arcade.dano.rampa': 1.25,
   'arcade.atracao.forca': 0.02, // N: ~0,5 m/s² num bey de 40 g; 0 e 0,02 deram o mesmo ring out no 1º choque (3/32)
   'arcade.status.modelo': 0, // claude---(arcade-status) toggle: 0 = hoje (padrão), 1 = razão única, 2 = parcela do impulso
+  'arcade.equilibrio.recuo': 0, // claude---(balanceamento-v3) toggle: β do recuo por massa no choque (0 = hoje, padrão)
+  'arcade.equilibrio.elastico': 0, // claude---(balanceamento-v3) toggle: κ (1/s) do teto de vantagem de giro (0 = hoje, padrão)
+  'arcade.equilibrio.tetoElastico': 0.1, // claude---(balanceamento-v3) o teto: fração acima do giro médio dos outros a partir da qual o elástico age (só vale com κ > 0)
+  'arcade.equilibrio.inclinacao': 0, // claude---(balanceamento-v3) toggle: β da inclinação por |L| no choque (0 = hoje, padrão)
   'arcade.status.handicapMassa': 0, // claude---(balanceamento-diag) toggle: β do handicap de massa no dano (0 = hoje, padrão)
   'arcade.atributos.formulaTipo': 0, // claude---(atributos-tipo) toggle: 0 = fórmula de hoje, 1 = base do tipo + tanh (desligado até o dono aprovar)
   'arcade.atributos.modelo': 1, // claude---(atributos-v3) claude---(padroes-dono) ligado: notas 0–10 (o dono pediu a escala até 10, 04-10-2026)
+  'arcade.atributos.coice': 0, // claude---(coice-v3) toggle: 0 = o empurrão do v3 é só físico; k > 0 = o ATK empurra mais e a DEF segura
   'arcade.atributos.notaK': 0.1, // claude---(atributos-v3) multiplicador por ponto acima/abaixo de 5
   'arcade.partida.serie': 0, // claude---(batalha-serie-relogio) toggle: 0 = uma rodada e R recomeça (padrão até ele aprovar), 1 = série ao vivo
   'arcade.partida.relogioS': 0, // s: claude---(batalha-serie-relogio) 0 = sem relógio (padrão até ele aprovar); 25 = rodada de no máximo 25 s
@@ -35,6 +40,10 @@ export default {
   'arcade.imaCentro.aceleracao': 4, // m/s²: claude---(ima-centro) calibrado: ring outs < 5 s de 31% para 6% (Storm × Leone, 16 sementes) sem zerar
   'arcade.imaCentro.inicio': 0.6, // fração do raio de fora do estádio (BB-10: 111 mm)
   'arcade.imaCentro.vReferencia': 0.3, // m/s: o L-Drago orbita a 0,9–1,9 m/s, então o fator (1 + v_t/v_ref) vale ~4–7 nele e ~1 no bey parado
+  'arcade.triangulo.ligado': 0, // claude---(triangulo-tipos) toggle: 0 = desligado (padrão até o dono aprovar), 1 = o dano cresce com a velocidade de aproximação
+  'arcade.triangulo.ganho': 1, // claude---(triangulo-tipos)
+  'arcade.triangulo.vReferencia': 0.5, // m/s: claude---(triangulo-tipos)
+  'arcade.triangulo.pressao': 0, 'arcade.triangulo.janela': 1.5, 'arcade.triangulo.desgaste': 0, // claude---(triangulo-tipos-2) pressão (ganho por choque recente; s da janela) e desgaste do contato lento: 0 = desligadas
   'arcade.atributos.pisoAtributo': 0.6,
   'arcade.atributos.tetoAtributo': 1.6,
   'arcade.atributos.empurraoTipo': 0.2,

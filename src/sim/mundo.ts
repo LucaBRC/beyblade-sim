@@ -38,7 +38,7 @@ import type { FatosContato } from './fatos-contato.ts';
 // claude---(arcade-choque) regras arcade (só a batalha liga) e o lançamento fora do mundo
 import { numerosArcade, regrasArcade, type RegrasArcade } from './arcade.ts';
 import { firmarEixos } from './arcade-estabilidade.ts'; // claude---(arcade-feel)
-import { aplicarDano, atrair, ganchosDeGiro, fecharPrimeiroChoque, imaDoCentro, novoEstadoArcade, numerosEstadoArcade, type EstadoArcade } from './arcade-jogo.ts'; // claude---(arcade-regras)
+import { aplicarDano, atrair, fotografar, ganchosDeGiro, fecharPrimeiroChoque, imaDoCentro, novoEstadoArcade, numerosEstadoArcade, type EstadoArcade } from './arcade-jogo.ts'; // claude---(arcade-regras)
 import { prepararGolpes, validarGolpe } from './arcade-golpes.ts'; // claude---(controles-manuais)
 import { extraObservado, type ObservadorGiro } from './observador-giro.ts'; // claude---(diag-fins)
 
@@ -124,7 +124,7 @@ export function passo(m: Mundo): Fato[] {
   const ativos = m.corpos.filter((c) => c.ativo);
   for (const c of ativos) c.v = v(c.v.x, c.v.y - GRAVIDADE * m.dt, c.v.z);
   atrair(m.corpos, m.arcade, m.fora, m.dt); imaDoCentro(m.corpos, m.arcade, m.arena, m.fora, m.dt); // claude---(arcade-regras) sem atração, nada; claude---(ima-centro) sem ímã, nada
-  prepararGolpes(m.estadoArcade.golpes, m.corpos, m.tick); // claude---(controles-manuais) sem golpe, nada
+  prepararGolpes(m.estadoArcade.golpes, m.corpos, m.tick); fotografar(m.arcade, m.corpos, m.estadoArcade.instantaneo); // claude---(controles-manuais) sem golpe, nada claude---(balanceamento-v3) o v e o L de antes do solver (sem o equilíbrio, nada)
   // contatos de todos os corpos: a ponta primeiro (com um corpo só, a ordem do 1A)
   // claude---(manifold) coleta em contatos-passo.ts; com warm start, os grupos começam do impulso guardado
   // claude---(fatos-contato) rótulos no índice dos contatos, só no tick em que o fato sai

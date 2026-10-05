@@ -7,7 +7,9 @@ import { atributosDoBey, compilarParamsAtributos } from '../../src/content/atrib
 import { ancoraDe, quantil } from '../../src/content/atributos-ancoras.ts';
 import { tanh } from '../../src/core/tanh.ts';
 
-const dados = await carregarDadosNode();
+// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este teste confere a escala antiga de 0–2, então fixa o modelo 0
+const padrao = await carregarDadosNode();
+const dados = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } };
 const ligado = { ...dados, tuning: { ...dados.tuning, 'arcade.atributos.formulaTipo': 1 } };
 const k0 = compilarParamsAtributos(dados)!, k = compilarParamsAtributos(ligado)!;
 const ids = [...dados.beys.keys()];

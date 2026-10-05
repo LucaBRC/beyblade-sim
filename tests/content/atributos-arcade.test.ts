@@ -8,7 +8,9 @@ import { exportarAjuste, importarAjuste, mesclarAjuste, validarAjuste } from '..
 import { compilarArcade } from '../../src/content/compilar-arcade.ts';
 import type { TipoBey } from '../../src/content/tipos.ts';
 
-const dados = await carregarDadosNode();
+// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este teste confere a escala antiga de 0–2, então fixa o modelo 0
+const padrao = await carregarDadosNode();
+const dados = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } };
 const k = compilarParamsAtributos(dados)!;
 const elenco = [...dados.beys.values()].map((b) => ({ id: b.id, tipo: b.tipo, a: atributosDoBey(compilarBey(b.id, dados), b.tipo, k) }));
 const media = (tipo: TipoBey, at: 'atk' | 'def' | 'sta'): number => {

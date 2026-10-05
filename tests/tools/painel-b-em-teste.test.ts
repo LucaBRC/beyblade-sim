@@ -10,7 +10,7 @@ import { botoes, dados, montar, padroes, porChave } from './painel-b-base.ts';
 describe('seção Em teste', () => {
   it('toda chave da lista existe no catálogo como interruptor da janela', () => {
     for (const i of EM_TESTE) expect(botoes.some((b) => b.chave === i.chave), i.chave).toBe(true);
-    expect(EM_TESTE.map((i) => i.id)).toEqual(expect.arrayContaining(['investida', 'cpu', 'bloqueio', 'desvio', 'folga', 'formula-tipo', 'eixo-firme', 'firmeza-cone']));
+    expect(EM_TESTE.map((i) => i.id)).toEqual(expect.arrayContaining(['investida', 'cpu', 'bloqueio', 'desvio', 'folga', 'formula-tipo', 'eixo-firme', 'firmeza-cone'])); // claude---(volta-estabilidade)
   });
 
   it('ligar a Investida: a próxima rodada tem o controlador (por cima do painel F); desligar volta ao jogo sem golpes', async () => {
@@ -54,7 +54,7 @@ describe('seção Em teste', () => {
     }
   });
 
-  it('as chaves arcade da lista ligam e desligam; o eixo firme liga no valor do tuning', async () => {
+  it('as chaves arcade da lista ligam e desligam; o eixo firme liga no valor do tuning', async () => { // claude---(volta-estabilidade)
     const t = montar();
     const folga = EM_TESTE.find((i) => i.id === 'folga')!, eixo = EM_TESTE.find((i) => i.id === 'eixo-firme')!;
     await t.enviar(t.janela.alternarEmTeste(folga));
@@ -80,29 +80,16 @@ describe('seção Em teste', () => {
 });
 
 describe('Em teste × sensação', () => {
-  it('clicar numa sensação não religa o Eixo firme e a Firmeza que o Em teste desligou; ligados, ela os põe no valor dela', async () => {
+  it('a sensação põe o cambaleio e a firmeza no valor dela (agora só o Ajuste fino os controla); desligados pelo preset, ela não os liga', async () => { // claude---(j-ajustes)
     const t = montar();
-    const eixo = EM_TESTE.find((i) => i.id === 'eixo-firme')!, firmeza = EM_TESTE.find((i) => i.id === 'firmeza-cone')!;
-    const calmo = SENSACOES.find((s) => s.id === 'calmo')!, duelo = SENSACOES.find((s) => s.id === 'duelo')!;
-    await t.enviar(t.janela.alternarEmTeste(eixo)); // o padrão já é ligado: desliga
-    await t.enviar(t.janela.alternarEmTeste(firmeza));
-    expect(t.janela.valores[eixo.chave]).toBe(0);
-    const ms = porChave(t.janela.aplicarSensacao(duelo));
-    expect(Object.keys(ms)).not.toContain(eixo.chave);
-    expect(Object.keys(ms)).not.toContain(firmeza.chave);
-    await t.enviar(t.janela.aplicarSensacao(duelo));
-    expect(t.f1.valorDe(eixo.chave)).toBe(0);
-    expect(t.janela.rotulo()).toBe('Duelo clássico'); // o que o modo não tem não conta como ajuste
-    await t.enviar(t.janela.alternarEmTeste(eixo)); // ligando, volta ao valor do tuning
-    expect(t.f1.valorDe(eixo.chave)).toBe(100);
+    const duelo = SENSACOES.find((s) => s.id === 'duelo')!, calmo = SENSACOES.find((s) => s.id === 'calmo')!;
     await t.enviar(t.janela.aplicarSensacao(calmo));
-    expect(t.f1.valorDe(eixo.chave)).toBe(300); // ligado, a sensação manda no valor
-  });
-
-  it('no Realista (eixo firme e firmeza em 0 no preset) a sensação também não os liga', async () => {
-    const t = montar();
+    expect(t.f1.valorDe('arcade.estabilidade.amortecimento')).toBe(300);
+    expect(t.f1.valorDe('arcade.estabilidade.firmeza')).toBe(6);
+    await t.enviar(t.janela.aplicarSensacao(duelo));
+    expect(t.f1.valorDe('arcade.estabilidade.amortecimento')).toBe(100);
     await t.enviar([P.preset('realista')]);
-    const ms = porChave(t.janela.aplicarSensacao(SENSACOES.find((s) => s.id === 'calmo')!));
+    const ms = porChave(t.janela.aplicarSensacao(calmo));
     expect(Object.keys(ms)).not.toContain('arcade.estabilidade.amortecimento');
     expect(Object.keys(ms)).not.toContain('arcade.estabilidade.firmeza');
   });

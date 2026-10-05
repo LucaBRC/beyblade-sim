@@ -3,19 +3,19 @@
 // Os valores entram no MESMO estado do painel F1 (Painel.mudar): valem a partir da próxima rodada, como um slider do F1,
 // e a janela é só uma vista dele. Relançar, repetir e trocar o par relançam; "física pura" faz a rodada seguinte usar
 // ARCADE_NEUTRO. Salvar passa pelo Salvar do F1 (POST /__painel/salvar, uma chave por vez), só com as chaves arcade.
-// Tecla J: abre a janela (sempre a mesma aba, pelo nome).
-// claude---(preset-realista) a "física pura" virou um dos 3 presets (Arcade, Realista, Física pura); tecla B alterna Arcade ↔
-// Realista (da física pura vai para o Realista). Vale na próxima rodada e fica lembrado (preset-guardado.ts).
+// Tecla J: abre a janela (sempre a mesma aba, pelo nome). claude---(preset-realista) presets Arcade, Realista, Física pura e
+// (claude---(realista-custom)) Realista custom; tecla B cicla (proximoPreset). Vale na próxima rodada e fica lembrado (preset-guardado.ts).
 import type { Dados } from '../../content/carregar.ts';
 import { ARCADE_NEUTRO } from '../../content/compilar-arcade.ts';
 import type { ArcadeDaBatalha } from '../../content/compilar-arcade.ts';
 import { listarParametros } from '../../content/parametros.ts';
 import { arcadeDoPreset } from '../../content/presets-arcade.ts'; // claude---(preset-realista)
+import { apagarCustom, lerCustom, salvarCustom } from './custom-guardado.ts'; // claude---(realista-custom)
 import { guardaDoNavegador, gravarPreset, lerPreset } from './preset-guardado.ts';
 import type { Guarda } from './preset-guardado.ts';
 import { botoesArcade, ehInterruptorDeGolpe, naoSalva } from '../painel-arcade/modelo.ts';
 import type { Slider } from '../painel-arcade/modelo.ts';
-import { CANAL_ARCADE, ROTULOS_PRESET, estado, lerMensagem, salvou } from '../painel-arcade/protocolo.ts';
+import { CANAL_ARCADE, ROTULOS_PRESET, ehRealista, estado, lerMensagem, proximoPreset, salvou } from '../painel-arcade/protocolo.ts';
 import type { Mensagem, PresetBatalha } from '../painel-arcade/protocolo.ts';
 import { INTERRUPTOR_DA_CHAVE, type GolpesLigados } from '../controles/controlador.ts'; // claude---(painel-b)
 import type { Painel } from './painel.ts';
@@ -67,12 +67,13 @@ export class CanalArcade {
     const botoes = botoesArcade(listarParametros(dados));
     this.chaves = botoes.map((s) => s.chave);
     this.sliders = new Map(botoes.map((s) => [s.chave, s]));
+    this.sobre = this.sobreGuardado(); // claude---(realista-custom) abriu no Realista custom: o que ele guardou
     canal.onmessage = (e) => { const m = lerMensagem(e.data); if (m) void this.tratar(m); };
     if (typeof window === 'undefined') return;
     window.addEventListener('keydown', (e) => {
       if (b.painel.digitando(e)) return;
       if (e.code === 'KeyJ') window.open(URL_JANELA, 'painel-arcade');
-      if (e.code === 'KeyB') this.escolher(this.preset === 'realista' ? 'arcade' : 'realista'); // claude---(preset-realista)
+      if (e.code === 'KeyB') this.escolher(proximoPreset(this.preset)); // claude---(preset-realista) claude---(realista-custom)
     });
   }
 
@@ -80,8 +81,8 @@ export class CanalArcade {
    * Realista (data/presets-arcade.ts), senão undefined (a de data/, o modo Arcade). claude---(preset-realista) */
   arcade(): ArcadeDaBatalha | undefined {
     const p = this.b.replay() ? 'arcade' : this.preset;
-    const a = p === 'pura' ? ARCADE_NEUTRO : p === 'realista' ? arcadeDoPreset(this.dados, 'realista', this.sobre) : null; // claude---(painel-j) os sliders valem por cima do preset
-    this.presetNaRodada = p === 'realista' && !a ? 'arcade' : p; // sem o preset em data/: o Arcade
+    const a = p === 'pura' ? ARCADE_NEUTRO : ehRealista(p) ? arcadeDoPreset(this.dados, 'realista', this.sobre) : null; // claude---(painel-j) os sliders valem por cima do preset
+    this.presetNaRodada = ehRealista(p) && !a ? 'arcade' : p; // sem o preset em data/: o Arcade
     return a ?? undefined;
   }
 
@@ -93,9 +94,11 @@ export class CanalArcade {
 
   /** claude---(preset-realista) escolhe o preset da próxima rodada e guarda; no replay não vale. */
   escolher(p: PresetBatalha): void {
-    if (!this.b.replay()) { this.preset = p; this.sobre = {}; gravarPreset(this.guarda, p); } // claude---(painel-j) escolher o preset (de novo também) volta os sliders aos valores dele
+    if (!this.b.replay()) { this.preset = p; this.sobre = this.sobreGuardado(); gravarPreset(this.guarda, p); } // claude---(realista-custom) o custom volta ao que salvou // claude---(painel-j) escolher o preset (de novo também) volta os sliders aos valores dele
     this.avisar();
   }
+
+  private sobreGuardado = (): Record<string, number> => (this.preset === 'realista-custom' ? lerCustom(this.guarda, this.sliders) : {}); // claude---(realista-custom) os sliders guardados do custom (vazio nos outros)
 
   /** claude---(painel-j) o preset que os sliders mostram e mexem (no replay, o Arcade). */
   private ativo(): PresetBatalha { return this.b.replay() ? 'arcade' : this.preset; }
@@ -103,7 +106,7 @@ export class CanalArcade {
   /** claude---(painel-j) as chaves que o preset ativo não tem: a Física pura não lê nenhuma `arcade.*`; o Realista, as dos
    * grupos que ele desliga (`sem`, de data/presets-arcade.ts). O rpm do lançador vale em todos. */
   private desligados(): string[] {
-    const p = this.ativo(), sem: readonly string[] = p === 'realista' ? this.dados.presetsArcade.get('realista')?.sem ?? [] : [];
+    const p = this.ativo(), sem: readonly string[] = ehRealista(p) ? this.dados.presetsArcade.get('realista')?.sem ?? [] : [];
     return this.chaves.filter((k) => (k.startsWith('arcade.') && !vaiAoF1(k) && (p === 'pura' || sem.includes(k.split('.')[1] ?? ''))) || (k.startsWith('controles.') && p !== 'arcade')); // claude---(painel-b) golpes só no modo Arcade
   }
 
@@ -114,7 +117,7 @@ export class CanalArcade {
     if (!s) return;
     if (chave.startsWith('controles.') && ehInterruptorDeGolpe(chave)) { this.mudarGolpe(chave, valor); return; } // claude---(consertos-pequenos) a chave numérica (guia) segue como valor // claude---(painel-b) os golpes não são do arcade
     if (vaiAoF1(chave) || this.ativo() === 'arcade') { this.b.painel.mudar(chave, valor); return; } // claude---(oficina-tela) vaiAoF1
-    if (this.ativo() === 'realista' && !this.desligados().includes(chave)) this.sobre[chave] = Math.min(s.maxSi, Math.max(s.minSi, valor));
+    if (ehRealista(this.ativo()) && !this.desligados().includes(chave)) this.sobre[chave] = Math.min(s.maxSi, Math.max(s.minSi, valor));
   }
 
   /** claude---(painel-b) os golpes (controles.<golpe>.ligado, controles.cpu.ligado) mexidos na janela. O painel F da batalha também os guarda:
@@ -142,7 +145,7 @@ export class CanalArcade {
   /** claude---(painel-j) o valor que a rodada lê: no Realista, o slider, senão o do preset, senão o do tuning (o que o compilarArcade usa). */
   private valorDe(chave: string): number | undefined {
     if (chave.startsWith('controles.') && ehInterruptorDeGolpe(chave)) return this.valorGolpe(chave); // claude---(painel-b) claude---(consertos-pequenos) a numérica lê o F1 abaixo
-    if (vaiAoF1(chave) || this.ativo() !== 'realista') return this.b.painel.valorDe(chave); // claude---(oficina-tela) vaiAoF1
+    if (vaiAoF1(chave) || !ehRealista(this.ativo())) return this.b.painel.valorDe(chave); // claude---(oficina-tela) vaiAoF1
     return this.sobre[chave] ?? this.dados.presetsArcade.get('realista')?.tuning[chave] ?? this.b.painel.valorDe(chave);
   }
 
@@ -173,6 +176,7 @@ export class CanalArcade {
       case 'repetir': return b.lancar(true);
       case 'fisica-pura': return this.escolher(m.ligada ? 'pura' : 'arcade'); // claude---(preset-realista) o botão antigo
       case 'preset': return this.escolher(m.preset);
+      case 'restaurar-custom': { if (this.preset === 'realista-custom') { this.sobre = {}; this.canal.postMessage(salvou(apagarCustom(this.guarda) ? 'Realista custom restaurado: o que estava salvo foi apagado e os valores são os do Realista' : 'os valores voltaram ao Realista, mas não deu para apagar o salvo (localStorage)')); } return this.avisar(); } // claude---(realista-custom)
       case 'par': {
         const v = b.ids.indexOf(m.vermelho), a = b.ids.indexOf(m.azul);
         if (b.replay() || v < 0 || a < 0) return this.avisar();
@@ -180,6 +184,7 @@ export class CanalArcade {
         return b.lancar(false);
       }
       case 'salvar': {
+        if (this.ativo() === 'realista-custom') { this.canal.postMessage(salvou(salvarCustom(this.guarda, this.sobre))); return this.avisar(); } // claude---(realista-custom) só no custom, no localStorage
         if (this.ativo() !== 'arcade') { this.canal.postMessage(salvou('o Salvar grava no modo Arcade (data/tuning/arcade.ts): escolha o preset Arcade para salvar')); return this.avisar(); } // claude---(painel-j)
         // claude---(salvar-j) os golpes mexidos NA JANELA vivem fora do painel: entram nele antes, para o Salvar gravá-los (o estado do painel F não vai ao disco)
         this.golpes(); // descarta os da janela que o F mexeu depois
