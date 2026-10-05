@@ -193,5 +193,7 @@ export default {
     // STA bruto = vida em s (giro de 500 rad/s ÷ a perda passiva nele: ar + ponta, a mesma conta do sim).
     staBase: faixa(20, 30, fonte('design', 'arcade: vida (s) que vira o piso', 'elenco: Galaxy Pegasus R2F ~25 s')),
     staTopo: faixa(40, 50, fonte('design', 'arcade: vida (s) que vira o teto', 'elenco: Diablo Nemesis ~46 s')),
+    // claude---(sta-relativa) 1 = STA relativo ao elenco, independente da calibração (explicação em src/content/atributos-arcade.ts)
+    staRelativa: faixa(0, 1, fonte('design', 'arcade: STA relativo ao elenco (decisão do dono, 05-10-2026: "STA relativo ao elenco")', 'desligado por padrão: o padrão do jogo não muda')),
   },
 };

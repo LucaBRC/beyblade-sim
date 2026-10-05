@@ -59,4 +59,5 @@ export default {
   'arcade.atributos.pesoForma': 0.2,
   'arcade.atributos.staBase': 25,
   'arcade.atributos.staTopo': 45,
+  'arcade.atributos.staRelativa': 0, // claude---(sta-relativa) toggle: 1 = STA relativo ao elenco (desligado: a vida absoluta, como hoje)
 };

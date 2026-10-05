@@ -66,7 +66,8 @@ export const CAMPOS_ATRIBUTOS = ['pisoAtributo', 'tetoAtributo', 'empurraoTipo',
   'modelo', 'notaK', 'coice' /* claude---(coice-v3) */, 'formulaTipo', 'amplitude', 'presaMin', 'presaMax', // claude---(atributos-v3)
   'baseAtaqueAtk', 'baseAtaqueDef', 'baseAtaqueSta', 'baseDefesaAtk', 'baseDefesaDef', 'baseDefesaSta',
   'baseStaminaAtk', 'baseStaminaDef', 'baseStaminaSta', 'baseEquilibrioAtk', 'baseEquilibrioDef', 'baseEquilibrioSta',
-  'medianaAtk', 'escalaAtk', 'medianaDef', 'escalaDef', 'medianaSta', 'escalaSta'] as const;
+  'medianaAtk', 'escalaAtk', 'medianaDef', 'escalaDef', 'medianaSta', 'escalaSta',
+  'staRelativa' /* claude---(sta-relativa) */] as const;
 
 export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   lancador: z.strictObject({ rpmMax: esquemaValor, forcaMin: esquemaFaixa, forcaMax: esquemaFaixa, ligado: esquemaFaixa.optional(), forcaJogador: esquemaFaixa.optional() }), // claude---(lancamento-forca) ligado, forcaJogador

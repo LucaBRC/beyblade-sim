@@ -22,6 +22,8 @@ import { resolver } from './carregar.ts';
 import { CAMPOS_ATRIBUTOS } from './arcade.ts';
 import { tanh } from '../core/tanh.ts';
 import { notasV3 } from './atributos-v3.ts'; // claude---(atributos-v3)
+import { ancoraDe } from './atributos-ancoras.ts'; // claude---(sta-relativa)
+import { compilarBey } from './compilar-bey.ts'; // claude---(sta-relativa)
 
 /** m/s², a GRAVIDADE do sim (mundo.ts; o content não importa o mundo) */
 const G = 9.81;
@@ -44,6 +46,22 @@ export interface ParamsAtributos {
   readonly formulaTipo: boolean; readonly amplitude: number;
   readonly base: Readonly<Record<TipoBey, AtributosArcade>>;
   readonly ancora: Readonly<Record<keyof AtributosArcade, AncoraBruto>>;
+  /** claude---(sta-relativa) toggle `staRelativa`: a mediana e a escala da vida do elenco de HOJE (os beys de data/, com o
+   *  tuning de agora); null = desligado (a vida em s, absoluta). Ligado, o STA bruto é a vida em unidades robustas do elenco
+   *  levadas à âncora congelada (medianaSta + escalaSta·z): a ordem entre os beys fica e a escala não depende do ar nem do
+   *  raioGiro calibrados (a calibração das pontas, ar 4,5 → 1, levava todo o elenco ao teto) */
+  readonly vidaElenco: AncoraBruto | null;
+}
+
+// claude---(sta-relativa) a âncora da vida do elenco, uma vez por Dados (compilar 46 beys custa; o painel recompila com Dados novo)
+const cacheVida = new WeakMap<Dados, AncoraBruto>();
+function vidaDoElenco(dados: Dados): AncoraBruto {
+  let a = cacheVida.get(dados);
+  if (!a) {
+    a = ancoraDe([...dados.beys.keys()].sort().map((id) => brutos(compilarBey(id, dados)).vida));
+    cacheVida.set(dados, a);
+  }
+  return a;
 }
 
 const CHAVES = CAMPOS_ATRIBUTOS;
@@ -64,6 +82,7 @@ export function compilarParamsAtributos(dados: Dados): ParamsAtributos | null {
     staBase: v.staBase, staTopo: v.staTopo, pesoSmash: v.pesoSmash, pesoRedonda: v.pesoRedonda, pesoForma: v.pesoForma, pesoBorracha: v.pesoBorracha,
     formulaTipo, amplitude: v.amplitude, base,
     ancora: { atk: { mediana: v.medianaAtk, escala: v.escalaAtk }, def: { mediana: v.medianaDef, escala: v.escalaDef }, sta: { mediana: v.medianaSta, escala: v.escalaSta } },
+    vidaElenco: v.staRelativa >= 0.5 ? vidaDoElenco(dados) : null, // claude---(sta-relativa)
     ...(v.modelo >= 0.5 ? { piso: 0, teto: 10, limiteMin: 0, limiteMax: 10 } : {}), // claude---(atributos-v3) UI e ajuste em notas
   };
 }
@@ -95,7 +114,8 @@ export function brutosAtributos(spec: BeySpec, k: ParamsAtributos): AtributosArc
   return {
     atk: b.agressao * (b.redonda ? k.pesoRedonda : 1) + k.pesoSmash * b.irregularidade,
     def: b.massa40 * (1 + k.pesoBorracha * b.borracha) + (b.bola ? k.pesoForma : b.afiada ? -k.pesoForma : 0),
-    sta: b.vida,
+    // claude---(sta-relativa) com o toggle, a vida em unidades do elenco (z robusto) na escala da âncora congelada
+    sta: k.vidaElenco ? k.ancora.sta.mediana + (k.ancora.sta.escala * (b.vida - k.vidaElenco.mediana)) / k.vidaElenco.escala : b.vida,
   };
 }
 
