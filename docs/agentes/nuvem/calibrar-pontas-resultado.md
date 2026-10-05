@@ -185,7 +185,14 @@ O que muda na batalha:
 - **Bench:** `npm run bench -- storm-pegasus-105rf rock-leone-145wb -n 60` deu 55% × 45%, mediana 0,6 s. Não muda: os dois
   beys não mudaram.
 - **Replays:** `npm run replays:regerar`, os 5 iguais.
-- `npx tsc --noEmit -p .` limpo; os testes da área estão no relatório final.
+- `npx tsc --noEmit -p .` limpo. Os testes da área passam: `tests/tools/calibrar*.test.ts` (inclui o novo
+  `calibrar-pontas`, 4 testes) e `tests/arquitetura`.
+- `npm run portao` (`af8eb0f`): **VERMELHO**.
+  - tsc ok; vazão 10 971 ticks/s, ok.
+  - vitest: 37 falhas em 17 arquivos, todos de Arcade/atributos/painel/electron (`atributos-tipo`, `arcade-jogo`,
+    `selecao-atributos`, `painel-j-ajuste`...).
+  - **As mesmas 37 falham no master puro `470ac24`.** Conferi rodando esses 17 arquivos numa worktree do `origin/master`:
+    a lista é idêntica. Nenhuma vem desta branch.
 
 Fica para o dono decidir: as duas perguntas do resumo; se vale uma 2ª volta (~+75 min); e se as chaves globais devem ser
 recalibradas com o contato da bola exato.
