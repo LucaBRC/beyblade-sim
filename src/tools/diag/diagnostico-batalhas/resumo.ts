@@ -1,44 +1,66 @@
 // claude---(diagnostico-batalhas)
-// Junta os .jsonl do medir.ts e imprime a tabela: duração, 1º choque, como acaba, golpes, Δv depois do 1º choque.
+// Junta os .jsonl do medir.ts e imprime em markdown: uma linha por variante (ritmo, tensão, final), o desfecho, a
+// variedade por par de tipos e quantas faixas-alvo de design cada variante cumpre (ALVOS, abaixo; escolha de design).
 // uso: node src/tools/diag/diagnostico-batalhas/resumo.ts <arquivo.jsonl ...>
 import { readFileSync } from 'node:fs';
 import type { Medida } from './rodada.ts';
 
 const ms: Medida[] = process.argv.slice(2).flatMap((f) => readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Medida));
 const q = (xs: number[], p: number): number => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))]! : NaN; };
-const pct = (n: number, d: number): string => `${((100 * n) / Math.max(d, 1)).toFixed(0)}%`;
-const f1 = (x: number): string => (Number.isFinite(x) ? x.toFixed(2) : '—');
+const pc = (n: number, d: number): number => (100 * n) / Math.max(d, 1);
+const f = (x: number, c = 1): string => (Number.isFinite(x) ? x.toFixed(c).replace('.', ',') : '—');
 // pelo tipo da ponta: ataque (RF, R2F, LF, CS), defesa (WB, SD), stamina (ES, S, WD, FS)
 const tipo = (id: string): string => (/(105rf|w105r2f|lw105lf|d125cs)$/.test(id) ? 'A' : /(145wb|h145sd)$/.test(id) ? 'D' : 'S');
+/** duração com o teto contado como 90 s (o teto puxa a mediana para cima, como deve) */
+const dur = (m: Medida): number => m.fim ?? 90;
 
+interface Linha { v: string; n: number; d: number[]; ro15: number; um: number; g: number; gps: number; perto: number; vir: number; quase: number; vazio: number; morto: number; vd: number; voo: number; teto: number }
+const linhas: Linha[] = [];
 for (const v of [...new Set(ms.map((m) => m.variante))]) {
   const xs = ms.filter((m) => m.variante === v), n = xs.length;
-  const fins = xs.filter((m) => m.fim !== null).map((m) => m.fim as number);
-  const pos = xs.filter((m) => m.fim !== null && m.primeiro !== null && m.fim >= m.primeiro).map((m) => (m.fim as number) - (m.primeiro as number));
-  const como = (c: string): number => xs.filter((m) => m.como === c).length;
-  const roEm = (s: number): number => xs.filter((m) => m.como.startsWith('saiu') && m.primeiro !== null && (m.fim as number) - m.primeiro <= s).length;
-  console.log(`\n== ${v}: ${n} duelos`);
-  console.log(`duração (s): p10 ${f1(q(fins, 0.1))} · p25 ${f1(q(fins, 0.25))} · mediana ${f1(q(fins, 0.5))} · p75 ${f1(q(fins, 0.75))} · p90 ${f1(q(fins, 0.9))} · teto ${como('teto')}`);
-  console.log(`1º choque (s): p10 ${f1(q(xs.filter((m) => m.primeiro !== null).map((m) => m.primeiro!), 0.1))} · mediana ${f1(q(xs.filter((m) => m.primeiro !== null).map((m) => m.primeiro!), 0.5))} · sem choque ${xs.filter((m) => m.primeiro === null).length}`);
-  console.log(`fim − 1º choque (s): p25 ${f1(q(pos, 0.25))} · mediana ${f1(q(pos, 0.5))} · p75 ${f1(q(pos, 0.75))}`);
-  console.log(`como: saiu-parede ${pct(como('saiu-parede'), n)} · saiu-saida ${pct(como('saiu-saida'), n)} · sem-giro ${pct(como('sem-giro'), n)} · tombou ${pct(como('tombou'), n)} · empate ${pct(como('empate'), n)} · teto ${pct(como('teto'), n)}`);
-  console.log(`ring out até 0,5 / 1,5 / 5 s do 1º choque: ${pct(roEm(0.5), n)} / ${pct(roEm(1.5), n)} / ${pct(roEm(5), n)}`);
-  const g = xs.map((m) => m.golpes);
-  console.log(`golpes (≥ 0,004 N·s) até o fim: p10 ${q(g, 0.1)} · mediana ${q(g, 0.5)} · p90 ${q(g, 0.9)} · com 1 golpe só ${pct(g.filter((x) => x <= 1).length, n)} · choques mediana ${q(xs.map((m) => m.choques), 0.5)}`);
-  const vd = xs.filter((m) => m.vDepois).map((m) => Math.max(...m.vDepois!));
-  console.log(`|v| máx 100 ms depois do 1º choque (m/s): p25 ${f1(q(vd, 0.25))} · mediana ${f1(q(vd, 0.5))} · p75 ${f1(q(vd, 0.75))} · p90 ${f1(q(vd, 0.9))} (lançamento: 0,5)`);
-  const sb = xs.filter((m) => m.subida !== null).map((m) => m.subida!);
-  console.log(`voo máx 300 ms depois (mm acima do chão): mediana ${f1(q(sb, 0.5))} · p75 ${f1(q(sb, 0.75))} · p90 ${f1(q(sb, 0.9))} · > 5 mm ${pct(sb.filter((x) => x > 5).length, sb.length)}`);
-  const j1 = xs.filter((m) => m.j1 !== null).map((m) => m.j1!);
-  console.log(`impulso do 1º choque (N·s): mediana ${f1(q(j1, 0.5) * 1000)}e-3 · p90 ${f1(q(j1, 0.9) * 1000)}e-3 · perto (< 6 cm) mediana ${pct(q(xs.map((m) => m.perto), 0.5) * 100, 100)} do tempo`);
-  const gpm = xs.filter((m) => m.fim && m.fim > 0).map((m) => m.golpes / (m.fim as number));
-  console.log(`golpes por segundo: mediana ${f1(q(gpm, 0.5))}`);
-  // por tipo do par (A ataque, D defesa, S stamina/equilíbrio)
-  const pares = new Map<string, Medida[]>();
-  for (const m of xs) { const k = [tipo(m.a), tipo(m.b)].sort().join('×'); pares.set(k, [...(pares.get(k) ?? []), m]); }
-  for (const [k, ys] of [...pares].sort()) {
-    const fs = ys.filter((m) => m.fim !== null).map((m) => m.fim!);
-    const ro = ys.filter((m) => m.como.startsWith('saiu')).length;
-    console.log(`  ${k}: ${ys.length} · mediana ${f1(q(fs, 0.5))} s · ring out ${pct(ro, ys.length)} · golpes mediana ${q(ys.map((m) => m.golpes), 0.5)}`);
-  }
+  linhas.push({
+    v, n, d: [0.25, 0.5, 0.75].map((p) => q(xs.map(dur), p)),
+    ro15: pc(xs.filter((m) => m.como.startsWith('saiu') && m.primeiro !== null && m.fim! - m.primeiro <= 1.5).length, n),
+    um: pc(xs.filter((m) => m.golpes <= 1).length, n), g: q(xs.map((m) => m.golpes), 0.5),
+    gps: q(xs.map((m) => m.golpes / dur(m)), 0.5), perto: 100 * q(xs.map((m) => m.perto), 0.5),
+    vir: pc(xs.filter((m) => m.viradas > 0).length, n), quase: pc(xs.filter((m) => m.quase > 0).length, n),
+    vazio: q(xs.map((m) => m.maiorVazio), 0.5), morto: q(xs.filter((m) => m.finalMorto !== null).map((m) => m.finalMorto!), 0.5),
+    vd: q(xs.filter((m) => m.vDepois !== null).map((m) => m.vDepois!), 0.5), voo: q(xs.filter((m) => m.subida !== null).map((m) => m.subida!), 0.5),
+    teto: pc(xs.filter((m) => m.como === 'teto').length, n),
+  });
 }
+console.log('| variante | n | duração p25 / med / p75 (s) | teto | RO ≤ 1,5 s do 1º choque | ≤ 1 golpe | golpes (med) | golpes/s | perto | c/ virada | c/ quase-saída | maior vazio (s) | final morto (s) | \\|v\\| depois | voo (mm) |');
+console.log('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
+for (const l of linhas) console.log(`| ${l.v} | ${l.n} | ${l.d.map((x) => f(x)).join(' / ')} | ${f(l.teto, 0)}% | ${f(l.ro15, 0)}% | ${f(l.um, 0)}% | ${l.g} | ${f(l.gps, 2)} | ${f(l.perto, 0)}% | ${f(l.vir, 0)}% | ${f(l.quase, 0)}% | ${f(l.vazio)} | ${f(l.morto)} | ${f(l.vd, 2)} | ${f(l.voo, 0)} |`);
+
+console.log('\n| variante | saiu (saída) | saiu (parede) | sem-giro | tombou | empate | teto |');
+console.log('|---|---|---|---|---|---|---|');
+for (const v of linhas.map((l) => l.v)) {
+  const xs = ms.filter((m) => m.variante === v), c = (k: string): string => `${f(pc(xs.filter((m) => m.como === k).length, xs.length), 0)}%`;
+  console.log(`| ${v} | ${c('saiu-saida')} | ${c('saiu-parede')} | ${c('sem-giro')} | ${c('tombou')} | ${c('empate')} | ${c('teto')} |`);
+}
+
+const PARES = ['A×A', 'A×D', 'A×S', 'D×D', 'D×S', 'S×S'];
+console.log(`\nPor par de tipos: duração mediana (s) / ring out\n\n| variante | ${PARES.join(' | ')} |\n|---|${PARES.map(() => '---').join('|')}|`);
+for (const v of linhas.map((l) => l.v)) {
+  const xs = ms.filter((m) => m.variante === v);
+  const cel = (k: string): string => {
+    const ys = xs.filter((m) => [tipo(m.a), tipo(m.b)].sort().join('×') === k);
+    return `${f(q(ys.map(dur), 0.5))} / ${f(pc(ys.filter((m) => m.como.startsWith('saiu')).length, ys.length), 0)}%`;
+  };
+  console.log(`| ${v} | ${PARES.map(cel).join(' | ')} |`);
+}
+
+// faixas-alvo de design (ritmo de luta de pião: curta o bastante para repetir, longa o bastante para ter meio)
+const ALVOS: [string, (l: Linha) => boolean][] = [
+  ['duração mediana 10–45 s', (l) => l.d[1]! >= 10 && l.d[1]! <= 45],
+  ['RO ≤ 1,5 s do 1º choque < 15%', (l) => l.ro15 < 15],
+  ['≤ 1 golpe < 15%', (l) => l.um < 15],
+  ['golpes/s 0,4–1,5', (l) => l.gps >= 0.4 && l.gps <= 1.5],
+  ['≥ 1 virada em ≥ 40%', (l) => l.vir >= 40],
+  ['≥ 1 quase-saída em ≥ 30%', (l) => l.quase >= 30],
+  ['final morto mediano < 3 s', (l) => l.morto < 3],
+  ['teto < 5%', (l) => l.teto < 5],
+];
+console.log(`\n| variante | ${ALVOS.map(([n]) => n).join(' | ')} | total |\n|---|${ALVOS.map(() => '---').join('|')}|---|`);
+for (const l of linhas) console.log(`| ${l.v} | ${ALVOS.map(([, t]) => (t(l) ? 'sim' : '·')).join(' | ')} | ${ALVOS.filter(([, t]) => t(l)).length}/${ALVOS.length} |`);

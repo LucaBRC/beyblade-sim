@@ -1,222 +1,309 @@
 <!-- claude---(diagnostico-batalhas) -->
-# Diagnóstico: por que as batalhas acabam rápido e de um jeito broxante
+# Diagnóstico das batalhas, v2: o problema por 8 perspectivas, com as soluções testadas
 
-Diagnóstico, não conserto: nada em `src/sim`, `src/core`, `src/content` nem `data/` foi alterado. Todos os números são do
-carimbo **`d6c9194`** (branch `claude`), BB-10, lançamento `normal` perturbado, 10 beys, 45 pares × sementes 1, 2 e 3 =
-**135 duelos por variante**, com teto de 90 s. As três variantes:
+**O que mudou da v1.** A v1 ranqueou causas. A v2 ataca o problema por perspectivas diferentes (mecânica, numérica,
+espaço, tensão, partida, tipos, agência e tela) e **testa as soluções**. São 14 variantes × 135 duelos, todas em
+contrafactual **só em memória**: nada em `src/sim`, `src/core`, `src/content` nem `data/` mudou.
 
-- **pura**: a física sem arcade. É o que a bancada, a fidelidade e os replays rodam.
-- **batalha**: o que a tela roda. `data/arcade.ts` + `data/tuning/arcade.ts`: choque a 75 N, ar ×0,6, ponta 0,6 e pancada 0,6.
-- **f75**: só o teto de força a 75 N.
+**Base da medida:**
+- Carimbo `d6c9194`, BB-10 e lançamento `normal` perturbado.
+- 10 beys, 45 pares × sementes 1, 2 e 3 = 135 duelos por variante, com teto de 90 s. O teto conta como 90 s nas medianas.
 
-Scripts em `src/tools/diag/diagnostico-batalhas/` (`medir.ts`, `rodada.ts`, `resumo.ts` e `perda-giro.ts`). O comando
-está no cabeçalho de cada um.
+**Scripts** (`src/tools/diag/diagnostico-batalhas/`):
+- `medir.ts`: os duelos;
+- `variantes.ts`: as soluções;
+- `gancho-normal.ts`: a normal limitada, um gancho de carregamento como o `trig-args-gancho.ts`;
+- `perda-giro.ts`: o orçamento do choque;
+- `resumo.ts` e `partida.ts`: as tabelas.
 
-## 1. Veredito
+## 0. Resposta curta
 
-1. **Acaba rápido porque o 1º choque é uma explosão.** O impulso é rígido e instantâneo, e a normal sai do flanco do
-   dente, então o giro vira velocidade de translação. Na física pura o bey vai de 0,43 para 3,0 m/s (7×) e voa 5 cm.
-   61% dos duelos acabam em ring out até 0,5 s depois do 1º choque, e 70% acabam com um golpe só. A mediana é de 3,1 s.
-2. O mesmo choque ainda **tira 32% do giro** de cada bey (mediana; p25: 61%). Quem não sai fica sem giro ou tomba logo.
-3. **É broxante por outro motivo, que o botão arcade não resolve.** Com a camada arcade (o que a tela mostra), a luta
-   dura 12 s, mas tem 4 golpes no total (0,39 por segundo). Os beys passam só 4% do tempo perto um do outro.
-   - 14% das lutas chegam aos 90 s sem ninguém cair, com 0 a 2 golpes.
-   - Os sleep outs terminam com o vencedor a 29% do giro: duas piorras morrendo longe uma da outra.
-4. Não há curva de tensão. Na física pura a luta é "2 s de órbita, uma pancada, fim". Com o arcade é "uma pancada,
-   órbitas separadas, a luta esvazia".
-5. **A tela não vende o golpe que decide.** O 1º choque (mediana de 0,10 N·s) cai no nível "médio" do VFX, que não tem
-   hitstop, tremor nem clarão. A câmera é fixa e não há som. No fim, a cena congela e só o texto do HUD muda. Também não
-   há melhor de 3 na tela, então uma rodada de 3 s é a partida inteira.
+1. **O defeito é um só.** O impulso normal sai do flanco do dente e tem braço em torno do eixo. Num tick ele tira giro
+   (64% da perda de giro do choque vem daí, não do atrito) e põe esse giro em translação: o bey vai de 0,43 para 3,0 m/s e
+   voa 5 cm.
+   - Cortar o atrito pela metade **não muda nada**.
+   - Pôr a parte horizontal da normal no radial (φ = 0) leva o ring out em 1,5 s do 1º choque de **67% para 13%**, a
+     mediana de 3 para 24 s e o giro que fica de 0,68 para 0,94, **sem nenhuma regra arcade**. Isso é melhor que o teto
+     de 75 N da tela, que dá 20%.
+2. **Consertar o choque não basta.** Os beys quase não se reencontram: só 3–5% do tempo perto, e de 4 a 11 s seguidos sem
+   golpe.
+   - O centro do BB-10 é plano e não há nada que mate a órbita.
+   - **A atração ao centro não funciona**: força central sem perda faz órbita, não encontro.
+   - O que funciona é **busca mútua** ou **tigela**. Na física consertada mais busca, a luta tem 15 golpes (antes 1) e
+     passa 14% do tempo perto (antes 3%).
+3. **A luta é monótona.** Nenhuma variante passa de 25% de duelos com virada da vantagem de giro, nem de 13% com
+   quase-saída. Quem está na frente depois do 1º choque ganha. Isso é design (falta virada e agência), não física.
+4. **A tela recompensa o bug.** Os limiares do VFX são de impulso absoluto, medidos na física de choque inflado.
+   - Na batalha, só 13% dos golpes que causam o ring out ganham hitstop.
+   - Com a física consertada, **0%**.
 
-## 2. Causas ranqueadas por impacto
+**Rota recomendada** (§4):
+1. Onda 0, a tela: limiar do VFX por consequência, melhor de 3 e fim de rodada encenado.
+2. Onda 1, a física: a normal no radial agora, como proxy; o choque com duração depois.
+3. Onda 2, os encontros: busca por tipo de ponta.
+4. Onda 3, a virada: especial e assimetria de tempo entre os tipos.
 
-Classificação: **[F-errada]** física errada · **[F-ajuste]** física certa, mal ajustada · **[Regra]** regra de jogo ·
-**[Tela]** apresentação.
+## 1. As variantes e as métricas
 
-### C1. O 1º choque converte giro em translação: Δv de 7× e voo de 5 cm [F-errada]
-
-**Medida (pura, `medir.ts` + `perda-giro.ts`):**
-
-| Medida | pura | batalha | f75 |
-|---|---|---|---|
-| \|v\| horizontal máximo antes → 100 ms depois do 1º choque (medianas) | 0,43 → **3,04 m/s** | 0,42 → 1,07 | 0,43 → 1,05 |
-| p75 / p90 do \|v\| depois | 3,98 / 4,22 | 1,82 / 2,09 | 1,32 / 1,97 |
-| voo máximo (fundo da ponta acima do chão) até 300 ms depois: mediana / p90 | **51 / 133 mm** | 25 / 84 | 20 / 71 |
-| ring out até 0,5 / 1,5 / 5 s do 1º choque | **61% / 67% / 70%** | 16% / 20% / 31% | 14% / 20% / 26% |
-| duelos que acabam com ≤ 1 golpe (≥ 0,004 N·s) | **70%** | 16% | 14% |
-| duração: p10 / mediana / p90 | 0,6 / **3,1** / 34,8 s | 1,5 / 12,1 / 58,7 s | 2,3 / 13,3 / 50,9 s |
-| tempo do 1º choque ao fim: mediana | **0,14 s** | 8,7 s | 8,6 s |
-
-**Mecanismo, já descrito e aqui conferido:**
-
-- A normal do par é a da face do contorno no ponto (`src/sim/normal-contato.ts:44-52`, regra vértice × face). No flanco
-  de um dente ela sai do radial por φ, e a velocidade do ponto (ωR ≈ 497 rad/s × ~22 mm ≈ 11 m/s) entra na normal com
-  ωR·sen φ.
-- O laço resolve isso num tick, com um impulso rígido (`src/sim/impulsos.ts`, `preparar.ts`).
-- O impulso do 1º choque tem mediana de **0,10 N·s** (p90 0,15) em beys de 35 a 40 g, ou seja Δv ≈ 2,7 m/s. Bate com os
-  3 m/s medidos.
-- A restituição não é a culpada. Metal × metal tem e0 no meio de 0,3–0,7 (`data/fisica.ts:26-30`), e a queda por
-  escoamento (Johnson §11.4) já a derruba para ~0,2 a 7 m/s. O problema é a velocidade normal que o giro injeta.
-
-O ring out de 67% em 1,5 s reproduz a medida anterior (67%), e o f75 reproduz os 20% de `data/arcade.ts:29`. A
-ferramenta bate com a de antes.
-
-**Por que é física errada:** no real o contato dura 0,1 a 0,5 ms, e nesse tempo o dente gira e a normal volta ao radial.
-Com 2 kHz (0,5 ms por tick) e o impulso aplicado inteiro na normal do flanco, o sim pega o pior ângulo.
-
-### C2. Cada choque drena giro demais e derruba o bey [F-errada / F-ajuste]
-
-`perda-giro.ts` compara o giro (ω·eixo) no tick antes do 1º choque com o giro 100 ms depois, por bey:
-
-| Medida | pura | batalha | f75 |
-|---|---|---|---|
-| giro que fica: p10 / p25 / mediana | 0,31 / **0,39 / 0,68** | 0,80 / 0,86 / 0,91 | 0,66 / 0,78 / 0,84 |
-| beys eliminados até 100 ms depois do 1º choque | **60 de 266** | 4 de 266 | 1 de 266 |
-| inclinação 100 ms depois: mediana / > 30° | 18° / 65 de 266 | 10° / 1 | 11° / 2 |
-
-- Na física pura, 11% dos duelos acabam em **`tombou` a 20–60 ms do 1º choque**. Os dois beys ficam com 25–37% do giro, e
-  um bey de defesa sozinho perderia ~1% nesse tempo.
-- O mecanismo provável é o atrito de Coulomb no flanco. Com giros iguais, as superfícies escorregam a ~20 m/s uma contra a
-  outra, e o atrito é μ·jn com o jn inflado de C1 (μ entre 0,2 e 0,5, `data/fisica.ts:26-30`). Como torque, μ·jn·R ≈
-  0,35 × 0,1 × 0,022 ≈ 14% de L num tick. O que passa disso vem dos ticks seguintes da sequência e da roda raspando o chão
-  com o bey inclinado. **Não isolei a parcela de cada um** (ver §4).
-- Na batalha, a regra `giroPancada` (0,6) devolve 40% da perda e o teto de 75 N corta o jn. Por isso o giro que fica sobe
-  para 0,91.
-
-### C3. Depois do 1º choque os beys quase não se reencontram [F-ajuste + Regra]
-
-O que faz a luta da tela (batalha) ser vazia, mesmo durando 12 s:
-
-| Medida (batalha) | Valor |
-|---|---|
-| fração do tempo com os centros a < 6 cm | mediana **4%** (pura 3%, f75 4%) |
-| golpes por duelo / por segundo | mediana 4 / **0,39** |
-| intervalo médio entre golpes, depois do 1º | mediana **2,0 s**, p75 5,5 s |
-| duelos no teto de 90 s | **14%**, com mediana de 2 golpes e 0,6% do tempo perto |
-| pares no teto | quase todos stamina × stamina (Libra, Sagittario, Wolf) ou contra o L-Drago |
-
-Causas no código:
-
-- **O centro do BB-10 é plano.** No mapa de altura, a altura é 11,4 mm de r = 0 a r = 90 mm, e a tigela sobe de 12 mm
-  (100 mm) a 36 mm (160 mm). Isso dá um platô de 18 cm num estádio de 37 cm, sem declive que leve os dois ao centro. Os
-  stamina de ponta afiada ficam onde caíram. A geometria vem do dump (`data/estadios/bb10.ts:11`) e deve ser fiel ao
-  modelo 3D, mas **não conferi se o BB-10 real é tão plano** (ver §4).
-- **O lançamento cria órbitas paralelas.** Os dois saem de ±120 mm com 0,5 m/s tangencial, em simetria de ponto e no mesmo
-  sentido de órbita (`src/tools/bancada/lancamentos.ts:154,161,168`). Eles se perseguem: o 1º choque tem mediana de
-  **1,8–2,0 s** e p10 de 0,5 s. A tela só usa o estilo `normal` (`src/tools/visao/batalha.ts:79`); `sliding`, `inclinado`
-  e a mira da spec §5 não existem lá.
-- **`arcade.giro.ar` = 0,6** (`data/tuning/arcade.ts:6`): o giro dura mais, mas sem encontros isso só estica a parte vazia.
-  Os 14% de teto são esse efeito.
-
-### C4. A rodada de 3 s é a partida inteira [Regra]
-
-- `resultadoDaRodada` (`src/game/placar.ts:33-50`) encerra no primeiro `saiu` ou `parou`, como a WBO manda.
-- `data/regras.ts` diz "3 pontos para vencer", mas a tela não chama `somarRodada`. O `Ciclo` congela no primeiro resultado
-  (`src/tools/visao/vfx/ciclo.ts:22-28`), e R relança do zero.
-- Na prática, o jogador vê **uma rodada de mediana 12 s (3 s sem o arcade) como a partida toda**, sem revanche nem virada.
-
-### C5. O golpe que decide não é vendido na tela [Tela]
-
-Levantamento de `src/tools/visao/`:
-
-- **Câmera fixa** a (0; 0,42; 0,42) m, com FOV de 45° (`main.ts:64-68`). Um bey ocupa ~10% da altura da tela. Ela não segue
-  os beys nem dá zoom no choque.
-- **Hitstop só no fortíssimo**, com impulso ≥ 0,134 N·s (`data/vfx/impactos.ts:30`, `vfx/parametros.ts:38-42`).
-  - O 1º choque tem mediana de 0,103 N·s, que é nível **médio**: sem hitstop, sem tremor e sem clarão.
-  - Os limiares saíram de percentis do fato `contato` (amostrado a 200 Hz) em 40 duelos de física pura. Não saíram do fato
-    `choque` da batalha.
-  - O look padrão ("realista contido") ainda multiplica tremor, faísca e flash por 0,5–0,6 (`vfx/looks.ts:171-172`).
-- **Sem som** (não há `AudioContext` em `src/`). A spec §6 pede o tom pelo RPM e o "tine" do metal.
-- **Fim da rodada:**
-  - No ring out há a explosão de VFX e um hitstop de 0,07 s (`vfx/emissor.ts:57-64`).
-  - O sleep out não tem efeito nenhum.
-  - Nos dois casos a cena congela e só o texto do HUD muda (`hud.ts:20-28`). Não há câmera lenta automática nem o "replay
-    do golpe final" da spec §5.
-- **Abertura e HUD:**
-  - Não há "3, 2, 1, Go Shoot!". O sim começa no quadro em que a rodada é montada.
-  - Não há barra de giro. O HUD é um bloco de texto de 13 px com uma linha inteira de atalhos.
-
-### C6. Os tipos quase não se distinguem [F-ajuste, consequência de C1 a C3]
-
-Duração mediana e ring out por par de tipos, classificados pela ponta: A = RF, R2F, LF e CS; D = WB e SD; S = ES, S, WD e FS.
-
-| Par | pura: mediana / ring out | batalha: mediana / ring out |
+| Variante | Camada | O que muda (só em memória) |
 |---|---|---|
-| A × A | 7,2 s / 39% | 6,0 s / 50% |
-| A × D | 1,7 s / 79% | 12,7 s / 33% |
-| A × S | 3,0 s / 73% | 12,1 s / 42% |
-| D × S | 3,3 s / **92%** | 20,8 s / 38% |
-| S × S | 3,6 s / 72% | 11,9 s / 39% |
+| `pura` | física | nada: a bancada, a fidelidade e os replays |
+| `mu-metade` | física | atrito bey × bey × 0,5 (todos os pares) |
+| `pura+phi10` / `pura+phi0` | física | a parte horizontal da normal bey × bey fica a no máximo 10° / 0° do radial de A; a vertical (upper e smash) fica (`gancho-normal.ts`) |
+| `pura+tigela+phi0` | física + estádio | φ = 0 e o centro afundado 5 mm num paraboloide até r = 100 mm (declive de 0,1 na borda do platô) |
+| `batalha` | jogo | o que a tela roda hoje: `data/arcade.ts` + `data/tuning/arcade.ts` (75 N; ar, ponta e pancada 0,6) |
+| `bat+tigela` | jogo + estádio | a batalha com a tigela |
+| `bat+centro` | jogo | a batalha com a = −6·r (s⁻²), para quem toca o chão |
+| `bat+centro-amort` | jogo | a batalha com a = −6·r − 0,8·v (a órbita perde energia) |
+| `bat+mira` | jogo | a batalha com o lançamento 30° para dentro, a 0,8 m/s |
+| `bat+busca` | jogo | a batalha com cada bey acelerando 0,6 m/s² rumo ao outro (desliga a < 5 cm) |
+| `bat+f50+busca` | jogo | a busca e o choque a 50 N |
+| `bat+busca+phi0` | física + jogo | φ = 0 com a batalha e a busca |
+| `bat+busca+especial+phi0` | física + jogo | o anterior com o especial da spec §5: quem está > 10% atrás no giro e a < 8 cm dispara Δv de 1 m/s rumo ao outro, por 10% do giro, uma vez por rodada (pelo comando `impulso`, que o sim já tem) |
 
-- Na física pura, **a defesa não defende**. O Rock Leone 145WB foi o 2º que mais saiu do estádio (14 ring outs, atrás do
-  Dark Wolf com 15). Ataque × ataque é o par que **mais** dura, o contrário do esperado: com dois RF/LF rodando no mesmo
-  sentido, eles se esbarram muito e saem pouco.
-- O comportamento 5 da spec §7 ("Leone segura o centro e devolve o golpe") e o 22 ("stamina × stamina em minutos") não
-  aparecem. A fidelidade de base confirma o 22: Libra × Leone tem mediana de 13,3 s contra ≥ 60 s
-  (`docs/agentes/nuvem/fidelidade-antes-f949b4a.txt`).
-- Com o arcade, todos os pares ficam parecidos: 33–50% de ring out e 6–21 s.
+As métricas novas (`rodada.ts`) medem tensão, não só duração:
 
-### C7. Um terço do perímetro é saída e o ring out raramente passa pela parede [F-ajuste, menor]
+- **golpes**: choques ≥ 0,004 N·s;
+- **perto**: fração do tempo com os centros a < 6 cm;
+- **virada**: a vantagem de giro relativo troca de lado, com histerese de 5%, depois do 1º choque;
+- **quase-saída**: o bey passa de r = 16 cm e volta a 13 cm sem sair;
+- **maior vazio**: o maior intervalo sem golpe;
+- **final morto**: o tempo entre o último golpe e o fim.
 
-A arena compilada tem 3 saídas de 66° (198° de 360°, 55% do perímetro), e o centro tem de passar de 185 mm
-(`raioFora`). No raio de 170–180 mm, a borda no meio da saída tem ~46 mm de altura, contra ~65 mm na parede (a 0°).
-Na física pura, 68% dos duelos acabam pela saída e 4% por cima da parede. Pesa pouco perto de C1: com 3 m/s qualquer borda
-cede. Volta a pesar se C1 for resolvida.
+As **faixas-alvo** são escolha de design minha, ancorada na spec §7 (22: "ataque × ataque em segundos, stamina × stamina
+em minutos"):
+- mediana de 10–45 s;
+- ring out até 1,5 s do 1º choque < 15%;
+- lutas de um golpe só < 15%;
+- 0,4–1,5 golpe por segundo;
+- virada em ≥ 40% dos duelos;
+- quase-saída em ≥ 30%;
+- final morto < 3 s;
+- teto < 5%.
 
-## 3. Propostas
+## 2. As perspectivas
 
-### Física (decisão do dono + o processo de revisão: trilha, revisor, `npm run portao`, replays regerados)
+### P1. Mecânica do choque: o orçamento de momento angular
 
-| # | Proposta | Ataca | Esforço | Risco ao determinismo | O que medir para saber se deu certo |
+`perda-giro.ts` lê o fato `contato` a cada tick (é só saída e não muda o hash). Nos 10 ms do 1º choque, ele separa o que o
+impulso normal tira do eixo, ((ponto − p) × n·jn)·eixo, da variação total de L·eixo.
+
+| Variante | giro que fica 100 ms depois (p25 / mediana) | beys eliminados em 100 ms | parte da perda de giro pelo braço da normal (mediana) | \|v\| antes → depois | voo (mm, p50) |
 |---|---|---|---|---|---|
-| F1 | **Choque com duração**: terminar e testar o protótipo `origin/trilha/contato-com-duracao` (Hunt-Crossley em subpassos de 1/32 kHz, normal refeita a cada subpasso, então ela volta ao radial) | C1, C2 | alto (o relatório anterior lista o que falta: hash desligado, fato `contato`, teto arcade nos subpassos, custo de CPU) | médio: só `Math.sqrt`, mas muda o hash com a opção ligada; desligada tem de dar os mesmos replays (falta provar) | com `perda-giro.ts` e `medir.ts` pura: \|v\| depois < 1,5 m/s, voo p50 < 10 mm, ring out em 1,5 s < 25%, giro que fica p25 > 0,8, golpes por duelo > 3; fidelidade 22 (Libra × Leone ≥ 60 s) e 23 (Pegasus 25–75%); ticks/s |
-| F2 | Alternativa barata a F1: **limitar o ângulo da normal bey × bey** ao radial (φ ≤ φmax) só para a parte normal do impulso, mantendo a do flanco para upper e smash | C1 | baixo a médio (`normal-contato.ts`, 1 constante) | baixo: soma e raiz, sem trigonometria nova (o cos φmax é constante) | o mesmo de F1; conferir que o comportamento 6 (upper levanta, smash afunda) continua |
-| F3 | **Atrito no flanco por energia** (restituição energética de Stronge, ou μ que cai com a velocidade de escorregamento, que passa de 20 m/s no giro igual) | C2 | médio | baixo | giro que fica depois do 1º choque (pura) p25 > 0,8; `tombou` a < 100 ms do 1º choque perto de 0%; comportamento 2 (spin steal do L-Drago) preservado |
-| F4 | **Conferir o centro do BB-10** com o real (fotos ou medida) antes de mexer. Se a tigela real tem declive até o centro, é dado de estádio (mapa de altura) | C3 | baixo para conferir, médio para refazer a grade | nenhum no sim (é dado), mas regera replays | fração do tempo perto > 15%, golpes por segundo > 1 e teto < 5% na batalha |
+| pura | 0,39 / 0,68 | 60 de 266 | **0,64** | 0,43 → **3,04** | 51 |
+| mu-metade | — | — | — | — → 3,05 (só o depois; medir.ts) | 54 |
+| pura+phi10 | 0,81 / 0,88 | 4 de 266 | 0,29 | 0,43 → 1,33 | 33 |
+| pura+phi0 | **0,91 / 0,94** | 1 de 264 | 0,05 | 0,44 → **0,89** | 13 |
+| batalha (arcade) | 0,86 / 0,91 | 4 de 262 | 0,98 (o teto corta o jn, e a pancada 0,6 devolve parte) | 0,42 → 1,07 | 25 |
 
-Ordem sugerida: F2 primeiro, como medida de quanto de C1 é o ângulo (barato e diz se F1 vale o custo). Depois F1 ou F3.
-F4 em paralelo, porque é só pesquisa.
+**Leitura:**
+- A perda de giro (C2 da v1) e o tiro (C1) são **o mesmo defeito**. A normal do flanco tem braço R·sen φ em torno do
+  eixo: ela tira giro e devolve translação, num tick.
+- O atrito é coadjuvante: cortá-lo pela metade não muda nenhum número.
+- A regra arcade (o teto de força) trata o sintoma e o braço continua lá: 98% da perda que sobra ainda vem dele.
 
-### Camada de jogo (arcade, regras e tela, sem tocar na física pura)
+### P2. Numérica: o contato real cabe dentro de um tick
 
-| # | Proposta | Ataca | Esforço | Risco ao determinismo | O que medir |
+- A 497 rad/s, a roda gira **14° por tick** (janela `|ω|·dt` de `contato-beys.ts:61`), e o contato real dura 0,1–0,5 ms,
+  menos que o tick de 0,5 ms.
+- O detector pega o raio varrido máximo da janela, a ponta do dente, e o laço aplica **todo** o impulso na normal daquele
+  instante.
+- No real, durante o contato o dente gira e a normal varre do flanco ao radial, e a média sai quase radial. O choque
+  rígido escolhe o pior ângulo do intervalo.
+- Por isso φ = 0 é um **proxy** da física certa (a normal média) e não a física certa. A solução de verdade é o choque com
+  duração (subpassos, `origin/trilha/contato-com-duracao`), em que a normal é refeita ao longo do contato.
+- φ = 10° resolve metade, φ = 0° resolve quase tudo. O φ efetivo real está entre os dois e depende do dente.
+
+### P3. Espaço: por que os beys não se reencontram
+
+| Variante | perto | golpes por segundo | maior vazio (s, mediana) | teto | lutas de um golpe só |
 |---|---|---|---|---|---|
-| J1 | **Melhor de 3 (ou 5) na tela** com `somarRodada`: placar acumulado, relançamento automático e tela de "vencedor da partida" | C4 | baixo (`src/tools/visao/`, `src/game/` já pronto) | nenhum (o sim não muda; cada rodada tem semente própria) | duração da partida (alvo: 30–90 s com o arcade), % de viradas |
-| J2 | **Ritmo de abertura e fim**: "3, 2, 1, Go Shoot!", câmera lenta automática ×0,25 nos 0,5 s antes do fim e **replay determinístico do golpe final** (a spec §5 pede: refazer o sim da semente até o tick do fim é exato) | C5 | médio | nenhum: só visual; o replay usa o mesmo caminho dos replays de teste | teste de sensação com o dono; o replay tem de dar o mesmo hash do tick final |
-| J3 | **Recalibrar os limiares do VFX pelo fato `choque` na variante batalha** (não pelo `contato` da física pura) e dar hitstop de 40–60 ms a partir do nível forte e ao **choque que precede a eliminação** (até 1,5 s antes) | C5 | baixo (`npm run vfx:impactos` adaptado + `data/vfx/impactos.ts`) | nenhum | % de rodadas com hitstop no golpe decisivo (alvo: > 80%) |
-| J4 | **Câmera de transmissão**: segue o ponto médio dos beys, aproxima quando eles chegam a < 8 cm e treme no choque. Também a barra de giro por bey e o som pelo RPM (spec §6) | C5 | médio | nenhum | legibilidade (teste com o dono); tamanho do bey na tela > 20% da altura no choque |
-| J5 | **Regra arcade de atração ao centro**: força horizontal pequena para o centro, proporcional ao raio, como `forcaChoque` em `RegrasArcade` (só a batalha liga). Faz o papel de uma tigela mais funda | C3 | baixo a médio (`src/sim/arcade.ts`, `arcade-contatos.ts`, `data/arcade.ts`, catálogo) | baixo: aritmética simples; entra no `hashMundo` só com a regra, como as outras | na batalha: tempo perto > 15%, golpes por segundo > 1, teto < 5%, ring out ainda 20–40% |
-| J6 | **Estilos de lançamento e mira na tela** (`sliding`, `inclinado`, posição e direção de §5). O lançamento já é `LaunchParams`. Com uma CPU que mire contra o jogador, o 1º choque passa a ser escolha e não sorte | C3, C6 | médio | nenhum (o comando de lançamento já é determinístico) | 1º choque mediana < 1 s com mira de ataque; variedade de desfecho por estilo (comportamento 9) |
-| J7 | **Rever os botões arcade que já existem.** `forca` 50 N dá 13% de ring out no 1º choque (`data/arcade.ts:29`), e `giro.ar` 0,6 só estica a luta vazia. Ajustar só depois de J5, senão volta a esticar o nada | C1, C3 | trivial (`data/tuning/arcade.ts`) | nenhum fora do hash da batalha | `medir.ts batalha`: o mesmo painel desta página |
+| batalha | 4% | 0,33 | 7,9 | 14% | 16% |
+| bat+centro (−k·r) | 4% | 0,30 | 8,7 | 8% | 10% |
+| bat+centro-amort (−k·r − c·v) | 7% | 0,36 | 6,2 | 11% | 3% |
+| bat+tigela | 5% | 0,38 | 7,7 | 6% | 6% |
+| bat+mira | 4% | 0,26 | 10,1 | 7% | 7% |
+| **bat+busca** | 5% | **0,61** | **4,1** | 7% | 6% |
+| pura+phi0 | 5% | 0,29 | 10,8 | 0% | 17% |
+| pura+tigela+phi0 | 11% | 0,40 | 8,0 | 0% | 10% |
+| **bat+busca+phi0** | **14%** | **0,62** | 6,7 | 7% | **1%** |
 
-Pacote mínimo de maior efeito por esforço: **J1 + J3 + J5**. J1 transforma a rodada curta em uma partida com virada, J3
-faz o golpe decisivo ser sentido e J5 devolve os encontros que fazem uma luta ter meio. Nenhum toca a física pura nem a
-fidelidade.
+**Leitura:**
+- O BB-10 do mapa é plano de r = 0 a 90 mm, 18 cm de platô num estádio de 37 cm.
+- Força central pura gera órbita (oscilador harmônico), não convergência. No real, os piões se juntam no meio porque o
+  atrito da ponta mata a órbita. Daí o fracasso de `bat+centro` e o ganho pequeno de `centro-amort`.
+- A mira, do jeito que testei (30° para dentro, 0,8 m/s), **atrasa** o 1º choque, de 1,8 para 2,7 s: os dois cruzam o
+  centro em tempos diferentes. Mira útil precisa de alvo, que é o que a busca faz.
+- A busca dobra os golpes por segundo e corta pela metade o maior vazio. Com o choque consertado (φ = 0), o "perto" sobe
+  para 14%. Antes, cada encontro terminava num arremesso.
 
-## 4. O que não consegui verificar
+### P4. Curva de tensão: a luta é monótona
 
-- **O BB-10 real é tão plano no centro?** Não achei medida. O platô de 18 cm sai do dump (`bb10.alturas.gerado.ts`), e não
-  sei se a crista (Tornado Ridge, `data/tuning/crista-bb10.ts`) ou o declive real do centro foram achatados no pipeline.
-  Também não sei se a largura de 66° por saída é a real.
-- **A divisão de C2 entre o atrito do flanco e a raspagem da roda no chão** depois da inclinação. Para isso é preciso o fato
-  `contato` por par no tick do choque. A ferramenta `src/tools/diag/saida/` tem a sombra velha (o LEIA-ME do `diag` avisa).
-- **O protótipo `origin/trilha/contato-com-duracao` não foi rodado**: está fora do escopo de diagnóstico e não foi revisado.
-- **Censura do teto de 90 s**: 14% dos duelos da batalha batem no teto, então a mediana real da batalha é um pouco maior que
-  12,1 s. Nenhum duelo da física pura bateu no teto.
-- **Só o lançamento `normal` e 3 sementes por par.** Os percentis por par de tipos têm de 3 a 48 duelos (D × D só 3) e
-  servem de tendência, não de faixa. A classificação A, D e S pela ponta é minha.
-- **A tela não foi aberta no navegador.** O levantamento de C5 é por leitura do código (`src/tools/visao/`), com as linhas
-  citadas. O tamanho do bey na tela (~10% da altura) é estimativa geométrica.
-- O "\|v\| depois" é o máximo dos dois beys, e o voo é o máximo dos dois, medido no fundo da ponta contra a altura do chão
-  sob o centro (com o bey inclinado, superestima um pouco).
+| Variante | com virada | com quase-saída | final morto nos sleep outs (mediana / p75, s) | metas cumpridas (de 8) |
+|---|---|---|---|---|
+| pura | 9% | 2% | 4,0 / 6,8 | 3 |
+| batalha | 11% | 10% | 5,2 / **18,1** | 2 |
+| pura+phi0 | 19% | 9% | — | 3 |
+| pura+tigela+phi0 | 19% | 7% | — | 5 |
+| bat+f50+busca | 16% | 7% | — | 5 |
+| bat+busca+phi0 | 21% | 8% | 1,8 / 2,9 | 5 |
+| bat+busca+especial+phi0 | **25%** | 7% | 1,5 / 2,6 | **6** |
 
-## Como reproduzir
+As fases de uma boa luta de pião são abertura, troca de golpes, resistência e final. Hoje:
+
+- **física pura**: "2 s de órbita → 1 golpe → fim" (70% das lutas têm ≤ 1 golpe);
+- **tela**: "golpe → órbitas separadas → sleep out com até 18 s sem nada antes" (p75).
+
+Duas metas falham em **todas** as variantes: virada (≥ 40%) e quase-saída (≥ 30%). Consertar a física dobra as viradas
+(9% → 19%), mas a luta segue decidida pelo 1º choque. Isso não se conserta com física: é um problema de **virada** (P7) e
+de **borda** (falta o "quase caiu": a tigela sobe e a saída é larga, então quem chega à borda sai).
+
+### P5. A partida, não a rodada
+
+`partida.ts` monta partidas a 3 pontos reamostrando as rodadas do mesmo par, com 8 s entre rodadas para relançar.
+
+| Variante | partida p25 / mediana / p75 (s) | 3 × 0 | com virada no placar | chega a 2 × 2 |
+|---|---|---|---|---|
+| pura | 32 / 43 / 66 | 63% | 18% | 17% |
+| batalha | 61 / 108 / 208 | 60% | 20% | 19% |
+| bat+busca | 57 / 78 / 125 | 51% | 24% | 22% |
+| bat+busca+phi0 | 87 / 125 / 205 | 75% | 12% | 11% |
+
+**Leitura:**
+- A melhor de 3 dá à física pura uma partida de 43 s, que já é um formato jogável. **A tela não a tem** (C4 da v1): o
+  jogador vê só uma rodada.
+- O placar vira pouco, porque cada confronto é muito determinístico. Ressalva forte: com 3 sementes por par, a taxa de
+  vitória só pode ser 0, ⅓, ⅔ ou 1, o que superestima os 3 × 0. Precisa de 20+ sementes por par para valer como número.
+
+### P6. Tipos: quem dá identidade e quem achata
+
+Duração mediana (s) / ring out, por par de tipos (pela ponta: A = RF, R2F, LF e CS; D = WB e SD; S = ES, S, WD e FS):
+
+| Variante | A×A | A×D | A×S | D×S | S×S |
+|---|---|---|---|---|---|
+| pura | 7 / 39% | 2 / 79% | 3 / 73% | 3 / **92%** | 4 / 72% |
+| **pura+phi0** | 23 / 11% | 14 / 33% | 23 / 13% | 42 / 21% | **72** / 11% |
+| pura+tigela+phi0 | 19 / 17% | 23 / 21% | 21 / 13% | 33 / 4% | 26 / 17% |
+| batalha | 7 / 50% | 20 / 33% | 20 / 42% | 22 / 38% | 65 / 39% |
+| bat+f50+busca | 19 / 22% | 17 / 33% | 18 / 23% | 18 / 29% | 19 / 28% |
+| bat+busca+phi0 | 32 / 6% | 27 / 21% | 26 / 13% | 26 / 8% | 40 / 11% |
+
+**Leitura:**
+- **A física consertada é a que mais dá identidade aos tipos.** Stamina × stamina dura 72 s e ataque × defesa 14 s, a
+  forma que a spec pede no item 22. A defesa para de voar: D × S cai de 92% para 21% de ring out.
+- **A busca uniforme achata tudo** para 17–19 s, porque um stamina que corre atrás do outro deixa de ser stamina.
+- A correção de design é a **busca por tipo**: forte nas pontas de ataque (RF, R2F, LF), zero nas de stamina e defesa.
+  Ela produz o pedra-papel-tesoura em vez de apagá-lo (não testado; ver §5).
+- Com a física consertada, o ring out cai a 6–21% e o sleep out vira o fim normal (59–73%). Para o ataque continuar
+  viável, a onda 2 precisa medir A × D e A × S com o alvo de 30–45% de ring out para o atacante. A alavanca é a
+  intensidade da busca do atacante e a `forcaChoque`, nunca o braço da normal de volta.
+
+### P7. Agência e virada
+
+O especial da spec §5 entra pelo comando `impulso` que o sim já tem. Testei uma política simples (o bey atrás dispara
+quando chega perto):
+- a virada passa de 21% para 25%;
+- o teto cai de 7% para 4%;
+- o final morto cai para 1,5 s;
+- e a variante passa a cumprir 6 de 8 metas, a melhor de todas.
+
+Pagando 10% do giro, o especial é um momento de destaque, não uma máquina de virada. Para a luta ter virada de verdade,
+duas alavancas de design, sem física nova:
+
+- **Tempo assimétrico entre os tipos.** O ataque domina cedo e o stamina tarde, e o relógio de giro passa a ser a tensão.
+  A física consertada já começa a produzir isso: S × S dura 72 s e A × A 23 s.
+- **Especial de quem está atrás com recompensa por posição** (a spec cita o Pegasus alto na rampa), em vez de por
+  proximidade.
+
+### P8. Tela: o golpe que decide não aparece
+
+Medido nas rodadas que acabaram em ring out, pelo impulso do último golpe antes da saída (o que o VFX usa para
+classificar):
+
+| Variante | impulso do golpe decisivo (mediana) | ≥ forte (0,1202 N·s) | ≥ fortíssimo, o único com hitstop (0,1343 N·s) |
+|---|---|---|---|
+| pura | 0,114 N·s | 43% | 34% |
+| batalha | 0,074 N·s | 19% | **13%** |
+| bat+busca+phi0 | 0,043 N·s | **0%** | **0%** |
+
+- Os limiares (`data/vfx/impactos.ts:30`) são percentis do fato `contato` da física pura. Eles escalam o efeito pelo
+  tamanho do impulso, **não pela consequência**.
+- Com o choque consertado, nenhum golpe decisivo ganharia efeito grande.
+
+O resto do levantamento da v1 vale (`src/tools/visao/`):
+- câmera fixa, com o bey a ~10% da altura da tela;
+- sem som;
+- fim de rodada = a cena congela e o texto muda;
+- sem 3-2-1;
+- sem barra de giro;
+- sem melhor de 3.
+
+### Referência: o real
+
+A fidelidade de base já diz que a física diverge do real nos números de duração:
+- Libra × Leone tem mediana de 13,3 s, contra ≥ 60 s ("minutos");
+- Pegasus vence o L-Drago em 83,5%, contra 25–75%;
+- 13 de 16 testes falham (`docs/agentes/nuvem/fidelidade-antes-f949b4a.txt`).
+
+Com φ = 0, S × S vai a 72 s e D × S a 42 s, na direção do real. **Não rodei a fidelidade com φ = 0** (o pedido proíbe
+`npm run fidelidade` aqui). É a 1ª medida da onda 1.
+
+## 3. Catálogo de soluções (todas medidas, exceto as marcadas)
+
+| # | Solução | Camada | Efeito medido (contra a base da camada) | Esforço | Risco ao determinismo | Decisão |
+|---|---|---|---|---|---|---|
+| S1 | **Normal horizontal bey × bey no radial** (φ ≤ φmax em `normal-contato.ts`) | física | RO em 1,5 s 67 → 13%; mediana 3 → 24 s; giro que fica 0,68 → 0,94; voo 51 → 13 mm; tipos se separam | baixo (~15 linhas; o embrulho está em `gancho-normal.ts`, pronto para virar código) | baixo: soma, produto e raiz, com cos e sen de φmax como constantes; replays regerados | **dono + revisor.** Proxy de S2, tira parte do smash do flanco. Rodar a fidelidade antes |
+| S2 | Choque com duração (Hunt-Crossley em subpassos; protótipo na branch) | física | **não medido** (P2 prevê o efeito de S1, por física certa) | alto | médio (o relatório anterior lista o que falta) | dono, depois de S1 dar a referência |
+| S3 | Atrito bey × bey menor | física | **nenhum** (RO 67 → 67%) | — | — | descartar como causa |
+| S4 | **Tigela no centro** (5 mm, r = 100 mm) | estádio (dado) | com φ = 0: perto 5 → 11%, golpes 5 → 7, lutas de um golpe 17 → 10%. Na batalha: teto 14 → 6% | médio (conferir o BB-10 real; refazer a grade) | nenhum no sim (é dado), replays regerados | conferir o estádio real antes |
+| S5 | Atração ao centro (−k·r) | arcade | **nenhum** em encontros (perto 4 → 4%) | — | — | descartar |
+| S6 | Atração ao centro com perda (−k·r − c·v) | arcade | lutas de um golpe 16 → 3%; perto 4 → 7% | baixo | baixo (entra no hash com a regra) | fraca: perde para S7 |
+| S7 | **Busca mútua** (0,6 m/s²) | arcade | golpes por segundo 0,33 → 0,61; maior vazio 7,9 → 4,1 s; com φ = 0, 15 golpes e perto 14% | baixo (`RegrasArcade.busca` + `arcade-contatos.ts` + `data/arcade.ts`) | baixo (aritmética; só com a regra) | **sim, por tipo de ponta** (S7b) |
+| S7b | Busca por tipo (forte no ataque, zero no stamina) | arcade | **não medido** (P6 prevê que preserva a identidade) | baixo | baixo | medir na onda 2 |
+| S8 | Mira para dentro no lançamento | lançamento | **piora**: 1º choque 1,8 → 2,7 s; golpes por segundo 0,33 → 0,26 | — | nenhum | descartar nesta forma; a mira da spec é escolha do jogador |
+| S9 | Choque a 50 N (o botão que existe) | arcade | com a busca: lutas de um golpe 2%; voo 13 mm; RO em 1,5 s 12% | trivial (`data/tuning/arcade.ts`) | nenhum fora do hash da batalha | sim, enquanto S1 não entra |
+| S10 | **Especial** (spec §5, comando `impulso`) | jogo | virada 21 → 25%; teto 7 → 4%; 6 de 8 metas | médio (tecla, condição, HUD) | nenhum (o comando já é determinístico) | sim, depois da onda 2 |
+| S11 | **Melhor de 3 na tela** (`somarRodada`) | regra / tela | partida de 43 s (pura) a 125 s (S1 + S7) | baixo | nenhum | **sim, já** |
+| S12 | **VFX por consequência**: hitstop e câmera lenta no golpe que causa a eliminação (até 1,5 s antes) e no 1º choque, além do impulso absoluto | tela | hoje só 13% dos golpes decisivos ganham hitstop; com S1, 0% | baixo a médio (replay determinístico do fim, spec §5) | nenhum (só visual) | **sim, já** |
+| S13 | Câmera de transmissão, barra de giro, som pelo RPM, 3-2-1, fim de rodada encenado (sleep out com o bambolear em câmera lenta) | tela | não medido (legibilidade) | médio | nenhum | sim, junto com S12 |
+
+## 4. Roteiro recomendado
+
+| Onda | O que entra | Por que nesta ordem | Pronto quando (com `medir.ts` / `resumo.ts`) |
+|---|---|---|---|
+| **0, a tela** | S11 + S12 + S13, e S9 (50 N) como paliativo | não depende de decisão de física; vale para qualquer física | o golpe decisivo tem hitstop em > 80% das rodadas; existe a partida melhor de 3; sleep out com efeito |
+| **1, o choque** | S1 (φmax como constante, ligado por padrão depois da revisão). S2 fica como trilha separada, comparada contra S1 | é a causa raiz de C1 e C2; sem ela, tudo acima da física é paliativo | física pura: RO em 1,5 s < 15%, giro que fica p25 > 0,85; fidelidade 22 e 23 iguais ou melhores; replays regerados; upper e smash (comportamento 6) conferidos |
+| **2, os encontros** | S7b (busca por tipo); S4 se o BB-10 real tiver declive; revisar `forcaChoque` e `giro.ar` depois de S1 (talvez não sejam mais necessários) | sem encontros a física boa vira luta vazia (P3, P4) | perto > 10%, golpes por segundo 0,4–1,5, lutas de um golpe < 5%, teto < 5% e as durações por tipo ainda diferentes (S × S > 2× A × A) |
+| **3, a virada** | S10 (especial com condição de posição) e o relógio assimétrico por tipo | só faz sentido com encontros e golpes legíveis | virada em ≥ 30% das lutas; quase-saída em ≥ 20%; partida chega a 2 × 2 em ≥ 25% (com 20+ sementes por par) |
+
+**Trade-offs a decidir:**
+- S1 tira parte do "smash" do flanco: o dente inclinado deixa de dar coice lateral. Se a identidade do Pegasus depender
+  disso, use φmax ≈ 10–15° em vez de 0°, ou S2.
+- A busca é linguagem de anime e de jogo de Beyblade, não da física. Por isso fica na camada arcade, desligada na
+  bancada e na fidelidade, como as outras regras.
+
+## 5. O que não consegui verificar
+
+- **A fidelidade com S1** (`npm run fidelidade` fora do escopo): Pegasus × L-Drago, o spin steal (comportamento 2), upper e
+  smash (6) e o coice de giro igual × oposto (3).
+- **S2** (choque com duração) e **S7b** (busca por tipo) não foram rodados.
+- **O BB-10 real**: não sei se o centro é plano e se as saídas têm 66° cada.
+- **Amostra:** 3 sementes por par. Bom para tendências entre variantes, que usam as mesmas sementes. Fraco para taxa de
+  vitória e para as partidas (P5).
+- **Métricas de tensão:** a histerese da virada (5%) e os raios da quase-saída (16 e 13 cm) são escolhas minhas.
+- **A tela não foi aberta no navegador:** P8 é por leitura do código mais a medida do impulso.
+- **As variantes de jogo** são aproximações. Velocidade mexida antes do passo, para quem toca o chão, faz o papel da
+  futura regra no sim. A regra de verdade entraria no laço, com hash.
+
+## 6. Como reproduzir
 
 ```
-node src/tools/diag/diagnostico-batalhas/medir.ts <pura|batalha|f75> <fatia> <fatias> <saida.jsonl> --teto 90
-node src/tools/diag/diagnostico-batalhas/resumo.ts <saida*.jsonl>
-node src/tools/diag/diagnostico-batalhas/perda-giro.ts <pura|batalha|f75> --sementes 1,2,3
+node src/tools/diag/diagnostico-batalhas/medir.ts <variante> <fatia> <fatias> <saida.jsonl> [--teto 90] [--sementes 1,2,3]
+DIAG_PHI=0 node src/tools/diag/diagnostico-batalhas/medir.ts pura 0 4 phi0-0.jsonl     # a normal limitada (gancho)
+node src/tools/diag/diagnostico-batalhas/resumo.ts  <*.jsonl>     # as tabelas de §2 e as metas
+node src/tools/diag/diagnostico-batalhas/partida.ts <*.jsonl>     # melhor de 3 (P5)
+[DIAG_PHI=0] node src/tools/diag/diagnostico-batalhas/perda-giro.ts <variante> --sementes 1,2,3   # orçamento do choque (P1)
 ```
 
-Com 4 fatias em paralelo, cada variante levou de 2 a 5 min nesta máquina (4 núcleos). O `perda-giro.ts` leva ~1 min por
-variante.
+As variantes estão em `variantes.ts`. Com 4 fatias em paralelo (4 núcleos), cada variante leva de 2 a 6 min; o
+`perda-giro.ts`, ~1–2 min.
