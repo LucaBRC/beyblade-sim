@@ -22,6 +22,7 @@ import type { Ponto3 } from './camera-viva.ts';
 import { FimRodada } from './fim-rodada.ts';
 import { LIMIARES_ARCADE, Reacao } from './reacao.ts';
 import { TelaImpacto } from './tela-impacto.ts';
+import { GOLPE_MINIMO, golpeDecisivo, inicioDoReplay } from './golpe-final.ts'; // claude---(golpe-final)
 
 /** índice do look de impacto na tecla V (vfx.ts: os 3 looks antigos e depois as direções) */
 export const LOOK_IMPACTO = LOOKS.length + DIRECOES.findIndex((d) => d.sigla === 'D');
@@ -61,6 +62,8 @@ export class Impacto {
   private fovSoco: number;
   /** tempo do render em que cada bey saiu do estádio (−1 = dentro) */
   private readonly saiu = [-1, -1];
+  /** claude---(golpe-final) ?golpeFinal=1: no fim, o render volta ao golpe que decidiu e o repassa na câmera lenta do fim (desligado) */
+  private readonly golpeFinal = typeof location !== 'undefined' && new URLSearchParams(location.search).get('golpeFinal') === '1';
 
   constructor(o: OpcoesImpacto) {
     this.o = o;
@@ -145,9 +148,11 @@ export class Impacto {
     const res = rodada.resultado;
     if (!res || this.fimFeito || tR + 1e-9 < res.tick * DT) return;
     this.fimFeito = true;
-    this.fim.disparar();
     const perdedor = res.vencedor === null ? null : this.beys()[1 - res.vencedor];
     this.reacao.fim(perdedor ? { x: perdedor.px, y: perdedor.py, z: perdedor.pz } : null);
+    const golpe = this.golpeFinal ? golpeDecisivo(rodada.fatos, res.tick, GOLPE_MINIMO) : null; // claude---(golpe-final)
+    if (golpe !== null && this.o.vfx.nucleo.rebobinar(inicioDoReplay(golpe))) this.tAnterior = this.o.vfx.nucleo.relogio.tRender;
+    this.fim.disparar();
   }
 
   /** As poses que o render mostra agora (o tick de render), com o fundo da ponta e se o bey entra no enquadramento. */
