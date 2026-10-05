@@ -64,12 +64,8 @@ No look de impacto, quando a rodada acaba, quatro coisas acontecem em sequência
 2. **Reação de fortíssimo para o golpe que decidiu** (ondas, poça, clarão, luzes, tremor e som), mesmo quando foi um toque.
    Quem define a reação é a consequência, não o impulso. Hoje só 13% dos golpes que causam ring out passam do limiar do
    hitstop.
-3. **Anúncio grande no centro**, na cor do vencedor e com entrada em escala:
-   - "RING OUT!" quando o bey sai do estádio;
-   - "SLEEP OUT!" quando para de girar;
-   - "K.O.!" quando tomba até 0,5 s depois de um golpe;
-   - "AUTO-KO!" quando tomba girando acima de 20 rad/s sem golpe recente (a regra `GIRO_TOMBO_KO` da sessão das pontas);
-   - "EMPATE!" e "TEMPO!".
+3. ~~Anúncio grande no centro~~: **retirado a pedido do dono** (05-10-2026: "odiei esse texto gigante"). O fim fica só com o
+   replay, a reação e as partículas (`?epico=1`).
 4. **Só depois, a faixa do resultado e o HUD contam quem venceu.** Eles seguram desde que o sim decide (o render pode estar
    atrás dele) até 0,9 s depois do anúncio.
 

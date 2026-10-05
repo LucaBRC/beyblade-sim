@@ -171,7 +171,7 @@ function quadro(agora: number): void {
   vfx.rastros.forEach((r) => { r.linha.visible = depuracao.ligado; }); // claude---(debug-c) rastro da trajetória só no C
   // claude---(batalha-lab) a primeira linha do HUD diz o estádio; claude---(replay-visao) no replay, a conferência
   ui.quadro((sessao ? sessao.texto(rodada) : `${estadio.rotulo} · E troca o estádio`) + '\n' + textoHud(rodada, regras, { pausado, lento, indices, total: ids.length, vfx: vfx.rotulo(), visual: modo, modos: sessao ? undefined : modos4d.nomes(dadosAtuais, idsDaRodada()) }) + painel.linhaHud() + sfx.linhaHud() + canal.linhaHud() + impacto.linhaHud(), pausado, lento, vfx.lookNome); // claude---(vfx-gemini-b) claude---(selecao-hud) o texto de antes vai para trás do H claude---(sfx-gemini) claude---(janela-arcade) claude---(sistema-4d) modos
-  mostrarAviso(rodada, metal.vencedorLiberado && impacto.fimLiberado, ui.daSerie()); // claude---(fim-epico) a faixa espera o anúncio; // claude---(batalha-serie-relogio) // claude---(vfx-astra) // claude---(pos-rodada) vitória registrada sem congelar
+  mostrarAviso(rodada, metal.vencedorLiberado && impacto.fimLiberado, ui.daSerie()); // claude---(fim-epico) a faixa espera o fim passar na tela; // claude---(batalha-serie-relogio) // claude---(vfx-astra) // claude---(pos-rodada) vitória registrada sem congelar
   impacto.quadro(real, rodada, parado); // claude---(impacto-arena) câmera (viva ou fixa) e controles.update; nos looks antigos, o tremor de antes
   metal.quadro(real, rodada, parado); // claude---(vfx-astra)
   vfx.render();

@@ -23,7 +23,7 @@ import { FimRodada } from './fim-rodada.ts';
 import { LIMIARES_ARCADE, Reacao } from './reacao.ts';
 import { TelaImpacto } from './tela-impacto.ts';
 import { GOLPE_MINIMO, golpeDecisivo, inicioDoReplay } from './golpe-final.ts'; // claude---(golpe-final)
-import { AnuncioFim, REALCE, fimEpicoNaUrl, textoDoFim } from './fim-epico.ts'; // claude---(fim-epico)
+import { EsperaFim, REALCE, fimEpicoNaUrl } from './fim-epico.ts'; // claude---(fim-epico)
 
 /** índice do look de impacto na tecla V (vfx.ts: os 3 looks antigos e depois as direções) */
 export const LOOK_IMPACTO = LOOKS.length + DIRECOES.findIndex((d) => d.sigla === 'D');
@@ -66,9 +66,9 @@ export class Impacto {
   /** claude---(golpe-final) ?golpeFinal=1: no fim, o render volta ao golpe que decidiu e o repassa na câmera lenta do fim (desligado) */
   private readonly fimEpico = typeof location !== 'undefined' && fimEpicoNaUrl(location.search); // claude---(fim-epico) ?fimEpico=1 (inclui o golpeFinal)
   private readonly golpeFinal = this.fimEpico || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('golpeFinal') === '1');
-  readonly anuncio = new AnuncioFim(); // claude---(fim-epico)
-  /** claude---(fim-epico) a faixa do resultado (main.ts) espera o anúncio */
-  get fimLiberado(): boolean { return !this.fimEpico || !this.ligado || (this.fimFeito ? this.anuncio.liberado : !this.rodada?.resultado); } // o sim já decidiu e o render não chegou: segura
+  readonly espera = new EsperaFim(); // claude---(fim-epico)
+  /** claude---(fim-epico) a faixa do resultado (main.ts) espera o fim passar na tela */
+  get fimLiberado(): boolean { return !this.fimEpico || !this.ligado || (this.fimFeito ? this.espera.liberado : !this.rodada?.resultado); } // o sim já decidiu e o render não chegou: segura
 
   constructor(o: OpcoesImpacto) {
     this.o = o;
@@ -114,7 +114,7 @@ export class Impacto {
     this.reacao.passo(dtReal, dtR);
     this.fim.passo(dtReal);
     this.verificarFim(rodada, tR);
-    this.anuncio.passo(dtReal, vfx.nucleo.tickRender); // claude---(fim-epico)
+    this.espera.passo(dtReal, vfx.nucleo.tickRender); // claude---(fim-epico)
     vfx.nucleo.relogio.ritmo = this.fim.ritmo();
     const beys = this.beys(), r = this.reacao, a = r.abalo, palco = vfx.palco;
     palco.escurecer(this.fim.fatorHemi(), this.fim.fatorSol());
@@ -145,7 +145,7 @@ export class Impacto {
     this.reacao.novaRodada();
     this.reacao.R = this.o.raio();
     this.fim.limpar();
-    this.anuncio.limpar(); // claude---(fim-epico)
+    this.espera.limpar(); // claude---(fim-epico)
     this.o.vfx.nucleo.relogio.ritmo = null;
     if (this.ligado && this.viva && !this.mexendo) { this.cam.entrar(this.o.raio(), this.o.camera.aspect); this.retomar = false; }
   }
@@ -160,7 +160,7 @@ export class Impacto {
     const golpe = this.golpeFinal ? golpeDecisivo(rodada.fatos, res.tick, GOLPE_MINIMO) : null; // claude---(golpe-final)
     const realce = golpe !== null && this.fimEpico ? { tick: golpe, minimo: REALCE } : undefined; // claude---(fim-epico) o golpe que decidiu volta como fortíssimo
     if (golpe !== null && this.o.vfx.nucleo.rebobinar(inicioDoReplay(golpe), realce)) this.tAnterior = this.o.vfx.nucleo.relogio.tRender;
-    if (this.fimEpico) this.anuncio.armar(res.tick, textoDoFim(rodada));
+    if (this.fimEpico) this.espera.armar(res.tick);
     this.fim.disparar();
   }
 

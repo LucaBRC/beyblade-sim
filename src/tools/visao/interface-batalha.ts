@@ -44,7 +44,7 @@ export interface LigacaoInterface {
   /** claude---(preset-realista) o preset da rodada, para o HUD (canal-arcade.ts) */
   preset?(): string;
   metal?(): { ativo: boolean; tick: number; vencedor: boolean; estado?: EstadoControles | null }; // claude---(vfx-astra)
-  segura?(): boolean; // claude---(fim-epico) true enquanto o anúncio do fim épico não liberou: o HUD não conta o resultado antes do replay
+  segura?(): boolean; // claude---(fim-epico) true enquanto o fim épico não passou na tela: o HUD não conta o resultado antes do replay
   lookAtual?(): string; // claude---(vfx-gemini-a)
   serieLigada?(): boolean; // claude---(batalha-serie-relogio) o toggle arcade.partida.serie (o F1 em vigor); ?serie=1 na URL também liga
   oficinaLigada?(): boolean; // claude---(oficina-tela) o toggle arcade.oficina.ligado (o F1 em vigor); ?oficina=1 na URL também liga
