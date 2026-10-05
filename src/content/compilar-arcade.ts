@@ -77,8 +77,9 @@ function triangulo(dados: Dados): { ganho: number; vRef: number; pressao?: numbe
   if (!g) return null;
   const k = (f: typeof g.ligado | undefined, nome: string): number => (f ? resolver(f, `arcade.triangulo.${nome}`, dados.tuning) : 0);
   const ligado = k(g.ligado, 'ligado') >= 0.5, pressao = k(g.pressao, 'pressao'), desgaste = k(g.desgaste, 'desgaste');
+  const ganho = k(g.ganho, 'ganho'), vRef = k(g.vReferencia, 'vReferencia'), janela = k(g.janela, 'janela'); // todas resolvidas mesmo desligado (o catálogo marca faixa sem uso)
   if (!ligado && !(pressao > 0) && !(desgaste > 0)) return null;
-  return { ganho: ligado ? k(g.ganho, 'ganho') : 0, vRef: k(g.vReferencia, 'vReferencia'), ...(pressao > 0 ? { pressao, janela: k(g.janela, 'janela') } : {}), ...(desgaste > 0 ? { desgaste } : {}) };
+  return { ganho: ligado ? ganho : 0, vRef, ...(pressao > 0 ? { pressao, janela } : {}), ...(desgaste > 0 ? { desgaste } : {}) };
 }
 
 /** Chaves do tuning: `arcade.choque.forca` (N), `arcade.giro.ar`, `.ponta` e `.pancada`, `arcade.estabilidade.firmeza` (1/s), `arcade.ponta.tracao`, `arcade.jogo.velocidade`.
