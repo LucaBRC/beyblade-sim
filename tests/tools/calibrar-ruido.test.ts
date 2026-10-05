@@ -85,7 +85,7 @@ describe('calibração: o arquivo gerado não perde chave', () => {
 });
 
 // claude---(calibrar-pontas) a busca por faixa (o raioGiro de uma ponta)
-import { buscarNaFaixa } from '../../src/tools/calibrar/busca-faixa.ts';
+import { buscarNaFaixa, PASSO_MAX } from '../../src/tools/calibrar/busca-faixa.ts';
 
 describe('calibração: busca do raioGiro pela faixa', () => {
   // tempo = 100 s × (x / 1e-4)^-0,4: cai quando x sobe
@@ -100,6 +100,15 @@ describe('calibração: busca do raioGiro pela faixa', () => {
     expect(r.valor).toBeGreaterThanOrEqual(150);
     expect(r.valor).toBeLessThanOrEqual(250);
     expect(r.pontos.length).toBeLessThanOrEqual(4);
+  });
+
+  it('não pula para a borda: cada passo muda x em no máximo PASSO_MAX', async () => {
+    const r = await buscarNaFaixa(async (x) => lei(x), faixaX, { min: 40, max: 120 }, 2e-5);
+    for (let i = 1; i < r.pontos.length; i++) {
+      const f = r.pontos[i]!.x / r.pontos[i - 1]!.x;
+      expect(Math.max(f, 1 / f)).toBeLessThanOrEqual(PASSO_MAX * (1 + 1e-12));
+    }
+    expect(r.motivo).toBe('dentro');
   });
 
   it('já dentro: uma avaliação só', async () => {

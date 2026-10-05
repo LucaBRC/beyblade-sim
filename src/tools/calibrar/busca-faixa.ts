@@ -14,6 +14,9 @@ export interface ResultadoFaixa {
   readonly pontos: readonly Ponto[];
 }
 
+/** maior fator de mudança de x numa avaliação */
+export const PASSO_MAX = 3;
+
 /** distância em log de v até a faixa [min, max] (0 dentro) */
 const fora = (v: number, min: number, max: number) => (v < min ? Math.log(min / v) : v > max ? Math.log(v / max) : 0);
 
@@ -47,7 +50,10 @@ export async function buscarNaFaixa(
     // secante pelos dois últimos pontos (se a inclinação for a esperada, negativa); senão a inclinação padrão
     const [p1, p2] = pontos.slice(-2);
     const k = p1 && p2 && p1.x !== p2.x ? (Math.log(p2.valor) - Math.log(p1.valor)) / (Math.log(p2.x) - Math.log(p1.x)) : NaN;
-    const passo = (meta - Math.log(valor)) / (k < 0 ? k : inclinacao);
+    // claude---(calibrar-pontas) passo de no máximo ×/÷ PASSO_MAX: sem isso a 1ª secante (inclinação chutada) pulava até a borda
+    // da faixa de x (na 1ª rodada, a lf foi de 0,1 a 0,5 mm, a borda, e parou em 45 s, rente ao piso de 40 s)
+    const bruto = (meta - Math.log(valor)) / (k < 0 ? k : inclinacao);
+    const passo = Math.max(-Math.log(PASSO_MAX), Math.min(Math.log(PASSO_MAX), bruto));
     let proximo = x * Math.exp(passo);
     if (proximo <= xLo) proximo = avaliado(xLo) ? Math.sqrt(xLo * xHi) : xLo;
     else if (proximo >= xHi) proximo = avaliado(xHi) ? Math.sqrt(xLo * xHi) : xHi;
