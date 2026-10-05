@@ -77,7 +77,9 @@ export function textoDe(chave: string): Texto {
 export const DICAS_BOTOES = {
   relancar: 'mesmos beys, semente nova',
   repetir: 'a mesma partida de novo, para comparar valores',
-  salvar: 'grava tudo o que você mexeu aqui (golpes e CPU inclusive) e vira o padrão do jogo; no app fica em D:/beyblade/app/dados, no dev em data/tuning/', // claude---(salvar-j)
+  salvar: 'grava tudo o que você mexeu aqui (golpes e CPU inclusive) e vira o padrão do jogo; no app fica em D:/beyblade/app/dados, no dev em data/tuning/. Com o Realista custom ativo, grava só nele (não muda o padrão do jogo)', // claude---(realista-custom)
+  restaurarCustom: 'apaga o que você salvou no Realista custom e volta aos valores do Realista (pede confirmação)', // claude---(realista-custom)
+  'realista-custom': 'o Realista com o que você salvar: começa idêntico a ele; mexa nos sliders e aperte Salvar para guardar só aqui (o Arcade, o Realista e o padrão do jogo não mudam). Restaurar padrão apaga o salvo', // claude---(realista-custom) // claude---(salvar-j)
   // claude---(preset-realista) o seletor de 3 presets (tecla B na batalha alterna Arcade ↔ Realista)
   arcade: 'o modo Arcade de hoje: os sliders desta janela, com dano, atração, HP e atributos',
   realista: 'o arcade de antes do modo Arcade (commit f80447b): choque 75 N, giro 0,6, sem firmeza, sem dano, atração nem HP. Os sliders partem destes valores e valem por cima deles (data/presets-arcade.ts); os grupos que ele não tem ficam travados',
