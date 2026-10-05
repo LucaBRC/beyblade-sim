@@ -43,6 +43,12 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
     descricao: 'A distância do centro, como fração do raio do estádio, a partir da qual o ímã passa a puxar. 0,6 = nos 40% de fora; de lá para dentro não há força, então quem luta no meio não é freado.' },
   'arcade.imaCentro.vReferencia': { nome: 'Ímã mais forte em quem corre na borda',
     descricao: 'A velocidade em volta do centro (m/s) que dobra o puxão do ímã: quem corre colado na borda é segurado com força, quem está parado quase não é freado. Menor: o ímã reage a qualquer corrida.' },
+  'arcade.triangulo.pressao': { nome: 'Pressão por choques repetidos', // claude---(triangulo-tipos-2)
+    descricao: 'Cada choque que o bey tomou há pouco soma dano no próximo: 0,4 = +40% por choque recente, até 3 choques. 0 = desligado.' },
+  'arcade.triangulo.janela': { nome: 'Quanto tempo um choque conta na pressão', // claude---(triangulo-tipos-2)
+    descricao: 'Em segundos: depois disso, o choque tomado deixa de somar dano. Maior: a pressão dura mais. Só vale com a Pressão ligada.' },
+  'arcade.triangulo.desgaste': { nome: 'Desgaste de empurrar sem bater', // claude---(triangulo-tipos-2)
+    descricao: 'O contato devagar e colado tira giro dos dois, mais de quem tem DEF alta; chegar batendo de frente não custa nada. 0 = desligado; 0,3 = o valor medido.' },
   'arcade.lancador.forcaJogador': { nome: 'Força do lançamento do jogador',
     descricao: 'A força do puxão do jogador, de 0,6 (fraco: giro e saída menores) a 1,2 (forte). 1 = o lançamento de hoje. A CPU não usa este ajuste: ela escolhe pelo tipo do bey e pelo nível. Só vale com a Força do lançamento ligada.' },
   'arcade.partida.folgaGiro': { nome: 'Diferença mínima para ganhar no relógio',

@@ -70,12 +70,16 @@ function equilibrioDeMassa(dados: Dados): { recuo: number; inclinacao: number; e
   return recuo > 0 || inclinacao > 0 || elastico > 0 ? { recuo, inclinacao, elastico, tetoElastico } : null;
 }
 
-/** claude---(triangulo-tipos) toggle `arcade.triangulo.ligado`: o dano cresce com a velocidade de aproximação (arcade-triangulo.ts). Resolve as 3 chaves mesmo desligado (o catálogo) */
-function triangulo(dados: Dados): { ganho: number; vRef: number } | null {
+/** claude---(triangulo-tipos) toggle `arcade.triangulo.ligado`: o dano cresce com a velocidade de aproximação (arcade-triangulo.ts). Resolve as chaves mesmo desligado (o catálogo).
+ * claude---(triangulo-tipos-2) `.pressao` (ganho; janela em `.janela`) e `.desgaste` são chaves próprias (0 = desligada, fora do objeto); o `ganho` só vale com `.ligado` */
+function triangulo(dados: Dados): { ganho: number; vRef: number; pressao?: number; janela?: number; desgaste?: number } | null {
   const g = dados.arcade?.triangulo;
   if (!g) return null;
-  const regra = { ganho: resolver(g.ganho, 'arcade.triangulo.ganho', dados.tuning), vRef: resolver(g.vReferencia, 'arcade.triangulo.vReferencia', dados.tuning) };
-  return resolver(g.ligado, 'arcade.triangulo.ligado', dados.tuning) >= 0.5 ? regra : null;
+  const k = (f: typeof g.ligado | undefined, nome: string): number => (f ? resolver(f, `arcade.triangulo.${nome}`, dados.tuning) : 0);
+  const ligado = k(g.ligado, 'ligado') >= 0.5, pressao = k(g.pressao, 'pressao'), desgaste = k(g.desgaste, 'desgaste');
+  const ganho = k(g.ganho, 'ganho'), vRef = k(g.vReferencia, 'vReferencia'), janela = k(g.janela, 'janela'); // todas resolvidas mesmo desligado (o catálogo marca faixa sem uso)
+  if (!ligado && !(pressao > 0) && !(desgaste > 0)) return null;
+  return { ganho: ligado ? ganho : 0, vRef, ...(pressao > 0 ? { pressao, janela } : {}), ...(desgaste > 0 ? { desgaste } : {}) };
 }
 
 /** Chaves do tuning: `arcade.choque.forca` (N), `arcade.giro.ar`, `.ponta` e `.pancada`, `arcade.estabilidade.firmeza` (1/s), `arcade.ponta.tracao`, `arcade.jogo.velocidade`.
@@ -104,7 +108,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       ...(handicapDeMassa(dados) > 0 ? { handicapMassa: handicapDeMassa(dados) } : {}), // claude---(balanceamento-diag) só ligado
       ...(equilibrioDeMassa(dados) ? { equilibrio: equilibrioDeMassa(dados)! } : {}), // claude---(balanceamento-v3) só ligado
       ...(soPrimeiro(dados) ? { soPrimeiroChoque: true } : {}), // claude---(teto-primeiro-choque) só ligado: desligado, o objeto é o de antes
-      ...(triangulo(dados) ? { triangulo: triangulo(dados) as { ganho: number; vRef: number } } : {}), // claude---(triangulo-tipos) só ligado
+      ...(triangulo(dados) ? { triangulo: triangulo(dados)! } : {}), // claude---(triangulo-tipos) só ligado
       corpos: null,
       ...(a.giro?.parede && resolver(a.giro.parede, 'arcade.giro.parede', dados.tuning) >= 0.5 ? { giroParede: true } : {}), // claude---(perda-de-giro) toggle: só entra no objeto ligado
       ...(a.giro?.conservar && resolver(a.giro.conservar, 'arcade.giro.conservar', dados.tuning) >= 0.5 ? { conservarEnergia: true } : {}), // claude---(ganho-giro) toggle: só entra no objeto ligado

@@ -61,7 +61,7 @@ export interface RegrasArcade {
   /** claude---(balanceamento-v3) recuo e inclinação do equilíbrio (arcade-equilibrio.ts) e o elástico (κ em 1/s, em [0, 50]; teto da vantagem em [0, 1]); ausente = hoje. Opcional: os replays gravados antes não têm o campo */
   readonly equilibrio?: { readonly recuo: number; readonly inclinacao: number; readonly elastico: number; readonly tetoElastico: number };
   /** claude---(triangulo-tipos) o dano de giro cresce com a velocidade de aproximação do atacante (arcade-triangulo.ts); ausente = como antes. Opcional: os replays gravados antes não têm o campo */
-  readonly triangulo?: { readonly ganho: number; readonly vRef: number };
+  readonly triangulo?: { readonly ganho: number; readonly vRef: number; readonly pressao?: number; readonly janela?: number; readonly desgaste?: number }; // claude---(triangulo-tipos-2) pressão por choques repetidos e desgaste do contato lento (arcade-pressao.ts); ausentes = 0
 }
 
 /** claude---(ima-centro) os 3 números do ímã do centro: a = aceleracao · s² · (1 + v_t/vReferencia), s = (r/R − inicio)/(1 − inicio) em [0, 1] */
@@ -134,6 +134,7 @@ function validarJogo(r: RegrasArcade): void {
   if (q !== undefined && !(q.recuo >= 0 && q.recuo <= 4 && q.inclinacao >= 0 && q.inclinacao <= 4 && q.elastico >= 0 && q.elastico <= 50 && q.tetoElastico >= 0 && q.tetoElastico <= 1)) throw new Error(`equilibrio ${JSON.stringify(q)}: recuo e inclinacao em [0, 4]; elastico em [0, 50]; tetoElastico em [0, 1]`); // claude---(balanceamento-v3)
   const tri = r.triangulo; // claude---(triangulo-tipos)
   if (tri !== undefined && !(tri.ganho >= 0 && Number.isFinite(tri.ganho) && positivo(tri.vRef))) throw new Error(`triangulo ${JSON.stringify(tri)}: ganho ≥ 0 e finito, vRef > 0 e finita`);
+  if (tri !== undefined && !((tri.pressao ?? 0) >= 0 && (tri.desgaste ?? 0) >= 0 && Number.isFinite(tri.pressao ?? 0) && Number.isFinite(tri.desgaste ?? 0) && (!tri.pressao || positivo(tri.janela ?? 0)))) throw new Error(`triangulo ${JSON.stringify(tri)}: pressao e desgaste ≥ 0 e finitos; com pressao > 0, janela > 0 e finita`); // claude---(triangulo-tipos-2)
   if (m !== undefined && ![0, 1, 2].includes(m)) throw new Error(`statusModelo ${m}: só 0 (hoje), 1 e 2 (protótipos) existem`);
 }
 
@@ -165,5 +166,7 @@ export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcad
   const comMassa = r.handicapMassa ? [...comStatus, -11, r.handicapMassa] : comStatus; // claude---(atributos-v3)
   const comV3 = r.atributosV3 ? [...comMassa, -12, 1, ...(r.corpos ?? []).map((_, i) => perdaPassiva(r, i))] : comMassa; // claude---(atributos-v3)
   const comEq = r.equilibrio ? [...comV3, -13, r.equilibrio.recuo, r.equilibrio.inclinacao, r.equilibrio.elastico, r.equilibrio.tetoElastico] : comV3; // claude---(balanceamento-v3) marcado com −13; desligado, o hash é o de antes
-  return r.triangulo ? [...comEq, -14, r.triangulo.ganho, r.triangulo.vRef] : comEq; // claude---(triangulo-tipos) marcado com −14; desligado, o hash é o de antes
+  const comTri = r.triangulo?.ganho ? [...comEq, -14, r.triangulo.ganho, r.triangulo.vRef] : comEq; // claude---(triangulo-tipos) marcado com −14; desligado, o hash é o de antes
+  const t = r.triangulo; // claude---(triangulo-tipos-2) marcado com −15, só com pressão ou desgaste; o estado da pressão vai em numerosEstadoArcade
+  return t?.pressao || t?.desgaste ? [...comTri, -15, t.vRef, t.pressao ?? 0, t.janela ?? 0, t.desgaste ?? 0] : comTri;
 };

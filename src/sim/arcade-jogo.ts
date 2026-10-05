@@ -18,6 +18,7 @@ import type { RegrasArcade } from './arcade.ts';
 import { fatorMassa } from './arcade-handicap.ts'; // claude---(balanceamento-diag)
 import { elastico, equilibrar, novoInstantaneo, type InstantaneoEquilibrio } from './arcade-equilibrio.ts'; // claude---(balanceamento-v3)
 import { fatorImpacto } from './arcade-triangulo.ts'; // claude---(triangulo-tipos)
+import { esfriar, fatorPressao, lentidao, novoEstadoPressao, numerosPressao, registrarChoque, type EstadoPressao } from './arcade-pressao.ts'; // claude---(triangulo-tipos-2)
 import { coiceStatus, marchar, modeloStatus, razaoDano } from './arcade-status.ts'; // claude---(arcade-status)
 import { aplicarCoice, fatoresDe, novoEstadoGolpes, numerosGolpes, parcelaAgressor, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)
 /** o gancho do giro (ponta e batida por corpo) mora em arcade-contatos.ts; daqui o mundo importa as regras do passo num lugar só */
@@ -41,14 +42,17 @@ export interface EstadoArcade {
   readonly choqueFeito: number[];
   /** claude---(balanceamento-v3) v e L de antes do solver, para o equilíbrio (arcade-equilibrio.ts); fora do hash */
   readonly instantaneo: InstantaneoEquilibrio;
+  /** claude---(triangulo-tipos-2) a pressão de choques repetidos por corpo (arcade-pressao.ts); entra no hash só com `triangulo.pressao` */
+  readonly pressao: EstadoPressao;
 }
 
-export const novoEstadoArcade = (n: number): EstadoArcade => ({ primeiroChoque: -1, lancamento: new Array<number>(n).fill(0), sequencia: new Array<number>(n).fill(0), golpes: novoEstadoGolpes(n), choqueFeito: [], instantaneo: novoInstantaneo(n) }); // claude---(controles-manuais) claude---(teto-primeiro-choque)
+export const novoEstadoArcade = (n: number): EstadoArcade => ({ primeiroChoque: -1, lancamento: new Array<number>(n).fill(0), sequencia: new Array<number>(n).fill(0), golpes: novoEstadoGolpes(n), choqueFeito: [], instantaneo: novoInstantaneo(n), pressao: novoEstadoPressao(n) }); // claude---(controles-manuais) claude---(teto-primeiro-choque)
 
 /** O estado que entra no hash: só com o dano ligado (sem ele, o estado não muda nada e os hashes ficam os de antes). */
 export const numerosEstadoArcade = (r: RegrasArcade, e: EstadoArcade): number[] => {
   const dano = r.danoEscala === null ? [] : [e.primeiroChoque, ...e.lancamento, ...e.sequencia, ...numerosGolpes(e.golpes)]; // claude---(controles-manuais) vazio sem golpe
-  return r.soPrimeiroChoque && e.choqueFeito.length ? [...dano, -7, ...e.choqueFeito] : dano; // claude---(teto-primeiro-choque) marcado com −7 (a ordem é a de entrada, determinística)
+  const comChoque = r.soPrimeiroChoque && e.choqueFeito.length ? [...dano, -7, ...e.choqueFeito] : dano; // claude---(teto-primeiro-choque) marcado com −7 (a ordem é a de entrada, determinística)
+  return [...comChoque, ...numerosPressao(r, e.pressao)]; // claude---(triangulo-tipos-2) vazio sem pressão
 };
 
 /** claude---(teto-primeiro-choque) O 1º choque de um par acaba quando ele sai de `emContato` (o mesmo sinal do fato `choque`):
@@ -87,6 +91,7 @@ export function aplicarDano(
   if (r.danoEscala === null) { if (modeloStatus(r) > 0) recuarSemDano(corpos, r, e.golpes, pares, impulsos); return; } // claude---(arcade-status) o recuo dos status vale sem o dano extra
   corpos.forEach((c, i) => { if (c.ativo && e.lancamento[i] === 0) e.lancamento[i] = Math.abs(giro(c)); });
   const tocou = new Array<boolean>(corpos.length).fill(false);
+  esfriar(r, e.pressao, dt); // claude---(triangulo-tipos-2)
   const g = e.golpes, coiceFeito = new Set<number>(); // claude---(controles-manuais)
   for (const p of pares) {
     let jn = 0;
@@ -103,8 +108,11 @@ export function aplicarDano(
     const ai = r.corpos?.[p.i], aj = r.corpos?.[p.j];
     // claude---(controles-manuais) os multiplicadores do golpe entram no ATK e na DEF (1 sem golpe: a mesma conta de antes)
     const emJ = st ? base * razaoDano(r, atkI, defJ) : (base * (ai?.atk ?? 1) * gi.ataque) / ((aj?.def ?? 1) * gj.defesa), emI = st ? base * razaoDano(r, atkJ, defI) : (base * (aj?.atk ?? 1) * gj.ataque) / ((ai?.def ?? 1) * gi.defesa); // claude---(arcade-status) st: a razão do modelo; sem ele, a conta de sempre
-    tirar(corpos[p.j] as Corpo, p.j, emJ * fatorMassa(r, corpos[p.j] as Corpo, corpos[p.i] as Corpo) * fatorImpacto(r, g, corpos, p.i, p.j), r, e); // claude---(triangulo-tipos) fatorImpacto (1 desligado) // claude---(balanceamento-diag) o handicap de massa (1 desligado)
-    tirar(corpos[p.i] as Corpo, p.i, emI * fatorMassa(r, corpos[p.i] as Corpo, corpos[p.j] as Corpo) * fatorImpacto(r, g, corpos, p.j, p.i), r, e); // claude---(triangulo-tipos)
+    tirar(corpos[p.j] as Corpo, p.j, emJ * fatorMassa(r, corpos[p.j] as Corpo, corpos[p.i] as Corpo) * fatorImpacto(r, g, corpos, p.i, p.j) * fatorPressao(r, e.pressao, p.j), r, e); // claude---(triangulo-tipos) fatorImpacto (1 desligado) // claude---(balanceamento-diag) o handicap de massa (1 desligado)
+    tirar(corpos[p.i] as Corpo, p.i, emI * fatorMassa(r, corpos[p.i] as Corpo, corpos[p.j] as Corpo) * fatorImpacto(r, g, corpos, p.j, p.i) * fatorPressao(r, e.pressao, p.i), r, e); // claude---(triangulo-tipos) claude---(triangulo-tipos-2) fatorPressao
+    const lento = lentidao(r, g, corpos, p.i, p.j), desg = r.triangulo?.desgaste ?? 0; // claude---(triangulo-tipos-2) o contato lento/raso tira giro de cada lado pela DEF própria
+    if (lento > 0) for (const k of [p.i, p.j]) tirar(corpos[k] as Corpo, k, base * desg * (r.corpos?.[k]?.def ?? 1) * lento, r, e);
+    registrarChoque(r, e.pressao, p.i, tick); registrarChoque(r, e.pressao, p.j, tick);
     // a devolução: o que o corpo absorveu (antes da defesa do golpe) volta ao agressor, na proporção em que ele vinha para cima
     // claude---(arcade-status) com o modelo, o absorvido é a ρ recalculada com a DEF sem o golpe (no modelo 2, ρ = 2·ATK/(ATK+DEF) não é
     // linear na DEF: multiplicar por gj.defesa não desfaz a defesa do golpe); sem o modelo, a conta de sempre

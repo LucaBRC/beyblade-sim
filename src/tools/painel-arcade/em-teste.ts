@@ -83,6 +83,10 @@ export const EM_TESTE: readonly ItemTeste[] = [
     frase: 'Puxa para o centro quem passa de 60% do raio do estádio, mais forte em quem corre em volta da borda (o L-Drago colado na parede).' },
   { id: 'triangulo', grupo: 'atributos', nome: 'Triângulo dos tipos', chave: 'arcade.triangulo.ligado', ligar: 1, // claude---(triangulo-tipos)
     frase: 'Ataque vence stamina, stamina vence defesa, defesa vence ataque: o choque tira mais giro de quem apanha de um bey que vinha correndo para cima dele; a DEF continua dividindo o dano.' },
+  { id: 'triangulo-pressao', grupo: 'atributos', nome: 'Triângulo: pressão por choques repetidos', chave: 'arcade.triangulo.pressao', ligar: 1, soNumero: true, numeros: ['arcade.triangulo.janela'], // claude---(triangulo-tipos-2)
+    frase: 'Quem toma vários choques em pouco tempo toma cada vez mais dano de giro: o ataque que não larga o adversário fura até a defesa alta. 0 = desligado. Vale com o Triângulo ligado ou sozinho.' },
+  { id: 'triangulo-desgaste', grupo: 'atributos', nome: 'Triângulo: desgaste do contato lento', chave: 'arcade.triangulo.desgaste', ligar: 0.3, soNumero: true, // claude---(triangulo-tipos-2)
+    frase: 'Empurrar sem acertar (contato longo e devagar) tira giro dos dois, mais de quem tem DEF alta; bater de frente não paga nada. 0 = desligado.' },
   { id: 'atributos-v3', grupo: 'atributos', nome: 'Atributos v3 (notas de 0 a 10)', chave: 'arcade.atributos.modelo', ligar: 1, numeros: ['arcade.atributos.notaK'], // claude---(atributos-v3)
     frase: 'Cada peça tem uma nota de 0 a 10 e o ajuste por bey também é em nota. Dano moderado, perda de giro parada normalizada e SPD neutro. Vale no lugar dos atributos pelo tipo, do piso e do teto e do modelo dos status.' },
   { id: 'formula-tipo', grupo: 'atributos', nome: 'Atributos pelo tipo', chave: 'arcade.atributos.formulaTipo', ligar: 1,
