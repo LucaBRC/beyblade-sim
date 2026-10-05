@@ -118,6 +118,28 @@ Por par de tipos (duração mediana / ring out):
 O relógio de 25 s da trilha anterior (`docs/agentes/nuvem/batalha-serie-relogio-resultado.md`) corta a cauda e leva a série a
 ~68 s.
 
+### A tela com a correção do choque da sessão das pontas
+
+A correção é a opção `fisica.choqueNormalLimitada`, que entrou no commit 2d520b6 da branch dela. Medi num merge local da
+branch dela com a minha, sem push. A suíte passou, menos o teste do Diablo. A base desta tabela é a calibração dela, com o
+ar em 1.
+
+| Variante | Mediana | Ring out até 1,5 s do 1º choque | Golpes | Ring out no total | Tombou |
+|---|---|---|---|---|---|
+| tela, opção desligada | 10,8 s | 13% | 9 | 24% | 61% |
+| ângulo máximo 0,18 (≈ 10°) | 16,1 s | 1% | 13 | 3% | 76% |
+| ângulo máximo 0 | 17,0 s | 4% | 15 | 7% | 73% |
+| 0,18 + `arcade.atracao.familia` | 19,9 s | 3% | 10 | 5% | 77% |
+| CPU com Investida + 0,18 | 9,4 s | 13% | 10 | 27% | 57% |
+
+**Leitura:**
+- **A correção do choque resolve o stamina contra a Investida.** Stamina × stamina cai de 89% de ring out (master) para
+  17%, e defesa × stamina de 75% para 54%.
+- **Sem golpes, o ring out quase some da tela** (24% → 3%). Para a física pode estar certo, mas no jogo o ataque perde a
+  principal forma de vencer.
+- Se a opção entrar, o ring out do ataque vai precisar vir da camada de jogo: a Investida, a força do lançamento ou a
+  busca por família.
+
 ## 3. Decisões que ficaram para você
 
 1. **"Diablo com DEF e STA no teto"** (`tests/tools/selecao-atributos.test.ts`) é o único teste que segue vermelho na branch
@@ -134,8 +156,10 @@ O relógio de 25 s da trilha anterior (`docs/agentes/nuvem/batalha-serie-relogio
    segura o stamina; e defesa × defesa vai a ~64 s, que pede o relógio ligado.
 4. **`?fimEpico=1`**: abra `/src/tools/visao/?fimEpico=1`, jogue algumas rodadas e decida se vira padrão. É só visual, e
    ligar por padrão é uma linha (`impacto.ts`, o `fimEpico`). `?golpeFinal=1` liga só o replay.
-5. **A Investida da CPU contra stamina** (89% de ring out): é balanceamento da Investida, e fica para decidir junto com o
-   triângulo de golpes.
+5. **A Investida da CPU contra stamina** (89% de ring out): com a correção do choque a 0,18, cai para 17%. Decidir junto com
+   o ângulo máximo da sessão das pontas.
+6. **O ring out na tela sem golpes** cai a 3% com a correção do choque: decidir quanto ring out o jogo quer e onde ele mora
+   (na física ou na camada de jogo).
 
 ## 4. Combinado com a sessão das pontas (session_01RafStBJEZvqP9fz85haAMc)
 
@@ -154,7 +178,9 @@ Ninguém mexe nos arquivos do outro.
 **O que eu mandei:**
 - o estado dos 10 testes;
 - os números do master;
-- uma pergunta sobre o k e o nome da regra de auto-KO, para aplicar a mesma no placar (sem resposta até este commit);
+- uma pergunta sobre a regra de auto-KO. A resposta foi: tombo com |giro| > 4 × GIRO_MINIMO (20 rad/s) é nocaute. Ela está
+  aplicada no anúncio ("K.O.!" × "SLEEP OUT!"), com a constante copiada até o merge;
+- os números da tela com a opção da normal dela (acima);
 - o pedido do nome da opção da normal, quando ela existir, para eu medir a tela com ela.
 
 ## 5. O que não verifiquei
