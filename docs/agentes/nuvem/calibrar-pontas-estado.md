@@ -117,6 +117,26 @@ sessão de gameplay.
     colada na crista);
   - o tempo solo da xf, da x-d e da wf sobe para 123–244 s. Ligar pede recalibrar o raioGiro delas.
 
+## Quanto giro uma pancada tira (física pura, 05-10, pedido do dono via sessão de gameplay)
+
+Medida: perda de |giro| por bey nos 20 ms depois do início de um choque (mediana, p90 entre parênteses). Bancada sem o
+Arcade; sementes 1–10; script temporário, apagado.
+
+| par | normal de hoje | normal limitada 0,18 | 0 (radial pura) |
+|---|---|---|---|
+| Pegasus × Leone (giro igual) | 32% (56%) | 14% (27%) | 7% (20%) |
+| Libra × Leone (giro igual) | 47% (58%) | 17% (28%) | 6% (16%) |
+| L-Drago × Libra (opostos) | 1% (15%) | 2% (10%) | 2% (12%) |
+
+- Fora do choque, a ponta e o ar tiram 3–15 rad/s por segundo. **Uma pancada vale 10–60 s de giro na ponta.** Por isso
+  as peças "não fazem diferença" e as lutas são curtas.
+- **A causa principal é o braço do flanco.**
+- **Energia:** na física pura, a energia mecânica total não sobe num tick além de ~1e-6 relativo (ruído).
+  - Com giros opostos, um bey pode ganhar giro do outro num choque (L-Drago de 96 → 195 rad/s num tick), sem o total
+    subir.
+  - O caso do dono (giro igual, os dois ganhando no centro, no Arcade com `conservar` = 1) aponta para o Arcade. A sessão
+    de gameplay está medindo.
+
 ## Decisões que esperam o dono
 
 1. Ligar `fisica.choqueNormalLimitada` por padrão, e com que valor? Recomendo 0,18. Ligar muda os replays e os cenários
