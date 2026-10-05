@@ -1,6 +1,11 @@
 <!-- claude---(calibrar-pontas) resultado da 5ª etapa, 05-10-2026 -->
 # Resultado: calibrar-pontas, 5ª etapa (crista que segura e parado que segue)
 
+> **Atualização (4ª versão da crista, `a crista guia, não freia`).** O dono pediu: "você não pode fazer o bey perder
+> momentum apoiado no tornado ridge, ele não pode perder giro também. A pista real é feita pra ele continuar dentro e
+> perder o mínimo de giro possível". A crista agora **desvia** a velocidade radial para a tangente, com |v| igual, e
+> não toca no giro. Os números da 4ª versão estão na seção 6. As seções 2 e 3 são da 3ª versão (a que freava).
+
 Branch `trilha/calibrar-pontas`. Pedido do dono (05-10):
 - "Na vida real, o bey é segurado pelo tornado ridge [...] sem o tornado segurando, eles inclinam e o metal começa a
   raspar e aí eles viram quase um pião 'roda' e saem pra fora."
@@ -180,6 +185,53 @@ Leitura:
 - `npm run portao`: **VERMELHO só pelos 10 testes do Arcade que já estavam vermelhos** (etapa 3; 9 consertados na branch
   da sessão de gameplay). tsc ok; vitest 1662 ok e 10 falhas; vazão 11 666 ticks/s. Os replays passam: desligado, nada muda.
 - O contrato `CristaSegura` mora em `src/sim/arena.ts` (o content só importa os contratos do sim; `fronteiras.test.ts`).
+
+## 6. A 4ª versão: a crista guia (|v| igual, giro intocado)
+
+**Regra:**
+- Na mesma faixa e com o mesmo limiar, a parte radial tirada vira tangencial: a rapidez horizontal fica igual.
+- Se o bey vai reto para fora, sem parte tangencial, a radial é refletida e ele volta com a mesma rapidez.
+- O momento angular (giro) não é tocado.
+- Testes: |v| igual a 1e-12 em cada tick, o bey não passa do pico, e L fica igual.
+
+**Rastro do Omega 85XF, semente 1:**
+- Corre colado na crista (r = 122,5 mm) desde o lançamento, a 1,43 → 0,88 m/s em 57 s, em pé (inclinação < 1,2°) e sem
+  raspar a roda.
+- Na versão que freava, ele escapava aos 1–3 s e só se firmava aos 7 s, a ~1 m/s.
+- O giro cai ~4 rad/s por segundo e a rapidez ~0,01 m/s por segundo. Essas perdas são da ponta e do ar, não da crista.
+
+**Solo** (crista 0,6, 10 sementes, mediana):
+
+| bey | desligada | 3ª versão (freia) | **4ª versão (guia)** |
+|---|---|---|---|
+| Mercury Anubis 85XF | 12 s, auto-KO 7/10 | 236 s, 0/10 | **234 s, 0/10** |
+| Omega Dragonis 85XF | 49 s, 3/10 | 225 s, 0/10 | **239 s, 0/10** |
+| Diablo Nemesis X:D | 29 s, 4/10 | 123 s, 0/10 | **139 s, 0/10** |
+| Wing Pegasis 90WF | 74 s, 2/10 | 130 s, 0/10 | **140 s, 0/10** |
+| Lightning L-Drago 100HF | 55 s, 4/10 | 77 s, 0/10 | **77 s, 0/10** |
+| Storm Pegasus 105RF | 57 s, 0/10 | 60 s | **59 s, 0/10** |
+| Meteo L-Drago LW105LF | 75 s, 1/10 | 102 s | **102 s, 0/10** |
+| Rock Leone 145WB | 213 s, 0/10 | 214 s | **213 s, 0/10** |
+| Earth Eagle 145WD | 148 s, 0/10 | 168 s | **169 s, 0/10** |
+| Flame Libra T125ES | 269 s, 0/10 | 269 s | **269 s, 0/10** |
+
+**Duelos** (os mesmos 60):
+
+| fim do 1º bey | desligada | 3ª versão | **4ª versão** | 4ª + choque 0,18 |
+|---|---|---|---|---|
+| saiu por golpe | 47 | 44 | **46** | 41 |
+| tombou logo depois de um choque (≤ 0,5 s) | 2 | 6 | **2** | 2 |
+| tombou 1,47 s depois de um choque (Libra com 74 rad/s; ambíguo) | 0 | 0 | **1** | 0 |
+| auto-KO | 3 | 0 | **0** | 0 |
+| parou sem giro | 8 | 10 | **11** | 17 |
+
+Leitura:
+- Guiar em vez de frear devolve as saídas por golpe a 46 de 60 (quase as 47 de sem a crista).
+- O auto-KO continua em 0, e os beys baixos duram um pouco mais (não perdem rapidez na crista).
+- Ligar continua pedindo recalibrar o raioGiro do flat de plástico. A sonda da 3ª versão mostrou que cabe; a da 4ª
+  deve dar um pouco mais longo, e a calibração acha o valor.
+
+FIDELIDADE_4
 
 ## Decisões do dono
 
