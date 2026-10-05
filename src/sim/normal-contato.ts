@@ -42,6 +42,32 @@ export function inclinacaoDaFaixa(spec: BeySpec, f: FaixaContorno, theta: number
  * da ponta, ângulo e o vetor horizontal desde o eixo); f, θ: a faixa e o ângulo da amostra de P.
  */
 export function normalDoContato(A: Corpo, P: Corpo, yA: number, phi: number, qx: number, qz: number, f: FaixaContorno, theta: number): Normal3 {
+  const n = normalBruta(A, P, yA, phi, qx, qz, f, theta);
+  const tMax = A.spec.choqueTangenteMax; // claude---(calibrar-pontas) só com o toggle fisica.choqueNormalLimitada
+  return tMax === undefined ? n : limitarNaRadial(n, qx, qz, tMax);
+}
+
+/**
+ * claude---(calibrar-pontas) Limita o ângulo entre a parte horizontal da normal e a radial de A no ponto: a componente
+ * tangencial fica ≤ tMax × a radial (só + − × ÷ e sqrt). A vertical fica; o vetor volta a ter norma 1. Normal que não
+ * aponta para fora na radial (n·ρ̂ ≤ 0) ou ponto no eixo passam sem mudança.
+ */
+export function limitarNaRadial(n: Normal3, qx: number, qz: number, tMax: number): Normal3 {
+  const q = Math.sqrt(qx * qx + qz * qz);
+  if (q === 0) return n;
+  const rx = qx / q, rz = qz / q;
+  const nr = n.x * rx + n.z * rz;
+  if (nr <= 0) return n;
+  const tx = n.x - nr * rx, tz = n.z - nr * rz;
+  const t = Math.sqrt(tx * tx + tz * tz), teto = tMax * nr;
+  if (t <= teto) return n;
+  const k = teto / t;
+  const x = nr * rx + k * tx, z = nr * rz + k * tz, y = n.y;
+  const m = Math.sqrt(x * x + y * y + z * z);
+  return { x: x / m, y: y / m, z: z / m };
+}
+
+function normalBruta(A: Corpo, P: Corpo, yA: number, phi: number, qx: number, qz: number, f: FaixaContorno, theta: number): Normal3 {
   const faceA = normalNaFace(A.spec, yA, phi);
   if (faceA) return faceA;
   const dyP = inclinacaoDaFaixa(P.spec, f, theta);

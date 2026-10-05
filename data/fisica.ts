@@ -19,6 +19,11 @@ export default fisica({
   arFormato: faixa(1, 8, fonte('design', 'multiplicador de formato sobre o disco liso (limite inferior)', 'sem medida: lâminas e borda; a calibração escolhe')),
   // claude---(wd-crista) toggle (0 desliga, 1 liga; limiar 0,5), padrão 0 em data/tuning/contato-bola.ts
   contatoBolaExato: faixa(0, 1, fonte('design', 'contato exato esfera × relevo da ponta bola (tips/bola.ts)', 'o plano sob o centro dá penetração fantasma e normal de 45–57° no flanco da crista; Em teste, decisão do dono')),
+  // claude---(calibrar-pontas) toggle (0 desliga, 1 liga; limiar 0,5; sem tuning fica desligado): a normal horizontal do choque
+  // bey × bey sai do flanco do dente e, num tick, troca giro por translação com braço grande (diagnóstico das batalhas,
+  // 05-10-2026); com ele, o ângulo entre a normal horizontal e a radial do alvo fica limitado a atan(choqueTangenteMax)
+  choqueNormalLimitada: faixa(0, 1, fonte('design', 'limite do ângulo da normal do choque bey × bey (normal-contato.ts)', 'em teste; decisão do dono')),
+  choqueTangenteMax: faixa(0, 0.5, fonte('design', 'tan do ângulo máximo normal × radial no choque', '0 = radial pura; 0,18 ≈ 10°, 0,36 ≈ 20°, 0,5 ≈ 27°')),
   restituicao: faixa(0.1, 0.4, fonte('estimativa', 'plástico e borracha contra a tigela')),
   // claude---(ponta-johnson) anguloTransicaoFlat aposentado: a transição face → borda da ponta plana sai da elasticidade
   // abaixo (k = (4/3)·E*·a³, punção plana inclinada; src/content/rigidez-ponta.ts)

@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { chanceMedianaEstavel, desvio, media, mediana, quantil, sementesPara } from '../../src/tools/calibrar/estatistica.ts';
 import { secaoAurea, secaoAureaAsync } from '../../src/tools/calibrar/busca.ts';
-import { autoKO, chavesGravadas, criarMedidor } from '../../src/tools/calibrar/medicao.ts';
+import { autoKO, chavesGravadas, criarMedidor, GIRO_TOMBO_KO } from '../../src/tools/calibrar/medicao.ts';
 import { ALVOS, PESO_AUTO_KO, SEMENTES } from '../../src/tools/calibrar/alvos.ts';
 import { criarSerial } from '../../src/tools/calibrar/pool.ts';
 import type { Saida, Tarefa } from '../../src/tools/calibrar/tarefa.ts';
@@ -50,6 +50,7 @@ describe('calibração: medida por mediana e auto-KO por taxa', () => {
   // segundos de cada semente: 9 normais e um tombo cedo
   const segundos = (s: number) => (s === 2 ? 10 : 300 + s); // dentro da faixa da stamina (250–380 s)
   const exec = criarSerial<Tarefa, Saida>((t) => ({
+    giroFinal: t.semente === 2 ? 200 : 4, // a semente 2 tomba girando (KO); as outras param sem giro
     ticks: Math.round(segundos(t.semente) / DT),
     fim: t.semente === 2 ? { tick: 0, tipo: 'parou', corpo: 0, motivo: 'tombou' } as Saida['fim'] : { tick: 0, tipo: 'parou', corpo: 0, motivo: 'sem-giro' } as Saida['fim'],
   }));
@@ -68,11 +69,14 @@ describe('calibração: medida por mediana e auto-KO por taxa', () => {
     expect(await med.perda(bey, {})).toBeCloseTo(PESO_AUTO_KO / SEMENTES.length, 12);
   });
 
-  it('autoKO: saiu e tombou contam; sem-giro e teto não', () => {
-    expect(autoKO({ tick: 0, tipo: 'saiu', corpo: 0 } as never)).toBe(true);
-    expect(autoKO({ tick: 0, tipo: 'parou', corpo: 0, motivo: 'tombou' } as never)).toBe(true);
-    expect(autoKO({ tick: 0, tipo: 'parou', corpo: 0, motivo: 'sem-giro' } as never)).toBe(false);
-    expect(autoKO(null)).toBe(false);
+  it('autoKO: saiu e tombou girando contam; deitar no fim do giro, sem-giro e teto não', () => {
+    expect(autoKO({ tick: 0, tipo: 'saiu', corpo: 0 } as never, 400)).toBe(true);
+    expect(autoKO({ tick: 0, tipo: 'parou', corpo: 0, motivo: 'tombou' } as never, 30)).toBe(true); // tombo cedo (xf aos 13 s)
+    expect(autoKO({ tick: 0, tipo: 'parou', corpo: 0, motivo: 'tombou' } as never, 16)).toBe(false); // fim de vida (Byxis aos 160 s)
+    expect(GIRO_TOMBO_KO).toBeGreaterThan(16);
+    expect(GIRO_TOMBO_KO).toBeLessThan(29);
+    expect(autoKO({ tick: 0, tipo: 'parou', corpo: 0, motivo: 'sem-giro' } as never, 4)).toBe(false);
+    expect(autoKO(null, 0)).toBe(false);
   });
 });
 
