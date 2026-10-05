@@ -81,3 +81,9 @@ Qual prefere testar jogando?
 2. Flash Sagittario (85,2%) e Wing Pegasis (74%) estão no topo; se o desgaste maior não baixar o Flash, olhar a STA dele.
 3. O desgaste usa a aproximação de antes do solver, que só existe com os atributos v3 (ou o modelo dos status) ligados; sem eles a
    regra não age (igual à 1ª regra do triângulo).
+
+## Verificação
+`npx tsc --noEmit -p .` limpo. `npm run portao` VERDE (tsc ok; vitest 1636 passados, 0 falhas; vazão 10566 ticks/s, piso 10000), no
+commit f9c8bc0. A 1ª passada do portão pegou 4 falhas minhas (o catálogo pedia as chaves do triângulo resolvidas mesmo desligado, e
+o painel pedia texto para as chaves novas); corrigidas em f9c8bc0, que não muda as regras compiladas (as medidas continuam valendo).
+Replays e o teste de hash desligado (`tests/sim/arcade-pressao.test.ts`) passam.
