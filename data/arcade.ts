@@ -102,6 +102,7 @@ export default {
     // N: força horizontal que puxa um bey para o outro, sempre ligada no modo Arcade (cai a zero com os dois encostados).
     // Com ~40 g, 0,04 N dá ~1 m/s² (≈ uma rampa de 6°; a tigela do BB-10 tem ~15° perto da crista).
     forca: faixa(0, 0.1, fonte('design', 'arcade: os beys se atraem sempre um pouco (pedido dele em 03-10-2026)', 'força fraca e limitada; não liga fora do modo Arcade')),
+    familia: faixa(0, 1, fonte('design', 'claude---(busca-familia) toggle: 1 = cada bey busca o outro pelo peso da forma da ponta (ataque busca, stamina e defesa quase não; src/content/busca-familia.ts); 0 = a atração de hoje, igual nos dois', 'desligado: o padrão do jogo não muda')),
   },
   // claude---(ima-centro) "ímã do centro" (queixa do dono em 04-10-2026: "L drago destroy vs fusion hades 973229 (BB-10). o L drago
   // sempre está girando com tudo pra fora do stadium. e aquilo lá do imã não está funcionando direito"). Só a batalha aplica
@@ -193,7 +194,6 @@ export default {
     // STA bruto = vida em s (giro de 500 rad/s ÷ a perda passiva nele: ar + ponta, a mesma conta do sim).
     staBase: faixa(20, 30, fonte('design', 'arcade: vida (s) que vira o piso', 'elenco: Galaxy Pegasus R2F ~25 s')),
     staTopo: faixa(40, 50, fonte('design', 'arcade: vida (s) que vira o teto', 'elenco: Diablo Nemesis ~46 s')),
-    // claude---(sta-relativa) 1 = STA relativo ao elenco, independente da calibração (explicação em src/content/atributos-arcade.ts)
-    staRelativa: faixa(0, 1, fonte('design', 'arcade: STA relativo ao elenco (decisão do dono, 05-10-2026: "STA relativo ao elenco")', 'desligado por padrão: o padrão do jogo não muda')),
+    staRelativa: faixa(0, 1, fonte('design', 'claude---(sta-relativa) arcade: STA relativo ao elenco, independente da calibração (src/content/atributos-arcade.ts) (decisão do dono, 05-10-2026: "STA relativo ao elenco")', 'desligado por padrão: o padrão do jogo não muda')),
   },
 };

@@ -22,6 +22,8 @@ export interface ArcadeDaBatalha {
   readonly velocidade: number;
   /** claude---(lancamento-forca) a força do lançamento (toggle em teste `arcade.lancador.ligado`); ausente = desligada (como antes: força 1, mesmo JSON e hash). Vai no replay junto com o resto */
   readonly lancador?: ForcaDoLancamento;
+  /** claude---(busca-familia) toggle `arcade.atracao.familia`: a rodada põe o peso da busca de cada bey (atributos-rodada.ts); ausente = desligado */
+  readonly buscaFamilia?: boolean;
 }
 
 export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: SEM_ARCADE, escalaAr: 1, velocidade: 1 }; // claude---(arcade-feel) claude---(arcade-regras) SEM_ARCADE
@@ -124,6 +126,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
     escalaAr: a.giro ? resolver(a.giro.ar, 'arcade.giro.ar', dados.tuning) : 1,
     velocidade: a.jogo ? resolver(a.jogo.velocidade, 'arcade.jogo.velocidade', dados.tuning) : 1, // claude---(arcade-feel)
     ...(forca.ligado ? { lancador: forca } : {}), // claude---(lancamento-forca)
+    ...(a.atracao?.familia && resolver(a.atracao.familia, 'arcade.atracao.familia', dados.tuning) >= 0.5 ? { buscaFamilia: true } : {}), // claude---(busca-familia) só ligado
   };
 }
 

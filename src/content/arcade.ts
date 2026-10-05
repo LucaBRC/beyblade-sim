@@ -42,7 +42,7 @@ export interface Arcade {
   /** dano extra do choque: rad/s por N·s, teto (fração do giro de lançamento), rampa (s) */
   readonly dano?: { readonly escalaDano: Faixa; readonly tetoDano: Faixa; readonly rampa: Faixa };
   /** atração entre os beys, N */
-  readonly atracao?: { readonly forca: Faixa };
+  readonly atracao?: { readonly forca: Faixa; readonly familia?: Faixa }; // claude---(busca-familia) familia
   /** claude---(ima-centro) ímã do centro: toggle 0/1, aceleração (m/s²), início (fração do raio), velocidade de referência (m/s) */
   readonly imaCentro?: { readonly ligado: Faixa; readonly aceleracao: Faixa; readonly inicio: Faixa; readonly vReferencia: Faixa };
   /** claude---(arcade-status) modelo dos status: toggle 0 (hoje), 1 ou 2 (os protótipos de docs/agentes/nuvem/arcade-status-resultado.md) */
@@ -78,7 +78,7 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   jogo: z.strictObject({ velocidade: esquemaFaixa }).optional(), // claude---(arcade-feel)
   vida: z.strictObject({ hp: esquemaFaixa }).optional(), // claude---(arcade-regras)
   dano: z.strictObject({ escalaDano: esquemaFaixa, tetoDano: esquemaFaixa, rampa: esquemaFaixa }).optional(),
-  atracao: z.strictObject({ forca: esquemaFaixa }).optional(),
+  atracao: z.strictObject({ forca: esquemaFaixa, familia: esquemaFaixa.optional() }).optional(), // claude---(busca-familia)
   imaCentro: z.strictObject({ ligado: esquemaFaixa, aceleracao: esquemaFaixa, inicio: esquemaFaixa, vReferencia: esquemaFaixa }).optional(), // claude---(ima-centro)
   status: z.strictObject({ modelo: esquemaFaixa, handicapMassa: esquemaFaixa.optional() }).optional(), // claude---(arcade-status)
   equilibrio: z.strictObject({ recuo: esquemaFaixa, inclinacao: esquemaFaixa, elastico: esquemaFaixa, tetoElastico: esquemaFaixa }).optional(), // claude---(balanceamento-v3)

@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **757** parâmetros (beys 429, materiais 30, estadio 117, fisica 6, regras 3, vfx 9, arcade 163).
+Total: **758** parâmetros (beys 429, materiais 30, estadio 117, fisica 6, regras 3, vfx 9, arcade 164).
 
 ## Beys e peças
 
@@ -649,6 +649,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
+| `arcade.atracao.familia` | 0 | – | — | [0, 1] | design: claude---(busca-familia) toggle: 1 = cada bey busca o outro pelo peso da forma da ponta (ataque busca, stamina e defesa quase não; src/content/busca-familia.ts); 0 = a atração de hoje, igual nos dois | `data/arcade.ts` | sim, com tuning |
 | `arcade.atracao.forca` | 0.02 | N | — | [0, 0.1] | design: arcade: os beys se atraem sempre um pouco (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.amplitude` | 0.2 | – | — | [0.2, 0.2] | design: arcade: quanto as peças movem o atributo em volta da base do tipo (a tanh vai a ±1) | `data/arcade.ts` | sim |
 | `arcade.atributos.atkBase` | 0.1 | – | — | [0, 0.5] | design: arcade: ATK bruto que vira o piso | `data/arcade.ts` | sim, com tuning |
@@ -688,7 +689,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.atributos.presaMax` | 1.5 | – | — | [1.5, 1.5] | design: arcade: o maior atributo da fórmula por tipo | `data/arcade.ts` | sim |
 | `arcade.atributos.presaMin` | 0.7 | – | — | [0.7, 0.7] | design: arcade: o menor atributo da fórmula por tipo | `data/arcade.ts` | sim |
 | `arcade.atributos.staBase` | 25 | s | — | [20, 30] | design: arcade: vida (s) que vira o piso | `data/arcade.ts` | sim, com tuning |
-| `arcade.atributos.staRelativa` | 0 | – | — | [0, 1] | design: arcade: STA relativo ao elenco (decisão do dono, 05-10-2026: "STA relativo ao elenco") | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.staRelativa` | 0 | – | — | [0, 1] | design: claude---(sta-relativa) arcade: STA relativo ao elenco, independente da calibração (src/content/atributos-arcade.ts) (decisão do dono, 05-10-2026: "STA relativo ao elenco") | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.staTopo` | 45 | s | — | [40, 50] | design: arcade: vida (s) que vira o teto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.tetoAtributo` | 1.6 | – | — | [1.4, 2] | design: arcade: o maior atributo | `data/arcade.ts` | sim, com tuning |
 | `arcade.choque.forca` | 45 | N | — | [40, 125] | design: arcade: a porrada do 1º choque (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
@@ -815,7 +816,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (293).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (294).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -949,6 +950,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `vfx.impulsoBeyBey.fortissimo` | 0.1343 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `vfx.impulsoBeyBey.leve` | 0.01199 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `vfx.impulsoBeyBey.medio` | 0.04567 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
+| `arcade.atracao.familia` | 0 | – | — | [0, 1] | design: claude---(busca-familia) toggle: 1 = cada bey busca o outro pelo peso da forma da ponta (ataque busca, stamina e defesa quase não; src/content/busca-familia.ts); 0 = a atração de hoje, igual nos dois | `data/arcade.ts` | sim, com tuning |
 | `arcade.atracao.forca` | 0.02 | N | — | [0, 0.1] | design: arcade: os beys se atraem sempre um pouco (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.amplitude` | 0.2 | – | — | [0.2, 0.2] | design: arcade: quanto as peças movem o atributo em volta da base do tipo (a tanh vai a ±1) | `data/arcade.ts` | sim |
 | `arcade.atributos.atkBase` | 0.1 | – | — | [0, 0.5] | design: arcade: ATK bruto que vira o piso | `data/arcade.ts` | sim, com tuning |
@@ -988,7 +990,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.atributos.presaMax` | 1.5 | – | — | [1.5, 1.5] | design: arcade: o maior atributo da fórmula por tipo | `data/arcade.ts` | sim |
 | `arcade.atributos.presaMin` | 0.7 | – | — | [0.7, 0.7] | design: arcade: o menor atributo da fórmula por tipo | `data/arcade.ts` | sim |
 | `arcade.atributos.staBase` | 25 | s | — | [20, 30] | design: arcade: vida (s) que vira o piso | `data/arcade.ts` | sim, com tuning |
-| `arcade.atributos.staRelativa` | 0 | – | — | [0, 1] | design: arcade: STA relativo ao elenco (decisão do dono, 05-10-2026: "STA relativo ao elenco") | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.staRelativa` | 0 | – | — | [0, 1] | design: claude---(sta-relativa) arcade: STA relativo ao elenco, independente da calibração (src/content/atributos-arcade.ts) (decisão do dono, 05-10-2026: "STA relativo ao elenco") | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.staTopo` | 45 | s | — | [40, 50] | design: arcade: vida (s) que vira o teto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.tetoAtributo` | 1.6 | – | — | [1.4, 2] | design: arcade: o maior atributo | `data/arcade.ts` | sim, com tuning |
 | `arcade.choque.forca` | 45 | N | — | [40, 125] | design: arcade: a porrada do 1º choque (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |

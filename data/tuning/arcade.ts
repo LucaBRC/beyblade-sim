@@ -19,6 +19,7 @@ export default {
   'arcade.dano.escalaDano': 500, // rad/s por N·s: rodada p50 14–16 s nos pares com ataque; 800 dava 6–7 s
   'arcade.dano.tetoDano': 0.2,
   'arcade.dano.rampa': 1.25,
+  'arcade.atracao.familia': 0, // claude---(busca-familia) toggle: 1 = a atração pelo peso da forma da ponta de cada bey (desligado)
   'arcade.atracao.forca': 0.02, // N: ~0,5 m/s² num bey de 40 g; 0 e 0,02 deram o mesmo ring out no 1º choque (3/32)
   'arcade.status.modelo': 0, // claude---(arcade-status) toggle: 0 = hoje (padrão), 1 = razão única, 2 = parcela do impulso
   'arcade.equilibrio.recuo': 0, // claude---(balanceamento-v3) toggle: β do recuo por massa no choque (0 = hoje, padrão)

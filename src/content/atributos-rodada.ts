@@ -8,6 +8,7 @@ import { atributosDoBey, compilarParamsAtributos } from './atributos-arcade.ts';
 import { mesclarAjuste, type AjusteAtributos } from './ajuste-atributos.ts';
 import type { AtributosArcade } from '../sim/arcade.ts';
 import { atributosDoModelo } from './atributos-status.ts'; // claude---(arcade-status)
+import { pesosDeBusca } from './busca-familia.ts'; // claude---(busca-familia)
 
 /** Atributos efetivos de um bey (no modo dado). Sem o grupo `atributos` em data/arcade.ts: todos 1. */
 export function atributosEfetivos(dados: Dados, id: string, modo?: string, ajuste?: AjusteAtributos): AtributosArcade {
@@ -22,5 +23,6 @@ export function arcadeDaRodada(
 ): ArcadeDaBatalha {
   const modelo = base.regras.statusModelo ?? 0; // claude---(atributos-v3) v3 também precisa de pas e da conversão nota → mult
   const k = modelo > 0 || base.regras.atributosV3 ? compilarParamsAtributos(dados) : null;
-  return { ...base, regras: { ...base.regras, corpos: beys.map((id, i) => (k ? atributosDoModelo(dados, id, k, modelo, modos[i], ajuste) : atributosEfetivos(dados, id, modos[i], ajuste))) } };
+  const busca = base.buscaFamilia ? { buscaPorCorpo: pesosDeBusca(dados, beys, modos) } : {}; // claude---(busca-familia) só com o toggle
+  return { ...base, regras: { ...base.regras, corpos: beys.map((id, i) => (k ? atributosDoModelo(dados, id, k, modelo, modos[i], ajuste) : atributosEfetivos(dados, id, modos[i], ajuste))), ...busca } };
 }
