@@ -33,5 +33,6 @@ export function compilarMesa(id: string, dados: Dados): Mesa | null {
     alturaChao: base - r(f.mesa.queda, 'fisica.mesa.queda'),
     raioEstadio: Math.sqrt(r2) + g.passo,
     contato,
+    ...(f.paradoSegue && resolver(f.paradoSegue, 'fisica.paradoSegue', dados.tuning) > 0.5 ? { paradoSegue: true as const } : {}), // claude---(calibrar-pontas)
   };
 }
