@@ -25,7 +25,8 @@ bit a bit (os replays passam).
    - Duelos: as saídas por golpe ficam em 44 de 60 (eram 47), e o auto-KO vai de 3 para 0 (seção 3).
 4. **Custo:** sem o tombo, a xf e a x-d passam a durar 120–240 s, acima da faixa do flat de plástico (40–120 s). A
    calibração tinha empurrado o raioGiro da xf para o mínimo (0,02 mm) para compensar o tombo. Ligar a crista pede
-   recalibrar o raioGiro dessas pontas (~1 h de CPU), e agora elas cabem na faixa.
+   recalibrar o raioGiro dessas pontas (~1 h de CPU). A sonda confirma que cabem: com 0,5 mm, a xf fica em 77–83 s, a
+   x-d em 92 s e a wf em 80 s.
 5. **O parado que segue** está pronto e testado. Só vale na batalha.
 
 ## 1. Diagnóstico (rastro no solo, crista desligada)
@@ -104,6 +105,17 @@ Leitura:
   porque o tombo as encurtava. Recalibrar resolve.
 - Os outros ficam na faixa (lf 102 s, rf 60 s, wb 214 s, wd 168 s, es 269 s).
 
+**Sonda: com a crista 0,6, cabem na faixa?** (5 sementes, mediana; a faixa do raioGiro dessas pontas vai a 0,5 mm)
+
+| bey | raioGiro (mm) → tempo solo |
+|---|---|
+| Mercury Anubis 85XF | 0,1 → 147 s · 0,25 → 123 s · **0,5 → 77 s** |
+| Omega Dragonis 85XF | 0,1 → 164 s · 0,25 → 134 s · **0,5 → 83 s** |
+| Diablo Nemesis X:D | 0,35 → 121 s · **0,5 → 92 s** |
+| Wing Pegasis 90WF | **0,35 → 108 s** · **0,5 → 80 s** |
+
+Cabem, com folga, e o auto-KO fica em 0/5 em todas. A recalibração acha o valor exato (entre ~0,3 e 0,5 mm).
+
 ## 3. Duelos (6 pares × 10 sementes, teto 120 s)
 
 Pares:
@@ -117,9 +129,12 @@ Classificação:
 | fim do 1º bey | desligada | crista 0,6 | crista 0,6 + choque 0,18 |
 |---|---|---|---|
 | saiu por golpe | 47 | 44 | 36 |
-| tombou por golpe (≤ 0,14 s do choque) | 2 | 6 | (não separado) 3 |
-| **auto-KO** (saiu sozinho, ou tombou sem choque recente) | **3** (1 saída, 2 tombos: Mercury aos 13 s sem choque, Omega 8,6 s depois do último) | **0** | **0** nas saídas; tombos não separados |
+| tombou logo depois de um choque (≤ 0,21 s) | 2 | 6 | 2 |
+| tombou 0,83 s depois de um choque (Omega, com 60 rad/s; caso ambíguo) | 0 | 0 | 1 |
+| **auto-KO** (saiu sozinho, ou tombou sem choque recente) | **3** ¹ | **0** | **0** |
 | parou sem giro | 8 | 10 | 21 |
+
+¹ 1 saída sozinho; 2 tombos: o Mercury aos 13 s, sem choque, e o Omega 8,6 s depois do último choque.
 
 Leitura:
 - **A crista não tira as saídas por golpe:** de 47 para 44, e as 3 viraram derrubada por golpe (tombo logo depois do
@@ -129,6 +144,15 @@ Leitura:
   dobram (21/60).
 - Medida da bancada (sem as regras do Arcade). A tela da batalha é com a sessão de gameplay (avisada, com as chaves).
 
+### O que a crista que segura não cobre
+
+- **A calha de fora:** a regra só age do lado de dentro do pico. O bey jogado para fora da crista por um golpe, sem sair
+  da arena, ainda roda por fora apoiado na roda e pode tombar sozinho. Nos 60 duelos não houve nenhum caso, mas o caso
+  não está descartado.
+- **O peso do Diablo** (palpite do dono): não foi examinado. Pelos dados, o tombo da x-d era o mesmo dos 85: cruzava a
+  crista, inclusive caindo do lançamento já em cima dela, e rodava na roda por fora. Com a crista, o auto-KO solo do
+  Diablo foi de 4/10 a 0/10.
+
 ## 4. O parado que segue (`fisica.paradoSegue`, `src/sim/fim-corpo.ts`)
 
 - Só vale com a pós-rodada (a batalha). A bancada, a calibração, a fidelidade e os replays rodam sem.
@@ -137,6 +161,9 @@ Leitura:
   - Desliza no chão. Apoiado, perde v e L a `AMORTECIMENTO_FORA` = 3/s (o modelo rígido não tem resistência ao
     rolamento; sem isso, o bey deitado rola como o disco de Euler).
   - Dorme ao assentar (|v| < 2 cm/s e |ω| < 2 rad/s), ou em 30 s.
+- **Desliza pouco:** a 3/s, um bey parado a 0,5 m/s para em ~1 s, menos que "até o vetor acabar". Se o dono quiser um
+  deslize mais longo, o parado pode ganhar um amortecimento próprio, menor (uma chave a mais).
+- **Medido só no chão plano** (teste). Não foi visto numa batalha no BB-10 nem na tela.
 - O fato `parou` é o mesmo, no mesmo tick. O resultado da rodada não muda (é decidido no 1º fato).
 - Os ímãs e as forças do Arcade já ignoram quem está no mapa `fora`, e a crista que segura também.
 - **Para a tela** (sessão de gameplay, avisada): `hud/barra-lado.ts` mostra FORA quando `!c.ativo`. Com a opção ligada,
