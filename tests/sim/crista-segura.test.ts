@@ -25,39 +25,44 @@ function corpo(x: number, vx: number, vz = 0): Corpo {
 }
 
 /** Anda em linha reta pela faixa (só a crista age), até sair dela ou parar. */
-function atravessar(vx: number, apoiado = true): Corpo {
-  const c = corpo(0.1226, vx);
+function atravessar(vx: number): Corpo {
+  const c = corpo(0.1225, vx);
   for (let i = 0; i < 20000 && c.p.x < 0.15 && c.v.x > 0; i++) {
-    segurarNaCrista([c], CRISTA, () => apoiado, new Map(), DT);
+    segurarNaCrista([c], CRISTA, new Map(), DT);
     c.p = { x: c.p.x + c.v.x * DT, y: 0, z: 0 };
   }
   return c;
 }
 
 describe('crista que segura (fisica.cristaSegura)', () => {
-  it('apoiado e devagar (v < vPassa): para dentro da faixa, sem voltar (só tira velocidade)', () => {
-    const c = atravessar(0.3);
+  it('devagar (v < vPassa), no chão ou no ar: para antes do pico, sem voltar (só tira velocidade)', () => {
+    const c = atravessar(0.45);
     expect(c.v.x).toBe(0);
     expect(c.p.x).toBeLessThan(0.125);
   });
 
-  it('apoiado e rápido: passa com √(v² − vPassa²)', () => {
-    const c = atravessar(1.2);
-    expect(c.v.x).toBeCloseTo(Math.sqrt(1.2 * 1.2 - 0.25), 1); // a faixa de 2,5 mm é só ~4 ticks a 1,2 m/s: a conta discreta erra ~1,5%
+  it('rápido (v ≥ vPassa, o golpe): passa sem perder nada', () => {
+    expect(atravessar(0.5).v.x).toBe(0.5);
+    expect(atravessar(1.2).v.x).toBe(1.2);
   });
 
-  it('no ar (golpe), indo para dentro ou fora da faixa: nada muda', () => {
-    expect(atravessar(0.3, false).v.x).toBe(0.3);
+  it('indo para dentro, ou fora da faixa: nada muda', () => {
     const dentro = corpo(0.124, -0.3), antes = corpo(0.12, 0.3), depois = corpo(0.13, 0.3);
-    segurarNaCrista([dentro, antes, depois], CRISTA, () => true, new Map(), DT);
+    segurarNaCrista([dentro, antes, depois], CRISTA, new Map(), DT);
     expect([dentro.v.x, antes.v.x, depois.v.x]).toEqual([-0.3, 0.3, 0.3]);
   });
 
-  it('só a parte radial: a tangencial fica', () => {
+  it('só a parte radial: a tangencial fica (é a parede de quem corre colado na crista)', () => {
     const c = corpo(0.124, 0.3, 1.1);
-    segurarNaCrista([c], CRISTA, () => true, new Map(), DT);
+    segurarNaCrista([c], CRISTA, new Map(), DT);
     expect(c.v.z).toBe(1.1);
     expect(c.v.x).toBeLessThan(0.3);
+  });
+
+  it('quem já encerrou (pós-rodada) não é segurado', () => {
+    const c = corpo(0.124, 0.3);
+    segurarNaCrista([c], CRISTA, new Map([[0, 10]]), DT);
+    expect(c.v.x).toBe(0.3);
   });
 
   it('desligada por padrão: a arena compilada não tem o campo; ligada, a faixa é a subida de dentro da crista', async () => {

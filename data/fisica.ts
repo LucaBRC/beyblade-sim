@@ -26,9 +26,9 @@ export default fisica({
   choqueTangenteMax: faixa(0, 0.5, fonte('design', 'tan do ângulo máximo normal × radial no choque', '0 = radial pura; 0,18 ≈ 10°, 0,36 ≈ 20°, 0,5 ≈ 27°')),
   // claude---(calibrar-pontas) toggle (sem tuning fica desligado): "crista que segura" (src/sim/crista-segura.ts). Os beys baixos
   // (track 85, x-d) cruzam a Tornado Ridge andando (0,1–0,3 m/s, na ponta ou na roda), rodam por fora raspando a roda e tombam
-  // ou saem sozinhos; a saída por golpe cruza no ar a 0,5–3 m/s. Com ela, quem está apoiado precisa de vPassa para passar
+  // ou saem sozinhos; a saída por golpe cruza no ar a 0,5–3 m/s. Com ela, quem chega abaixo de vPassa para antes do pico
   cristaSegura: faixa(0, 1, fonte('design', 'a Tornado Ridge real prende a ponta (pedido do dono, 05-10-2026)', 'regra de jogo; decisão do dono')),
-  cristaSeguraVelocidade: faixa(0.2, 1, fonte('design', 'velocidade radial que um bey apoiado precisa ter no pico da crista para passar', 'auto-KO cruza a 0,1–0,3 m/s; golpe a 0,5–3 m/s, no ar')),
+  cristaSeguraVelocidade: faixa(0.2, 1, fonte('design', 'velocidade radial a partir da qual o bey passa a crista (abaixo dela, para antes do pico)', 'auto-KO cruza a 0,1–0,4 m/s; golpe a 0,5–3 m/s')),
   // claude---(calibrar-pontas) toggle (sem tuning fica desligado; só na batalha, com a pós-rodada): quem para segue com colisão
   paradoSegue: faixa(0, 1, fonte('design', 'o bey parado (sem giro ou tombado) segue simulado e desliza até assentar (pedido do dono, 05-10-2026)', 'decisão do dono')),
   restituicao: faixa(0.1, 0.4, fonte('estimativa', 'plástico e borracha contra a tigela')),
