@@ -44,6 +44,7 @@ export interface LigacaoInterface {
   /** claude---(preset-realista) o preset da rodada, para o HUD (canal-arcade.ts) */
   preset?(): string;
   metal?(): { ativo: boolean; tick: number; vencedor: boolean; estado?: EstadoControles | null }; // claude---(vfx-astra)
+  segura?(): boolean; // claude---(fim-epico) true enquanto o anúncio do fim épico não liberou: o HUD não conta o resultado antes do replay
   lookAtual?(): string; // claude---(vfx-gemini-a)
   serieLigada?(): boolean; // claude---(batalha-serie-relogio) o toggle arcade.partida.serie (o F1 em vigor); ?serie=1 na URL também liga
   oficinaLigada?(): boolean; // claude---(oficina-tela) o toggle arcade.oficina.ligado (o F1 em vigor); ?oficina=1 na URL também liga
@@ -126,7 +127,7 @@ export class InterfaceBatalha {
     document.body.classList.add('hud-novo');
     const modos = this.l.replay() ? ['', ''] as const : this.l.modos.nomes(this.l.dados, this.par());
     const m = this.l.metal?.(), s = this.serie.quadro(r, this.l.dados.regras, !m?.ativo || m.vencedor); // claude---(batalha-serie-relogio) o placar só fecha com o vencedor liberado
-    this.hud.quadro({ rodada: r, modos, estadio: this.l.rotuloEstadio(), numero: s?.numero ?? this.numero, placar: s?.placar ?? null, serie: s, pontosParaVencer: this.l.dados.regras?.pontosParaVencer ?? 3, pausado, lento, preset: this.l.preset?.(), metal: this.l.metal?.(), look: this.l.lookAtual?.() ?? lookNome }); // claude---(vfx-astra) claude---(vfx-gemini-a) claude---(vfx-gemini-b) // claude---(preset-realista)
+    this.hud.quadro({ rodada: r, modos, estadio: this.l.rotuloEstadio(), numero: s?.numero ?? this.numero, placar: s?.placar ?? null, serie: s, pontosParaVencer: this.l.dados.regras?.pontosParaVencer ?? 3, pausado, lento, preset: this.l.preset?.(), metal: this.l.metal?.(), segura: this.l.segura?.() ?? false, look: this.l.lookAtual?.() ?? lookNome }); // claude---(vfx-astra) claude---(vfx-gemini-a) claude---(vfx-gemini-b) // claude---(preset-realista)
     if (r.resultado && this.registrada !== r && !this.l.replay()) {
       this.registrada = r;
       const v = r.resultado.vencedor;

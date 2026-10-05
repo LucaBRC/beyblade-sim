@@ -150,10 +150,10 @@ export class NucleoVfx {
    * para o golpe final passar outra vez (em câmera lenta, com o fim-rodada.ts). Recusa (false) se o tick não está no passado do
    * render ou passou do que o anel de poses e a câmera lenta aguentam (ATRASO_LENTO).
    */
-  rebobinar(tick: number): boolean {
+  rebobinar(tick: number, realce?: { readonly tick: number; readonly minimo: number }): boolean { // claude---(fim-epico) realce: o choque desse tick volta com pelo menos `minimo` de impulso
     const t = tick * DT, tR = this.relogio.tRender;
     if (!(t < tR) || this.tSim - t > ATRASO_LENTO || tick < this.poses.primeiro) return false;
-    const de = this.historico.filter((ev) => ev.tick >= tick);
+    const de = this.historico.filter((ev) => ev.tick >= tick).map((ev) => (realce && ev.tipo === 'choque' && ev.tick === realce.tick ? { ...ev, magnitude: Math.max(ev.magnitude, realce.minimo) } : ev));
     this.historico = this.historico.filter((ev) => ev.tick < tick);
     this.fila = [...de, ...this.fila.slice(this.cabeca)];
     this.cabeca = 0;
