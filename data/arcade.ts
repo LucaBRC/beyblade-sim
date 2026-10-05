@@ -45,13 +45,13 @@ export default {
     // Da queda do giro numa batida bey × bey, a fração que fica (1 = a física; 0,5 = metade volta). Não muda o empurrão
     // nem o giro que um bey rouba do outro (só devolve perda).
     pancada: faixa(0, 1, fonte('design', 'arcade: as batidas drenam menos giro (pedido dele em 03-10-2026)', 'só devolve giro ao longo do eixo; empurrão e recuo ficam físicos')),
-    // claude---(ganho-giro) TOGGLE em teste (04-10-2026), desligado: 1 = a devolução da batida só vale até a energia do par voltar à de antes
-    // do solver (src/sim/arcade-conservar.ts). Sem ele, em giros opostos (L-Drago × Pegasus) um bey perde giro, o outro ganha, e o que perdeu é
-    // devolvido: a energia do par sobe no choque (npm run ... diag/ganho-giro/energia.ts: até +0,03 J por choque).
+    // claude---(ganho-giro) TOGGLE (04-10-2026), desligado: 1 = a devolução da batida só até a energia do par voltar à de antes do solver
+    // (src/sim/arcade-conservar.ts; sem ele, em giros opostos, até +0,03 J por choque). claude---(teto-devolucao) teto: TOGGLE, desligado.
     // claude---(perda-de-giro) TOGGLE em teste (04-10-2026), desligado: 1 = o contato roda × tigela (o talude do BB-10) devolve (1 − giro.ponta) do giro que tirou,
     // como a ponta e a batida; a parede era o único contato sem desconto (src/sim/arcade-contatos.ts, giroParede).
     parede: faixa(0, 1, fonte('design', 'arcade: a raspada da roda no talude drena menos giro (0 = desligado, como antes)', 'toggle: desligado, o jogo é o de antes (mesmos hashes)')),
     conservar: faixa(0, 1, fonte('design', 'arcade: a devolução do giro da batida não cria energia (0 = desligado, como antes)', 'toggle: desligado, o jogo é o de antes (mesmos hashes)')),
+    teto: faixa(0, 1, fonte('design', 'arcade: nenhuma devolução (ponta, parede, batida) deixa o giro de um bey subir no passo (0 = desligado, como antes)', 'Storm Pegasus v2 × Rock Leone, semente 14 com os ajustes do dono: |L| +3,4% em 2 s parado no centro; ligado, cai')),
   },
   // claude---(arcade-feel) só a batalha aplica (src/sim/arcade-estabilidade.ts); valor de partida em data/tuning/arcade.ts
   estabilidade: {

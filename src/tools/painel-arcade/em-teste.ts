@@ -79,6 +79,8 @@ export const EM_TESTE: readonly ItemTeste[] = [
     frase: 'A roda raspando a parede do estádio perde giro com o mesmo desconto da ponta (fica 60% da perda). Hoje é o único contato sem desconto.' },
   { id: 'conservar', grupo: 'giro', nome: 'Giro conservado na batida', chave: 'arcade.giro.conservar', ligar: 1, // claude---(ganho-giro)
     frase: 'A batida não cria giro do nada: quando um bey perde giro e o outro ganha (giros opostos, como L-Drago contra Pegasus), o ganho não passa do que o outro perdeu.' },
+  { id: 'teto-devolucao', grupo: 'giro', nome: 'Giro nunca sobe sozinho', chave: 'arcade.giro.teto', ligar: 1, // claude---(teto-devolucao)
+    frase: 'O desconto do Arcade (ponta, parede e batida) só repõe giro perdido: nunca deixa o bey ganhar giro. Corrige o bey parado no centro que ganhava rpm com o eixo firme.' },
   { id: 'ima-centro', grupo: 'ima', nome: 'Ímã do centro', chave: 'arcade.imaCentro.ligado', ligar: 1, numeros: ['arcade.imaCentro.aceleracao', 'arcade.imaCentro.inicio', 'arcade.imaCentro.vReferencia'], // claude---(ima-centro)
     frase: 'Puxa para o centro quem passa de 60% do raio do estádio, mais forte em quem corre em volta da borda (o L-Drago colado na parede).' },
   { id: 'triangulo', grupo: 'atributos', nome: 'Triângulo dos tipos', chave: 'arcade.triangulo.ligado', ligar: 1, // claude---(triangulo-tipos)

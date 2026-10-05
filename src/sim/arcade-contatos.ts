@@ -7,7 +7,7 @@ import type { Corpo } from './corpo.ts';
 import { eixo } from './corpo.ts';
 import type { ContatoImpulso, GanchosLaco } from './impulsos.ts';
 import { perdaPassiva, type RegrasArcade } from './arcade.ts'; // claude---(arcade-regras) perdaPassiva
-import { energiaTotal, limitarDevolucao } from './arcade-conservar.ts'; // claude---(ganho-giro)
+import { energiaTotal, limitarDevolucao, limitarGiro } from './arcade-conservar.ts'; // claude---(ganho-giro) claude---(teto-devolucao)
 import { fatoresDe, NEUTRO, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)
 import { modeloStatus } from './arcade-status.ts'; // claude---(arcade-status)
 
@@ -58,6 +58,7 @@ export function ganchosDeGiro(regras: RegrasArcade, corpos: readonly Corpo[] = [
   };
   const conservar = regras.conservarEnergia === true; // claude---(ganho-giro) toggle (arcade.giro.conservar): este gancho nasce antes do solver, então a energia de agora é a de ANTES dele
   const orcamento = conservar ? energiaTotal(corpos) : 0;
+  const inicio = regras.tetoDevolucao ? corpos.map((c) => c.L) : null; // claude---(teto-devolucao) o L de antes do solver (este gancho nasce antes dele)
   const aplicar = (p: Parameters<NonNullable<GanchosLaco['depois']>>[0][number]): void => {
     const k = p.k, fator = k.b ? batida(k.a, k.b) : k.contensou || parede ? ponta(k.a) : null; // claude---(perda-de-giro) parede: a roda no talude, o mesmo desconto da ponta
     if (fator === null || (p.jn === 0 && p.js === 0)) return;
@@ -67,6 +68,12 @@ export function ganchosDeGiro(regras: RegrasArcade, corpos: readonly Corpo[] = [
   };
   return {
     depois: (ps) => {
+      const sem = inicio ? corpos.map((c) => c.L) : null; // claude---(teto-devolucao) o L que o solver deixou, antes das devoluções
+      devolverTudo(ps);
+      if (inicio && sem) limitarGiro(corpos, inicio, sem);
+    },
+  };
+  function devolverTudo(ps: Parameters<NonNullable<GanchosLaco['depois']>>[0]): void {
       if (conservar) { // claude---(ganho-giro) a ponta devolve como sempre; a batida só até a energia voltar à de antes do solver
         for (const p of ps) if (!p.k.b) aplicar(p);
         const antes = corpos.map((c) => c.L);
@@ -75,8 +82,7 @@ export function ganchosDeGiro(regras: RegrasArcade, corpos: readonly Corpo[] = [
         return;
       }
       for (const p of ps) aplicar(p);
-    },
-  };
+  }
 }
 
 function devolver(c: Corpo, dL: Vec3, fator: number): void {
