@@ -1,0 +1,116 @@
+<!-- claude---(calibrar-pontas) estado da trilha para retomar sem se perder; atualizar a cada etapa -->
+# calibrar-pontas: estado da trilha (05-10-2026)
+
+Ponto de partida para quem retomar esta trilha (eu numa sessão nova, o coordenador ou o dono). Os detalhes e números
+estão nos resultados de cada etapa:
+- `calibrar-pontas-resultado.md`: 1ª tentativa, **descartada pelo ruído**;
+- `calibrar-pontas-2-resultado.md`: ruído e calibrador arrumado;
+- `calibrar-pontas-3-resultado.md`: calibração da opção B;
+- `calibrar-pontas-4-resultado.md`: auto-KO e normal do choque.
+
+## Onde está
+
+- **Branch:** `trilha/calibrar-pontas`, a partir do `origin/master` d3e83b2. Não há merge nem PR. O WIP antigo de outro
+  agente que estava nesse nome foi guardado em `trilha/calibrar-pontas-wip-antigo`.
+- **Papel desta trilha** (decisão do dono): **física e pontas**. A gameplay e o Arcade ficam com a sessão "diagnóstico /
+  gameplay" (`session_015nihNcoCg9YQedAafR48QF`, branch `claude-gameplay-batalhas`, a partir do master). O dono liberou
+  a conversa direta entre as duas sessões (`send_message`) enquanto estiver fora. Ninguém mexe nos arquivos do outro.
+- **O vault** (`D:\Obsidian_claude`) não existe na nuvem. O coordenador copia este arquivo para lá quando voltar.
+
+## O que mudou (em relação ao master)
+
+1. **Física, já valendo na branch:**
+   - `fisica.arFormato` 4,5 → 1;
+   - raioGiro das 35 pontas calibrado por família de ponta. O μ não mudou.
+   - Faixas do tempo solo: borracha 20–69 s, flat de plástico 40–120 s, bola 150–250 s, stamina 250–380 s (stamina >
+     defesa, decisão do dono).
+   - 43 de 46 beys na faixa. A xf e a x-d tombam cedo e ficam fora.
+   - Replays, âncora sem manifold e catálogo regerados.
+2. **Opção nova, DESLIGADA:** `fisica.choqueNormalLimitada` + `fisica.choqueTangenteMax`. Explicação na seção abaixo.
+3. **Calibrador** (`src/tools/calibrar/`):
+   - alvos por ponta (`alvos-pontas.ts`);
+   - mediana de 10 sementes;
+   - busca por faixa no raioGiro, com passo de no máximo ×3 e partida exata;
+   - auto-KO por taxa, com tombo só acima de `GIRO_TOMBO_KO` = 20 rad/s;
+   - `npm run calibrar:ruido`;
+   - o arquivo gerado mantém as chaves de hoje.
+4. **Vermelho:** 10 testes da camada Arcade (o ar e os raioGiro mudaram).
+   - A sessão de gameplay consertou 9 na branch dela (STA relativo ao elenco e cenários com lançamento explícito).
+   - Falta "Diablo com STA no teto", que depende da estabilidade da x-d.
+
+## Por que o choque (a explicação)
+
+**O defeito.**
+- No choque bey × bey, o empurrão vai na normal da superfície no ponto de contato (`normalDoContato`, em
+  `src/sim/normal-contato.ts`).
+- A roda tem dentes, então o ponto costuma cair no **flanco inclinado** de um dente, e a normal passa longe do eixo:
+  - o empurrão ganha **braço** e funciona como alavanca;
+  - ele tira giro e põe esse giro em velocidade;
+  - tudo isso **num tick só** (0,5 ms).
+
+```
+  bate de frente (normal radial)        bate no flanco (normal inclinada)
+          → ●                                   ↘ ●
+  passa perto do eixo: afasta,           passa longe do eixo: alavanca,
+  mexe pouco no giro                     troca giro por velocidade
+```
+
+**O que isso causa** (medido pela sessão de gameplay e por mim):
+- o bey vai de 0,43 para 3,0 m/s num tick e voa 5 cm;
+- 64% da perda de giro no choque vem do braço, não do atrito;
+- 67% das batalhas têm saída da arena até 1,5 s depois do 1º choque;
+- Pegasus × Leone: 0,6 s de mediana, 98% por saída da arena.
+
+Por isso a calibração das pontas quase não mudou a duração do DUELO: o solo ficou 3× mais longo, mas a luta acaba antes
+de o giro importar.
+
+**Por que é exagero do modelo, e não física.**
+- O choque de flanco existe de verdade: é o smash.
+- Mas, na peça real, o contato dura mais e o plástico deforma; a energia não passa toda num instante com o braço
+  máximo.
+- O contato macio, que espalharia o empurrão no tempo, já foi testado pelo coordenador e não mudou o choque
+  (`data/fisica.ts`, `contatoMacio.ligado = false`).
+
+**A opção.**
+- Limita o ângulo entre a normal horizontal e a radial do bey atingido a atan(`choqueTangenteMax`), em
+  `limitarNaRadial`.
+- A vertical fica, a norma volta a 1, e a conta usa só + − × ÷ e sqrt.
+- Desligada, o spec não ganha o campo e tudo fica igual, bit a bit.
+
+**Medida:**
+
+| valor | o que acontece |
+|---|---|
+| desligado | Pegasus × Leone 0,6 s, 98% por saída; o smash existe |
+| 0,36 (≈ 20°) | quase igual ao desligado |
+| **0,18 (≈ 10°)** | Pegasus × Leone 11 s, 50% por saída; o smash fica (com giro igual, o coice é 2,3× o do giro oposto); **nenhum comportamento de fidelidade que passava quebra** |
+| 0 (radial pura) | luta bem mais longa (Libra × Leone 92 s), mas **o smash some** e quebram os comportamentos 3 e 9 |
+
+**O porém para o jogo** (medida da sessão de gameplay, na tela):
+- com 0,18 e sem golpes ativos, as saídas da arena caem de 24% para 3%, e o ataque perde a principal forma de vencer;
+- com a Investida da CPU, elas voltam a 27%.
+
+Recomendação da física: **0,18**. O jogo pode precisar de uma regra do Arcade que devolva as saídas da arena; isso é da
+sessão de gameplay.
+
+## Decisões que esperam o dono
+
+1. Ligar `fisica.choqueNormalLimitada` por padrão, e com que valor? Recomendo 0,18. Ligar muda os replays e os cenários
+   do Arcade.
+2. Abrir a trilha da **estabilidade da xf e da x-d**? Elas tombam aos 10–13 s com 30–110 rad/s, e o raioGiro não
+   resolve. Isso também resolveria o teste do Diablo.
+3. Merge: juntar com a branch da sessão de gameplay, que conserta 9 dos 10 testes do Arcade. O conflito esperado é só
+   numa linha de `src/content/parametros.ts` e no `docs/parametros.md` (gerado).
+
+## Armadilhas que já custaram tempo
+
+- **O sim solo é caótico.** 1 ulp no raioGiro troca o fim de uma semente. Meça sempre pela mediana de várias sementes
+  (10), nunca pela média de 3.
+- **Medida longa em primeiro plano é interrompida** quando chega mensagem do dono. Rode sempre em segundo plano
+  (`run_in_background`).
+- **O branch `claude` no GitHub** é velho (03-10, 10 beys, fora da história do master) e bloqueia o push de qualquer
+  branch `claude/...`. Use o master como base.
+- **`src/content/parametros.ts` e `esquemas.ts` estão com 199 linhas.** Campo novo entra numa linha que já existe, e
+  antes do comentário `//` da linha (senão o código fica comentado).
+- **Os testes de fidelidade e o `npm run calibrar` leem `data/` do disco.** Para medir variantes ao mesmo tempo, use uma
+  worktree por variante, com um tuning extra que não vai para o commit.
