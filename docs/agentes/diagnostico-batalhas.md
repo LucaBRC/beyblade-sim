@@ -4,7 +4,7 @@
 Branch `claude-gameplay-batalhas`, criada a partir do `origin/master` `d3e83b2`. Sem merge.
 
 Todas as funções novas estão atrás de opções desligadas. Com elas desligadas, o padrão do jogo, os hashes e os replays não
-mudam: `npm test` dá 1647 testes verdes. A análise anterior, por 8 perspectivas e feita sobre a base velha `claude` d6c9194,
+mudam: `npm test` dá 1658 testes verdes (07e79b8). A análise anterior, por 8 perspectivas e feita sobre a base velha `claude` d6c9194,
 está na branch `claude-diagnostico-batalhas`.
 
 ## Resumo curto
@@ -16,7 +16,9 @@ está na branch `claude-diagnostico-batalhas`.
 | 3 | **Busca pela família da ponta** (`arcade.atracao.familia`, desligado) | feito e medido: os tipos voltam a durar diferente |
 | 4 | **Replay instantâneo do golpe final** (`?golpeFinal=1`, desligado) | feito; testado no Node e no Chromium |
 | 5 | **Medida no master** (física pura, gancho da normal, tela com e sem CPU) | feita (§2) |
-| 6 | **Fim de rodada encenado** (`?fimEpico=1`, desligado; pedido seu em 05-10) | feito; conferido no Chromium (§1.4) |
+| 6 | **Fim de rodada encenado** (`?fimEpico=1`, desligado; pedido seu em 05-10) | feito; conferido no Chromium (§1.4). O texto grande ("K.O.", "SLEEP OUT") foi tirado a seu pedido |
+| 7 | **Bey que ganha giro sozinho** (Rock Leone × Storm v2, 153359) | causa achada: a devolução da ponta do Arcade com o eixo firme. Correção: `arcade.giro.teto`, desligado (§6) |
+| 8 | **De onde sai o giro e por que o eixo firme gasta** | medido (§6): 68% do giro sai nas pancadas; o eixo firme faz a borda da ponta plana escorregar |
 
 ## 1. O que foi feito
 
@@ -173,6 +175,17 @@ com nenhum valor, e o 22 ("minutos") não fecha nem com 0, porque falta reencont
    o ângulo máximo da sessão das pontas.
 6. **O ring out na tela sem golpes** cai a 3% com a correção do choque: decidir quanto ring out o jogo quer e onde ele mora
    (na física ou na camada de jogo).
+7. **Ligar `arcade.giro.teto`** (painel: "Giro nunca sobe sozinho"). Recomendo ligar sempre que a devolução da ponta valer, junto
+   com o `arcade.giro.conservar`. Sem ele, o eixo firme e a devolução da ponta criam giro.
+8. **A normal do choque, da sessão das pontas:** limitada a 0,18, ou a nova "pela força" (`fisica.choqueNormalPorForca`). É a que
+   mais ataca as batalhas curtas: a perda por pancada cai de 32–47% para 14–17% (0,18), ou para 4–10% (pela força), na física
+   pura. A fidelidade da "pela força" ainda estava rodando quando a sessão acabou.
+9. **O eixo firme no padrão (100/s) com a ponta a 0,6.** A ponta plana em pé escorrega e gasta ~20% do giro por segundo, e o
+   Arcade só devolve 40% disso. O efeito na duração das lutas padrão não foi medido. As opções: subir a devolução da ponta,
+   usar a folga do eixo firme (menos gasto, mais cambaleio) ou a opção 3 da sessão das pontas (a face da ponta apoiada com o
+   eixo firme, o quique some e o gasto cai ~1/3; ainda não existe).
+10. **Reabrir o contato macio como trilha** (proposta da sessão das pontas), para lutas de minutos depois da normal do choque.
+11. **Os seus ajustes "Ring-out muito fácil"** (firmeza 0) fazem 14 de 30 lutas acabarem em ring-out, mesmo com a Maratona.
 
 ## 4. Combinado com a sessão das pontas (session_01RafStBJEZvqP9fz85haAMc)
 
@@ -192,11 +205,32 @@ Ninguém mexe nos arquivos do outro.
 - o estado dos 10 testes;
 - os números do master;
 - uma pergunta sobre a regra de auto-KO. A resposta foi: tombo com |giro| > 4 × GIRO_MINIMO (20 rad/s) é nocaute. Ela está
-  aplicada no anúncio ("K.O.!" × "SLEEP OUT!"), com a constante copiada até o merge;
+  aplicada no anúncio ("K.O.!" × "SLEEP OUT!"), com a constante copiada até o merge. O anúncio em texto saiu da tela depois,
+  a seu pedido;
 - os números da tela com a opção da normal dela (acima);
 - o pedido do nome da opção da normal, quando ela existir, para eu medir a tela com ela.
 
+**Combinado em 05-10 (tarde):**
+- ganho de giro: ela confirmou que, na física pura, a energia não sobe (o maior salto foi 1e-6 relativo); a causa é do Arcade
+  e fica comigo (`arcade.giro.teto`);
+- o eixo firme: o modelo da ponta plana (Johnson) está certo, e mexer nele mudaria a flor e a calibração. Quem cobre o gasto é o
+  Arcade. Ela oferece a opção 3 (a face apoiada com o eixo firme), se você quiser;
+- os arquivos calibrados: só `data/tuning/calibracao.ts` (752e565). O teste local com as opções dela está em
+  `docs/agentes/nuvem/teste-local-fisica.md` (ffb4e63, na branch dela), com dois arquivos `zz-…` que não vão para commit.
+
+**A sessão de revisão total** (session_01J8sNrFXT8dQ6yTtCTjh3oJ, branch `revisao/total`) perguntou e eu respondi:
+- o padrão do Arcade na tela;
+- o script mais fiel à tela (`tela.ts`) e o que ele não reproduz;
+- o que medi da energia das regras;
+- o caso tela × Node que não fechou (§5).
+
 ## 5. O que não verifiquei
+
+- **A rodada 153359 do dono não se reproduz em Node.** Na tela, ela durou pelo menos 28 s. Em Node, com os ajustes copiados das
+  capturas, acabou em ring-out em 0,5–1,3 s. Os suspeitos são o que o script não reproduz: os valores do painel não salvos
+  (como o rpm do lançador), o ajuste de atributos da seleção, o perfil ativo e o modo K.
+- O efeito do eixo firme a 100/s na duração das lutas padrão.
+
 
 - **O replay do golpe final a olho.** No Chromium headless a tela roda sem erro com e sem a opção, e o mecanismo tem teste
   (`tests/tools/golpe-final.test.ts`). Não consegui ler o anúncio do fim para capturar o quadro do replay.
@@ -252,6 +286,23 @@ perda cai para 14–17%; com ela em 0, para 6–7%. Fora do choque, a ponta e o 
 vale de 10 a 60 s de giro na ponta. Por isso as peças pesam pouco: elas mexem no gasto contínuo, e a luta se decide nas primeiras
 pancadas. A proposta dela é reabrir o contato macio como trilha (depois da normal a 0,18); a decisão é do dono.
 
+## Para testar no seu PC (sem merge no master)
+
+```
+git fetch origin
+git checkout -b teste-local origin/claude-gameplay-batalhas   # ou: git checkout teste-local && git merge origin/claude-gameplay-batalhas
+git merge origin/trilha/calibrar-pontas
+```
+
+- **Os conflitos e a resolução:**
+  - em `src/content/parametros.ts`, a 1ª linha do `UNIDADES` fica com a dela e a 2ª com a minha;
+  - em `docs/parametros.md`, rode `git checkout --theirs docs/parametros.md` e depois `npm run catalogo`.
+- **Para rodar:** `npm ci` e `npm run dev`. A batalha fica em `/src/tools/visao/`.
+- **As opções dela:** os arquivos `data/tuning/zz-….ts` de `docs/agentes/nuvem/teste-local-fisica.md`. Não faça commit
+  deles.
+- **As minhas:** no painel (J), "Giro nunca sobe sozinho", "Giro conservado na batida" e as outras; e na URL, `?epico=1`,
+  `?fimEpico=1` e `?golpeFinal=1`.
+
 ## Como reproduzir
 
 ```
@@ -260,6 +311,10 @@ DIAG_PHI=0 node src/tools/diag/diagnostico-batalhas/medir.ts pura <fatia> <fatia
 node src/tools/diag/diagnostico-batalhas/tela.ts <tela|tela-cpu> <fatia> <fatias> <saida.jsonl> --teto 120 [--tuning '{"arcade.atracao.familia":1}' --nome rótulo]
 node src/tools/diag/diagnostico-batalhas/resumo.ts <*.jsonl>    # as tabelas
 node src/tools/diag/diagnostico-batalhas/partida.ts <*.jsonl>   # partida a 3 pontos
+node src/tools/diag/diagnostico-batalhas/ganho-ponta.ts busca --sementes 1-16 --tuning '<ajustes>'           # ganho de |L| em 1 s
+node src/tools/diag/diagnostico-batalhas/ganho-ponta.ts troca --s 8 --t0 22.6 --t1 23.6 --tuning '<ajustes>'  # uma regra por vez
+node src/tools/diag/diagnostico-batalhas/eixo-firme.ts [--folga 2] --ks 0,31,100 --tuning '<ajustes>'          # gasto do eixo firme
+node src/tools/diag/diagnostico-batalhas/orcamento-giro.ts 0 1 --beys a,b,c --sementes 1,2 --teto 120 [--tuning '{}']  # pancada × parado
 ```
 
 Com 4 fatias em paralelo, cada linha da tabela leva de 2 a 6 min nesta máquina (4 núcleos).
