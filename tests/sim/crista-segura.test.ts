@@ -35,11 +35,20 @@ function atravessar(vx: number): Corpo {
 }
 
 describe('crista que segura (fisica.cristaSegura)', () => {
-  it('devagar (v < vPassa), no chão ou no ar: para antes do pico, sem voltar (só tira velocidade)', () => {
+  it('devagar e reto para fora (v < vPassa): volta da crista com a mesma rapidez (reflete)', () => {
     const c = atravessar(0.45);
-    expect(c.v.x).toBeLessThanOrEqual(0);
-    expect(c.v.x).toBeGreaterThan(-1e-9);
+    expect(c.v.x).toBeCloseTo(-0.45, 12);
     expect(c.p.x).toBeLessThan(0.125);
+  });
+
+  it('devagar e de lado: a crista desvia para a tangente sem tirar rapidez, e o bey não passa do pico', () => {
+    const c = corpo(0.1225, 0.4, 0.8), v0 = Math.hypot(0.4, 0.8);
+    for (let i = 0; i < 400; i++) {
+      segurarNaCrista([c], CRISTA, new Map(), DT);
+      expect(Math.hypot(c.v.x, c.v.z)).toBeCloseTo(v0, 12);
+      c.p = { x: c.p.x + c.v.x * DT, y: 0, z: c.p.z + c.v.z * DT };
+      expect(Math.hypot(c.p.x, c.p.z)).toBeLessThan(0.125);
+    }
   });
 
   it('rápido (v ≥ vPassa, o golpe): passa sem perder nada', () => {
@@ -53,11 +62,14 @@ describe('crista que segura (fisica.cristaSegura)', () => {
     expect([dentro.v.x, antes.v.x, depois.v.x]).toEqual([-0.3, 0.3, 0.3]);
   });
 
-  it('só a parte radial: a tangencial fica (é a parede de quem corre colado na crista)', () => {
+  it('o que sai da radial entra na tangencial: |v| igual, o giro (L) intocado', () => {
     const c = corpo(0.124, 0.3, 1.1);
+    c.L = { x: 0, y: 7, z: 0 };
     segurarNaCrista([c], CRISTA, new Map(), DT);
-    expect(c.v.z).toBe(1.1);
     expect(c.v.x).toBeLessThan(0.3);
+    expect(c.v.z).toBeGreaterThan(1.1);
+    expect(Math.hypot(c.v.x, c.v.z)).toBeCloseTo(Math.hypot(0.3, 1.1), 12);
+    expect(c.L).toEqual({ x: 0, y: 7, z: 0 });
   });
 
   it('quem corre colado na crista a 1,3 m/s não deriva para fora (a parede dá a curva)', () => {
