@@ -127,3 +127,4 @@ Notas:
 - Sondas (scripts temporários com `executarTarefa` pelo pool, apagados): raioGiro mín/máx, 9 beys × 2 × 5 sementes,
   `user 11m10s`; ar 1 × 4,5, 3 beys × 2 × 3 sementes, `user 5m31s`.
 - Total de CPU desta etapa: ~45 min.
+- `npm run portao` (`9b3cee1`): **VERDE**: tsc ok, vitest 250 arquivos e 1652 testes ok, vazão 10 533 ticks/s.
