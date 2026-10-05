@@ -107,11 +107,14 @@ sessão de gameplay.
   pé apoiado na roda.
 - Os 2,12 mm da crista não seguram: muitos cruzam com a ponta fora do chão. A saída por golpe cruza **no ar** a
   0,5–3 m/s; a saída sozinho, a 0,1–0,4 m/s, apoiado. Daí a regra: frear só quem está apoiado e devagar.
-- 3 versões (detalhe no resultado 5). A do commit: na subida de dentro (2,5 mm), quem chega abaixo de vPassa (no chão ou
+- 4 versões (detalhe no resultado 5). A do commit (4ª, pedido do dono: "não pode perder momentum nem giro") **guia**: o
+  que sai da radial entra na tangencial (|v| igual) e o giro não é tocado. Antes disso: na subida de dentro (2,5 mm), quem chega abaixo de vPassa (no chão ou
   no ar) para antes do pico, e a parede dá a curva de quem corre colado. Quem chega com vPassa ou mais passa sem perder.
 - **Com 0,6:**
   - solo: auto-KO de 0/10 nos 5 beys baixos;
-  - duelos: as saídas por golpe ficam em 44 de 60 (eram 47), e o auto-KO vai de 3 para 0;
+  - duelos (4ª versão): as saídas por golpe ficam em 46 de 60 (eram 47), e o auto-KO vai de 3 para 0;
+  - fidelidade: os mesmos 5/16. Nos duelos Pegasus × L-Drago da fidelidade, as saídas caem de 19 para 9 (a LF corre
+    colada na crista);
   - o tempo solo da xf, da x-d e da wf sobe para 123–244 s. Ligar pede recalibrar o raioGiro delas.
 
 ## Decisões que esperam o dono

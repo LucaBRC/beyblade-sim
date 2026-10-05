@@ -228,10 +228,34 @@ Leitura:
 Leitura:
 - Guiar em vez de frear devolve as saídas por golpe a 46 de 60 (quase as 47 de sem a crista).
 - O auto-KO continua em 0, e os beys baixos duram um pouco mais (não perdem rapidez na crista).
-- Ligar continua pedindo recalibrar o raioGiro do flat de plástico. A sonda da 3ª versão mostrou que cabe; a da 4ª
-  deve dar um pouco mais longo, e a calibração acha o valor.
+- Ligar continua pedindo recalibrar o raioGiro do flat de plástico. A sonda refeita com a 4ª versão (5 sementes) mostra
+  que cabe na faixa de 40–120 s, sem auto-KO:
+  - com 0,5 mm: Mercury 77 s, Omega 83 s, Diablo 92 s, Wing 82 s;
+  - com 0,25–0,35 mm: 107–135 s.
 
-FIDELIDADE_4
+**Fidelidade** (os 16 comportamentos; `vite.fidelidade.config.ts`, worktree com o tuning extra `zz-crista.ts`, que
+não foi commitado):
+- **Desligada:** 5 ok e 11 falham. **Crista 0,6 (4ª versão):** os **mesmos** 5 ok e as mesmas 11 falhas (1, 2, 5, 7, 11,
+  12, 15, 16, 18, 22, 23).
+- Nenhum comportamento que passava quebra.
+
+| número | desligada | crista 0,6 |
+|---|---|---|
+| [3] coice com giro igual / oposto | 2,154 / 0,331 m/s | 2,178 / 0,345 m/s |
+| [22] mediana Pegasus × L-Drago; Libra × Leone | 29,0 s; 15,4 s | 29,7 s; 16,9 s |
+| [23] vitórias Pegasus × L-Drago | 95% × 5% | 97% × 3% |
+| [21] 50 duelos Pegasus × L-Drago: saídas / paradas | 19 / 30 | **9 / 40** |
+| [9] saídas da arena, lançamento normal / sliding / fraco | 43% / 40% / 7% | **20% / 57% / 13%** |
+| [11] raio médio da LF (L-Drago) de 1 a 10 s | 135 mm | 122 mm (corre colado na crista) |
+
+**Ponto de atenção:** nos duelos Pegasus × L-Drago LF da fidelidade, as saídas da arena caem pela metade (19 → 9; 43%
+→ 20% no lançamento normal). A LF corria por fora da crista (raio médio de 135 mm) e agora corre colada nela (122 mm).
+- Não separei quantas das 19 eram auto-KO da L-Drago. Na 3ª etapa, uma semente já saía sozinha aos 3,9 s.
+- Nos 60 duelos da bancada, as saídas por golpe quase não mudam (47 → 46).
+- Se o dono quiser mais saídas, o limiar `cristaSeguraVelocidade` desce até 0,2 m/s, e a crista passa a segurar menos.
+
+**Bench** (3ª versão, a que freava; a 4ª não foi refeita): Libra × Leone, Libra 80% (desligada: 70%); Pegasus × Leone,
+Pegasus 70% (58%), 92% por saída.
 
 ## Decisões do dono
 
