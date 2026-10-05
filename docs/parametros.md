@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **755** parâmetros (beys 429, materiais 30, estadio 117, fisica 6, regras 3, vfx 9, arcade 161).
+Total: **756** parâmetros (beys 429, materiais 30, estadio 117, fisica 6, regras 3, vfx 9, arcade 162).
 
 ## Beys e peças
 
@@ -665,6 +665,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.atributos.baseStaminaAtk` | 0.95 | – | — | [0.95, 0.95] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
 | `arcade.atributos.baseStaminaDef` | 0.9 | – | — | [0.9, 0.9] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
 | `arcade.atributos.baseStaminaSta` | 1.3 | – | — | [1.3, 1.3] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
+| `arcade.atributos.coice` | 0 | – | — | [0, 2] | design: v3: intensidade do empurrão por ATK/DEF (ρ = 2·ATK/(ATK+DEF) em 1 + k·(ρ − 1)); 0 = desligado, só o empurrão físico | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.defBase` | 0.75 | – | — | [0.6, 1] | design: arcade: DEF bruto que vira o piso | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.defTopo` | 1.6 | – | — | [1.2, 2] | design: arcade: DEF bruto que vira o teto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.empurraoTipo` | 0.2 | – | — | [0, 0.3] | design: arcade: o tipo oficial (Beywiki) soma isto no atributo dele (equilíbrio: um terço em cada) | `data/arcade.ts` | sim, com tuning |
@@ -813,7 +814,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (291).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (292).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -963,6 +964,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.atributos.baseStaminaAtk` | 0.95 | – | — | [0.95, 0.95] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
 | `arcade.atributos.baseStaminaDef` | 0.9 | – | — | [0.9, 0.9] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
 | `arcade.atributos.baseStaminaSta` | 1.3 | – | — | [1.3, 1.3] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
+| `arcade.atributos.coice` | 0 | – | — | [0, 2] | design: v3: intensidade do empurrão por ATK/DEF (ρ = 2·ATK/(ATK+DEF) em 1 + k·(ρ − 1)); 0 = desligado, só o empurrão físico | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.defBase` | 0.75 | – | — | [0.6, 1] | design: arcade: DEF bruto que vira o piso | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.defTopo` | 1.6 | – | — | [1.2, 2] | design: arcade: DEF bruto que vira o teto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.empurraoTipo` | 0.2 | – | — | [0, 0.3] | design: arcade: o tipo oficial (Beywiki) soma isto no atributo dele (equilíbrio: um terço em cada) | `data/arcade.ts` | sim, com tuning |

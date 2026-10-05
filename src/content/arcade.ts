@@ -63,7 +63,7 @@ export interface Arcade {
 export const CAMPOS_ATRIBUTOS = ['pisoAtributo', 'tetoAtributo', 'empurraoTipo', 'limiteMin', 'limiteMax', 'atkBase', 'atkTopo', 'defBase', 'defTopo',
   'staBase', 'staTopo', 'pesoSmash', 'pesoRedonda', 'pesoForma', 'pesoBorracha',
   // claude---(atributos-tipo) fórmula por tipo: toggle, amplitude, faixa, base por tipo (12) e âncoras congeladas (6)
-  'modelo', 'notaK', 'formulaTipo', 'amplitude', 'presaMin', 'presaMax', // claude---(atributos-v3)
+  'modelo', 'notaK', 'coice' /* claude---(coice-v3) */, 'formulaTipo', 'amplitude', 'presaMin', 'presaMax', // claude---(atributos-v3)
   'baseAtaqueAtk', 'baseAtaqueDef', 'baseAtaqueSta', 'baseDefesaAtk', 'baseDefesaDef', 'baseDefesaSta',
   'baseStaminaAtk', 'baseStaminaDef', 'baseStaminaSta', 'baseEquilibrioAtk', 'baseEquilibrioDef', 'baseEquilibrioSta',
   'medianaAtk', 'escalaAtk', 'medianaDef', 'escalaDef', 'medianaSta', 'escalaSta'] as const;
