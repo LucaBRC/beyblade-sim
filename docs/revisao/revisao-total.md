@@ -23,7 +23,7 @@ Branch `revisao/total`, commit auditado `fa20f8c`: a junção de `claude-gamepla
 - vitest: 2 falhas, 1692 passam, 958 pulados.
 - Vazão: 9 618 ticks/s, abaixo do piso de 10 000, com a máquina carregada (só aviso).
 
-Detalhes em §2.6.
+Detalhes em §2.7.
 
 ---
 
@@ -49,6 +49,8 @@ Os achados mais graves, em linguagem simples:
      - L-Drago: 75 s → 46 s.
    - Stamina passa a durar só 1,2× o ataque, contra 4,6× na bancada.
    - **Impacto:** a identidade dos tipos, que a calibração construiu, se desfaz no jogo de verdade.
+   - **Causa:** a âncora de "vida" do Arcade (`data/arcade.ts`) ficou congelada de antes da calibração e escala o ar
+     0,85–4,1× (§3, G2).
 3. **A batalha da tela não pode ser reproduzida nem verificada.** [reproduzido]
    - O replay não guarda a mesa (pós-rodada), o preset, o ajuste de atributos, o painel F nem os sliders ao vivo. E nada
      grava replay a partir da tela.
@@ -84,7 +86,14 @@ Os achados mais graves, em linguagem simples:
    - Sem `arcade.giro.teto`, o Storm parado ainda ganha giro sozinho: +0,47% em 1 s.
    - O teste exige "> 2%" e por isso falha. Ele testava o tamanho do bug numa trajetória caótica, e não a regra.
 
-(A seção do Arcade e do game design está em §3.)
+10. **No jogo padrão, ATK e DEF não decidem nada, e a defesa vence todo mundo.**
+    - Com ATK = DEF = 1 para todos, a tabela de vitórias por tipo não muda: ataque > stamina fica em 70% e defesa > ataque
+      fica em 79%.
+    - O triângulo não fecha: stamina > defesa em só 13%. Kreis Cygnus fica em 62-7 e Flame Sagittario em 12-58.
+    - A causa principal (§3, G2) é uma referência de "vida" congelada de antes da calibração das pontas. Ela faz a perda da
+      ponta saturar e o ar do Arcade ficar 0,85–4,1× mais forte, em vez de 0,6×. É o mesmo mecanismo do item 2.
+    - O vencedor de cada semente é quase sorteio: mudar a atração em 0,5% troca o vencedor em 22 de 60 rodadas. Balanço
+      tirado de 1 a 3 sementes por par não vale.
 
 ---
 
@@ -471,7 +480,11 @@ fidelidade sem deixar marca no hash. A política "regra de jogo só na batalha" 
   - 110 só usados por testes;
   - 65 de 160 scripts de diagnóstico soltos no `package.json`.
 
-### 2.5 Hipóteses (sem prova)
+### 2.5 Arcade e game design
+
+Está em §3, depois desta lista, por ser mais longo.
+
+### 2.6 Hipóteses (sem prova)
 
 - Mesmo convergido, o quique de Newton numa velocidade normal dominada pelo giro tira ~22% do giro a 1 m/s. Não
   comparei com nenhuma medida real de bey.
@@ -480,7 +493,7 @@ fidelidade sem deixar marca no hash. A política "regra de jogo só na batalha" 
 - A divergência tela × Node do caso do dono (semente 153359) vem dos estados fora do replay (D1). Não isolei qual.
 - O balanço do Arcade (dano 500, teto 0,2) foi medido com o ar antigo (4,5) e não foi refeito depois da junção.
 
-### 2.6 O portão nesta junção
+### 2.7 O portão nesta junção
 
 `npm run portao` em `fa20f8c`: **vermelho**.
 
@@ -496,3 +509,155 @@ fidelidade sem deixar marca no hash. A política "regra de jogo só na batalha" 
 3. Os 958 pulados são todos de `tests/pipeline/*`, que precisam do acervo de malhas (só existe no PC do dono). Na nuvem,
    nenhum portão confere que `data/*.gerado.ts` bate com as malhas. Isso é aceitável, mas o portão verde da nuvem não
    cobre o pipeline.
+
+---
+
+## 3. Arcade e game design
+
+**Base.** Preset padrão da tela: `data/tuning/arcade.ts` sem preset, atributos v3, golpes desligados.
+- As rodadas rodam com `novaRodada` + `avancar` de `src/tools/visao/batalha.ts`, por uma cópia instrumentada do `passo()`
+  cujo `hashMundo` bate bit a bit com o original.
+- São 280 rodadas: 8 beys (2 por tipo) × os dois lados × 5 sementes.
+- As variantes rodam com os 4 beys de referência, 60 rodadas cada.
+
+#### G1. CRÍTICO: no padrão (v3), ATK e DEF não decidem nada, e a aceitação do dono só passa no modelo 0
+
+- `tests/sim/arcade-jogo.test.ts:15` ("o Libra perde ≥ 2× o giro do Pegasus no mesmo choque") fixa o **modelo 0**.
+  No v3, o padrão da tela, a razão fica em 0,96–1,07×.
+- Nas batalhas, a perda do defensor dividida pela do Storm tem mediana 1,00 contra stamina e 0,89 contra defesa. Nenhuma
+  das 60 rodadas chega a 2×.
+- Com ATK = DEF = 1 para todos, a tabela de vitórias por tipo fica igual (ataque > stamina 70% → 70%; defesa > ataque
+  79% → 80%; Kreis Cygnus 62-7 → 62-8).
+- 12 arquivos de teste do Arcade fixam o modelo 0. O v3 só tem testes de contrato. Por isso G1 e G2 passam no `npm test`.
+
+**Proposta.**
+- Os testes de aceitação do Arcade rodam no modelo padrão.
+- Decidir se o v3 deve fazer ATK/DEF pesar no choque. Se não, os atributos são só cosméticos e a ficha da seleção mente.
+
+#### G2. CRÍTICO: a perda passiva usa uma referência congelada de antes da calibração das pontas
+
+**Onde.**
+- `src/content/atributos-status.ts:47`: `pas = vida / ancora.sta.mediana / STA`.
+- `data/arcade.ts:175`: `medianaSta` = 33,07 s, "catálogo de 46 beys, 04-10-2026".
+
+**Mecanismo.**
+- Depois da calibração (ar 4,5 → 1), a vida bruta do elenco foi para 45–200 s (mediana ~121 s), e `pas` vai a 1,4–6,8.
+- Ponta: `src/sim/arcade-contatos.ts:51` faz `min(1, giroPonta · pas · ...)`. Em 44 de 46 beys o fator **satura em 1**:
+  - `giro.ponta = 0,6` e o STA não agem;
+  - a devolução da ponta mede 0,0% nas 280 rodadas;
+  - o Desvio (`giroPonta` 0,5) satura do mesmo jeito.
+- Ar: `src/content/compilar-arcade.ts:137` multiplica o `ar.c` por `escalaAr · pas` **sem teto**. O arrasto vai a
+  0,85–4,1× a física, em vez dos 0,6× pretendidos.
+- Giro aos 20 s, sozinho no estádio (rad/s):
+
+| bey | física pura | tela |
+|---|---|---|
+| Libra | 472 | 408 |
+| Leone | 455 | 389 |
+| Dark Wolf | 475 | 397 |
+| Storm | 221 | 312 |
+
+- O botão "STA" faz o contrário do nome: quem tem mais vida bruta ganha mais arrasto.
+
+**Por que é crítico.**
+- Explica a inversão de M1: a tela desfaz a calibração.
+- O `docs/agentes/diagnostico-batalhas.md` diz que o v3 não usa a vida, o que é falso.
+- O bug conhecido da devolução da ponta (o giro que sobe) está só **mascarado** pela saturação. Ele volta quando a
+  referência for corrigida.
+- É o mesmo tipo de defeito que A6 (`medianaSta` do modelo 0): âncoras "congeladas" em `data/arcade.ts` sem teste que
+  falhe quando a física muda.
+
+**Proposta.**
+- Recalcular as âncoras a partir do elenco, na compilação, ou ter um teste que confere a âncora contra a mediana atual.
+- Pôr um teto em `pas` no ar.
+- Depois disso, ligar `arcade.giro.teto`, senão o ganho de giro volta.
+
+#### G3. ALTO: o vencedor de cada semente é caótico
+
+- Mudar a atração em 0,5% (0,02 → 0,0201 N) mantém o mesmo vencedor em só 38 de 60 rodadas.
+- Tirar uma regra inteira dá números parecidos: amortecimento 35/60, atributos 38/60, atração 36/60, devolução 39/60.
+- Toda conclusão de balanço tirada de 1 a 3 sementes por par (as tabelas de `docs/agentes/nuvem/*-resultado.md`, os
+  "3 × 0" da série) é ruído. Balanço se mede por taxa, com dezenas de sementes e IC.
+
+#### G4. ALTO: o triângulo não fecha, e a defesa domina
+
+- Ataque > stamina 70%, defesa > ataque 79%, mas **stamina > defesa só 13%**.
+- Por bey: Kreis Cygnus 62-7, Flame Sagittario 12-58.
+- Stamina × stamina dura 75 s de mediana, e todas as 10 rodadas passam de 60 s (um empate arrastado).
+- Nem ATK = DEF = 1 nem a perda passiva sem o fator recuperam o stamina.
+- Hipótese: a dominância vem da massa e da ponta da defesa, ou do eixo firme (G6) derrubando o stamina (a Libra tomba
+  10 de 10 na tela, M1). Não foi separado.
+
+#### G5. ALTO: a devolução e o dano se anulam
+
+A devolução da pancada repõe 42% da perda física do choque, e o dano extra tira mais 36%: o líquido fica em **94% da
+física**. Duas regras com nomes opostos, uma em cima da outra, e o jogo continua quase na física, que tem o choque inflado
+de F1.
+
+**Proposta.** Uma regra só para o custo do choque, como pedia a §2 do `gameplay-v2-design.md` ("uma definição só"),
+medida depois de F1.
+
+#### G6. ALTO: o eixo firme (`alinhar`) decide como a rodada acaba e enche a barra de HP
+
+`src/sim/arcade-estabilidade.ts:77`.
+
+| fim | com | sem |
+|---|---|---|
+| tombou | 72% | 32% |
+| sem giro | 10% | 57% |
+
+- O eixo firme soma +3,8% do giro de lançamento por bey e por rodada, sem energia nova (ela até cai). O giro em torno do
+  eixo sobe porque o eixo vai para o L, e a **barra de HP sobe sozinha**.
+- Junto com o "gasta ~5× mais giro na ponta" (já sabido): o eixo firme é hoje a regra que mais define o jogo, e entrou
+  para resolver o cambaleio visual.
+
+**Proposta.** Medir a rodada sem ele, e com a correção de F1 e F2 (o cambaleio pode vir em parte dos choques fantasma e
+do Baumgarte). A firmeza (`firmar`) é inofensiva em energia (0,0000 J).
+
+#### G7. MÉDIO: a rodada acaba por desgaste e o fim é pouco legível
+
+- Duração: p50 12,6 s (p25–p75 8,2–28,3); 10% antes de 5 s. A meta da gameplay-v2 é ~25 s.
+- Fins: tombou 66%, sem giro 18%, saiu 16%.
+- Giro no fim: vencedor com 16%, perdedor com 6%.
+- Auto-KO (perdedor sem contato há mais de 1 s): 14%.
+- O lado da arena não pesa (129 × 149, sem significância).
+- Com a CPU usando a Investida: mediana de 4,5 s, 58% antes de 5 s e 63% de ring out. Uma rodada de 4 s é curta demais
+  para um jogo de luta.
+
+#### G8. MÉDIO: toggles que não fazem nada no padrão
+
+- No v3: `status.modelo`, `staRelativa` e `formulaTipo` só mudam o hash.
+- O triângulo ligado no modelo 0 não muda nada (a perda do Libra fica 62,54 → 62,54). Ele só lê a velocidade de antes do
+  choque com v3 ou com golpe aberto.
+- `giro.teto` hoje não tem efeito, porque a ponta satura (G2).
+
+#### G9. BAIXO (opções desligadas, para quando forem ligadas)
+
+- O Especial não gasta a barra e pode ser encadeado com a Investida.
+- O Coice multiplica todo o Δv do tick, inclusive parede e chão: acima de 1 cria energia, e o Bloqueio quebra a
+  conservação do momento.
+- A teleguiada, o toque e o Inclinar dão velocidade sem custo de giro.
+- No relógio, a folga de 3% do desempate é menor que o giro somado pelo eixo firme (G6). Um tempo abaixo de 0,2 s dá
+  empate sempre.
+- A atração não cria energia relevante (0,0013 J por bey por rodada), mas dá o ritmo: sem ela, a mediana vai a 20 s e o
+  p75 a 61 s.
+
+#### Conferido e correto
+
+- Placar: dois eliminados no mesmo tick dão empate (2 de 280), e quem sai sozinho perde.
+- Custos de giro dos golpes: a Investida custa 1% e o Bloqueio 4%; o Desvio tem custo 0 de propósito.
+
+---
+
+## 4. Ordem sugerida de conserto
+
+1. **F1** (choque especulativo), atrás de opção, com um portão de convergência em dt. Medir de novo a perda por choque,
+   a fidelidade e a tela.
+2. **G2** (âncoras do Arcade) e **M1** (calibração × tela): decidir se o Arcade mexe na perda passiva. Se mexer, a
+   calibração roda com ele.
+3. **D1** (replay da tela) e **D2** (hash dos golpes), antes de ligar qualquer golpe.
+4. **F2** (Baumgarte no chão), depois **F3** (normal da grade).
+5. Rever as opções em cima do choque (`choqueNormalLimitada`, `choqueNormalPorForca`, dano, devolução, eixo firme) com F1
+   já corrigido. Várias devem sobrar.
+6. Testes: aceitação do Arcade no modelo padrão, fidelidade sem tautologias, trava cobrindo a bancada, replays por
+   família de ponta até o fim de vida.
