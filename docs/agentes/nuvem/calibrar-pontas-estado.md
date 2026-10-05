@@ -72,8 +72,10 @@ de o giro importar.
 - O choque de flanco existe de verdade: é o smash.
 - Mas, na peça real, o contato dura mais e o plástico deforma; a energia não passa toda num instante com o braço
   máximo.
-- O contato macio, que espalharia o empurrão no tempo, já foi testado pelo coordenador e não mudou o choque
-  (`data/fisica.ts`, `contatoMacio.ligado = false`).
+- O contato macio, que espalharia o empurrão no tempo, foi "testado" pelo coordenador e não mudou o choque
+  (`data/fisica.ts`, `contatoMacio.ligado = false`). **Correção de 05-10 (revisão total):** pelo plano f2b-ligar, o
+  especulativo rígido segura antes de a mola agir. Esse teste mediu o especulativo, não a maciez, e **não prova** que o
+  contato macio não resolveria o choque. Continua não testado de fato.
 
 **A opção.**
 - Limita o ângulo entre a normal horizontal e a radial do bey atingido a atan(`choqueTangenteMax`), em
