@@ -1,0 +1,155 @@
+<!-- claude---(diagnostico-batalhas) -->
+# Gameplay das batalhas no master: o que foi feito, números e decisões (05-10-2026)
+
+Branch `claude-gameplay-batalhas`, criada a partir do `origin/master` `d3e83b2`. Sem merge.
+
+Todas as funções novas estão atrás de opções desligadas. Com elas desligadas, o padrão do jogo, os hashes e os replays não
+mudam: `npm test` dá 1647 testes verdes. A análise anterior, por 8 perspectivas e feita sobre a base velha `claude` d6c9194,
+está na branch `claude-diagnostico-batalhas`.
+
+## Resumo curto
+
+| | O que | Estado |
+|---|---|---|
+| 1 | **Os 10 testes vermelhos do Arcade** na branch `trilha/calibrar-pontas` (126e44f) | **9 de 10 resolvidos**, sem afrouxar nenhum limite. Testados no master e num merge local com a branch dela (sem push). O que sobra é decisão sua (§3) |
+| 2 | **STA relativo ao elenco** (`arcade.atributos.staRelativa`, desligado) | feito; os testes do modelo 0 o ligam |
+| 3 | **Busca pela família da ponta** (`arcade.atracao.familia`, desligado) | feito e medido: os tipos voltam a durar diferente |
+| 4 | **Replay instantâneo do golpe final** (`?golpeFinal=1`, desligado) | feito; testado no Node e no Chromium |
+| 5 | **Medida no master** (física pura, gancho da normal, tela com e sem CPU) | feita (§2) |
+
+## 1. O que foi feito
+
+### 1.1 Os 10 testes do Arcade (os que a calibração das pontas quebra)
+
+| Teste | Causa | Correção |
+|---|---|---|
+| `atributos-arcade` (3 testes), `selecao-atributos` ("Libra com STA o maior") | o STA do modelo 0 é a vida absoluta em s. Com o ar 1, a vida do elenco foi de 25–46 s para 45–200 s, e todos saturavam no teto | STA relativo ao elenco, (vida − mediana)/(IQR/1,349) levado à âncora congelada. O teste do modelo 0 o liga |
+| `arcade-parede` (semente 973229) | o desconto da parede é o da ponta, e passa pelo STA (`perdaPassiva`). Com o STA no teto, o fator virava 1 e a regra não devolvia nada. Além disso, a semente sozinha era frágil | STA relativo, e o L-Drago lançado a 1 m/s contra a parede em 4 ângulos (mediana). O limite continua 100 rpm. Mediana medida: master 840 rpm, branch dela 568 rpm |
+| `arcade-estabilidade` (firmeza aos 1 s) | com a perturbação da semente 1, o L-Drago ficava a 3,0°, e a pré-condição de > 4° caía | lançamento explícito `inclinado`: a física fica em 16–19° nas duas bases, e a firmeza sempre reduz |
+| `arcade-amortecimento` (desvio eixo × L) | o duelo é caótico: a semente 2 dava 1,35° sem a regra (pede > 1,5°) | lançamento explícito em 4 fases da roda, com a mediana. Limites iguais. Medido: master 3,10 / 0,11 / 0,60°; branch dela 3,13 / 0,09 / 0,70° |
+| `arcade.test` (força do choque, ×2) | com a semente 1, o 1º choque saía abaixo do teto | choque frontal explícito (a 5 cm do centro, 1 m/s): pede 0,12 N·s contra o teto de 0,015. Com 20 N, o Δv cai de 3,4 para 0,28 m/s |
+| `investida-vivo` | a rodada da semente 11 acabava no tick 1120, antes do pedido do golpe (2500) | lançamento lento explícito (0,3 m/s): a rodada segue viva nas duas bases |
+
+### 1.2 Busca pela família da ponta
+
+Com o ímã entre os beys igual nos dois lados (0,02 N, o de hoje), **todos os pares de tipo duram ~10 s na tela**.
+
+Com `arcade.atracao.familia = 1`, cada bey vai ao outro com o peso da forma da ponta:
+- borracha e flat: 1;
+- bola e afiada: 0,25.
+
+Implementação:
+- os pesos estão em `src/content/busca-familia.ts`;
+- `RegrasArcade.buscaPorCorpo` é opcional: ausente, a conta é a de antes, bit a bit; presente, entra no hash com o marcador −17.
+
+### 1.3 Replay do golpe final
+
+Na tela, o fim vem 0,2 s depois do último golpe, e a câmera lenta do fim começava no tombo. O golpe que decidiu passava em
+velocidade normal.
+
+Com `?golpeFinal=1`, quando o render chega ao fim:
+1. ele volta até 0,15 s antes do choque mais forte do último 1,2 s;
+2. repassa o trecho na câmera lenta que já existia, com as faíscas de novo.
+
+Só o desenho muda: o sim não é tocado. O hitstop continua desligado, como você pediu em 03-10.
+
+Escolhi o choque mais forte, e não o último, porque em 65 de 135 rodadas o golpe final é um toque fraco num bey que já está a
+~5% do giro.
+
+## 2. Números (master d3e83b2; 10 beys, 45 pares × 3 sementes = 135 por linha)
+
+| Variante | Mediana (p25–p75) | Ring out até 1,5 s do 1º choque | Golpes / por s | Perto | Fim mais comum |
+|---|---|---|---|---|---|
+| física pura | 2,9 s (1,6–9,9) | 67% | 1 / 0,42 | 4% | saída 77% |
+| física pura + gancho φ = 0 (só em memória) | 21,6 s (11,6–39,7) | 13% | 7 / 0,43 | 11% | sem giro 68% |
+| **tela hoje** (preset Arcade) | 10,1 s (6,4–17,9) | 10% | 10 / 0,99 | 8% | **tombou 61%** |
+| tela + busca por família | 13,5 s (7,2–31,5) | 9% | 8 / 0,77 | 7% | tombou 61% |
+| tela com CPU e Investida | 5,0 s (2,6–9,1) | 22% | 6 / 1,23 | 7% | saída 53% |
+| tela com CPU, Investida e família | 5,4 s (2,9–9,5) | 30% | 5 / 0,94 | 5% | saída 60% |
+
+Por par de tipos (duração mediana / ring out):
+
+| | A×A | A×D | A×S | D×D | D×S | S×S |
+|---|---|---|---|---|---|---|
+| tela hoje | 9,7 s / 11% | 9,9 / 13% | 8,9 / 27% | 10,5 / 0% | 12,2 / 25% | 11,9 / 28% |
+| **tela + família** | 10,2 / 6% | 13,4 / 13% | 9,2 / 25% | **63,7** / 0% | **35,3** / 17% | 18,8 / 28% |
+| tela com CPU e Investida | 9,1 / 22% | 4,9 / 54% | 5,7 / 44% | 9,6 / 33% | 4,1 / **75%** | 4,6 / **89%** |
+
+**Leitura:**
+1. **A causa física continua no master.** O 1º choque rígido converte giro em translação, e o gancho φ = 0 leva o ring out
+   em 1,5 s de 67% para 13%. Isso é com a sessão das pontas: ela vai testar contato macio × ângulo máximo atrás de uma opção.
+2. **Na tela, os encontros já estão resolvidos** pelo ímã: 1 golpe por segundo.
+3. **O fim da tela é desgaste.** 61% das rodadas acabam em "tombou" com o perdedor a 5% do giro (o vencedor está a 12%),
+   0,2 s depois do último golpe. É isso que o replay do golpe final vende.
+4. **O ímã igual achata os tipos; a família devolve a identidade.** Defesa × defesa vai a 64 s e defesa × stamina a 35 s,
+   enquanto ataque × ataque fica em 10 s.
+5. **Com a CPU usando a Investida, o stamina perde por ring out** em 83–96% das lutas, com ou sem família. A Investida
+   anula a identidade de tipo.
+6. **Nenhuma variante passa de 25% de duelos com virada.** A luta segue monótona.
+
+**Partida a 3 pontos** (reamostrada; com só 3 sementes por par, os 3 × 0 ficam superestimados):
+
+| Variante | Mediana da partida | 3 × 0 |
+|---|---|---|
+| tela | 65 s | 61% |
+| tela + família | 83 s | 54% |
+
+O relógio de 25 s da trilha anterior (`docs/agentes/nuvem/batalha-serie-relogio-resultado.md`) corta a cauda e leva a série a
+~68 s.
+
+## 3. Decisões que ficaram para você
+
+1. **"Diablo com DEF e STA no teto"** (`tests/tools/selecao-atributos.test.ts`) é o único teste que segue vermelho na branch
+   das pontas. Com a calibração, a ponta x-d (fora da faixa, tomba cedo) cai do 1º para o 23º lugar em vida no elenco. É
+   física, não escala. As opções são três:
+   - mudar a asserção (o Diablo deixa de ser o rei do STA);
+   - a sessão das pontas resolver a x-d;
+   - ou aceitar que, no modelo 0, o Diablo não é mais o de antes.
+
+   Eu não mexi nessa asserção.
+2. **Ligar `staRelativa`** quando a calibração das pontas entrar. Sem isso, o modelo 0 de atributos satura. O padrão de hoje
+   (o v3) não usa a vida, então não é afetado.
+3. **Ligar `atracao.familia`?** Dá identidade aos tipos sem mudar a física. Duas ressalvas: com a Investida, a família não
+   segura o stamina; e defesa × defesa vai a ~64 s, que pede o relógio ligado.
+4. **`?golpeFinal=1`**: experimentar na tela e decidir se vira padrão. É só visual.
+5. **A Investida da CPU contra stamina** (89% de ring out): é balanceamento da Investida, e fica para decidir junto com o
+   triângulo de golpes.
+
+## 4. Combinado com a sessão das pontas (session_01RafStBJEZvqP9fz85haAMc)
+
+**Divisão:**
+- ela: física e pontas (calibração, a normal do choque com macio × φmax atrás de uma opção, a medida de auto-KO);
+- eu: gameplay e Arcade.
+
+Ninguém mexe nos arquivos do outro.
+
+**O que ela me mandou:**
+- o relatório da 3ª etapa (`docs/agentes/nuvem/calibrar-pontas-3-resultado.md`, na branch dela);
+- a regra do auto-KO deve ser relativa ao limite de sem-giro, e não 30% do giro inicial;
+- a calibração é só do solo e não depende do choque;
+- prefere φmax de 10–20° a φ = 0.
+
+**O que eu mandei:**
+- o estado dos 10 testes;
+- os números do master;
+- uma pergunta sobre o k e o nome da regra de auto-KO, para aplicar a mesma no placar (sem resposta até este commit);
+- o pedido do nome da opção da normal, quando ela existir, para eu medir a tela com ela.
+
+## 5. O que não verifiquei
+
+- **O replay do golpe final a olho.** No Chromium headless a tela roda sem erro com e sem a opção, e o mecanismo tem teste
+  (`tests/tools/golpe-final.test.ts`). Não consegui ler o anúncio do fim para capturar o quadro do replay.
+- **`npm run portao`** (a vazão). Rodei `npm test`, que inclui tsc, fronteiras, catálogo e replays.
+- **A amostra:** 3 sementes por par. Os números de vitória e de partida são tendência, não faixa.
+
+## Como reproduzir
+
+```
+node src/tools/diag/diagnostico-batalhas/medir.ts pura <fatia> <fatias> <saida.jsonl> --teto 90               # física pura
+DIAG_PHI=0 node src/tools/diag/diagnostico-batalhas/medir.ts pura <fatia> <fatias> <saida.jsonl> --teto 90    # com o gancho
+node src/tools/diag/diagnostico-batalhas/tela.ts <tela|tela-cpu> <fatia> <fatias> <saida.jsonl> --teto 120 [--tuning '{"arcade.atracao.familia":1}' --nome rótulo]
+node src/tools/diag/diagnostico-batalhas/resumo.ts <*.jsonl>    # as tabelas
+node src/tools/diag/diagnostico-batalhas/partida.ts <*.jsonl>   # partida a 3 pontos
+```
+
+Com 4 fatias em paralelo, cada linha da tabela leva de 2 a 6 min nesta máquina (4 núcleos).
