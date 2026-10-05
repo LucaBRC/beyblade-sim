@@ -111,7 +111,7 @@ Notas:
 
 ## 4. Custo da próxima calibração (estimativa)
 
-- **Com a busca de hoje** (1 volta, 4 cortes): 36 chaves × ~7 avaliações × 10 sementes × 10–25 s de CPU
+- **Com a busca de hoje** (1 volta, 4 cortes): 35 chaves × ~7 avaliações × 10 sementes × 10–25 s de CPU
   ≈ **400–800 min de CPU**.
 - **Para caber em ~90–120 min**:
   - **1 bey por ponta**: o de referência, se houver; senão, o primeiro em ordem alfabética.
