@@ -6,9 +6,13 @@
 export const CANAL_ARCADE = 'beyblade-arcade';
 
 // claude---(preset-realista) o preset da batalha: o modo Arcade de hoje, o Realista (data/presets-arcade.ts) ou a física pura
-export const PRESETS = ['arcade', 'realista', 'pura'] as const;
+export const PRESETS = ['arcade', 'realista', 'realista-custom', 'pura'] as const; // claude---(realista-custom) o 4º: o Realista com o que o dono salvou
 export type PresetBatalha = (typeof PRESETS)[number];
-export const ROTULOS_PRESET: Readonly<Record<PresetBatalha, string>> = { arcade: 'Arcade', realista: 'Realista', pura: 'Física pura' };
+export const ROTULOS_PRESET: Readonly<Record<PresetBatalha, string>> = { arcade: 'Arcade', realista: 'Realista', 'realista-custom': 'Realista custom', pura: 'Física pura' };
+/** claude---(realista-custom) os dois presets que usam data/presets-arcade.ts ('realista') com os sliders por cima */
+export const ehRealista = (p: PresetBatalha): boolean => p === 'realista' || p === 'realista-custom';
+/** claude---(realista-custom) a tecla B: Arcade → Realista → Realista custom → Arcade (da Física pura vai ao Realista) */
+export const proximoPreset = (p: PresetBatalha): PresetBatalha => (p === 'arcade' ? 'realista' : p === 'realista' ? 'realista-custom' : p === 'realista-custom' ? 'arcade' : 'realista');
 export const ehPreset = (x: unknown): x is PresetBatalha => typeof x === 'string' && (PRESETS as readonly string[]).includes(x);
 
 export type Mensagem =
@@ -25,6 +29,8 @@ export type Mensagem =
   | { tipo: 'fisica-pura'; ligada: boolean }
   /** claude---(preset-realista) janela → batalha: o preset da próxima rodada */
   | { tipo: 'preset'; preset: PresetBatalha }
+  /** claude---(realista-custom) janela → batalha: apaga o que o Realista custom guardou e volta aos valores do Realista */
+  | { tipo: 'restaurar-custom' }
   /** janela → batalha: salve os botões arcade alterados (a batalha faz o POST, uma chave por vez) */
   | { tipo: 'salvar' }
   /** batalha → janela: o que salvou ou o erro, uma linha por chave */
@@ -39,6 +45,7 @@ export const repetir = (): Mensagem => ({ tipo: 'repetir' });
 export const trocarPar = (vermelho: string, azul: string): Mensagem => ({ tipo: 'par', vermelho, azul });
 export const fisicaPura = (ligada: boolean): Mensagem => ({ tipo: 'fisica-pura', ligada });
 export const preset = (p: PresetBatalha): Mensagem => ({ tipo: 'preset', preset: p }); // claude---(preset-realista)
+export const restaurarCustom = (): Mensagem => ({ tipo: 'restaurar-custom' }); // claude---(realista-custom)
 export const salvar = (): Mensagem => ({ tipo: 'salvar' });
 export const salvou = (texto: string): Mensagem => ({ tipo: 'salvou', texto });
 export const estado = (e: Omit<Extract<Mensagem, { tipo: 'estado' }>, 'tipo'>): Mensagem => ({ tipo: 'estado', ...e });
@@ -63,7 +70,7 @@ function lerValores(x: unknown): Record<string, number> | null {
 export function lerMensagem(x: unknown): Mensagem | null {
   if (!ehObj(x)) return null;
   switch (x.tipo) {
-    case 'pedir-estado': case 'relancar': case 'repetir': case 'salvar':
+    case 'pedir-estado': case 'relancar': case 'repetir': case 'salvar': case 'restaurar-custom': // claude---(realista-custom)
       return { tipo: x.tipo };
     case 'mudar':
       return ehTexto(x.chave) && ehNumero(x.valor) ? { tipo: 'mudar', chave: x.chave, valor: x.valor } : null;

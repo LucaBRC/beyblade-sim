@@ -20,6 +20,7 @@
           <div class="modos" id="presets" role="radiogroup" aria-label="preset da batalha">
             <button id="preset-arcade" class="modo" type="button" role="radio"><b>Arcade</b><small>o jogo de hoje: dano, HP, atração, atributos</small></button>
             <button id="preset-realista" class="modo" type="button" role="radio"><b>Realista</b><small>o arcade de antes · os controles valem por cima dele</small></button>
+            <button id="preset-realista-custom" class="modo" type="button" role="radio"><b>Realista custom</b><small>o Realista com o que você salvar</small></button>
             <button id="preset-pura" class="modo" type="button" role="radio"><b>Física pura</b><small>sem camada arcade · controles travados</small></button>
           </div>
           <!-- claude---(painel-j-limpeza) os botões de ação sobem para o topo: com o Em teste longo, o Relançar ficava lá embaixo -->
@@ -28,6 +29,8 @@
             <button id="repetir" type="button">Repetir semente</button>
             <button id="salvar" type="button">Salvar</button>
           </div>
+          <!-- claude---(realista-custom) só aparece com o Realista custom ativo -->
+          <div class="acoes"><button id="restaurar-custom" type="button" hidden>Restaurar padrão (Realista custom)</button></div>
           <pre id="status">os valores valem a partir da próxima rodada</pre>
           <h2>Sensação<span class="sub">um jogo de valores pronto; clique para aplicar</span></h2>
           <div id="sensacoes"></div>

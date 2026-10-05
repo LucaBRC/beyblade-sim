@@ -13,7 +13,7 @@ import type { Mensagem, PresetBatalha } from './protocolo.ts';
 import { aplicaveis, rotuloSensacao, sensacaoAtual } from './sensacoes.ts';
 import type { Sensacao } from './sensacoes.ts';
 
-export type Padroes = Readonly<Record<PresetBatalha, Readonly<Record<string, number>>>>;
+export type Padroes = Readonly<Record<Exclude<PresetBatalha, 'realista-custom'>, Readonly<Record<string, number>>>> & { readonly 'realista-custom'?: Readonly<Record<string, number>> }; // claude---(realista-custom) o custom parte dos do Realista
 const EPS = 1e-9;
 
 export class EstadoJanela {
@@ -32,7 +32,7 @@ export class EstadoJanela {
   constructor(sliders: readonly Slider[], padroes: Padroes) {
     this.sliders = sliders;
     this.porChave = new Map(sliders.map((s) => [s.chave, s]));
-    this.padroesPreset = { arcade: { ...padroes.arcade }, realista: { ...padroes.realista }, pura: { ...padroes.pura } };
+    this.padroesPreset = { arcade: { ...padroes.arcade }, realista: { ...padroes.realista }, 'realista-custom': { ...(padroes['realista-custom'] ?? padroes.realista) }, pura: { ...padroes.pura } };
     for (const s of sliders) this.valores[s.chave] = s.valorSi;
   }
 
