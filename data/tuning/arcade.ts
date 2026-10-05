@@ -28,6 +28,7 @@ export default {
   'arcade.status.handicapMassa': 0, // claude---(balanceamento-diag) toggle: β do handicap de massa no dano (0 = hoje, padrão)
   'arcade.atributos.formulaTipo': 0, // claude---(atributos-tipo) toggle: 0 = fórmula de hoje, 1 = base do tipo + tanh (desligado até o dono aprovar)
   'arcade.atributos.modelo': 1, // claude---(atributos-v3) claude---(padroes-dono) ligado: notas 0–10 (o dono pediu a escala até 10, 04-10-2026)
+  'arcade.atributos.coice': 0, // claude---(coice-v3) toggle: 0 = o empurrão do v3 é só físico; k > 0 = o ATK empurra mais e a DEF segura
   'arcade.atributos.notaK': 0.1, // claude---(atributos-v3) multiplicador por ponto acima/abaixo de 5
   'arcade.partida.serie': 0, // claude---(batalha-serie-relogio) toggle: 0 = uma rodada e R recomeça (padrão até ele aprovar), 1 = série ao vivo
   'arcade.partida.relogioS': 0, // s: claude---(batalha-serie-relogio) 0 = sem relógio (padrão até ele aprovar); 25 = rodada de no máximo 25 s

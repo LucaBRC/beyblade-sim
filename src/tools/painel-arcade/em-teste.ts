@@ -89,6 +89,8 @@ export const EM_TESTE: readonly ItemTeste[] = [
     frase: 'Empurrar sem acertar (contato longo e devagar) tira giro dos dois, mais de quem tem DEF alta; bater de frente não paga nada. 0 = desligado.' },
   { id: 'atributos-v3', grupo: 'atributos', nome: 'Atributos v3 (notas de 0 a 10)', chave: 'arcade.atributos.modelo', ligar: 1, numeros: ['arcade.atributos.notaK'], // claude---(atributos-v3)
     frase: 'Cada peça tem uma nota de 0 a 10 e o ajuste por bey também é em nota. Dano moderado, perda de giro parada normalizada e SPD neutro. Vale no lugar dos atributos pelo tipo, do piso e do teto e do modelo dos status.' },
+  { id: 'coice-atributos', grupo: 'atributos', nome: 'Empurrão por ATK e DEF', chave: 'arcade.atributos.coice', ligar: 1, soNumero: true, // claude---(coice-v3)
+    frase: 'O bey de ataque joga o outro mais longe no choque e o de defesa fica mais firme. 0 = desligado, 1 = normal, 2 = o dobro.' },
   { id: 'formula-tipo', grupo: 'atributos', nome: 'Atributos pelo tipo', chave: 'arcade.atributos.formulaTipo', ligar: 1,
     frase: 'ATK, DEF e STA partem do tipo oficial do bey (ataque, defesa, stamina ou equilíbrio) e as peças variam em volta dele, em vez da fórmula de hoje.' },
   { id: 'status-modelo', grupo: 'atributos', nome: 'Modelo dos status (como ATK e DEF dão dano)', chave: 'arcade.status.modelo', ligar: 1,

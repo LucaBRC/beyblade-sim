@@ -61,6 +61,12 @@ function handicapDeMassa(dados: Dados): number {
   return g ? resolver(g, 'arcade.status.handicapMassa', dados.tuning) : 0;
 }
 
+/** claude---(coice-v3) `arcade.atributos.coice` (k em [0, 2]): o empurrão do v3 por ATK/DEF; resolvida mesmo desligada (o catálogo). 0 = ausente nas regras */
+function coiceAtributos(dados: Dados): number {
+  const c = dados.arcade?.atributos?.coice;
+  return c ? resolver(c, 'arcade.atributos.coice', dados.tuning) : 0;
+}
+
 /** claude---(balanceamento-v3) toggle `arcade.equilibrio.*`: recuo e inclinação (β em [0, 4]), elástico (κ em [0, 50]) e o teto dele ([0, 1]). Recuo, inclinação e elástico em 0 = ausente no objeto das regras */
 function equilibrioDeMassa(dados: Dados): { recuo: number; inclinacao: number; elastico: number; tetoElastico: number } | null {
   const e = dados.arcade?.equilibrio;
@@ -104,6 +110,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       atracao: a.atracao ? resolver(a.atracao.forca, 'arcade.atracao.forca', dados.tuning) : null,
       imaCentro: ima(dados), // claude---(ima-centro)
       ...(a.atributos && resolver(a.atributos.modelo, 'arcade.atributos.modelo', dados.tuning) >= 0.5 ? { atributosV3: true } : {}), // claude---(atributos-v3)
+      ...(coiceAtributos(dados) > 0 ? { coiceAtributos: coiceAtributos(dados) } : {}), // claude---(coice-v3) só ligado
       ...(modeloDosStatus(dados) > 0 ? { statusModelo: modeloDosStatus(dados) } : {}), // claude---(arcade-status) só ligado: desligado, o objeto é o de antes
       ...(handicapDeMassa(dados) > 0 ? { handicapMassa: handicapDeMassa(dados) } : {}), // claude---(balanceamento-diag) só ligado
       ...(equilibrioDeMassa(dados) ? { equilibrio: equilibrioDeMassa(dados)! } : {}), // claude---(balanceamento-v3) só ligado

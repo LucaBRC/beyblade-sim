@@ -25,6 +25,8 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
     descricao: '0 = atributos de hoje; 1 = nota de 0 a 10 por peça, ajuste por bey em nota, dano moderado e perda de giro parada normalizada. Com ele ligado, valem o ATK e a DEF das notas e não valem os atributos pelo tipo, o piso, o teto nem o modelo dos status.' },
   'arcade.atributos.notaK': { nome: 'Força das notas',
     descricao: 'Quanto cada ponto de nota pesa: efeito = 1 + (nota − 5) × este número. Com 0,1: nota 0 vale 0,5; nota 5 vale 1; nota 10 vale 1,5. 0 = as notas não mudam nada. Só vale com o Atributos v3 ligado.' },
+  'arcade.atributos.coice': { nome: 'Empurrão por ATK e DEF', // claude---(coice-v3)
+    descricao: 'Com o Atributos v3 ligado: o ataque joga o outro mais longe no choque e a defesa segura o bey no lugar. 0 = desligado, 1 = normal, 2 = o dobro. Só vale com o Atributos v3 ligado.' },
   'arcade.status.modelo': { nome: 'Modelo dos status',
     descricao: '0 = como hoje. 1 = conserto mínimo: o dano extra usa uma razão só, ATK ÷ DEF, sem contar duas vezes. 2 = parcela do impulso: o dano divide o impulso entre os dois (2·ATK ÷ (ATK+DEF)), STA vira os segundos de vida e SPD vem da ponta. Não vale com o Atributos v3 ligado (ele já usa o 2).' },
   'arcade.status.handicapMassa': { nome: 'Handicap de massa',
