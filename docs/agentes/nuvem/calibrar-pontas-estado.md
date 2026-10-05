@@ -139,10 +139,38 @@ Arcade; sementes 1–10; script temporário, apagado.
   - O caso do dono (giro igual, os dois ganhando no centro, no Arcade com `conservar` = 1) aponta para o Arcade. A sessão
     de gameplay está medindo.
 
+## Normal do choque pela força (`fisica.choqueNormalPorForca`, commit f26e38e, desligada)
+
+**Regra** (pedido do dono: "cada pancadinha vai tirar tudo isso?"): a normal mistura a limitada (`choqueTangenteMax`,
+para o toque leve) com a do flanco, pela aproximação dos centros. De `choqueVelocidadeForte` para cima, vale o flanco
+inteiro (o smash). O código está em `src/sim/normal-contato.ts`, `misturarPorForca`.
+
+**Perda de giro por pancada** (bancada sem o Arcade, 5 pares, 50 duelos, mediana por bey):
+
+| variante | leve | média | forte | luta média |
+|---|---|---|---|---|
+| hoje | 19% | 7% | 15% | 9,7 s, 2,2 choques |
+| limitada 0,18 | 7% | 13% | 11% | 18,8 s |
+| limitada 0 (radial pura) | 6% | 6% | 6% | 23,7 s (mata o smash) |
+| **pela força: teto 0, vForte 0,6** | **4%** | **7%** | **10%** | **21,1 s, 4,4 choques** |
+| pela força: teto 0, vForte 1,0 | 4% | 6% | 8% | 17,7 s |
+| pela força: teto 0,18, vForte 0,6 | 4% | 11% | 12% | 16,5 s |
+
+**Fidelidade** (teto 0, vForte 0,6, worktree com tuning extra não commitado):
+- **6 de 16 passam** (desligada: 5). **Nenhum que passava quebra.**
+- O **22 passa a passar**: Pegasus × L-Drago, mediana de 28,4 s; Libra × Leone, de 15,4 para **123 s** ("minutos").
+- [3] coice com giro igual × oposto: 0,646 × 0,326 m/s (2,0×; desligada: 2,15 × 0,33). O smash ficou, mais fraco.
+- [9] saídas no lançamento normal / sliding / fraco: 50% / 23% / 7% (desligada: 43% / 40% / 7%).
+- [21] 50 duelos Pegasus × L-Drago: 23 saídas e 26 paradas (desligada: 19 e 30). [23] Pegasus 93% (95%).
+- Continuam falhando: 1, 2, 5, 7, 11, 12, 15, 16, 18 e 23 (todos falhavam antes).
+
+**Recomendação da física:** ligar `choqueNormalLimitada` = 1, `choqueTangenteMax` = 0, `choqueNormalPorForca` = 1 e
+`choqueVelocidadeForte` = 0,6. Ligar muda os replays e os cenários do Arcade. A decisão é do dono.
+
 ## Decisões que esperam o dono
 
-1. Ligar `fisica.choqueNormalLimitada` por padrão, e com que valor? Recomendo 0,18. Ligar muda os replays e os cenários
-   do Arcade.
+1. Ligar o choque **pela força** (teto 0, vForte 0,6), que ganha do limite fixo de 0,18: o toque leve tira 4%, o smash
+   fica e a fidelidade vai a 6/16. Ligar muda os replays e os cenários do Arcade.
 2. Ligar `fisica.cristaSegura` (0,6)? Resolve o auto-KO; pede recalibrar o raioGiro do flat de plástico (~1 h), regerar
    os replays e rodar os testes do Arcade. Com essa recalibração, deve resolver também o teste do Arcade "Diablo com STA
    no teto": o STA vem do μ·raioGiro, e o raioGiro da x-d volta a subir. Não foi medido.
