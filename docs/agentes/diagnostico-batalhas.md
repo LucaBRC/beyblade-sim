@@ -221,6 +221,15 @@ Medida: `ganho-ponta.ts`, semente 8, de 22,6 a 23,6 s, com os ajustes do dono e 
 Correção: o toggle `arcade.giro.teto`, desligado (painel: "Giro nunca sobe sozinho"). A sessão das pontas confirmou que, na física
 pura, a energia não sobe (o maior salto foi 1e-6 relativo) e que dois beys de giro igual só perdem giro.
 
+**Por que o eixo firme gasta giro** (`eixo-firme.ts`: Storm v2, semente 8, de 22,6 a 23,6 s, física pura + só o eixo firme). Sem ele,
+o |L| cai 2,8% em 1 s, com o bey inclinado 4°; a 31/s, cai 13,6% (inclinado 2,9°); a 100/s, cai 19,8% (inclinado 1°). O ponto de
+apoio fica na borda da ponta (2,4 mm do eixo) nos três casos. Inclinada, a borda ROLA (atrito/normal 0,17). Em pé, ela ESCORREGA
+(0,77), e o atrito de translação no apoio vira torque contra o giro: (r × J)·eixo vai de 0,8% para 20,5% do |L|. A ponta ainda quica:
+fica em contato só em 61% dos ticks. Girar o corpo em torno da ponta, em vez do centro de massa, não muda nada (−14,5%; protótipo
+descartado). É o custo de segurar uma ponta plana em pé. Nos ajustes do dono (ponta 0,3, HP ×3), a devolução da ponta já cobre
+esse gasto, e com o teto da devolução o |L| fica em −0,2% por segundo. A calibração das pontas foi feita sem o Arcade, então não
+vê esse gasto.
+
 **De onde sai o giro na tela** (`orcamento-giro.ts`; 6 beys, 15 pares × 2 sementes, teto de 120 s). "Pancada" é a perda nos ticks com
 bey × bey encostados (e 2 ms depois); "parado" é o resto (ponta, ar, parede). As linhas "0,18" rodaram no merge local com a
 calibração dela (ar = 1); as outras, na minha branch.
