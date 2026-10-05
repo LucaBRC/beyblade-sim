@@ -67,7 +67,8 @@ No look de impacto, quando a rodada acaba, quatro coisas acontecem em sequência
 3. **Anúncio grande no centro**, na cor do vencedor e com entrada em escala:
    - "RING OUT!" quando o bey sai do estádio;
    - "SLEEP OUT!" quando para de girar;
-   - "K.O.!" quando tomba;
+   - "K.O.!" quando tomba até 0,5 s depois de um golpe;
+   - "AUTO-KO!" quando tomba girando acima de 20 rad/s sem golpe recente (a regra `GIRO_TOMBO_KO` da sessão das pontas);
    - "EMPATE!" e "TEMPO!".
 4. **Só depois, a faixa do resultado e o HUD contam quem venceu.** Eles seguram desde que o sim decide (o render pode estar
    atrás dele) até 0,9 s depois do anúncio.
@@ -139,6 +140,22 @@ ar em 1.
   principal forma de vencer.
 - Se a opção entrar, o ring out do ataque vai precisar vir da camada de jogo: a Investida, a força do lançamento ou a
   busca por família.
+
+**A K.O. pelo tempo, não pelo giro.** A regra da sessão das pontas (tombar com |giro| > 20 rad/s é nocaute) foi feita no
+solo. Na tela, o golpe derruba o bey a 23–27 rad/s, colado no limite: 37 de 82 tombos ficam entre 15 e 30 rad/s, e o nome
+trocaria por ruído. O tempo separa bem: 60 dos 82 tombos têm golpe até 0,5 s antes, e só 6 não têm golpe em 1 s. Por isso o
+"K.O.!" é o tombo até 0,5 s depois de um golpe, e o giro só decide entre "AUTO-KO!" e "SLEEP OUT!". A sugestão foi dela.
+
+**Fidelidade da opção da normal** (medida pela sessão das pontas, d6b04e8, `docs/agentes/nuvem/calibrar-pontas-4-resultado.md`):
+
+| `choqueTangenteMax` | desligado | 0,36 (≈ 20°) | 0,18 (≈ 10°) | 0 |
+|---|---|---|---|---|
+| comportamentos que quebram | — | nenhum | **nenhum** | o 3 (coice com giro igual) e o 9 (estilo do Pegasus): o smash some |
+| [22] Libra × Leone | 15 s | 16 s | 22 s | 28 s |
+| bench Pegasus × Leone | 0,6 s, 98% saídas | 0,6 s | **11 s, 50% saídas** | 20 s, 23% saídas |
+
+A recomendação dela é 0,18: muda a luta sem quebrar nenhum comportamento que passava. O 23 (Pegasus × L-Drago, 95%) não muda
+com nenhum valor, e o 22 ("minutos") não fecha nem com 0, porque falta reencontro, que é a busca e a arena.
 
 ## 3. Decisões que ficaram para você
 

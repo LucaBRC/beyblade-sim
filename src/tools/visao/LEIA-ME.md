@@ -193,7 +193,7 @@ voltam como eram (câmera fixa, tremor antigo).
 - <!-- claude---(fim-epico) --> `?fimEpico=1` (desligado; só o desenho, o sim e os replays não mudam): o fim de rodada encenado. Quando o render chega
   ao fim, ele volta 0,15 s antes do choque mais forte do último 1,2 s (`impacto/golpe-final.ts`) e o repassa na câmera lenta do fim, com esse golpe
   na reação do fortíssimo mesmo que tenha sido um toque (o que conta é a consequência); depois bate o anúncio grande no centro (RING OUT! ·
-  SLEEP OUT! · K.O.! no tombo · EMPATE! · TEMPO!, `impacto/fim-epico.ts`), e só então a faixa do resultado e o HUD contam quem venceu.
+  SLEEP OUT! · K.O.! no tombo até 0,5 s depois de um golpe · AUTO-KO! no tombo girando sem golpe · EMPATE! · TEMPO!, `impacto/fim-epico.ts`), e só então a faixa do resultado e o HUD contam quem venceu.
   `?golpeFinal=1` liga só o replay. Por quê e números: `docs/agentes/diagnostico-batalhas.md`.
 - O fim dispara quando o RENDER chega no tick do resultado; quem saiu conta no enquadramento só durante o voo (1,2 s).
 - Capturas e custo: `src/tools/diag/impacto/` (`capturar.ts` quadro a quadro num relógio virtual, `custo.ts` pela fila).

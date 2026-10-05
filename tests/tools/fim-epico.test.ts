@@ -9,7 +9,7 @@ import { DT } from '../../src/sim/mundo.ts';
 import { limiaresDe } from '../../src/tools/visao/vfx/niveis.ts';
 import { NucleoVfx } from '../../src/tools/visao/vfx/nucleo.ts';
 import type { Evento } from '../../src/tools/visao/vfx/evento.ts';
-import { ANUNCIO, AnuncioFim, GIRO_TOMBO_KO, REALCE, fimEpicoNaUrl, textoDoFim } from '../../src/tools/visao/impacto/fim-epico.ts';
+import { ANUNCIO, AnuncioFim, GIRO_TOMBO_KO, KO_DEPOIS_DO_GOLPE, REALCE, fimEpicoNaUrl, textoDoFim } from '../../src/tools/visao/impacto/fim-epico.ts';
 
 const dados = await carregarDadosNode(), ctx = criarContexto(dados);
 const rodadaCom = (fatos: Fato[], vencedor: 0 | 1 | null, finalizacao: 'ring-out' | 'sleep-out' | 'empate' | 'tempo'): Rodada => {
@@ -26,13 +26,16 @@ describe('fim épico', () => {
   });
   it('o título vem do fato que encerrou: ring out, K.O. (tombou), sleep out, empate e tempo; a cor é a do vencedor', () => {
     expect(textoDoFim(rodadaCom([{ tick: 500, tipo: 'saiu', corpo: 1, saida: 0 }], 0, 'ring-out'))).toEqual({ titulo: 'RING OUT!', cor: '#ff6a63' });
-    const tombo = (omega: number) => { // o corpo 0 parado com este giro (o L fica no eixo, como no tick do fato)
-      const r = rodadaCom([{ tick: 500, tipo: 'parou', corpo: 0, motivo: 'tombou' }], 1, 'sleep-out'), c = r.mundo.corpos[0]!;
+    const tombo = (omega: number, golpe?: number) => { // o corpo 0 parado com este giro (o L fica no eixo, como no tick do fato)
+      const antes: Fato[] = golpe === undefined ? [] : [{ tick: golpe, tipo: 'choque', a: 0, b: 1, impulso: 0.01, materiais: ['metal', 'metal'] }];
+      const r = rodadaCom([...antes, { tick: 500, tipo: 'parou', corpo: 0, motivo: 'tombou' }], 1, 'sleep-out'), c = r.mundo.corpos[0]!;
       c.L = { x: 0, y: c.spec.I3 * omega, z: 0 };
       return textoDoFim(r)!.titulo;
     };
-    expect(tombo(GIRO_TOMBO_KO * 1.5)).toBe('K.O.!'); // tombou girando: nocaute
-    expect(tombo(GIRO_TOMBO_KO * 0.75)).toBe('SLEEP OUT!'); // deitou no fim do giro
+    const perto = 500 - Math.round((KO_DEPOIS_DO_GOLPE * 0.5) / DT), longe = 500 - Math.round((KO_DEPOIS_DO_GOLPE * 2) / DT);
+    expect(tombo(GIRO_TOMBO_KO * 0.75, perto)).toBe('K.O.!'); // derrubado por um golpe, mesmo com pouco giro
+    expect(tombo(GIRO_TOMBO_KO * 1.5)).toBe('AUTO-KO!'); // tombou girando sem golpe
+    expect(tombo(GIRO_TOMBO_KO * 0.75, longe)).toBe('SLEEP OUT!'); // deitou no fim do giro, golpe muito antes
     expect(textoDoFim(rodadaCom([{ tick: 500, tipo: 'parou', corpo: 0, motivo: 'sem-giro' }], 1, 'sleep-out'))).toEqual({ titulo: 'SLEEP OUT!', cor: '#7aa6ff' });
     expect(textoDoFim(rodadaCom([], null, 'empate'))!.titulo).toBe('EMPATE!');
     expect(textoDoFim(rodadaCom([], 0, 'tempo'))!.titulo).toBe('TEMPO!');
