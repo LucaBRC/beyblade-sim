@@ -64,9 +64,9 @@
         {
           "atk": 0.8654465221510252,
           "def": 0.8299629037886161,
-          "sta": 1.2694920297218182,
+          "sta": 1.2692436075299645,
           "spd": 1,
-          "pas": 3.856631204186452
+          "pas": 3.848706249151335
         }
       ],
       "senFolga": 0
@@ -77,83 +77,83 @@
   "hashes": [
     {
       "tick": 1000,
-      "hash": "68b37126"
+      "hash": "e15ef134"
     },
     {
       "tick": 2000,
-      "hash": "1743f886"
+      "hash": "ca6d8e92"
     },
     {
       "tick": 3000,
-      "hash": "70d6ca36"
+      "hash": "5872573c"
     },
     {
       "tick": 4000,
-      "hash": "500498d9"
+      "hash": "3531d168"
     },
     {
       "tick": 5000,
-      "hash": "7e021718"
+      "hash": "1cfe9d19"
     },
     {
       "tick": 6000,
-      "hash": "e04a4644"
+      "hash": "0c8d68e5"
     },
     {
       "tick": 7000,
-      "hash": "8fdd9df4"
+      "hash": "dbf2e609"
     },
     {
       "tick": 8000,
-      "hash": "618ba923"
+      "hash": "7acace84"
     },
     {
       "tick": 9000,
-      "hash": "63d52eab"
+      "hash": "0320dbd3"
     },
     {
       "tick": 10000,
-      "hash": "b6d5463b"
+      "hash": "d4755577"
     },
     {
       "tick": 11000,
-      "hash": "82662329"
+      "hash": "2a0f6c8d"
     },
     {
       "tick": 12000,
-      "hash": "30347608"
+      "hash": "715109d8"
     },
     {
       "tick": 13000,
-      "hash": "4f483c8b"
+      "hash": "c5826593"
     },
     {
       "tick": 14000,
-      "hash": "79bddaa5"
+      "hash": "55acf38a"
     },
     {
       "tick": 15000,
-      "hash": "5ef8c8b4"
+      "hash": "be88f2a4"
     },
     {
       "tick": 16000,
-      "hash": "266f66bd"
+      "hash": "0c84f30b"
     },
     {
       "tick": 17000,
-      "hash": "bb608d4b"
+      "hash": "53bc9f16"
     },
     {
       "tick": 18000,
-      "hash": "5adb9a77"
+      "hash": "8c9b4574"
     },
     {
       "tick": 19000,
-      "hash": "41c204b6"
+      "hash": "dfc48d84"
     },
     {
       "tick": 20000,
-      "hash": "cad27f99"
+      "hash": "2900fd6f"
     }
   ]
 }
