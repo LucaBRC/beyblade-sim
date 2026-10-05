@@ -10,8 +10,7 @@ import { botoes, dados, montar, padroes, porChave } from './painel-b-base.ts';
 describe('seção Em teste', () => {
   it('toda chave da lista existe no catálogo como interruptor da janela', () => {
     for (const i of EM_TESTE) expect(botoes.some((b) => b.chave === i.chave), i.chave).toBe(true);
-    expect(EM_TESTE.map((i) => i.id)).toEqual(expect.arrayContaining(['investida', 'cpu', 'bloqueio', 'desvio', 'folga', 'formula-tipo']));
-    expect(EM_TESTE.some((i) => i.id === 'eixo-firme' || i.id === 'firmeza-cone')).toBe(false); // claude---(j-ajustes) saíram: repetiam o Ajuste fino
+    expect(EM_TESTE.map((i) => i.id)).toEqual(expect.arrayContaining(['investida', 'cpu', 'bloqueio', 'desvio', 'folga', 'formula-tipo', 'eixo-firme', 'firmeza-cone'])); // claude---(volta-estabilidade)
   });
 
   it('ligar a Investida: a próxima rodada tem o controlador (por cima do painel F); desligar volta ao jogo sem golpes', async () => {
@@ -55,14 +54,15 @@ describe('seção Em teste', () => {
     }
   });
 
-  it('as chaves arcade da lista ligam e desligam; o Eixo firme e a Firmeza no cone não estão mais no Em teste', async () => { // claude---(j-ajustes)
+  it('as chaves arcade da lista ligam e desligam; o eixo firme liga no valor do tuning', async () => { // claude---(volta-estabilidade)
     const t = montar();
-    const folga = EM_TESTE.find((i) => i.id === 'folga')!;
+    const folga = EM_TESTE.find((i) => i.id === 'folga')!, eixo = EM_TESTE.find((i) => i.id === 'eixo-firme')!;
     await t.enviar(t.janela.alternarEmTeste(folga));
     expect(t.f1.valorDe(folga.chave)).toBe(1);
-    await t.enviar(t.janela.alternarEmTeste(folga));
-    expect(t.f1.valorDe(folga.chave)).toBe(0);
-    expect(EM_TESTE.filter((i) => i.chave === 'arcade.estabilidade.amortecimento' || i.chave === 'arcade.estabilidade.firmeza')).toEqual([]);
+    await t.enviar(t.janela.alternarEmTeste(eixo)); // o padrão do tuning já é 100 (ligado): o 1º clique desliga
+    expect(t.f1.valorDe(eixo.chave)).toBe(0);
+    await t.enviar(t.janela.alternarEmTeste(eixo));
+    expect(t.f1.valorDe(eixo.chave)).toBe(padroes.arcade[eixo.chave]);
   });
 
   it('o Salvar grava também os interruptores dos golpes ligados na janela', async () => { // claude---(salvar-j) antes ficavam de fora sem aviso

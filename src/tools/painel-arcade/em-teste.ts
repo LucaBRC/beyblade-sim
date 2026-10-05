@@ -101,9 +101,13 @@ export const EM_TESTE: readonly ItemTeste[] = [
     frase: 'O choque inclina menos o bey leve (que perde giro quando tomba) e mais o pesado. 0 = desligado; 2 = o valor medido; 4 = o máximo.' },
   { id: 'equilibrio-massa', grupo: 'atributos', nome: 'Equilíbrio entre beys (teto de vantagem)', chave: 'arcade.equilibrio.elastico', ligar: 20, soNumero: true, // claude---(balanceamento-v3)
     frase: 'Quem passa de 10% de vantagem de giro sobre o outro perde giro mais depressa, e o duelo fica mais parelho. 0 = desligado, 20 = o valor medido (50 = o máximo). Sozinho, deixa o Big Bang no topo; junto com o recuo e a inclinação (2 e 2) nenhum bey passa de 72%.' },
-  // claude---(j-ajustes) 'Eixo firme' e 'Firmeza no cone' saíram daqui: repetiam o Ajuste fino (Cambaleio e Facilidade de ring-out); o valor no tuning não mudou
-  { id: 'folga', grupo: 'estabilidade', nome: 'Folga do cambaleio (1°)', chave: 'arcade.estabilidade.folga', ligar: 1,
-    frase: 'O eixo firme só corrige o cambaleio acima de 1°: tira o balanço grande e deixa o natural. Só age com o Cambaleio do Ajuste fino ligado (acima de 0).' },
+  // claude---(volta-estabilidade) o dono quer os dois de volta (04-10-2026): a Firmeza não tem controle próprio no Ajuste fino (vem junto com o ímã)
+  { id: 'eixo-firme', grupo: 'estabilidade', nome: 'Eixo firme (sem cambaleio)', chave: 'arcade.estabilidade.amortecimento', ligar: 100, doTuning: true,
+    frase: 'O eixo acompanha o giro e o tremor rápido da ponta plana some. Também no Ajuste fino > Cambaleio.' },
+  { id: 'firmeza-cone', grupo: 'estabilidade', nome: 'Firmeza no cone', chave: 'arcade.estabilidade.firmeza', ligar: 3, doTuning: true,
+    frase: 'O bey volta para dentro do cone da ponta em vez de inclinar até 10°, sem estacionar no centro. O Ajuste fino > Facilidade de ring-out mexe nela junto com o ímã.' },
+  { id: 'folga', grupo: 'estabilidade', nome: 'Folga do eixo firme (1°)', chave: 'arcade.estabilidade.folga', ligar: 1,
+    frase: 'O eixo firme só corrige o cambaleio acima de 1°: tira o balanço grande e deixa o natural. Só age com o Eixo firme ligado.' },
 ];
 
 /** Ligado quando passa do limiar: 0,5 nos interruptores 0/1 (como o jogo os lê), qualquer valor acima de zero nos graduados. */
