@@ -7,6 +7,13 @@
 //     depois libera a faixa do resultado (aviso-resultado.ts), para o texto não estragar o replay.
 import type { Rodada } from '../batalha.ts';
 import { LIMIARES_ARCADE } from './reacao.ts';
+import { giro } from '../../../sim/corpo.ts';
+import { GIRO_MINIMO } from '../../../sim/mundo.ts';
+
+/** rad/s: tombar acima disso é nocaute (K.O.!), abaixo é fim de vida (SLEEP OUT!). A regra da trilha calibrar-pontas (2d520b6,
+ * `GIRO_TOMBO_KO` em src/tools/calibrar/medicao.ts, 4 × GIRO_MINIMO): o fim de vida tomba a 15–16 rad/s, o tombo cedo a 29–107.
+ * Copiada por enquanto (a branch dela não entrou no master); depois do merge, importar de lá. */
+export const GIRO_TOMBO_KO = 4 * GIRO_MINIMO;
 
 const COR = ['#ff6a63', '#7aa6ff'] as const;
 /** s de parede: o anúncio cresce, segura e some; a faixa do resultado entra em LIBERA */
@@ -24,7 +31,8 @@ export function textoDoFim(r: Rodada): { titulo: string; cor: string } | null {
   if (res.finalizacao === 'empate') return { titulo: 'EMPATE!', cor };
   if (res.finalizacao === 'tempo') return { titulo: 'TEMPO!', cor };
   const f = r.fatos.find((x) => x.tick === res.tick && (x.tipo === 'saiu' || x.tipo === 'parou'));
-  return { titulo: f?.tipo === 'saiu' ? 'RING OUT!' : f?.tipo === 'parou' && f.motivo === 'tombou' ? 'K.O.!' : 'SLEEP OUT!', cor };
+  const ko = f?.tipo === 'parou' && f.motivo === 'tombou' && Math.abs(giro(r.mundo.corpos[f.corpo]!)) > GIRO_TOMBO_KO; // o corpo parado guarda o giro do tick do fato
+  return { titulo: f?.tipo === 'saiu' ? 'RING OUT!' : ko ? 'K.O.!' : 'SLEEP OUT!', cor };
 }
 
 /** O anúncio no centro da tela: armado no fim, mostrado quando o render chega no tick dele. */
