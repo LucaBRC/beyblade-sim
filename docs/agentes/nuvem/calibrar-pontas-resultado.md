@@ -1,5 +1,11 @@
 <!-- claude---(calibrar-pontas) resultado da tarefa na nuvem, leva 5 -->
-# Resultado: calibrar-pontas
+# Resultado: calibrar-pontas (1ª tentativa, descartada pelo ruído)
+
+> **Descartada (05-10-2026).** Os valores gerados em `38b7894` foram revertidos: `data/tuning/calibracao.ts` voltou ao do
+> master. A medida solo com 3 sementes é caótica: mudar o raioGiro da ewd de `0.00051` para `0.0005100000000000001` troca
+> `parou 54 s | 11 s | 48 s` por `tombou 10 s | parou 37 s | 46 s`. A calibração ajustava ruído. A ferramenta de `92c5be1`
+> fica. A continuação (ruído medido, calibrador arrumado, faixas por ponta) está em `calibrar-pontas-2-resultado.md`.
+> Este texto fica como registro do que foi tentado.
 
 Branch `trilha/calibrar-pontas`, a partir do master `470ac24` (com `fisica.contatoBolaExato` = 1). Commits: `92c5be1`
 (ferramenta + alvos), `38b7894` (calibração gerada), `6b4c807` (catálogo), mais o deste relatório. Sem toggle: a branch
