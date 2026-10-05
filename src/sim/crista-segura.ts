@@ -10,7 +10,9 @@
 //   1,4 m/s em r = 125 mm); com a faixa no flanco de fora (17 mm, 1ª tentativa) o freio era ~10 m/s² e o xf passava;
 // - por que segurar antes do pico: por fora da crista (ponta a 130–135 mm) a tigela sobe 10–14 mm sob a borda da roda,
 //   e a roda dos beys baixos fica a 8,6 (85) a 12,7 mm (x-d) acima da ponta: ali eles só ficam apoiados na roda;
-// - só tira energia (nunca empurra para dentro): quem volta de fora entra sem ganhar velocidade;
+// - quase só tira energia: o alvo do freio não é v_radial = 0, e sim −v_t²·dt/(2r), o mínimo para o passo em linha reta
+//   não afastar o bey do centro (sem isso, quem corre colado na crista a 1,3 m/s deriva ~3 mm/s para fora e escapa:
+//   Mercury 85XF, semente 2). É a curva que a parede dá; quem volta de fora entra sem ganhar velocidade;
 // - 2ª versão: a 1ª só freava quem estava apoiado, e o bey que caía do lançamento já na crista passava no ar e ficava
 //   preso do lado de fora (Diablo X:D, semente 4).
 // Só + − × ÷ e sqrt (regra 7). Sem estado entre ticks. Sem a opção (Arena sem `cristaSegura`), nada.
@@ -36,8 +38,10 @@ export function segurarNaCrista(corpos: readonly Corpo[], crista: CristaSegura |
     if (d2 < ini * ini || d2 > crista.raio * crista.raio) return;
     const d = Math.sqrt(d2), rx = c.p.x / d, rz = c.p.z / d;
     const vr = c.v.x * rx + c.v.z * rz;
-    if (!(vr > 0) || vr >= crista.vPassa) return;
-    const dv = Math.min(vr, a * dt);
+    if (vr >= crista.vPassa) return;
+    const vt2 = c.v.x * c.v.x + c.v.z * c.v.z - vr * vr, alvo = -(vt2 * dt) / (2 * d);
+    if (!(vr > alvo)) return;
+    const dv = Math.min(vr - alvo, a * dt);
     c.v = v(c.v.x - dv * rx, c.v.y, c.v.z - dv * rz);
   });
 }

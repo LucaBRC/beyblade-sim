@@ -37,7 +37,8 @@ function atravessar(vx: number): Corpo {
 describe('crista que segura (fisica.cristaSegura)', () => {
   it('devagar (v < vPassa), no chão ou no ar: para antes do pico, sem voltar (só tira velocidade)', () => {
     const c = atravessar(0.45);
-    expect(c.v.x).toBe(0);
+    expect(c.v.x).toBeLessThanOrEqual(0);
+    expect(c.v.x).toBeGreaterThan(-1e-9);
     expect(c.p.x).toBeLessThan(0.125);
   });
 
@@ -57,6 +58,18 @@ describe('crista que segura (fisica.cristaSegura)', () => {
     segurarNaCrista([c], CRISTA, new Map(), DT);
     expect(c.v.z).toBe(1.1);
     expect(c.v.x).toBeLessThan(0.3);
+  });
+
+  it('quem corre colado na crista a 1,3 m/s não deriva para fora (a parede dá a curva)', () => {
+    const c = corpo(0.124, 0, 1.3);
+    for (let i = 0; i < 4000; i++) { // 2 s
+      segurarNaCrista([c], CRISTA, new Map(), DT);
+      const vt = Math.hypot(c.v.x, c.v.z), d = Math.hypot(c.p.x, c.p.z);
+      c.p = { x: c.p.x + c.v.x * DT, y: 0, z: c.p.z + c.v.z * DT };
+      // a velocidade só gira (o chão não freia aqui): mantém o módulo
+      c.v = { x: (c.v.x * vt) / Math.hypot(c.v.x, c.v.z), y: 0, z: (c.v.z * vt) / Math.hypot(c.v.x, c.v.z) };
+      expect(Math.hypot(c.p.x, c.p.z)).toBeLessThan(Math.max(d, 0.124) + 1e-9);
+    }
   });
 
   it('quem já encerrou (pós-rodada) não é segurado', () => {
