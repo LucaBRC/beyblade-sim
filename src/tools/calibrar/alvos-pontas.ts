@@ -1,4 +1,6 @@
 // claude---(calibrar-pontas)
+// SUPERADO (decisão do dono, 05-10-2026): o tempo solo vem da PONTA, não do tipo do bey. As faixas por família de ponta
+// estão propostas em docs/agentes/nuvem/calibrar-pontas-2-resultado.md e substituem esta tabela quando o dono escolher.
 // Alvos dos beys cujas pontas não são as 4 de referência (alvos.ts). O TIPO de cada bey é o que `data/beys/*.ts`
 // declara (`tipo`, Beywiki); a faixa de tempo solo é a do tipo. O acervo só tem tempo medido do Pegasus 105RF e
 // do Leone 145WB (alvos.ts): aqui tudo é `design`, ancorado nessas faixas. Fidelidade (tests/fidelidade) NÃO entra:
