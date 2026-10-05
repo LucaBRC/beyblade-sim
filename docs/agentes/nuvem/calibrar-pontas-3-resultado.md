@@ -154,7 +154,7 @@ Notas:
 | [3] coice com giro igual | 1,972 m/s | 2,154 m/s |
 | bench Libra × Leone (`-n 20`) | Libra 55% · mediana 11,9 s · 100% saída | **Libra 70%** · 13,2 s · 90% saída |
 | bench Pegasus × Leone (`-n 60`) | Pegasus 55% · 0,6 s | Pegasus 58% · 0,6 s |
-| vazão (portão) | 10 533 ticks/s | ver o portão abaixo |
+| vazão (portão) | 10 533 ticks/s | 10 905 ticks/s |
 
 As batalhas continuam decididas cedo pelas saídas da arena: o duelo de stamina × defesa ainda dura ~15 s, e não
 "minutos". O solo ficou 3× mais longo, mas o duelo quase não muda de duração. O que encurta o duelo é o choque e a saída,
@@ -194,6 +194,9 @@ o ar fica onde está.
 4. **Auto-KO:** separar "tombou cedo" de "deitou no fim do giro" (o caso do Byxis)?
 
 ## Comandos
+
+- `npm run portao` (`79f84bb`): **VERMELHO**. tsc ok; vazão 10 905 ticks/s, ok; vitest: as 10 falhas da seção 4 e só elas
+  (1648 testes ok).
 
 - Calibração: `npm run calibrar -- --ar 1 --workers 4 --avaliacoes 8`: `real 33m39s`, `user 133m21s`.
 - Rodada descartada (passo sem limite): `npm run calibrar -- --ar 1 --workers 4`: `real 44m40s`, `user 176m58s`.
