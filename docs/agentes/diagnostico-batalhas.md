@@ -179,7 +179,9 @@ com nenhum valor, e o 22 ("minutos") não fecha nem com 0, porque falta reencont
    com o `arcade.giro.conservar`. Sem ele, o eixo firme e a devolução da ponta criam giro.
 8. **A normal do choque, da sessão das pontas:** limitada a 0,18, ou a nova "pela força" (`fisica.choqueNormalPorForca`). É a que
    mais ataca as batalhas curtas: a perda por pancada cai de 32–47% para 14–17% (0,18), ou para 4–10% (pela força), na física
-   pura. A fidelidade da "pela força" ainda estava rodando quando a sessão acabou.
+   pura. A fidelidade da "pela força" saiu depois: 6 de 16 passam (desligada, 5) e nenhum que passava quebra. O 22 (Libra × Leone)
+   passa, de 15,4 s para 123 s de mediana, e o smash fica (coice 2× com giro igual). Ela recomenda a "pela força" no lugar do limite
+   fixo 0,18; é a combinação do `zz-teste-local.ts`.
 9. **O eixo firme no padrão (100/s) com a ponta a 0,6.** A ponta plana em pé escorrega e gasta ~20% do giro por segundo, e o
    Arcade só devolve 40% disso. O efeito na duração das lutas padrão não foi medido. As opções: subir a devolução da ponta,
    usar a folga do eixo firme (menos gasto, mais cambaleio) ou a opção 3 da sessão das pontas (a face da ponta apoiada com o
