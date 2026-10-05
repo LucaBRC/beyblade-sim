@@ -24,6 +24,13 @@ export default fisica({
   // 05-10-2026); com ele, o ângulo entre a normal horizontal e a radial do alvo fica limitado a atan(choqueTangenteMax)
   choqueNormalLimitada: faixa(0, 1, fonte('design', 'limite do ângulo da normal do choque bey × bey (normal-contato.ts)', 'em teste; decisão do dono')),
   choqueTangenteMax: faixa(0, 0.5, fonte('design', 'tan do ângulo máximo normal × radial no choque', '0 = radial pura; 0,18 ≈ 10°, 0,36 ≈ 20°, 0,5 ≈ 27°')),
+  // claude---(calibrar-pontas) toggle (sem tuning fica desligado): "crista que segura" (src/sim/crista-segura.ts). Os beys baixos
+  // (track 85, x-d) cruzam a Tornado Ridge andando (0,1–0,3 m/s, na ponta ou na roda), rodam por fora raspando a roda e tombam
+  // ou saem sozinhos; a saída por golpe cruza no ar a 0,5–3 m/s. Com ela, quem está apoiado precisa de vPassa para passar
+  cristaSegura: faixa(0, 1, fonte('design', 'a Tornado Ridge real prende a ponta (pedido do dono, 05-10-2026)', 'regra de jogo; decisão do dono')),
+  cristaSeguraVelocidade: faixa(0.2, 1, fonte('design', 'velocidade radial que um bey apoiado precisa ter no pico da crista para passar', 'auto-KO cruza a 0,1–0,3 m/s; golpe a 0,5–3 m/s, no ar')),
+  // claude---(calibrar-pontas) toggle (sem tuning fica desligado; só na batalha, com a pós-rodada): quem para segue com colisão
+  paradoSegue: faixa(0, 1, fonte('design', 'o bey parado (sem giro ou tombado) segue simulado e desliza até assentar (pedido do dono, 05-10-2026)', 'decisão do dono')),
   restituicao: faixa(0.1, 0.4, fonte('estimativa', 'plástico e borracha contra a tigela')),
   // claude---(ponta-johnson) anguloTransicaoFlat aposentado: a transição face → borda da ponta plana sai da elasticidade
   // abaixo (k = (4/3)·E*·a³, punção plana inclinada; src/content/rigidez-ponta.ts)

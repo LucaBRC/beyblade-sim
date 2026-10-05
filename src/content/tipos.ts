@@ -142,6 +142,11 @@ export interface Fisica {
   readonly choqueNormalLimitada?: Valor;
   /** claude---(calibrar-pontas) com o toggle: tan do ângulo máximo entre a normal horizontal e a radial do alvo (0 = radial pura) */
   readonly choqueTangenteMax?: Valor;
+  /** claude---(calibrar-pontas) toggle 0/1: a crista freia quem sai andando (crista-segura.ts); e a velocidade para passar, m/s */
+  readonly cristaSegura?: Valor;
+  readonly cristaSeguraVelocidade?: Valor;
+  /** claude---(calibrar-pontas) toggle 0/1: com a pós-rodada, quem para segue com colisão até assentar */
+  readonly paradoSegue?: Valor;
   readonly restituicao: Valor;
   // claude---(ponta-johnson) anguloTransicaoFlat aposentado: a ponta plana usa a elasticidade (rigidez-ponta.ts)
   readonly lancadorRpm: Valor;

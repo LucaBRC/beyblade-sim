@@ -5,6 +5,7 @@
 import type { Material } from './bey-spec.ts';
 import type { ParContato } from './materiais.ts';
 import { hypot } from '../core/trig/index.ts'; // claude---(troca-trig)
+import type { CristaSegura } from './crista-segura.ts'; // claude---(calibrar-pontas)
 
 export interface Saida {
   /** ângulo do meio da saída, rad (de +x para +z, em torno do centro do estádio) */
@@ -20,6 +21,8 @@ export interface Arena {
   // claude---(arena-contato) cada estádio tem a sua superfície: atrito e quique do bey contra ela
   /** coeficientes do contato do contorno com o estádio, pelo material do bey no ponto */
   readonly contato: Readonly<Record<Material, ParContato>>;
+  /** claude---(calibrar-pontas) só com o toggle fisica.cristaSegura e estádio com crista: freia quem sai andando (crista-segura.ts) */
+  readonly cristaSegura?: CristaSegura;
 }
 
 /** Índice da saída que contém o ângulo, ou null (passou por cima de uma parede). */
@@ -50,6 +53,8 @@ export interface Mesa {
   readonly raioEstadio: number;
   /** madeira × material do bey */
   readonly contato: Readonly<Record<Material, ParContato>>;
+  /** claude---(calibrar-pontas) só com o toggle fisica.paradoSegue: quem para (sem giro ou tombado) segue simulado como quem sai */
+  readonly paradoSegue?: true;
 }
 
 export interface PosRodada {

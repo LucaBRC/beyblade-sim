@@ -1,6 +1,7 @@
 // claude---(content-compilar-arena)
 // A Arena do sim (src/sim/arena.ts): o raio de fora e as saídas são medidos no mapa de altura.
 import type { Arena, Saida } from '../sim/arena.ts';
+import type { CristaSegura } from '../sim/crista-segura.ts'; // claude---(calibrar-pontas)
 import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
 import { compilarPar, comMacio } from './compilar-materiais.ts'; // claude---(f2b-ligar) comMacio
@@ -55,5 +56,17 @@ export function compilarArena(id: string, dados: Dados): Arena {
   })) as Record<Material, ParContato>;
   // claude---(estadio-real) margem em mm reais, que cresce com a escala como o resto da grade
   const margem = resolver(estadio.margemFora, `estadios.${id}.margemFora`, dados.tuning) * estadio.escala.si;
-  return { raioFora: parede.externo + margem, saidas, contato };
+  return { raioFora: parede.externo + margem, saidas, contato, ...cristaSegura(id, dados) }; // claude---(calibrar-pontas)
+}
+
+// claude---(calibrar-pontas) a crista que segura (src/sim/crista-segura.ts): as chaves resolvem sempre (o catálogo vê o uso);
+// o campo só entra com o toggle ligado e num estádio com crista. Faixa que freia = a subida de dentro da crista
+function cristaSegura(id: string, dados: Dados): { cristaSegura?: CristaSegura } {
+  const f = dados.fisica, c = dados.estadios.get(id)!.crista;
+  if (!f?.cristaSegura || !f.cristaSeguraVelocidade) return {};
+  const ligado = resolver(f.cristaSegura, 'fisica.cristaSegura', dados.tuning) > 0.5;
+  const vPassa = resolver(f.cristaSeguraVelocidade, 'fisica.cristaSeguraVelocidade', dados.tuning);
+  if (!ligado || !c) return {};
+  const k = dados.estadios.get(id)!.escala.si;
+  return { cristaSegura: { raio: c.raio.si * k, largura: resolver(c.flancoDentro, `estadios.${id}.crista.flancoDentro`, dados.tuning) * k, vPassa } };
 }

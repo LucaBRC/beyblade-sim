@@ -21,7 +21,7 @@ export interface CenaFim {
   readonly dt: number;
   /** null: quem sai congela (a física pura); com ela, quem sai segue simulado */
   readonly posRodada: PosRodada | null;
-  /** corpo → tick da saída (só com a pós-rodada) */
+  /** corpo → tick da saída (só com a pós-rodada); com `paradoSegue`, também o tick da parada */
   readonly fora: Map<number, number>;
 }
 
@@ -43,7 +43,8 @@ export function fimDoCorpo(m: CenaFim, c: Corpo, i: number, tocaRoda: ReadonlySe
   const tombou = m.inclinacao(c) > m.inclinacaoTombo && tocaRoda.has(c);
   const motivo = Math.abs(giro(c)) < m.giroMinimo ? 'sem-giro' : tombou ? 'tombou' : null;
   if (motivo) {
-    c.ativo = false;
+    if (m.posRodada?.mesa.paradoSegue) m.fora.set(i, m.tick); // claude---(calibrar-pontas) segue com colisão e desliza até assentar, como quem sai
+    else c.ativo = false;
     fatos.push({ tick: m.tick, tipo: 'parou', corpo: i, motivo });
   }
 }
