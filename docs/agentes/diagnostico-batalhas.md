@@ -165,8 +165,11 @@ com nenhum valor, e o 22 ("minutos") não fecha nem com 0, porque falta reencont
    - ou aceitar que, no modelo 0, o Diablo não é mais o de antes.
 
    Eu não mexi nessa asserção.
-2. **Ligar `staRelativa`** quando a calibração das pontas entrar. Sem isso, o modelo 0 de atributos satura. O padrão de hoje
-   (o v3) não usa a vida, então não é afetado.
+2. **Ligar `staRelativa`** quando a calibração das pontas entrar. Sem isso, o modelo 0 de atributos satura. **Correção (05-10,
+   apontada pela revisão total e conferida no código):** o v3 padrão TAMBÉM usa a vida. `pas = vida / medianaSta / STA`
+   (`src/content/atributos-status.ts`, `atributosDoModelo`), com a âncora congelada em 33,07 s (`data/arcade.ts`,
+   `medianaSta`). Com a física calibrada, a vida vai a 45–200 s, e segundo a revisão a devolução da ponta satura em 44 dos 46
+   beys. O STA relativo ao elenco precisa valer também no v3 antes de a calibração entrar. Eu não medi isso.
 3. **Ligar `atracao.familia`?** Dá identidade aos tipos sem mudar a física. Duas ressalvas: com a Investida, a família não
    segura o stamina; e defesa × defesa vai a ~64 s, que pede o relógio ligado.
 4. **`?fimEpico=1`**: abra `/src/tools/visao/?fimEpico=1`, jogue algumas rodadas e decida se vira padrão. É só visual, e
@@ -187,7 +190,11 @@ com nenhum valor, e o 22 ("minutos") não fecha nem com 0, porque falta reencont
    usar a folga do eixo firme (menos gasto, mais cambaleio) ou a opção 3 da sessão das pontas (a face da ponta apoiada com o
    eixo firme, o quique some e o gasto cai ~1/3; ainda não existe).
 10. **Reabrir o contato macio como trilha** (proposta da sessão das pontas), para lutas de minutos depois da normal do choque.
-11. **Os seus ajustes "Ring-out muito fácil"** (firmeza 0) fazem 14 de 30 lutas acabarem em ring-out, mesmo com a Maratona.
+11. **O teste `tests/tools/teto-devolucao.test.ts` fica vermelho na junção com a calibração.** Ele exige um ganho de mais de 2%
+    sem o teto numa trajetória fixa (semente 8), e na junção o ganho é de +0,47%. O defeito continua lá; o que falha é a medida do
+    tamanho dele numa trajetória caótica (revisão total). Precisa virar uma asserção que não dependa da trajetória, por exemplo:
+    com o teto, o |L| nunca sobe num passo sem contato bey × bey. Ficou para a próxima sessão.
+12. **Os seus ajustes "Ring-out muito fácil"** (firmeza 0) fazem 14 de 30 lutas acabarem em ring-out, mesmo com a Maratona.
 
 ## 4. Combinado com a sessão das pontas (session_01RafStBJEZvqP9fz85haAMc)
 
