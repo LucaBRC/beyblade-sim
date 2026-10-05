@@ -230,6 +230,12 @@ descartado). É o custo de segurar uma ponta plana em pé. Nos ajustes do dono (
 esse gasto, e com o teto da devolução o |L| fica em −0,2% por segundo. A calibração das pontas foi feita sem o Arcade, então não
 vê esse gasto.
 
+A folga do eixo firme (`--folga`, o toggle `arcade.estabilidade.folga`) troca uma coisa pela outra. Com ela, a 31/s o gasto cai de
+13,6% para 11,0 / 8,4 / 5,7% em 1 s (folga de 1 / 2 / 3°), e o ângulo entre o eixo e o L, que é o cambaleio, sobe de 2,9° para
+3,4 / 3,7 / 3,9°; sem o eixo firme ele é 4,0°. A sessão das pontas confirmou: inclinada, a borda rola, e esse rolar É o cambaleio
+(a flor). Segurar o bey em pé faz a borda escorregar, e a face inteira gastaria só 1/3 menos (2/3·μN·a). Não dá para ter as duas
+coisas na física. Quem cobre o gasto é a devolução da ponta (com o teto da devolução).
+
 **De onde sai o giro na tela** (`orcamento-giro.ts`; 6 beys, 15 pares × 2 sementes, teto de 120 s). "Pancada" é a perda nos ticks com
 bey × bey encostados (e 2 ms depois); "parado" é o resto (ponta, ar, parede). As linhas "0,18" rodaram no merge local com a
 calibração dela (ar = 1); as outras, na minha branch.
