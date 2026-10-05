@@ -13,6 +13,7 @@ import type { Dados } from '../../content/carregar.ts';
 import { carregarDadosNode } from '../node/carregar-dados.ts';
 import { ALVOS } from './alvos.ts';
 import { secaoAureaAsync } from './busca.ts';
+import { buscarNaFaixa } from './busca-faixa.ts'; // claude---(calibrar-pontas)
 import { chavesGravadas, criarMedidor } from './medicao.ts';
 import type { Tuning } from './medicao.ts';
 import { lerOpcoes } from './opcoes.ts';
@@ -66,9 +67,20 @@ function gravar(tuning: Tuning, perda: number | null): void {
 try {
   const tuning: Tuning = { ...dados.tuning };
   for (const c of CHAVES) if (tuning[c] === undefined) { const f = faixaDa(dados, c); tuning[c] = (f.min + f.max) / 2; } // claude---(calibrar-pontas) o valor que o resolver dá sem tuning: o ponto de partida é o 'antes' real
+  if (opc.ar !== null) { const f = faixaDa(dados, 'fisica.arFormato'); if (opc.ar < f.min || opc.ar > f.max) throw new Error(`--ar fora da faixa [${f.min}, ${f.max}]`); tuning['fisica.arFormato'] = opc.ar; escrever(`ar fixado: fisica.arFormato = ${opc.ar}`); } // claude---(calibrar-pontas)
   const total = () => medidor.perdaDe(beys, tuning);
-  escrever(`início: perda ${(await total()).toFixed(3)}`);
-  for (let volta = 1; volta <= opc.voltas; volta++) {
+  if (!opc.aurea) {
+    // claude---(calibrar-pontas) busca por faixa: cada ponta (uma chave, um bey) é independente, então todas correm juntas pelo pool
+    const alvoDe = (bey: string) => ALVOS.find((a) => a.bey === bey && a.medida === 'tempoSolo')!;
+    await Promise.all(CHAVES.map(async (chave) => {
+      const bey = beys.find((b) => move(chave, b))!, a = alvoDe(bey);
+      const r = await buscarNaFaixa(async (x) => (await medidor.medir(bey, { ...tuning, [chave]: x })).tempoSolo, faixaDa(dados, chave), a, tuning[chave]!, opc.avaliacoes);
+      tuning[chave] = r.x;
+      gravar(tuning, null);
+      escrever(`${chave} = ${r.x.toPrecision(4)} · ${bey} ${r.valor.toFixed(1)} s em [${a.min}, ${a.max}] · ${r.motivo} · ${r.pontos.map((p) => `${(p.x * 1000).toPrecision(3)} mm→${p.valor.toFixed(0)} s`).join(', ')}`);
+    }));
+  } else escrever(`início: perda ${(await total()).toFixed(3)}`);
+  for (let volta = 1; opc.aurea && volta <= opc.voltas; volta++) {
     for (const chave of CHAVES) {
       const afetados = beys.filter((b) => move(chave, b));
       if (!afetados.length) continue;

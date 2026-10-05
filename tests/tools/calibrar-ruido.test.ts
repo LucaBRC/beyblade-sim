@@ -48,7 +48,7 @@ describe('calibração: busca começa no valor EXATO', () => {
 describe('calibração: medida por mediana e auto-KO por taxa', () => {
   const bey = 'flame-libra-t125es';
   // segundos de cada semente: 9 normais e um tombo cedo
-  const segundos = (s: number) => (s === 2 ? 10 : 60 + s);
+  const segundos = (s: number) => (s === 2 ? 10 : 300 + s); // dentro da faixa da stamina (250–380 s)
   const exec = criarSerial<Tarefa, Saida>((t) => ({
     ticks: Math.round(segundos(t.semente) / DT),
     fim: t.semente === 2 ? { tick: 0, tipo: 'parou', corpo: 0, motivo: 'tombou' } as Saida['fim'] : { tick: 0, tipo: 'parou', corpo: 0, motivo: 'sem-giro' } as Saida['fim'],
@@ -81,5 +81,49 @@ describe('calibração: o arquivo gerado não perde chave', () => {
     const atuais = ['fisica.arFormato', 'tips.wb.atrito', 'tips.wb.raioGiro'];
     expect(chavesGravadas(atuais, ['tips.wb.raioGiro', 'tips.wd.raioGiro']))
       .toEqual(['fisica.arFormato', 'tips.wb.atrito', 'tips.wb.raioGiro', 'tips.wd.raioGiro']);
+  });
+});
+
+// claude---(calibrar-pontas) a busca por faixa (o raioGiro de uma ponta)
+import { buscarNaFaixa } from '../../src/tools/calibrar/busca-faixa.ts';
+
+describe('calibração: busca do raioGiro pela faixa', () => {
+  // tempo = 100 s × (x / 1e-4)^-0,4: cai quando x sobe
+  const lei = (x: number) => 100 * (x / 1e-4) ** -0.4;
+  const faixaX = { min: 2e-5, max: 1e-3 };
+
+  it('acha um x dentro da faixa em poucas avaliações, começando no valor exato', async () => {
+    const vistos: number[] = [];
+    const r = await buscarNaFaixa(async (x) => { vistos.push(x); return lei(x); }, faixaX, { min: 150, max: 250 }, 1e-4);
+    expect(vistos[0]).toBe(1e-4);
+    expect(r.motivo).toBe('dentro');
+    expect(r.valor).toBeGreaterThanOrEqual(150);
+    expect(r.valor).toBeLessThanOrEqual(250);
+    expect(r.pontos.length).toBeLessThanOrEqual(4);
+  });
+
+  it('já dentro: uma avaliação só', async () => {
+    const r = await buscarNaFaixa(async (x) => lei(x), faixaX, { min: 50, max: 200 }, 1e-4);
+    expect(r).toMatchObject({ motivo: 'dentro', x: 1e-4 });
+    expect(r.pontos).toHaveLength(1);
+  });
+
+  it('inalcançável: avalia a borda exata e diz piso (curto demais mesmo no x mínimo)', async () => {
+    const r = await buscarNaFaixa(async (x) => lei(x), faixaX, { min: 900, max: 1000 }, 1e-4);
+    expect(r.motivo).toBe('piso');
+    expect(r.x).toBe(faixaX.min);
+  });
+
+  it('inalcançável pelo outro lado: teto (longo demais mesmo no x máximo)', async () => {
+    const r = await buscarNaFaixa(async (x) => lei(x), faixaX, { min: 1, max: 5 }, 1e-4);
+    expect(r.motivo).toBe('teto');
+    expect(r.x).toBe(faixaX.max);
+  });
+
+  it('medida com ruído e inclinação errada no começo ainda converge ou para no limite sem sair da faixa de x', async () => {
+    let n = 0;
+    const r = await buscarNaFaixa(async (x) => lei(x) * (1 + 0.05 * Math.sin(++n)), faixaX, { min: 60, max: 70 }, 1e-3, 6, -2);
+    for (const p of r.pontos) { expect(p.x).toBeGreaterThanOrEqual(faixaX.min); expect(p.x).toBeLessThanOrEqual(faixaX.max); }
+    expect(['dentro', 'limite']).toContain(r.motivo);
   });
 });
