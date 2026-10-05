@@ -16,6 +16,7 @@ está na branch `claude-diagnostico-batalhas`.
 | 3 | **Busca pela família da ponta** (`arcade.atracao.familia`, desligado) | feito e medido: os tipos voltam a durar diferente |
 | 4 | **Replay instantâneo do golpe final** (`?golpeFinal=1`, desligado) | feito; testado no Node e no Chromium |
 | 5 | **Medida no master** (física pura, gancho da normal, tela com e sem CPU) | feita (§2) |
+| 6 | **Fim de rodada encenado** (`?fimEpico=1`, desligado; pedido seu em 05-10) | feito; conferido no Chromium (§1.4) |
 
 ## 1. O que foi feito
 
@@ -55,6 +56,26 @@ Só o desenho muda: o sim não é tocado. O hitstop continua desligado, como voc
 
 Escolhi o choque mais forte, e não o último, porque em 65 de 135 rodadas o golpe final é um toque fraco num bey que já está a
 ~5% do giro.
+
+### 1.4 Fim épico (`?fimEpico=1`)
+
+No look de impacto, quando a rodada acaba, quatro coisas acontecem em sequência:
+1. **Replay do golpe final** (o de 1.3).
+2. **Reação de fortíssimo para o golpe que decidiu** (ondas, poça, clarão, luzes, tremor e som), mesmo quando foi um toque.
+   Quem define a reação é a consequência, não o impulso. Hoje só 13% dos golpes que causam ring out passam do limiar do
+   hitstop.
+3. **Anúncio grande no centro**, na cor do vencedor e com entrada em escala:
+   - "RING OUT!" quando o bey sai do estádio;
+   - "SLEEP OUT!" quando para de girar;
+   - "K.O.!" quando tomba;
+   - "EMPATE!" e "TEMPO!".
+4. **Só depois, a faixa do resultado e o HUD contam quem venceu.** Eles seguram desde que o sim decide (o render pode estar
+   atrás dele) até 0,9 s depois do anúncio.
+
+Tudo isso é só desenho: o sim, o hash e os replays não mudam.
+
+Conferido no Chromium headless: o "K.O.!" entra com o perdedor tombado e as ondas nele, sem o "VENCE" adiantado, e sem
+erro de página. Testes em `tests/tools/fim-epico.test.ts`.
 
 ## 2. Números (master d3e83b2; 10 beys, 45 pares × 3 sementes = 135 por linha)
 
@@ -111,7 +132,8 @@ O relógio de 25 s da trilha anterior (`docs/agentes/nuvem/batalha-serie-relogio
    (o v3) não usa a vida, então não é afetado.
 3. **Ligar `atracao.familia`?** Dá identidade aos tipos sem mudar a física. Duas ressalvas: com a Investida, a família não
    segura o stamina; e defesa × defesa vai a ~64 s, que pede o relógio ligado.
-4. **`?golpeFinal=1`**: experimentar na tela e decidir se vira padrão. É só visual.
+4. **`?fimEpico=1`**: abra `/src/tools/visao/?fimEpico=1`, jogue algumas rodadas e decida se vira padrão. É só visual, e
+   ligar por padrão é uma linha (`impacto.ts`, o `fimEpico`). `?golpeFinal=1` liga só o replay.
 5. **A Investida da CPU contra stamina** (89% de ring out): é balanceamento da Investida, e fica para decidir junto com o
    triângulo de golpes.
 
