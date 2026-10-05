@@ -42,6 +42,7 @@ export default {
   'arcade.triangulo.ligado': 0, // claude---(triangulo-tipos) toggle: 0 = desligado (padrão até o dono aprovar), 1 = o dano cresce com a velocidade de aproximação
   'arcade.triangulo.ganho': 1, // claude---(triangulo-tipos)
   'arcade.triangulo.vReferencia': 0.5, // m/s: claude---(triangulo-tipos)
+  'arcade.triangulo.pressao': 0, 'arcade.triangulo.janela': 1.5, 'arcade.triangulo.desgaste': 0, // claude---(triangulo-tipos-2) pressão (ganho por choque recente; s da janela) e desgaste do contato lento: 0 = desligadas
   'arcade.atributos.pisoAtributo': 0.6,
   'arcade.atributos.tetoAtributo': 1.6,
   'arcade.atributos.empurraoTipo': 0.2,
