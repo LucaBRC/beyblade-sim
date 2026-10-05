@@ -25,7 +25,8 @@ export const ANUNCIO = { entra: 0.22, segura: 1.6, some: 0.45, libera: 0.9 } as 
 /** o impulso que o golpe decisivo ganha no replay: acima do fortíssimo da reação (N·s) */
 export const REALCE = LIMIARES_ARCADE.fortissimo * 1.05;
 
-export const fimEpicoNaUrl = (busca: string): boolean => new URLSearchParams(busca).get('fimEpico') === '1';
+/** ?fimEpico=1 só o fim; ?epico=1 liga tudo (o fim e as partículas, vfx/direcoes/epico.ts) */
+export const fimEpicoNaUrl = (busca: string): boolean => { const q = new URLSearchParams(busca); return q.get('fimEpico') === '1' || q.get('epico') === '1'; };
 
 /** O título do anúncio pelo jeito que a rodada acabou, ou null sem resultado. */
 export function textoDoFim(r: Rodada): { titulo: string; cor: string } | null {

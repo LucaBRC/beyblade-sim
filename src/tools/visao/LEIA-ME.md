@@ -195,6 +195,11 @@ voltam como eram (câmera fixa, tremor antigo).
   na reação do fortíssimo mesmo que tenha sido um toque (o que conta é a consequência); depois bate o anúncio grande no centro (RING OUT! ·
   SLEEP OUT! · K.O.! no tombo até 0,5 s depois de um golpe · AUTO-KO! no tombo girando sem golpe · EMPATE! · TEMPO!, `impacto/fim-epico.ts`), e só então a faixa do resultado e o HUD contam quem venceu.
   `?golpeFinal=1` liga só o replay. Por quê e números: `docs/agentes/diagnostico-batalhas.md`.
+- <!-- claude---(vfx-epico) --> `?epico=1` (desligado; só o desenho): tudo do `?fimEpico=1` e as partículas na direção padrão (`vfx/direcoes/epico.ts`,
+  mesma sigla D, então o look de impacto segue inteiro). Estrela dourada e flash nas cores dos dois beys em cada choque, faíscas laranja que caem e
+  quicam, onda de choque e linhas de impacto no piso do forte para cima, jorro de faíscas no atrito e na parede, riscos de velocidade e rastro de
+  giro na cor do bey, rastro no lançamento e anel no pouso, explosão no ring out e o anel que se fecha no sleep out. Tudo opaco e de borda dura:
+  aditivo claro some no estádio branco (conferido no Chromium).
 - O fim dispara quando o RENDER chega no tick do resultado; quem saiu conta no enquadramento só durante o voo (1,2 s).
 - Capturas e custo: `src/tools/diag/impacto/` (`capturar.ts` quadro a quadro num relógio virtual, `custo.ts` pela fila).
 
