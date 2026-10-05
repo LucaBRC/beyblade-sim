@@ -142,6 +142,9 @@ export interface Fisica {
   readonly choqueNormalLimitada?: Valor;
   /** claude---(calibrar-pontas) com o toggle: tan do ângulo máximo entre a normal horizontal e a radial do alvo (0 = radial pura) */
   readonly choqueTangenteMax?: Valor;
+  /** claude---(calibrar-pontas) toggle 0/1 (só junto com a limitada): o teto vale para o toque leve; a normal do flanco volta até choqueVelocidadeForte (m/s) */
+  readonly choqueNormalPorForca?: Valor;
+  readonly choqueVelocidadeForte?: Valor;
   /** claude---(calibrar-pontas) toggle 0/1: a crista freia quem sai andando (crista-segura.ts); e a velocidade para passar, m/s */
   readonly cristaSegura?: Valor;
   readonly cristaSeguraVelocidade?: Valor;

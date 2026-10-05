@@ -114,9 +114,12 @@ export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
 }
 
 /** claude---(calibrar-pontas) o teto da normal do choque, só com o toggle ligado; as duas chaves resolvem sempre (catálogo) */
-function choqueLimitado(fisica: Fisica, tuning: Record<string, number>): { choqueTangenteMax?: number } {
+function choqueLimitado(fisica: Fisica, tuning: Record<string, number>): { choqueTangenteMax?: number; choqueVelocidadeForte?: number } {
   if (!fisica.choqueNormalLimitada || !fisica.choqueTangenteMax) return {};
   const ligado = resolver(fisica.choqueNormalLimitada, 'fisica.choqueNormalLimitada', tuning) > 0.5;
   const t = resolver(fisica.choqueTangenteMax, 'fisica.choqueTangenteMax', tuning);
-  return ligado ? { choqueTangenteMax: t } : {};
+  // claude---(calibrar-pontas) pela força da pancada (normal-contato.ts, misturarPorForca): só junto com a limitada
+  const porForca = fisica.choqueNormalPorForca && fisica.choqueVelocidadeForte ? resolver(fisica.choqueNormalPorForca, 'fisica.choqueNormalPorForca', tuning) > 0.5 : false;
+  const vForte = fisica.choqueVelocidadeForte ? resolver(fisica.choqueVelocidadeForte, 'fisica.choqueVelocidadeForte', tuning) : 0;
+  return ligado ? { choqueTangenteMax: t, ...(porForca ? { choqueVelocidadeForte: vForte } : {}) } : {};
 }

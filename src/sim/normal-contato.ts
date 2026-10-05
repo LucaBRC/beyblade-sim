@@ -44,7 +44,28 @@ export function inclinacaoDaFaixa(spec: BeySpec, f: FaixaContorno, theta: number
 export function normalDoContato(A: Corpo, P: Corpo, yA: number, phi: number, qx: number, qz: number, f: FaixaContorno, theta: number): Normal3 {
   const n = normalBruta(A, P, yA, phi, qx, qz, f, theta);
   const tMax = A.spec.choqueTangenteMax; // claude---(calibrar-pontas) só com o toggle fisica.choqueNormalLimitada
-  return tMax === undefined ? n : limitarNaRadial(n, qx, qz, tMax);
+  if (tMax === undefined) return n;
+  const lim = limitarNaRadial(n, qx, qz, tMax);
+  const vForte = A.spec.choqueVelocidadeForte; // claude---(calibrar-pontas) só com o toggle fisica.choqueNormalPorForca
+  if (vForte === undefined || lim === n) return lim;
+  const dv = rotate(conj(A.q), { x: P.v.x - A.v.x, y: P.v.y - A.v.y, z: P.v.z - A.v.z });
+  return misturarPorForca(n, lim, -(dv.x * n.x + dv.y * n.y + dv.z * n.z), vForte);
+}
+
+/**
+ * claude---(calibrar-pontas) Normal limitada pela força da pancada (pedido do dono, 05-10-2026: "cada pancadinha tira
+ * tudo isso"; hoje um toque leve tira ~19% do giro de cada bey, mais que um golpe médio). `aprox`: a velocidade com que
+ * P se aproxima de A pela normal (m/s, centros). Abaixo dela vale a normal limitada (quase radial: pouca alavanca, pouco
+ * giro perdido); de `vForte` para cima, a normal do flanco inteira (o smash); no meio, a mistura linear, normalizada.
+ * Só + − × ÷ e sqrt.
+ */
+export function misturarPorForca(bruta: Normal3, limitada: Normal3, aprox: number, vForte: number): Normal3 {
+  const s = aprox <= 0 ? 0 : aprox >= vForte ? 1 : aprox / vForte;
+  if (s === 0) return limitada;
+  if (s === 1) return bruta;
+  const x = (1 - s) * limitada.x + s * bruta.x, y = (1 - s) * limitada.y + s * bruta.y, z = (1 - s) * limitada.z + s * bruta.z;
+  const m = Math.sqrt(x * x + y * y + z * z);
+  return { x: x / m, y: y / m, z: z / m };
 }
 
 /**

@@ -1,6 +1,6 @@
 // claude---(calibrar-pontas)
 import { describe, it, expect } from 'vitest';
-import { limitarNaRadial } from '../../src/sim/normal-contato.ts';
+import { limitarNaRadial, misturarPorForca } from '../../src/sim/normal-contato.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 
@@ -38,5 +38,27 @@ describe('choque bey × bey: normal limitada à radial (fisica.choqueNormalLimit
     expect(compilarBey('storm-pegasus-105rf', dados).choqueTangenteMax).toBeUndefined();
     const ligada = { ...dados, tuning: { ...dados.tuning, 'fisica.choqueNormalLimitada': 1, 'fisica.choqueTangenteMax': 0.18 } };
     expect(compilarBey('storm-pegasus-105rf', ligada).choqueTangenteMax).toBe(0.18);
+  });
+
+  it('pela força: parado ou se afastando vale a limitada; de vForte para cima, a do flanco; no meio, a mistura com norma 1', () => {
+    const bruta = { x: 0.6, y: 0, z: 0.8 }, lim = { x: 1, y: 0, z: 0 };
+    expect(misturarPorForca(bruta, lim, 0, 0.6)).toBe(lim);
+    expect(misturarPorForca(bruta, lim, -0.3, 0.6)).toBe(lim);
+    expect(misturarPorForca(bruta, lim, 0.6, 0.6)).toBe(bruta);
+    expect(misturarPorForca(bruta, lim, 2, 0.6)).toBe(bruta);
+    const meio = misturarPorForca(bruta, lim, 0.3, 0.6);
+    expect(norma(meio)).toBeCloseTo(1, 12);
+    expect(meio.z / meio.x).toBeCloseTo(0.4 / 0.8, 12);
+  });
+
+  it('pela força: desligada por padrão; só entra no spec junto com a limitada', async () => {
+    const dados = await carregarDadosNode();
+    const t = { 'fisica.choqueNormalPorForca': 1, 'fisica.choqueVelocidadeForte': 0.6 };
+    expect(compilarBey('storm-pegasus-105rf', { ...dados, tuning: { ...dados.tuning, ...t } }).choqueVelocidadeForte).toBeUndefined();
+    const com = compilarBey('storm-pegasus-105rf', { ...dados, tuning: { ...dados.tuning, ...t, 'fisica.choqueNormalLimitada': 1, 'fisica.choqueTangenteMax': 0 } });
+    expect(com.choqueVelocidadeForte).toBe(0.6);
+    expect(com.choqueTangenteMax).toBe(0);
+    const so = compilarBey('storm-pegasus-105rf', { ...dados, tuning: { ...dados.tuning, 'fisica.choqueNormalLimitada': 1, 'fisica.choqueTangenteMax': 0.18 } });
+    expect(so.choqueVelocidadeForte).toBeUndefined();
   });
 });

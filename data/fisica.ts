@@ -24,6 +24,11 @@ export default fisica({
   // 05-10-2026); com ele, o ângulo entre a normal horizontal e a radial do alvo fica limitado a atan(choqueTangenteMax)
   choqueNormalLimitada: faixa(0, 1, fonte('design', 'limite do ângulo da normal do choque bey × bey (normal-contato.ts)', 'em teste; decisão do dono')),
   choqueTangenteMax: faixa(0, 0.5, fonte('design', 'tan do ângulo máximo normal × radial no choque', '0 = radial pura; 0,18 ≈ 10°, 0,36 ≈ 20°, 0,5 ≈ 27°')),
+  // claude---(calibrar-pontas) toggle (sem tuning fica desligado; só junto com choqueNormalLimitada): o teto vale para o toque leve, e a
+  // normal do flanco volta aos poucos com a aproximação, inteira de choqueVelocidadeForte para cima (normal-contato.ts, misturarPorForca).
+  // Medida de 05-10: hoje um toque leve tira ~19% do giro de cada bey, mais que um golpe médio (7%)
+  choqueNormalPorForca: faixa(0, 1, fonte('design', 'normal limitada pela força da pancada: toque leve quase radial, golpe forte com o flanco (smash)', 'pedido do dono, 05-10-2026; decisão do dono')),
+  choqueVelocidadeForte: faixa(0.2, 2, fonte('design', 'aproximação dos centros (m/s) a partir da qual vale a normal do flanco inteira', 'pancadas medidas: leves < 0,1 m/s, médias 0,1–0,6, fortes 0,6–1,3')),
   // claude---(calibrar-pontas) toggle (sem tuning fica desligado): "crista que segura" (src/sim/crista-segura.ts). Os beys baixos
   // (track 85, x-d) cruzam a Tornado Ridge andando (0,1–0,3 m/s, na ponta ou na roda), rodam por fora raspando a roda e tombam
   // ou saem sozinhos; a saída por golpe cruza no ar a 0,5–3 m/s. Com ela, quem chega abaixo de vPassa para antes do pico

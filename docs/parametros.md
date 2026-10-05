@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **761** parâmetros (beys 429, materiais 30, estadio 117, fisica 11, regras 3, vfx 9, arcade 162).
+Total: **763** parâmetros (beys 429, materiais 30, estadio 117, fisica 13, regras 3, vfx 9, arcade 162).
 
 ## Beys e peças
 
@@ -612,7 +612,9 @@ Coeficientes globais (`data/fisica.ts`).
 |---|---|---|---|---|---|---|---|
 | `fisica.arFormato` | 1 | – | — | [1, 8] | design: multiplicador de formato sobre o disco liso (limite inferior) | `data/fisica.ts` | sim, com tuning |
 | `fisica.choqueNormalLimitada` | 0.5 | 0/1 | — | [0, 1] | design: limite do ângulo da normal do choque bey × bey (normal-contato.ts) | `data/fisica.ts` | sim |
+| `fisica.choqueNormalPorForca` | 0.5 | 0/1 | — | [0, 1] | design: normal limitada pela força da pancada: toque leve quase radial, golpe forte com o flanco (smash) | `data/fisica.ts` | sim |
 | `fisica.choqueTangenteMax` | 0.25 | – | — | [0, 0.5] | design: tan do ângulo máximo normal × radial no choque | `data/fisica.ts` | sim |
+| `fisica.choqueVelocidadeForte` | 1.1 | m/s | — | [0.2, 2] | design: aproximação dos centros (m/s) a partir da qual vale a normal do flanco inteira | `data/fisica.ts` | sim |
 | `fisica.contatoBolaExato` | 1 | 0/1 | — | [0, 1] | design: contato exato esfera × relevo da ponta bola (tips/bola.ts) | `data/fisica.ts` | sim, com tuning |
 | `fisica.cristaSegura` | 0.5 | 0/1 | — | [0, 1] | design: a Tornado Ridge real prende a ponta (pedido do dono, 05-10-2026) | `data/fisica.ts` | sim |
 | `fisica.cristaSeguraVelocidade` | 0.6 | m/s | — | [0.2, 1] | design: velocidade radial a partir da qual o bey passa a crista (abaixo dela, para antes do pico) | `data/fisica.ts` | sim |
@@ -819,7 +821,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (297).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (299).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -941,7 +943,9 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `estadios.lab-padrao.raioPiso` | 0.3 | m | 300 mm [280–320] | [0.28, 0.32] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
 | `fisica.arFormato` | 1 | – | — | [1, 8] | design: multiplicador de formato sobre o disco liso (limite inferior) | `data/fisica.ts` | sim, com tuning |
 | `fisica.choqueNormalLimitada` | 0.5 | 0/1 | — | [0, 1] | design: limite do ângulo da normal do choque bey × bey (normal-contato.ts) | `data/fisica.ts` | sim |
+| `fisica.choqueNormalPorForca` | 0.5 | 0/1 | — | [0, 1] | design: normal limitada pela força da pancada: toque leve quase radial, golpe forte com o flanco (smash) | `data/fisica.ts` | sim |
 | `fisica.choqueTangenteMax` | 0.25 | – | — | [0, 0.5] | design: tan do ângulo máximo normal × radial no choque | `data/fisica.ts` | sim |
+| `fisica.choqueVelocidadeForte` | 1.1 | m/s | — | [0.2, 2] | design: aproximação dos centros (m/s) a partir da qual vale a normal do flanco inteira | `data/fisica.ts` | sim |
 | `fisica.contatoBolaExato` | 1 | 0/1 | — | [0, 1] | design: contato exato esfera × relevo da ponta bola (tips/bola.ts) | `data/fisica.ts` | sim, com tuning |
 | `fisica.cristaSegura` | 0.5 | 0/1 | — | [0, 1] | design: a Tornado Ridge real prende a ponta (pedido do dono, 05-10-2026) | `data/fisica.ts` | sim |
 | `fisica.cristaSeguraVelocidade` | 0.6 | m/s | — | [0.2, 1] | design: velocidade radial a partir da qual o bey passa a crista (abaixo dela, para antes do pico) | `data/fisica.ts` | sim |
