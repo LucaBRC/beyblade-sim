@@ -8,25 +8,21 @@
 
 import { writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { Dados } from '../../content/carregar.ts';
 import { carregarDadosNode } from '../node/carregar-dados.ts';
 import { ALVOS } from './alvos.ts';
 import { secaoAureaAsync } from './busca.ts';
-import { criarMedidor } from './medicao.ts';
+import { chavesGravadas, criarMedidor } from './medicao.ts';
 import type { Tuning } from './medicao.ts';
 import { lerOpcoes } from './opcoes.ts';
 import { criarPool, criarSerial } from './pool.ts';
 import { executarTarefa } from './tarefa.ts';
 import type { Saida, Tarefa } from './tarefa.ts';
 
-// claude---(calibrar-pontas) as chaves GLOBAIS (ar e atrito do contorno) ficam como estão em calibracao.ts: mexer
-// nelas move os 46 beys de uma vez. A busca anda só nas chaves das pontas dos alvos (atrito, raioGiro e, quando
-// a ponta tem giro interno, atritoInterno). Para recalibrá-las, ponha-as também em CHAVES.
-const GLOBAIS = [
-  'fisica.arFormato', // claude---(ar-geometrico)
-  'estadios.bb10.contato.metal.atrito', 'estadios.bb10.contato.plastico.atrito', 'estadios.bb10.contato.borracha.atrito',
-];
+// claude---(calibrar-pontas) a busca anda só no raioGiro das pontas dos alvos: o tempo solo é gasto pelo
+// produto μ·raioGiro, e o μ tem fonte (literatura) enquanto o raioGiro é design. Toda chave que já está em
+// calibracao.ts e não entra na busca (ar, atrito do contorno, μ e atritoInterno da Fase E) é regravada como está.
 const opc = lerOpcoes(process.argv.slice(2));
 
 const dados = await carregarDadosNode();
@@ -50,20 +46,19 @@ function faixaDa(d: Dados, chave: string): { min: number; max: number } {
 
 const beys = [...new Set(ALVOS.map((a) => a.bey))];
 const tipDe = (bey: string) => dados.beys.get(bey)!.pecas.tip;
-// claude---(calibrar-pontas) as chaves em busca: cada ponta dos alvos, na ordem dos alvos
-// (as que cobrem mais beys primeiro, para o orçamento acabar nas de 1 bey; empate: ordem dos alvos)
+// claude---(calibrar-pontas) as chaves em busca: o raioGiro de cada ponta dos alvos, as que cobrem mais beys
+// primeiro (empate: ordem dos alvos)
 const pontasDosAlvos = [...new Set(beys.map(tipDe))].sort((a, b) => beys.filter((x) => tipDe(x) === b).length - beys.filter((x) => tipDe(x) === a).length);
-const CHAVES = opc.chaves ?? pontasDosAlvos.flatMap((id) => {
-  const t = dados.tips.get(id) as unknown as Record<string, { min?: number }>;
-  return ['atrito', 'raioGiro', 'atritoInterno'].filter((c) => t[c]?.min !== undefined).map((c) => `tips.${id}.${c}`);
-});
+const CHAVES = opc.chaves ?? pontasDosAlvos.map((id) => `tips.${id}.raioGiro`);
 const move = (chave: string, bey: string) => !chave.startsWith('tips.') || chave.split('.')[1] === tipDe(bey);
 const medidor = criarMedidor(exec, CHAVES, move, opc.tetoSegundos);
 const padrao = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..', 'data', 'tuning', 'calibracao.ts');
 const saida = opc.saida ? resolve(opc.saida) : padrao;
+/** claude---(calibrar-pontas) as chaves do calibracao.ts de hoje: as que a busca não toca saem com o mesmo valor */
+const atuais = Object.keys((await import(pathToFileURL(padrao).href) as { default: Tuning }).default);
 /** claude---(calibrar-pontas) grava depois de cada chave: queda no meio da busca não perde o que já foi achado */
 function gravar(tuning: Tuning, perda: number | null): void {
-  const salvas = [...GLOBAIS.filter((c) => !CHAVES.includes(c) && dados.tuning[c] !== undefined), ...CHAVES.filter((c) => tuning[c] !== undefined)];
+  const salvas = chavesGravadas(atuais, CHAVES);
   const linhas = salvas.map((c) => `  '${c}': ${tuning[c] ?? dados.tuning[c]},`).join('\n');
   writeFileSync(saida, `// claude---(calibracao) gerado por npm run calibrar (src/tools/calibrar); não editar à mão.\n// Alvos e fontes: src/tools/calibrar/alvos.ts e alvos-pontas.ts. ${perda === null ? 'PARCIAL (busca em andamento).' : `Perda final: ${perda.toFixed(3)}.`}\nexport default {\n${linhas}\n};\n`);
 }

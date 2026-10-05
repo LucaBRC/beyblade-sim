@@ -1,0 +1,47 @@
+// claude---(calibrar-pontas)
+// Estatística das medidas solo: mediana, quantil e quantas sementes bastam para a mediana ficar estável.
+// O sim solo é caótico (1 ulp no raioGiro troca o fim de uma semente), então a calibração mede a MEDIANA de
+// várias sementes, não a média de 3. Reamostragem com o PRNG do núcleo: o mesmo resultado em toda máquina.
+
+import { criarPrng, proximo } from '../../core/prng.ts';
+
+/** Quantil q ∈ [0, 1] por interpolação linear entre os ordenados (q = 0,5 é a mediana). */
+export function quantil(xs: readonly number[], q: number): number {
+  if (!xs.length) throw new Error('quantil de lista vazia');
+  const o = [...xs].sort((a, b) => a - b);
+  const p = (o.length - 1) * q, i = Math.floor(p), f = p - i;
+  return i + 1 < o.length ? o[i]! + f * (o[i + 1]! - o[i]!) : o[i]!;
+}
+
+export const mediana = (xs: readonly number[]): number => quantil(xs, 0.5);
+
+export function media(xs: readonly number[]): number {
+  return xs.reduce((a, x) => a + x, 0) / xs.length;
+}
+
+/** Desvio padrão amostral (n − 1). */
+export function desvio(xs: readonly number[]): number {
+  const m = media(xs);
+  return xs.length < 2 ? 0 : Math.sqrt(xs.reduce((a, x) => a + (x - m) ** 2, 0) / (xs.length - 1));
+}
+
+/**
+ * Chance de a mediana de n sementes cair a ±tol (fração) da mediana da amostra inteira, por reamostragem
+ * com reposição (bootstrap, `rodadas` sorteios). Responde "com n sementes, quantas vezes eu acerto".
+ */
+export function chanceMedianaEstavel(xs: readonly number[], n: number, tol = 0.1, rodadas = 2000, semente = 1): number {
+  const alvo = mediana(xs), prng = criarPrng(semente);
+  let dentro = 0;
+  const amostra = new Array<number>(n);
+  for (let r = 0; r < rodadas; r++) {
+    for (let i = 0; i < n; i++) amostra[i] = xs[Math.floor(proximo(prng) * xs.length)]!;
+    if (Math.abs(mediana(amostra) - alvo) <= tol * alvo) dentro++;
+  }
+  return dentro / rodadas;
+}
+
+/** O menor n em `candidatos` com chance ≥ `confianca`; null se nenhum chega lá. */
+export function sementesPara(xs: readonly number[], candidatos: readonly number[], tol = 0.1, confianca = 0.9): number | null {
+  for (const n of candidatos) if (chanceMedianaEstavel(xs, n, tol) >= confianca) return n;
+  return null;
+}
