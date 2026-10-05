@@ -203,6 +203,40 @@ Ninguém mexe nos arquivos do outro.
 - **`npm run portao`** (a vazão). Rodei `npm test`, que inclui tsc, fronteiras, catálogo e replays.
 - **A amostra:** 3 sementes por par. Os números de vitória e de partida são tendência, não faixa.
 
+## 6. Ganho de giro e de onde sai o giro (05-10-2026)
+
+**O bey que ganha giro sozinho** (o dono: Rock Leone × Storm Pegasus v2, os dois sobem de rpm parados no centro). É do Arcade, não da
+física. A devolução da ponta (`devolver`, `src/sim/arcade-contatos.ts`) paga (1 − fator) do torque axial do contato do chão. Com o
+eixo firme (`alinhar`), a ponta raspa e esse torque passa do que o |L| perde de fato. O HP ×3 aumenta a fração devolvida.
+Medida: `ganho-ponta.ts`, semente 8, de 22,6 a 23,6 s, com os ajustes do dono e sem contato bey × bey.
+
+| variante | \|L\| do Storm em 1 s |
+|---|---|
+| como está | +4,2% |
+| com `arcade.giro.teto` | −0,17% |
+| sem o eixo firme | −0,1% |
+| sem a devolução da ponta | −13,6% |
+| física pura | −2,8% |
+
+Correção: o toggle `arcade.giro.teto`, desligado (painel: "Giro nunca sobe sozinho"). A sessão das pontas confirmou que, na física
+pura, a energia não sobe (o maior salto foi 1e-6 relativo) e que dois beys de giro igual só perdem giro.
+
+**De onde sai o giro na tela** (`orcamento-giro.ts`; 6 beys, 15 pares × 2 sementes, teto de 120 s). "Pancada" é a perda nos ticks com
+bey × bey encostados (e 2 ms depois); "parado" é o resto (ponta, ar, parede). As linhas "0,18" rodaram no merge local com a
+calibração dela (ar = 1); as outras, na minha branch.
+
+| variante | duração p25/p50/p75 | fim | giro perdido em pancada / parado | por choque |
+|---|---|---|---|---|
+| tela, padrão | 6 / 10,6 / 19,7 s | 24 sleep-out, 6 ring-out | 51% / 26% (68% das perdas) | 5,9% |
+| tela, padrão + normal 0,18 | 8,7 / 12,5 / 21,8 s | 29 sleep-out | 47% / 42% | 3,8% |
+| ajustes do dono + teto | 7,7 / 51,5 / 120 s | 14 ring-out, 12 teto | 20% / 14% | 2,3% |
+| ajustes do dono + teto + normal 0,18 | 42 / 59 / 84 s | 17 sleep-out, 8 ring-out | 26% / 26% | 1,2% |
+
+Na física pura, a sessão das pontas mediu a perda de cada pancada com giro igual: 32–47% do giro (p90 56–58%). Com a normal a 0,18, a
+perda cai para 14–17%; com ela em 0, para 6–7%. Fora do choque, a ponta e o ar tiram 3–15 rad/s por segundo, então uma pancada de 20 ms
+vale de 10 a 60 s de giro na ponta. Por isso as peças pesam pouco: elas mexem no gasto contínuo, e a luta se decide nas primeiras
+pancadas. A proposta dela é reabrir o contato macio como trilha (depois da normal a 0,18); a decisão é do dono.
+
 ## Como reproduzir
 
 ```
