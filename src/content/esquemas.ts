@@ -93,7 +93,7 @@ const CHAVES_PAR: readonly ChavePar[] = [
 
 
 export const esquemaFisica: z.ZodType<Fisica> = z.strictObject({
-  arFormato: esquemaValor, contatoBolaExato: esquemaValor.optional(), choqueSemQuiqueEspeculativo: esquemaValor.optional(), choqueFechamentoGeometrico: esquemaValor.optional(), choqueNormalLimitada: esquemaValor.optional(), choqueTangenteMax: esquemaValor.optional(), choqueNormalPorForca: esquemaValor.optional(), choqueVelocidadeForte: esquemaValor.optional(), cristaSegura: esquemaValor.optional(), cristaSeguraVelocidade: esquemaValor.optional(), paradoSegue: esquemaValor.optional(), // claude---(ar-geometrico) claude---(wd-crista) claude---(calibrar-pontas)
+  arFormato: esquemaValor, contatoBolaExato: esquemaValor.optional(), choqueSemQuiqueEspeculativo: esquemaValor.optional(), choqueFechamentoGeometrico: esquemaValor.optional(), choqueNormalLimitada: esquemaValor.optional(), choqueTangenteMax: esquemaValor.optional(), choqueNormalPorForca: esquemaValor.optional(), choqueQuiqueGeometrico: esquemaValor.optional(), choqueVelocidadeForte: esquemaValor.optional(), cristaSegura: esquemaValor.optional(), cristaSeguraVelocidade: esquemaValor.optional(), paradoSegue: esquemaValor.optional(), // claude---(ar-geometrico) claude---(wd-crista) claude---(calibrar-pontas)
   restituicao: restituicaoDePar, // claude---(restituicao-rapier) ponta × estádio
   lancadorRpm: esquemaValor, // claude---(ponta-johnson) sem anguloTransicaoFlat (aposentado)
   materiais: z.strictObject(Object.fromEntries(CHAVES_PAR.map((c) => [c, esquemaParMaterial])) as Record<ChavePar, z.ZodType<ParMaterial>>), // claude---(content-1b)

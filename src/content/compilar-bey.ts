@@ -108,7 +108,7 @@ export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
     roda: { raio: mw.geo.raioMax, alturaBase: hR },
     contorno,
     ar: { c: coeficienteDoAr(contorno, arFormato(fisica, tuning)) }, // claude---(ar-geometrico)
-    ...choqueLimitado(fisica, tuning), // claude---(calibrar-pontas)
+    ...choqueLimitado(fisica, tuning), ...quiqueGeometrico(fisica, tuning), // claude---(calibrar-pontas)
     restituicao: resolver(fisica.restituicao, 'fisica.restituicao', tuning),
     ...(fisica.choqueSemQuiqueEspeculativo && resolver(fisica.choqueSemQuiqueEspeculativo, 'fisica.choqueSemQuiqueEspeculativo', tuning) > 0.5 ? { semQuiqueEspeculativo: true as const } : {}), // claude---(choque-especulativo)
     ...(fisica.choqueFechamentoGeometrico && resolver(fisica.choqueFechamentoGeometrico, 'fisica.choqueFechamentoGeometrico', tuning) > 0.5 ? { fechamentoGeometrico: true as const } : {}), // claude---(choque-geometrico)
@@ -124,4 +124,10 @@ function choqueLimitado(fisica: Fisica, tuning: Record<string, number>): { choqu
   const porForca = fisica.choqueNormalPorForca && fisica.choqueVelocidadeForte ? resolver(fisica.choqueNormalPorForca, 'fisica.choqueNormalPorForca', tuning) > 0.5 : false;
   const vForte = fisica.choqueVelocidadeForte ? resolver(fisica.choqueVelocidadeForte, 'fisica.choqueVelocidadeForte', tuning) : 0;
   return ligado ? { choqueTangenteMax: t, ...(porForca ? { choqueVelocidadeForte: vForte } : {}) } : {};
+}
+
+/** claude---(calibrar-pontas) o quique especulativo pela folga (preparar.ts, aproximacaoDaFolga), só com o toggle; a chave resolve sempre */
+function quiqueGeometrico(fisica: Fisica, tuning: Record<string, number>): { quiqueGeometrico?: true } {
+  if (!fisica.choqueQuiqueGeometrico) return {};
+  return resolver(fisica.choqueQuiqueGeometrico, 'fisica.choqueQuiqueGeometrico', tuning) > 0.5 ? { quiqueGeometrico: true } : {};
 }

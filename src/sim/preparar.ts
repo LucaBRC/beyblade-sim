@@ -65,6 +65,19 @@ export function aplicar(p: Preparado, J: Vec3): void {
   if (p.k.b) aplicarImpulso(p.k.b, p.rB, scale(J, -1));
 }
 
+/**
+ * claude---(calibrar-pontas) Velocidade com que a folga fecha, para decidir se o especulativo quica já. Sem a opção, a do
+ * ponto material (vn0, com ω×r). Com `quiqueGeometrico` (fisica.choqueQuiqueGeometrico) num par bey × bey: a dos centros
+ * na normal. No flanco de um dente, ω×r dá ~7 m/s na normal com a folga fechando a ~0,3 m/s: o choque disparava com os
+ * beys a 2–3 mm, e a perda num choque dependia do dt (55% a 1/2000, ~22% a 1/64000; revisão total, F1). Com os centros,
+ * o dente que chega só pelo giro encosta no tick seguinte (penetrando) e quica ali, com a velocidade do ponto.
+ */
+export function aproximacaoDaFolga(k: ContatoImpulso, n: Vec3, vn0: number): number {
+  const b = k.b;
+  if (!b || !(k.a.spec.quiqueGeometrico || b.spec.quiqueGeometrico)) return vn0;
+  return dot(sub(k.a.v, b.v), n);
+}
+
 export function preparar(k: ContatoImpulso, dt: number): Preparado {
   const { a, b, normal: n } = k;
   const rA = sub(k.ponto, a.p);
@@ -110,6 +123,6 @@ export function preparar(k: ContatoImpulso, dt: number): Preparado {
   const alvo = k.profundidade >= 0
     ? k.correcaoNaPosicao ? quique : Math.max(quique, Math.min(CORRECAO_MAXIMA, (BETA / dt) * Math.max(0, k.profundidade - FOLGA)))
     : k.vnGeo !== undefined ? k.profundidade / dt + (vn0 - k.vnGeo) // claude---(choque-geometrico) a velocidade fictícia do ponto no ar (vn0 − vnGeo) não conta
-    : quique > 0 && !k.semQuique && vn0 * dt < k.profundidade ? quique : k.profundidade / dt; // claude---(choque-especulativo) com semQuique, o especulativo só fecha a folga
+    : quique > 0 && !k.semQuique && aproximacaoDaFolga(k, n, vn0) * dt < k.profundidade ? quique : k.profundidade / dt; // claude---(choque-especulativo) claude---(calibrar-pontas)
   return { ...p, alvo, fator, raioGiro, salto };
 }
