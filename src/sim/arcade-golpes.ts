@@ -110,5 +110,12 @@ export function parcelaAgressor(g: EstadoGolpes, corpos: readonly Corpo[], i: nu
 export function numerosGolpes(g: EstadoGolpes): number[] {
   if (!g.usou) return [];
   // claude---(golpes-patch) o teto só entra quando ≠ 1 (marcado com −5): os hashes de antes não mudam
-  return g.janelas.flatMap((j) => j ? [NOMES_GOLPE.indexOf(j.golpe), j.inicio, j.fim, j.tocou ? 1 : 0, j.ataque, j.defesa, ...(j.teto !== undefined && j.teto !== 1 ? [-5, j.teto] : [])] : [-1]);
+  return g.janelas.flatMap((j) => j ? [NOMES_GOLPE.indexOf(j.golpe), j.inicio, j.fim, j.tocou ? 1 : 0, j.ataque, j.defesa, ...(j.teto !== undefined && j.teto !== 1 ? [-5, j.teto] : []), ...camposDoGolpe(j)] : [-1]);
+}
+
+/** claude---(hash-golpes) os 7 campos que ficavam fora do hash (coice, atrito, giroPonta, devolve, perfeitoTicks, perfeitoMult, ateContato):
+ * marcados com −6, só quando algum difere do neutro de uma janela "sem efeito" (1, 1, 1, 0, 0, 1, falso); o neutro não muda o hash. */
+function camposDoGolpe(j: JanelaGolpe): number[] {
+  if (j.coice === 1 && j.atrito === 1 && j.giroPonta === 1 && j.devolve === 0 && j.perfeitoTicks === 0 && j.perfeitoMult === 1 && !j.ateContato) return [];
+  return [-6, j.coice, j.atrito, j.giroPonta, j.devolve, j.perfeitoTicks, j.perfeitoMult, j.ateContato ? 1 : 0];
 }
