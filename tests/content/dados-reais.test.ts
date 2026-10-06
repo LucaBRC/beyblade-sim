@@ -7,6 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { compilarEstadio } from '../../src/content/compilar-estadio.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const prontas = existsSync(join(raiz, 'data', 'geometria', 'mw-storm.gerado.ts'));
@@ -19,7 +20,7 @@ const mm = (x: number) => x * 1000;
  */
 /** claude---(integra-assets) Piso de `l` (mm) por bey que passa do geral de 14: o Lightning L-Drago 100HF (track 100, hR 10,85 da montagem do STL do dono) é o mais baixo da saga, `l` 13,69. */
 const L_MIN_MM: Record<string, number> = { 'lightning-l-drago-100hf': 13, 'omega-dragonis-85xf': 13 }; // claude---(integra-assets) Omega Dragonis 85XF: track 85, hR 8,64, l 13,95
-const L_MAX_MM: Record<string, number> = { 'flame-byxis-230wd': 28, 'flash-sagittario-230wd': 28, 'duo-uranus-230wd': 28 };
+const L_MAX_MM: Record<string, number> = { 'flame-byxis-230wd': 28, 'flash-sagittario-230wd': 28, 'duo-uranus-230wd': 28, 'flame-byxis-230wd-v2': 28 }; // claude---(leva-v2-b) a v2 repete as peças da v1 (track 230, mesmo l)
 
 describe('dados reais do slice', () => {
   it('os 119 contornos gerados carregam; só a L-Drago II, o R145, o core do L-Drago Destroy e a roda Fusion têm borracha', async () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(modos-assets)
@@ -57,9 +58,10 @@ describe('dados reais do slice', () => {
       'sol-blaze-v145as', 'spiral-lyre-ed145mf', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
       'storm-pegasus-105rf-v2', 'thermal-lacerta-wa130hf', 'twisted-tempo-145wd', 'variares-d-d', 'vulcan-horuseus-145d',
       'wing-pegasis-90wf',
-    ]);
+      ...IDS_V2B, // claude---(leva-v2-b) as 7 versões v2 da leva 8b
+    ].sort());
 
-    const linhas = ['bey | m g | I3 kg·m² | I1 kg·m² | l mm | raio mm | base mm'];
+    const linhas =['bey | m g | I3 kg·m² | I1 kg·m² | l mm | raio mm | base mm'];
     const casos = [...dados.beys.values()].map((bey) => {
       const { face, clearWheel, metalWheel, track, tip } = bey.pecas;
       const somaPecas =

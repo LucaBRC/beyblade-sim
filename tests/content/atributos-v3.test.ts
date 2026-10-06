@@ -9,6 +9,7 @@ import { apoioV3, multiplicadoresV3 } from '../../src/content/atributos-v3.ts';
 import { validarAjuste } from '../../src/content/ajuste-atributos.ts';
 import { atributosDaFicha } from '../../src/tools/visao/selecao/atributos.ts';
 import { AjusteDoDono, CHAVE_AJUSTE, CHAVE_AJUSTE_V3, PASSO_NOTA } from '../../src/tools/visao/selecao/ajuste.ts';
+import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 
 const padrao = await carregarDadosNode();
 const dados = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } }; // claude---(j-ajustes) o v3 virou o padrão: `dados` aqui é o modelo antigo (desligado)
@@ -20,7 +21,7 @@ const nota = (id: string) => elenco.find((x) => x.id === id)!;
 
 describe('v3: notas das peças', () => {
   it('as cinco sanidades nos 46 beys, sem nenhum atributo saturado', () => {
-    expect(elenco).toHaveLength(46);
+    expect(elenco).toHaveLength(46 + IDS_V2B.length); // claude---(leva-v2-b) as 7 versões v2 da leva 8b
     expect(nota(P).atk).toBeGreaterThan(nota(L).atk);
     expect(nota(L).def).toBeGreaterThan(nota(P).def);
     expect([...elenco].sort((a, b) => b.sta - a.sta).slice(0, 2).map((x) => x.id)).toEqual(['phantom-orion-b-d', 'hades-kerbecs-bd145ds']);

@@ -7,9 +7,10 @@ import { fileURLToPath } from 'node:url';
 import type { Dados } from '../../src/content/carregar.ts';
 import { atributosEfetivos } from '../../src/content/atributos-rodada.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
-import { hRPelaFolga, montarCombo } from '../../src/content/oficina-combo.ts';
+import { hRPelaFolga, montarBey, montarCombo } from '../../src/content/oficina-combo.ts'; // claude---(leva-v2-b) montarBey
 import { beysDaRoda, rodasDe4D } from '../../src/content/oficina-encaixe.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 let dados: Dados;
@@ -19,15 +20,32 @@ beforeAll(async () => {
 });
 
 describe('oficina: os beys de fábrica remontados pelas peças', () => {
-  it('são 46 e as peças de cada um são únicas (o combo achava o bey certo)', () => {
-    expect(dados.beys.size).toBe(46);
+  // claude---(leva-v2-b) as 7 versões v2 da leva 8b repetem as peças da v1 (só o glb pintado e, em 4 delas, o hR medido mudam): o combo de peças acha UM dos
+  // dois (`montarBey` pega o primeiro do Map, que é a v2: '-' vem antes de '.' no nome do arquivo). Os testes de "bey de fábrica = combo" olham só os beys
+  // de combo único (`unicos`), e as v2 têm o teste logo abaixo.
+  const v2 = (b: { id: string }) => IDS_V2B.includes(b.id), gemeo = (b: { id: string }) => v2(b) || IDS_V2B.includes(`${b.id}-v2`);
+  const semV2 = () => [...dados.beys.values()].filter((b) => !v2(b)), unicos = () => [...dados.beys.values()].filter((b) => !gemeo(b));
+  it('são 46 combos de peças distintos (+ as 7 v2 da leva 8b, que repetem os da v1)', () => {
+    expect(dados.beys.size).toBe(46 + IDS_V2B.length);
     const chaves = new Set([...dados.beys.values()].map((b) => JSON.stringify(b.pecas)));
     expect(chaves.size).toBe(46);
+    expect(new Set(semV2().map((b) => JSON.stringify(b.pecas))).size).toBe(46);
+  });
+
+  it('cada v2 da leva 8b tem as peças e o sentido de uma v1, e o combo dessas peças monta (acha a v1 ou a v2)', () => { // claude---(leva-v2-b)
+    for (const id of IDS_V2B) {
+      const dois = dados.beys.get(id)!, um = dados.beys.get(id.slice(0, -3))!;
+      expect(um, id).toBeDefined();
+      expect(dois.pecas, id).toEqual(um.pecas);
+      expect(dois.sentido, id).toBe(um.sentido);
+      expect(montarCombo(dados, dois.pecas).ok, id).toBe(true);
+      expect([um.id, dois.id], id).toContain((montarBey(dados, dois.pecas) as { bey: { id: string } }).bey.id);
+    }
   });
 
   it('spec e atributos idênticos, bit a bit, em todo modo de todo bey', () => {
     let casos = 0;
-    for (const bey of dados.beys.values()) {
+    for (const bey of unicos()) {
       for (const modo of bey.modos?.map((m) => m.id) ?? [undefined]) {
         const r = montarCombo(dados, bey.pecas, modo === undefined ? {} : { modo });
         expect(r.ok, `${bey.id} ${modo}: ${r.ok ? '' : r.erros.join('; ')}`).toBe(true);
@@ -43,7 +61,7 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
   });
 
   it('com outro id e sem ser o bey de fábrica, o hR e os modos vêm do doador e a spec só muda no id e no nome', () => {
-    for (const bey of dados.beys.values()) {
+    for (const bey of unicos()) { // claude---(leva-v2-b)
       const r = montarCombo(dados, bey.pecas, { id: 'outro', nome: 'Outro' });
       expect(r.ok, bey.id).toBe(true);
       if (!r.ok) continue;
@@ -58,7 +76,7 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
   });
 
   it('o hR estimado pela folga ponta × track erra, nos 41 beys com track, uma mediana < 0,6 mm e no máximo 3,5 mm', () => {
-    const erros = [...dados.beys.values()].filter((b) => b.pecas.track !== undefined)
+    const erros = semV2().filter((b) => b.pecas.track !== undefined) // claude---(leva-v2-b)
       .map((b) => Math.abs(hRPelaFolga(dados, b.pecas) - compilarBey(b.id, dados).roda.alturaBase) * 1000).sort((a, b) => a - b);
     expect(erros.length).toBe(41);
     expect(erros[20]!).toBeLessThan(0.6);

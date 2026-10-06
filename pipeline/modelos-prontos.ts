@@ -9,6 +9,7 @@ import { faixaY, gravarGlb, lerGlb, raizes } from './glb.ts'; // claude---(integ
 import type { Gltf } from './glb.ts';
 import { manifestoDoBey } from './manifesto-bey.ts';
 import { NOS_AGRUPADOS, agrupar } from './nos-agrupados.ts'; // claude---(integra-assets)
+import { MODELOS_PRONTOS_V2B } from './modelos-prontos-v2b.ts'; // claude---(leva-v2-b)
 
 /** id do bey → glb no acervo (relativo a ele). */
 export const MODELOS_PRONTOS: Readonly<Record<string, string>> = {
@@ -36,6 +37,7 @@ export const MODELOS_PRONTOS: Readonly<Record<string, string>> = {
   'omega-dragonis-85xf': 'modelagem/omega-dragonis-85xf/omega-dragonis-85xf.glb',
   'mercury-anubis-85xf': 'modelagem/mercury-anubis-85xf/mercury-anubis-85xf.glb',
   'wing-pegasis-90wf': 'modelagem/wing-pegasis-90wf/wing-pegasis-90wf.glb',
+  ...MODELOS_PRONTOS_V2B, // claude---(leva-v2-b)
 };
 
 /**
