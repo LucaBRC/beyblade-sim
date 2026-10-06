@@ -9,6 +9,8 @@ export const STAMINAS = ['flame-libra-t125es', 'phantom-orion-b-d', 'hades-kerbe
 export const PARES: Readonly<Record<string, readonly Par[]>> = {
   /** o par do diagnóstico: o Leone contra a Libra */
   L1: [['rock-leone-145wb', 'flame-libra-t125es']],
+  /** Twisted Tempo × Phantom Orion (ponta bola solta de 7,95 mm: a stamina que não tem ponta afiada) */
+  T1: [['twisted-tempo-145wd', 'phantom-orion-b-d']],
   /** uma defesa contra cada stamina, sem repetir ninguém */
   P3: [['rock-leone-145wb', 'flame-libra-t125es'], ['twisted-tempo-145wd', 'phantom-orion-b-d'], ['kreis-cygnus-145wd', 'hades-kerbecs-bd145ds']],
   /** as três defesas contra a Libra (as variantes de ponta e massa precisam de um bey de ponta ES) */
