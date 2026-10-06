@@ -20,10 +20,10 @@ beforeAll(async () => {
 });
 
 describe('oficina: os beys de fábrica remontados pelas peças', () => {
-  it('são 57 e as peças de cada um são únicas (o combo achava o bey certo)', () => {
-    expect(dados.beys.size).toBe(51 + BEYS_DUMP_SOLTAS.length); // claude---(juntar-6) 51 + a leva dump-soltas
+  it('são 58 e as peças de cada um são únicas (o combo achava o bey certo)', () => {
+    expect(dados.beys.size).toBe(52 + BEYS_DUMP_SOLTAS.length); // claude---(juntar-6) 51 + Cyclone Herculeo 105F + a leva dump-soltas
     const chaves = new Set([...dados.beys.values()].map((b) => JSON.stringify(b.pecas)));
-    expect(chaves.size).toBe(51 + BEYS_DUMP_SOLTAS.length); // claude---(juntar-6)
+    expect(chaves.size).toBe(52 + BEYS_DUMP_SOLTAS.length); // claude---(juntar-6)
   });
 
   it('spec e atributos idênticos, bit a bit, em todo modo de todo bey', () => {
@@ -58,13 +58,13 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
     }
   });
 
-  it('o hR estimado pela folga ponta × track erra, nos 46 beys com track (fora a leva dump-soltas), uma mediana < 0,6 mm e no máximo 3,5 mm', () => {
+  it('o hR estimado pela folga ponta × track erra, nos 47 beys com track (fora a leva dump-soltas), uma mediana < 0,6 mm e no máximo 3,5 mm', () => {
     // claude---(leva-dump-soltas) fora os 6 beys da leva: o hR deles vem deste mesmo estimador (circular), não de um STL
     const erros = [...dados.beys.values()].filter((b) => b.pecas.track !== undefined && !BEYS_DUMP_SOLTAS.includes(b.id))
       .map((b) => Math.abs(hRPelaFolga(dados, b.pecas) - compilarBey(b.id, dados).roda.alturaBase) * 1000).sort((a, b) => a - b);
-    expect(erros.length).toBe(46); // claude---(juntar-6) dump-combos (+3 com track) e Rex/Serpent (+2): a mediana é o índice n/2
+    expect(erros.length).toBe(47); // claude---(juntar-6) dump-combos (+3 com track), Rex/Serpent (+2) e Herculeo 105F (+1): a mediana é o índice n/2
     expect(erros[23]!).toBeLessThan(0.6);
-    expect(erros[45]!).toBeLessThan(3.5);
+    expect(erros[46]!).toBeLessThan(3.5);
   });
 
   it('as rodas 4D de fábrica são as das 5 pontas de fundo 4D', () => {

@@ -16,11 +16,3 @@ export const CONTORNOS_DUMP_SOLTAS: readonly string[] = Object.keys(MASSA_DUMP_S
 export const BEYS_DUMP_SOLTAS: readonly string[] = [
   'divine-crown-tr145d', 'divine-fox-90w2d', 'forbidden-ionis-130d', 'forbidden-ionis-ed145fb', 'ray-gil-100rsf', 'rock-orso-d125b',
 ];
-
-/** Peças desta leva sem bey de fábrica (peças soltas, só na Oficina): por encaixe. A F falta um combo confirmado com peças do jogo; as do L-Drago Destructor do dump ficam como alternativas. */
-export const PECAS_SEM_BEY: Partial<Record<'face' | 'clearWheel' | 'metalWheel' | 'track' | 'tip', readonly string[]>> = {
-  clearWheel: ['destructor-dump'], metalWheel: ['l-drago-destructor-dump'], tip: ['f'],
-};
-
-/** Prefixos das chaves de faixa que ninguém usa por causa disso (o catálogo as marca "sem uso"). */
-export const CHAVES_SEM_BEY: readonly string[] = ['tips.f.'];

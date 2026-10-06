@@ -20,8 +20,8 @@ const elenco = [...dados.beys.keys()].map((id) => ({ id, ...atributosEfetivos(li
 const nota = (id: string) => elenco.find((x) => x.id === id)!;
 
 describe('v3: notas das peças', () => {
-  it('as cinco sanidades nos 57 beys, sem nenhum atributo saturado', () => {
-    expect(elenco).toHaveLength(51 + BEYS_DUMP_SOLTAS.length); // claude---(juntar-6) 51 (46 + dump-combos + Rex/Serpent) + 6 da leva-dump-soltas
+  it('as cinco sanidades nos 58 beys, sem nenhum atributo saturado', () => {
+    expect(elenco).toHaveLength(52 + BEYS_DUMP_SOLTAS.length); // claude---(juntar-6) +Cyclone Herculeo 105F; 51 (46 + dump-combos + Rex/Serpent) + 6 da leva-dump-soltas
     expect(nota(P).atk).toBeGreaterThan(nota(L).atk);
     expect(nota(L).def).toBeGreaterThan(nota(P).def);
     expect([...elenco].sort((a, b) => b.sta - a.sta).slice(0, 2).map((x) => x.id)).toEqual(['phantom-orion-b-d', 'hades-kerbecs-bd145ds']);

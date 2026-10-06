@@ -55,13 +55,14 @@ describe('leva Rex / Herculeo / Serpent', () => {
     expect(dy.clearWheel - dy.roda).toBeCloseTo(6.616e-3, 6);
   });
 
-  it('Herculeo: face, anel e roda estão nos dados (massas da Fandom) e nenhum bey as usa', () => {
+  it('Herculeo: face, anel e roda estão nos dados (massas da Fandom) e só o Cyclone Herculeo 105F as usa', () => {
     expect(dados.faces.get('herculeo')!.massa.si * 1000).toBeCloseTo(1.0, 9);
     expect(dados.clearWheels.get('herculeo')!.massa.si * 1000).toBeCloseTo(2.8, 9);
     expect(dados.metalWheels.get('cyclone')!.massa.si * 1000).toBeCloseTo(32.6, 9);
+    // claude---(juntar-6) o combo é o Hasbro BB-94 (105F): nenhum outro bey usa as peças
     for (const b of dados.beys.values()) {
-      expect([b.pecas.face, b.pecas.clearWheel, b.pecas.metalWheel]).not.toContain('herculeo');
-      expect(b.pecas.metalWheel).not.toBe('cyclone');
+      const usa = [b.pecas.face, b.pecas.clearWheel, b.pecas.metalWheel].some((x) => x === 'herculeo' || x === 'cyclone');
+      expect(usa, b.id).toBe(b.id === 'cyclone-herculeo-105f');
     }
   });
 });

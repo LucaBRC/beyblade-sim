@@ -1,6 +1,7 @@
 // claude---(juntar-6) Lista única das peças que entram em data/ sem um bey de fábrica (só para a Oficina), com um bloco por leva.
-// Duas listas de testes pedem que toda peça tenha um bey de origem; cada uma lê SEM_BEY para as órfãs, que continuam checadas uma a uma
-// (tests/content/oficina-pecas.test.ts exige que SEM_BEY seja exatamente o conjunto das órfãs; catalogo.test.ts, que só as faixas da ponta SF fiquem sem uso).
+// A Oficina já não exige bey de origem (a regra é montar ao menos um combo, tests/content/oficina-pecas.test.ts); esta lista só diz ao
+// catalogo.test.ts quais pontas sem bey têm faixas sem uso, e ao leva-dump-combos.test.ts quais peças são órfãs.
+// O Herculeo (leva-rex-serpent) e a ponta F saíram daqui quando o Cyclone Herculeo 105F as juntou num bey.
 // Leva nova: acrescente um bloco SEM_BEY_LEVA_<NOME> e some-o em BLOCOS.
 type Encaixe = 'face' | 'clearWheel' | 'metalWheel' | 'track' | 'tip';
 type Lista = Readonly<Record<Encaixe, readonly string[]>>;
@@ -15,16 +16,7 @@ export const SEM_BEY_LEVA_DUMP_COMBOS: Lista = {
   tip: ['sf'],
 };
 
-// claude---(leva-rex-serpent) Cyclone Herculeo: o combo oficial usa uma ponta que o jogo não tem, então o face, o clear wheel e a roda entram só pela Oficina.
-export const SEM_BEY_LEVA_REX_SERPENT: Lista = {
-  face: ['herculeo'],
-  clearWheel: ['herculeo'],
-  metalWheel: ['cyclone'],
-  track: [],
-  tip: [],
-};
-
-const BLOCOS: readonly Lista[] = [SEM_BEY_LEVA_DUMP_COMBOS, SEM_BEY_LEVA_REX_SERPENT]; // claude---(juntar-6)
+const BLOCOS: readonly Lista[] = [SEM_BEY_LEVA_DUMP_COMBOS]; // claude---(juntar-6)
 const ENCAIXES: readonly Encaixe[] = ['face', 'clearWheel', 'metalWheel', 'track', 'tip'];
 
 /** A união dos blocos, por encaixe. */

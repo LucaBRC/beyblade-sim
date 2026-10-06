@@ -47,7 +47,7 @@ describe('dados reais do slice', () => {
     expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id).sort()).toEqual(['cw-destructor-dump', 'cw-l-drago-destroy', 'cw-l-drago-ii', 'mw-fusion', 'tr-r145']); // claude---(integra-stl) claude---(integra-assets) Fusion Hades: borracha do STL
   });
 
-  it.skipIf(!prontas)('carrega sem erros e os 57 beys compilam dentro das faixas físicas', async () => { // claude---(leva-dump-combos) claude---(juntar-6) claude---(assets-l1a) claude---(assets-l1b) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
+  it.skipIf(!prontas)('carrega sem erros e os 58 beys compilam dentro das faixas físicas', async () => { // claude---(leva-dump-combos) claude---(juntar-6) claude---(assets-l1a) claude---(assets-l1b) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros).toEqual([]);
     expect([...dados.beys.keys()].sort()).toEqual([...BEYS_DUMP_SOLTAS, // claude---(leva-dump-soltas)
@@ -61,7 +61,7 @@ describe('dados reais do slice', () => {
       'sol-blaze-v145as', 'spiral-lyre-ed145mf', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
       'storm-pegasus-105rf-v2', 'thermal-lacerta-wa130hf', 'twisted-tempo-145wd', 'variares-d-d', 'vulcan-horuseus-145d',
       'wing-pegasis-90wf',
-    ].concat(['nightmare-rex-sw145sd', 'poison-serpent-sw145sd']).sort()); // claude---(leva-rex-serpent) +2 beys
+    ].concat(['nightmare-rex-sw145sd', 'poison-serpent-sw145sd', 'cyclone-herculeo-105f']).sort()); // claude---(leva-rex-serpent) +2 beys; claude---(juntar-6) +Cyclone Herculeo 105F
 
     const linhas = ['bey | m g | I3 kg·m² | I1 kg·m² | l mm | raio mm | base mm'];
     const casos = [...dados.beys.values()].map((bey) => {

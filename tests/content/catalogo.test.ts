@@ -8,7 +8,6 @@ import { arFormato } from '../../src/content/arrasto-ar.ts'; // claude---(calibr
 import { CAMINHO_CATALOGO, gerarCatalogo } from '../../src/tools/catalogo/gerar-catalogo.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { SEM_BEY } from './pecas-sem-bey.ts'; // claude---(juntar-6)
-import { CHAVES_SEM_BEY } from '../pipeline/massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 
 /** Folhas numéricas de data/ (sem os *.gerado.ts): Medida {si}, Faixa {min,max} e número cru; `fonte` não conta. */
 function folhas(x: unknown): number {
@@ -51,10 +50,10 @@ describe('catálogo de parâmetros', () => {
     expect(por.get('fisica.lancadorRpm')).toMatchObject({ bloco: 'arcade', aliases: ['arcade.lancador.rpmMax'] });
     expect(por.get('estadios.bb10.escala')).toMatchObject({ aliases: [], calibravel: false });
     expect(por.get('regras.pontosParaVencer')).toMatchObject({ valor: 3, fonte: null });
-    // claude---(leva-dump-combos) claude---(leva-dump-soltas) claude---(juntar-6) a ponta de uma peça sem bey (SEM_BEY, CHAVES_SEM_BEY) não é resolvida por nenhuma compilação: só as faixas dela ficam sem uso
-    const semBey = [...SEM_BEY.tip.map((id) => `tips.${id}.`), ...CHAVES_SEM_BEY];
+    // claude---(leva-dump-combos) claude---(juntar-6) a ponta de uma peça sem bey (SEM_BEY) não é resolvida por nenhuma compilação: só as faixas dela ficam sem uso
+    const semBey = SEM_BEY.tip.map((id) => `tips.${id}.`);
     expect([...por.values()].filter((p) => p.calibravel && !p.usada && !semBey.some((pre) => p.chave.startsWith(pre))).map((p) => p.chave)).toEqual([]);
-    expect([...new Set([...por.values()].filter((p) => p.calibravel && !p.usada).map((p) => p.chave.split('.').slice(0, 2).join('.')))].sort()).toEqual(['tips.f', 'tips.sf']);
+    expect([...new Set([...por.values()].filter((p) => p.calibravel && !p.usada).map((p) => p.chave.split('.').slice(0, 2).join('.')))].sort()).toEqual(['tips.sf']); // claude---(juntar-6) a F entrou no Cyclone Herculeo 105F
   });
 
   it('completude: cada folha numérica de data/ está no catálogo (campo novo fora dele = falha)', async () => {
