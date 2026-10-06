@@ -21,7 +21,7 @@ import { fatorImpacto } from './arcade-triangulo.ts'; // claude---(triangulo-tip
 // claude---(triangulo-tipos-2)
 import { esfriar, fatorPressao, lentidao, novoEstadoPressao, numerosPressao, registrarChoque, type EstadoPressao } from './arcade-pressao.ts';
 import { coiceStatus, marchar, modeloStatus, razaoDano } from './arcade-status.ts'; // claude---(arcade-status)
-import { disparosCoice, dispara } from './arcade-coice.ts'; // claude---(coice-base)
+import { disparosCoice, dispara, numerosCoice } from './arcade-coice.ts'; // claude---(coice-base)
 // claude---(controles-manuais)
 import { aplicarCoice, fatoresDe, novoEstadoGolpes, numerosGolpes, parcelaAgressor, type EstadoGolpes } from './arcade-golpes.ts';
 /** o gancho do giro (ponta e batida por corpo) mora em arcade-contatos.ts; daqui o mundo importa as regras do passo num lugar só */
@@ -63,7 +63,8 @@ export const numerosEstadoArcade = (r: RegrasArcade, e: EstadoArcade): number[] 
   const dano = r.danoEscala === null ? [] : [e.primeiroChoque, ...e.lancamento, ...e.sequencia, ...numerosGolpes(e.golpes)];
   // claude---(teto-primeiro-choque) marcado com −7 (a ordem é a de entrada, determinística)
   const comChoque = r.soPrimeiroChoque && e.choqueFeito.length ? [...dano, -7, ...e.choqueFeito] : dano;
-  return [...comChoque, ...numerosPressao(r, e.pressao)]; // claude---(triangulo-tipos-2) vazio sem pressão
+  // claude---(triangulo-tipos-2) vazio sem pressão; claude---(coice-base) o estado dos pares (−22), fora do dano: vazio com todos armados
+  return [...comChoque, ...numerosPressao(r, e.pressao), ...numerosCoice(e.golpes.bloqueio)];
 };
 
 /** claude---(teto-primeiro-choque) O 1º choque de um par acaba quando ele sai de `emContato` (o mesmo sinal do fato `choque`):

@@ -3,8 +3,7 @@ import { describe, it, expect } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarArcade } from '../../src/content/compilar-arcade.ts';
 import { numerosArcade, regrasArcade } from '../../src/regras/arcade.ts';
-import { aplicarDano, novoEstadoArcade } from '../../src/regras/arcade-jogo.ts';
-import { numerosGolpes } from '../../src/regras/arcade-golpes.ts';
+import { aplicarDano, novoEstadoArcade, numerosEstadoArcade } from '../../src/regras/arcade-jogo.ts';
 import { coiceStatus } from '../../src/regras/arcade-status.ts';
 import type { Corpo } from '../../src/sim/corpo.ts';
 
@@ -28,7 +27,7 @@ describe('coice base (g)', () => {
     const ea = novoEstadoArcade(2), eb = novoEstadoArcade(2);
     for (let t = 0; t < 4; t++) expect(passo(b, eb, 1, 1)).toBe(passo(a, ea, 1, 1));
     expect(passo(a, novoEstadoArcade(2), 1, 1)).toBeCloseTo(0.8, 12);
-    expect(numerosGolpes(eb.golpes)).toEqual(numerosGolpes(ea.golpes));
+    expect(numerosEstadoArcade(b, eb)).toEqual(numerosEstadoArcade(a, ea));
     const k = regras({ coiceAtributos: 1, coiceBase: 1 }), k0 = regras({ coiceAtributos: 1 });
     expect(coiceStatus(k, 1.4, 0.8)).toBe(coiceStatus(k0, 1.4, 0.8));
   });
@@ -48,7 +47,9 @@ describe('coice base (g)', () => {
     expect(passo(r, e, 1, 1)).toBeCloseTo(0.8, 12);
     for (let t = 0; t < 3; t++) passo(r, e, 1, 0); // 3 sem impulso: rearma
     expect(passo(r, e, 1, 1)).toBeCloseTo(0.6, 12);
-    expect(numerosGolpes(e.golpes)).toContain(-22); // o estado entra no hash (desarmado depois do disparo)
+    expect(r.danoEscala).toBeNull(); // sem o dano extra o estado entra no hash do mesmo jeito
+    expect(numerosEstadoArcade(r, e)).toContain(-22);
+    expect(numerosEstadoArcade(r, novoEstadoArcade(2))).not.toContain(-22); // tudo armado: vazio
   });
   it('abaixo de coiceVmin não dispara (e o contato lento não dispara depois, no mesmo impacto)', () => {
     const r = regras({ coiceBase: 2, coiceRearme: 3, coiceVmin: 0.3 }), e = novoEstadoArcade(2);
