@@ -10,7 +10,8 @@ import { rodarReplay, primeiraDivergencia } from '../../src/tools/replay.ts';
 import type { Replay } from '../../src/tools/replay.ts';
 
 const PASTA = fileURLToPath(new URL('.', import.meta.url));
-const arquivos = readdirSync(PASTA).filter((f) => f.endsWith('.json'));
+// claude---(replays-familia) os familia-*.json rodam em replays-familia.test.ts (outro arquivo = outro worker do vitest: o tempo total cai)
+const arquivos = readdirSync(PASTA).filter((f) => f.endsWith('.json') && !f.startsWith('familia-'));
 
 describe('replays de referência', () => {
   it('existe pelo menos um', () => {
