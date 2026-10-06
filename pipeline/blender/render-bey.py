@@ -22,6 +22,9 @@ def log(*a):
 # superfícies não metálicas (o adesivo da face é plástico liso) e o softbox de topo, que o espelha, somavam branco. Só o render de conferência: o glb não muda.
 ESPECULAR = float(os.environ.get("RENDER_ESPECULAR", "0.08"))  # Specular IOR Level (padrão do Blender 0,5)
 LUZ_TOPO = float(os.environ.get("RENDER_TOPO", "0.5"))  # energia do softbox de topo (era 3)
+EXPOSICAO = float(os.environ.get("RENDER_EXPOSICAO", "-1.8"))  # EV da cena: com as luzes de estúdio o claro estourava (G de 166 a 231, o laranja saía creme)
+TRANSFORMACAO = os.environ.get("RENDER_TRANSFORMACAO", "Standard")  # o AgX comprime o claro em direção ao branco e tira a saturação: a conferência de cor usa Standard
+# medido na face do Sagittario (textura 255,166,49, S 0,81): antes (AgX, tudo igual) 255,231,208 S 0,18; só especular e topo 253,216,182 S 0,28; com estas três: 255,179,56 S 0,78
 
 
 def suavizar_especular():
@@ -100,8 +103,9 @@ def main():
     sc.eevee.taa_render_samples = amostras
     sc.eevee.use_raytracing = True
     sc.eevee.use_shadows = True
-    sc.view_settings.view_transform = "AgX"
-    sc.view_settings.look = "AgX - Medium High Contrast"
+    sc.view_settings.view_transform = TRANSFORMACAO  # claude---(oficina-visual) era "AgX" com o look "AgX - Medium High Contrast"
+    sc.view_settings.look = "None"
+    sc.view_settings.exposure = EXPOSICAO  # claude---(oficina-visual)
     sc.render.filepath = os.path.abspath(png)
     sc.render.image_settings.file_format = "PNG"
     t0 = time.time()

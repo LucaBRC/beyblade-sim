@@ -3,8 +3,9 @@
 // (a malha doadora da Oficina, a paleta de cor do pipeline), sem depender da ordem dos ids: o "primeiro por id" muda quando
 // entra um bey novo de id menor. Peça de um bey só: esse bey. Peça compartilhada: a escolha está na tabela abaixo (dado), e o
 // teste tests/pipeline/pecas-glb.test.ts barra peça compartilhada que não esteja nela.
-// Escolha de arte, não física: o bey original da peça (a numeração BB da Beywiki, de cabeça: onde a ordem não é clara, o mais
-// conhecido). Mudar uma linha só muda de qual bey a peça herda cor e malha.
+// Escolha de arte, não física: o bey original da peça, pelo menor número BB do `fonteTipo` de data/beys quando há (Counter Leone 22, Earth Eagle 47,
+// Flame Libra 48, Lightning L-Drago 43, Wing Pegasis 121 < Bakushin Susanow 122); onde nenhum tem número, o mais conhecido.
+// Mudar uma linha só muda de qual bey a peça herda cor e malha.
 
 export type EncaixeDaPeca = 'face' | 'clearWheel' | 'metalWheel' | 'track' | 'tip';
 
@@ -17,9 +18,9 @@ export const NATIVAS: Readonly<Record<string, string>> = {
   'metalWheel:rock': 'rock-leone-145wb', 'metalWheel:storm': 'storm-pegasus-105rf',
   'track:100': 'lightning-l-drago-100hf', 'track:105': 'storm-pegasus-105rf', 'track:145': 'rock-leone-145wb',
   'track:230': 'flame-byxis-230wd', 'track:85': 'mercury-anubis-85xf', 'track:90': 'wing-pegasis-90wf',
-  'track:ad145': 'gravity-destroyer-ad145wd', 'track:d125': 'ray-unicorno-d125cs', 'track:ed145': 'rock-aries-ed145b',
+  'track:ad145': 'gravity-destroyer-ad145wd', 'track:d125': 'counter-leone-d125b', 'track:ed145': 'rock-aries-ed145b',
   'track:sw145': 'nightmare-rex-sw145sd', 'track:t125': 'flame-libra-t125es',
-  'tip:b': 'rock-aries-ed145b', 'tip:d': 'vulcan-horuseus-145d', 'tip:hf': 'lightning-l-drago-100hf',
+  'tip:b': 'counter-leone-d125b', 'tip:d': 'vulcan-horuseus-145d', 'tip:hf': 'lightning-l-drago-100hf',
   'tip:sd': 'dark-bull-h145sd', 'tip:wb': 'rock-leone-145wb', 'tip:wd': 'earth-eagle-145wd',
   'tip:wf': 'wing-pegasis-90wf', 'tip:xf': 'mercury-anubis-85xf',
 };
