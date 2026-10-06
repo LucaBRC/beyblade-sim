@@ -39,7 +39,7 @@ export class Grade {
     dica.innerHTML = 'clique 1P · direito 2P · <kbd>WASD</kbd> / <kbd>setas</kbd>';
     filtros.append(dica);
     const grade = el('div', 'grade');
-    ids.forEach((id, i) => grade.append(this.cartao(id, i)));
+    ids.forEach((id) => grade.append(this.cartao(id))); // claude---(selecao-teclas)
     grade.append(this.cartaoAleatorio());
     this.raiz.append(filtros, grade);
     this.definirFiltro('todos');
@@ -66,15 +66,14 @@ export class Grade {
     classe(c, 'gerado', !this.retratos.temFoto(id));
   }
 
-  private cartao(id: string, i: number): HTMLDivElement {
+  private cartao(id: string): HTMLDivElement {
     const f = this.fichas.get(id)!;
     const c = el('div', 'card gerado'); // claude---(oficina-tela) combo da Oficina: a marca OFICINA no cartão
     c.innerHTML = `<div class="faixa" style="background:${COR_TIPO[f.tipo]}"></div><span class="cur c1">1P</span><span class="cur c2">2P</span>
       <div class="ft"><img alt="" src="${this.retratos.url(id)}"></div><b>${f.nome}</b><i>${f.combo || '—'} · ${num(f.massaG)} g</i>
       ${f.sentido === 'esquerda' ? '<span class="esq">ESQ</span>' : ''}${id.startsWith('combo-') ? '<span class="of">OFICINA</span>' : ''}${
   f.modos.length ? `<span class="m4">K · ${f.modos.length}</span>` : ''
-}
-      <span class="k">${i < 9 ? i + 1 : ''}</span>`;
+}`; // claude---(selecao-teclas) sem o número 1–9 do cartão
     c.title = `${f.nome} · ${NOME_TIPO[f.tipo]} · ${num(f.massaG)} g`;
     this.ligar(c, id);
     this.cartoes.set(id, c);

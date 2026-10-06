@@ -69,7 +69,6 @@
 .card .faixa { position:absolute; left:0; top:0; bottom:34px; width:4px; z-index:2; }
 .card b { display:block; font:700 11.5px/1.1 Bahnschrift; padding:4px 6px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .card i { display:block; font:600 9.5px Bahnschrift; font-style:normal; color:var(--mut); padding:1px 6px; letter-spacing:.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.card .k { position:absolute; right:4px; top:3px; z-index:2; font:700 9px Bahnschrift; color:#6f7590; }
 .card .m4 { position:absolute; right:4px; bottom:38px; font:800 9px Bahnschrift; letter-spacing:.5px; background:#0a0c14; color:var(--sta); padding:2px 5px; border-radius:2px; z-index:2; }
 .card .esq { position:absolute; left:7px; bottom:38px; font:800 9px Bahnschrift; letter-spacing:1px; background:#0a0c14; color:#9fd0ff; padding:2px 5px; border-radius:2px; z-index:2; }
 .card .of { position:absolute; left:50%; top:4px; transform:translateX(-50%); font:800 9px Bahnschrift; letter-spacing:1px; background:#ffd23f; color:#1b1300; padding:2px 6px; border-radius:2px; z-index:2; } /* claude---(oficina-tela) combo da Oficina */
@@ -80,7 +79,6 @@
 .card .c1 { left:-2px; background:var(--p1); clip-path:polygon(0 0,100% 0,82% 100%,0 100%); }
 .card .c2 { right:-2px; background:var(--p2); clip-path:polygon(18% 0,100% 0,100% 100%,0 100%); }
 .card.s1 .c1, .card.s2 .c2 { display:block; }
-.card.s2 .k { display:none; }
 .card.aleatorio { border-style:dashed; background:transparent; display:flex; align-items:center; justify-content:center; text-align:center; font:700 11px Bahnschrift; letter-spacing:1px; color:#6f7590; }
 /* claude---(selecao-atributos) ATK/DEF/STA (atributos.ts): rótulo e número em cima, trilho com a cor do atributo embaixo.
    No painel, os três numa linha (o Diablo em UB, com nota e 4 modos, não cabe com uma linha por atributo); na comparação, um por linha. */

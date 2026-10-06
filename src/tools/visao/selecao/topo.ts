@@ -15,6 +15,7 @@ export function botaoConfiguracoes(abrir: () => void = abrirJanelaArcade): HTMLB
   b.type = 'button';
   b.title = 'Configurações (J)';
   b.tabIndex = -1; // Enter e Espaço lançam a partida: um botão com o foco os repetiria como clique
+  b.addEventListener('mousedown', (e) => e.preventDefault()); // o clique não tira o foco da página (nem do campo de busca da C)
   b.addEventListener('click', () => { abrir(); b.blur(); });
   return b;
 }

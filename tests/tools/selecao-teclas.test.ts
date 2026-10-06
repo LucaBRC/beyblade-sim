@@ -11,8 +11,8 @@ const fonte = (nome: string): string => readFileSync(new URL(`../../src/tools/vi
 
 class Falso { // só o que `el` e `botaoConfiguracoes` tocam
   className = ''; textContent = ''; title = ''; type = ''; tabIndex = 0; blurs = 0;
-  ouvintes = new Map<string, () => void>();
-  addEventListener(t: string, f: () => void): void { this.ouvintes.set(t, f); }
+  ouvintes = new Map<string, (e?: { preventDefault(): void }) => void>();
+  addEventListener(t: string, f: (e?: { preventDefault(): void }) => void): void { this.ouvintes.set(t, f); }
   blur(): void { this.blurs++; }
 }
 
@@ -32,6 +32,7 @@ describe('seleção: teclas e botão de configurações', () => {
       expect(s, nome).not.toContain('1–9');
       expect(s, nome).toContain('botaoConfiguracoes()');
     }
+    expect(fonte('grade.ts')).not.toContain('class="k"'); // o número 1–9 do cartão da tela antiga também saiu
     expect(fonte('tela.ts')).toContain('${DICA_TECLAS}');
     expect(fonte('tela-c.ts')).toContain('${DICA_TECLAS_C}');
   });
@@ -47,6 +48,9 @@ describe('seleção: teclas e botão de configurações', () => {
     b.ouvintes.get('click')!();
     expect(abrir).toHaveBeenCalledTimes(1);
     expect(b.blurs).toBe(1);
+    const preventDefault = vi.fn(); // o mousedown não rouba o foco
+    b.ouvintes.get('mousedown')!({ preventDefault });
+    expect(preventDefault).toHaveBeenCalledTimes(1);
   });
 
   it('por padrão o botão abre a mesma janela que a tecla J: window.open(urlDaJanela(), "painel-arcade"), sem URL repetida', () => {
