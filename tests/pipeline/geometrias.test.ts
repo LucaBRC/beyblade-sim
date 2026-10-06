@@ -15,6 +15,7 @@ import { MASSA_ASSETS, PISO_DENSIDADE_ASSETS, TETO_DENSIDADE_ASSETS, TOLERANCIA_
 import { MASSA_LEVA_REX_SERPENT, TOLERANCIA_CENTRO_LEVA_REX_SERPENT } from './massas-leva-rex-serpent.ts'; // claude---(leva-rex-serpent)
 import { MASSA_DUMP_SOLTAS } from './massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 import { MASSA_THINGIVERSE, PISO_THINGIVERSE } from './massas-thingiverse.ts'; // claude---(leva-thingiverse)
+import { MASSA_METAL_PECAS } from './massas-metal-pecas.ts'; // claude---(metal-pecas)
 // claude---(leva-evolution-ds)
 import { MASSA_LEVA_EVOLUTION_DS, TETO_DENSIDADE_LEVA_EVOLUTION_DS, TOLERANCIA_CENTRO_LEVA_EVOLUTION_DS } from './massas-leva-evolution-ds.ts';
 
@@ -29,7 +30,7 @@ const MASSA_V2A: Record<string, number> = {
 // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent)
 const MASSA_G: Record<string, number> = {
   ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_LEVA_DUMP_COMBOS, ...MASSA_LEVA_REX_SERPENT, ...MASSA_DUMP_SOLTAS, ...MASSA_THINGIVERSE, ...MASSA_LEVA_EVOLUTION_DS,
-  ...MASSA_V2A
+  ...MASSA_V2A, ...MASSA_METAL_PECAS // claude---(metal-pecas)
 };
 
 /**
@@ -112,7 +113,7 @@ const gerado = async (id: string): Promise<Geometria> =>
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
   // claude---(juntar-6) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos)
   // claude---(integra-stl) claude---(assets-l1a) claude---(modos-assets)
-  it('a lista cobre as 293 peças com massa conhecida', () => {
+  it('a lista cobre as 299 peças com massa conhecida', () => {
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 

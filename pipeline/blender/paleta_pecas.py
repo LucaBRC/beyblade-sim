@@ -27,4 +27,12 @@ PALETA_PECAS = {
     "mw-khaosx": {"cor": (0.66, 0.68, 0.72)},  # sem foto nem página (a roda não existe na Fandom nem na Beywiki): zinco claro, o acabamento padrão das rodas do jogo
     "cw-gemios": {"cor": (0.90, 0.75, 0.20), "transl": True},  # foto oficial da peça (Takara Tomy, via beyblade.fandom.com): GEMIOS.jpg (amarelo-dourado translúcido; os detalhes pintados não entram)
     "cw-pisces": {"cor": (0.14, 0.18, 0.28), "transl": True},  # foto oficial da peça (Takara Tomy, via beyblade.fandom.com): PISCES.jpg (fumê azul-escuro translúcido; os dentes de tubarão prateados não entram)
+    # claude---(metal-pecas) as 6 peças de revolução da saga Metal (STL por medidas, sem textura): a cor é a da foto oficial da peça (Takara Tomy, via
+    # beyblade.fandom.com), lida em 06-10-2026. Track e ponta são plástico fosco (só a cor; a translucidez da foto não entra: `transl` só vale na clear wheel)
+    "bo-bs": {"cor": (0.95, 0.78, 0.08)},  # BottomBallSharp.jpg (amarelo)
+    "bo-mb": {"cor": (0.14, 0.14, 0.15), "transl": True},  # Bottom_mb_img.jpg (corpo fumê; a bola de aço prateada não tem cor própria: a malha é uma só)
+    "bo-rb": {"cor": (0.14, 0.14, 0.15), "transl": True, "borracha_ate_mm": 3.06, "cor_borracha": (0.78, 0.10, 0.50)},  # Bottom_rb_img.jpg (corpo fumê, bola de borracha rosa-magenta: a calota até 3,06 mm)
+    "tr-df105": {"cor": (0.20, 0.78, 0.92)},  # Track_df105_img.jpg (azul-ciano)
+    "tr-ch120": {"cor": (0.82, 0.05, 0.18)},  # CH120.jpg (vermelho-carmim)
+    "tr-gb145": {"cor": (0.80, 0.92, 0.10)},  # Track_gb145.jpg (verde-limão)
 }

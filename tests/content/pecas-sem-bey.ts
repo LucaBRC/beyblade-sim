@@ -16,7 +16,12 @@ export const SEM_BEY_LEVA_DUMP_COMBOS: Lista = {
   tip: ['sf'],
 };
 
-const BLOCOS: readonly Lista[] = [SEM_BEY_LEVA_DUMP_COMBOS]; // claude---(juntar-6)
+// claude---(metal-pecas) As 6 peças de revolução da saga Metal (pontas BS, MB, RB; tracks DF105, CH120, GB145): nenhum bey de fábrica as usa ainda.
+export const SEM_BEY_LEVA_METAL_PECAS: Lista = {
+  face: [], clearWheel: [], metalWheel: [], track: ['df105', 'ch120', 'gb145'], tip: ['bs', 'mb', 'rb'],
+};
+
+const BLOCOS: readonly Lista[] = [SEM_BEY_LEVA_DUMP_COMBOS, SEM_BEY_LEVA_METAL_PECAS]; // claude---(juntar-6)
 const ENCAIXES: readonly Encaixe[] = ['face', 'clearWheel', 'metalWheel', 'track', 'tip'];
 
 /** A união dos blocos, por encaixe. */

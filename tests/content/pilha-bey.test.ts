@@ -13,6 +13,7 @@ import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { MASSA_DUMP_SOLTAS } from '../pipeline/massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 import { MASSA_THINGIVERSE } from '../pipeline/massas-thingiverse.ts'; // claude---(leva-thingiverse)
+import { MASSA_METAL_PECAS } from '../pipeline/massas-metal-pecas.ts'; // claude---(metal-pecas)
 
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 let dados: Dados;
@@ -42,10 +43,12 @@ const HR_DA_MONTAGEM: Record<string, number> = {
 describe('pilha por assento: beys reais', () => {
   // claude---(juntar-6) claude---(leva-thingiverse) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
   // claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-  it('as 293 geometrias têm perfil gerado', () => {
+  it('as 299 geometrias têm perfil gerado', () => {
     // claude---(juntar-6) +12 da leva-v2-a (5 do Storm Aquario v2 e 7 faces v2); 221 (dump-combos + rex-serpent) + 17 da leva-dump-soltas + 16 da
     // leva-thingiverse + 27 da leva-evolution-ds
-    expect(dados.geometrias.size).toBe(221 + Object.keys(MASSA_DUMP_SOLTAS).length + Object.keys(MASSA_THINGIVERSE).length + 27 + 12);
+    expect(dados.geometrias.size).toBe(
+      221 + Object.keys(MASSA_DUMP_SOLTAS).length + Object.keys(MASSA_THINGIVERSE).length + 27 + 12 + Object.keys(MASSA_METAL_PECAS).length
+    ); // claude---(metal-pecas)
     for (const g of dados.geometrias.values()) expect(g.perfil, g.id).toBeDefined();
   });
 
