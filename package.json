@@ -35,6 +35,7 @@
     "bench": "node src/tools/bancada/bench.ts",
     "fidelidade": "node -e \"require('fs').rmSync('.fidelidade',{recursive:true,force:true})\" && vitest run -c vite.fidelidade.config.ts",
     "calibrar": "node src/tools/calibrar/calibrar.ts",
+    "calibrar:ruido": "node src/tools/calibrar/ruido.ts",
     "portao": "node src/tools/portao/portao.ts",
     "medir": "node src/tools/fila/medir.ts",
     "trilha": "node src/tools/trilha/trilha.ts",

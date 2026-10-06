@@ -74,8 +74,10 @@ export function atrair(corpos: readonly Corpo[], r: RegrasArcade, fora: Readonly
       const dx = b.p.x - a.p.x, dz = b.p.z - a.p.z, d = Math.sqrt(dx * dx + dz * dz);
       if (d === 0) continue;
       const k = (F * (d < PERTO ? d / PERTO : 1) * dt) / d; // impulso por metro de separação
-      a.v = v(a.v.x + (k * dx) / a.spec.massa, a.v.y, a.v.z + (k * dz) / a.spec.massa);
-      b.v = v(b.v.x - (k * dx) / b.spec.massa, b.v.y, b.v.z - (k * dz) / b.spec.massa);
+      // claude---(busca-familia) com pesos, cada um vai ao outro com o seu (não é ação e reação: é quem procura a briga); sem eles, a conta de antes
+      const ka = r.buscaPorCorpo ? k * (r.buscaPorCorpo[i] ?? 1) : k, kb = r.buscaPorCorpo ? k * (r.buscaPorCorpo[j] ?? 1) : k;
+      a.v = v(a.v.x + (ka * dx) / a.spec.massa, a.v.y, a.v.z + (ka * dz) / a.spec.massa);
+      b.v = v(b.v.x - (kb * dx) / b.spec.massa, b.v.y, b.v.z - (kb * dz) / b.spec.massa);
     }
   }
 }

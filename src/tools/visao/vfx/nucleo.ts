@@ -18,7 +18,10 @@ import { Pool } from './pool.ts';
 import type { Altura } from './pool.ts';
 import { AnelDePoses } from './poses.ts';
 import type { Camadas } from './receitas.ts';
-import { RelogioVisual } from './relogio.ts';
+import { ATRASO_LENTO, RelogioVisual } from './relogio.ts'; // claude---(golpe-final) ATRASO_LENTO
+
+/** claude---(golpe-final) s de sim de eventos guardados para o replay do golpe final */
+const HISTORICO_S = 2;
 import { LancamentoVfx } from './lancamento.ts';
 import { pontoDeSaida } from './ringout.ts';
 
@@ -41,6 +44,8 @@ export class NucleoVfx {
   look = 0;
   private readonly lim: LimiaresVfx;
   private fila: Evento[] = [];
+  /** claude---(golpe-final) os eventos já disparados nos últimos HISTORICO_S s de sim, para o replay do golpe final (rebobinar) */
+  private historico: Evento[] = [];
   private cabeca = 0;
   private corpos: readonly Corpo[] = [];
   private omegaRef = 500;
@@ -69,7 +74,7 @@ export class NucleoVfx {
 
   novaRodada(rodada: Rodada, ctx: Contexto): void {
     for (const c of Object.values(this.camadas)) c.limpar();
-    this.fila = []; this.cabeca = 0; this.hitstops = 0; this.tickRender = 0; this.tSim = 0;
+    this.fila = []; this.cabeca = 0; this.hitstops = 0; this.tickRender = 0; this.tSim = 0; this.historico = []; // claude---(golpe-final)
     this.corpos = rodada.mundo.corpos;
     this.omegaRef = ctx.omegaLancador;
     this.altura = (x, z) => ctx.chao.altura(x, z);
@@ -140,7 +145,26 @@ export class NucleoVfx {
     return dt;
   }
 
+  /**
+   * claude---(golpe-final) Volta o render ao `tick` (só o desenho: o sim não muda) e põe de novo na fila os eventos dele em diante,
+   * para o golpe final passar outra vez (em câmera lenta, com o fim-rodada.ts). Recusa (false) se o tick não está no passado do
+   * render ou passou do que o anel de poses e a câmera lenta aguentam (ATRASO_LENTO).
+   */
+  rebobinar(tick: number, realce?: { readonly tick: number; readonly minimo: number }): boolean { // claude---(fim-epico) realce: o choque desse tick volta com pelo menos `minimo` de impulso
+    const t = tick * DT, tR = this.relogio.tRender;
+    if (!(t < tR) || this.tSim - t > ATRASO_LENTO || tick < this.poses.primeiro) return false;
+    const de = this.historico.filter((ev) => ev.tick >= tick).map((ev) => (realce && ev.tipo === 'choque' && ev.tick === realce.tick ? { ...ev, magnitude: Math.max(ev.magnitude, realce.minimo) } : ev));
+    this.historico = this.historico.filter((ev) => ev.tick < tick);
+    this.fila = [...de, ...this.fila.slice(this.cabeca)];
+    this.cabeca = 0;
+    this.relogio.tRender = t; this.relogio.congelado = 0;
+    this.tickRender = tick;
+    return true;
+  }
+
   private despachar(ev: Evento): void {
+    this.historico.push(ev); // claude---(golpe-final)
+    if (this.historico.length > 512 || (this.historico[0] && ev.tick - this.historico[0].tick > HISTORICO_S / DT)) this.historico = this.historico.filter((x) => ev.tick - x.tick <= HISTORICO_S / DT).slice(-512);
     if (this.desvio) this.desvio(ev); else this.emissor.processar(ev, this.sinais); // claude---(vfx-opus)
     if (this.sinais.hitstop > 0) {
       if (this.hitstopLigado && this.relogio.congelar(this.sinais.hitstop, this.tSim)) this.hitstops++; // claude---(sem-hitstop)

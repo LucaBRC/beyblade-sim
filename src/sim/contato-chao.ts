@@ -24,6 +24,7 @@ export function contatoDaPonta(c: Corpo, chao: Chao): ContatoImpulso | null {
     a: c, b: null, ponto: k.ponto, tocado: k.tocado, normal: k.normal, profundidade: k.profundidade, // claude---(crista-normal) tocado (só saída)
     atrito: p.atrito, restituicao: c.spec.restituicao, raioGiro: raioGiroEfetivo(p, k.raioGiro),
     contensou: { raio: k.raioContato, pressao: k.pressao, tetoGiro: tetoGiro(p) }, // claude---(contensou)
+    ...(c.spec.correcaoChao !== undefined ? { correcaoMaxima: c.spec.correcaoChao } : {}), // claude---(correcao-chao)
   };
 }
 
@@ -33,6 +34,7 @@ export function contatoDoContorno(c: Corpo, k: ContatoRoda, par: ParContato): Co
     atrito: par.atrito, restituicao: par.restituicao, raioGiro: 0,
     ...(par.escoamento === undefined ? {} : { escoamento: par.escoamento }), // claude---(restituicao-velocidade)
     ...(par.macio ? { macio: par.macio } : {}), // claude---(f2b-ligar) borracha do contorno × estádio (ABS)
+    ...(c.spec.correcaoChao !== undefined ? { correcaoMaxima: c.spec.correcaoChao } : {}), // claude---(correcao-chao)
   };
 }
 

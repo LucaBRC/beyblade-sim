@@ -138,8 +138,19 @@ export interface Fisica {
   readonly arFormato: Valor;
   /** claude---(wd-crista) toggle 0/1 (> 0,5 liga): contato exato da bola com o relevo; padrão desligado (tuning 0) */
   readonly contatoBolaExato?: Valor;
-  readonly choqueSemQuiqueEspeculativo?: Valor;
-  readonly choqueFechamentoGeometrico?: Valor; // claude---(choque-geometrico) // claude---(choque-especulativo)
+  readonly choqueSemQuiqueEspeculativo?: Valor; readonly choqueFechamentoGeometrico?: Valor; readonly correcaoChaoMaxima?: Valor; // claude---(choque-especulativo) claude---(choque-geometrico) claude---(correcao-chao)
+  /** claude---(calibrar-pontas) toggle 0/1 (> 0,5 liga): limita o ângulo da normal horizontal do choque bey × bey à radial; padrão desligado */
+  readonly choqueNormalLimitada?: Valor;
+  /** claude---(calibrar-pontas) com o toggle: tan do ângulo máximo entre a normal horizontal e a radial do alvo (0 = radial pura) */
+  readonly choqueTangenteMax?: Valor;
+  /** claude---(calibrar-pontas) toggle 0/1 (só junto com a limitada): o teto vale para o toque leve; a normal do flanco volta até choqueVelocidadeForte (m/s) */
+  readonly choqueNormalPorForca?: Valor;
+  readonly choqueQuiqueGeometrico?: Valor; // claude---(calibrar-pontas) toggle 0/1: o especulativo bey × bey quica pela aproximação dos centros (preparar.ts)
+  readonly choqueVelocidadeForte?: Valor;
+  /** claude---(calibrar-pontas) toggle 0/1: a crista freia quem sai andando (crista-segura.ts); e a velocidade para passar, m/s */
+  readonly cristaSegura?: Valor; readonly cristaSeguraVelocidade?: Valor;
+  /** claude---(calibrar-pontas) toggle 0/1: com a pós-rodada, quem para segue com colisão até assentar */
+  readonly paradoSegue?: Valor;
   readonly restituicao: Valor;
   // claude---(ponta-johnson) anguloTransicaoFlat aposentado: a ponta plana usa a elasticidade (rigidez-ponta.ts)
   readonly lancadorRpm: Valor;

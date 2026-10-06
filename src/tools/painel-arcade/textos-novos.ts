@@ -15,6 +15,8 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
     descricao: 'Segundos, contados do 1º choque, para o dano extra subir de 0 a 100%. Mais curto: o 1º choque já machuca; mais longo: o 1º choque não decide a rodada.' },
   'arcade.giro.conservar': { nome: 'Giro conservado na batida',
     descricao: 'Liga a regra que impede a batida de criar giro: quando um bey perde giro e o outro ganha (giros opostos, como L-Drago contra Pegasus), o ganho não passa do que o outro perdeu. 0 = como antes; 1 = ligado.' },
+  'arcade.giro.teto': { nome: 'Giro nunca sobe sozinho',
+    descricao: 'Liga a regra que impede o desconto do Arcade (ponta, parede e batida) de fazer o giro subir: ele só repõe o que o bey perdeu. 0 = como antes; 1 = ligado.' },
   'arcade.atracao.forca': { nome: 'Atração entre os beys',
     descricao: 'Uma força fraca que puxa um bey para o outro, para eles se encontrarem em vez de girar longe. 0 = nenhuma; 0,02 N = como hoje; 0,1 N = puxão forte. Não age fora do Arcade.' },
   'arcade.atributos.pisoAtributo': { nome: 'Atributo mínimo (fórmula de hoje)',

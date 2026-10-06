@@ -44,10 +44,15 @@ export function atributosDoModelo(dados: Dados, id: string, k: ParamsAtributos, 
   const spec = compilarBey(id, dados, modo), medido = atributosDoBey(spec, bey.tipo, k);
   if (k.modelo) { // claude---(atributos-v3) preserva ATK, converte só depois do ajuste em nota; SPD neutro
     const ef = multiplicadoresV3(mesclarAjuste(medido, ajuste?.[id], k), k.notaK);
-    return { ...ef, spd: 1, pas: brutos(spec).vida / k.ancora.sta.mediana / ef.sta };
+    return { ...ef, spd: 1, pas: brutos(spec).vida / vidaRef(k) / ef.sta };
   }
   const base = modelo === 2 ? { ...medido, atk: atkSemPonta(spec, bey.tipo, k) } : medido;
   const ef = mesclarAjuste(base, ajuste?.[id], k);
-  const pas = modelo === 2 ? brutos(spec).vida / k.ancora.sta.mediana / ef.sta : medido.sta / ef.sta;
+  const pas = modelo === 2 ? brutos(spec).vida / vidaRef(k) / ef.sta : medido.sta / ef.sta;
   return { ...ef, spd: dados.tuning['arcade.status.semSpd'] === 1 ? 1 : spdDoBey(spec, k), pas }; // claude---(balanceamento-diag) chave só de diagnóstico (não declarada em data/tuning): 1 = SPD neutro (λ = 0 da marcha)
 }
+
+/** claude---(g2-ancora) revisão total G2: a vida de referência da perda passiva. Com o STA relativo (arcade.atributos.staRelativa), a
+ * mediana da vida do elenco de HOJE (a calibração das pontas levou a vida de ~33 s para ~121 s, e a âncora congelada fazia pas ir a
+ * 1,4–6,8: a ponta saturava e o ar ficava 0,85–4,1× a física); desligado, a âncora congelada de data/arcade.ts, como antes. */
+const vidaRef = (k: ParamsAtributos): number => k.vidaElenco?.mediana ?? k.ancora.sta.mediana;

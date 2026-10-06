@@ -1,0 +1,42 @@
+// claude---(calibrar-pontas)
+import { describe, it, expect } from 'vitest';
+import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { ALVOS, TETO_SOLO } from '../../src/tools/calibrar/alvos.ts';
+import { FAMILIAS, PONTAS } from '../../src/tools/calibrar/alvos-pontas.ts';
+
+describe('calibração: alvos por ponta', async () => {
+  const dados = await carregarDadosNode();
+
+  it('toda ponta do jogo tem família, e o bey que a mede usa essa ponta', () => {
+    expect(Object.keys(PONTAS).sort()).toEqual([...dados.tips.keys()].sort());
+    for (const [ponta, { bey }] of Object.entries(PONTAS)) expect(dados.beys.get(bey)?.pecas.tip, bey).toBe(ponta);
+  });
+
+  it('o bey de cada ponta é o de referência ou o primeiro em ordem alfabética', () => {
+    const referencia = new Set(['storm-pegasus-105rf', 'meteo-l-drago-lw105lf', 'rock-leone-145wb', 'flame-libra-t125es']);
+    for (const [ponta, { bey }] of Object.entries(PONTAS)) {
+      if (referencia.has(bey)) continue;
+      const daPonta = [...dados.beys.keys()].filter((b) => dados.beys.get(b)!.pecas.tip === ponta).sort();
+      expect(bey, ponta).toBe(daPonta[0]);
+    }
+  });
+
+  it('a stamina gira mais que a bola (decisão do dono) e o teto do solo fica acima de toda faixa', () => {
+    expect(FAMILIAS.stamina.min).toBeGreaterThanOrEqual(FAMILIAS.bola.max);
+    for (const f of Object.values(FAMILIAS)) expect(f.max).toBeLessThan(TETO_SOLO);
+  });
+
+  it('cada alvo tem fonte, bey existente e faixa válida; nenhum bey repete a medida; toda ponta tem raioGiro em faixa', () => {
+    const vistos = new Set<string>();
+    for (const a of ALVOS) {
+      expect(dados.beys.has(a.bey), a.bey).toBe(true);
+      expect(a.fonte.length, a.bey).toBeGreaterThan(10);
+      expect(a.min).toBeLessThanOrEqual(a.max);
+      const k = `${a.bey}/${a.medida}`;
+      expect(vistos.has(k), k).toBe(false);
+      vistos.add(k);
+      const t = dados.tips.get(dados.beys.get(a.bey)!.pecas.tip) as unknown as Record<string, { min?: number }>;
+      expect(t.raioGiro?.min, a.bey).toBeDefined();
+    }
+  });
+});

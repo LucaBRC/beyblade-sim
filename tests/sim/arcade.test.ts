@@ -11,6 +11,8 @@ import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { criarBancada, comandosDeLancamento } from '../../src/tools/bancada/duelo.ts';
 import { dot } from '../../src/core/vec3.ts';
 import { specTeste } from './apoio.ts';
+import { lancamento } from '../../src/tools/bancada/lancamentos.ts'; // claude---(cenarios-explicitos)
+import type { LaunchParams } from '../../src/sim/comandos.ts';
 
 const dados = await carregarDadosNode();
 const banc = criarBancada(dados);
@@ -18,6 +20,16 @@ const PAR = [banc.spec('storm-pegasus-105rf'), banc.spec('rock-leone-145wb')] as
 const duelo = (arcade?: Partial<RegrasArcade>): Mundo => {
   const m = criarMundo({ chao: banc.chao, beys: PAR, semente: 1, materiais: banc.materiais, arena: banc.arena, ...(arcade ? { arcade } : {}) });
   for (const c of comandosDeLancamento(banc, PAR, 1)) enfileirar(m, c);
+  return m;
+};
+// claude---(cenarios-explicitos) os testes da força do choque precisam de UM choque forte, e não de onde a semente 1 cai: os dois
+// beys lançados um contra o outro (a 5 cm do centro, 1 m/s, sem perturbação). Com a semente 1, a calibração das pontas (ar 1)
+// fazia o 1º choque sair abaixo do teto e os dois testes caíam. Medido (master e calibrar-pontas): o 1º choque pede 0,12 N·s
+// contra o teto de 0,015 (F = 30 N), e com F = 20 N o Δv do 1º choque cai de 3,4 para 0,28 m/s
+const frontal = (lado: 0 | 1): LaunchParams => ({ ...lancamento(PAR[lado], lado, 'normal', banc.omegaLancador), x: lado === 0 ? 0.05 : -0.05, z: 0, direcao: lado === 0 ? Math.PI : 0, velocidade: 1 });
+const dueloFrontal = (arcade?: Partial<RegrasArcade>): Mundo => {
+  const m = criarMundo({ chao: banc.chao, beys: PAR, semente: 1, materiais: banc.materiais, arena: banc.arena, ...(arcade ? { arcade } : {}) });
+  for (const lado of [0, 1] as const) enfileirar(m, { tick: 0, tipo: 'lancar', corpo: lado, params: frontal(lado) });
   return m;
 };
 
@@ -51,7 +63,7 @@ describe('regras arcade: contrato', () => {
 
 describe('força do choque num duelo de verdade', () => {
   it('o impulso somado do par nunca passa de F·dt, chega nele, e o fato leva o impulso pedido', () => {
-    const F = 30, m = duelo({ forcaChoque: F });
+    const F = 30, m = dueloFrontal({ forcaChoque: F }); // claude---(cenarios-explicitos)
     let maior = 0, primeiro: { impulso: number; impulsoLivre?: number } | null = null;
     while (m.tick < 4000 && (m.tick === 0 || m.corpos.every((c) => c.ativo))) { // no tick 0 ainda não lançou
       const f = passo(m), u = m.ultimoPasso!;
@@ -76,7 +88,7 @@ describe('força do choque num duelo de verdade', () => {
       }
       throw new Error('sem choque');
     };
-    expect(dv(duelo({ forcaChoque: 20 }))).toBeLessThan(dv(duelo()) / 2);
+    expect(dv(dueloFrontal({ forcaChoque: 20 }))).toBeLessThan(dv(dueloFrontal()) / 2); // claude---(cenarios-explicitos)
   });
 });
 

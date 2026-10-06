@@ -1,0 +1,64 @@
+// claude---(calibrar-pontas)
+// Alvos por PONTA (decisão do dono, 05-10-2026: na física o tempo solo vem da ponta, não do tipo do bey; o Arcade
+// diferencia os tipos pelo STA). Cada ponta cai numa família pela forma e pelo μ do dado, e a faixa é a da família
+// (opção B de docs/agentes/nuvem/calibrar-pontas-2-resultado.md: ar recalibrado, a stamina gira mais que a defesa).
+// Reais: a flat de borracha (Pegasus 105RF) e o teto da bola (Leone 145WB). O resto é `design`. Um bey por ponta mede a
+// ponta: o de referência quando há, senão o primeiro em ordem alfabética (regra fixa, sem escolha a dedo).
+// Fidelidade (tests/fidelidade) NÃO entra: ela confere, não guia.
+
+import type { Alvo } from './alvos.ts';
+
+export type Familia = 'flatBorracha' | 'afiadaBorracha' | 'flatPlastico' | 'bola' | 'stamina';
+
+export const FAMILIAS: Readonly<Record<Familia, { min: number; max: number; fonte: string }>> = {
+  flatBorracha: { min: 20, max: 69, fonte: 'real: Storm Pegasus 105RF, fórum 20–25 s; outra fonte 1:09 (acervo/medicao-video-audio/RELATORIO.md)' },
+  afiadaBorracha: { min: 20, max: 69, fonte: 'design: a borracha agarra e gasta o giro como a flat de borracha' },
+  flatPlastico: { min: 40, max: 120, fonte: 'design: menos agarre que a borracha, mais que a bola' },
+  bola: { min: 150, max: 250, fonte: 'real no teto: Rock Leone DF145WB ≈ 250 s, confiança baixa (pesquisa-codex/comportamento-e-placares.md); piso design' },
+  stamina: { min: 250, max: 380, fonte: 'design: decisão do dono (05-10-2026), a stamina gira mais que a defesa' },
+};
+
+/** ponta → família e o bey que a mede (a regra está no topo; o teste confere que o bey usa a ponta) */
+export const PONTAS: Readonly<Record<string, { familia: Familia; bey: string }>> = {
+  rf: { familia: 'flatBorracha', bey: 'storm-pegasus-105rf' },
+  'rf-v2': { familia: 'flatBorracha', bey: 'storm-pegasus-105rf-v2' },
+  r2f: { familia: 'flatBorracha', bey: 'galaxy-pegasus-w105r2f' },
+  rsf: { familia: 'flatBorracha', bey: 'blitz-striker-100rsf' },
+  rdf: { familia: 'flatBorracha', bey: 'death-quetzalcoatl-125rdf' },
+  rs: { familia: 'afiadaBorracha', bey: 'grand-cetus-wd145rs' },
+  cs: { familia: 'afiadaBorracha', bey: 'ray-unicorno-d125cs' },
+  lf: { familia: 'flatPlastico', bey: 'meteo-l-drago-lw105lf' },
+  hf: { familia: 'flatPlastico', bey: 'lightning-l-drago-100hf' },
+  'hf-s': { familia: 'flatPlastico', bey: 'storm-aquario-100hf-s' },
+  mf: { familia: 'flatPlastico', bey: 'spiral-lyre-ed145mf' },
+  wf: { familia: 'flatPlastico', bey: 'wing-pegasis-90wf' },
+  xf: { familia: 'flatPlastico', bey: 'mercury-anubis-85xf' },
+  q: { familia: 'flatPlastico', bey: 'storm-capricorn-m145q' },
+  'f-s': { familia: 'flatPlastico', bey: 'l-drago-destroy-f-s' },
+  'f-d': { familia: 'flatPlastico', bey: 'big-bang-pegasis-f-d' },
+  'x-d': { familia: 'flatPlastico', bey: 'diablo-nemesis-x-d' },
+  wb: { familia: 'bola', bey: 'rock-leone-145wb' },
+  wd: { familia: 'bola', bey: 'beat-lynx-th170wd' },
+  w2d: { familia: 'bola', bey: 'fang-leone-130w2d' },
+  d: { familia: 'bola', bey: 'proto-nemesis-ad145d' },
+  dd: { familia: 'bola', bey: 'variares-d-d' },
+  sd: { familia: 'bola', bey: 'dark-bull-h145sd' },
+  b: { familia: 'bola', bey: 'rock-aries-ed145b' },
+  jb: { familia: 'bola', bey: 'rock-scorpio-t125jb' },
+  es: { familia: 'stamina', bey: 'flame-libra-t125es' },
+  s: { familia: 'stamina', bey: 'flame-sagittario-c145s' },
+  eds: { familia: 'stamina', bey: 'scythe-kronos-t125eds' },
+  ds: { familia: 'stamina', bey: 'hades-kerbecs-bd145ds' },
+  ms: { familia: 'stamina', bey: 'burn-fireblaze-135ms' },
+  as: { familia: 'stamina', bey: 'sol-blaze-v145as' },
+  fs: { familia: 'stamina', bey: 'dark-wolf-df145fs' },
+  swd: { familia: 'stamina', bey: 'fusion-hades-ad145swd' },
+  bd: { familia: 'stamina', bey: 'phantom-orion-b-d' },
+  ewd: { familia: 'stamina', bey: 'evil-befall-uw145ewd' },
+};
+
+/** Tempo solo na faixa da família e nenhuma eliminação sozinho (design: arcade), um bey por ponta. */
+export const ALVOS_PONTAS: readonly Alvo[] = Object.values(PONTAS).flatMap(({ familia, bey }) => [
+  { bey, medida: 'tempoSolo' as const, min: FAMILIAS[familia].min, max: FAMILIAS[familia].max, fonte: FAMILIAS[familia].fonte },
+  { bey, medida: 'autoKO' as const, min: 0, max: 0, fonte: 'design: arcade, sozinho no lançamento normal o bey não se elimina' },
+]);

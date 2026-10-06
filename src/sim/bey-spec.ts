@@ -76,6 +76,12 @@ export interface BeySpec {
   readonly contorno: readonly FaixaContorno[];
   /** arrasto do ar (disco laminar, content/arrasto-ar.ts): torque = −c·|ω|^1,5, contra o giro. kg·m²·s^-0,5 */ // claude---(ar-geometrico)
   readonly ar: { readonly c: number };
+  /** claude---(calibrar-pontas) só com fisica.choqueNormalLimitada: tan máx entre a normal horizontal do choque bey × bey e a radial do alvo */
+  readonly choqueTangenteMax?: number;
+  /** claude---(calibrar-pontas) só com fisica.choqueNormalPorForca: aproximação (m/s) a partir da qual vale a normal do flanco inteira */
+  readonly choqueVelocidadeForte?: number;
+  /** claude---(calibrar-pontas) só com fisica.choqueQuiqueGeometrico: o especulativo bey × bey quica pela aproximação dos centros (preparar.ts) */
+  readonly quiqueGeometrico?: true;
   /** restituição ponta × estádio */
   readonly restituicao: number;
   /**
@@ -88,4 +94,6 @@ export interface BeySpec {
   readonly semQuiqueEspeculativo?: true;
   /** claude---(choque-geometrico) fisica.choqueFechamentoGeometrico: o ponto bey × bey separado leva impulso só pelo que a folga fecha de fato (fechamento-geo.ts) */
   readonly fechamentoGeometrico?: true;
+  /** claude---(correcao-chao) fisica.correcaoChaoMaxima (< 1): teto da correção de penetração da ponta e da roda × estádio, m/s */
+  readonly correcaoChao?: number;
 }

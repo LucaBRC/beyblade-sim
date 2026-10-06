@@ -190,6 +190,16 @@ voltam como eram (câmera fixa, tremor antigo).
 
 - **O**: liga e desliga a câmera viva. Arrastar ou girar a roda pausa; ela volta 3 s depois de soltar, do ângulo onde ficou.
 - `?manga=1`: quadro de mangá (a sobreposição anime) no fortíssimo, no máximo 1 por rodada. `?limiares=a,b,c,d` troca os níveis.
+- <!-- claude---(fim-epico) --> `?fimEpico=1` (desligado; só o desenho, o sim e os replays não mudam): o fim de rodada encenado. Quando o render chega
+  ao fim, ele volta 0,15 s antes do choque mais forte do último 1,2 s (`impacto/golpe-final.ts`) e o repassa na câmera lenta do fim, com esse golpe
+  na reação do fortíssimo mesmo que tenha sido um toque (o que conta é a consequência); a faixa do resultado e o HUD só contam quem venceu depois que
+  o fim passa na tela (`impacto/fim-epico.ts`). Sem texto grande na tela (o anúncio "K.O.!"/"SLEEP OUT!" saiu a pedido do dono).
+  `?golpeFinal=1` liga só o replay. Por quê e números: `docs/agentes/diagnostico-batalhas.md`.
+- <!-- claude---(vfx-epico) --> `?epico=1` (desligado; só o desenho): o `?fimEpico=1` e as partículas na direção padrão (`vfx/direcoes/epico.ts`,
+  mesma sigla D, então o look de impacto segue inteiro). Estrela dourada e flash nas cores dos dois beys em cada choque, faíscas laranja que caem e
+  quicam, onda de choque e linhas de impacto no piso do forte para cima, jorro de faíscas no atrito e na parede, riscos de velocidade e rastro de
+  giro na cor do bey, rastro no lançamento e anel no pouso, explosão no ring out e o anel que se fecha no sleep out. Tudo opaco e de borda dura:
+  aditivo claro some no estádio branco (conferido no Chromium).
 - O fim dispara quando o RENDER chega no tick do resultado; quem saiu conta no enquadramento só durante o voo (1,2 s).
 - Capturas e custo: `src/tools/diag/impacto/` (`capturar.ts` quadro a quadro num relógio virtual, `custo.ts` pela fila).
 

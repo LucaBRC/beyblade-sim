@@ -19,6 +19,7 @@ import type { EventoHud } from './eventos.ts';
 export interface QuadroHud {
   readonly rodada: Rodada;
   readonly metal?: { ativo: boolean; tick: number; vencedor: boolean; estado?: EstadoControles | null }; // claude---(vfx-astra)
+  readonly segura?: boolean; // claude---(fim-epico) o fim épico ainda no replay: o resultado e os eventos esperam o render (como no metal)
   /** nome do modo (K) de cada lado; '' sem modos */
   readonly modos: readonly [string, string];
   readonly estadio: string;
@@ -114,12 +115,12 @@ export class HudNovo {
     this.raiz.classList.toggle('metal-ativo', q.metal?.ativo ?? false);
     this.lookAtual = q.look ?? ''; // claude---(vfx-gemini-a)
     const cmf = this.lookAtual === 'Corte Metal Fight';
-    const novos = this.leitor.novos(r.fatos, q.metal?.ativo ? q.metal.tick : Infinity);
+    const novos = this.leitor.novos(r.fatos, q.metal?.ativo || q.segura ? q.metal?.tick ?? Infinity : Infinity); // claude---(fim-epico) segura
     for (const e of novos) {
       this.eventos.unshift({ e, classe: e.nivel === null ? 'sai' : `n${e.nivel}` });
       if (!q.metal?.ativo && e.nivel !== null && this.chamada.pedir(e.t, e.nivel, cmf ? 4 : undefined, cmf ? 3 : undefined)) this.chamar(e, cmf);
     }
-    const res = q.metal?.ativo && !q.metal.vencedor ? null : r.resultado; // claude---(vfx-astra)
+    const res = (q.metal?.ativo && !q.metal.vencedor) || q.segura ? null : r.resultado; // claude---(vfx-astra) claude---(fim-epico) segura
     if (res && !this.fimVisto) {
       this.fimVisto = true;
       const quem = q.serie?.fim ? fimDaSerie(q.serie).titulo : res.vencedor === null ? 'EMPATE' : `${LADO[res.vencedor]} VENCE`; // claude---(batalha-serie-relogio)
