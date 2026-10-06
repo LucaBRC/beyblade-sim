@@ -20,9 +20,9 @@ beforeAll(async () => {
 });
 
 describe('oficina: os beys de fábrica remontados pelas peças', () => {
-  // claude---(leva-v2-b) as 7 versões v2 da leva 8b repetem as peças da v1 (só o glb pintado e, em 4 delas, o hR medido mudam): o combo de peças acha UM dos
-  // dois (`montarBey` pega o primeiro do Map, que é a v2: '-' vem antes de '.' no nome do arquivo). Os testes de "bey de fábrica = combo" olham só os beys
-  // de combo único (`unicos`), e as v2 têm o teste logo abaixo.
+  // claude---(leva-v2-b) PROVISÓRIO. As 7 versões v2 da leva 8b repetem as peças e o hR da v1 (só o glb pintado muda): `montarBey` acha o bey de fábrica idêntico
+  // pelo Map, onde a v2 vem antes da v1 ('-' antes de '.' no nome do arquivo), e devolve o id e o nome da v2 para o combo da v1 (`beysDaRoda`, ordenado por id, põe a v1
+  // primeiro). Com `igual` na ordem de id (uma linha em src/content/oficina-combo.ts, fora da leva), `unicos` volta a ser `semV2` e as 46 v1 voltam ao teste.
   const v2 = (b: { id: string }) => IDS_V2B.includes(b.id), gemeo = (b: { id: string }) => v2(b) || IDS_V2B.includes(`${b.id}-v2`);
   const semV2 = () => [...dados.beys.values()].filter((b) => !v2(b)), unicos = () => [...dados.beys.values()].filter((b) => !gemeo(b));
   it('são 46 combos de peças distintos (+ as 7 v2 da leva 8b, que repetem os da v1)', () => {

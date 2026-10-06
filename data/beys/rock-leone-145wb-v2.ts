@@ -9,6 +9,7 @@ export default bey({
   tipo: 'defesa',
   fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Rock_Leone_145WB', 'Type=Defense (infobox)'),
   pecas: { face: 'leone', clearWheel: 'leone', metalWheel: 'rock', track: '145', tip: 'wb' },
-  alturaDaRoda: faixaMm(15.227, 15.467, fonte('stl', 'montagem do STL do dono (acervo/modelagem/rock-leone-145wb-v2/montagem.json)',
-    'montagem do STL do dono (acervo/modelagem/rock-leone-145wb-v2/montagem.json); a v1 não tem STL montado e estima o hR pelo encaixe ponta × track; fundo da borda (r ≥ 16 mm) da roda a 15.347 mm acima do fundo da ponta (a ponta em 0); a faixa é ±0,12')),
+  // claude---(leva-v2-b) o mesmo hR da v1 (a v2 repete as peças e só muda o glb pintado). A montagem do STL do dono dá 15.347 mm
+  // (acervo/modelagem/rock-leone-145wb-v2/montagem.json: fundo da borda, r ≥ 16 mm, acima do fundo da ponta); a faixa da v1 vem abaixo, e o medido fica como achado sobre ela.
+  alturaDaRoda: faixaMm(14.5, 17.0, fonte('stl', 'Rock_Leone.STL', 'dá 14,5; o 145 sugere ~17')),
 });
