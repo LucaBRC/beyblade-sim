@@ -14,6 +14,7 @@ import { FONTES_LEVA_REX_SERPENT } from './fontes-leva-rex-serpent.ts'; // claud
 import { FONTES_DUMP_SOLTAS } from './fontes-dump-soltas.ts'; // claude---(leva-dump-soltas)
 import { FONTES_THINGIVERSE } from './fontes-thingiverse.ts'; // claude---(leva-thingiverse)
 import { FONTES_LEVA_EVOLUTION_DS } from './fontes-leva-evolution-ds.ts'; // claude---(leva-evolution-ds)
+import { FONTES_LEVA_V2_A } from './fontes-leva-v2-a.ts'; // claude---(leva-v2-a)
 
 const modelagem = (id: string, pasta: string, arquivo = id): Fonte => ({ id, origem: `modelagem/fisica/${pasta}/${arquivo}.stl` });
 
@@ -55,4 +56,5 @@ export const FONTES_MODELAGEM: readonly Fonte[] = [
   ...FONTES_DUMP_SOLTAS, // claude---(leva-dump-soltas) Crown, Gil, Fox, Ionis, Orso, Divine, Forbidden, TR145, F, FB e as peças do dump do L-Drago Destructor
   ...FONTES_THINGIVERSE, // claude---(leva-thingiverse) tracks 160 e SR200, 8 pontas, rodas Clay, Cyber, Khaos X e Mad, clear wheels Gemios e Pisces
   ...FONTES_LEVA_EVOLUTION_DS, // claude---(leva-evolution-ds) Evolution (3DS), DS e mobile
+  ...FONTES_LEVA_V2_A, // claude---(leva-v2-a) Storm Aquario v2
 ];

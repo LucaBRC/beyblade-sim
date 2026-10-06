@@ -98,10 +98,10 @@ const temAcervo = existsSync(ACERVO);
 const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id) || f.fundo4d === true); // claude---(sistema-4d) e o fundo 4D
 
 describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
-  it('há 176 peças com contorno: 71 rodas de metal, 66 clear wheels, 34 tracks, 5 fundos 4D', () => { // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-    expect(RODAS).toHaveLength(137 + CONTORNOS_DUMP_SOLTAS.length + CONTORNOS_THINGIVERSE.length + 21); // claude---(juntar-6) 137 (dump-combos + rex-serpent) + 10 da leva-dump-soltas + 8 da leva-thingiverse + 21 da leva-evolution-ds // claude---(modos-assets) +6 rodas na pose do 2º modo
-    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(50 + 14 + [...CONTORNOS_DUMP_SOLTAS, ...CONTORNOS_THINGIVERSE].filter((id) => id.startsWith('mw-')).length); // claude---(leva-evolution-ds) +14 rodas // claude---(juntar-6)
-    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(53 + 5 + [...CONTORNOS_DUMP_SOLTAS, ...CONTORNOS_THINGIVERSE].filter((id) => id.startsWith('cw-')).length); // claude---(leva-evolution-ds) +5 anéis // claude---(juntar-6)
+  it('há 179 peças com contorno: 72 rodas de metal, 67 clear wheels, 35 tracks, 5 fundos 4D', () => { // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
+    expect(RODAS).toHaveLength(137 + CONTORNOS_DUMP_SOLTAS.length + CONTORNOS_THINGIVERSE.length + 21 + 3); // claude---(juntar-6) +3 do Storm Aquario v2 (leva-v2-a); 137 (dump-combos + rex-serpent) + 10 da leva-dump-soltas + 8 da leva-thingiverse + 21 da leva-evolution-ds // claude---(modos-assets) +6 rodas na pose do 2º modo
+    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(50 + 14 + 1 + [...CONTORNOS_DUMP_SOLTAS, ...CONTORNOS_THINGIVERSE].filter((id) => id.startsWith('mw-')).length); // claude---(leva-evolution-ds) +14 rodas // claude---(juntar-6)
+    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(53 + 5 + 1 + [...CONTORNOS_DUMP_SOLTAS, ...CONTORNOS_THINGIVERSE].filter((id) => id.startsWith('cw-')).length); // claude---(leva-evolution-ds) +5 anéis // claude---(juntar-6)
     expect(RODAS.filter((f) => f.fundo4d).map((f) => f.id)).toEqual(['bo-f-d', 'bo-x-d', 'bo-f-s', 'bo-bd', 'bo-dd']); // claude---(integra-assets)
   });
 

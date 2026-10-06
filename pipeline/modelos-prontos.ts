@@ -10,6 +10,7 @@ import type { Gltf } from './glb.ts';
 import { manifestoDoBey } from './manifesto-bey.ts';
 import { NOS_AGRUPADOS, agrupar } from './nos-agrupados.ts'; // claude---(integra-assets)
 import { MODELOS_PRONTOS_V2B } from './modelos-prontos-v2b.ts'; // claude---(leva-v2-b)
+import { MODELOS_V2A } from './modelos-prontos-v2a.ts'; // claude---(leva-v2-a)
 
 /** id do bey → glb no acervo (relativo a ele). */
 export const MODELOS_PRONTOS: Readonly<Record<string, string>> = {
@@ -39,6 +40,7 @@ export const MODELOS_PRONTOS: Readonly<Record<string, string>> = {
   'wing-pegasis-90wf': 'modelagem/wing-pegasis-90wf/wing-pegasis-90wf.glb',
   'poison-serpent-sw145sd': 'modelagem/poison-serpent-sw145sd/poison-serpent-sw145sd.glb', // claude---(leva-rex-serpent) o modelo do Codex, pintado pelas fotos do dono
   ...MODELOS_PRONTOS_V2B, // claude---(leva-v2-b)
+  ...MODELOS_V2A, // claude---(leva-v2-a)
 };
 
 /**

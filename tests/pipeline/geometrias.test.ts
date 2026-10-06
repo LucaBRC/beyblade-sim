@@ -18,7 +18,12 @@ import { MASSA_THINGIVERSE, PISO_THINGIVERSE } from './massas-thingiverse.ts'; /
 import { MASSA_LEVA_EVOLUTION_DS, TETO_DENSIDADE_LEVA_EVOLUTION_DS, TOLERANCIA_CENTRO_LEVA_EVOLUTION_DS } from './massas-leva-evolution-ds.ts'; // claude---(leva-evolution-ds)
 
 /** Massa real de cada peça, g (tests/pipeline/massas.ts, as dos assets do dono em massas-assets.ts). */ // claude---(integra-assets)
-const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_LEVA_DUMP_COMBOS, ...MASSA_LEVA_REX_SERPENT, ...MASSA_DUMP_SOLTAS, ...MASSA_THINGIVERSE, ...MASSA_LEVA_EVOLUTION_DS }; // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent)
+// claude---(leva-v2-a) Storm Aquario v2: a massa e a fonte são as das peças da v1 (Fandom, wikitext; Beywiki confere)
+const MASSA_V2A: Record<string, number> = {
+  'fo-pegasus-galaxy-v2': 1.0, 'fo-l-drago-meteo-v2': 1.0, 'fo-unicorno-v2': 1.0, 'fo-horuseus-v2': 1.11, 'fo-destroyer-v2': 1.0, 'fo-kerbecs-v2': 1.0, 'fo-capricorn-v2': 1.0, // as faces v2 que copiam o dump
+  'fo-aquario-v2': 1.0, 'cw-aquario-v2': 3.3, 'mw-storm-aquario-v2': 30.4, 'tr-100-aquario-v2': 1.0, 'bo-hf-s-v2': 0.9,
+};
+const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_LEVA_DUMP_COMBOS, ...MASSA_LEVA_REX_SERPENT, ...MASSA_DUMP_SOLTAS, ...MASSA_THINGIVERSE, ...MASSA_LEVA_EVOLUTION_DS, ...MASSA_V2A }; // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent)
 
 /**
  * claude---(sistema-4d) Exceções ao teto de densidade (7,5 no metal, 1,6 no plástico), só destas peças (regra 9 do
@@ -95,7 +100,7 @@ const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  it('a lista cobre as 281 peças com massa conhecida', () => { // claude---(juntar-6) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a) claude---(modos-assets)
+  it('a lista cobre as 293 peças com massa conhecida', () => { // claude---(juntar-6) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a) claude---(modos-assets)
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 

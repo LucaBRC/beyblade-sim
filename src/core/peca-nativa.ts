@@ -35,6 +35,13 @@ export const NATIVAS: Readonly<Record<string, string>> = {
   'clearWheel:sagittario': 'flame-sagittario-c145s', 'metalWheel:burn': 'burn-fireblaze-135ms', 'metalWheel:earth': 'earth-eagle-145wd',
   'metalWheel:scythe': 'scythe-kronos-t125eds', 'metalWheel:spiral': 'spiral-lyre-ed145mf', 'track:135': 'burn-fireblaze-135ms', 'track:c145': 'flame-sagittario-c145s',
   'tip:eds': 'scythe-kronos-t125eds', 'tip:mf': 'spiral-lyre-ed145mf', 'tip:ms': 'burn-fireblaze-135ms', 'tip:s': 'flame-sagittario-c145s',
+  // claude---(juntar-6) as 8 versões v2 da leva 8a dividem as outras peças com a v1 (as faces v2 e as 5 do Storm Aquario v2 são próprias): o nativo é a v1
+  'clearWheel:capricorn': 'storm-capricorn-m145q', 'clearWheel:destroyer': 'gravity-destroyer-ad145wd', 'clearWheel:horuseus': 'vulcan-horuseus-145d',
+  'clearWheel:kerbecs': 'hades-kerbecs-bd145ds', 'clearWheel:l-drago-ii': 'meteo-l-drago-lw105lf', 'clearWheel:pegasus-ii': 'galaxy-pegasus-w105r2f',
+  'clearWheel:unicorno': 'ray-unicorno-d125cs', 'metalWheel:galaxy': 'galaxy-pegasus-w105r2f', 'metalWheel:gravity': 'gravity-destroyer-ad145wd',
+  'metalWheel:meteo': 'meteo-l-drago-lw105lf', 'metalWheel:vulcan': 'vulcan-horuseus-145d', 'track:bd145': 'hades-kerbecs-bd145ds',
+  'track:lw105': 'meteo-l-drago-lw105lf', 'track:m145': 'storm-capricorn-m145q', 'track:w105': 'galaxy-pegasus-w105r2f', 'tip:cs': 'ray-unicorno-d125cs',
+  'tip:ds': 'hades-kerbecs-bd145ds', 'tip:lf': 'meteo-l-drago-lw105lf', 'tip:q': 'storm-capricorn-m145q', 'tip:r2f': 'galaxy-pegasus-w105r2f',
 };
 
 /**

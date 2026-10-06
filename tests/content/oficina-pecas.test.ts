@@ -75,6 +75,22 @@ describe('oficina: regras do dono (03-10-2026)', () => { // claude---(oficina-re
   });
 });
 
+describe('oficina: bey bloqueado v2 igual ao v1', () => { // claude---(juntar-6) leva 8a: as v2 dividem peças com a v1 (a regra é do bey)
+  it('a v1 e a v2 do Gravity Destroyer e do Meteo L-Drago montam como bey pronto; qualquer mistura com a peça deles é recusada; o nome vem da v1', () => {
+    for (const id of ['gravity-destroyer-ad145wd', 'gravity-destroyer-ad145wd-v2', 'meteo-l-drago-lw105lf', 'meteo-l-drago-lw105lf-v2']) {
+      expect(conferir(dados, dados.beys.get(id)!.pecas).erro, id).toBeNull();
+    }
+    for (const [v1, roda] of [['gravity-destroyer-ad145wd', 'gravity'], ['meteo-l-drago-lw105lf', 'meteo']] as const) {
+      const erro = conferir(dados, { ...galaxy.pecas, metalWheel: roda }).erro;
+      expect(erro, v1).toMatch(/que não mistura/);
+      expect(erro, v1).toContain(dados.beys.get(v1)!.nome); // a v1, não a v2, por ordem de id
+      // a v2 com a ponta de outro bey: mistura, recusada (a v2 só difere da v1 na face)
+      const v2 = dados.beys.get(`${v1}-v2`)!;
+      expect(conferir(dados, { ...v2.pecas, tip: galaxy.pecas.tip }).erro, `${v2.id} + ponta do Galaxy`).not.toBeNull();
+    }
+  });
+});
+
 describe('oficina: troca de peça', () => {
   it('ponta 4D tira o track (guarda); com ela, os tracks ficam bloqueados; ponta comum devolve o guardado', () => {
     const a = trocarPeca(dados, galaxy, 'tip', 'x-d');

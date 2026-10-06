@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **1092** parâmetros (beys 585, materiais 30, estadio 277, fisica 19, regras 3, vfx 9, arcade 169).
+Total: **1116** parâmetros (beys 609, materiais 30, estadio 277, fisica 19, regras 3, vfx 9, arcade 169).
 
 ## Beys e peças
 
@@ -22,6 +22,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `burn-fireblaze-135ms-v2.alturaDaRoda` | 0.016725 | m | 16.725 mm [16.43–17.02] | [0.01643, 0.01702] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-fireblaze-135ms-v2.ts` | sim |
 | `burn-fireblaze-135ms.alturaDaRoda` | 0.016725 | m | 16.725 mm [16.43–17.02] | [0.01643, 0.01702] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-fireblaze-135ms.ts` | sim |
 | `clearWheels.anubius.massa` | 0.0029 | kg | 2.9 g | — | fandom: https://beyblade.fandom.com/wiki/Mercury_Anubis_85XF | `data/parts/clear-wheels/anubius.ts` | não |
+| `clearWheels.aquario-v2.massa` | 0.0033 | kg | 3.3 g | — | fandom: Energy Ring - Aquario: https://beyblade.fandom.com/wiki/Energy_Ring_-_Aquario | `data/parts/clear-wheels/aquario-v2.ts` | não |
 | `clearWheels.aquario.massa` | 0.0033 | kg | 3.3 g | — | fandom: Energy Ring - Aquario: https://beyblade.fandom.com/wiki/Energy_Ring_-_Aquario | `data/parts/clear-wheels/aquario.ts` | não |
 | `clearWheels.aries.massa` | 0.0027 | kg | 2.7 g | — | fandom: Energy Ring - Aries: https://beyblade.fandom.com/wiki/Energy_Ring_-_Aries | `data/parts/clear-wheels/aries.ts` | não |
 | `clearWheels.beelzeb.massa` | 0.003 | kg | 3 g | — | fandom: https://beyblade.fandom.com/wiki/Energy_Ring_-_Beelzeb | `data/parts/clear-wheels/beelzeb.ts` | não |
@@ -102,6 +103,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `earth-eagle-145wd.alturaDaRoda` | 0.01519 | m | 15.19 mm [14.89–15.49] | [0.01489, 0.01549] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/earth-eagle-145wd.ts` | sim |
 | `evil-befall-uw145ewd.alturaDaRoda` | 0.014358 | m | 14.358 mm [14.238–14.478] | [0.014238, 0.014478] | stl: montagem do STL do dono (acervo/modelagem/evil-befall-uw145ewd/montagem.json) | `data/beys/evil-befall-uw145ewd.ts` | sim |
 | `faces.anubius.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Mercury_Anubis_85XF | `data/parts/faces/anubius.ts` | não |
+| `faces.aquario-v2.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Aquario: https://beyblade.fandom.com/wiki/Face_Bolt_-_Aquario | `data/parts/faces/aquario-v2.ts` | não |
 | `faces.aquario.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Aquario: https://beyblade.fandom.com/wiki/Face_Bolt_-_Aquario | `data/parts/faces/aquario.ts` | não |
 | `faces.aries.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Aries: https://beyblade.fandom.com/wiki/Face_Bolt_-_Aries | `data/parts/faces/aries.ts` | não |
 | `faces.beelzeb.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Face_Bolt_-_Beelzeb | `data/parts/faces/beelzeb.ts` | não |
@@ -111,10 +113,12 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `faces.byakko.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Shogun_Face_Bolt_-_Byakko | `data/parts/faces/byakko.ts` | não |
 | `faces.byxis.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Byxis: https://beyblade.fandom.com/wiki/Face_Bolt_-_Byxis | `data/parts/faces/byxis.ts` | não |
 | `faces.cancer-ds.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Face_Bolt_-_Gasher | `data/parts/faces/cancer-ds.ts` | não |
+| `faces.capricorn-v2.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Capricorn: https://beyblade.fandom.com/wiki/Face_Bolt_-_Capricorn | `data/parts/faces/capricorn-v2.ts` | não |
 | `faces.capricorn.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Capricorn: https://beyblade.fandom.com/wiki/Face_Bolt_-_Capricorn | `data/parts/faces/capricorn.ts` | não |
 | `faces.cetus.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Cetus: https://beyblade.fandom.com/wiki/Face_Bolt_-_Cetus | `data/parts/faces/cetus.ts` | não |
 | `faces.crown.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Crown: https://beyblade.fandom.com/wiki/Face_Bolt_-_Crown | `data/parts/faces/crown.ts` | não |
 | `faces.cygnus.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Face_Bolt_-_Cygnus | `data/parts/faces/cygnus.ts` | não |
+| `faces.destroyer-v2.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Destroyer: https://beyblade.fandom.com/wiki/Face_Bolt_-_Destroyer | `data/parts/faces/destroyer-v2.ts` | não |
 | `faces.destroyer.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Destroyer: https://beyblade.fandom.com/wiki/Face_Bolt_-_Destroyer | `data/parts/faces/destroyer.ts` | não |
 | `faces.dragonis.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Omega_Dragonis_85XF | `data/parts/faces/dragonis.ts` | não |
 | `faces.eagle.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolts com peso publicado: 1,0 g em todas (Pegasus I, L-Drago II, Leone I, Libra, Wolf, Sagittario I, Bull, Unicorno) | `data/parts/faces/eagle.ts` | não |
@@ -124,14 +128,17 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `faces.gil.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Gil: https://beyblade.fandom.com/wiki/Face_Bolt_-_Gil | `data/parts/faces/gil.ts` | não |
 | `faces.hades.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Face_Bolt_-_Hades | `data/parts/faces/hades.ts` | não |
 | `faces.herculeo.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Herculeo: https://beyblade.fandom.com/wiki/Face_Bolt_-_Herculeo | `data/parts/faces/herculeo.ts` | não |
+| `faces.horuseus-v2.massa` | 0.00111 | kg | 1.11 g | — | fandom: Face Bolt - Horuseus: https://beyblade.fandom.com/wiki/Face_Bolt_-_Horuseus | `data/parts/faces/horuseus-v2.ts` | não |
 | `faces.horuseus.massa` | 0.00111 | kg | 1.11 g | — | fandom: Face Bolt - Horuseus: https://beyblade.fandom.com/wiki/Face_Bolt_-_Horuseus | `data/parts/faces/horuseus.ts` | não |
 | `faces.ifrit.massa` | 0.0012 | kg | 1.2 g | — | fandom: Shogun Face Bolt Ifrit: https://beyblade.fandom.com/wiki/Shogun_Face_Bolt_-_Ifrit | `data/parts/faces/ifrit.ts` | não |
 | `faces.ionis.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Ionis: https://beyblade.fandom.com/wiki/Face_Bolt_-_Ionis | `data/parts/faces/ionis.ts` | não |
 | `faces.jupiter.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt Jupiter: https://beyblade.fandom.com/wiki/Face_Bolt_-_Jupiter | `data/parts/faces/jupiter.ts` | não |
+| `faces.kerbecs-v2.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Kerbecs: https://beyblade.fandom.com/wiki/Face_Bolt_-_Kerbecs | `data/parts/faces/kerbecs-v2.ts` | não |
 | `faces.kerbecs.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Kerbecs: https://beyblade.fandom.com/wiki/Face_Bolt_-_Kerbecs | `data/parts/faces/kerbecs.ts` | não |
 | `faces.kronos.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Kronos: https://beyblade.fandom.com/wiki/Face_Bolt_-_Kronos | `data/parts/faces/kronos.ts` | não |
 | `faces.l-drago-i.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Face_Bolt_-_L-Drago_I | `data/parts/faces/l-drago-i.ts` | não |
 | `faces.l-drago-iii.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - L-Drago III: https://beyblade.fandom.com/wiki/Face_Bolt_-_L-Drago_III | `data/parts/faces/l-drago-iii.ts` | não |
+| `faces.l-drago-meteo-v2.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt L-Drago II: https://beyblade.fandom.com/wiki/Face_Bolt_-_L-Drago_II | `data/parts/faces/l-drago-meteo-v2.ts` | não |
 | `faces.l-drago.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt L-Drago II: https://beyblade.fandom.com/wiki/Face_Bolt_-_L-Drago_II | `data/parts/faces/l-drago.ts` | não |
 | `faces.lacerta.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Lacerta: https://beyblade.fandom.com/wiki/Face_Bolt_-_Lacerta | `data/parts/faces/lacerta.ts` | não |
 | `faces.leone-ii.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Leone II: https://beyblade.fandom.com/wiki/Face_Bolt_-_Leone_II | `data/parts/faces/leone-ii.ts` | não |
@@ -144,6 +151,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `faces.nemesis.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolts com peso publicado: 1,0 g em todas (Pegasus I, L-Drago II, Leone I, Libra, Wolf, Sagittario I, Bull, Unicorno) | `data/parts/faces/nemesis.ts` | não |
 | `faces.orion.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Face_Bolt_-_Orion | `data/parts/faces/orion.ts` | não |
 | `faces.orso.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Orso: https://beyblade.fandom.com/wiki/Face_Bolt_-_Orso | `data/parts/faces/orso.ts` | não |
+| `faces.pegasus-galaxy-v2.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt Pegasus I: https://beyblade.fandom.com/wiki/Face_Bolt_-_Pegasus_I | `data/parts/faces/pegasus-galaxy-v2.ts` | não |
 | `faces.pegasus-iii.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolts com peso publicado: 1,0 g em todas (Pegasus I, L-Drago II, Leone I, Libra, Wolf, Sagittario I, Bull, Unicorno) | `data/parts/faces/pegasus-iii.ts` | não |
 | `faces.pegasus-v2.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Face_Bolt_-_Pegasus | `data/parts/faces/pegasus-v2.ts` | não |
 | `faces.pegasus.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt Pegasus I: https://beyblade.fandom.com/wiki/Face_Bolt_-_Pegasus_I | `data/parts/faces/pegasus.ts` | não |
@@ -156,6 +164,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `faces.striker-ii.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Face_Bolt_-_Striker_II | `data/parts/faces/striker-ii.ts` | não |
 | `faces.susanow.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt Susanow: https://beyblade.fandom.com/wiki/Face_Bolt_-_Susanow | `data/parts/faces/susanow.ts` | não |
 | `faces.tempo.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Face_Bolt_-_Tempo | `data/parts/faces/tempo.ts` | não |
+| `faces.unicorno-v2.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Striker I: https://beyblade.fandom.com/wiki/Face_Bolt_-_Striker_I | `data/parts/faces/unicorno-v2.ts` | não |
 | `faces.unicorno.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Striker I: https://beyblade.fandom.com/wiki/Face_Bolt_-_Striker_I | `data/parts/faces/unicorno.ts` | não |
 | `faces.uranus.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Face_Bolt_-_Uranus | `data/parts/faces/uranus.ts` | não |
 | `faces.variares.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Face_Bolt_-_Variares | `data/parts/faces/variares.ts` | não |
@@ -178,9 +187,12 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `fusion-hades-ad145swd.clearWheelSobARoda` | -0.003985 | m | -3.985 mm | — | stl: montagem do STL do dono (acervo/modelagem/fusion-hades-ad145swd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/fusion-hades-ad145swd.ts` | não |
 | `fusion-hades-ad145swd.faceSobARoda` | -0.000188 | m | -0.188 mm | — | stl: montagem do STL do dono (acervo/modelagem/fusion-hades-ad145swd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/fusion-hades-ad145swd.ts` | não |
 | `fusion-hades-ad145swd.trackSobARoda` | 0.009183 | m | 9.183 mm | — | stl: montagem do STL do dono (acervo/modelagem/fusion-hades-ad145swd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/fusion-hades-ad145swd.ts` | não |
+| `galaxy-pegasus-w105r2f-v2.alturaDaRoda` | 0.013072 | m | 13.072 mm [12.952–13.192] | [0.012952, 0.013192] | stl: montagem do STL do dono (acervo/modelagem/galaxy-pegasus-w105r2f-v2/medidas-montagem.json) | `data/beys/galaxy-pegasus-w105r2f-v2.ts` | sim |
 | `galaxy-pegasus-w105r2f.alturaDaRoda` | 0.012515 | m | 12.515 mm [12.22–12.81] | [0.01222, 0.01281] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/galaxy-pegasus-w105r2f.ts` | sim |
 | `grand-cetus-wd145rs.alturaDaRoda` | 0.017954 | m | 17.954 mm [17.834–18.074] | [0.017834, 0.018074] | stl: montagem do STL do dono (acervo/modelagem/grand-cetus-wd145rs/montagem.json) | `data/beys/grand-cetus-wd145rs.ts` | sim |
+| `gravity-destroyer-ad145wd-v2.alturaDaRoda` | 0.013813 | m | 13.813 mm [13.693–13.933] | [0.013693, 0.013933] | stl: montagem do STL do dono (acervo/modelagem/gravity-destroyer-ad145wd-v2/medidas-montagem.json) | `data/beys/gravity-destroyer-ad145wd-v2.ts` | sim |
 | `gravity-destroyer-ad145wd.alturaDaRoda` | 0.013215 | m | 13.215 mm [12.92–13.51] | [0.01292, 0.01351] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/gravity-destroyer-ad145wd.ts` | sim |
+| `hades-kerbecs-bd145ds-v2.alturaDaRoda` | 0.016415 | m | 16.415 mm [16.12–16.71] | [0.01612, 0.01671] | estimativa: encaixe ponta × track dos beys com STL, com o BD145 na altura publicada | `data/beys/hades-kerbecs-bd145ds-v2.ts` | sim |
 | `hades-kerbecs-bd145ds.alturaDaRoda` | 0.016415 | m | 16.415 mm [16.12–16.71] | [0.01612, 0.01671] | estimativa: encaixe ponta × track dos beys com STL, com o BD145 na altura publicada | `data/beys/hades-kerbecs-bd145ds.ts` | sim |
 | `hell-beelzeb-125xf.alturaDaRoda` | 0.01243 | m | 12.43 mm [11.93–12.93] | [0.01193, 0.01293] | estimativa: hR pela folga ponta × track corrigido pelos beys do dono que dividem o track 125 e a ponta XF | `data/beys/hell-beelzeb-125xf.ts` | sim |
 | `kreis-cygnus-145wd.alturaDaRoda` | 0.016691 | m | 16.691 mm [16.571–16.811] | [0.016571, 0.016811] | stl: montagem do STL do dono (acervo/modelagem/kreis-cygnus-145wd/medidas-montagem.json) | `data/beys/kreis-cygnus-145wd.ts` | sim |
@@ -250,6 +262,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `metalWheels.scythe.massa` | 0.0402 | kg | 40.2 g | — | fandom: Fusion Wheel - Scythe: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Scythe | `data/parts/metal-wheels/scythe.ts` | não |
 | `metalWheels.sol.massa` | 0.0336 | kg | 33.6 g | — | fandom: Fusion Wheel - Sol: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Sol | `data/parts/metal-wheels/sol.ts` | não |
 | `metalWheels.spiral.massa` | 0.0342 | kg | 34.2 g | — | fandom: Fusion Wheel - Spiral: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Spiral | `data/parts/metal-wheels/spiral.ts` | não |
+| `metalWheels.storm-aquario-v2.massa` | 0.0304 | kg | 30.4 g | — | fandom: Fusion Wheel - Storm: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Storm | `data/parts/metal-wheels/storm-aquario-v2.ts` | não |
 | `metalWheels.storm.massa` | 0.0304 | kg | 30.4 g | — | fandom: Fusion Wheel - Storm: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Storm | `data/parts/metal-wheels/storm.ts` | não |
 | `metalWheels.thermal.massa` | 0.0304 | kg | 30.4 g | — | fandom: Fusion Wheel - Thermal: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Thermal | `data/parts/metal-wheels/thermal.ts` | não |
 | `metalWheels.twisted.massa` | 0.0476 | kg | 47.6 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Twisted | `data/parts/metal-wheels/twisted.ts` | não |
@@ -257,6 +270,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `metalWheels.virgo-ds.massa` | 0.037 | kg | 37 g | — | fandom: https://beyblade.fandom.com/wiki/Wheel_-_Virgo | `data/parts/metal-wheels/virgo-ds.ts` | não |
 | `metalWheels.vulcan.massa` | 0.0331 | kg | 33.1 g | — | fandom: Fusion Wheel - Vulcan: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Vulcan | `data/parts/metal-wheels/vulcan.ts` | não |
 | `metalWheels.wing.massa` | 0.0451 | kg | 45.1 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Wing | `data/parts/metal-wheels/wing.ts` | não |
+| `meteo-l-drago-lw105lf-v2.alturaDaRoda` | 0.011948 | m | 11.948 mm [11.828–12.068] | [0.011828, 0.012068] | stl: montagem do STL do dono (acervo/modelagem/meteo-l-drago-lw105lf-v2/medidas-montagem.json) | `data/beys/meteo-l-drago-lw105lf-v2.ts` | sim |
 | `meteo-l-drago-lw105lf.alturaDaRoda` | 0.015 | m | 15 mm [14.5–15.5] | [0.0145, 0.0155] | estimativa: sem STL; igual ao Storm | `data/beys/meteo-l-drago-lw105lf.ts` | sim |
 | `nightmare-rex-sw145sd.alturaDaRoda` | 0.01517 | m | 15.17 mm [14.9–15.44] | [0.0149, 0.01544] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/nightmare-rex-sw145sd.ts` | sim |
 | `omega-dragonis-85xf.alturaDaRoda` | 0.00864 | m | 8.64 mm [8.52–8.76] | [0.00852, 0.00876] | stl: montagem do STL do dono (acervo/modelagem/omega-dragonis-85xf/ficha.json, hR_mm) | `data/beys/omega-dragonis-85xf.ts` | sim |
@@ -270,6 +284,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `proto-nemesis-ad145d.clearWheelSobARoda` | 0.004132 | m | 4.132 mm | — | stl: montagem do STL do dono (acervo/modelagem/proto-nemesis-ad145d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/proto-nemesis-ad145d.ts` | não |
 | `proto-nemesis-ad145d.faceSobARoda` | 0.003501 | m | 3.501 mm | — | stl: montagem do STL do dono (acervo/modelagem/proto-nemesis-ad145d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/proto-nemesis-ad145d.ts` | não |
 | `ray-gil-100rsf.alturaDaRoda` | 0.01126 | m | 11.26 mm [10.9–11.62] | [0.0109, 0.01162] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/ray-gil-100rsf.ts` | sim |
+| `ray-unicorno-d125cs-v2.alturaDaRoda` | 0.016668 | m | 16.668 mm [16.548–16.788] | [0.016548, 0.016788] | stl: montagem do STL do dono (acervo/modelagem/ray-unicorno-d125cs-v2/medidas-montagem.json) | `data/beys/ray-unicorno-d125cs-v2.ts` | sim |
 | `ray-unicorno-d125cs.alturaDaRoda` | 0.01582 | m | 15.82 mm [15.52–16.12] | [0.01552, 0.01612] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/ray-unicorno-d125cs.ts` | sim |
 | `rock-aries-ed145b.alturaDaRoda` | 0.014615 | m | 14.615 mm [14.32–14.91] | [0.01432, 0.01491] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/rock-aries-ed145b.ts` | sim |
 | `rock-leone-145wb-v2.alturaDaRoda` | 0.01575 | m | 15.75 mm [14.5–17] | [0.0145, 0.017] | stl: Rock_Leone.STL | `data/beys/rock-leone-145wb-v2.ts` | sim |
@@ -283,7 +298,9 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `sol-blaze-v145as.alturaDaRoda` | 0.016924 | m | 16.924 mm [16.804–17.044] | [0.016804, 0.017044] | estimativa: montagem do Blender (acervo/modelagem/sol-blaze/sol-blaze-v145as.glb) | `data/beys/sol-blaze-v145as.ts` | sim |
 | `spiral-lyre-ed145mf-v2.alturaDaRoda` | 0.018294 | m | 18.294 mm [18.174–18.414] | [0.018174, 0.018414] | stl: montagem do STL do dono (acervo/modelagem/spiral-lyre-ed145mf-v2/montagem.json) | `data/beys/spiral-lyre-ed145mf-v2.ts` | sim |
 | `spiral-lyre-ed145mf.alturaDaRoda` | 0.018294 | m | 18.294 mm [18.174–18.414] | [0.018174, 0.018414] | stl: montagem do STL do dono (acervo/modelagem/spiral-lyre-ed145mf/montagem.json) | `data/beys/spiral-lyre-ed145mf.ts` | sim |
+| `storm-aquario-100hf-s-v2.alturaDaRoda` | 0.015547 | m | 15.547 mm [15.427–15.667] | [0.015427, 0.015667] | stl: montagem do STL do dono (acervo/modelagem/storm-aquario-100hf-s-v2/medidas-montagem.json) | `data/beys/storm-aquario-100hf-s-v2.ts` | sim |
 | `storm-aquario-100hf-s.alturaDaRoda` | 0.015275 | m | 15.275 mm [14.98–15.57] | [0.01498, 0.01557] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-aquario-100hf-s.ts` | sim |
+| `storm-capricorn-m145q-v2.alturaDaRoda` | 0.017367 | m | 17.367 mm [17.247–17.487] | [0.017247, 0.017487] | stl: montagem do STL do dono (acervo/modelagem/storm-capricorn-m145q-v2/medidas-montagem.json) | `data/beys/storm-capricorn-m145q-v2.ts` | sim |
 | `storm-capricorn-m145q.alturaDaRoda` | 0.016995 | m | 16.995 mm [16.7–17.29] | [0.0167, 0.01729] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-capricorn-m145q.ts` | sim |
 | `storm-pegasus-105rf-v2.alturaDaRoda` | 0.014778 | m | 14.778 mm [14.658–14.898] | [0.014658, 0.014898] | stl: montagem do STL do dono (acervo/modelagem/storm-pegasus-105rf-v2/medidas-montagem.json) | `data/beys/storm-pegasus-105rf-v2.ts` | sim |
 | `storm-pegasus-105rf.alturaDaRoda` | 0.015 | m | 15 mm | — | stl: thingiverse 6543894 Storm_Pegasus.STL | `data/beys/storm-pegasus-105rf.ts` | não |
@@ -390,6 +407,10 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.gf.massa` | 0.0008 | kg | 0.8 g | — | fandom: https://beyblade.fandom.com/wiki/Performance_Tip_-_Giga_Flat | `data/parts/tips/gf.ts` | não |
 | `tips.gf.raio` | 0.004375 | m | 4.375 mm [4.26–4.49] | [0.00426, 0.00449] | stl: luanste GF_Hasbro.stl (Thingiverse 7138790) | `data/parts/tips/gf.ts` | sim, sem uso (chave morta) |
 | `tips.gf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/gf.ts` | sim, sem uso (chave morta) |
+| `tips.hf-s-v2.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/hf-s-v2.ts` | sim |
+| `tips.hf-s-v2.massa` | 0.0009 | kg | 0.9 g | — | fandom: Performance Tip - Hole Flat/Spike: https://beyblade.fandom.com/wiki/Performance_Tip_-_Hole_Flat/Spike | `data/parts/tips/hf-s-v2.ts` | não |
+| `tips.hf-s-v2.raio` | 0.00075 | m | 0.75 mm [0.5–1] | [0.0005, 0.001] | estimativa: perfil do STL do dono (bo-hf-s-v2--plastico.stl): cone de meio-ângulo ~69° (z 0,17 a r 0,5; 0,38 a r 1,0; 0,57 a r 1,5) com o ápice arredondado | `data/parts/tips/hf-s-v2.ts` | sim |
+| `tips.hf-s-v2.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/hf-s-v2.ts` | sim |
 | `tips.hf-s.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/hf-s.ts` | sim |
 | `tips.hf-s.massa` | 0.0009 | kg | 0.9 g | — | fandom: Performance Tip - Hole Flat/Spike: https://beyblade.fandom.com/wiki/Performance_Tip_-_Hole_Flat/Spike | `data/parts/tips/hf-s.ts` | não |
 | `tips.hf-s.raio` | 0.00219 | m | 2.19 mm | — | dump-3ds: BO_HF_S_HF | `data/parts/tips/hf-s.ts` | não |
@@ -524,6 +545,8 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.yen-ds.massa` | 0.00633 | kg | 6.33 g | — | medicao: volume da malha (pipeline:geometria) × plástico 1,1 g/cm³ (PC/ABS 1,05–1,2) | `data/parts/tips/yen-ds.ts` | não |
 | `tips.yen-ds.raio` | 0.0206 | m | 20.6 mm [20.2–21] | [0.0202, 0.021] | medicao: malha Yen do DS: raio 20,2 mm no fundo (y ≤ 0,15 mm) a 21,0 mm (borda) | `data/parts/tips/yen-ds.ts` | sim, sem uso (chave morta) |
 | `tips.yen-ds.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/yen-ds.ts` | sim, sem uso (chave morta) |
+| `tracks.100-aquario-v2.altura` | 0.009994 | m | 9.994 mm | — | stl: STL do dono (acervo/modelagem/fisica/storm-aquario-100hf-s-v2/tr-100-aquario-v2--plastico.stl) | `data/parts/tracks/100-aquario-v2.ts` | não |
+| `tracks.100-aquario-v2.massa` | 0.001 | kg | 1 g | — | fandom: Spin Track - 100: https://beyblade.fandom.com/wiki/Spin_Track_-_100 | `data/parts/tracks/100-aquario-v2.ts` | não |
 | `tracks.100.altura` | 0.01 | m | 10 mm | — | dump-3ds: TR_100 | `data/parts/tracks/100.ts` | não |
 | `tracks.100.massa` | 0.001 | kg | 1 g | — | fandom: Spin Track - 100: https://beyblade.fandom.com/wiki/Spin_Track_-_100 | `data/parts/tracks/100.ts` | não |
 | `tracks.105.altura` | 0.0105 | m | 10.5 mm | — | dump-3ds: TR_105 | `data/parts/tracks/105.ts` | não |
@@ -596,6 +619,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `variares-d-d.alturaDaRoda` | 0.016572 | m | 16.572 mm [16.452–16.692] | [0.016452, 0.016692] | stl: montagem do STL do dono (acervo/modelagem/variares-d-d/ficha.json, hR_mm) | `data/beys/variares-d-d.ts` | sim |
 | `variares-d-d.clearWheelSobARoda` | 0.001 | m | 1 mm | — | stl: montagem do STL do dono (acervo/modelagem/variares-d-d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/variares-d-d.ts` | não |
 | `variares-d-d.faceSobARoda` | 0.001949 | m | 1.949 mm | — | stl: montagem do STL do dono (acervo/modelagem/variares-d-d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/variares-d-d.ts` | não |
+| `vulcan-horuseus-145d-v2.alturaDaRoda` | 0.015458 | m | 15.458 mm [15.338–15.578] | [0.015338, 0.015578] | stl: montagem do STL do dono (acervo/modelagem/vulcan-horuseus-145d-v2/medidas-montagem.json) | `data/beys/vulcan-horuseus-145d-v2.ts` | sim |
 | `vulcan-horuseus-145d.alturaDaRoda` | 0.015205 | m | 15.205 mm [14.91–15.5] | [0.01491, 0.0155] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/vulcan-horuseus-145d.ts` | sim |
 | `wing-pegasis-90wf.alturaDaRoda` | 0.010267 | m | 10.267 mm [10.147–10.387] | [0.010147, 0.010387] | stl: montagem do STL do dono (acervo/modelagem/wing-pegasis-90wf/ficha.json, hR_mm) | `data/beys/wing-pegasis-90wf.ts` | sim |
 
@@ -1150,7 +1174,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (394).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (395).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -1185,6 +1209,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `tips.fb.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/fb.ts` | sim |
 | `tips.fs.raioGiro` | 0.0000245884 | m | 0.0245884 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/fs.ts` | sim, com tuning |
 | `tips.gf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/gf.ts` | sim, sem uso (chave morta) |
+| `tips.hf-s-v2.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/hf-s-v2.ts` | sim |
 | `tips.hf-s.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/hf-s.ts` | sim, com tuning |
 | `tips.hf.raioGiro` | 0.0005 | m | 0.5 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/hf.ts` | sim, com tuning |
 | `tips.jb.raioGiro` | 0.00017 | m | 0.17 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/jb.ts` | sim, com tuning |
@@ -1554,4 +1579,4 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 - **Sem fonte** (3): `regras.pontosParaVencer`, `regras.pontosRingOut`, `regras.pontosSleepOut`.
 - **Escolha de jogo sem faixa** (11): `estadios.lab-padrao.parede.aberturas.numero`, `estadios.lab-padrao.parede.blocos.numero`, `vfx.deslizamentoMinimoMs`, `vfx.forcaEstadio.forte`, `vfx.forcaEstadio.fortissimo`, `vfx.forcaEstadio.leve`, `vfx.forcaEstadio.medio`, `vfx.impulsoBeyBey.forte`, `vfx.impulsoBeyBey.fortissimo`, `vfx.impulsoBeyBey.leve`, `vfx.impulsoBeyBey.medio`.
 - Medidas únicas (fonte real, sem faixa) não são lacuna: o valor é o medido.
-- Geradas pelo pipeline, fora desta lista: 281 geometrias, 176 contornos, 21 mapa(s) de altura.
+- Geradas pelo pipeline, fora desta lista: 293 geometrias, 179 contornos, 21 mapa(s) de altura.

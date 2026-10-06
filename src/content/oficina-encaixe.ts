@@ -38,6 +38,8 @@ export function beysDaRoda(dados: Pick<Dados, 'beys'>, id: string): Bey[] {
 /** claude---(oficina-regras) regra 3 do dono (03-10-2026): estes não se misturam com nenhum outro; entram só como bey pronto. */
 export const BEYS_BLOQUEADOS: readonly string[] = [
   'gravity-destroyer-ad145wd', 'l-drago-destroy-f-s', 'lightning-l-drago-100hf', 'meteo-l-drago-lw105lf', 'big-bang-pegasis-f-d', 'diablo-nemesis-x-d',
+  // claude---(juntar-6) as v2 (leva 8a, STL do dono) de bey bloqueado valem igual: a regra do dono (03-10-2026) é do bey, não do arquivo
+  'gravity-destroyer-ad145wd-v2', 'meteo-l-drago-lw105lf-v2',
 ];
 
 /**
@@ -47,7 +49,7 @@ export const BEYS_BLOQUEADOS: readonly string[] = [
 export const PECAS_DO_L_DRAGO_DUMP: Partial<Record<keyof PecasDoCombo, readonly string[]>> = { clearWheel: ['destructor-dump'], metalWheel: ['l-drago-destructor-dump'] };
 
 /** claude---(oficina-regras) os beys de fábrica que usam a peça `id` no encaixe `campo` */
-const usam = (dados: Pick<Dados, 'beys'>, campo: keyof PecasDoCombo, id: string): Bey[] => [...dados.beys.values()].filter((b) => b.pecas[campo] === id);
+const usam = (dados: Pick<Dados, 'beys'>, campo: keyof PecasDoCombo, id: string): Bey[] => [...dados.beys.values()].filter((b) => b.pecas[campo] === id).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); // claude---(juntar-6) por id: a v1 antes da v2
 
 /** claude---(oficina-regras) regras 2 e 3 do dono: peça só de bey bloqueado exige o bey inteiro; peça só de giro esquerdo não mistura com
  *  peça só de giro direito. Peça usada também por um bey livre (um track ou uma ponta comuns) é livre. */
@@ -61,8 +63,10 @@ function errosDasRegras(dados: Pick<Dados, 'beys' | 'metalWheels'>, pecas: Pecas
       if (campo === 'metalWheel') sentidos.add(dados.metalWheels.get(id)?.giro ?? 'direita');
       continue;
     }
+    const igual = (b: Bey): boolean => !(Object.keys(pecas) as (keyof PecasDoCombo)[]).some((c) => pecas[c] !== b.pecas[c]) && Object.keys(b.pecas).length === Object.keys(pecas).length; // claude---(juntar-6)
+    // claude---(juntar-6) o combo que é um dos beys bloqueados (a v1 ou a v2, que dividem peças) é o bey pronto: passa; senão o nome vem do primeiro por id (a v1)
     const bloq = donos.every((b) => BEYS_BLOQUEADOS.includes(b.id)) ? donos[0] : undefined;
-    if (bloq && (Object.keys(pecas) as (keyof PecasDoCombo)[]).some((c) => pecas[c] !== bloq.pecas[c]) || bloq && Object.keys(bloq.pecas).length !== Object.keys(pecas).length) {
+    if (bloq && !donos.some(igual)) {
       erros.push(`${NOME_DO_CAMPO[campo] ?? campo}: a peça '${id}' é do ${bloq.nome}, que não mistura com outras peças (só o bey pronto)`);
     }
     if (donos.every((b) => b.sentido === donos[0]!.sentido)) sentidos.add(donos[0]!.sentido);
