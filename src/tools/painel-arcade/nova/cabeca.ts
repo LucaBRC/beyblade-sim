@@ -82,7 +82,7 @@ export class Cabeca {
 
   private receber(m: Mensagem | null): void {
     if (!m) return;
-    if (m.tipo === 'salvou') { clearTimeout(this.esperaSalvar); this.dizer(m.texto); return; }
+    if (m.tipo === 'salvou') { clearTimeout(this.esperaSalvar); this.o.estado.aoSalvou(); this.dizer(m.texto); return; } // claude---(j-golpes-padrao)
     if (m.tipo !== 'estado') return;
     this.conectada = true;
     this.o.estado.receber(m); this.o.aoEstado(m); this.o.redesenhar();
@@ -123,7 +123,9 @@ export class Cabeca {
     $('salvar').addEventListener('click', () => {
       if (!this.conectada) return this.dizer('não salvou: a batalha não está conectada (abra /src/tools/visao/ no mesmo endereço e aperte J)');
       this.dizer('salvando…'); enviar(P.salvar()); clearTimeout(this.esperaSalvar);
-      this.esperaSalvar = setTimeout(() => this.dizer('a batalha não respondeu em 8 s: confira se a janela da batalha está aberta'), 8000);
+      this.esperaSalvar = setTimeout(() => { // claude---(j-golpes-padrao) sem resposta, a marca do pedido sai
+        estado.aoSalvarSemResposta(); this.dizer('a batalha não respondeu em 8 s: confira se a janela da batalha está aberta');
+      }, 8000);
     });
   }
 

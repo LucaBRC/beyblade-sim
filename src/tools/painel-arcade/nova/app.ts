@@ -37,7 +37,7 @@ const catalogo = listarParametros(dados), ids = [...dados.beys.keys()].sort();
 ligarDicas($('dica'));
 
 const canal = new BroadcastChannel(P.CANAL_ARCADE);
-const enviar = (m: Mensagem): void => canal.postMessage(m);
+const enviar = (m: Mensagem): void => { if (m.tipo === 'salvar') estado.aoPedirSalvar(); canal.postMessage(m); }; // claude---(j-golpes-padrao)
 const botoes = botoesArcade(catalogo), doArcade = Object.fromEntries(botoes.map((s) => [s.chave, s.valorSi]));
 const estado = new EstadoJanela(botoes, { arcade: doArcade, realista: { ...doArcade, ...dados.presetsArcade.get('realista')?.tuning }, pura: doArcade });
 const dev = new DevCanal(new BroadcastChannel(CANAL_AJUSTES) as unknown as CanalMinimo, () => redesenhar());

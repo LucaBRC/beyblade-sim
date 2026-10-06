@@ -28,6 +28,11 @@ export class EstadoJanela {
   ultima: string | null = null;
   /** o dono está arrastando: o estado da batalha não sobrescreve o que ele vê */
   arrastando = false;
+  // claude---(j-golpes-padrao) o Salvar (disco) foi pedido / respondeu: o estado que vem depois diz se os golpes foram salvos
+  private pediuSalvar = false;
+  private salvouAgora = false;
+  /** os controles.* no instante do pedido: o que mudou durante o envio não foi salvo e não pode virar padrão */
+  private fotoGolpes: Record<string, number> = {};
   private readonly porChave: ReadonlyMap<string, Slider>;
   private readonly padroesPreset: Record<PresetBatalha, Record<string, number>>;
 
@@ -108,9 +113,33 @@ export class EstadoJanela {
     return [...chaves.flatMap((k) => (this.padroes[k] === undefined ? [] : this.fixar(k, this.padroes[k]!))), P.pedirEstado()];
   }
 
+  /** claude---(j-golpes-padrao) A janela mandou o Salvar (o de disco; o do perfil não conta). */
+  aoPedirSalvar(): void {
+    this.pediuSalvar = true;
+    this.fotoGolpes = Object.fromEntries(Object.entries(this.valores).filter(([k]) => k.startsWith('controles.')));
+  }
+  /** claude---(j-golpes-padrao) O Salvar não teve resposta (a batalha fechada): a marca do pedido sai, para o `salvou` de outra origem não virar adoção. */
+  aoSalvarSemResposta(): void { this.pediuSalvar = false; }
+  /** claude---(j-golpes-padrao) A batalha respondeu o Salvar: o próximo estado diz quais golpes ficaram salvos. */
+  aoSalvou(): void { this.salvouAgora = this.pediuSalvar; this.pediuSalvar = false; }
+
+  /**
+   * claude---(j-golpes-padrao) Depois de um Salvar, o golpe que a batalha já não lista como alterado foi gravado: o padrão dele passa a ser o salvo (sem
+   * recarregar a página o Seu ajuste e o Salvar alterados seguiriam vendo o golpe como mudança). Se o Salvar falhou ele segue alterado e nada muda.
+   */
+  private adotarGolpesSalvos(m: Extract<Mensagem, { tipo: 'estado' }>): void {
+    for (const k of Object.keys(this.padroesPreset.arcade)) {
+      // só o que ainda vale o que era no pedido: o golpe mexido durante o envio não foi salvo (fica em golpesJ, fora do painel, e não aparece em `alterados`)
+      if (k.startsWith('controles.') && !m.alterados.includes(k) && m.valores[k] !== undefined && m.valores[k] === this.fotoGolpes[k]) {
+        this.padroesPreset.arcade[k] = m.valores[k]!;
+      }
+    }
+  }
+
   /** O estado que a batalha devolveu (valores canônicos, presos na faixa, e as chaves que o preset não tem). */
   receber(m: Extract<Mensagem, { tipo: 'estado' }>): void {
     const preset = m.preset ?? (m.fisicaPura ? 'pura' : 'arcade');
+    if (this.salvouAgora) { this.salvouAgora = false; if (preset === 'arcade') this.adotarGolpesSalvos(m); }
     if (preset !== this.preset) this.ultima = null;
     this.preset = preset;
     this.desligados = new Set(m.desligados ?? []);

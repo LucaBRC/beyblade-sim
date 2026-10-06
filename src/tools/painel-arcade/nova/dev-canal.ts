@@ -35,6 +35,9 @@ export class DevCanal {
 
   pedir(): void { this.canal.postMessage(A.pedirEstado()); }
 
+  /** claude---(j-golpes-padrao) Uma frase na aba, sem mexer na batalha (ex.: o Salvar sem a batalha conectada). */
+  avisar(texto: string): void { this.mensagem = texto; this.aoMudar(); }
+
   /** Põe o valor (SI) já na tela e manda; a batalha devolve o canônico em seguida. */
   mudar(chave: string, si: number): void {
     this.valores[chave] = si;
