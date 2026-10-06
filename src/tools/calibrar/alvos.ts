@@ -32,5 +32,7 @@ export const PESO_AUTO_KO = 1;
  *  do ruído (npm run calibrar:ruido, 6 beys × 20 sementes): com 10, a mediana fica a ±15% em ≥ 90% dos sorteios em
  *  todos os beys medidos, menos os que tombam em ~40% das sementes (Omega 85XF), em que a taxa de auto-KO é a medida. */
 export const SEMENTES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
+/** claude---(calibrador-centro) a 2ª amostra que confirma um candidato da busca por faixa: outras 10 sementes, mesmo tamanho (revisão total, M4) */
+export const SEMENTES_CONFIRMACAO = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20] as const;
 /** teto do bey sozinho, s. claude---(calibrar-pontas) 480: a faixa da stamina vai a 380 s e não pode bater no teto */
 export const TETO_SOLO = 480;
