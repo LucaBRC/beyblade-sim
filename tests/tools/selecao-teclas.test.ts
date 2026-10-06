@@ -3,7 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { abrirJanelaArcade } from '../../src/tools/visao/canal-arcade-tipos.ts';
-import { URL_JANELA_ANTIGA, urlDaJanela } from '../../src/tools/painel-arcade/nova/toggle.ts'; // claude---(janela-j)
+import { CHAVE_TOGGLE, URL_JANELA_ANTIGA, URL_JANELA_NOVA, urlDaJanela } from '../../src/tools/painel-arcade/nova/toggle.ts'; // claude---(janela-j)
 import { botaoConfiguracoes, DICA_TECLAS, DICA_TECLAS_C } from '../../src/tools/visao/selecao/topo.ts';
 
 const teclas = (html: string): string[] => [...html.matchAll(/<kbd>([^<]*)<\/kbd>/g)].map((m) => m[1]!);
@@ -65,5 +65,19 @@ describe('seleção: teclas e botão de configurações', () => {
     expect(urlDaJanela()).toBe(URL_JANELA_ANTIGA); // sem o toggle (sem storage no Vitest) é a J de hoje
     expect(fonte('topo.ts')).not.toContain('painel-arcade');
     expect(readFileSync(new URL('../../src/tools/visao/canal-arcade.ts', import.meta.url), 'utf8')).toContain('abrirJanelaArcade()');
+  });
+
+  it('o botão e a tecla J abrem a J certa conforme o toggle visao.janelaJ.nova: ligado, a nova; desligado, a de hoje', () => { // claude---(janela-j)
+    for (const [guardado, esperada] of [['1', URL_JANELA_NOVA], ['0', URL_JANELA_ANTIGA], [null, URL_JANELA_ANTIGA]] as const) {
+      const abrir = vi.fn();
+      const localStorage = { getItem: (k: string) => (k === CHAVE_TOGGLE ? guardado : null), setItem: () => undefined };
+      vi.stubGlobal('window', { open: abrir, localStorage });
+      vi.stubGlobal('document', { createElement: () => new Falso() });
+      (botaoConfiguracoes() as unknown as Falso).ouvintes.get('click')!();
+      expect(abrir).toHaveBeenCalledWith(esperada, 'painel-arcade');
+      abrir.mockClear();
+      abrirJanelaArcade(); // o mesmo caminho da tecla J
+      expect(abrir).toHaveBeenCalledWith(esperada, 'painel-arcade');
+    }
   });
 });
