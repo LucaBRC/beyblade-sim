@@ -13,6 +13,7 @@ import { AjusteDoDono, CHAVE_AJUSTE, CHAVE_AJUSTE_V3, PASSO_NOTA } from '../../s
 import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 import { IDS_COMBOS_EXTRAS } from '../ids-combos-extras.ts'; // claude---(combos-extras)
 import { IDS_METAL_C } from '../ids-metal-c.ts'; // claude---(metal-c)
+import { IDS_METAL_D } from '../ids-metal-d.ts'; // claude---(metal-d)
 import { IDS_METAL_B } from '../ids-metal-b.ts'; // claude---(metal-b)
 import { IDS_METAL_A } from '../ids-metal-a.ts'; // claude---(metal-a)
 
@@ -28,9 +29,9 @@ const nota = (id: string) => elenco.find((x) => x.id === id)!;
 describe('v3: notas das peças', () => {
   it('as cinco sanidades nos 74 beys, sem nenhum atributo saturado', () => {
     // claude---(juntar-6) 59 + 7 v2 da leva 8b (66) + 8 v2 da leva 8a (leva-v2-a); claude---(combos-extras) +21
-    // claude---(metal-a) +16; claude---(metal-b) +13; claude---(metal-c) +22
+    // claude---(metal-a) +16; claude---(metal-b) +13; claude---(metal-c) +22; claude---(metal-d) +8
     expect(elenco).toHaveLength(53 + BEYS_DUMP_SOLTAS.length + IDS_V2B.length + 8 + IDS_COMBOS_EXTRAS.length
-      + IDS_METAL_A.length + IDS_METAL_B.length + IDS_METAL_C.length);
+      + IDS_METAL_A.length + IDS_METAL_B.length + IDS_METAL_C.length + IDS_METAL_D.length);
     expect(nota(P).atk).toBeGreaterThan(nota(L).atk);
     expect(nota(L).def).toBeGreaterThan(nota(P).def);
     // claude---(leva-v2-a) o Hades v2 empata com o v1 (mesmas peças e hR)

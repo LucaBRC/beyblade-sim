@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **1211** parâmetros (beys 699, materiais 30, estadio 277, fisica 19, regras 3, vfx 9, arcade 174).
+Total: **1219** parâmetros (beys 707, materiais 30, estadio 277, fisica 19, regras 3, vfx 9, arcade 174).
 
 ## Beys e peças
 
@@ -123,6 +123,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `earth-virgo-t125es.alturaDaRoda` | 0.015105 | m | 15.105 mm [14.81–15.4] | [0.01481, 0.0154] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/earth-virgo-t125es.ts` | sim |
 | `earth-wolf-105wd.alturaDaRoda` | 0.011255 | m | 11.255 mm [10.96–11.55] | [0.01096, 0.01155] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/earth-wolf-105wd.ts` | sim |
 | `evil-befall-uw145ewd.alturaDaRoda` | 0.014358 | m | 14.358 mm [14.238–14.478] | [0.014238, 0.014478] | stl: montagem do STL do dono (acervo/modelagem/evil-befall-uw145ewd/montagem.json) | `data/beys/evil-befall-uw145ewd.ts` | sim |
+| `evil-kerbecs-230xf.alturaDaRoda` | 0.022441 | m | 22.441 mm [22.146–22.736] | [0.022146, 0.022736] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/evil-kerbecs-230xf.ts` | sim |
 | `faces.anubius.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Mercury_Anubis_85XF | `data/parts/faces/anubius.ts` | não |
 | `faces.aquario-v2.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Aquario: https://beyblade.fandom.com/wiki/Face_Bolt_-_Aquario | `data/parts/faces/aquario-v2.ts` | não |
 | `faces.aquario.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Aquario: https://beyblade.fandom.com/wiki/Face_Bolt_-_Aquario | `data/parts/faces/aquario.ts` | não |
@@ -221,6 +222,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `galaxy-pegasus-w105r2f-v2.alturaDaRoda` | 0.013072 | m | 13.072 mm [12.952–13.192] | [0.012952, 0.013192] | stl: montagem do STL do dono (acervo/modelagem/galaxy-pegasus-w105r2f-v2/medidas-montagem.json) | `data/beys/galaxy-pegasus-w105r2f-v2.ts` | sim |
 | `galaxy-pegasus-w105r2f.alturaDaRoda` | 0.012515 | m | 12.515 mm [12.22–12.81] | [0.01222, 0.01281] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/galaxy-pegasus-w105r2f.ts` | sim |
 | `galaxy-sagittario-145cs.alturaDaRoda` | 0.01698 | m | 16.98 mm [16.685–17.275] | [0.016685, 0.017275] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/galaxy-sagittario-145cs.ts` | sim |
+| `grand-capricorn-145d.alturaDaRoda` | 0.015995 | m | 15.995 mm [15.7–16.29] | [0.0157, 0.01629] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/grand-capricorn-145d.ts` | sim |
 | `grand-cetus-t125rs.alturaDaRoda` | 0.015675 | m | 15.675 mm [15.38–15.97] | [0.01538, 0.01597] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/grand-cetus-t125rs.ts` | sim |
 | `grand-cetus-wd145rs.alturaDaRoda` | 0.017954 | m | 17.954 mm [17.834–18.074] | [0.017834, 0.018074] | stl: montagem do STL do dono (acervo/modelagem/grand-cetus-wd145rs/montagem.json) | `data/beys/grand-cetus-wd145rs.ts` | sim |
 | `gravity-destroyer-ad145wd-v2.alturaDaRoda` | 0.013813 | m | 13.813 mm [13.693–13.933] | [0.013693, 0.013933] | stl: montagem do STL do dono (acervo/modelagem/gravity-destroyer-ad145wd-v2/medidas-montagem.json) | `data/beys/gravity-destroyer-ad145wd-v2.ts` | sim |
@@ -233,6 +235,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `hell-herculeo-100xf.alturaDaRoda` | 0.010896 | m | 10.896 mm [10.601–11.191] | [0.010601, 0.011191] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/hell-herculeo-100xf.ts` | sim |
 | `hell-horuseus-85rs.alturaDaRoda` | 0.012052 | m | 12.052 mm [11.757–12.347] | [0.011757, 0.012347] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/hell-horuseus-85rs.ts` | sim |
 | `hell-kerbecs-bd145ewd.alturaDaRoda` | 0.01644 | m | 16.44 mm [16.145–16.735] | [0.016145, 0.016735] | estimativa: encaixe ponta × track, com o BD145 na altura publicada | `data/beys/hell-kerbecs-bd145ewd.ts` | sim |
+| `killer-escolpio-100d.alturaDaRoda` | 0.011632 | m | 11.632 mm [11.337–11.927] | [0.011337, 0.011927] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/killer-escolpio-100d.ts` | sim |
 | `kreis-cygnus-145wd.alturaDaRoda` | 0.016691 | m | 16.691 mm [16.571–16.811] | [0.016571, 0.016811] | stl: montagem do STL do dono (acervo/modelagem/kreis-cygnus-145wd/medidas-montagem.json) | `data/beys/kreis-cygnus-145wd.ts` | sim |
 | `kreis-cygnus-145wd.clearWheelSobARoda` | -0.003115 | m | -3.115 mm | — | stl: montagem do STL do dono (acervo/modelagem/kreis-cygnus-145wd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/kreis-cygnus-145wd.ts` | não |
 | `kreis-cygnus-145wd.faceSobARoda` | 0.000834 | m | 0.834 mm | — | stl: montagem do STL do dono (acervo/modelagem/kreis-cygnus-145wd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/kreis-cygnus-145wd.ts` | não |
@@ -316,9 +319,14 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `omega-dragonis-85xf.faceSobARoda` | -0.000507 | m | -0.507 mm | — | stl: montagem do STL do dono (acervo/modelagem/omega-dragonis-85xf), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/omega-dragonis-85xf.ts` | não |
 | `omega-dragonis-85xf.trackSobARoda` | 0.002698 | m | 2.698 mm | — | stl: montagem do STL do dono (acervo/modelagem/omega-dragonis-85xf), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/omega-dragonis-85xf.ts` | não |
 | `phantom-orion-b-d.alturaDaRoda` | 0.017039 | m | 17.039 mm [16.919–17.159] | [0.016919, 0.017159] | stl: montagem do STL do dono (acervo/modelagem/phantom-orion-b-d/ficha.json, hR_mm) | `data/beys/phantom-orion-b-d.ts` | sim |
+| `poison-pegasus-ed145jb.alturaDaRoda` | 0.015008 | m | 15.008 mm [14.713–15.303] | [0.014713, 0.015303] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/poison-pegasus-ed145jb.ts` | sim |
+| `poison-phoenix-wa130sd.alturaDaRoda` | 0.016279 | m | 16.279 mm [15.279–17.279] | [0.015279, 0.017279] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/poison-phoenix-wa130sd.ts` | sim |
+| `poison-scorpio-m145q.alturaDaRoda` | 0.016082 | m | 16.082 mm [15.082–17.082] | [0.015082, 0.017082] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/poison-scorpio-m145q.ts` | sim |
 | `poison-serpent-sw145sd.alturaDaRoda` | 0.01517 | m | 15.17 mm [14.9–15.44] | [0.0149, 0.01544] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/poison-serpent-sw145sd.ts` | sim |
 | `poison-serpent-sw145sd.clearWheelSobARoda` | -0.006616 | m | -6.616 mm | — | medicao: montagem do modelo do Codex (acervo/modelagem/poison-serpent-sw145sd/medidas-fisica.json), fundo da roda menos fundo da peça | `data/beys/poison-serpent-sw145sd.ts` | não |
 | `poison-serpent-sw145sd.faceSobARoda` | -0.004916 | m | -4.916 mm | — | medicao: montagem do modelo do Codex (acervo/modelagem/poison-serpent-sw145sd/medidas-fisica.json), fundo da roda menos fundo da peça | `data/beys/poison-serpent-sw145sd.ts` | não |
+| `poison-unicorno-130hf.alturaDaRoda` | 0.013794 | m | 13.794 mm [13.499–14.089] | [0.013499, 0.014089] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/poison-unicorno-130hf.ts` | sim |
+| `poison-virgo-ed145es.alturaDaRoda` | 0.017205 | m | 17.205 mm [16.91–17.5] | [0.01691, 0.0175] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/poison-virgo-ed145es.ts` | sim |
 | `proto-nemesis-ad145d.alturaDaRoda` | 0.017198 | m | 17.198 mm [17.078–17.318] | [0.017078, 0.017318] | stl: montagem do STL do dono (acervo/modelagem/proto-nemesis-ad145d/ficha.json, hR_mm) | `data/beys/proto-nemesis-ad145d.ts` | sim |
 | `proto-nemesis-ad145d.clearWheelSobARoda` | 0.004132 | m | 4.132 mm | — | stl: montagem do STL do dono (acervo/modelagem/proto-nemesis-ad145d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/proto-nemesis-ad145d.ts` | não |
 | `proto-nemesis-ad145d.faceSobARoda` | 0.003501 | m | 3.501 mm | — | stl: montagem do STL do dono (acervo/modelagem/proto-nemesis-ad145d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/proto-nemesis-ad145d.ts` | não |
