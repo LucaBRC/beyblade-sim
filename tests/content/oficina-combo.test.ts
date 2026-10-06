@@ -14,6 +14,7 @@ import { BEYS_DUMP_SOLTAS } from '../pipeline/massas-dump-soltas.ts'; // claude-
 import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 import { IDS_COMBOS_EXTRAS } from '../ids-combos-extras.ts'; // claude---(combos-extras)
 import { IDS_METAL_B } from '../ids-metal-b.ts'; // claude---(metal-b)
+import { IDS_METAL_A } from '../ids-metal-a.ts'; // claude---(metal-a)
 
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 let dados: Dados;
@@ -32,12 +33,14 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
   const semV2 = () => [...dados.beys.values()].filter((b) => !v2(b));
   it('são 67 combos de peças distintos (+ as 7 v2 da leva 8b, que repetem os da v1; as 8 v2 da leva 8a têm face ou peça própria)', () => {
     // claude---(juntar-6) 59 + 7 v2 (leva 8b) + 8 v2 (leva 8a); claude---(combos-extras) +21 combos de peças já existentes
-    expect(dados.beys.size).toBe(53 + BEYS_DUMP_SOLTAS.length + IDS_V2B.length + 8 + IDS_COMBOS_EXTRAS.length + IDS_METAL_B.length);
+    // claude---(metal-a) claude---(metal-b) +16 e +13
+    const trilhas = IDS_METAL_A.length + IDS_METAL_B.length;
+    expect(dados.beys.size).toBe(53 + BEYS_DUMP_SOLTAS.length + IDS_V2B.length + 8 + IDS_COMBOS_EXTRAS.length + trilhas);
     const chaves = new Set([...dados.beys.values()].map((b) => JSON.stringify(b.pecas)));
     // claude---(juntar-6) claude---(combos-extras) os 21 são combos de peças distintos
-    expect(chaves.size).toBe(53 + BEYS_DUMP_SOLTAS.length + 8 + IDS_COMBOS_EXTRAS.length + IDS_METAL_B.length);
+    expect(chaves.size).toBe(53 + BEYS_DUMP_SOLTAS.length + 8 + IDS_COMBOS_EXTRAS.length + trilhas);
     // claude---(combos-extras)
-    expect(new Set(semV2().map((b) => JSON.stringify(b.pecas))).size).toBe(53 + BEYS_DUMP_SOLTAS.length + 8 + IDS_COMBOS_EXTRAS.length + IDS_METAL_B.length);
+    expect(new Set(semV2().map((b) => JSON.stringify(b.pecas))).size).toBe(53 + BEYS_DUMP_SOLTAS.length + 8 + IDS_COMBOS_EXTRAS.length + trilhas);
   });
 
   it('cada v2 da leva 8b tem as peças e o sentido de uma v1, e o combo dessas peças monta e acha a v1', () => { // claude---(leva-v2-b)
@@ -88,9 +91,9 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
     // claude---(leva-dump-soltas) fora os 6 beys da leva: o hR deles vem deste mesmo estimador (circular), não de um STL; claude---(leva-v2-b) fora as v2
     // (repetem a v1)
     // claude---(combos-extras) fora os 21: hR deste mesmo estimador (circular; conferente Opus)
-    // claude---(metal-b) fora os 13 da trilha metal-b, pelo mesmo motivo
+    // claude---(metal-a) claude---(metal-b) fora os 16 e os 13 das trilhas metal-a e metal-b, pelo mesmo motivo
     const erros = semV2().filter((b) => b.pecas.track !== undefined && !BEYS_DUMP_SOLTAS.includes(b.id) && !IDS_COMBOS_EXTRAS.includes(b.id)
-      && !IDS_METAL_B.includes(b.id))
+      && !IDS_METAL_A.includes(b.id) && !IDS_METAL_B.includes(b.id))
       .map((b) => Math.abs(hRPelaFolga(dados, b.pecas) - compilarBey(b.id, dados).roda.alturaBase) * 1000).sort((a, b) => a - b);
     // claude---(juntar-6) +8 v2 da leva 8a, que têm o hR do STL; dump-combos (+3 com track), Rex/Serpent (+2), Herculeo 105F (+1) e Hell Beelzeb 125XF (+1;
     // erro de 2,2 mm, ver o bey): a mediana é o índice n/2

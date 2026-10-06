@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **1150** parâmetros (beys 643, materiais 30, estadio 277, fisica 19, regras 3, vfx 9, arcade 169).
+Total: **1169** parâmetros (beys 659, materiais 30, estadio 277, fisica 19, regras 3, vfx 9, arcade 172).
 
 ## Beys e peças
 
@@ -13,16 +13,23 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
+| `bakushin-beelzeb-t125xf.alturaDaRoda` | 0.013025 | m | 13.025 mm [12.73–13.32] | [0.01273, 0.01332] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/bakushin-beelzeb-t125xf.ts` | sim |
+| `bakushin-susanow-105f.alturaDaRoda` | 0.010755 | m | 10.755 mm [10.46–11.05] | [0.01046, 0.01105] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/bakushin-susanow-105f.ts` | sim |
 | `bakushin-susanow-90wf.alturaDaRoda` | 0.009295 | m | 9.295 mm [9–9.59] | [0.009, 0.00959] | estimativa: encaixe ponta × track dos beys do dump | `data/beys/bakushin-susanow-90wf.ts` | sim |
 | `beat-lynx-th170wd.alturaDaRoda` | 0.019249 | m | 19.249 mm [19.129–19.369] | [0.019129, 0.019369] | stl: montagem do STL do dono (acervo/modelagem/beat-lynx-th170wd/ficha.json, hR_mm) | `data/beys/beat-lynx-th170wd.ts` | sim |
 | `beat-lynx-th170wd.clearWheelSobARoda` | -0.001704 | m | -1.704 mm | — | stl: montagem do STL do dono (acervo/modelagem/beat-lynx-th170wd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/beat-lynx-th170wd.ts` | não |
 | `beat-lynx-th170wd.faceSobARoda` | 0.002317 | m | 2.317 mm | — | stl: montagem do STL do dono (acervo/modelagem/beat-lynx-th170wd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/beat-lynx-th170wd.ts` | não |
 | `big-bang-pegasis-f-d.alturaDaRoda` | 0.01613 | m | 16.13 mm [16.01–16.25] | [0.01601, 0.01625] | estimativa: encaixe F:D × Cosmic pela pilha (src/core/pilha-do-bey.ts) | `data/beys/big-bang-pegasis-f-d.ts` | sim |
 | `blitz-striker-100rsf.alturaDaRoda` | 0.011016 | m | 11.016 mm [10.896–11.136] | [0.010896, 0.011136] | stl: montagem do STL do dono (acervo/modelagem/blitz-striker-100rsf/ficha.json, hR_mm) | `data/beys/blitz-striker-100rsf.ts` | sim |
+| `burn-escolpio-100rf.alturaDaRoda` | 0.013205 | m | 13.205 mm [12.91–13.5] | [0.01291, 0.0135] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-escolpio-100rf.ts` | sim |
 | `burn-fireblaze-135ms-v2.alturaDaRoda` | 0.016725 | m | 16.725 mm [16.43–17.02] | [0.01643, 0.01702] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-fireblaze-135ms-v2.ts` | sim |
 | `burn-fireblaze-135ms.alturaDaRoda` | 0.016725 | m | 16.725 mm [16.43–17.02] | [0.01643, 0.01702] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-fireblaze-135ms.ts` | sim |
+| `burn-phoenix-105f.alturaDaRoda` | 0.011705 | m | 11.705 mm [11.41–12] | [0.01141, 0.012] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-phoenix-105f.ts` | sim |
+| `burn-phoenix-90wf.alturaDaRoda` | 0.010225 | m | 10.225 mm [9.93–10.52] | [0.00993, 0.01052] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-phoenix-90wf.ts` | sim |
+| `burn-sagittario-105hf.alturaDaRoda` | 0.011575 | m | 11.575 mm [11.28–11.87] | [0.01128, 0.01187] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-sagittario-105hf.ts` | sim |
 | `burn-serpent-wa130es.alturaDaRoda` | 0.016235 | m | 16.235 mm [15.94–16.53] | [0.01594, 0.01653] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-serpent-wa130es.ts` | sim |
 | `burn-unicorno-sw145jb.alturaDaRoda` | 0.015365 | m | 15.365 mm [15.07–15.66] | [0.01507, 0.01566] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-unicorno-sw145jb.ts` | sim |
+| `burn-wolf-sw145wd.alturaDaRoda` | 0.015725 | m | 15.725 mm [15.43–16.02] | [0.01543, 0.01602] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-wolf-sw145wd.ts` | sim |
 | `clearWheels.anubius.massa` | 0.0029 | kg | 2.9 g | — | fandom: https://beyblade.fandom.com/wiki/Mercury_Anubis_85XF | `data/parts/clear-wheels/anubius.ts` | não |
 | `clearWheels.aquario-v2.massa` | 0.0033 | kg | 3.3 g | — | fandom: Energy Ring - Aquario: https://beyblade.fandom.com/wiki/Energy_Ring_-_Aquario | `data/parts/clear-wheels/aquario-v2.ts` | não |
 | `clearWheels.aquario.massa` | 0.0033 | kg | 3.3 g | — | fandom: Energy Ring - Aquario: https://beyblade.fandom.com/wiki/Energy_Ring_-_Aquario | `data/parts/clear-wheels/aquario.ts` | não |
@@ -90,10 +97,16 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `clearWheels.virgo.massa` | 0.0028 | kg | 2.8 g | — | fandom: Energy Ring Virgo: https://beyblade.fandom.com/wiki/Energy_Ring_-_Virgo | `data/parts/clear-wheels/virgo.ts` | não |
 | `clearWheels.wolf.massa` | 0.0031 | kg | 3.1 g | — | fandom: Energy Ring - Wolf: https://beyblade.fandom.com/wiki/Energy_Ring_-_Wolf | `data/parts/clear-wheels/wolf.ts` | não |
 | `clearWheels.zurafa.massa` | 0.0029 | kg | 2.9 g | — | fandom: Energy Ring - Zurafa: https://beyblade.fandom.com/wiki/Energy_Ring_-_Zurafa | `data/parts/clear-wheels/zurafa.ts` | não |
+| `counter-leone-145d.alturaDaRoda` | 0.014735 | m | 14.735 mm [14.44–15.03] | [0.01444, 0.01503] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/counter-leone-145d.ts` | sim |
 | `counter-leone-d125b.alturaDaRoda` | 0.012485 | m | 12.485 mm [12.19–12.78] | [0.01219, 0.01278] | estimativa: encaixe ponta × track dos beys do dump | `data/beys/counter-leone-d125b.ts` | sim |
+| `counter-scorpio-145d.alturaDaRoda` | 0.014735 | m | 14.735 mm [14.44–15.03] | [0.01444, 0.01503] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/counter-scorpio-145d.ts` | sim |
+| `cyber-aquario-105rf.alturaDaRoda` | 0.016845 | m | 16.845 mm [16.55–17.14] | [0.01655, 0.01714] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/cyber-aquario-105rf.ts` | sim |
+| `cyber-pegasus-100hf.alturaDaRoda` | 0.014195 | m | 14.195 mm [13.9–14.49] | [0.0139, 0.01449] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/cyber-pegasus-100hf.ts` | sim |
 | `cyber-pegasus-105f.alturaDaRoda` | 0.014835 | m | 14.835 mm [14.54–15.13] | [0.01454, 0.01513] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/cyber-pegasus-105f.ts` | sim |
+| `cyclone-aquario-90rf.alturaDaRoda` | 0.013165 | m | 13.165 mm [12.87–13.46] | [0.01287, 0.01346] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/cyclone-aquario-90rf.ts` | sim |
 | `cyclone-herculeo-105f.alturaDaRoda` | 0.012655 | m | 12.655 mm [12.36–12.95] | [0.01236, 0.01295] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/cyclone-herculeo-105f.ts` | sim |
 | `dark-bull-h145sd.alturaDaRoda` | 0.01475 | m | 14.75 mm [14.45–15.05] | [0.01445, 0.01505] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/dark-bull-h145sd.ts` | sim |
+| `dark-capricorne-105rf.alturaDaRoda` | 0.012705 | m | 12.705 mm [12.41–13] | [0.01241, 0.013] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/dark-capricorne-105rf.ts` | sim |
 | `dark-leone-c145b.alturaDaRoda` | 0.014765 | m | 14.765 mm [14.47–15.06] | [0.01447, 0.01506] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/dark-leone-c145b.ts` | sim |
 | `dark-sagittario-wd145sd.alturaDaRoda` | 0.014665 | m | 14.665 mm [14.37–14.96] | [0.01437, 0.01496] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/dark-sagittario-wd145sd.ts` | sim |
 | `dark-wolf-df145fs.alturaDaRoda` | 0.01471 | m | 14.71 mm [14.41–15.01] | [0.01441, 0.01501] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/dark-wolf-df145fs.ts` | sim |
@@ -104,8 +117,11 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `divine-crown-tr145d.alturaDaRoda` | 0.01433 | m | 14.33 mm [13.33–15.33] | [0.01333, 0.01533] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/divine-crown-tr145d.ts` | sim |
 | `divine-fox-90w2d.alturaDaRoda` | 0.009335 | m | 9.335 mm [8.4–10.27] | [0.0084, 0.01027] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/divine-fox-90w2d.ts` | sim |
 | `duo-uranus-230wd.alturaDaRoda` | 0.022335 | m | 22.335 mm [22.215–22.455] | [0.022215, 0.022455] | stl: montagem do STL do dono (acervo/modelagem/duo-uranus-230wd/ficha.json, hR_mm) | `data/beys/duo-uranus-230wd.ts` | sim |
+| `earth-cancer-df145es.alturaDaRoda` | 0.017215 | m | 17.215 mm [16.92–17.51] | [0.01692, 0.01751] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/earth-cancer-df145es.ts` | sim |
 | `earth-eagle-145wd-v2.alturaDaRoda` | 0.01519 | m | 15.19 mm [14.89–15.49] | [0.01489, 0.01549] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/earth-eagle-145wd-v2.ts` | sim |
 | `earth-eagle-145wd.alturaDaRoda` | 0.01519 | m | 15.19 mm [14.89–15.49] | [0.01489, 0.01549] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/earth-eagle-145wd.ts` | sim |
+| `earth-virgo-t125es.alturaDaRoda` | 0.015105 | m | 15.105 mm [14.81–15.4] | [0.01481, 0.0154] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/earth-virgo-t125es.ts` | sim |
+| `earth-wolf-105wd.alturaDaRoda` | 0.011255 | m | 11.255 mm [10.96–11.55] | [0.01096, 0.01155] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/earth-wolf-105wd.ts` | sim |
 | `evil-befall-uw145ewd.alturaDaRoda` | 0.014358 | m | 14.358 mm [14.238–14.478] | [0.014238, 0.014478] | stl: montagem do STL do dono (acervo/modelagem/evil-befall-uw145ewd/montagem.json) | `data/beys/evil-befall-uw145ewd.ts` | sim |
 | `faces.anubius.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Mercury_Anubis_85XF | `data/parts/faces/anubius.ts` | não |
 | `faces.aquario-v2.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Aquario: https://beyblade.fandom.com/wiki/Face_Bolt_-_Aquario | `data/parts/faces/aquario-v2.ts` | não |
@@ -1054,6 +1070,9 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.atributos.baseStaminaDef` | 0.9 | – | — | [0.9, 0.9] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
 | `arcade.atributos.baseStaminaSta` | 1.3 | – | — | [1.3, 1.3] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
 | `arcade.atributos.coice` | 0 | – | — | [0, 2] | design: v3: intensidade do empurrão por ATK/DEF (ρ = 2·ATK/(ATK+DEF) em 1 + k·(ρ − 1)); 0 = desligado, só o empurrão físico | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.coiceBase` | 1 | – | — | [1, 5] | design: v3: ganho base g do coice: fator = clamp(g + k·(ρ − 1), max(0,5; g − 1), g + 1) no 1º passo do impacto; 1 = desligado | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.coiceRearme` | 6 | passos | — | [1, 60] | design: v3: passos sem impulso para o par rearmar o coice base (6 passos = 3 ms a 2 kHz) | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.coiceVmin` | 0.3 | m/s | — | [0, 3] | design: v3: aproximação mínima (m/s) para o coice base disparar; abaixo, o contato não conta como impacto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.defBase` | 0.75 | – | — | [0.6, 1] | design: arcade: DEF bruto que vira o piso | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.defTopo` | 1.6 | – | — | [1.2, 2] | design: arcade: DEF bruto que vira o teto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.empurraoTipo` | 0.2 | – | — | [0, 0.3] | design: arcade: o tipo oficial (Beywiki) soma isto no atributo dele (equilíbrio: um terço em cada) | `data/arcade.ts` | sim, com tuning |
@@ -1110,7 +1129,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.lancador.forcaMin` | 0.6 | – | — | [0.3, 0.9] | design: arcade: puxão mais fraco do lançador | `data/arcade.ts` | sim |
 | `arcade.lancador.ligado` | 0 | 0/1 | — | [0, 1] | design: toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = a força do lançamento vale | `data/arcade.ts` | sim, com tuning |
 | `arcade.lancador3d.ligado` | 0 | 0/1 | — | [0, 1] | design: tela: o lançador 3D (Thingiverse 6092199) segura cada bey na contagem e recua no GO; 0 = desligado, como antes | `data/arcade.ts` | sim, com tuning |
-| `arcade.oficina.ligado` | 0 | 0/1 | — | [0, 1] | design: tela: liga a Oficina de combos na seleção (0 = desligada, 1 = ligada); só vira padrão depois que ele aprovar | `data/arcade.ts` | sim, com tuning |
+| `arcade.oficina.ligado` | 1 | 0/1 | — | [0, 1] | design: tela: liga a Oficina de combos na seleção (0 = desligada, 1 = ligada); só vira padrão depois que ele aprovar | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.folgaGiro` | 0.03 | – | — | [0.01, 0.2] | design: diferença mínima entre as barras de giro para o relógio dar vitória (fração do giro do começo); abaixo disso é empate e a rodada se repete | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.relogioS` | 0 | s | — | [0, 75] | design: tempo máximo da rodada, s (0 = sem relógio); acabado o tempo, vence a maior barra de giro (ω ÷ ω do começo) com folga, senão empate | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.serie` | 0 | 0/1 | — | [0, 1] | design: tela: a batalha vira série (placar entre rodadas, fim da série, revanche); 0 = uma rodada e R recomeça, como antes | `data/arcade.ts` | sim, com tuning |
@@ -1208,7 +1227,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (395).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (398).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -1456,6 +1475,9 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.atributos.baseStaminaDef` | 0.9 | – | — | [0.9, 0.9] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
 | `arcade.atributos.baseStaminaSta` | 1.3 | – | — | [1.3, 1.3] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
 | `arcade.atributos.coice` | 0 | – | — | [0, 2] | design: v3: intensidade do empurrão por ATK/DEF (ρ = 2·ATK/(ATK+DEF) em 1 + k·(ρ − 1)); 0 = desligado, só o empurrão físico | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.coiceBase` | 1 | – | — | [1, 5] | design: v3: ganho base g do coice: fator = clamp(g + k·(ρ − 1), max(0,5; g − 1), g + 1) no 1º passo do impacto; 1 = desligado | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.coiceRearme` | 6 | passos | — | [1, 60] | design: v3: passos sem impulso para o par rearmar o coice base (6 passos = 3 ms a 2 kHz) | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.coiceVmin` | 0.3 | m/s | — | [0, 3] | design: v3: aproximação mínima (m/s) para o coice base disparar; abaixo, o contato não conta como impacto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.defBase` | 0.75 | – | — | [0.6, 1] | design: arcade: DEF bruto que vira o piso | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.defTopo` | 1.6 | – | — | [1.2, 2] | design: arcade: DEF bruto que vira o teto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.empurraoTipo` | 0.2 | – | — | [0, 0.3] | design: arcade: o tipo oficial (Beywiki) soma isto no atributo dele (equilíbrio: um terço em cada) | `data/arcade.ts` | sim, com tuning |
@@ -1512,7 +1534,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.lancador.forcaMin` | 0.6 | – | — | [0.3, 0.9] | design: arcade: puxão mais fraco do lançador | `data/arcade.ts` | sim |
 | `arcade.lancador.ligado` | 0 | 0/1 | — | [0, 1] | design: toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = a força do lançamento vale | `data/arcade.ts` | sim, com tuning |
 | `arcade.lancador3d.ligado` | 0 | 0/1 | — | [0, 1] | design: tela: o lançador 3D (Thingiverse 6092199) segura cada bey na contagem e recua no GO; 0 = desligado, como antes | `data/arcade.ts` | sim, com tuning |
-| `arcade.oficina.ligado` | 0 | 0/1 | — | [0, 1] | design: tela: liga a Oficina de combos na seleção (0 = desligada, 1 = ligada); só vira padrão depois que ele aprovar | `data/arcade.ts` | sim, com tuning |
+| `arcade.oficina.ligado` | 1 | 0/1 | — | [0, 1] | design: tela: liga a Oficina de combos na seleção (0 = desligada, 1 = ligada); só vira padrão depois que ele aprovar | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.folgaGiro` | 0.03 | – | — | [0.01, 0.2] | design: diferença mínima entre as barras de giro para o relógio dar vitória (fração do giro do começo); abaixo disso é empate e a rodada se repete | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.relogioS` | 0 | s | — | [0, 75] | design: tempo máximo da rodada, s (0 = sem relógio); acabado o tempo, vence a maior barra de giro (ω ÷ ω do começo) com folga, senão empate | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.serie` | 0 | 0/1 | — | [0, 1] | design: tela: a batalha vira série (placar entre rodadas, fim da série, revanche); 0 = uma rodada e R recomeça, como antes | `data/arcade.ts` | sim, com tuning |

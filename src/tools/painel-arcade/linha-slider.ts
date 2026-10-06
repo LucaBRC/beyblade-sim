@@ -6,6 +6,7 @@ import { comDica } from './dica.ts';
 import { el, sobreTrilho } from './dom.ts';
 import { anuladaPeloV3 } from './em-teste.ts';
 import type { EstadoJanela } from './estado-janela.ts';
+import { foraDaMedida } from '../painel/faixa-ui.ts'; // claude---(configs-livres)
 import { formatar, siDe } from './modelo.ts';
 import type { Slider } from './modelo.ts';
 import { pedirEstado } from './protocolo.ts';
@@ -14,6 +15,7 @@ import type { Mensagem } from './protocolo.ts';
 export class LinhaSlider {
   readonly raiz: HTMLElement;
   private readonly entrada: HTMLInputElement;
+  private readonly campo: HTMLInputElement; // claude---(configs-livres) aceita qualquer valor digitado, mesmo fora do slider
   private readonly s: Slider;
   private readonly valor: HTMLElement;
   private readonly aviso: HTMLElement;
@@ -28,20 +30,28 @@ export class LinhaSlider {
     this.volta = el('button', 'volta', 'padrão');
     this.volta.type = 'button';
     const topo = el('div', 'topo');
-    topo.append(el('span', 'nome', nome), el('span', 'marca', 'alterado'), this.valor, this.volta);
+    this.campo = el('input', 'campo');
+    this.campo.type = 'number'; this.campo.step = 'any';
+    this.campo.title = 'digite qualquer valor (mesmo fora do slider); fora da faixa medida o jogo avisa, mas usa';
+    topo.append(el('span', 'nome', nome), el('span', 'marca', 'alterado'), this.valor, this.campo, this.volta);
     this.entrada = el('input', 'slider');
-    this.entrada.type = 'range'; this.entrada.min = String(s.min); this.entrada.max = String(s.max); this.entrada.step = String(s.passo);
+    this.entrada.type = 'range'; this.entrada.min = String(s.uiMin); this.entrada.max = String(s.uiMax);
+    this.entrada.step = String(s.passo); // claude---(configs-livres) o slider vai além da faixa medida (faixa-ui.ts)
     this.padrao = el('span', 'padrao-marca');
     this.padrao.title = 'valor de partida do preset';
     const trilho = el('div', 'trilho-ctl');
     trilho.append(this.entrada, this.padrao);
     this.aviso = el('span', 'aviso');
     const faixa = el('div', 'faixa');
-    faixa.append(el('span', '', formatar(s, s.minSi)), this.aviso, el('span', '', formatar(s, s.maxSi)));
+    faixa.append(el('span', '', formatar(s, s.uiMin / s.fator)), this.aviso, el('span', '', formatar(s, s.uiMax / s.fator))); // claude---(configs-livres)
     this.raiz.append(topo, trilho, faixa, el('p', 'muda', curta));
     this.entrada.addEventListener('pointerdown', () => { e.arrastando = true; });
     this.entrada.addEventListener('input', () => enviar(e.mudar(s.chave, siDe(s, Number(this.entrada.value)))));
     this.entrada.addEventListener('change', () => { e.arrastando = false; enviar([...e.mudar(s.chave, siDe(s, Number(this.entrada.value))), pedirEstado()]); });
+    this.campo.addEventListener('change', () => {
+      const x = Number(this.campo.value.replace(',', '.'));
+      if (this.campo.value.trim() !== '' && Number.isFinite(x)) enviar([...e.mudar(s.chave, siDe(s, x)), pedirEstado()]);
+    });
     this.volta.addEventListener('click', () => enviar(e.voltar([s.chave])));
   }
 
@@ -52,10 +62,14 @@ export class LinhaSlider {
     this.raiz.classList.toggle('alterado', e.mudouDoPadrao(s.chave));
     this.entrada.disabled = off;
     this.volta.disabled = off || !e.mudouDoPadrao(s.chave);
-    this.aviso.textContent = off ? 'não existe neste modo' : anulada ? 'não vale com Atributos v3 ligado' : s.salva ? '' : 'não salvo pela janela';
+    const fora = v !== undefined && foraDaMedida(v, s.minSi, s.maxSi), medida = `faixa medida ${formatar(s, s.minSi)} a ${formatar(s, s.maxSi)}`;
+    this.raiz.classList.toggle('fora', !off && fora); // claude---(configs-livres)
+    this.aviso.textContent = off ? 'não existe neste modo' : anulada ? 'não vale com Atributos v3 ligado' : fora ? `fora da faixa medida (${medida})`
+      : !s.salva ? 'não salvo pela janela' : s.uiMin === s.min && s.uiMax === s.max ? '' : medida;
     if (v !== undefined && !e.arrastando) this.entrada.value = String(v * s.fator);
+    if (v !== undefined && document.activeElement !== this.campo) this.campo.value = String(+(v * s.fator).toPrecision(6));
     if (v !== undefined) this.valor.textContent = formatar(s, v);
     this.padrao.style.display = p === undefined || off ? 'none' : '';
-    if (p !== undefined) this.padrao.style.left = sobreTrilho((p - s.minSi) / (s.maxSi - s.minSi));
+    if (p !== undefined) this.padrao.style.left = sobreTrilho((p * s.fator - s.uiMin) / (s.uiMax - s.uiMin));
   }
 }

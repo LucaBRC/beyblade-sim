@@ -3,6 +3,7 @@
 // Puro (sem DOM, sem Tweakpane, sem node:): `src/tools/visao/painel.ts` só desenha o que sair daqui.
 import { BLOCOS } from '../../content/parametros.ts';
 import type { Bloco, Parametro } from '../../content/parametros.ts';
+import { faixaUi } from './faixa-ui.ts'; // claude---(configs-livres)
 
 export interface Controle {
   chave: string;
@@ -14,7 +15,8 @@ export interface Controle {
   fator: number;
   valorHumano: number;
   /** só controles com faixa */
-  faixa: { min: number; max: number; passo: number; minSi: number; maxSi: number } | null;
+  /** claude---(configs-livres) min/max = a faixa medida (o aviso e as pontas exatas); uiMin/uiMax = o que o slider alcança (faixa-ui.ts) */
+  faixa: { min: number; max: number; passo: number; minSi: number; maxSi: number; uiMin: number; uiMax: number; fator: number } | null;
   somenteLeitura: boolean;
   /** tooltip: chave, fonte, origem, faixa */
   dica: string;
@@ -52,7 +54,9 @@ function dicaDe(p: Parametro, unidade: string, fator: number): string {
     [p.chave, ...p.aliases].join(' = '),
     `fonte: ${f ? `${f.tipo}: ${f.ref}${f.nota ? ` (${f.nota})` : ''}` : 'sem fonte no dado'}`,
     `origem: ${p.arquivo}`,
-    p.faixa && p.faixa.max > p.faixa.min ? `faixa: ${fmt(p.faixa.min * fator)} a ${fmt(p.faixa.max * fator)}${u}`
+    // claude---(configs-livres) a faixa medida; o slider alcança mais e o campo ao lado aceita qualquer valor (fora dela vale, com o aviso)
+    p.faixa && (p.faixa.max > p.faixa.min || p.bloco === 'arcade') ? `faixa: ${fmt(p.faixa.min * fator)} a ${fmt(p.faixa.max * fator)}${u} (medida)`
+        + `; o slider vai de ${fmt(faixaUi(p, p.faixa.min, p.faixa.max).min * fator)} a ${fmt(faixaUi(p, p.faixa.min, p.faixa.max).max * fator)}${u}`
       : p.faixa ? `faixa sem folga (min = max = ${fmt(p.faixa.min * fator)}${u}): fixo, só leitura`
       : p.bloco === 'regras' ? 'número cru: só leitura' : 'medida única: só leitura',
     `valor atual (SI): ${fmt(p.valor)} ${p.unidade === '1' ? '' : p.unidade}`.trimEnd(),
@@ -62,9 +66,13 @@ function dicaDe(p: Parametro, unidade: string, fator: number): string {
 export function controleDe(p: Parametro): Controle {
   const { unidade, fator } = unidadeHumana(p.unidade);
   const curto = p.chave.slice(p.chave.lastIndexOf('.') + 1);
-  // faixa degenerada (min = max, ex.: ângulo fixo do lab) não tem o que arrastar: só leitura
-  const faixa = p.faixa && p.calibravel && p.faixa.max > p.faixa.min
-    ? { min: p.faixa.min * fator, max: p.faixa.max * fator, passo: passoDe((p.faixa.max - p.faixa.min) * fator), minSi: p.faixa.min, maxSi: p.faixa.max }
+  // faixa degenerada (min = max, ex.: ângulo fixo do lab) não tem o que arrastar: só leitura; claude---(configs-livres) salvo no bloco arcade (faixa-ui.ts)
+  const f = p.faixa;
+  const faixa = f && p.calibravel && (f.max > f.min || p.bloco === 'arcade')
+    ? {
+      min: f.min * fator, max: f.max * fator, passo: passoDe((f.max - f.min) * fator), minSi: f.min, maxSi: f.max, fator,
+      uiMin: faixaUi(p, f.min, f.max).min * fator, uiMax: faixaUi(p, f.min, f.max).max * fator,
+    }
     : null;
   return {
     chave: p.chave, rotulo: unidade ? `${curto} (${unidade})` : curto, unidade, fator, valorHumano: p.valor * fator,

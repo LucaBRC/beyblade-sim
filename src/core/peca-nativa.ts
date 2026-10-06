@@ -69,6 +69,12 @@ export const NATIVAS: Readonly<Record<string, string>> = {
   'face:rex': 'nightmare-rex-sw145sd', 'clearWheel:rex': 'nightmare-rex-sw145sd', 'metalWheel:fang': 'fang-leone-130w2d',
   'metalWheel:nightmare': 'nightmare-rex-sw145sd', 'track:uw145': 'evil-befall-uw145ewd',
   'tip:ewd': 'evil-befall-uw145ewd', 'tip:fb': 'forbidden-ionis-ed145fb', 'tip:fs': 'dark-wolf-df145fs',
+  // claude---(metal-a) peças que os beys da trilha metal-a tornaram compartilhadas: o nativo é o bey que já as usava antes
+  'face:beelzeb': 'hell-beelzeb-125xf', 'clearWheel:beelzeb': 'hell-beelzeb-125xf', 'face:scorpio': 'rock-scorpio-t125jb',
+  'clearWheel:scorpio': 'rock-scorpio-t125jb', 'face:susanow': 'bakushin-susanow-90wf', 'clearWheel:susanow': 'bakushin-susanow-90wf',
+  'metalWheel:bakushin': 'bakushin-susanow-90wf',
+  'clearWheel:pegasus-i': 'storm-pegasus-105rf-v2', 'metalWheel:counter': 'counter-leone-d125b', 'metalWheel:cyber': 'cyber-pegasus-105f',
+  'metalWheel:cyclone': 'cyclone-herculeo-105f', 'track:df145': 'dark-wolf-df145fs',
 };
 
 /**

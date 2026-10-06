@@ -10,7 +10,9 @@ import { ARCADE_NEUTRO } from '../../content/compilar-arcade.ts';
 import type { ArcadeDaBatalha } from '../../content/compilar-arcade.ts';
 import { listarParametros } from '../../content/parametros.ts';
 import { arcadeDoPreset } from '../../content/presets-arcade.ts'; // claude---(preset-realista)
-import { apagarCustom, lerCustom, salvarCustom } from './custom-guardado.ts'; // claude---(realista-custom)
+import { salvarCustom } from './custom-guardado.ts'; // claude---(realista-custom)
+import { PerfilDoPreset } from './perfil-canal.ts'; // claude---(configs-livres)
+import { limitarNaBatalha } from '../painel/faixa-ui.ts'; // claude---(configs-livres)
 import { guardaDoNavegador, gravarPreset, lerPreset } from './preset-guardado.ts';
 import type { Guarda } from './preset-guardado.ts';
 import { botoesArcade, ehInterruptorDeGolpe, naoSalva } from '../painel-arcade/modelo.ts';
@@ -28,7 +30,7 @@ export type { CanalMinimo, LigacaoBatalha, PainelDoCanal } from './canal-arcade-
 export class CanalArcade {
   private readonly chaves: readonly string[];
   private readonly sliders: ReadonlyMap<string, Slider>; // claude---(painel-j) a faixa de cada botão (os ajustes do Realista ficam presos nela)
-  private sobre: Record<string, number> = {}; // claude---(painel-j) os sliders mexidos no Realista (SI), por cima do preset; só vivem até trocar de preset
+  private readonly perfil: PerfilDoPreset; // claude---(configs-livres) `perfil.sobre`: os sliders mexidos no Realista (SI), por cima do preset; o perfil salvo
   private preset: PresetBatalha; // claude---(preset-realista) o da próxima rodada; fisicaPura = (preset === 'pura')
   private presetNaRodada: PresetBatalha = 'arcade';
   private readonly b: LigacaoBatalha;
@@ -50,7 +52,13 @@ export class CanalArcade {
     const botoes = botoesArcade(listarParametros(dados));
     this.chaves = botoes.map((s) => s.chave);
     this.sliders = new Map(botoes.map((s) => [s.chave, s]));
-    this.sobre = this.sobreGuardado(); // claude---(realista-custom) abriu no Realista custom: o que ele guardou
+    this.perfil = new PerfilDoPreset({ // claude---(configs-livres) o perfil do preset em que abriu: o que ele guardou
+      guarda, painel: b.painel, sliders: this.sliders, chaves: this.chaves, ativo: () => this.ativo(),
+      desligados: () => this.desligados(), mudar: (k, v) => this.mudar(k, v), golpesAoPainel: () => this.golpesAoPainel(),
+      limparGolpes: () => this.janela.limpar()
+    });
+    if (!b.replay()) this.perfil.carregar();
+    b.painel.ligarPerfil?.(this); // claude---(configs-livres) os botões do F1
     canal.onmessage = (e) => { const m = lerMensagem(e.data); if (m) void this.tratar(m); };
     if (typeof window === 'undefined') return;
     window.addEventListener('keydown', (e) => {
@@ -65,7 +73,7 @@ export class CanalArcade {
   arcade(): ArcadeDaBatalha | undefined {
     const p = this.b.replay() ? 'arcade' : this.preset;
     // claude---(painel-j) os sliders valem por cima do preset
-    const a = p === 'pura' ? ARCADE_NEUTRO : ehRealista(p) ? arcadeDoPreset(this.dados, 'realista', this.sobre) : null;
+    const a = p === 'pura' ? ARCADE_NEUTRO : ehRealista(p) ? arcadeDoPreset(this.dados, 'realista', this.perfil.sobre) : null;
     this.presetNaRodada = ehRealista(p) && !a ? 'arcade' : p; // sem o preset em data/: o Arcade
     return a ?? undefined;
   }
@@ -78,13 +86,22 @@ export class CanalArcade {
 
   /** claude---(preset-realista) escolhe o preset da próxima rodada e guarda; no replay não vale. */
   escolher(p: PresetBatalha): void {
-    // claude---(realista-custom) o custom volta ao que salvou // claude---(painel-j) escolher o preset (de novo também) volta os sliders aos valores dele
-    if (!this.b.replay()) { this.preset = p; this.sobre = this.sobreGuardado(); gravarPreset(this.guarda, p); }
+    // claude---(configs-livres) escolher o preset (de novo também) volta aos valores salvos no perfil dele (ou aos de fábrica)
+    if (!this.b.replay()) { this.preset = p; this.perfil.carregar(); gravarPreset(this.guarda, p); }
     this.avisar();
   }
 
-  // claude---(realista-custom) os sliders guardados do custom (vazio nos outros)
-  private sobreGuardado = (): Record<string, number> => (this.preset === 'realista-custom' ? lerCustom(this.guarda, this.sliders) : {});
+  salvarPerfil = (): string => { const t = this.perfil.salvar(); this.avisar(); return t; }; // claude---(configs-livres) F1 e J: salva no perfil ativo
+  padraoPerfil = (): string => { const t = this.perfil.padrao(); this.avisar(); return t; }; // o perfil ativo volta ao padrão
+  nomePerfil = (): string => ROTULOS_PRESET[this.ativo()];
+
+  private golpesAoPainel(): void { // claude---(salvar-j) os golpes mexidos NA JANELA entram no painel para o Salvar (e o perfil) levá-los
+    this.golpes(); // descarta os da janela que o F mexeu depois
+    for (const k of this.chaves) {
+      const v = k.startsWith('controles.') && ehInterruptorDeGolpe(k) ? this.janela.mexido(k) : undefined;
+      if (v !== undefined && v !== this.b.painel.valorDe(k)) this.b.painel.mudar(k, v);
+    }
+  }
 
   /** claude---(painel-j) o preset que os sliders mostram e mexem (no replay, o Arcade). */
   private ativo(): PresetBatalha { return this.b.replay() ? 'arcade' : this.preset; }
@@ -107,7 +124,7 @@ export class CanalArcade {
     // claude---(consertos-pequenos) a chave numérica (guia) segue como valor // claude---(painel-b) os golpes não são do arcade
     if (chave.startsWith('controles.') && ehInterruptorDeGolpe(chave)) { this.mudarGolpe(chave, valor); return; }
     if (vaiAoF1(chave) || this.ativo() === 'arcade') { this.b.painel.mudar(chave, valor); return; } // claude---(oficina-tela) vaiAoF1
-    if (ehRealista(this.ativo()) && !this.desligados().includes(chave)) this.sobre[chave] = Math.min(s.maxSi, Math.max(s.minSi, valor));
+    if (ehRealista(this.ativo()) && !this.desligados().includes(chave)) this.perfil.sobre[chave] = limitarNaBatalha(s, valor);
   }
 
   /** claude---(painel-b) os golpes mexidos na janela (a conta está em golpes-janela.ts). */
@@ -123,7 +140,7 @@ export class CanalArcade {
     // claude---(painel-b) claude---(consertos-pequenos) a numérica lê o F1 abaixo
     if (chave.startsWith('controles.') && ehInterruptorDeGolpe(chave)) return this.janela.valor(chave);
     if (vaiAoF1(chave) || !ehRealista(this.ativo())) return this.b.painel.valorDe(chave); // claude---(oficina-tela) vaiAoF1
-    return this.sobre[chave] ?? this.dados.presetsArcade.get('realista')?.tuning[chave] ?? this.b.painel.valorDe(chave);
+    return this.perfil.sobre[chave] ?? this.dados.presetsArcade.get('realista')?.tuning[chave] ?? this.b.painel.valorDe(chave);
   }
 
   /** Manda o estado para a janela (depois de cada lançamento). */
@@ -133,7 +150,7 @@ export class CanalArcade {
     const [v, a] = this.b.indices;
     this.canal.postMessage(estado({
       vermelho: this.b.ids[v] ?? '', azul: this.b.ids[a] ?? '', semente: this.b.semente(), valores,
-      alterados: this.chaves.filter((k) => (vaiAoF1(k) || this.ativo() === 'arcade' ? this.b.painel.alterada(k) : k in this.sobre)),
+      alterados: this.chaves.filter((k) => (vaiAoF1(k) || this.ativo() === 'arcade' ? this.b.painel.alterada(k) : k in this.perfil.sobre)),
       desligados: this.desligados(), fisicaPura: this.preset === 'pura',
       // claude---(preset-realista)
       fisicaPuraNaRodada: this.presetNaRodada === 'pura', replay: this.b.replay(), preset: this.preset, presetNaRodada: this.presetNaRodada,
@@ -155,20 +172,9 @@ export class CanalArcade {
       case 'repetir': return b.lancar(true);
       case 'fisica-pura': return this.escolher(m.ligada ? 'pura' : 'arcade'); // claude---(preset-realista) o botão antigo
       case 'preset': return this.escolher(m.preset);
-      // claude---(realista-custom)
-      case 'restaurar-custom': {
-        if (this.preset === 'realista-custom') {
-          this.sobre = {};
-          this.canal.postMessage(
-            salvou(
-              apagarCustom(
-                this.guarda
-              ) ? 'Realista custom restaurado: o que estava salvo foi apagado e os valores são os do Realista'
-                : 'os valores voltaram ao Realista, mas não deu para apagar o salvo (localStorage)'
-            )
-          );
-        } return this.avisar();
-      }
+      case 'restaurar-custom': if (this.preset === 'realista-custom') this.canal.postMessage(salvou(this.padraoPerfil())); return this.avisar();
+      case 'salvar-perfil': case 'padrao-perfil': // claude---(realista-custom) claude---(configs-livres) botões da J; o Restaurar do custom é o Padrão
+        this.canal.postMessage(salvou(m.tipo === 'salvar-perfil' ? this.salvarPerfil() : this.padraoPerfil())); return;
       case 'par': {
         const v = b.ids.indexOf(m.vermelho), a = b.ids.indexOf(m.azul);
         if (b.replay() || v < 0 || a < 0) return this.avisar();
@@ -177,18 +183,12 @@ export class CanalArcade {
       }
       case 'salvar': {
         // claude---(realista-custom) só no custom, no localStorage
-        if (this.ativo() === 'realista-custom') { this.canal.postMessage(salvou(salvarCustom(this.guarda, this.sobre))); return this.avisar(); }
+        if (this.ativo() === 'realista-custom') { this.canal.postMessage(salvou(salvarCustom(this.guarda, this.perfil.sobre))); return this.avisar(); }
         // claude---(painel-j)
         if (this.ativo() !== 'arcade') {
           this.canal.postMessage(salvou('o Salvar grava no modo Arcade (data/tuning/arcade.ts): escolha o preset Arcade para salvar')); return this.avisar();
         }
-        // claude---(salvar-j) os golpes mexidos NA JANELA vivem fora do painel: entram nele antes, para o Salvar gravá-los (o estado do painel F não vai ao
-        // disco)
-        this.golpes(); // descarta os da janela que o F mexeu depois
-        for (const k of this.chaves) {
-          const v = k.startsWith('controles.') && ehInterruptorDeGolpe(k) ? this.janela.mexido(k) : undefined;
-          if (v !== undefined && v !== b.painel.valorDe(k)) b.painel.mudar(k, v);
-        }
+        this.golpesAoPainel(); // claude---(salvar-j) claude---(configs-livres)
         const texto = await b.painel.salvar((k) => this.chaves.includes(k) && !naoSalva(k));
         this.canal.postMessage(salvou(texto));
         return this.avisar();
