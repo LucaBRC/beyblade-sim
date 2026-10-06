@@ -43,12 +43,12 @@ const HR_DA_MONTAGEM: Record<string, number> = {
 describe('pilha por assento: beys reais', () => {
   // claude---(juntar-6) claude---(leva-thingiverse) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
   // claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-  it('as 299 geometrias têm perfil gerado', () => {
+  it('as 300 geometrias têm perfil gerado', () => {
     // claude---(juntar-6) +12 da leva-v2-a (5 do Storm Aquario v2 e 7 faces v2); 221 (dump-combos + rex-serpent) + 17 da leva-dump-soltas + 16 da
     // leva-thingiverse + 27 da leva-evolution-ds
     expect(dados.geometrias.size).toBe(
-      221 + Object.keys(MASSA_DUMP_SOLTAS).length + Object.keys(MASSA_THINGIVERSE).length + 27 + 12 + Object.keys(MASSA_METAL_PECAS).length
-    ); // claude---(metal-pecas)
+      221 + Object.keys(MASSA_DUMP_SOLTAS).length + Object.keys(MASSA_THINGIVERSE).length + 27 + 12 + Object.keys(MASSA_METAL_PECAS).length + 1
+    ); // claude---(metal-pecas) claude---(uml-drago) +1: a clear wheel Assault (cw-l-drago-assault)
     for (const g of dados.geometrias.values()) expect(g.perfil, g.id).toBeDefined();
   });
 

@@ -83,6 +83,8 @@ export const NATIVAS: Readonly<Record<string, string>> = {
   'clearWheel:tempo': 'twisted-tempo-145wd', 'metalWheel:sol': 'sol-blaze-v145as', 'metalWheel:twisted': 'twisted-tempo-145wd',
   'track:r145': 'rock-zurafa-r145wb',
   'track:s130': 'spiral-herculeo-s130wd', 'track:tr145': 'divine-crown-tr145d', 'track:v145': 'sol-blaze-v145as',
+  // claude---(uml-drago) a face L-Drago II é a do Meteo L-Drago LW105LF (o dono dela até aqui); a Assault, do bey A (os três a usam)
+  'face:l-drago': 'meteo-l-drago-lw105lf', 'clearWheel:l-drago-assault': 'ultimate-meteo-l-drago-assault-85xf',
   // claude---(metal-d) peças que os 8 beys da trilha metal-d tornaram compartilhadas: o nativo é o bey que já as usava sozinho (a roda Poison e a Evil
   // já tinham dono; a Virgo, o Earth Virgo T125ES)
   'face:virgo': 'earth-virgo-t125es', 'clearWheel:virgo': 'earth-virgo-t125es', 'metalWheel:evil': 'evil-befall-uw145ewd',

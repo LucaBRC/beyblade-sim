@@ -16,6 +16,7 @@ import { FONTES_THINGIVERSE } from './fontes-thingiverse.ts'; // claude---(leva-
 import { FONTES_LEVA_EVOLUTION_DS } from './fontes-leva-evolution-ds.ts'; // claude---(leva-evolution-ds)
 import { FONTES_LEVA_V2_A } from './fontes-leva-v2-a.ts'; // claude---(leva-v2-a)
 import { FONTES_METAL_PECAS } from './fontes-metal-pecas.ts'; // claude---(metal-pecas)
+import { FONTES_LEVA_UML_DRAGO } from './fontes-leva-uml-drago.ts'; // claude---(uml-drago)
 
 const modelagem = (id: string, pasta: string, arquivo = id): Fonte => ({ id, origem: `modelagem/fisica/${pasta}/${arquivo}.stl` });
 
@@ -59,4 +60,5 @@ export const FONTES_MODELAGEM: readonly Fonte[] = [
   ...FONTES_LEVA_EVOLUTION_DS, // claude---(leva-evolution-ds) Evolution (3DS), DS e mobile
   ...FONTES_LEVA_V2_A, // claude---(leva-v2-a) Storm Aquario v2
   ...FONTES_METAL_PECAS, // claude---(metal-pecas) pontas BS, MB, RB e tracks DF105, CH120, GB145 (revolução, por medidas)
+  ...FONTES_LEVA_UML_DRAGO, // claude---(uml-drago) clear wheel Assault do Ultimate Meteo L-Drago Assault 85XF
 ];

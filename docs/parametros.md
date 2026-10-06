@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **1227** parâmetros (beys 714, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 174).
+Total: **1231** parâmetros (beys 718, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 174).
 
 ## Beys e peças
 
@@ -61,6 +61,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `clearWheels.jupiter.massa` | 0.0031 | kg | 3.1 g | — | fandom: Energy Ring Jupiter: https://beyblade.fandom.com/wiki/Energy_Ring_-_Jupiter | `data/parts/clear-wheels/jupiter.ts` | não |
 | `clearWheels.kerbecs.massa` | 0.0035 | kg | 3.5 g | — | fandom: Energy Ring - Kerbecs: https://beyblade.fandom.com/wiki/Energy_Ring_-_Kerbecs | `data/parts/clear-wheels/kerbecs.ts` | não |
 | `clearWheels.kronos.massa` | 0.0026 | kg | 2.6 g | — | fandom: Energy Ring - Kronos: https://beyblade.fandom.com/wiki/Energy_Ring_-_Kronos | `data/parts/clear-wheels/kronos.ts` | não |
+| `clearWheels.l-drago-assault.massa` | 0.0048 | kg | 4.8 g | — | fandom: Energy Ring - L-Drago Assault: https://beyblade.fandom.com/wiki/Energy_Ring_-_L-Drago_Assault | `data/parts/clear-wheels/l-drago-assault.ts` | não |
 | `clearWheels.l-drago-destroy.massa` | 0.0058 | kg | 5.8 g | — | fandom: Fusion Wheel - L-Drago Destructor: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_L-Drago_Destructor | `data/parts/clear-wheels/l-drago-destroy.ts` | não |
 | `clearWheels.l-drago-i.massa` | 0.0039 | kg | 3.9 g | — | fandom: https://beyblade.fandom.com/wiki/Energy_Ring_-_L-Drago_I | `data/parts/clear-wheels/l-drago-i.ts` | não |
 | `clearWheels.l-drago-ii.massa` | 0.006 | kg | 6 g | — | fandom: Energy Ring - L-Drago II: https://beyblade.fandom.com/wiki/Energy_Ring_-_L-Drago_II | `data/parts/clear-wheels/l-drago-ii.ts` | não |
@@ -718,6 +719,9 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tracks.wd145.massa` | 0.0036 | kg | 3.6 g | — | fandom: Spin Track - Wide Defense 145: https://beyblade.fandom.com/wiki/Spin_Track_-_Wide_Defense_145 | `data/parts/tracks/wd145.ts` | não |
 | `twisted-befall-bd145rsf.alturaDaRoda` | 0.018955 | m | 18.955 mm [18.66–19.25] | [0.01866, 0.01925] | estimativa: encaixe ponta × track, com o BD145 na altura publicada | `data/beys/twisted-befall-bd145rsf.ts` | sim |
 | `twisted-tempo-145wd.alturaDaRoda` | 0.014605 | m | 14.605 mm [14.485–14.725] | [0.014485, 0.014725] | stl: montagem do STL do dono (acervo/modelagem/twisted-tempo-145wd/ficha.json, hR_mm) | `data/beys/twisted-tempo-145wd.ts` | sim |
+| `ultimate-meteo-l-drago-assault-85xf-bb123.alturaDaRoda` | 0.008494 | m | 8.494 mm [8.344–8.644] | [0.008344, 0.008644] | medicao: acervo/modelagem/ultimate-meteo-l-drago-assault-85xf/medidas-montagem.json | `data/beys/ultimate-meteo-l-drago-assault-85xf-bb123.ts` | sim |
+| `ultimate-meteo-l-drago-assault-85xf-supreme.alturaDaRoda` | 0.008494 | m | 8.494 mm [8.344–8.644] | [0.008344, 0.008644] | medicao: acervo/modelagem/ultimate-meteo-l-drago-assault-85xf/medidas-montagem.json | `data/beys/ultimate-meteo-l-drago-assault-85xf-supreme.ts` | sim |
+| `ultimate-meteo-l-drago-assault-85xf.alturaDaRoda` | 0.008494 | m | 8.494 mm [8.344–8.644] | [0.008344, 0.008644] | medicao: acervo/modelagem/ultimate-meteo-l-drago-assault-85xf/medidas-montagem.json | `data/beys/ultimate-meteo-l-drago-assault-85xf.ts` | sim |
 | `variares-d-d.alturaDaRoda` | 0.016572 | m | 16.572 mm [16.452–16.692] | [0.016452, 0.016692] | stl: montagem do STL do dono (acervo/modelagem/variares-d-d/ficha.json, hR_mm) | `data/beys/variares-d-d.ts` | sim |
 | `variares-d-d.clearWheelSobARoda` | 0.001 | m | 1 mm | — | stl: montagem do STL do dono (acervo/modelagem/variares-d-d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/variares-d-d.ts` | não |
 | `variares-d-d.faceSobARoda` | 0.001949 | m | 1.949 mm | — | stl: montagem do STL do dono (acervo/modelagem/variares-d-d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/variares-d-d.ts` | não |
@@ -1702,4 +1706,4 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 - **Sem fonte** (3): `regras.pontosParaVencer`, `regras.pontosRingOut`, `regras.pontosSleepOut`.
 - **Escolha de jogo sem faixa** (11): `estadios.lab-padrao.parede.aberturas.numero`, `estadios.lab-padrao.parede.blocos.numero`, `vfx.deslizamentoMinimoMs`, `vfx.forcaEstadio.forte`, `vfx.forcaEstadio.fortissimo`, `vfx.forcaEstadio.leve`, `vfx.forcaEstadio.medio`, `vfx.impulsoBeyBey.forte`, `vfx.impulsoBeyBey.fortissimo`, `vfx.impulsoBeyBey.leve`, `vfx.impulsoBeyBey.medio`.
 - Medidas únicas (fonte real, sem faixa) não são lacuna: o valor é o medido.
-- Geradas pelo pipeline, fora desta lista: 299 geometrias, 182 contornos, 21 mapa(s) de altura.
+- Geradas pelo pipeline, fora desta lista: 300 geometrias, 183 contornos, 21 mapa(s) de altura.

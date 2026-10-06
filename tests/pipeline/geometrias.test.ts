@@ -30,7 +30,8 @@ const MASSA_V2A: Record<string, number> = {
 // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent)
 const MASSA_G: Record<string, number> = {
   ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_LEVA_DUMP_COMBOS, ...MASSA_LEVA_REX_SERPENT, ...MASSA_DUMP_SOLTAS, ...MASSA_THINGIVERSE, ...MASSA_LEVA_EVOLUTION_DS,
-  ...MASSA_V2A, ...MASSA_METAL_PECAS // claude---(metal-pecas)
+  ...MASSA_V2A, ...MASSA_METAL_PECAS, // claude---(metal-pecas)
+  'cw-l-drago-assault': 4.8 // claude---(uml-drago) a massa do dado (Fandom/WBO 4,70 a 4,85 g); a malha do designer é maciça por baixo (6,1 g)
 };
 
 /**

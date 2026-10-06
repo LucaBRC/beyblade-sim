@@ -11,6 +11,7 @@ import { manifestoDoBey } from './manifesto-bey.ts';
 import { NOS_AGRUPADOS, agrupar } from './nos-agrupados.ts'; // claude---(integra-assets)
 import { MODELOS_PRONTOS_V2B } from './modelos-prontos-v2b.ts'; // claude---(leva-v2-b)
 import { MODELOS_V2A } from './modelos-prontos-v2a.ts'; // claude---(leva-v2-a)
+import { MODELOS_UML_DRAGO } from './modelos-prontos-uml-drago.ts'; // claude---(uml-drago)
 
 /** id do bey → glb no acervo (relativo a ele). */
 export const MODELOS_PRONTOS: Readonly<Record<string, string>> = {
@@ -43,6 +44,7 @@ export const MODELOS_PRONTOS: Readonly<Record<string, string>> = {
   'poison-serpent-sw145sd': 'modelagem/poison-serpent-sw145sd/poison-serpent-sw145sd.glb',
   ...MODELOS_PRONTOS_V2B, // claude---(leva-v2-b)
   ...MODELOS_V2A, // claude---(leva-v2-a)
+  ...MODELOS_UML_DRAGO, // claude---(uml-drago)
 };
 
 /**

@@ -43,6 +43,8 @@ export const BEYS_BLOQUEADOS: readonly string[] = [
   'gravity-destroyer-ad145wd', 'l-drago-destroy-f-s', 'lightning-l-drago-100hf', 'meteo-l-drago-lw105lf', 'big-bang-pegasis-f-d', 'diablo-nemesis-x-d',
   // claude---(juntar-6) as v2 (leva 8a, STL do dono) de bey bloqueado valem igual: a regra do dono (03-10-2026) é do bey, não do arquivo
   'gravity-destroyer-ad145wd-v2', 'meteo-l-drago-lw105lf-v2',
+  // claude---(uml-drago) os 3 Ultimate Meteo L-Drago Assault 85XF: L-Drago também não mistura (a Meteo e a face L-Drago II são as do Meteo L-Drago)
+  'ultimate-meteo-l-drago-assault-85xf', 'ultimate-meteo-l-drago-assault-85xf-bb123', 'ultimate-meteo-l-drago-assault-85xf-supreme',
 ];
 
 /**
