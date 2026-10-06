@@ -2,6 +2,7 @@
 # Blender sem janela:  blender -b --factory-startup -P render-bey.py -- <bey.glb> <saida.png> [amostras]
 # Importa o .glb gerado (então o PNG mostra o que o glb carrega) e renderiza 1280x720 no Eevee, na GPU, com luz de estúdio
 # (softboxes que aparecem no zinco), fundo neutro e a câmera de produto: de cima e de lado, bey parado.
+import json
 import math
 import os
 import sys
@@ -16,6 +17,23 @@ sys.dont_write_bytecode = True
 
 def log(*a):
     print("[modelos]", *a, flush=True)
+
+
+# claude---(oficina-visual) a conferência lavava os adesivos escuros (o laranja 247,113,33 saía creme, o preto cinza): o brilho especular das
+# superfícies não metálicas (o adesivo da face é plástico liso) e o softbox de topo, que o espelha, somavam branco. Só o render de conferência: o glb não muda.
+ESPECULAR = float(os.environ.get("RENDER_ESPECULAR", "0.08"))  # Specular IOR Level (padrão do Blender 0,5)
+LUZ_TOPO = float(os.environ.get("RENDER_TOPO", "0.5"))  # energia do softbox de topo (era 3)
+EXPOSICAO = float(os.environ.get("RENDER_EXPOSICAO", "-1.8"))  # EV da cena: com as luzes de estúdio o claro estourava (G de 166 a 231, o laranja saía creme)
+TRANSFORMACAO = os.environ.get("RENDER_TRANSFORMACAO", "Standard")  # o AgX comprime o claro em direção ao branco e tira a saturação: a conferência de cor usa Standard
+# medido na face do Sagittario (textura 255,166,49, S 0,81): antes (AgX, tudo igual) 255,231,208 S 0,18; só especular e topo 253,216,182 S 0,28; com estas três: 255,179,56 S 0,78
+
+
+def suavizar_especular():
+    """Baixa o especular dos materiais dielétricos opacos (os metais e o policarbonato translúcido ficam como estão)."""
+    for m in bpy.data.materials:
+        n = m.node_tree.nodes.get("Principled BSDF") if m.use_nodes else None
+        if n and n.inputs["Metallic"].default_value < 0.5 and n.inputs["Transmission Weight"].default_value < 0.1:
+            n.inputs["Specular IOR Level"].default_value = ESPECULAR
 
 
 def material_fundo(cor, rug):
@@ -37,13 +55,12 @@ def softbox(nome, pos, alvo, largura, altura, potencia):
     return o
 
 
-def main():
-    glb, png = sys.argv[sys.argv.index("--") + 1:][:2]
-    extra = sys.argv[sys.argv.index("--") + 3:]
+def renderizar(glb, png, extra):
     amostras = int(extra[0]) if extra else 48
     escala = int(extra[1]) if len(extra) > 1 else 100  # % da resolução, só para provas rápidas
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=glb)
+    suavizar_especular()  # claude---(oficina-visual)
     sc = bpy.context.scene
     gpu.init()
     log("GPU:", gpu.platform.renderer_get(), gpu.platform.backend_type_get())
@@ -62,7 +79,7 @@ def main():
     softbox("principal", (-0.30, -0.25, 0.30), centro, 0.28, 0.20, 6)
     softbox("preenchimento", (0.32, -0.20, 0.14), centro, 0.30, 0.16, 2.5)
     softbox("contraluz", (0.05, 0.32, 0.20), centro, 0.30, 0.10, 5)
-    softbox("topo", (0.0, 0.0, 0.34), centro, 0.18, 0.18, 3)
+    softbox("topo", (0.0, 0.0, 0.34), centro, 0.18, 0.18, LUZ_TOPO)  # claude---(oficina-visual) era 3
 
     cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     bpy.context.collection.objects.link(cam)
@@ -87,13 +104,24 @@ def main():
     sc.eevee.taa_render_samples = amostras
     sc.eevee.use_raytracing = True
     sc.eevee.use_shadows = True
-    sc.view_settings.view_transform = "AgX"
-    sc.view_settings.look = "AgX - Medium High Contrast"
+    sc.view_settings.view_transform = TRANSFORMACAO  # claude---(oficina-visual) era "AgX" com o look "AgX - Medium High Contrast"
+    sc.view_settings.look = "None"
+    sc.view_settings.exposure = EXPOSICAO  # claude---(oficina-visual)
     sc.render.filepath = os.path.abspath(png)
     sc.render.image_settings.file_format = "PNG"
     t0 = time.time()
     bpy.ops.render.render(write_still=True)
     log("png:", png, f"{time.time() - t0:.0f} s,", f"(topo do bey {topo * 1000:.1f} mm)")
+
+
+def main():
+    glb, png = sys.argv[sys.argv.index("--") + 1:][:2]
+    extra = sys.argv[sys.argv.index("--") + 3:]
+    if glb.endswith(".json"):  # claude---(oficina-visual) lote: [[glb, png], ...] num só Blender (a folha-contato das peças)
+        for g, p in json.load(open(glb)):
+            renderizar(g, p, extra)
+    else:
+        renderizar(glb, png, extra)
 
 
 main()

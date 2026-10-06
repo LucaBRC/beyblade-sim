@@ -1,5 +1,5 @@
 // claude---(modelos-glb)
-// npm run pipeline:modelos [-- --bey <id>] [--variante a|b|c] [--saida <pasta>] [--png <arquivo>] [--vista az,el] [--amostras N] [--escala %]
+// npm run pipeline:modelos [-- --bey <id>] [--pecas [<arquivo>]] [--sem-pecas] [--variante a|b|c] [--saida <pasta>] [--png <arquivo>] [--vista az,el] [--amostras N] [--escala %]
 // OBJ do dump (mm) -> public/modelos/<bey>.glb (m, Y para cima, um nó por peça), pelo Blender SEM janela
 // (-b --factory-startup). Nunca abra o Blender com interface: ele rouba o mouse do dono.
 // Com --png (um bey só), renderiza o glb gerado (Eevee, GPU) e grava o PNG. Os glb não são versionados.
@@ -11,6 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { idsDosBeys, manifestoDoBey } from './manifesto-bey.ts';
 import { MODELOS_PRONTOS, instalarPronto } from './modelos-prontos.ts'; // claude---(integra-modelos)
 import { instalarCena } from './modelos-cena.ts'; // claude---(leva-lancador-cenario)
+import { gerarPecas } from './gerar-pecas.ts'; // claude---(oficina-visual)
 
 const RAIZ = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const BLENDER = process.env.BLENDER_EXE ?? 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe';
@@ -41,7 +42,8 @@ const amostras = arg('amostras', '48')!;
 const escala = arg('escala', '100')!; // % da resolução, para provas rápidas
 const vista = (arg('vista') ?? '').split(',').filter((x) => x !== ''); // claude---(modelos-novos) --vista az,el (graus); padrão 30,30
 const escolhido = arg('bey');
-const beys = escolhido ? [escolhido] : idsDosBeys();
+const soPecas = process.argv.includes('--pecas'); // claude---(oficina-visual) --pecas [<arquivo>]: só os glb de peça (public/modelos/pecas); sem --bey e sem --sem-pecas, os beys e depois as peças
+const beys = soPecas ? [] : escolhido ? [escolhido] : idsDosBeys();
 if (png && beys.length !== 1) throw new Error('--png só com --bey <id>');
 if (!['a', 'b', 'c'].includes(variante)) throw new Error(`variante '${variante}' não existe (a, b ou c)`);
 
@@ -65,4 +67,8 @@ for (const id of beys) {
     blender('render-bey.py', [glb, png, amostras, escala, ...vista]); // claude---(modelos-novos)
     console.log(`${id}: ${png}`);
   }
+}
+if (soPecas || (!escolhido && !process.argv.includes('--sem-pecas'))) { // claude---(oficina-visual) um glb por peça de data/parts
+  const alvo = process.argv[process.argv.indexOf('--pecas') + 1];
+  gerarPecas(join(saida, 'pecas'), soPecas && alvo !== undefined && !alvo.startsWith('--') ? alvo : undefined);
 }

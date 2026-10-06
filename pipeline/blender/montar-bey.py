@@ -118,7 +118,12 @@ def montar_peca(peca, variante, bey):
         borracha_embaixo(obj, extra, variante)
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35))
     obj.name = obj.data.name = peca["id"]
-    obj.location = (0.0, 0.0, peca["dyM"])
+    if peca.get("assar"):  # claude---(oficina-visual) glb de peça solta: o dyM vai nos vértices, o nó fica em 0 (quadro da geometria)
+        for v in obj.data.vertices:
+            v.co.z += peca["dyM"]
+        obj.location = (0.0, 0.0, 0.0)
+    else:
+        obj.location = (0.0, 0.0, peca["dyM"])
     return obj
 
 
@@ -130,6 +135,12 @@ def altura(obj):
 def main():
     manifesto_arq, saida, variante = sys.argv[sys.argv.index("--") + 1:][:3]
     m = json.load(open(manifesto_arq))
+    # claude---(oficina-visual) manifesto com "lote": uma lista de {bey, saida, pecas}, um glb por item, num só Blender (peças soltas)
+    for item in m.get("lote", [m]):
+        montar_e_exportar(item, item.get("saida", saida), variante)
+
+
+def montar_e_exportar(m, saida, variante):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.context.scene.unit_settings.system = "METRIC"
     bpy.context.scene.unit_settings.scale_length = 1.0
