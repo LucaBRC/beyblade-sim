@@ -82,7 +82,7 @@ export class Cabeca {
 
   private receber(m: Mensagem | null): void {
     if (!m) return;
-    if (m.tipo === 'salvou') { clearTimeout(this.esperaSalvar); this.dizer(m.texto); return; }
+    if (m.tipo === 'salvou') { clearTimeout(this.esperaSalvar); this.o.estado.aoSalvou(); this.dizer(m.texto); return; } // claude---(j-golpes-padrao)
     if (m.tipo !== 'estado') return;
     this.conectada = true;
     this.o.estado.receber(m); this.o.aoEstado(m); this.o.redesenhar();
