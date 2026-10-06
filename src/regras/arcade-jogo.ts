@@ -64,7 +64,7 @@ export const numerosEstadoArcade = (r: RegrasArcade, e: EstadoArcade): number[] 
   // claude---(teto-primeiro-choque) marcado com −7 (a ordem é a de entrada, determinística)
   const comChoque = r.soPrimeiroChoque && e.choqueFeito.length ? [...dano, -7, ...e.choqueFeito] : dano;
   // claude---(triangulo-tipos-2) vazio sem pressão; claude---(coice-base) o estado dos pares (−22), fora do dano: vazio com todos armados
-  return [...comChoque, ...numerosPressao(r, e.pressao), ...numerosCoice(e.golpes.bloqueio)];
+  return [...comChoque, ...numerosPressao(r, e.pressao), ...numerosCoice(e.golpes.coiceTrava)];
 };
 
 /** claude---(teto-primeiro-choque) O 1º choque de um par acaba quando ele sai de `emContato` (o mesmo sinal do fato `choque`):

@@ -5,8 +5,8 @@
 // O fator vale UMA vez por impacto, não a cada passo de contato (a moagem não empurra de novo): só no 1º passo em que o par tem impulso
 // normal > 0. O par rearma depois de `coiceRearme` passos seguidos sem impulso. Só dispara se a velocidade relativa horizontal de
 // aproximação dos centros, ANTES do solver, for ≥ `coiceVmin` (m/s). O 1º passo de um impacto lento gasta o disparo sem efeito: o
-// contato lento não "guarda" o coice para depois. Estado por par (i·n + j), em EstadoGolpes.bloqueio (0 = armado; k > 0 = k − 1 passos
-// sem impulso desde o último com impulso). Só + − × ÷ e sqrt (regra 7).
+// contato lento não "guarda" o coice para depois. Estado por par (i·n + j), em EstadoGolpes.coiceTrava (0 = armado; k > 0 = k − 1 passos
+// sem impulso desde o último com impulso). Fora do disparo, o fator é o do kA de hoje (sem salto entre g = 1 e g = 1,01). Só + − × ÷ e sqrt (regra 7).
 import type { Corpo } from '../sim/corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
 import type { EstadoGolpes } from './arcade-golpes.ts';
@@ -41,13 +41,13 @@ export function disparosCoice(
     if (jn <= 0) continue;
     const chave = p.i * n + p.j;
     tocam.add(chave);
-    if (g.bloqueio[chave] === 0 && aproximacao(g, corpos, p.i, p.j) >= vmin) disparam.add(chave);
+    if (g.coiceTrava[chave] === 0 && aproximacao(g, corpos, p.i, p.j) >= vmin) disparam.add(chave);
   }
   for (let i = 0; i < n; i++) {
     for (let j = i + 1; j < n; j++) {
-      const chave = i * n + j, b = g.bloqueio[chave] as number;
-      if (tocam.has(chave)) g.bloqueio[chave] = 1;
-      else if (b > 0) g.bloqueio[chave] = b >= rearme ? 0 : b + 1;
+      const chave = i * n + j, b = g.coiceTrava[chave] as number;
+      if (tocam.has(chave)) g.coiceTrava[chave] = 1;
+      else if (b > 0) g.coiceTrava[chave] = b >= rearme ? 0 : b + 1;
     }
   }
   return disparam;
@@ -57,4 +57,4 @@ export function disparosCoice(
 export const dispara = (d: ReadonlySet<number> | null, n: number, i: number, j: number): boolean => d === null || d.has(i * n + j);
 
 /** O estado do coice no hash: vazio com todos os pares armados (a coiceBase desligada nunca sai disso). Marcado com −22. */
-export const numerosCoice = (bloqueio: readonly number[]): number[] => (bloqueio.some((b) => b !== 0) ? [-22, ...bloqueio] : []);
+export const numerosCoice = (trava: readonly number[]): number[] => (trava.some((b) => b !== 0) ? [-22, ...trava] : []);

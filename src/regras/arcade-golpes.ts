@@ -30,13 +30,13 @@ export interface EstadoGolpes {
   /** velocidades logo antes do solver, enquanto há janela (para o coice e a parcela de agressor); fora do hash */
   readonly antes: (Vec3 | null)[];
   /** claude---(coice-base) por par (i·n + j): 0 = armado; k > 0 = desarmado há k − 1 passos sem impulso (arcade-coice.ts); só mexe com `coiceBase` > 1 */
-  readonly bloqueio: number[];
+  readonly coiceTrava: number[];
 }
 
 export const novoEstadoGolpes = (n: number): EstadoGolpes => (
   {
     janelas: new Array<JanelaGolpe | null>(n).fill(null), usou: false, antes: new Array<Vec3 | null>(n).fill(null),
-    bloqueio: new Array<number>(n * n).fill(0) // claude---(coice-base)
+    coiceTrava: new Array<number>(n * n).fill(0) // claude---(coice-base)
   }
 );
 
