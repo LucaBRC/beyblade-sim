@@ -25,4 +25,16 @@ RECEITA = {
     # v2 do STL do dono = o mesmo Storm Pegasus 105RF (Takara BB-28): clear wheel azul translúcida e a face da v1 (fotos do dono e lote-1)
     'storm-pegasus-105rf-v2': [('imagem', 'FO_Pegasus_baku0A_Mat-decal', f'{EMB}/rec-fo-pegasus-storm.png'),
                                ('cor', 'pegasus-i-azul', (0.08, 0.30, 0.85))],
+    # claude---(cores-2) Flash Sagittario 230WD (BB-126). Emblema: o glb trazia o adesivo da Sagittario I (arco e flecha, "2010"), emprestado; o certo é a máscara
+    # amarela sobre raios laranja da caixa (lote-2/flash-sagittario-230wd/fotos/caixa-1.jpg), que está no rip do Evolution (emblema_rip.py -> emb-sagittario-ii.png).
+    # Roda: a caixa (caixa-1, caixa-2 com a roda explodida, ponta-1 nos dois modos) e o cartão da Hasbro (hasbro-1) mostram o metal frame e o core PRATA/cromados
+    # com o 4D Clear Wheel dourado por cima; o glb tinha frame dourado e core bronze (cima-1, perspectiva-1 e lado-1 da pasta são prints do anime: não valem).
+    # Track 230 e ponta WD já estão em creme translúcido (wd-branco, track-branco), como na caixa (ponta-1) e no cartão: sem mudança. Clear wheel âmbar e face laranja: ok.
+    'flash-sagittario-230wd': [('imagem', 'FO_Sagittario0A_Mat-decal', f'{EMB}/emb-sagittario-ii.png'),
+                               ('cor', 'flash-frame-ouro', (0.80, 0.82, 0.85), {'rug': 0.16, 'metal': 1.0}),
+                               ('cor', 'flash-core-bronze', (0.72, 0.74, 0.78), {'rug': 0.26, 'metal': 1.0})],
+    # Sol Blaze V145AS: SEM receita (o glb em acervo/modelagem/sol-blaze/ já bate com a Fandom, Sol_Blaze_V145AS, lida pela busca de 06-10-2026): face bolt "a
+    # scorching-yellow Sun on a red Face Bolt" (fo-vermelho + o decalque do sol, facebolt-topo.png: emblema sim), Energy Ring Blaze "bright orange" (blaze-laranja-
+    # translucido, sRGB ~255/178/20), roda Sol "painted a metallic red" com um destaque amarelo a cada segundo espinho (sol-metal-vermelho + sol-metal-chamas). V145 e AS
+    # vermelhos translúcidos: sem fonte de cor contra, ficam.
 }

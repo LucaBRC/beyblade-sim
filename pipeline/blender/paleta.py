@@ -140,6 +140,13 @@ from paleta_leva_dump_combos import PALETA as _PALETA_LEVA_DUMP_COMBOS  # noqa: 
 PALETA.update(_PALETA_LEVA_DUMP_COMBOS)
 
 
+# claude---(cores-2) ajustes por bey e por peça, SOBRE o que as levas acima já puseram (o Counter Leone guarda mw-counter e cw-leone lá)
+from paleta_cores_2 import AJUSTES as _AJUSTES_CORES_2  # noqa: E402
+for _bey, _pecas in _AJUSTES_CORES_2.items():
+    for _peca, _extra in _pecas.items():
+        PALETA.setdefault(_bey, {}).setdefault(_peca, {}).update(_extra)
+
+
 # claude---(oficina-visual) cor por PEÇA, para a peça sem bey de fábrica e sem textura (ver paleta_pecas.py)
 from paleta_pecas import PALETA_PECAS  # noqa: E402
 
