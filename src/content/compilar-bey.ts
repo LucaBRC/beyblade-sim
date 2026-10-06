@@ -83,8 +83,8 @@ export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
   const contorno = contornoDoBey(
     {
       ...(track ? { track: { id: track.p.geometria, geo: track.geo } } : {}),
-      roda: { id: mw.p.geometria, geo: mw.geo, ...(m?.giroDaRoda ? { giro: resolver(m.giroDaRoda, `${bey.id}.modos.${m.id}.giroDaRoda`, tuning) } : {}) }, // claude---(integra-stl) frame girado no modo
-      clearWheel: { id: cw.p.geometria, geo: cw.geo },
+      roda: { id: mw.p.geometria, geo: mw.geo, ...(m?.giroDaRoda ? { giro: resolver(m.giroDaRoda, `${bey.id}.modos.${m.id}.giroDaRoda`, tuning) } : {}), ...(mw.p.material ? { material: mw.p.material } : {}) }, // claude---(integra-stl) frame girado no modo claude---(material-peca)
+      clearWheel: { id: cw.p.geometria, geo: cw.geo, ...(cw.p.material ? { material: cw.p.material } : {}) }, // claude---(material-peca)
       ...(corte ? { fundo4d: { id: tip.p.geometria, geo: tip.geo, acimaDe: corte.contornoAcimaDe.si } } : {}),
     },
     { roda: dy.roda, clearWheel: dy.clearWheel, ...(track ? { track: dy.track as number } : {}), fundo4d: dy.ponta }, // claude---(pilha-assento)

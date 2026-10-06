@@ -54,8 +54,9 @@ const pecaBase = {
 
 export const esquemaTip: z.ZodType<Tip> = esquemaPonta(pecaBase, esquemaValor, medidaPositiva); // claude---(sistema-4d) esquema-ponta.ts
 export const esquemaTrack: z.ZodType<Track> = z.strictObject({ ...pecaBase, altura: medidaPositiva('altura') });
-export const esquemaMetalWheel: z.ZodType<MetalWheel> = z.strictObject(pecaBase);
-export const esquemaClearWheel: z.ZodType<ClearWheel> = z.strictObject(pecaBase);
+const pecaComMaterial = { ...pecaBase, material: z.enum(['metal', 'plastico', 'borracha']).optional() }; // claude---(material-peca)
+export const esquemaMetalWheel: z.ZodType<MetalWheel> = z.strictObject({ ...pecaComMaterial, giro: z.enum(['direita', 'esquerda']).optional() }); // claude---(oficina-soltas) claude---(juntar-6)
+export const esquemaClearWheel: z.ZodType<ClearWheel> = z.strictObject(pecaComMaterial);
 export const esquemaFace: z.ZodType<Face> = z.strictObject(pecaBase);
 
 export const esquemaBey: z.ZodType<Bey> = z.strictObject({
@@ -90,7 +91,6 @@ export const esquemaEstadio: z.ZodType<Estadio> = z.strictObject({
 const CHAVES_PAR: readonly ChavePar[] = [
   'metal-metal', 'metal-plastico', 'metal-borracha', 'plastico-plastico', 'plastico-borracha', 'borracha-borracha',
 ];
-
 
 export const esquemaFisica: z.ZodType<Fisica> = z.strictObject({
   arFormato: esquemaValor, contatoBolaExato: esquemaValor.optional(), choqueSemQuiqueEspeculativo: esquemaValor.optional(), choqueFechamentoGeometrico: esquemaValor.optional(), correcaoChaoMaxima: esquemaValor.optional(), normalGradienteExato: esquemaValor.optional(), arSoNoEixo: esquemaValor.optional(), choqueNormalLimitada: esquemaValor.optional(), choqueTangenteMax: esquemaValor.optional(), choqueNormalPorForca: esquemaValor.optional(), choqueQuiqueGeometrico: esquemaValor.optional(), choqueVelocidadeForte: esquemaValor.optional(), cristaSegura: esquemaValor.optional(), cristaSeguraVelocidade: esquemaValor.optional(), paradoSegue: esquemaValor.optional(), // claude---(f6-baixos) claude---(ar-geometrico) claude---(wd-crista) claude---(calibrar-pontas) claude---(f3-normal)

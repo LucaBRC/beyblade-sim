@@ -113,7 +113,11 @@ nome passa por `^[a-z0-9/-]+$` antes do `fetch('/tests/replays/<nome>.json')`: o
 
 <!-- claude---(arenas-codex) -->
 A tecla **E** percorre `bb10`, `lab-padrao` e os outros ids na ordem de `dados.laboratorios` (carga ordenada por arquivo).
-Hoje: `bb10` → `lab-padrao` → `estadio-cardavid3234` → `estadio-ikpoo-modular` → `bb10` (só o laboratório padrão ficou; os outros cinco `lab-*` foram apagados em 04-10-2026).
+Hoje (23 ids; `bb10` abre o ciclo, o laboratório vem logo depois e os estádios de grade seguem em ordem alfabética do arquivo): `bb10` → `lab-padrao` → `arena` → `bb10-liso` → `bb10-sem-bacia` → <!-- claude---(leva-estadios-outros) -->
+`burst-custom` → `caneruyank-octogono` → `ds-dead-or-alive` → `ds-gravel` → `ds-ice` → `ds-normal` → `ds-tournament` → `dump-bb2` → `dump-bb3` → `dump-bb4-sem-bolsos` → `dump-bb4` → `dump-bb5` → `dump-bb6` → `estadio-cardavid3234` → `estadio-ikpoo-modular` → `hexagono-fixed` → `hexagono-flatbottom` → `pigworthy-centro` → `bb10`
+(só o laboratório padrão ficou; os outros cinco `lab-*` foram apagados em 04-10-2026). Origem: `arena` = beyblade-arena; `bb10*` = o BB-10 (bb_1 do dump) e as variantes de teste; `dump-bb*` = bb_2 a bb_6 do 3DS (leva 4);
+`estadio-*` = os modelos do dono (Cardavid3234, ikpoo); `ds-*` = as 5 fases do Metal Fusion do DS; `hexagono-*`, `pigworthy-centro` e `caneruyank-octogono` = STL do Thingiverse; `burst-custom` = o Tinkercad do dono. Cores:
+`cores-estadio.ts` dá piso, parede e topo da parede aos 10 novos (`ds-*` da textura do rip, o resto palpite ou o `obj.mtl`, a fonte de cada um na tabela); os outros ficam no degradê por altura. Medidas e escalas: `data/estadios/LEIA-ME.md`.
 O HUD mostra o nome do dado, altura da parede, número de saídas e raio do piso nas arenas novas.
 No `lab-padrao` aparece o painel de sliders de `lab/painel.ts` (altura e inclinação da parede, número e largura das aberturas, raio do piso, **caixa da crista**
 liga/desliga, semente). Mexer num slider recompila o estádio e relança com a mesma semente. A caixa da crista tira a crista de `lab-padrao` (`?crista=0`).
@@ -128,6 +132,7 @@ e a compilação usa o dado original com tuning (veja `src/tools/painel/LEIA-ME.
 | `batalha.ts` | a rodada: monta o mundo, lança (lançamento normal perturbado pela semente), avança um tick, relata choques e o fim; `criarContexto` do BB-10 |
 | `estadio-visao.ts` | `montarEstadio`: BB-10 (grade) ou laboratório (chão analítico) → contexto da rodada e malhas |
 | `ciclo-estadio.ts` | ciclo puro de ids e seleção por URL, com o alias `lab` → `lab-padrao` | <!-- claude---(arenas-codex) -->
+| `cores-estadio.ts` | paleta (piso, parede, topo) dos estádios novos da leva 9; `malhaEstadio` (`cena.ts`) pinta por zona quando recebe `zonas` <!-- claude---(leva-estadios-outros) --> |
 | `cena.ts`, `contorno-malha.ts` | estádio em grade, bey pelo contorno da física |
 | `depuracao.ts`, `depuracao-choque.ts`, `choque-ponto.ts` | modo de depuração (C): quem atacou × quem tomou, impulso, velocidades, eixo, rastro e ponto verde; ponto de reserva do choque quando o contato some no tick (claude---(debug-c)) |
 | `modelos-batalha.ts` | bey bonito em `.glb` (`public/modelos/`, gerado por `npm run pipeline:modelos`; não versionado) |
@@ -223,3 +228,16 @@ a ligação com a tela está em `serie-visao.ts` (HUD e aviso leem dali). O rel�
 continua e o hash não muda. Com a série ligada: **R** depois do resultado = próxima rodada, depois do fim da série = revanche, no meio da rodada = anula a
 rodada sem pontuar; trocar o par, o estádio ou o preset recomeça a série. Pontos por fim: `data/regras.ts` (ring-out e sleep-out) e 1 para o relógio.
 Medida e o que conferir na tela: `docs/agentes/nuvem/batalha-serie-relogio-resultado.md`.
+
+## Lançador 3D e cenário do 3DS (`arcade.lancador3d.ligado` e `arcade.cenario.escolha`, desligados por padrão) <!-- claude---(leva-lancador-cenario) -->
+
+Duas opções de **só desenho** na seção **Em teste → Visual da batalha** da janela J (valem em qualquer preset; nada de física, nada no hash, o replay não as lê):
+- **Lançador 3D** (0/1, vale na próxima rodada): enquanto a rodada está no tick 0 (a contagem 3-2-1 da seleção, a barra de força ou o R), um lançador azul e
+  branco por lado segura o bey no ponto de lançamento, virado para a mira (o `lancar` do tick 0 na fila). No primeiro tick o ripper é puxado para trás e o
+  lançador sobe, recua e some (0,5 s de tela). Os beys, nesse tick 0, são desenhados no ponto (antes ficavam na origem). Código: `lancador-3d/` (`pose.ts` e
+  `animacao.ts` puros, `lancador-visual.ts` em Three), ligado em `cena-extra.ts`. O glb é `public/modelos/lancador.glb`.
+- **Cenário** (0 = nenhum; 1 a 7 = bg1 a bg6 e o bg da demo; vale na hora): chão, parede panorâmica e céu do 3DS em volta do estádio e da mesa, a parede a 8 raios do
+  estádio, material sem luz dos dois lados (`cenario/`: `lista.ts`, `cenario-visual.ts`). Fora de `estadio.malhas` (a tecla E não o apaga).
+
+Ligar na hora, para ver: janela J (**J**) → Em teste → Visual da batalha. Os glb não são versionados: `npm run pipeline:cena` (Blender sem janela, 1 min) os faz no acervo e já os copia para `public/modelos/`; `npm run pipeline:cena -- --so instalar` só copia (é o passo de quem já tem os glb no acervo: não precisa do Blender nem dos 46 beys do `pipeline:modelos`, que também os copia; `pipeline/modelos-cena.ts`). Sem o glb a opção não faz nada (aviso no console). Testes:
+`tests/tools/lancador-cenario-opcoes.test.ts`, `lancador-3d-pose.test.ts`, `tests/pipeline/cena-glb.test.ts`.

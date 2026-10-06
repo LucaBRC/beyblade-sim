@@ -8,7 +8,9 @@
 #   textura: letra da recoloração do dump ("B", "b"...), trocada no nome do PNG (145A.png -> 145B.png)
 #   cor: sRGB 0..1 que substitui a cor das malhas sólidas (não mexe nos adesivos)
 #   transl: força o policarbonato translúcido (clear wheel colorida do brinquedo)
+#   fundo: (cor de, cor para) troca o fundo do adesivo da face (claude---(leva-dump-combos))
 #   borracha_ate_mm, cor_borracha: faces abaixo dessa altura (quadro da peça) viram borracha dessa cor (ponta RF)
+#   mapa: {material do MTL: PNG} troca a textura de um material (claude---(leva-dump-soltas): o MTL errado da FO_Gil)
 
 AZUL_PEGASUS = (0.05, 0.30, 0.85)  # anel translúcido da foto de produto
 AZUL_ROYAL = (0.06, 0.18, 0.62)    # corpo da face e da ponta RF na foto
@@ -17,7 +19,7 @@ VERMELHO_RF = (0.80, 0.08, 0.08)   # borracha do RF na foto
 PALETA = {
     "storm-pegasus-105rf": {
         "cw-pegasus": {"cor": AZUL_PEGASUS, "transl": True},
-        "fo-pegasus": {"cor": AZUL_ROYAL},
+        "fo-pegasus": {"cor": AZUL_ROYAL, "png": "D:/beyblade/acervo/modelagem/_cores/rec-fo-pegasus-storm.png"},  # claude---(leva-cores) face azul com o cavalo claro (fotos do dono)
         "bo-rf": {"cor": AZUL_ROYAL, "borracha_ate_mm": 1.6, "cor_borracha": VERMELHO_RF},
     },
     "rock-leone-145wb": {
@@ -51,7 +53,8 @@ PALETA = {
         "mw-diablo": {"cor": (0.72, 0.74, 0.77), "rug": 0.2},  # a A do dump (132,142,148) sai escura sob a luz
         "bo-x-d": {"cor": (0.22, 0.14, 0.80)},
     },
-    "gravity-destroyer-ad145wd": {"mw-gravity": {"solida": True}},  # A do MW_Gravity é 16x16 de uma cor: não é adesivo
+    # claude---(leva-cores) A do MW_Gravity é 16x16 de uma cor: não é adesivo; a roda é gunmetal escuro e não preta (lote-4/gravity-perseus-ad145wd/fotos/cima-1.jpg)
+    "gravity-destroyer-ad145wd": {"mw-gravity": {"solida": True, "cor": (0.24, 0.25, 0.28), "rug": 0.28}},
     "big-bang-pegasis-f-d": {  # pecas-2, ponta-2/3, cima-1: roda Cosmic de zinco claro, face azul, F:D azul-petróleo
         "mw-cosmic": {"cor": (0.66, 0.68, 0.72), "rug": 0.32},
         "fo-pegasus-iii": {"cor": (0.07, 0.22, 0.72)},
@@ -80,12 +83,75 @@ PALETA = {
         "tr-230": {"cor": (0.55, 0.04, 0.50)},
         "bo-wd": {"cor": (0.12, 0.12, 0.14)},
     },
+    # claude---(leva-dump-soltas) os 6 beys do dump (versão Takara, BB-116/BB-91/BB-51). Fotos de produto da Fandom (beyblade.fandom.com, páginas dos beys):
+    # 0010.jpg (Divine Crown), Randomboostervol8divine2.jpg (Divine Fox), 0014.jpg e 0013.jpg (Forbidden Eonis ED145FB vermelho e 130D verde), RayGil.jpg, Rockorso.jpg.
+    # O dump traz a face com o emblema (FO_x0A/B/C) e as 3 recolorações; aqui só a letra que bate com a foto. Ponta e track de baixo não aparecem nas fotos: ficam na A do dump.
+    "divine-crown-tr145d": {  # 0010.jpg: face amarela com a coroa preta e o olho vermelho (A), anel translúcido amarelo-limão (B), roda cinza-prata, TR145 vermelho translúcido (A)
+        "cw-crown": {"textura": "B"},
+    },
+    "divine-fox-90w2d": {  # Randomboostervol8divine2.jpg: face roxo-escuro com a raposa branca e vermelha (A), anel incolor (B, prata translúcido), track 90 azul-claro, roda cinza com listras roxas
+        "cw-fox": {"textura": "B"},
+        "tr-90": {"cor": (0.55, 0.80, 0.95)},  # a A do dump é roxa; a foto mostra o aro azul-claro em volta da face
+    },
+    "forbidden-ionis-ed145fb": {  # 0014.jpg (vermelho): face magenta-escuro com o touro roxo (A), anel vermelho translúcido (C), ED145 azul-marinho translúcido (Fandom: Takara)
+        "cw-ionis": {"textura": "C"},
+        "tr-ed145": {"cor": (0.16, 0.18, 0.55)},  # as 3 recolorações do dump são amarela, branca e cinza; a foto e a Fandom dizem azul-marinho claro
+    },
+    "forbidden-ionis-130d": {  # 0013.jpg (verde): a mesma face (A), anel verde translúcido (B)
+        "cw-ionis": {"textura": "B"},
+    },
+    "ray-gil-100rsf": {  # RayGil.jpg: face azul-marinho com o esqueleto em azul-água (B), anel roxo-azulado translúcido com manchas azuis (A), roda cinza-chumbo com adesivos verdes
+        # o MTL da FO_Gil liga os dois materiais (0C e 1C) à FO_Gil0A.png: o corpo da face sairia como um 2º adesivo translúcido; o corpo é a FO_Gil1B.png
+        "fo-gil": {"textura": "B", "mapa": {"FO_Gil1C_Mat": "FO_Gil1B.png"}},
+        "mw-ray": {"cor": (0.40, 0.42, 0.46), "rug": 0.35},  # a A do dump (156,178,189) sai clara demais; a foto mostra metal escuro
+    },
+    "rock-orso-d125b": {  # Rockorso.jpg: face preta com o urso laranja (A), anel âmbar-escuro translúcido (B), roda Rock cromada
+        "cw-orso": {"textura": "B"},
+        "fo-orso": {"cor": (0.03, 0.05, 0.04)},  # o corpo da face é preto na foto; a 1A do dump é verde-petróleo escuro (24,60,57)
+    },
+    # claude---(leva-cores) auditoria de cor (06-10-2026). Fotos em D:\searchbeyblade\lote-N\<bey>\fotos. `png` = emblema recolorido de pipeline/cores/recolorir.py
+    "dark-wolf-df145fs": {"cw-wolf": {"cor": (0.30, 0.24, 0.20), "transl": True}},  # lote-2/dark-wolf-df145fs cima-1: clear wheel fumê (cinza-marrom translúcido), não vermelha
+    "ray-unicorno-d125cs": {"cw-unicorno": {"cor": (0.04, 0.68, 0.70), "transl": True}},  # lote-4/ray-striker-d125cs cima-1/pecas-1: aqua translúcida, não menta opaca
+    "earth-eagle-145wd": {  # lote-1/earth-eagle-145wd cima-1/pecas-1: clear wheel violeta vivo translúcida; face vermelha com a águia escura
+        "cw-eagle": {"cor": (0.58, 0.16, 0.80), "transl": True},
+        "fo-eagle": {"png": "D:/beyblade/acervo/modelagem/_cores/rec-fo-eagle.png"},
+    },
+    "flame-sagittario-c145s": {"cw-sagittario": {"cor": (0.80, 0.90, 0.06), "transl": True}},  # lote-2/flame-sagittario-c145s cima-1: amarelo-limão translúcido
     # Meteo: ele confirmou o branco opaco e as cores do jogo (A). Libra: sem fonte para T125/ES, fica a A.
+    # claude---(leva-evolution-ds) Hell Beelzeb 125XF. Fotos da Fandom (Hell_Beelzeb_125XF, galeria, 06-10-2026): roda Hell de zinco prata (a dourada é a do
+    # Hell Kerbecs), Energy Ring cinza-fumê translúcido (a C do Evolution é quase preta), Face Bolt azul-petróleo com a mosca preta, vermelha e amarela
+    # (o adesivo FO_Beelzeb.png vem do rip), track 125 rosa translúcido (o material do track aqui é opaco: só a cor), ponta XF azul perolado
+    "hell-beelzeb-125xf": {
+        "mw-hades": {"cor": (0.72, 0.74, 0.77), "rug": 0.22},
+        "cw-beelzeb": {"cor": (0.55, 0.55, 0.58), "transl": True},
+        # o adesivo do 3DS é roxo (fundo, matiz ~270) com magenta (preenchimento, ~300): vira azul-petróleo e laranja-vermelho, como na foto
+        "fo-beelzeb": {"cor": (0.03, 0.33, 0.50), "recolor": [(255, 285, 195, 1.5, 1.0), (285, 345, 28, 1.9, 1.35)]},
+        "tr-125": {"cor": (0.93, 0.20, 0.40)},
+        "bo-xf": {"cor": (0.05, 0.17, 0.72)},
+    },
 }
+
+from paleta_leva_rex_serpent import PALETA_LEVA_REX_SERPENT  # claude---(leva-rex-serpent)
+PALETA.update(PALETA_LEVA_REX_SERPENT)  # claude---(leva-rex-serpent)
+
+
+# claude---(leva-dump-combos) Samurai Ifrit, Bakushin Susanow, Counter Leone e as peças soltas de Jade Jupiter, Dark Gasher e Earth Virgo
+from paleta_leva_dump_combos import PALETA as _PALETA_LEVA_DUMP_COMBOS  # noqa: E402
+PALETA.update(_PALETA_LEVA_DUMP_COMBOS)
+
+
+# claude---(oficina-visual) cor por PEÇA, para a peça sem bey de fábrica e sem textura (ver paleta_pecas.py)
+from paleta_pecas import PALETA_PECAS  # noqa: E402
 
 
 def da_peca(bey, peca):
-    return PALETA.get(bey, {}).get(peca, {})
+    """A entrada da peça na paleta do bey. claude---(oficina-visual) `bey` None = peça solta (nenhum bey de fábrica a usa): PALETA_PECAS, depois
+    a primeira entrada dela em qualquer chave de PALETA (as levas guardam as soltas sob a chave de um combo que o jogo não tem), senão vazio."""
+    if bey is not None:
+        return PALETA.get(bey, {}).get(peca, {})
+    if peca in PALETA_PECAS:
+        return PALETA_PECAS[peca]
+    return next((entradas[peca] for entradas in PALETA.values() if peca in entradas), {})
 
 
 def trocar_textura(arquivo_png, letra):

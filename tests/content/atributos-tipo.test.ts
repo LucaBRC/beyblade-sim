@@ -61,7 +61,7 @@ describe('atributos por tipo (formulaTipo)', () => {
     const dM = Math.abs(v2!.mediana - v1!.mediana), dE = Math.abs(v2!.escala - v1!.escala);
     const zMax = Math.max(...ids.map((id) => Math.abs((brutos(compilarBey(id, ligado)).vida - v1!.mediana) / v1!.escala)));
     const limite = k.amplitude * (dM + zMax * dE) / v2!.escala;
-    expect(dM).toBeGreaterThan(0); expect(dM).toBeLessThan(2); expect(limite).toBeLessThan(0.02); // a conta não é folgada: ~0,01 de uma faixa de 0,8
+    expect(dM + dE).toBeGreaterThan(0); expect(dM).toBeLessThan(2); /* claude---(juntar-6) dM + dE: com as v2 gêmeas da leva 8b a mediana pode ficar igual (os dois valores centrais são o mesmo bey em duas versões, e um 67º bey não a move); a escala (IQR) ainda se move */ expect(limite).toBeLessThan(0.02); // a conta não é folgada: ~0,01 de uma faixa de 0,8
     for (const e of elenco) {
       const a2 = atributosDoBey(compilarBey(e.id, d2), e.tipo, k2);
       expect(a2.atk).toBe(e.a.atk);

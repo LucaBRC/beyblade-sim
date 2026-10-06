@@ -38,8 +38,10 @@ export interface Tip extends PecaBase, ContatoDaPonta {
   readonly variantes?: Readonly<Record<string, ContatoDaPonta>>;
 }
 export interface Track extends PecaBase { readonly altura: Medida }
-export type MetalWheel = PecaBase;
-export type ClearWheel = PecaBase;
+interface PecaComMaterial extends PecaBase { readonly material?: Material } // claude---(material-peca) o do contorno desta peça (ausente: o do encaixe: metal na roda de metal, plástico na clear wheel)
+/** claude---(oficina-soltas) `giro`: o sentido da roda quando nenhum bey de fábrica a usa (sem bey nem `giro`, vale `direita`). Mesmo vocabulário de `Bey.sentido`. */
+export interface MetalWheel extends PecaComMaterial { readonly giro?: 'direita' | 'esquerda' } // claude---(juntar-6)
+export type ClearWheel = PecaComMaterial;
 export type Face = PecaBase;
 
 export interface Bey {

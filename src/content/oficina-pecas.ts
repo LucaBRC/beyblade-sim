@@ -7,6 +7,7 @@ import { montarBey } from './oficina-combo.ts';
 import { validarEncaixe } from './oficina-encaixe.ts';
 import type { PecasDoCombo } from './oficina-encaixe.ts';
 import type { Bey } from './tipos.ts';
+import { beyNativo } from '../core/peca-nativa.ts'; // claude---(juntar-6)
 
 export type Encaixe = keyof PecasDoCombo;
 /** na ordem do mockup (de cima para baixo) */
@@ -22,7 +23,7 @@ export interface EstadoOficina {
 export interface PecaDisponivel {
   readonly id: string;
   readonly nome: string;
-  /** o bey de fábrica de onde a peça vem (o primeiro em ordem de id) */
+  /** o bey de fábrica de onde a peça vem (o nativo de src/core/peca-nativa.ts: o mesmo da malha mostrada) */
   readonly origem: Bey | undefined;
   /** null = encaixa; senão o motivo curto (o cartão) e o completo (o hover) */
   readonly bloqueio: { readonly curto: string; readonly completo: string } | null;
@@ -32,9 +33,14 @@ export interface PecaDisponivel {
 
 const porId = (a: Bey, b: Bey): number => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
-/** O bey de fábrica que usa a peça (o primeiro em ordem de id), ou undefined. */
+/**
+ * O bey de fábrica nativo da peça (`beyNativo`, src/core/peca-nativa.ts: o mesmo da malha mostrada e da cor), ou undefined.
+ * claude---(juntar-6) antes era o primeiro em ordem de id, que mudava quando entrava um bey novo de id menor.
+ */
 export function origemDaPeca(dados: Pick<Dados, 'beys'>, encaixe: Encaixe, id: string): Bey | undefined {
-  return [...dados.beys.values()].filter((b) => b.pecas[encaixe] === id).sort(porId)[0];
+  const usam = [...dados.beys.values()].filter((b) => b.pecas[encaixe] === id).sort(porId);
+  const nativo = beyNativo(encaixe, id, usam.map((b) => b.id));
+  return usam.find((b) => b.id === nativo);
 }
 
 const quatroD = (dados: Dados, tip: string): boolean => dados.tips.get(tip)?.fundo4d !== undefined;

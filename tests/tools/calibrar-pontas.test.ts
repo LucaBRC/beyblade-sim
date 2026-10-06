@@ -8,7 +8,9 @@ describe('calibração: alvos por ponta', async () => {
   const dados = await carregarDadosNode();
 
   it('toda ponta do jogo tem família, e o bey que a mede usa essa ponta', () => {
-    expect(Object.keys(PONTAS).sort()).toEqual([...dados.tips.keys()].sort());
+    // claude---(juntar-6) so as pontas que algum bey usa: a peca solta da Oficina nao tem bey que a meca
+    const usadas = new Set([...dados.beys.values()].map((b) => b.pecas.tip));
+    expect(Object.keys(PONTAS).sort()).toEqual([...dados.tips.keys()].filter((t) => usadas.has(t)).sort());
     for (const [ponta, { bey }] of Object.entries(PONTAS)) expect(dados.beys.get(bey)?.pecas.tip, bey).toBe(ponta);
   });
 

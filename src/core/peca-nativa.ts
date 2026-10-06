@@ -1,0 +1,58 @@
+// claude---(oficina-visual)
+// O bey "nativo" de uma peça: o do combo oficial de onde ela vem. Serve a quem precisa de UM bey de referência para a peça
+// (a malha doadora da Oficina, a paleta de cor do pipeline), sem depender da ordem dos ids: o "primeiro por id" muda quando
+// entra um bey novo de id menor. Peça de um bey só: esse bey. Peça compartilhada: a escolha está na tabela abaixo (dado), e o
+// teste tests/pipeline/pecas-glb.test.ts barra peça compartilhada que não esteja nela.
+// Escolha de arte, não física: o bey original da peça, pelo menor número BB do `fonteTipo` de data/beys quando há (Counter Leone 22, Earth Eagle 47,
+// Flame Libra 48, Lightning L-Drago 43, Wing Pegasis 121 < Bakushin Susanow 122); onde nenhum tem número, o mais conhecido.
+// Mudar uma linha só muda de qual bey a peça herda cor e malha.
+
+export type EncaixeDaPeca = 'face' | 'clearWheel' | 'metalWheel' | 'track' | 'tip';
+
+/** `encaixe:id da peça` → id do bey de fábrica nativo (só as peças usadas por mais de um bey). */
+export const NATIVAS: Readonly<Record<string, string>> = {
+  'face:leone': 'rock-leone-145wb', 'clearWheel:leone': 'rock-leone-145wb',
+  'face:pegasus-iii': 'big-bang-pegasis-f-d', 'clearWheel:pegasus-iii': 'big-bang-pegasis-f-d',
+  'face:pegasus': 'storm-pegasus-105rf',
+  'metalWheel:dark': 'dark-wolf-df145fs', 'metalWheel:flame': 'flame-sagittario-c145s',
+  'metalWheel:rock': 'rock-leone-145wb', 'metalWheel:storm': 'storm-pegasus-105rf',
+  'track:100': 'lightning-l-drago-100hf', 'track:105': 'storm-pegasus-105rf', 'track:145': 'rock-leone-145wb',
+  'track:230': 'flame-byxis-230wd', 'track:85': 'mercury-anubis-85xf', 'track:90': 'wing-pegasis-90wf',
+  'track:ad145': 'gravity-destroyer-ad145wd', 'track:d125': 'counter-leone-d125b', 'track:ed145': 'rock-aries-ed145b',
+  'track:sw145': 'nightmare-rex-sw145sd', 'track:t125': 'flame-libra-t125es',
+  'tip:b': 'counter-leone-d125b', 'tip:d': 'vulcan-horuseus-145d', 'tip:hf': 'lightning-l-drago-100hf',
+  'tip:sd': 'dark-bull-h145sd', 'tip:wb': 'rock-leone-145wb', 'tip:wd': 'earth-eagle-145wd',
+  'tip:wf': 'wing-pegasis-90wf', 'tip:xf': 'mercury-anubis-85xf',
+  // claude---(juntar-6) peças que as levas 1, 3 e 6 tornaram compartilhadas. Menor número BB do `fonteTipo`: Ray Unicorno 71 < Ray Gil 91 (a RSF é exceção, abaixo),
+  // Fang Leone 106 < Divine/Forbidden 116, Death Quetzalcoatl 119 < Hell Beelzeb 123; sem número distinto (os BB-116, ou o Kerbecs sem número): o mais conhecido
+  'face:ionis': 'forbidden-ionis-ed145fb', 'clearWheel:ionis': 'forbidden-ionis-ed145fb', 'metalWheel:forbidden': 'forbidden-ionis-ed145fb',
+  'metalWheel:divine': 'divine-crown-tr145d', 'metalWheel:hades': 'hades-kerbecs-bd145ds', 'metalWheel:ray': 'ray-unicorno-d125cs',
+  // tip:rsf = Blitz Striker (117), não o Ray Gil (91): a RSF do Ray Gil é a mesma malha do STL do dono, sem textura do dump, e sairia sem cor; o glb pronto do Blitz a traz pintada
+  'track:125': 'death-quetzalcoatl-125rdf', 'track:130': 'fang-leone-130w2d', 'tip:rsf': 'blitz-striker-100rsf', 'tip:w2d': 'fang-leone-130w2d',
+  // claude---(juntar-6) as 7 versões v2 da leva 8b repetem as peças da v1 (só o glb pintado muda): o nativo é a v1
+  'face:byxis': 'flame-byxis-230wd', 'face:eagle': 'earth-eagle-145wd', 'face:fireblaze': 'burn-fireblaze-135ms', 'face:kronos': 'scythe-kronos-t125eds',
+  'face:lyre': 'spiral-lyre-ed145mf', 'face:sagittario': 'flame-sagittario-c145s', 'clearWheel:byxis': 'flame-byxis-230wd', 'clearWheel:eagle': 'earth-eagle-145wd',
+  'clearWheel:fireblaze': 'burn-fireblaze-135ms', 'clearWheel:kronos': 'scythe-kronos-t125eds', 'clearWheel:lyre': 'spiral-lyre-ed145mf',
+  'clearWheel:sagittario': 'flame-sagittario-c145s', 'metalWheel:burn': 'burn-fireblaze-135ms', 'metalWheel:earth': 'earth-eagle-145wd',
+  'metalWheel:scythe': 'scythe-kronos-t125eds', 'metalWheel:spiral': 'spiral-lyre-ed145mf', 'track:135': 'burn-fireblaze-135ms', 'track:c145': 'flame-sagittario-c145s',
+  'tip:eds': 'scythe-kronos-t125eds', 'tip:mf': 'spiral-lyre-ed145mf', 'tip:ms': 'burn-fireblaze-135ms', 'tip:s': 'flame-sagittario-c145s',
+  // claude---(juntar-6) as 8 versões v2 da leva 8a dividem as outras peças com a v1 (as faces v2 e as 5 do Storm Aquario v2 são próprias): o nativo é a v1
+  'clearWheel:capricorn': 'storm-capricorn-m145q', 'clearWheel:destroyer': 'gravity-destroyer-ad145wd', 'clearWheel:horuseus': 'vulcan-horuseus-145d',
+  'clearWheel:kerbecs': 'hades-kerbecs-bd145ds', 'clearWheel:l-drago-ii': 'meteo-l-drago-lw105lf', 'clearWheel:pegasus-ii': 'galaxy-pegasus-w105r2f',
+  'clearWheel:unicorno': 'ray-unicorno-d125cs', 'metalWheel:galaxy': 'galaxy-pegasus-w105r2f', 'metalWheel:gravity': 'gravity-destroyer-ad145wd',
+  'metalWheel:meteo': 'meteo-l-drago-lw105lf', 'metalWheel:vulcan': 'vulcan-horuseus-145d', 'track:bd145': 'hades-kerbecs-bd145ds',
+  'track:lw105': 'meteo-l-drago-lw105lf', 'track:m145': 'storm-capricorn-m145q', 'track:w105': 'galaxy-pegasus-w105r2f', 'tip:cs': 'ray-unicorno-d125cs',
+  'tip:ds': 'hades-kerbecs-bd145ds', 'tip:lf': 'meteo-l-drago-lw105lf', 'tip:q': 'storm-capricorn-m145q', 'tip:r2f': 'galaxy-pegasus-w105r2f',
+};
+
+/**
+ * O bey nativo da peça entre os `usuarios` (ids dos beys de fábrica que a usam; combo salvo não conta), ou undefined se
+ * ninguém a usa. Sem entrada na tabela (peça compartilhada nova), cai no menor id: determinístico, mas é o que o teste barra.
+ */
+export function beyNativo(encaixe: EncaixeDaPeca, id: string, usuarios: readonly string[]): string | undefined {
+  const fabrica = usuarios.filter((b) => !b.startsWith('combo-'));
+  if (fabrica.length <= 1) return fabrica[0];
+  const escolhido = NATIVAS[`${encaixe}:${id}`];
+  if (escolhido !== undefined && fabrica.includes(escolhido)) return escolhido;
+  return [...fabrica].sort()[0];
+}

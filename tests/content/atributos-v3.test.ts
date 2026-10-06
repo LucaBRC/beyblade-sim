@@ -1,6 +1,7 @@
 // claude---(atributos-v3)
 import { describe, expect, it } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { BEYS_DUMP_SOLTAS } from '../pipeline/massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 import { atributosEfetivos, arcadeDaRodada } from '../../src/content/atributos-rodada.ts';
 import { brutos, compilarParamsAtributos } from '../../src/content/atributos-arcade.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
@@ -9,6 +10,7 @@ import { apoioV3, multiplicadoresV3 } from '../../src/content/atributos-v3.ts';
 import { validarAjuste } from '../../src/content/ajuste-atributos.ts';
 import { atributosDaFicha } from '../../src/tools/visao/selecao/atributos.ts';
 import { AjusteDoDono, CHAVE_AJUSTE, CHAVE_AJUSTE_V3, PASSO_NOTA } from '../../src/tools/visao/selecao/ajuste.ts';
+import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 
 const padrao = await carregarDadosNode();
 const dados = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } }; // claude---(j-ajustes) o v3 virou o padrão: `dados` aqui é o modelo antigo (desligado)
@@ -19,11 +21,11 @@ const elenco = [...dados.beys.keys()].map((id) => ({ id, ...atributosEfetivos(li
 const nota = (id: string) => elenco.find((x) => x.id === id)!;
 
 describe('v3: notas das peças', () => {
-  it('as cinco sanidades nos 46 beys, sem nenhum atributo saturado', () => {
-    expect(elenco).toHaveLength(46);
+  it('as cinco sanidades nos 74 beys, sem nenhum atributo saturado', () => {
+    expect(elenco).toHaveLength(53 + BEYS_DUMP_SOLTAS.length + IDS_V2B.length + 8); // claude---(juntar-6) 59 + 7 v2 da leva 8b (66) + 8 v2 da leva 8a (leva-v2-a)
     expect(nota(P).atk).toBeGreaterThan(nota(L).atk);
     expect(nota(L).def).toBeGreaterThan(nota(P).def);
-    expect([...elenco].sort((a, b) => b.sta - a.sta).slice(0, 2).map((x) => x.id)).toEqual(['phantom-orion-b-d', 'hades-kerbecs-bd145ds']);
+    expect([...elenco].sort((a, b) => b.sta - a.sta).slice(0, 2).map((x) => x.id.replace(/-v2$/, ''))).toEqual(['phantom-orion-b-d', 'hades-kerbecs-bd145ds']); // claude---(leva-v2-a) o Hades v2 empata com o v1 (mesmas peças e hR)
     expect(nota('grand-cetus-wd145rs').def).toBeGreaterThan(elenco.reduce((s, x) => s + x.def, 0) / elenco.length);
     expect(elenco.filter((x) => x.atk > 8 && x.def > 8 && x.sta > 8)).toHaveLength(0);
     for (const x of elenco) for (const at of ['atk', 'def', 'sta'] as const) {

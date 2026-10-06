@@ -12,6 +12,7 @@ import { criarChaoLab } from '../../sim/chao-lab.ts';
 import { criarContexto } from './batalha.ts';
 import type { Contexto } from './batalha.ts';
 import { malhaEstadio } from './cena.ts';
+import { coresDoEstadio } from './cores-estadio.ts'; // claude---(leva-estadios-outros)
 import { malhaMesa } from './mesa-visao.ts'; // claude---(pos-rodada)
 import { malhasArena } from './estadio-arena-visao.ts'; // claude---(estadio-arena)
 import { malhaParede, malhaPiso } from './lab/malha-lab.ts';
@@ -35,7 +36,7 @@ export function montarEstadio(modo: ModoEstadio, dados: Dados, v: ValoresLab): E
     const ctx = criarContexto(dados, modo);
     const mesa = ctx.mesa ? [malhaMesa(ctx.mesa)] : []; // claude---(pos-rodada) a mesa de madeira em volta
     const g = compilarEstadio(modo, dados);
-    const estadio = modo === 'arena' ? malhasArena(g, ctx.arena) : [malhaEstadio(g, 2, mesa.length > 0)]; // claude---(estadio-arena)
+    const estadio = modo === 'arena' ? malhasArena(g, ctx.arena) : [malhaEstadio(g, 2, mesa.length > 0, coresDoEstadio(modo, g))]; // claude---(estadio-arena) claude---(leva-estadios-outros) cor por zona
     return { ctx, malhas: [...estadio, ...mesa], raio: ctx.arena.raioFora, rotulo: modo === 'bb10' ? 'BB-10' : dados.estadios.get(modo)!.nome };
   }
   // claude---(arenas-codex) As outras arenas usam seu dado original e o tuning, sem os sliders.

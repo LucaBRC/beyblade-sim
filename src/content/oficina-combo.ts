@@ -75,9 +75,9 @@ const faixaDe = (hR: number, incerteza: number, ref: string, nota: string): Faix
 export function montarBey(dados: Dados, p: PecasDoCombo, o: OpcoesCombo = {}): { bey: Bey; avisos: string[] } | { erro: string } {
   const avisos: string[] = [];
   const daRoda = beysDaRoda(dados, p.metalWheel);
-  const igual = [...dados.beys.values()].find((b) => mesmas(b.pecas, p));
+  // claude---(juntar-6) por ordem de id (daRoda), fábrica antes de combo salvo: a v1 vem antes da v2 de mesmas peças (flame-byxis-230wd < flame-byxis-230wd-v2), não pela ordem do Map
+  const igual = daRoda.find((b) => !b.id.startsWith('combo-') && mesmas(b.pecas, p)) ?? daRoda.find((b) => mesmas(b.pecas, p));
   const modelo = igual ?? daRoda.find((b) => mesmoFundo(b.pecas, p)) ?? daRoda[0];
-  if (!modelo) return { erro: `a roda '${p.metalWheel}' não está em nenhum bey de fábrica: sem sentido de giro nem altura de montagem de referência` };
   const doFundo = daRoda.find((b) => mesmoFundo(b.pecas, p));
   // roda de cubo fechado (*SobARoda): a posição da peça vem da montagem do STL, então a peça daquele encaixe não troca
   const fixo = daRoda.find(montagemFixa);
@@ -106,7 +106,7 @@ export function montarBey(dados: Dados, p: PecasDoCombo, o: OpcoesCombo = {}): {
   }
   // modos: os da roda do bey modelo; a variante de ponta tem de existir na ponta escolhida
   const tip = dados.tips.get(p.tip)!, variantes = tip.variantes ?? {};
-  const modos = (modelo.modos ?? []).filter((m) => {
+  const modos = (modelo?.modos ?? []).filter((m) => {
     const fica = m.ponta === undefined || Object.hasOwn(variantes, m.ponta);
     if (!fica) avisos.push(`modo '${m.id}' descartado: a ponta '${p.tip}' não tem a variante '${m.ponta}'`);
     return fica;
@@ -115,7 +115,10 @@ export function montarBey(dados: Dados, p: PecasDoCombo, o: OpcoesCombo = {}): {
     avisos,
     bey: {
       id: o.id ?? igual?.id ?? 'oficina', nome: o.nome ?? igual?.nome ?? `Combo ${p.metalWheel} + ${p.tip}`,
-      sentido: modelo.sentido, tipo: o.tipo ?? igual?.tipo ?? modelo.tipo, fonteTipo: (igual ?? modelo).fonteTipo,
+      // claude---(oficina-soltas) roda sem bey de fábrica: sentido do `giro` do dado (padrão direita), tipo equilíbrio (só o empurrão do atributo)
+      sentido: modelo?.sentido ?? dados.metalWheels.get(p.metalWheel)?.giro ?? 'direita',
+      tipo: o.tipo ?? igual?.tipo ?? modelo?.tipo ?? 'equilibrio',
+      fonteTipo: (igual ?? modelo)?.fonteTipo ?? fonte('design', 'oficina: roda sem bey de fábrica', 'sem tipo oficial: equilíbrio'),
       pecas: { ...p }, alturaDaRoda,
       ...(fixo?.clearWheelSobARoda ? { clearWheelSobARoda: fixo.clearWheelSobARoda } : {}),
       ...(fixo?.trackSobARoda ? { trackSobARoda: fixo.trackSobARoda } : {}),

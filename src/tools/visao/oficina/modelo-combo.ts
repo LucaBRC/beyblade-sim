@@ -1,6 +1,6 @@
 // claude---(oficina-tela)
-// O modelo 3D de um combo da Oficina (combo não tem .glb próprio): cada peça sai do glb de um bey de fábrica que a usa
-// (malhas-pecas.ts) e vai para a altura da pilha do COMBO. O nó do doador está na pilha dele: y_combo = y_nó − pilha(doador) + pilha(combo),
+// O modelo 3D de um combo da Oficina (combo não tem .glb próprio): cada peça sai do glb dela (ou, sem ele, do bey nativo dela;
+// malhas-pecas.ts) e vai para a altura da pilha do COMBO. O nó do doador está na pilha dele: y_combo = y_nó − pilha(doador) + pilha(combo),
 // a mesma conta para todo deslocamento que o glb já traga (baseNoZero e afins). Peça sem glb fica de fora (o contorno da física cobre).
 import * as THREE from 'three';
 import type { Dados } from '../../../content/carregar.ts';
@@ -19,8 +19,8 @@ export async function modeloDoCombo(dados: Dados, malhas: MalhasPecas, id: strin
   for (const e of ENCAIXES) {
     const pid = bey.pecas[e], k = NA_PILHA[e], y = pilha[k];
     if (pid === undefined || y === undefined) continue;
-    const achado = await malhas.noDoDoador(e, pid);
-    const yDoador = achado ? pilhaDoBey(achado.doador, dados)[k] : undefined;
+    const achado = await malhas.noDaPeca(e, pid); // claude---(oficina-visual) o glb da própria peça está na origem (y da pilha = 0); o do doador, na pilha dele
+    const yDoador = !achado ? undefined : achado.doador === undefined ? 0 : pilhaDoBey(achado.doador, dados)[k];
     if (!achado || yDoador === undefined) continue;
     achado.no.position.y += y - yDoador;
     // material próprio: quem carrega põe o envMap do renderer DELE (Modelos.carregar), e o do doador é dividido com a vista da Oficina

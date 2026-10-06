@@ -31,19 +31,24 @@ export const PONTAS: Readonly<Record<string, { familia: Familia; bey: string }>>
   hf: { familia: 'flatPlastico', bey: 'lightning-l-drago-100hf' },
   'hf-s': { familia: 'flatPlastico', bey: 'storm-aquario-100hf-s' },
   mf: { familia: 'flatPlastico', bey: 'spiral-lyre-ed145mf' },
-  wf: { familia: 'flatPlastico', bey: 'wing-pegasis-90wf' },
-  xf: { familia: 'flatPlastico', bey: 'mercury-anubis-85xf' },
+  wf: { familia: 'flatPlastico', bey: 'bakushin-susanow-90wf' }, // claude---(juntar-6) o primeiro em ordem alfabetica mudou
+  xf: { familia: 'flatPlastico', bey: 'hell-beelzeb-125xf' }, // claude---(juntar-6) o primeiro em ordem alfabetica mudou
   q: { familia: 'flatPlastico', bey: 'storm-capricorn-m145q' },
   'f-s': { familia: 'flatPlastico', bey: 'l-drago-destroy-f-s' },
   'f-d': { familia: 'flatPlastico', bey: 'big-bang-pegasis-f-d' },
   'x-d': { familia: 'flatPlastico', bey: 'diablo-nemesis-x-d' },
+  // claude---(juntar-6) pontas das levas com bey; as soltas (sem bey) nao se medem sozinhas e ficam fora da calibracao
+  cf: { familia: 'flatPlastico', bey: 'samurai-ifrit-w145cf' },
+  f: { familia: 'flatPlastico', bey: 'cyclone-herculeo-105f' },
+  fb: { familia: 'bola', bey: 'forbidden-ionis-ed145fb' },
+  'hf-s-v2': { familia: 'stamina', bey: 'storm-aquario-100hf-s-v2' },
   wb: { familia: 'bola', bey: 'rock-leone-145wb' },
   wd: { familia: 'bola', bey: 'beat-lynx-th170wd' },
-  w2d: { familia: 'bola', bey: 'fang-leone-130w2d' },
-  d: { familia: 'bola', bey: 'proto-nemesis-ad145d' },
+  w2d: { familia: 'bola', bey: 'divine-fox-90w2d' }, // claude---(juntar-6) o primeiro em ordem alfabetica mudou
+  d: { familia: 'bola', bey: 'divine-crown-tr145d' }, // claude---(juntar-6) idem
   dd: { familia: 'bola', bey: 'variares-d-d' },
   sd: { familia: 'bola', bey: 'dark-bull-h145sd' },
-  b: { familia: 'bola', bey: 'rock-aries-ed145b' },
+  b: { familia: 'bola', bey: 'counter-leone-d125b' }, // claude---(juntar-6) idem
   jb: { familia: 'bola', bey: 'rock-scorpio-t125jb' },
   es: { familia: 'stamina', bey: 'flame-libra-t125es' },
   s: { familia: 'stamina', bey: 'flame-sagittario-c145s' },

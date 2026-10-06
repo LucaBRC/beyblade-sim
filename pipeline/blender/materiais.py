@@ -3,6 +3,7 @@
 # Cor de cada malha: o pixel do PNG que o MTL liga (as texturas de cor sólida do dump são 8x8).
 import colorsys
 import os
+import re
 import struct
 import zlib
 
@@ -53,6 +54,8 @@ def lerp_mtl(caminho):
             atual = p[1]
         elif len(p) >= 2 and p[0] == "map_Kd" and atual:
             tex[atual] = p[1]
+            # claude---(leva-evolution-ds) o rip do Evolution (3DS) traz "FO_Tempo0A_Mat_mat.002"; o montar-bey.py corta o sufixo ".NNN" do Blender
+            tex.setdefault(atual.split(".")[0], p[1])
     return tex
 
 
@@ -79,11 +82,42 @@ def _def(n, **entradas):
         n.inputs[k].default_value = v
 
 
-def decalque(nome, imagem):
-    """Adesivo com alfa (emblema da face, estampas da clear wheel)."""
+def recolorir(img, de, para, tol=0.2):
+    """claude---(leva-dump-combos) pixels de `de` (sRGB 0..1, tolerância `tol` por canal) viram `para`: o fundo do adesivo (a face Ifrit do dump é vermelha; a real é azul)."""
+    import numpy as np
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4)
+    px[np.abs(px[:, :3] - np.array(de, dtype=np.float32)).max(axis=1) < tol, :3] = para
+    img.pixels.foreach_set(px.ravel())
+    img.update()
+    img.pack()
+
+
+def recolorir_matiz(img, regras):  # claude---(juntar-6) a recolorir() da leva-dump-combos (fundo por cor) é outra; as duas convivem
+    """claude---(leva-evolution-ds) Recolore o adesivo por matiz: cada regra (h0, h1, matiz, k_sat, k_valor) leva os pixels de matiz em [h0, h1) graus ao
+    `matiz`, com a saturação e o valor multiplicados (e cortados em 1). O emblema do 3DS vem na paleta do jogo (a Beelzeb é roxa; o brinquedo é azul, com
+    vermelho e dourado); cinza, preto e branco não mudam. O pixel de um PNG de 8 bits sai do Blender como o byte / 255 (sRGB)."""
+    px = list(img.pixels)
+    for i in range(0, len(px), 4):
+        h, s, v = colorsys.rgb_to_hsv(px[i], px[i + 1], px[i + 2])
+        if s < 0.12:
+            continue
+        for h0, h1, matiz, ks, kv in regras:
+            if h0 <= h * 360 < h1:
+                px[i], px[i + 1], px[i + 2] = colorsys.hsv_to_rgb(matiz / 360, min(1.0, s * ks), min(1.0, v * kv))
+                break
+    img.pixels[:] = px
+    img.pack()
+
+
+def decalque(nome, imagem, fundo=None, recolor=None):
+    """Adesivo com alfa (emblema da face, estampas da clear wheel). `fundo` = (cor de, cor para): ver `recolorir`; `recolor` = regras de matiz: ver `recolorir_matiz`."""  # claude---(juntar-6)
     m, n = _principled(nome)
     t = m.node_tree.nodes.new("ShaderNodeTexImage")
     t.image = bpy.data.images.load(imagem)
+    if fundo:  # claude---(leva-dump-combos)
+        recolorir(t.image, *fundo)
+    if recolor:  # claude---(leva-evolution-ds)
+        recolorir_matiz(t.image, recolor)
     m.node_tree.links.new(t.outputs["Color"], n.inputs["Base Color"])
     m.node_tree.links.new(t.outputs["Alpha"], n.inputs["Alpha"])
     _def(n, Roughness=0.35)
@@ -127,10 +161,17 @@ def criar(nome, categoria, rgb, variante, borracha=False, metal_tinta=False, est
     return m
 
 
+def eh_estampa(nome_mtl):
+    """claude---(leva-cores) material da estampa da clear wheel (CW_<nome>_S_Mat, CW_L_Drago2_S0_Mat), não o corpo (CW_StrikerA_Mat)."""
+    return re.search(r"_S\d?_Mat", nome_mtl) is not None
+
+
 def material_da_malha(obj_dir, mtl, nome_mtl, nome_malha, categoria, variante, borracha_malha, extra=None):
     """Escolhe e cria o material de uma malha do OBJ pelo MTL e pelo nome. `extra`: a entrada de paleta.py."""
     extra = extra or {}
     arq = mtl.get(nome_mtl)
+    if arq and nome_mtl in extra.get("mapa", {}):  # claude---(leva-dump-soltas) MTL do dump errado (FO_Gil: os dois materiais ligam a FO_Gil0A.png, o corpo vira adesivo)
+        arq = extra["mapa"][nome_mtl]
     if arq and "textura" in extra:  # claude---(cores-reais) outra recoloração do dump
         trocado = paleta.trocar_textura(arq, extra["textura"])
         arq = trocado if os.path.exists(os.path.join(obj_dir, trocado)) else arq
@@ -138,10 +179,12 @@ def material_da_malha(obj_dir, mtl, nome_mtl, nome_malha, categoria, variante, b
     if arq and os.path.exists(os.path.join(obj_dir, arq)):
         cor, larg, _ = pixel_png(os.path.join(obj_dir, arq))
         if larg > 8 and not extra.get("solida"):  # claude---(modelos-novos) solida: textura 16x16 de uma cor só (MW_Gravity)
-            return decalque(f"{nome_mtl}-decal", os.path.join(obj_dir, arq))
-    estampa = categoria == "clearWheel" and ("_S" in nome_mtl)
+            # claude---(leva-cores) png: emblema recolorido (pipeline/cores/recolorir.py), mesma UV do desenho do dump
+            return decalque(f"{nome_mtl}-decal", extra.get("png", os.path.join(obj_dir, arq)), extra.get("fundo"), extra.get("recolor"))  # claude---(leva-dump-combos) claude---(leva-evolution-ds) claude---(juntar-6)
+    estampa = categoria == "clearWheel" and eh_estampa(nome_mtl)  # claude---(leva-cores) o "_S" também está em CW_Striker, CW_Sagittario, CW_Scorpio...
     borracha = nome_malha == borracha_malha
-    if "cor" in extra and not (estampa or borracha):  # claude---(cores-reais) cor do brinquedo real
+    detalhe = categoria == "roda" and eh_estampa(nome_mtl)  # claude---(leva-cores) detalhe pintado da roda (os olhos vermelhos do Gravity): fica com a cor do dump
+    if "cor" in extra and not (estampa or borracha or detalhe):  # claude---(cores-reais) cor do brinquedo real
         cor = list(extra["cor"]) + [1.0]
     s = (max(cor[:3]) - min(cor[:3])) / max(max(cor[:3]), 1e-6)  # saturação: zinco é cinza
     return criar(nome_mtl, categoria, cor, variante, borracha=borracha,

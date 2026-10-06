@@ -22,7 +22,7 @@ import type { Painel } from './painel.ts';
 
 export type { GolpesLigados };
 export const URL_JANELA = '/src/tools/painel-arcade/'; /** claude---(oficina-tela) chaves que vão sempre ao F1 (em todo preset): o rpm do lançador e o toggle da Oficina (não é do arcade da rodada) */
-const vaiAoF1 = (k: string): boolean => k === 'fisica.lancadorRpm' || k === 'arcade.oficina.ligado' || k.startsWith('arcade.partida.'); // claude---(batalha-serie-relogio) a série e o relógio valem em todo preset
+const vaiAoF1 = (k: string): boolean => k === 'fisica.lancadorRpm' || k === 'arcade.oficina.ligado' || k.startsWith('arcade.partida.') || k.startsWith('arcade.ds3.') || k === 'arcade.lancador3d.ligado' || k === 'arcade.cenario.escolha'; // claude---(batalha-serie-relogio) a série e o relógio valem em todo preset claude---(leva-efeitos-sons) e os efeitos e sons do 3DS claude---(leva-lancador-cenario) o lançador 3D e o cenário
 
 /** O que o canal usa do painel F1. */
 export type PainelDoCanal = Pick<Painel, 'mudar' | 'valorDe' | 'alterada' | 'salvar' | 'digitando'>;
