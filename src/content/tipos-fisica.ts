@@ -9,6 +9,8 @@ export interface Fisica {
   readonly arFormato: Valor;
   /** claude---(wd-crista) toggle 0/1 (> 0,5 liga): contato exato da bola com o relevo; padrão desligado (tuning 0) */
   readonly contatoBolaExato?: Valor;
+  /** claude---(ray-striker) toggle 0/1 (> 0,5 liga): a ponta composta da CS (ápice de plástico + anel de borracha pela inclinação); padrão desligado */
+  readonly pontaCsComposta?: Valor;
   // claude---(f6-baixos) claude---(choque-especulativo) claude---(choque-geometrico) claude---(correcao-chao) claude---(f3-normal)
   readonly choqueSemQuiqueEspeculativo?: Valor; readonly choqueFechamentoGeometrico?: Valor; readonly correcaoChaoMaxima?: Valor;
   readonly normalGradienteExato?: Valor; readonly arSoNoEixo?: Valor;

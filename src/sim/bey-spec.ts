@@ -48,6 +48,15 @@ export interface PontaSpec {
    * os mesmos em toda ponta da cadeia.
    */
   readonly troca?: { readonly abaixoDe: number; readonly ponta: PontaSpec };
+  /**
+   * claude---(ray-striker) ponta composta (CS, toggle fisica.pontaCsComposta): o ápice é a esfera `raio` e o anel de borracha é o círculo de raio
+   * `raio` a `folga` acima do fundo da ponta (m); o contato é o mais fundo dos dois (tips/composta.ts). Ausente = a ponta de sempre (hash igual)
+   */
+  readonly anel?: {
+    readonly raio: number; readonly folga: number; readonly atrito: number; readonly raioGiro: number;
+    /** teto da correção de penetração do anel (m/s): a Baumgarte de 1 m/s devolvia energia (ganhos pequenos) com o anel já dentro do chão */
+    readonly correcaoMaxima: number;
+  };
 }
 
 export interface BeySpec {

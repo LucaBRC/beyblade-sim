@@ -127,6 +127,7 @@ export function listarParametros(dados: Dados): Parametro[] {
     // claude---(wd-crista) claude---(calibrar-pontas) claude---(f3-normal)
     add('fisica.arFormato', f.arFormato, 'fisica', 'data/fisica.ts', 'arFormato');
     if (f.contatoBolaExato) add('fisica.contatoBolaExato', f.contatoBolaExato, 'fisica', 'data/fisica.ts', 'contatoBolaExato');
+    if (f.pontaCsComposta) add('fisica.pontaCsComposta', f.pontaCsComposta, 'fisica', 'data/fisica.ts', 'pontaCsComposta'); // claude---(ray-striker)
     if (f.correcaoChaoMaxima) add('fisica.correcaoChaoMaxima', f.correcaoChaoMaxima, 'fisica', 'data/fisica.ts', 'correcaoChaoMaxima');
     if (f.choqueFechamentoGeometrico) add(
       'fisica.choqueFechamentoGeometrico', f.choqueFechamentoGeometrico, 'fisica', 'data/fisica.ts', 'choqueFechamentoGeometrico'

@@ -12,6 +12,16 @@ export function folhasDoContato(base: string, t: ContatoDaPonta, add: AdicionarF
   add(`${base}.atrito`, t.atrito, 'atrito');
   add(`${base}.raioGiro`, t.raioGiro, 'raioGiro');
   if (t.estabilidadeLivre) add(`${base}.estabilidadeLivre`, t.estabilidadeLivre, 'estabilidadeLivre'); // claude---(tirar-ponta-solta)
+  if (t.composta) { // claude---(ray-striker)
+    const k = t.composta;
+    add(`${base}.composta.atritoApice`, k.atritoApice, 'atritoApice');
+    add(`${base}.composta.raioGiroApice`, k.raioGiroApice, 'raioGiroApice');
+    add(`${base}.composta.anel.raio`, k.anel.raio, 'anelRaio');
+    add(`${base}.composta.anel.folga`, k.anel.folga, 'anelFolga');
+    add(`${base}.composta.anel.atrito`, k.anel.atrito, 'anelAtrito');
+    add(`${base}.composta.anel.raioGiro`, k.anel.raioGiro, 'anelRaioGiro');
+    add(`${base}.composta.anel.correcaoMaxima`, k.anel.correcaoMaxima, 'anelCorrecaoMaxima');
+  }
   if (t.troca) {
     add(`${base}.troca.abaixoDe`, t.troca.abaixoDe, 'abaixoDe', 'rad/s');
     folhasDoContato(`${base}.troca.ponta`, t.troca.ponta, add);

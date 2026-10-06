@@ -45,6 +45,8 @@ const DESCRICOES: Readonly<Record<string, string>> = {
   // claude---(wd-crista) claude---(padroes-dono)
   contatoBolaExato:
     '1 liga o contato exato da ponta bola (WD, B) com o relevo, que evita o salto na Tornado Ridge; 0 volta ao modelo antigo (plano sob o centro). Padrão 1.',
+  // claude---(ray-striker)
+  pontaCsComposta: '1 liga a ponta composta da CS (ápice de plástico e anel de borracha que toca só acima de ~12,7° de inclinação); 0 é a CS de sempre.',
   flancoDentro: 'Largura da subida da crista, do lado de dentro. Mais curta = subida mais íngreme.',
   flancoFora: 'Largura da descida da crista, do lado de fora.',
   margemFora: 'Folga além da borda antes de contar ring out.',
