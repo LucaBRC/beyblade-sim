@@ -6,9 +6,10 @@ export const MASSA_LEVA_EVOLUTION_DS: Record<string, number> = {
   'mw-byakko': 30.43, 'mw-fenrir': 31.59, 'mw-garudas': 28.08, 'fo-byakko': 1.0, 'cw-beelzeb': 3.0, 'fo-beelzeb': 1.0, 'tr-sd160': 2.75, 'bo-pf': 0.64,
   // mobile (Beyblade Battles): Jupiter 3,1, Striker II 3,3 e o core Destructor 5,8 (Fandom)
   'cw-jupiter-mobile': 3.1, 'cw-striker-mobile': 3.3, 'cw-destructor-mobile': 5.8,
-  // DS Metal Fight: as 8 rodas Metal System com peso publicado (Fandom, Wheel - <nome>) e a face Cancer (1 g)
-  'mw-aquario-ds': 35.5, 'mw-virgo-ds': 37.0, 'mw-pegasus-ds': 34.9, 'mw-bull-ds': 35.5, 'mw-sagittario-ds': 32.9, 'mw-quetzalcoatl-ds': 34.5,
-  'mw-pisces-ds': 35.4, 'mw-leone-ds': 37.1, 'fo-cancer-ds': 1.0,
+  // DS Metal Fight: as 6 rodas Metal System com peso publicado (Fandom, Wheel - <nome>), Pegasus e Leone (clear + metal fundidos: soma das peças do jogo,
+  // aproximação: 30,4 + 2,9 e 31,4 + 3,0) e a face Cancer (1 g)
+  'mw-aquario-ds': 35.5, 'mw-virgo-ds': 37.0, 'mw-pegasus-ds': 33.3, 'mw-bull-ds': 35.5, 'mw-sagittario-ds': 32.9, 'mw-quetzalcoatl-ds': 34.5,
+  'mw-pisces-ds': 35.4, 'mw-leone-ds': 34.4, 'fo-cancer-ds': 1.0,
   // DS Metal Fusion, Metal Masters e Bakushin Susanow Attacks (sem peso publicado: volume × 6,35 nas rodas, × 1,1 no plástico; faces 1 g)
   'mw-disaster-ds': 49.58, 'mw-ancient-ds': 45.55, 'mw-big-ds': 74.36, 'fo-mac-ds': 1.0, 'cw-mac-ds': 10.79, 'tr-320-ds': 8.69, 'bo-yen-ds': 6.33,
 };

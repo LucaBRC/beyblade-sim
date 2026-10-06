@@ -180,12 +180,12 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `metalWheels.hades.massa` | 0.0396 | kg | 39.6 g | — | fandom: Fusion Wheel - Hades: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Hades | `data/parts/metal-wheels/hades.ts` | não |
 | `metalWheels.kreis.massa` | 0.0429 | kg | 42.9 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Kreis | `data/parts/metal-wheels/kreis.ts` | não |
 | `metalWheels.l-drago-destroy.massa` | 0.0379 | kg | 37.9 g | — | fandom: Fusion Wheel - L-Drago Destructor: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_L-Drago_Destructor | `data/parts/metal-wheels/l-drago-destroy.ts` | não |
-| `metalWheels.leone-ds.massa` | 0.0371 | kg | 37.1 g | — | fandom: https://beyblade.fandom.com/wiki/Wheel_-_Leone | `data/parts/metal-wheels/leone-ds.ts` | não |
+| `metalWheels.leone-ds.massa` | 0.0344 | kg | 34.4 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Rock (31,4 g) + https://beyblade.fandom.com/wiki/Energy_Ring_-_Leone_I (3,0 g), Fandom 06-10-2026 | `data/parts/metal-wheels/leone-ds.ts` | não |
 | `metalWheels.lightning.massa` | 0.03 | kg | 30 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Lightning | `data/parts/metal-wheels/lightning.ts` | não |
 | `metalWheels.mercury.massa` | 0.029 | kg | 29 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Mercury | `data/parts/metal-wheels/mercury.ts` | não |
 | `metalWheels.meteo.massa` | 0.0283 | kg | 28.3 g | — | fandom: Fusion Wheel - Meteo: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Meteo | `data/parts/metal-wheels/meteo.ts` | não |
 | `metalWheels.omega.massa` | 0.0378 | kg | 37.8 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Omega | `data/parts/metal-wheels/omega.ts` | não |
-| `metalWheels.pegasus-ds.massa` | 0.0349 | kg | 34.9 g | — | fandom: https://beyblade.fandom.com/wiki/Wheel_-_Pegasis | `data/parts/metal-wheels/pegasus-ds.ts` | não |
+| `metalWheels.pegasus-ds.massa` | 0.0333 | kg | 33.3 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Storm (30,4 g) + https://beyblade.fandom.com/wiki/Energy_Ring_-_Pegasus_I (2,9 g), Fandom 06-10-2026 | `data/parts/metal-wheels/pegasus-ds.ts` | não |
 | `metalWheels.phantom.massa` | 0.0428 | kg | 42.8 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Phantom | `data/parts/metal-wheels/phantom.ts` | não |
 | `metalWheels.pisces-ds.massa` | 0.0354 | kg | 35.4 g | — | fandom: https://beyblade.fandom.com/wiki/Wheel_-_Pisces | `data/parts/metal-wheels/pisces-ds.ts` | não |
 | `metalWheels.proto.massa` | 0.0295 | kg | 29.5 g | — | fandom: https://beyblade.fandom.com/wiki/Energy_Ring_-_Nemesis_X | `data/parts/metal-wheels/proto.ts` | não |
