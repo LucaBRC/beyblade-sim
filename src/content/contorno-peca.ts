@@ -11,6 +11,8 @@ export interface PecaDoContorno {
   readonly geo: Geometria;
   /** claude---(integra-stl) a peça girada no eixo, rad no sentido de θ (frame do 4D virado); múltiplo de 2π/n */
   readonly giro?: number;
+  /** claude---(material-peca) material da peça; manda sobre o do encaixe (o `material` passado a fatiasDaPeca) */
+  readonly material?: Material;
 }
 
 /** claude---(integra-stl) Amostras de giro (θ cresce de +x para +z); erro se o giro não cai numa amostra. */
@@ -40,6 +42,7 @@ export function fatiasDaPeca(
   n: number,
 ): FaixaContorno[] {
   const gerado = contornos.get(peca.id);
+  material = peca.material ?? material; // claude---(material-peca)
   if (!gerado) {
     return contornoDeCilindros([{ raio: peca.geo.raioMax, y0: peca.geo.yMin + dy, y1: peca.geo.yMax + dy, material }], n);
   }
