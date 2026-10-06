@@ -5,10 +5,10 @@
 //    coeficientes do estádio para o material do bey no ponto (Arena.contato).
 // E o arrasto do ar no giro. A força normal sai do impulso (N = jn/dt); nunca é m·g.
 
-import { len, scale } from '../core/vec3.ts';
+import { len, scale, dot, sub, addScaled } from '../core/vec3.ts'; // claude---(f6-baixos)
 import type { Chao } from './chao.ts';
 import type { Corpo } from './corpo.ts';
-import { omega } from './corpo.ts';
+import { omega, eixo } from './corpo.ts'; // claude---(f6-baixos)
 import type { ContatoRoda } from './contato-roda-chao.ts';
 import type { ContatoImpulso } from './impulsos.ts';
 import type { ParContato } from './materiais.ts';
@@ -44,5 +44,11 @@ export function aplicarArrasto(c: Corpo, dt: number): void {
   const w = len(omega(c));
   if (k === 0 || w === 0) return;
   const f = 1 - (dt * k * Math.sqrt(w)) / c.spec.I3; // M/(I3·ω) = c·√ω/I3; √ em vez de pow: determinismo
+  if (c.spec.arSoNoEixo) { // claude---(f6-baixos) só a parte de L ao longo do eixo (o giro) decai; a transversal fica como está
+    const u = eixo(c);
+    const axial = dot(c.L, u);
+    c.L = addScaled(sub(c.L, scale(u, axial)), u, axial * Math.max(0, f));
+    return;
+  }
   c.L = scale(c.L, Math.max(0, f));
 }

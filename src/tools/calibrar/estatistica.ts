@@ -45,3 +45,20 @@ export function sementesPara(xs: readonly number[], candidatos: readonly number[
   for (const n of candidatos) if (chanceMedianaEstavel(xs, n, tol) >= confianca) return n;
   return null;
 }
+
+// claude---(calibrador-centro)
+export interface IntervaloMediana { readonly baixo: number; readonly alto: number; readonly n: number }
+
+/**
+ * Intervalo de confiança da mediana (padrão 95%) por bootstrap percentil: `rodadas` reamostras com reposição, PRNG
+ * semeado (mesmo resultado em toda máquina; nada de Math.random). Com menos de 2 valores não há o que reamostrar: null.
+ */
+export function icMediana(xs: readonly number[], nivel = 0.95, rodadas = 2000, semente = 1): IntervaloMediana | null {
+  if (xs.length < 2) return null;
+  const prng = criarPrng(semente), medianas: number[] = [], amostra = new Array<number>(xs.length);
+  for (let r = 0; r < rodadas; r++) {
+    for (let i = 0; i < xs.length; i++) amostra[i] = xs[Math.floor(proximo(prng) * xs.length)]!;
+    medianas.push(mediana(amostra));
+  }
+  return { baixo: quantil(medianas, (1 - nivel) / 2), alto: quantil(medianas, 1 - (1 - nivel) / 2), n: xs.length };
+}

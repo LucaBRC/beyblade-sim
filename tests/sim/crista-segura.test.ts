@@ -35,17 +35,17 @@ function atravessar(vx: number): Corpo {
 }
 
 describe('crista que segura (fisica.cristaSegura)', () => {
-  it('devagar e reto para fora (v < vPassa): volta da crista com a mesma rapidez (reflete)', () => {
+  it('devagar e reto para fora (v < vPassa): a radial é zerada, o bey para antes do pico', () => { // claude---(crista-radial)
     const c = atravessar(0.45);
-    expect(c.v.x).toBeCloseTo(-0.45, 12);
+    expect(c.v.x).toBe(0);
     expect(c.p.x).toBeLessThan(0.125);
   });
 
-  it('devagar e de lado: a crista desvia para a tangente sem tirar rapidez, e o bey não passa do pico', () => {
-    const c = corpo(0.1225, 0.4, 0.8), v0 = Math.hypot(0.4, 0.8);
+  it('devagar e de lado: a crista tira só a radial, a tangencial fica igual e o bey não passa do pico', () => { // claude---(crista-radial)
+    const c = corpo(0.1225, 0.4, 0.8);
     for (let i = 0; i < 400; i++) {
       segurarNaCrista([c], CRISTA, new Map(), DT);
-      expect(Math.hypot(c.v.x, c.v.z)).toBeCloseTo(v0, 12);
+      expect(c.v.x).toBeLessThanOrEqual(0);
       c.p = { x: c.p.x + c.v.x * DT, y: 0, z: c.p.z + c.v.z * DT };
       expect(Math.hypot(c.p.x, c.p.z)).toBeLessThan(0.125);
     }
@@ -62,14 +62,28 @@ describe('crista que segura (fisica.cristaSegura)', () => {
     expect([dentro.v.x, antes.v.x, depois.v.x]).toEqual([-0.3, 0.3, 0.3]);
   });
 
-  it('o que sai da radial entra na tangencial: |v| igual, o giro (L) intocado', () => {
+  it('tira só a radial: a tangencial e o giro (L) intocados, a radial para fora vai a ≤ 0', () => { // claude---(crista-radial)
     const c = corpo(0.124, 0.3, 1.1);
     c.L = { x: 0, y: 7, z: 0 };
     segurarNaCrista([c], CRISTA, new Map(), DT);
-    expect(c.v.x).toBeLessThan(0.3);
-    expect(c.v.z).toBeGreaterThan(1.1);
-    expect(Math.hypot(c.v.x, c.v.z)).toBeCloseTo(Math.hypot(0.3, 1.1), 12);
+    expect(c.v.x).toBeLessThanOrEqual(0);
+    expect(c.v.z).toBeCloseTo(1.1, 12); // nesta posição (sobre o eixo x) a tangente é z
     expect(c.L).toEqual({ x: 0, y: 7, z: 0 });
+  });
+
+  it('o momento angular orbital (r × v) não sobe e a energia de translação não sobe (revisão total F5)', () => { // claude---(crista-radial)
+    const casos: Array<[number, number, number, number]> = [[0.124, 0.3, 1.1, 0], [0.1235, 0.2, 0.15, 0.01], [0.1225, 0.45, -0.7, 0]];
+    for (const [x, vx, vz, z] of casos) {
+      const c = corpo(x, vx, vz);
+      c.p = { x, y: 0, z };
+      const Lz = () => c.p.z * c.v.x - c.p.x * c.v.z, E = () => c.v.x * c.v.x + c.v.z * c.v.z;
+      const L0 = Lz(), E0 = E();
+      segurarNaCrista([c], CRISTA, new Map(), DT);
+      expect(Math.abs(Lz())).toBeLessThanOrEqual(Math.abs(L0) * (1 + 1e-12));
+      expect(E()).toBeLessThanOrEqual(E0);
+      const d = Math.hypot(c.p.x, c.p.z);
+      expect(c.v.x * (c.p.x / d) + c.v.z * (c.p.z / d)).toBeLessThanOrEqual(0);
+    }
   });
 
   it('quem corre colado na crista a 1,3 m/s não deriva para fora (a parede dá a curva)', () => {
@@ -94,7 +108,8 @@ describe('crista que segura (fisica.cristaSegura)', () => {
     const dados = await carregarDadosNode();
     expect(compilarArena('bb10', dados).cristaSegura).toBeUndefined();
     const ligada = { ...dados, tuning: { ...dados.tuning, 'fisica.cristaSegura': 1, 'fisica.cristaSeguraVelocidade': 0.6 } };
-    const c = compilarArena('bb10', ligada).cristaSegura!;
+    expect(compilarArena('bb10', ligada).cristaSegura).toBeUndefined(); // claude---(hash-mesa-fila) com o tuning ligado, sem pedir (bancada, calibração), nada
+    const c = compilarArena('bb10', ligada, { cristaSegura: true }).cristaSegura!;
     expect(c.raio).toBeCloseTo(0.125, 12);
     expect(c.largura).toBeCloseTo(dados.tuning['estadios.bb10.crista.flancoDentro']!, 12);
     expect(c.vPassa).toBe(0.6);

@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **770** parâmetros (beys 429, materiais 30, estadio 117, fisica 17, regras 3, vfx 9, arcade 165).
+Total: **772** parâmetros (beys 429, materiais 30, estadio 117, fisica 19, regras 3, vfx 9, arcade 165).
 
 ## Beys e peças
 
@@ -611,6 +611,7 @@ Coeficientes globais (`data/fisica.ts`).
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
 | `fisica.arFormato` | 1 | – | — | [1, 8] | design: multiplicador de formato sobre o disco liso (limite inferior) | `data/fisica.ts` | sim, com tuning |
+| `fisica.arSoNoEixo` | 0 | 0/1 | — | [0, 1] | design: arrasto do ar só na componente axial de L (contato-chao.ts, aplicarArrasto) | `data/fisica.ts` | sim, com tuning |
 | `fisica.choqueFechamentoGeometrico` | 0 | 0/1 | — | [0, 1] | design: a folga do choque bey × bey fecha pela geometria dos dois contornos girados, não pela velocidade de um ponto no ar | `data/fisica.ts` | sim, com tuning |
 | `fisica.choqueNormalLimitada` | 0.5 | 0/1 | — | [0, 1] | design: limite do ângulo da normal do choque bey × bey (normal-contato.ts) | `data/fisica.ts` | sim |
 | `fisica.choqueNormalPorForca` | 0.5 | 0/1 | — | [0, 1] | design: normal limitada pela força da pancada: toque leve quase radial, golpe forte com o flanco (smash) | `data/fisica.ts` | sim |
@@ -625,6 +626,7 @@ Coeficientes globais (`data/fisica.ts`).
 | `fisica.mesa.largura` | 1.2 | m | 1200 mm [1000–1400] | [1, 1.4] | design: mesa em volta do estádio (decisão do dono, 03-10-2026) | `data/fisica.ts` | sim |
 | `fisica.mesa.profundidade` | 0.8 | m | 800 mm [600–1000] | [0.6, 1] | design: mesa em volta do estádio (decisão do dono, 03-10-2026) | `data/fisica.ts` | sim |
 | `fisica.mesa.queda` | 0.75 | m | 750 mm [700–800] | [0.7, 0.8] | design: altura de mesa comum | `data/fisica.ts` | sim |
+| `fisica.normalGradienteExato` | 0 | 0/1 | — | [0, 1] | design: normal do chão de grade = gradiente exato da altura bilinear (src/sim/chao-grade.ts) | `data/fisica.ts` | sim, com tuning |
 | `fisica.paradoSegue` | 0.5 | 0/1 | — | [0, 1] | design: o bey parado (sem giro ou tombado) segue simulado e desliza até assentar (pedido do dono, 05-10-2026) | `data/fisica.ts` | sim |
 | `fisica.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: plástico e borracha contra a tigela | `data/fisica.ts` | sim |
 
@@ -828,7 +830,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (306).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (308).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -949,6 +951,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `estadios.lab-padrao.perfil.raioDisco` | 0.08 | m | 80 mm [60–100] | [0.06, 0.1] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.raioPiso` | 0.3 | m | 300 mm [280–320] | [0.28, 0.32] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
 | `fisica.arFormato` | 1 | – | — | [1, 8] | design: multiplicador de formato sobre o disco liso (limite inferior) | `data/fisica.ts` | sim, com tuning |
+| `fisica.arSoNoEixo` | 0 | 0/1 | — | [0, 1] | design: arrasto do ar só na componente axial de L (contato-chao.ts, aplicarArrasto) | `data/fisica.ts` | sim, com tuning |
 | `fisica.choqueFechamentoGeometrico` | 0 | 0/1 | — | [0, 1] | design: a folga do choque bey × bey fecha pela geometria dos dois contornos girados, não pela velocidade de um ponto no ar | `data/fisica.ts` | sim, com tuning |
 | `fisica.choqueNormalLimitada` | 0.5 | 0/1 | — | [0, 1] | design: limite do ângulo da normal do choque bey × bey (normal-contato.ts) | `data/fisica.ts` | sim |
 | `fisica.choqueNormalPorForca` | 0.5 | 0/1 | — | [0, 1] | design: normal limitada pela força da pancada: toque leve quase radial, golpe forte com o flanco (smash) | `data/fisica.ts` | sim |
@@ -963,6 +966,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `fisica.mesa.largura` | 1.2 | m | 1200 mm [1000–1400] | [1, 1.4] | design: mesa em volta do estádio (decisão do dono, 03-10-2026) | `data/fisica.ts` | sim |
 | `fisica.mesa.profundidade` | 0.8 | m | 800 mm [600–1000] | [0.6, 1] | design: mesa em volta do estádio (decisão do dono, 03-10-2026) | `data/fisica.ts` | sim |
 | `fisica.mesa.queda` | 0.75 | m | 750 mm [700–800] | [0.7, 0.8] | design: altura de mesa comum | `data/fisica.ts` | sim |
+| `fisica.normalGradienteExato` | 0 | 0/1 | — | [0, 1] | design: normal do chão de grade = gradiente exato da altura bilinear (src/sim/chao-grade.ts) | `data/fisica.ts` | sim, com tuning |
 | `fisica.paradoSegue` | 0.5 | 0/1 | — | [0, 1] | design: o bey parado (sem giro ou tombado) segue simulado e desliza até assentar (pedido do dono, 05-10-2026) | `data/fisica.ts` | sim |
 | `vfx.deslizamentoMinimoMs` | 0.154 | m/s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `vfx.forcaEstadio.forte` | 1.561 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |

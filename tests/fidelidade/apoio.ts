@@ -21,7 +21,7 @@ export const sementes = (n: number, de = 1): number[] => Array.from({ length: n 
 const CARIMBO = rotulo(carimbar());
 
 /** Grava a medida em .fidelidade/relatorio.txt e na saída (o vitest esconde o console). */
-export function registrar(comportamento: number, texto: string): void {
+export function registrar(comportamento: number | string, texto: string): void { // claude---(fidelidade-honesta) "10a" e "10b": o 10 tem um teste solo e um de duelo
   const linha = `${CARIMBO} [${comportamento}] ${texto}\n`; // claude---(infra-agentes) cada linha diz de que commit veio
   mkdirSync('.fidelidade', { recursive: true });
   appendFileSync('.fidelidade/relatorio.txt', linha);

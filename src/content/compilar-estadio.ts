@@ -18,6 +18,8 @@ export interface EstadioCompilado {
   alturas: Float64Array;
   /** claude---(crista-normal) a crista em m, JÁ SOMADA em `alturas`; o chão tira dos nós e soma a analítica na consulta */
   ressalto?: Ressalto;
+  /** claude---(f3-normal) fisica.normalGradienteExato ligado: o chão usa o gradiente exato da bilinear como normal */
+  normalExata?: true;
 }
 
 export function compilarEstadio(id: string, dados: Dados): EstadioCompilado {
@@ -61,6 +63,7 @@ export function compilarEstadio(id: string, dados: Dados): EstadioCompilado {
   aplicarSoleira(alturas, id, estadio, grade, dados.tuning, kh); // claude---(soleira-ajuste) (valor − assada) × perfil; com o assado, nada
   return {
     n: grade.n, passo: grade.passoMm * k, origem: grade.origemMm * k, alturas,
+    ...(dados.fisica?.normalGradienteExato && resolver(dados.fisica.normalGradienteExato, 'fisica.normalGradienteExato', dados.tuning) > 0.5 ? { normalExata: true as const } : {}), // claude---(f3-normal)
     ...(crista ? { ressalto: { raio: crista.raio * k, altura: crista.altura * kh, flancoDentro: crista.flancoDentro * k, flancoFora: crista.flancoFora * k } } : {}), // claude---(crista-normal)
   };
 }

@@ -30,7 +30,7 @@ import { TelaLancamento } from './lancamento/tela-lancamento.ts'; // claude---(t
 import { AjusteDoDono } from './selecao/ajuste.ts'; // claude---(painel-j)
 import { CanalArcade, type GolpesLigados } from './canal-arcade.ts'; // claude---(janela-arcade) claude---(painel-b)
 import { ModosDaBatalha } from './modos-visao.ts'; // claude---(sistema-4d) K / Shift+K ciclam o modo (4D, dual-spin) do vermelho / azul
-import { InterfaceBatalha } from './interface-batalha.ts';
+import { InterfaceBatalha } from './interface-batalha.ts'; import { instalarSalvarRodada } from './salvar-rodada.ts'; // claude---(replay-tela) F9 salva a rodada
 import { MetalTela } from './vfx/direcoes/metal-tela.ts'; // claude---(vfx-astra)
 import { Impacto } from './impacto/impacto.ts'; // claude---(impacto-arena) o look padrão: câmera viva (O), soco, tremor, ondas, luzes, fim // claude---(selecao-hud) seleção (S), transição, HUD novo e texto técnico (H)
 const CORES = [0xe0504a, 0x5a8dee] as const;
@@ -104,7 +104,7 @@ const canal = new CanalArcade({ painel, ids, indices, lancar, semente: () => sem
 const irParaEstadio = (id: string): void => { modoEstadio = id; remontarEstadio(dadosAtuais); enquadrar(); mostrarPainelLab(); };
 const ui = new InterfaceBatalha({ get dados() { return dadosAtuais; } /* claude---(atributos-v3) */, ids, indices, modos: modos4d, limiares: limiaresDe(dados.vfx), hudTexto: hud, estadioAtual: () => modoEstadio, rotuloEstadio: () => estadio.rotulo,
   segura: (): boolean => !impacto.fimLiberado, /* claude---(fim-epico) */ metal: () => ({ ativo: metal.ativo, tick: vfx.nucleo.tickRender, vencedor: metal.vencedorLiberado, estado: vfx.ponte.motor.golpesMetal.estado }), /* claude---(vfx-astra) */ irParaEstadio, lancar, replay: () => sessao !== null, digitando: (e) => painel.digitando(e), preset: () => canal.rotulo(), ajuste: ajustes, lookAtual: () => vfx.lookAtual().nome, oficinaLigada: () => (painel.valorDe('arcade.oficina.ligado') ?? 0) >= 0.5, serieLigada: () => (painel.valorDe('arcade.partida.serie') ?? 0) >= 0.5 /* claude---(batalha-serie-relogio) */ }, busca); // claude---(vfx-gemini-a) claude---(oficina-tela) o toggle da Oficina // claude---(selecao-hud) claude---(preset-realista) o preset no HUD
-const tela = new TelaLancamento({ digitando: (e) => painel.digitando(e), bloqueado: () => ui.bloqueia, pausado: () => pausado }); // claude---(tela-lancamento) só com arcade.lancador.ligado
+const tela = new TelaLancamento({ digitando: (e) => painel.digitando(e), bloqueado: () => ui.bloqueia, pausado: () => pausado }); instalarSalvarRodada({ rodada: () => (sessao ? undefined : rodada), digitando: (e) => painel.digitando(e) }); // claude---(replay-tela) F9 salva a rodada // claude---(tela-lancamento) só com arcade.lancador.ligado
 function lancar(repetir = false): void {
   if (sessao) { rodada = sessao.nova(); ctx = sessao.ctx; } // claude---(replay-visao) o replay recomeça do zero, com os dados de data/
   else {

@@ -14,7 +14,7 @@ import type { Fato } from '../../sim/comandos.ts';
 import type { Saida, Tarefa } from './tarefa.ts';
 
 /** tempoSolo: mediana das sementes, s · autoKO: fração das sementes em que o bey se eliminou sozinho, 0 a 1 */
-export interface Medidas { tempoSolo: number; autoKO: number; fins: string[] }
+export interface Medidas { tempoSolo: number; autoKO: number; fins: string[]; tempos: number[] /* claude---(calibrador-centro) o tempo de cada semente, s: dá o IC */ }
 
 /**
  * claude---(calibrar-pontas) Giro acima do qual "tombou" é eliminação, rad/s: 4 × o GIRO_MINIMO do sim (5 rad/s, abaixo
@@ -36,13 +36,14 @@ export function criarMedidor(
 ) {
   const cache = new Map<string, Promise<Medidas>>();
 
-  function medir(bey: string, tuning: Tuning): Promise<Medidas> {
-    const k = bey + JSON.stringify(chaves.filter((c) => move(c, bey)).map((c) => tuning[c]));
+  function medir(bey: string, tuning: Tuning, sementes: readonly number[] = SEMENTES): Promise<Medidas> { // claude---(calibrador-centro) a 2ª amostra usa outras sementes
+    const k = bey + JSON.stringify(chaves.filter((c) => move(c, bey)).map((c) => tuning[c])) + sementes.join(',');
     const pronto = cache.get(k);
     if (pronto) return pronto;
-    const tarefas = SEMENTES.map((semente): Tarefa => ({ bey, semente, tuning, tetoSegundos }));
+    const tarefas = sementes.map((semente): Tarefa => ({ bey, semente, tuning, tetoSegundos }));
     const p = exec.executar(tarefas).then((fins): Medidas => ({
       tempoSolo: mediana(fins.map((f) => f.ticks * DT)), // claude---(calibrar-pontas)
+      tempos: fins.map((f) => f.ticks * DT), // claude---(calibrador-centro)
       autoKO: fins.filter((f) => autoKO(f.fim, f.giroFinal)).length / fins.length, // claude---(calibrar-pontas)
       fins: fins.map((f) => `${f.fim ? (f.fim.tipo === 'parou' ? f.fim.motivo : f.fim.tipo) : 'teto'} ${(f.ticks * DT).toFixed(0)}s`),
     }));
