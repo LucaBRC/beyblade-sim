@@ -11,6 +11,7 @@ import { manifestoDoBey, idsDosBeys } from '../../pipeline/manifesto-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { pilhaDoBey } from '../../src/content/pilha-bey.ts'; // claude---(pilha-assento)
 import { BEYS_DUMP_SOLTAS } from './massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
+import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const temAcervo = existsSync(ACERVO);
@@ -29,7 +30,7 @@ describe('scripts dos modelos', () => {
 
 describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
   // claude---(pilha-assento) a altura esperada é a da pilha do content (pilhaDoBey), a mesma que compilarBey usa
-  it('as 5 peças (4 no fundo 4D), na ordem e na altura de compilar-bey.ts, para os 59 beys', async () => { // claude---(juntar-6) claude---(leva-dump-combos) // claude---(integra-modelos) claude---(integra-stl) 24 // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
+  it('as 5 peças (4 no fundo 4D), na ordem e na altura de compilar-bey.ts, para os 66 beys', async () => { // claude---(juntar-6) claude---(leva-dump-combos) // claude---(integra-modelos) claude---(integra-stl) 24 // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
     const dados = await carregarDadosNode();
     const ids = idsDosBeys();
     expect([...ids].sort()).toEqual([...BEYS_DUMP_SOLTAS, // claude---(leva-dump-soltas)
@@ -43,7 +44,7 @@ describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
       'sol-blaze-v145as', 'spiral-lyre-ed145mf', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
       'storm-pegasus-105rf-v2', 'thermal-lacerta-wa130hf', 'twisted-tempo-145wd', 'variares-d-d', 'vulcan-horuseus-145d',
       'wing-pegasis-90wf',
-    ].concat(['nightmare-rex-sw145sd', 'poison-serpent-sw145sd', 'cyclone-herculeo-105f', 'hell-beelzeb-125xf']).sort()); // claude---(leva-rex-serpent) +2 beys; claude---(juntar-6) +Cyclone Herculeo 105F; claude---(leva-evolution-ds) +Hell Beelzeb 125XF
+    ].concat(['nightmare-rex-sw145sd', 'poison-serpent-sw145sd', 'cyclone-herculeo-105f', 'hell-beelzeb-125xf'].concat(IDS_V2B)).sort()); // claude---(leva-rex-serpent) +2 beys; claude---(juntar-6) +Cyclone Herculeo 105F; claude---(leva-evolution-ds) +Hell Beelzeb 125XF
     for (const id of ids) {
       const bey = dados.beys.get(id)!;
       const g = (tipo: 'tips' | 'tracks' | 'metalWheels' | 'clearWheels' | 'faces', pid: string) => {

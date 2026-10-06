@@ -28,6 +28,13 @@ export const NATIVAS: Readonly<Record<string, string>> = {
   'face:ionis': 'forbidden-ionis-ed145fb', 'clearWheel:ionis': 'forbidden-ionis-ed145fb', 'metalWheel:forbidden': 'forbidden-ionis-ed145fb',
   'metalWheel:divine': 'divine-crown-tr145d', 'metalWheel:hades': 'hades-kerbecs-bd145ds', 'metalWheel:ray': 'ray-unicorno-d125cs',
   'track:125': 'death-quetzalcoatl-125rdf', 'track:130': 'fang-leone-130w2d', 'tip:rsf': 'ray-gil-100rsf', 'tip:w2d': 'fang-leone-130w2d',
+  // claude---(juntar-6) as 7 versões v2 da leva 8b repetem as peças da v1 (só o glb pintado muda): o nativo é a v1
+  'face:byxis': 'flame-byxis-230wd', 'face:eagle': 'earth-eagle-145wd', 'face:fireblaze': 'burn-fireblaze-135ms', 'face:kronos': 'scythe-kronos-t125eds',
+  'face:lyre': 'spiral-lyre-ed145mf', 'face:sagittario': 'flame-sagittario-c145s', 'clearWheel:byxis': 'flame-byxis-230wd', 'clearWheel:eagle': 'earth-eagle-145wd',
+  'clearWheel:fireblaze': 'burn-fireblaze-135ms', 'clearWheel:kronos': 'scythe-kronos-t125eds', 'clearWheel:lyre': 'spiral-lyre-ed145mf',
+  'clearWheel:sagittario': 'flame-sagittario-c145s', 'metalWheel:burn': 'burn-fireblaze-135ms', 'metalWheel:earth': 'earth-eagle-145wd',
+  'metalWheel:scythe': 'scythe-kronos-t125eds', 'metalWheel:spiral': 'spiral-lyre-ed145mf', 'track:135': 'burn-fireblaze-135ms', 'track:c145': 'flame-sagittario-c145s',
+  'tip:eds': 'scythe-kronos-t125eds', 'tip:mf': 'spiral-lyre-ed145mf', 'tip:ms': 'burn-fireblaze-135ms', 'tip:s': 'flame-sagittario-c145s',
 };
 
 /**

@@ -7,10 +7,11 @@ import { fileURLToPath } from 'node:url';
 import type { Dados } from '../../src/content/carregar.ts';
 import { atributosEfetivos } from '../../src/content/atributos-rodada.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
-import { hRPelaFolga, montarCombo } from '../../src/content/oficina-combo.ts';
+import { hRPelaFolga, montarBey, montarCombo } from '../../src/content/oficina-combo.ts'; // claude---(leva-v2-b) montarBey
 import { beysDaRoda, rodasDe4D } from '../../src/content/oficina-encaixe.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { BEYS_DUMP_SOLTAS } from '../pipeline/massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
+import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 let dados: Dados;
@@ -20,15 +21,32 @@ beforeAll(async () => {
 });
 
 describe('oficina: os beys de fábrica remontados pelas peças', () => {
-  it('são 59 e as peças de cada um são únicas (o combo achava o bey certo)', () => {
-    expect(dados.beys.size).toBe(53 + BEYS_DUMP_SOLTAS.length); // claude---(juntar-6) 52 + Hell Beelzeb 125XF (leva-evolution-ds) + a leva dump-soltas
+  // claude---(leva-v2-b) PROVISÓRIO (juntar-6: contagens da v2 somadas às das outras levas). As 7 versões v2 da leva 8b repetem as peças e o hR da v1 (só o glb pintado muda): `montarBey` acha o bey de fábrica idêntico
+  // pelo Map, onde a v2 vem antes da v1 ('-' antes de '.' no nome do arquivo), e devolve o id e o nome da v2 para o combo da v1 (`beysDaRoda`, ordenado por id, põe a v1
+  // primeiro). Com `igual` na ordem de id (uma linha em src/content/oficina-combo.ts, fora da leva), `unicos` volta a ser `semV2` e as 46 v1 voltam ao teste.
+  const v2 = (b: { id: string }) => IDS_V2B.includes(b.id), gemeo = (b: { id: string }) => v2(b) || IDS_V2B.includes(`${b.id}-v2`);
+  const semV2 = () => [...dados.beys.values()].filter((b) => !v2(b)), unicos = () => [...dados.beys.values()].filter((b) => !gemeo(b));
+  it('são 59 combos de peças distintos (+ as 7 v2 da leva 8b, que repetem os da v1)', () => {
+    expect(dados.beys.size).toBe(53 + BEYS_DUMP_SOLTAS.length + IDS_V2B.length); // claude---(juntar-6) 59 + 7 v2
     const chaves = new Set([...dados.beys.values()].map((b) => JSON.stringify(b.pecas)));
     expect(chaves.size).toBe(53 + BEYS_DUMP_SOLTAS.length); // claude---(juntar-6)
+    expect(new Set(semV2().map((b) => JSON.stringify(b.pecas))).size).toBe(53 + BEYS_DUMP_SOLTAS.length);
+  });
+
+  it('cada v2 da leva 8b tem as peças e o sentido de uma v1, e o combo dessas peças monta (acha a v1 ou a v2)', () => { // claude---(leva-v2-b)
+    for (const id of IDS_V2B) {
+      const dois = dados.beys.get(id)!, um = dados.beys.get(id.slice(0, -3))!;
+      expect(um, id).toBeDefined();
+      expect(dois.pecas, id).toEqual(um.pecas);
+      expect(dois.sentido, id).toBe(um.sentido);
+      expect(montarCombo(dados, dois.pecas).ok, id).toBe(true);
+      expect([um.id, dois.id], id).toContain((montarBey(dados, dois.pecas) as { bey: { id: string } }).bey.id);
+    }
   });
 
   it('spec e atributos idênticos, bit a bit, em todo modo de todo bey', () => {
     let casos = 0;
-    for (const bey of dados.beys.values()) {
+    for (const bey of unicos()) {
       for (const modo of bey.modos?.map((m) => m.id) ?? [undefined]) {
         const r = montarCombo(dados, bey.pecas, modo === undefined ? {} : { modo });
         expect(r.ok, `${bey.id} ${modo}: ${r.ok ? '' : r.erros.join('; ')}`).toBe(true);
@@ -44,7 +62,7 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
   });
 
   it('com outro id e sem ser o bey de fábrica, o hR e os modos vêm do doador e a spec só muda no id e no nome', () => {
-    for (const bey of dados.beys.values()) {
+    for (const bey of unicos()) { // claude---(leva-v2-b)
       const r = montarCombo(dados, bey.pecas, { id: 'outro', nome: 'Outro' });
       expect(r.ok, bey.id).toBe(true);
       if (!r.ok) continue;
@@ -58,9 +76,9 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
     }
   });
 
-  it('o hR estimado pela folga ponta × track erra, nos 48 beys com track (fora a leva dump-soltas), uma mediana < 0,6 mm e no máximo 3,5 mm', () => {
-    // claude---(leva-dump-soltas) fora os 6 beys da leva: o hR deles vem deste mesmo estimador (circular), não de um STL
-    const erros = [...dados.beys.values()].filter((b) => b.pecas.track !== undefined && !BEYS_DUMP_SOLTAS.includes(b.id))
+  it('o hR estimado pela folga ponta × track erra, nos 48 beys com track (fora a leva dump-soltas e as v2), uma mediana < 0,6 mm e no máximo 3,5 mm', () => {
+    // claude---(leva-dump-soltas) fora os 6 beys da leva: o hR deles vem deste mesmo estimador (circular), não de um STL; claude---(leva-v2-b) fora as v2 (repetem a v1)
+    const erros = semV2().filter((b) => b.pecas.track !== undefined && !BEYS_DUMP_SOLTAS.includes(b.id))
       .map((b) => Math.abs(hRPelaFolga(dados, b.pecas) - compilarBey(b.id, dados).roda.alturaBase) * 1000).sort((a, b) => a - b);
     expect(erros.length).toBe(48); // claude---(juntar-6) dump-combos (+3 com track), Rex/Serpent (+2), Herculeo 105F (+1) e Hell Beelzeb 125XF (+1; erro de 2,2 mm, ver o bey): a mediana é o índice n/2
     expect(erros[24]!).toBeLessThan(0.6);
