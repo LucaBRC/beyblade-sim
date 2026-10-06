@@ -11,6 +11,7 @@ import { CanalArcade } from '../../src/tools/visao/canal-arcade.ts';
 import type { PainelDoCanal } from '../../src/tools/visao/canal-arcade.ts';
 
 const dados = await carregarDadosNode();
+const catalogo = listarParametros(dados); // claude---(testes-camadas) o catálogo uma vez por arquivo (compilar os beys custa ~3 s)
 const CHAVE = 'arcade.oficina.ligado';
 
 describe('toggle da Oficina', () => {
@@ -30,7 +31,7 @@ describe('toggle da Oficina', () => {
     };
     const enviadas: unknown[] = [];
     const c = new CanalArcade({ painel, ids: [...dados.beys.keys()].sort(), indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => false },
-      dados, { postMessage: (m) => enviadas.push(m), onmessage: null }, null);
+      dados, { postMessage: (m) => enviadas.push(m), onmessage: null }, null, catalogo);
     for (const preset of ['pura', 'realista'] as const) {
       noF1.clear();
       await c.tratar(P.preset(preset));

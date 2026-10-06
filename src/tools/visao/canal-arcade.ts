@@ -9,6 +9,7 @@ import type { Dados } from '../../content/carregar.ts';
 import { ARCADE_NEUTRO } from '../../content/compilar-arcade.ts';
 import type { ArcadeDaBatalha } from '../../content/compilar-arcade.ts';
 import { listarParametros } from '../../content/parametros.ts';
+import type { Parametro } from '../../content/parametros.ts'; // claude---(testes-camadas)
 import { arcadeDoPreset } from '../../content/presets-arcade.ts'; // claude---(preset-realista)
 import { salvarCustom } from './custom-guardado.ts'; // claude---(realista-custom)
 import { PerfilDoPreset } from './perfil-canal.ts'; // claude---(configs-livres)
@@ -40,7 +41,7 @@ export class CanalArcade {
 
   constructor(
     b: LigacaoBatalha, dados: Dados, canal: CanalMinimo = new BroadcastChannel(CANAL_ARCADE) as unknown as CanalMinimo,
-    guarda: Guarda | null = guardaDoNavegador()
+    guarda: Guarda | null = guardaDoNavegador(), catalogo: readonly Parametro[] = listarParametros(dados) // claude---(testes-camadas) testes: catálogo pronto
   ) {
     this.b = b;
     this.janela = new GolpesDaJanela(b); // claude---(a1-colunas)
@@ -48,7 +49,7 @@ export class CanalArcade {
     this.dados = dados; // claude---(preset-realista) o Realista não lê o F1: toda chave que o compilarArcade lê vem do preset ou é de grupo desligado
     this.guarda = guarda;
     this.preset = lerPreset(guarda);
-    const botoes = botoesArcade(listarParametros(dados));
+    const botoes = botoesArcade(catalogo);
     this.chaves = botoes.map((s) => s.chave);
     this.sliders = new Map(botoes.map((s) => [s.chave, s]));
     this.perfil = new PerfilDoPreset({ // claude---(configs-livres) o perfil do preset em que abriu: o que ele guardou

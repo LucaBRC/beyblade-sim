@@ -9,6 +9,7 @@ import { GRUPOS_OPCIONAIS } from '../../src/content/arcade.ts';
 import { ARCADE_NEUTRO } from '../../src/content/compilar-arcade.ts';
 import { arcadeDoPreset } from '../../src/content/presets-arcade.ts';
 import { numerosArcade } from '../../src/regras/arcade.ts';
+import { listarParametros } from '../../src/content/parametros.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import * as P from '../../src/tools/painel-arcade/protocolo.ts';
 import type { Mensagem } from '../../src/tools/painel-arcade/protocolo.ts';
@@ -20,6 +21,7 @@ import { CHAVE_PRESET } from '../../src/tools/visao/preset-guardado.ts';
 import type { Guarda } from '../../src/tools/visao/preset-guardado.ts';
 
 const dados = await carregarDadosNode();
+const catalogo = listarParametros(dados); // claude---(testes-camadas) o catálogo uma vez por arquivo (compilar os beys custa ~3 s)
 const ids = [...dados.beys.keys()].sort();
 const git = (arquivo: string): string => execSync(`git show f80447b:${arquivo}`, { encoding: 'utf8', cwd: fileURLToPath(new URL('../..', import.meta.url)) });
 const realista = dados.presetsArcade.get('realista')!;
@@ -76,7 +78,7 @@ function montar(guarda: Guarda | null, replay = false) {
   const painel: PainelDoCanal = { mudar: () => true, valorDe: () => 1, alterada: () => false, salvar: async () => '', digitando: () => false };
   const enviadas: Mensagem[] = [];
   const canal = { postMessage: (m: unknown) => { enviadas.push(P.lerMensagem(m)!); }, onmessage: null as ((e: { data: unknown }) => void) | null };
-  const c = new CanalArcade({ painel, ids, indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => replay }, dados, canal, guarda);
+  const c = new CanalArcade({ painel, ids, indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => replay }, dados, canal, guarda, catalogo);
   return { c, enviadas };
 }
 const memoria = (inicial?: string): Guarda & { mapa: Map<string, string> } => {

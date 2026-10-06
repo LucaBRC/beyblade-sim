@@ -2,6 +2,7 @@
 // O lado da batalha do canal da janela arcade, com um painel e um canal de mentira (sem DOM, sem BroadcastChannel).
 import { describe, it, expect } from 'vitest';
 import { ARCADE_NEUTRO } from '../../src/content/compilar-arcade.ts';
+import { listarParametros } from '../../src/content/parametros.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import * as P from '../../src/tools/painel-arcade/protocolo.ts';
 import type { Mensagem } from '../../src/tools/painel-arcade/protocolo.ts';
@@ -9,9 +10,10 @@ import { CanalArcade } from '../../src/tools/visao/canal-arcade.ts';
 import type { PainelDoCanal } from '../../src/tools/visao/canal-arcade.ts';
 
 const dados = await carregarDadosNode();
+const catalogo = listarParametros(dados); // claude---(testes-camadas) o catálogo uma vez por arquivo (compilar os beys custa ~3 s)
 const ids = [...dados.beys.keys()].sort();
 
-function montar(replay = false) {
+function montar(replay = false, injetar = true) {
   const valores = new Map<string, number>(); // claude---(consertos-pequenos) o painel de mentira aceita também controles.* numérico
   const salvos: string[][] = [];
   const painel: PainelDoCanal = {
@@ -28,12 +30,22 @@ function montar(replay = false) {
   const canal = { postMessage: (m: unknown) => { enviadas.push(P.lerMensagem(m)!); }, onmessage: null as ((e: { data: unknown }) => void) | null };
   const lancados: boolean[] = [];
   const indices: [number, number] = [0, 1];
-  const c = new CanalArcade({ painel, ids, indices, lancar: (r) => { lancados.push(r); }, semente: () => 77, replay: () => replay }, dados, canal);
+  const ligacao = { painel, ids, indices, lancar: (r: boolean) => { lancados.push(r); }, semente: () => 77, replay: () => replay };
+  const c = new CanalArcade(ligacao, dados, canal, undefined, injetar ? catalogo : undefined);
   const receber = async (m: Mensagem): Promise<void> => { await c.tratar(m); };
   return { c, canal, enviadas, lancados, indices, valores, salvos, receber };
 }
 
 describe('canal da janela arcade, lado da batalha', () => {
+  // claude---(testes-camadas) os testes passam o catálogo já calculado; este é o caso com o construtor padrão real (ele mesmo chama listarParametros)
+  it('o catálogo injetado e o do construtor padrão dão o mesmo estado', async () => {
+    const [com, sem] = [montar(false, true), montar(false, false)];
+    await com.receber(P.pedirEstado());
+    await sem.receber(P.pedirEstado());
+    expect(sem.enviadas.at(-1)).toEqual(com.enviadas.at(-1));
+    expect(Object.keys((com.enviadas.at(-1) as { valores: object }).valores).length).toBeGreaterThan(50);
+  });
+
   it('pedir-estado: responde com o par, a semente e o valor de cada botão da janela', async () => {
     const t = montar();
     await t.receber(P.pedirEstado());

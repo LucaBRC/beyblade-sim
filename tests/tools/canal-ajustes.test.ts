@@ -2,6 +2,7 @@
 // O lado da batalha da janela de ajustes (F2), com painel e canal de mentira; e o protocolo (puro).
 import { describe, expect, it } from 'vitest';
 import type { Dados } from '../../src/content/carregar.ts';
+import { listarParametros } from '../../src/content/parametros.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import * as P from '../../src/tools/ajustes/protocolo.ts';
 import type { Mensagem } from '../../src/tools/ajustes/protocolo.ts';
@@ -9,6 +10,7 @@ import { CanalAjustes } from '../../src/tools/visao/canal-ajustes.ts';
 import type { PainelDoAjustes } from '../../src/tools/visao/canal-ajustes.ts';
 
 const dados = await carregarDadosNode();
+const catalogo = listarParametros(dados); // claude---(testes-camadas) o catálogo uma vez por arquivo (compilar os beys custa ~3 s)
 
 function montar(d: Dados = dados) {
   const valores = new Map<string, number>();
@@ -26,7 +28,7 @@ function montar(d: Dados = dados) {
   const enviadas: Mensagem[] = [];
   const canal = { postMessage: (m: unknown) => { enviadas.push(P.lerMensagem(m)!); }, onmessage: null as ((e: { data: unknown }) => void) | null };
   const teclas: string[] = [];
-  const c = new CanalAjustes(painel, d, () => false, canal, (code) => teclas.push(code));
+  const c = new CanalAjustes(painel, d, () => false, canal, (code) => teclas.push(code), catalogo);
   return { c, enviadas, valores, salvos, teclas, perfil: () => perfil };
 }
 

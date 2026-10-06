@@ -14,7 +14,8 @@ import type { GolpesLigados } from '../../src/tools/controles/controlador.ts';
 
 export const dados = await carregarDadosNode();
 export const ids = [...dados.beys.keys()].sort();
-export const botoes = botoesArcade(listarParametros(dados));
+export const catalogo = listarParametros(dados); // claude---(testes-camadas) uma vez por arquivo: cada montar() recompilava os beys (~3 s, 2×)
+export const botoes = botoesArcade(catalogo);
 export const doArcade = Object.fromEntries(botoes.map((s) => [s.chave, s.valorSi]));
 export const padroes = { arcade: doArcade, realista: { ...doArcade, ...dados.presetsArcade.get('realista')?.tuning }, pura: doArcade };
 export const porChave = (ms: readonly Mensagem[]): Record<string, number> => Object.fromEntries(
@@ -25,7 +26,7 @@ export const porChave = (ms: readonly Mensagem[]): Record<string, number> => Obj
 export function montar(replay = false) {
   // o painel F da batalha: todos explícitos, como o de verdade
   const painelF: { ligados: GolpesLigados } = { ligados: { investida: false, bloqueio: false, desvio: false, cpu: false } };
-  const f1 = new EstadoPainel(listarParametros(dados), dados.tuning);
+  const f1 = new EstadoPainel(catalogo, dados.tuning);
   const painel: PainelDoCanal = {
     mudar: (k, v) => f1.mudar(k, v), valorDe: (k) => f1.valorDe(k), alterada: (k) => f1.alterada(k),
     salvar: async (filtro = () => true) => `salvou ${[...f1.pendentes().keys()].filter(filtro).join(',')}`, digitando: () => false,
@@ -33,7 +34,7 @@ export function montar(replay = false) {
   const enviadas: Mensagem[] = [];
   const canal = { postMessage: (m: unknown) => { enviadas.push(P.lerMensagem(m)!); }, onmessage: null as ((e: { data: unknown }) => void) | null };
   const c = new CanalArcade(
-    { painel, ids, indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => replay, golpes: () => painelF.ligados }, dados, canal, null
+    { painel, ids, indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => replay, golpes: () => painelF.ligados }, dados, canal, null, catalogo
   );
   const ultimo = () => { const e = enviadas.at(-1)!; if (e.tipo !== 'estado') throw new Error('sem estado'); return e; };
   const janela = new EstadoJanela(botoes, padroes);

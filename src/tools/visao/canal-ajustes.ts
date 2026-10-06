@@ -6,6 +6,7 @@
 // Tecla F2: abre a janela (sempre a mesma aba, pelo nome). Relançar, par e física pura passam pelo canal da janela J.
 import type { Dados } from '../../content/carregar.ts';
 import { listarParametros } from '../../content/parametros.ts';
+import type { Parametro } from '../../content/parametros.ts'; // claude---(testes-camadas)
 import { perfilAtivoDe } from '../../content/perfis.ts';
 import { CANAL_AJUSTES, TECLAS, estado, lerMensagem, salvou } from '../ajustes/protocolo.ts';
 import type { Mensagem } from '../ajustes/protocolo.ts';
@@ -32,9 +33,10 @@ export class CanalAjustes {
   private readonly apertar: (code: string) => void;
 
   constructor(painel: PainelDoAjustes, dados: Dados, replay: () => boolean,
-    canal: CanalMinimo = new BroadcastChannel(CANAL_AJUSTES) as unknown as CanalMinimo, apertar: (code: string) => void = apertarNoWindow) {
+    canal: CanalMinimo = new BroadcastChannel(CANAL_AJUSTES) as unknown as CanalMinimo, apertar: (code: string) => void = apertarNoWindow,
+    catalogo: readonly Parametro[] = listarParametros(dados)) { // claude---(testes-camadas) os testes passam o catálogo já calculado
     this.painel = painel; this.replay = replay; this.canal = canal; this.apertar = apertar;
-    this.chaves = new Set(listarParametros(dados).filter((p) => p.calibravel).map((p) => p.chave));
+    this.chaves = new Set(catalogo.filter((p) => p.calibravel).map((p) => p.chave));
     if (dados.perfilAtivo) painel.definirPerfil(dados.perfilAtivo, perfilAtivoDe(dados));
     canal.onmessage = (e) => { const m = lerMensagem(e.data); if (m) void this.tratar(m); };
     if (typeof window === 'undefined') return;
