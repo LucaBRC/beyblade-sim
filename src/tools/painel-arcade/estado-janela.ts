@@ -13,7 +13,10 @@ import type { Mensagem, PresetBatalha } from './protocolo.ts';
 import { aplicaveis, rotuloSensacao, sensacaoAtual } from './sensacoes.ts';
 import type { Sensacao } from './sensacoes.ts';
 
-export type Padroes = Readonly<Record<Exclude<PresetBatalha, 'realista-custom'>, Readonly<Record<string, number>>>> & { readonly 'realista-custom'?: Readonly<Record<string, number>> }; // claude---(realista-custom) o custom parte dos do Realista
+// claude---(realista-custom) o custom parte dos do Realista
+export type Padroes = Readonly<
+  Record<Exclude<PresetBatalha, 'realista-custom'>, Readonly<Record<string, number>>>
+> & { readonly 'realista-custom'?: Readonly<Record<string, number>> };
 const EPS = 1e-9;
 
 export class EstadoJanela {
@@ -32,7 +35,10 @@ export class EstadoJanela {
   constructor(sliders: readonly Slider[], padroes: Padroes) {
     this.sliders = sliders;
     this.porChave = new Map(sliders.map((s) => [s.chave, s]));
-    this.padroesPreset = { arcade: { ...padroes.arcade }, realista: { ...padroes.realista }, 'realista-custom': { ...(padroes['realista-custom'] ?? padroes.realista) }, pura: { ...padroes.pura } };
+    this.padroesPreset = {
+      arcade: { ...padroes.arcade }, realista: { ...padroes.realista }, 'realista-custom': { ...(padroes['realista-custom'] ?? padroes.realista) },
+      pura: { ...padroes.pura }
+    };
     for (const s of sliders) this.valores[s.chave] = s.valorSi;
   }
 
@@ -40,11 +46,24 @@ export class EstadoJanela {
   get padroes(): Readonly<Record<string, number>> { return this.padroesPreset[this.preset]; }
 
   /** chave desligada no preset não conta: o valor dela é só o que o F1 guarda, a rodada não o lê */
-  mudouDoPadrao = (chave: string): boolean => { const p = this.padroes[chave], v = this.valores[chave]; return !this.desligados.has(chave) && p !== undefined && v !== undefined && Math.abs(v - p) > EPS; };
+  mudouDoPadrao = (chave: string): boolean => {
+    const p = this.padroes[chave], v = this.valores[chave]; return !this.desligados.has(chave) && p !== undefined && v !== undefined && Math.abs(v - p) > EPS;
+  };
   controleMudou = (c: Controle): boolean => c.chaves.some(this.mudouDoPadrao);
   travadoDe = (c: Controle): 'total' | 'parcial' | null => travado(c, this.desligados);
-  /** claude---(painel-b) as chaves que a sensação não toca: as do modo desligadas e os interruptores do Em teste que estão desligados (desligado = como era antes) */
-  private semSensacao(): Set<string> { return new Set([...this.desligados, ...EM_TESTE.filter((i) => !ligadoEm(i, this.valores[i.chave])).map((i) => i.chave), ...SENSACAO_SO_SE_LIGADAS.filter((k) => !((this.valores[k] ?? 0) > 0))]); } // claude---(j-ajustes)
+  /**
+   * claude---(painel-b) as chaves que a sensação não toca: as do modo desligadas e os interruptores do Em teste que estão desligados (desligado = como era
+   * antes)
+   */
+  // claude---(j-ajustes)
+  private semSensacao(): Set<string> {
+    return new Set(
+      [
+        ...this.desligados, ...EM_TESTE.filter((i) => !ligadoEm(i, this.valores[i.chave])).map((i) => i.chave),
+        ...SENSACAO_SO_SE_LIGADAS.filter((k) => !((this.valores[k] ?? 0) > 0))
+      ]
+    );
+  }
   sensacao = (): { id: string | null; ajustes: boolean } => sensacaoAtual(this.valores, this.semSensacao(), this.ultima);
   rotulo = (): string => rotuloSensacao(this.sensacao());
 

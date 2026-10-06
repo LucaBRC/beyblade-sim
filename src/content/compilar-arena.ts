@@ -19,7 +19,8 @@ const AMOSTRAS_ANEL = 720;
  * do estádio sem raio fixo. `angulo` é o centro e `largura` a extensão, em rad; ângulo de +x para +z,
  * em [0, 2π). `raioFora` = face de fora da parede medida + a margem do dado (`margemFora`, com a escala).
  */
-/** `opcoes.cristaSegura`: só a batalha pede (regra de jogo); bancada, calibração, fidelidade e replays compilam sem, mesmo com o tuning ligado. */ // claude---(hash-mesa-fila)
+// claude---(hash-mesa-fila)
+/** `opcoes.cristaSegura`: só a batalha pede (regra de jogo); bancada, calibração, fidelidade e replays compilam sem, mesmo com o tuning ligado. */
 export function compilarArena(id: string, dados: Dados, opcoes: { readonly cristaSegura?: boolean } = {}): Arena {
   const grade = compilarEstadio(id, dados);
   const estadio = dados.estadios.get(id)!; // compilarEstadio já garantiu
@@ -56,7 +57,8 @@ export function compilarArena(id: string, dados: Dados, opcoes: { readonly crist
   })) as Record<Material, ParContato>;
   // claude---(estadio-real) margem em mm reais, que cresce com a escala como o resto da grade
   const margem = resolver(estadio.margemFora, `estadios.${id}.margemFora`, dados.tuning) * estadio.escala.si;
-  return { raioFora: parede.externo + margem, saidas, contato, ...cristaSegura(id, dados, opcoes.cristaSegura === true) }; // claude---(calibrar-pontas) claude---(hash-mesa-fila)
+  // claude---(calibrar-pontas) claude---(hash-mesa-fila)
+  return { raioFora: parede.externo + margem, saidas, contato, ...cristaSegura(id, dados, opcoes.cristaSegura === true) };
 }
 
 // claude---(calibrar-pontas) a crista que segura (src/regras/crista-segura.ts): as chaves resolvem sempre (o catálogo vê o uso);

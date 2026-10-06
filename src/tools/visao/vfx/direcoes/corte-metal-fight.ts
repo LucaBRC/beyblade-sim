@@ -22,7 +22,10 @@ const DETRITO: Cor3 = [0.35, 0.35, 0.38];
 const CIMA = { nx: 0, ny: 1, nz: 0 };
 const viva = (c: Cor3): Cor3 => mistura(c, [1, 1, 1], 0.2);
 
-function lamina(p: Pincel, o: { x: number; y: number; z: number }, dir: { x: number; y: number; z: number }, comp: number, larg: number, vida: number, cor: Cor3 = BRANCO, nucleo = 1, alvo = p.frente): void {
+function lamina(
+  p: Pincel, o: { x: number; y: number; z: number }, dir: { x: number; y: number; z: number }, comp: number, larg: number, vida: number, cor: Cor3 = BRANCO,
+  nucleo = 1, alvo = p.frente
+): void {
   const m = p.base(o);
   m.forma = FORMA.lasca;
   m.ex = dir.x; m.ey = dir.y; m.ez = dir.z;
@@ -83,8 +86,21 @@ export const CORTE_METAL_FIGHT: Direcao = {
     p.estrela(l, 0.012, 0.042, 0.10, BRANCO, 1, 1, 1, FORMA.estrela, CURVA.cel, p.frente);
     lamina(p, l, { x: tx, y: 0.004, z: tz }, 0.078, 0.0055, 0.22, BRANCO, 1, p.frente);
     lamina(p, l, { x: -tx * 0.7 + l.nx * 0.7, y: 0.005, z: -tz * 0.7 + l.nz * 0.7 }, 0.062, 0.0048, 0.20, BRANCO, 1, p.frente);
-    p.leque(l, l, 3, { vel: 1.5, vida: 0.22, comp: 0.024, larg: 0.0032, abertura: 0.5, subida: 0.2, cor: viva(l.cor), a: 1, dureza: 1, nucleo: 1, arrasto: 6, curva: CURVA.cel }, p.frente);
-    p.leque(l, { nx: -l.nx, ny: l.ny, nz: -l.nz }, 3, { vel: 1.5, vida: 0.22, comp: 0.024, larg: 0.0032, abertura: 0.5, subida: 0.2, cor: viva(l.outra), a: 1, dureza: 1, nucleo: 1, arrasto: 6, curva: CURVA.cel }, p.frente);
+    p.leque(
+      l, l, 3,
+      {
+        vel: 1.5, vida: 0.22, comp: 0.024, larg: 0.0032, abertura: 0.5, subida: 0.2, cor: viva(l.cor), a: 1, dureza: 1, nucleo: 1, arrasto: 6, curva: CURVA.cel
+      },
+      p.frente
+    );
+    p.leque(
+      l, { nx: -l.nx, ny: l.ny, nz: -l.nz }, 3,
+      {
+        vel: 1.5, vida: 0.22, comp: 0.024, larg: 0.0032, abertura: 0.5, subida: 0.2, cor: viva(l.outra), a: 1, dureza: 1, nucleo: 1, arrasto: 6,
+        curva: CURVA.cel
+      },
+      p.frente
+    );
     linhasContato(p, piso, 6, 0.016, 0.048, 0.048);
     fragmentos(p, l, l, 6, viva(l.cor), 1.7, 0.014, 0.0028);
     fragmentos(p, l, { nx: -l.nx, ny: l.ny, nz: -l.nz }, 6, viva(l.outra), 1.7, 0.014, 0.0028);
@@ -149,7 +165,11 @@ export const CORTE_METAL_FIGHT: Direcao = {
   ringOut(p, l): number {
     // Ring out com poeira, detritos e clarão no ponto da saída (commit 0580144)
     p.nuvens(l, l, 45, 0.0085, 0.22, 0.45, POEIRA, 1, 1);
-    p.leque(l, l, 22, { vel: 1.25, vida: 0.35, comp: 0.009, larg: 0.0026, abertura: 0.7, subida: 0.5, cor: DETRITO, a: 1, dureza: 1, arrasto: 5, grav: 12, curva: CURVA.cel }, p.materia);
+    p.leque(
+      l, l, 22,
+      { vel: 1.25, vida: 0.35, comp: 0.009, larg: 0.0026, abertura: 0.7, subida: 0.5, cor: DETRITO, a: 1, dureza: 1, arrasto: 5, grav: 12, curva: CURVA.cel },
+      p.materia
+    );
     p.estrela(l, 0.015, 0.052, 0.18, BRANCO, 1, 1, 1, FORMA.estrela, CURVA.cel, p.frente);
     p.estrela(l, 0.008, 0.032, 0.14, viva(l.cor), 1, 1, 1, FORMA.estrela, CURVA.cel, p.frente);
     lamina(p, l, { x: l.nx, y: l.ny, z: l.nz }, 0.065, 0.004, 0.20, viva(l.cor), 1, p.frente);

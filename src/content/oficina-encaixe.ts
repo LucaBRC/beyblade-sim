@@ -47,10 +47,17 @@ export const BEYS_BLOQUEADOS: readonly string[] = [
  * claude---(leva-dump-soltas) as peças do dump do L-Drago Destructor (giro esquerdo, 4D): peça solta, sem bey de fábrica que as use, então a regra 3 (por bey)
  * não as alcança. Entram aqui para o L-Drago continuar sem misturar, e o giro esquerdo não ir parar num combo de giro direito.
  */
-export const PECAS_DO_L_DRAGO_DUMP: Partial<Record<keyof PecasDoCombo, readonly string[]>> = { clearWheel: ['destructor-dump'], metalWheel: ['l-drago-destructor-dump'] };
+export const PECAS_DO_L_DRAGO_DUMP: Partial<Record<keyof PecasDoCombo, readonly string[]>> = {
+  clearWheel: ['destructor-dump'], metalWheel: ['l-drago-destructor-dump']
+};
 
 /** claude---(oficina-regras) os beys de fábrica que usam a peça `id` no encaixe `campo` */
-const usam = (dados: Pick<Dados, 'beys'>, campo: keyof PecasDoCombo, id: string): Bey[] => [...dados.beys.values()].filter((b) => !b.id.startsWith('combo-') && b.pecas[campo] === id).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); // claude---(juntar-6) por id: a v1 antes da v2; claude---(oficina-brecha) sem combo salvo, que tiraria a trava do bloqueado
+// claude---(juntar-6) por id: a v1 antes da v2; claude---(oficina-brecha) sem combo salvo, que tiraria a trava do bloqueado
+const usam = (
+  dados: Pick<Dados, 'beys'>, campo: keyof PecasDoCombo, id: string
+): Bey[] => [...dados.beys.values()].filter(
+  (b) => !b.id.startsWith('combo-') && b.pecas[campo] === id
+).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
 /** claude---(oficina-regras) regras 2 e 3 do dono: peça só de bey bloqueado exige o bey inteiro; peça só de giro esquerdo não mistura com
  *  peça só de giro direito. Peça usada também por um bey livre (um track ou uma ponta comuns) é livre. */
@@ -58,14 +65,23 @@ function errosDasRegras(dados: Pick<Dados, 'beys' | 'metalWheels'>, pecas: Pecas
   const erros: string[] = [], sentidos = new Set<string>();
   for (const campo of Object.keys(pecas) as (keyof PecasDoCombo)[]) {
     const id = pecas[campo]; if (id === undefined) continue;
-    if (PECAS_DO_L_DRAGO_DUMP[campo]?.includes(id)) erros.push(`${NOME_DO_CAMPO[campo] ?? campo}: a peça '${id}' é do L-Drago Destructor, que não mistura com outras peças (versão do dump 3DS, giro esquerdo, sem bey pronto)`); // claude---(leva-dump-soltas)
+    // claude---(leva-dump-soltas)
+    if (PECAS_DO_L_DRAGO_DUMP[campo]?.includes(id)) erros.push(
+      `${
+        NOME_DO_CAMPO[campo] ?? campo
+      }: a peça '${id}' é do L-Drago Destructor, que não mistura com outras peças (versão do dump 3DS, giro esquerdo, sem bey pronto)`
+    );
     const donos = usam(dados, campo, id);
     if (donos.length === 0) { // claude---(oficina-soltas) roda solta: o `giro` do dado (padrão direita); as outras peças soltas não têm sentido
       if (campo === 'metalWheel') sentidos.add(dados.metalWheels.get(id)?.giro ?? 'direita');
       continue;
     }
-    const igual = (b: Bey): boolean => !(Object.keys(pecas) as (keyof PecasDoCombo)[]).some((c) => pecas[c] !== b.pecas[c]) && Object.keys(b.pecas).length === Object.keys(pecas).length; // claude---(juntar-6)
-    // claude---(juntar-6) o combo que é um dos beys bloqueados (a v1 ou a v2, que dividem peças) é o bey pronto: passa; senão o nome vem do primeiro por id (a v1)
+    // claude---(juntar-6)
+    const igual = (b: Bey): boolean => !(
+      Object.keys(pecas) as (keyof PecasDoCombo)[]
+    ).some((c) => pecas[c] !== b.pecas[c]) && Object.keys(b.pecas).length === Object.keys(pecas).length;
+    // claude---(juntar-6) o combo que é um dos beys bloqueados (a v1 ou a v2, que dividem peças) é o bey pronto: passa; senão o nome vem do primeiro por id (a
+    // v1)
     const bloq = donos.every((b) => BEYS_BLOQUEADOS.includes(b.id)) ? donos[0] : undefined;
     if (bloq && !donos.some(igual)) {
       erros.push(`${NOME_DO_CAMPO[campo] ?? campo}: a peça '${id}' é do ${bloq.nome}, que não mistura com outras peças (só o bey pronto)`);
@@ -100,7 +116,11 @@ export function validarEncaixe(dados: Dados, pecas: PecasDoCombo, modos: Bey['mo
   const quatroD = dados.tips.get(pecas.tip)?.fundo4d !== undefined;
   const roda4D = rodasDe4D(dados).has(pecas.metalWheel);
   const aviso = (msg: string): void => { (sistemaEstrito ? erros : avisos).push(msg); };
-  if (roda4D && !quatroD) aviso(`roda '${pecas.metalWheel}' é 4D (só existe com fundo 4D) e a ponta '${pecas.tip}' é comum: o cubo do core 4D foi feito para o fundo 4D, e essa montagem não foi medida`);
+  if (roda4D && !quatroD) aviso(
+    `roda '${
+      pecas.metalWheel
+    }' é 4D (só existe com fundo 4D) e a ponta '${pecas.tip}' é comum: o cubo do core 4D foi feito para o fundo 4D, e essa montagem não foi medida`
+  );
   if (!roda4D && quatroD) aviso(`o fundo 4D '${pecas.tip}' entra no core de uma roda 4D, e '${pecas.metalWheel}' é roda comum: essa montagem não foi medida`);
   const hibridaRoda = RODAS_HYBRID.includes(pecas.metalWheel), hibridaClear = CLEAR_HYBRID.includes(pecas.clearWheel);
   if (hibridaRoda !== hibridaClear) {

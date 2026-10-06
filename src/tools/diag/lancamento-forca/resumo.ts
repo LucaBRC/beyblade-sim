@@ -15,5 +15,9 @@ for (const nome of nomes) {
   const g = duelos.filter((d) => d.config === nome), n = g.length, c = (f: string): number => g.filter((d) => d.fim === f).length;
   const ds = g.map((d) => d.duracao).sort((a, b) => a - b);
   const mesmo = g.filter((d) => base.get(chave(d)) === d.vencedor).length;
-  console.log(`| ${nome} | ${n} | ${pct(c('ring-out'), n)} | ${pct(c('sleep-out'), n)} | ${pct(c('teto'), n)} | ${pct(g.filter((d) => d.duracao < 3).length, n)} | ${(ds.reduce((s, x) => s + x, 0) / n).toFixed(1)} s | ${ds[Math.floor(n / 2)]!.toFixed(1)} s | ${pct(mesmo, n)} |`);
+  console.log(
+    `| ${nome} | ${n} | ${pct(c('ring-out'), n)} | ${pct(c('sleep-out'), n)} | ${pct(c('teto'), n)} | ${pct(g.filter((d) => d.duracao < 3).length, n)} | ${
+      (ds.reduce((s, x) => s + x, 0) / n).toFixed(1)
+    } s | ${ds[Math.floor(n / 2)]!.toFixed(1)} s | ${pct(mesmo, n)} |`
+  );
 }

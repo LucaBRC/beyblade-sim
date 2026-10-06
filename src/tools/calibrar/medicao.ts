@@ -14,7 +14,9 @@ import type { Fato } from '../../sim/comandos.ts';
 import type { Saida, Tarefa } from './tarefa.ts';
 
 /** tempoSolo: mediana das sementes, s · autoKO: fração das sementes em que o bey se eliminou sozinho, 0 a 1 */
-export interface Medidas { tempoSolo: number; autoKO: number; fins: string[]; tempos: number[] /* claude---(calibrador-centro) o tempo de cada semente, s: dá o IC */ }
+export interface Medidas {
+  tempoSolo: number; autoKO: number; fins: string[]; tempos: number[]
+}
 
 /**
  * claude---(calibrar-pontas) Giro acima do qual "tombou" é eliminação, rad/s: 4 × o GIRO_MINIMO do sim (5 rad/s, abaixo
@@ -36,7 +38,8 @@ export function criarMedidor(
 ) {
   const cache = new Map<string, Promise<Medidas>>();
 
-  function medir(bey: string, tuning: Tuning, sementes: readonly number[] = SEMENTES): Promise<Medidas> { // claude---(calibrador-centro) a 2ª amostra usa outras sementes
+  // claude---(calibrador-centro) a 2ª amostra usa outras sementes
+  function medir(bey: string, tuning: Tuning, sementes: readonly number[] = SEMENTES): Promise<Medidas> {
     const k = bey + JSON.stringify(chaves.filter((c) => move(c, bey)).map((c) => tuning[c])) + sementes.join(',');
     const pronto = cache.get(k);
     if (pronto) return pronto;

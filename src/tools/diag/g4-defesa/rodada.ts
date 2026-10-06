@@ -29,16 +29,25 @@ export function rodadaG4(ctx: Contexto, ids: readonly [string, string], semente:
   const dados = ctx.dados;
   let arcade = op.fisica ? ARCADE_NEUTRO : compilarArcade(dados);
   if (arcade.regras.danoEscala !== null && arcade.regras.corpos === null) arcade = arcadeDaRodada(dados, arcade, ids, []);
-  if (op.chatos && arcade.regras.corpos) arcade = { ...arcade, regras: { ...arcade.regras, corpos: arcade.regras.corpos.map((c) => ({ ...c, atk: 1, def: 1 })) } };
+  if (op.chatos && arcade.regras.corpos) arcade = {
+    ...arcade, regras: { ...arcade.regras, corpos: arcade.regras.corpos.map((c) => ({ ...c, atk: 1, def: 1 })) }
+  };
   const spec = (lado: 0 | 1): BeySpec => {
     const s = compilarBey(ids[lado], dados);
     return comArcade(op.transformar ? op.transformar(s, lado, dados) : s, arcade, lado);
   };
   const specs: [BeySpec, BeySpec] = [spec(0), spec(1)];
-  const mundo = criarMundoDeJogo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras, ...(ctx.mesa ? { posRodada: { mesa: ctx.mesa } } : {}) });
+  const mundo = criarMundoDeJogo(
+    {
+      chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras,
+      ...(ctx.mesa ? { posRodada: { mesa: ctx.mesa } } : {})
+    }
+  );
   const prng = criarPrng(semente);
   const cpu: readonly [boolean, boolean] | undefined = op.investida ? [true, true] : undefined;
-  for (const c of comandosDeLancamento(specs, ctx.omegaLancador, forcasDaRodada(dados, arcade.lancador, ids as [string, string], semente, cpu), prng)) enfileirar(mundo, c);
+  for (
+    const c of comandosDeLancamento(specs, ctx.omegaLancador, forcasDaRodada(dados, arcade.lancador, ids as [string, string], semente, cpu), prng)
+  ) enfileirar(mundo, c);
   const controle = cpu ? criarControlador(dados, arcade.regras, semente, cpu, true, { investida: true, cpu: true }) : null;
   return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade, ...(controle ? { controle } : {}) };
 }

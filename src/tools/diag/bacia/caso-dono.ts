@@ -18,6 +18,14 @@ while (r.mundo.tick < Number(teto) / DT) {
   if (c0!.ativo && c1!.ativo) minD = Math.min(minD, Math.hypot(c0!.p.x - c1!.p.x, c0!.p.z - c1!.p.z));
   if (r.resultado && fim < 0) fim = r.mundo.tick;
   if (r.resultado && r.mundo.tick > fim + 1 / DT) break;
-  if (r.mundo.tick % Math.round(2 / DT) === 0) console.log(`t ${(r.mundo.tick * DT).toFixed(0)} s  r0 ${(Math.hypot(c0!.p.x, c0!.p.z) * 1000).toFixed(1)}  r1 ${(Math.hypot(c1!.p.x, c1!.p.z) * 1000).toFixed(1)} mm  choques ${choques}`);
+  if (r.mundo.tick % Math.round(2 / DT) === 0) console.log(
+    `t ${(r.mundo.tick * DT).toFixed(0)} s  r0 ${
+      (Math.hypot(c0!.p.x, c0!.p.z) * 1000).toFixed(1)
+    }  r1 ${(Math.hypot(c1!.p.x, c1!.p.z) * 1000).toFixed(1)} mm  choques ${choques}`
+  );
 }
-console.log(`semente ${sem}: choques bey×bey ${choques}, menor distância entre centros ${(minD * 1000).toFixed(1)} mm, fim ${fim >= 0 ? `${(fim * DT).toFixed(1)} s ${r.resultado!.finalizacao}` : 'sem fim no teto'}`);
+console.log(
+  `semente ${sem}: choques bey×bey ${choques}, menor distância entre centros ${(minD * 1000).toFixed(1)} mm, fim ${
+    fim >= 0 ? `${(fim * DT).toFixed(1)} s ${r.resultado!.finalizacao}` : 'sem fim no teto'
+  }`
+);

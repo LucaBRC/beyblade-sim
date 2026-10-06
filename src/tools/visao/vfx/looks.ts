@@ -31,9 +31,11 @@ export const LOOKS: readonly Look[] = [
   { nome: '1 realista contido', faiscas: 0.6, velocidade: 0.85, anel: 0.5, flash: 0.6, fumaca: 1, tremor: 0.5, clarao: 0.15,
     brilho: 1, tinta: 0, bloom: null, fundo: 0x15171c, hemi: 1.2, sol: 1.5, luzes: 0, rastroGiro: 0, anime: false, aura: 0 },
   { nome: '2 transmissão', faiscas: 1, velocidade: 1.1, anel: 1.3, flash: 1.2, fumaca: 0.6, tremor: 1, clarao: 0.35,
-    brilho: 3, tinta: 0.55, bloom: { forca: 0.65, raio: 0.5, limiar: 0.85 }, fundo: 0x06070e, hemi: 0.55, sol: 1.1, luzes: 1, rastroGiro: 260, anime: false, aura: 0 },
+    brilho: 3, tinta: 0.55, bloom: { forca: 0.65, raio: 0.5, limiar: 0.85 }, fundo: 0x06070e, hemi: 0.55, sol: 1.1, luzes: 1, rastroGiro: 260, anime: false,
+    aura: 0 },
   { nome: '3 transmissão + anime', faiscas: 1.15, velocidade: 1.15, anel: 1.5, flash: 1.3, fumaca: 0.6, tremor: 1.2, clarao: 0.5,
-    brilho: 3.2, tinta: 0.6, bloom: { forca: 0.8, raio: 0.55, limiar: 0.8 }, fundo: 0x05060c, hemi: 0.5, sol: 1.1, luzes: 1.2, rastroGiro: 300, anime: true, aura: 0 },
+    brilho: 3.2, tinta: 0.6, bloom: { forca: 0.8, raio: 0.55, limiar: 0.8 }, fundo: 0x05060c, hemi: 0.5, sol: 1.1, luzes: 1.2, rastroGiro: 300, anime: true,
+    aura: 0 },
 ];
 
 export interface Qualidade {

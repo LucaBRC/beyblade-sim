@@ -106,7 +106,12 @@ function contatosDoTick(cs: Corpo[], o: OpcoesRastro): { k: ContatoImpulso; par:
     const ponta = contatoDaPonta(c, o.chao);
     if (ponta) lista.push({ k: ponta, par: 'ponta', a: i, b: -1, material: null });
     const roda = contatoRodaChao(c, o.chao);
-    if (roda) lista.push({ k: contatoDoContorno(c, roda, o.arena.contato[roda.material] ?? parDe(o.materiais, roda.material, 'plastico')), par: 'roda', a: i, b: -1, material: roda.material });
+    if (roda) lista.push(
+      {
+        k: contatoDoContorno(c, roda, o.arena.contato[roda.material] ?? parDe(o.materiais, roda.material, 'plastico')), par: 'roda', a: i, b: -1,
+        material: roda.material
+      }
+    );
   });
   for (let i = 0; i < cs.length; i++) for (let j = i + 1; j < cs.length; j++) {
     const a = cs[i] as Corpo, b = cs[j] as Corpo;

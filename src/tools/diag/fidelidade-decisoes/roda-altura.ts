@@ -22,7 +22,15 @@ const resumo = (s: BeySpec) => new Map(s.contorno.map((f) => {
 }));
 console.log(rotulo(carimbar()), `bey ${bey}: roda a ${baixo} e ${alto} mm`);
 const a = com(Number(baixo)), b = com(Number(alto));
-for (const s of [a, b]) console.log(`roda ${s.roda.alturaBase * 1000} mm: massa ${(s.massa * 1000).toFixed(2)} g, l ${(s.l * 1000).toFixed(2)} mm, I1 ${s.I1.toExponential(3)}, I3 ${s.I3.toExponential(3)}, ${s.contorno.length} faixas, y0 de ${(s.contorno[0]!.y0 * 1000).toFixed(1)} a ${(s.contorno.at(-1)!.y0 * 1000).toFixed(1)} mm`);
+for (const s of [a, b]) console.log(
+  `roda ${s.roda.alturaBase * 1000} mm: massa ${
+    (s.massa * 1000).toFixed(2)
+  } g, l ${(s.l * 1000).toFixed(2)} mm, I1 ${s.I1.toExponential(3)}, I3 ${s.I3.toExponential(3)}, ${s.contorno.length} faixas, y0 de ${
+    (s.contorno[0]!.y0 * 1000).toFixed(1)
+  } a ${
+    (s.contorno.at(-1)!.y0 * 1000).toFixed(1)
+  } mm`
+);
 const ra = resumo(a), rb = resumo(b);
 console.log('\ny0 (mm) | raio máx baixo (mm, material) | raio máx alto (mm, material)');
 for (const y of [...new Set([...ra.keys(), ...rb.keys()])].sort((p, q) => p - q)) {
@@ -32,4 +40,8 @@ for (const y of [...new Set([...ra.keys(), ...rb.keys()])].sort((p, q) => p - q)
 // deslocamento: para cada faixa do alto, a faixa do baixo de mesmo raio máximo (±0,05 mm) e a diferença em y0
 const maior = (r: Map<number, { rmax: number }>) => [...r].reduce((k, e) => (e[1].rmax > k[1].rmax ? e : k));
 const [ya, xa] = maior(ra), [yb, xb] = maior(rb);
-console.log(`\nfaixa de maior raio: baixo y0 ${ya.toFixed(1)} mm (${xa.rmax.toFixed(2)} mm), alto y0 ${yb.toFixed(1)} mm (${xb.rmax.toFixed(2)} mm): sobe ${(yb - ya).toFixed(1)} mm`);
+console.log(
+  `\nfaixa de maior raio: baixo y0 ${ya.toFixed(1)} mm (${xa.rmax.toFixed(2)} mm), alto y0 ${yb.toFixed(1)} mm (${xb.rmax.toFixed(2)} mm): sobe ${
+    (yb - ya).toFixed(1)
+  } mm`
+);

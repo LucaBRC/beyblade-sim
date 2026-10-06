@@ -42,12 +42,20 @@ try {
   for (const bey of lista) {
     const chave = `tips.${dados.beys.get(bey)!.pecas.tip}.raioGiro`, x = efetivo(chave);
     const variantes = [{ nome: 'dado', tuning: { ...dados.tuning, [chave]: x } }, { nome: '+1 ulp', tuning: { ...dados.tuning, [chave]: x * (1 + 2 ** -52) } }];
-    const res = await Promise.all(variantes.map((v) => exec.executar(sementes.map((semente) => ({ bey, semente, tuning: v.tuning, tetoSegundos: TETO_SOLO })))));
+    const res = await Promise.all(
+      variantes.map((v) => exec.executar(sementes.map((semente) => ({ bey, semente, tuning: v.tuning, tetoSegundos: TETO_SOLO }))))
+    );
     escrever(`\n${bey} (${chave} = ${x})`);
     res.forEach((fins, k) => {
       const t = fins.map((f) => f.ticks * DT), ko = fins.filter((f) => autoKO(f.fim, f.giroFinal)).length / fins.length;
       const n = sementesPara(t, [3, 5, 8, 10, 15, 20]);
-      escrever(`  ${variantes[k]!.nome.padEnd(7)} média ${media(t).toFixed(1)} · mediana ${mediana(t).toFixed(1)} · desvio ${desvio(t).toFixed(1)} (${(100 * desvio(t) / media(t)).toFixed(0)}%) · p10–p90 ${quantil(t, 0.1).toFixed(0)}–${quantil(t, 0.9).toFixed(0)} · auto-KO ${(100 * ko).toFixed(0)}% · sementes p/ mediana ±10% (90%): ${n ?? '> 20'}`);
+      escrever(
+        `  ${variantes[k]!.nome.padEnd(7)} média ${media(t).toFixed(1)} · mediana ${mediana(t).toFixed(1)} · desvio ${desvio(t).toFixed(1)} (${
+          (100 * desvio(t) / media(t)).toFixed(0)
+        }%) · p10–p90 ${
+          quantil(t, 0.1).toFixed(0)
+        }–${quantil(t, 0.9).toFixed(0)} · auto-KO ${(100 * ko).toFixed(0)}% · sementes p/ mediana ±10% (90%): ${n ?? '> 20'}`
+      );
       escrever(`          ${fins.map((f) => `${fimDe(f)} ${(f.ticks * DT).toFixed(0)}`).join(' | ')}`);
     });
     const trocou = res[0]!.filter((f, i) => f.ticks !== res[1]![i]!.ticks).length;

@@ -14,7 +14,9 @@ const args = process.argv.slice(2);
 const op = (n: string, p: string) => { const i = args.indexOf(`--${n}`); return i >= 0 ? (args[i + 1] as string) : p; };
 const nSem = Number(op('sementes', '6')), f = Number(op('hz', '2000'));
 const base = await carregarDadosNode();
-const com = (s: number, g: number): Dados => ({ ...base, tuning: { ...base.tuning, 'fisica.choqueSemQuiqueEspeculativo': s, 'fisica.choqueFechamentoGeometrico': g } });
+const com = (s: number, g: number): Dados => (
+  { ...base, tuning: { ...base.tuning, 'fisica.choqueSemQuiqueEspeculativo': s, 'fisica.choqueFechamentoGeometrico': g } }
+);
 const p99 = (x: number[]) => { const s = [...x].sort((a, b) => a - b); return s.length ? s[Math.floor(0.99 * (s.length - 1))]! : NaN; };
 
 console.log(rotulo(carimbar()), `Pegasus × Leone, BB-10, ${nSem} sementes, ${f} Hz, 3 s`);
@@ -29,9 +31,13 @@ for (const [nome, s, g] of [['hoje', 0, 0], ['sem quique', 1, 0], ['geométrico'
     while (m.tick / f < 3 && (m.tick === 0 || m.corpos.every((c) => c.ativo))) {
       const ePre = m.corpos.reduce((a, c) => a + energiaCinetica(c), 0);
       const fatos = passo(m);
-      for (const k of m.ultimoPasso?.coleta.contatos ?? []) if (k.b && k.correcaoNaPosicao && k.profundidade > 0) { profs.push(k.profundidade * 1000); max = Math.max(max, k.profundidade * 1000); }
+      for (const k of m.ultimoPasso?.coleta.contatos ?? []) if (k.b && k.correcaoNaPosicao && k.profundidade > 0) {
+        profs.push(k.profundidade * 1000); max = Math.max(max, k.profundidade * 1000);
+      }
       if (t0 < 0 && fatos.some((x) => x.tipo === 'choque')) { t0 = m.tick; e0 = ePre; }
-      if (t0 >= 0 && m.tick === t0 + Math.round(0.02 * f)) { const e1 = m.corpos.reduce((a, c) => a + energiaCinetica(c), 0); e.push(`${e0.toFixed(3)}→${e1.toFixed(3)}`); if (e1 > e0 * 1.001) subiu++; }
+      if (t0 >= 0 && m.tick === t0 + Math.round(0.02 * f)) {
+        const e1 = m.corpos.reduce((a, c) => a + energiaCinetica(c), 0); e.push(`${e0.toFixed(3)}→${e1.toFixed(3)}`); if (e1 > e0 * 1.001) subiu++;
+      }
     }
   }
   console.log(`${nome} | ${max.toFixed(3)} | ${p99(profs).toFixed(3)} | ${e.slice(0, 4).join(' ')} | ${subiu}/${e.length}`);

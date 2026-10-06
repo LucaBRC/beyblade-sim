@@ -32,7 +32,9 @@ function resumo(rotulo: string, fins: Fim[]): string {
   const conta = new Map<string, number>();
   for (const f of fins) conta.set(f.tipo, (conta.get(f.tipo) ?? 0) + 1);
   const curtas = fins.filter((f) => f.s < 2).length;
-  return `${rotulo.padEnd(16)} p10 ${p(0.1)} s · p50 ${p(0.5)} s · p90 ${p(0.9)} s · <2 s: ${curtas}/${fins.length} · ${[...conta].map(([k, v]) => `${k} ${v}`).join(', ')}`;
+  return `${rotulo.padEnd(16)} p10 ${p(0.1)} s · p50 ${p(0.5)} s · p90 ${p(0.9)} s · <2 s: ${curtas}/${fins.length} · ${
+    [...conta].map(([k, v]) => `${k} ${v}`).join(', ')
+  }`;
 }
 
 for (const id of ESTADIOS) {

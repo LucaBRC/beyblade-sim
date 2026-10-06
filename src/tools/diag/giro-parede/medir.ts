@@ -47,5 +47,11 @@ for (const [a, b] of lados) {
     t.dur += r.mundo.tick * DT;
   }
   const n = 2 * nSem, f = (x: number): string => ((x * RPM) / n).toFixed(0);
-  console.log(`| ${a} × ${b} | ${nw} | ${media(pw).toFixed(2)} / ${Math.max(0, ...pw).toFixed(2)} | ${f(t.w)} | ${f(t.wb)} / ${f(t.wd)} | ${nb} | ${media(pb).toFixed(2)} / ${Math.max(0, ...pb).toFixed(2)} | ${f(t.b)} | ${f(t.p)} | ${f(t.f)} | ${(t.dur / nSem).toFixed(1)} |`);
+  console.log(
+    `| ${a} × ${b} | ${nw} | ${media(pw).toFixed(2)} / ${
+      Math.max(0, ...pw).toFixed(2)
+    } | ${f(t.w)} | ${f(t.wb)} / ${f(t.wd)} | ${nb} | ${media(pb).toFixed(2)} / ${
+      Math.max(0, ...pb).toFixed(2)
+    } | ${f(t.b)} | ${f(t.p)} | ${f(t.f)} | ${(t.dur / nSem).toFixed(1)} |`
+  );
 }

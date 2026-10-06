@@ -29,7 +29,9 @@ const q = (xs: number[], p: number): number => [...xs].sort((a, b) => a - b)[Mat
 const fica: number[] = [], incl: number[] = [], vAntes: number[] = [], vDepois: number[] = [], parteNormal: number[] = [];
 for (let a = 0; a < beys.length; a++) for (let b = a + 1; b < beys.length; b++) for (const s of sementes) {
   const specs = [aj.spec(banc.spec(beys[a]!)), aj.spec(banc.spec(beys[b]!))];
-  const m = criarMundoDeJogo({ chao: banc.chao, beys: specs, semente: s, materiais: banc.materiais, arena: banc.arena, arcade: aj.regras, fatosContato: { cada: 1 } });
+  const m = criarMundoDeJogo(
+    { chao: banc.chao, beys: specs, semente: s, materiais: banc.materiais, arena: banc.arena, arcade: aj.regras, fatosContato: { cada: 1 } }
+  );
   const prng = criarPrng(s);
   [0, 1].forEach((l) => {
     const p = perturbar(lancamento(specs[l]!, l as 0 | 1, 'normal', banc.omegaLancador), prng);
@@ -69,6 +71,20 @@ for (let a = 0; a < beys.length; a++) for (let b = a + 1; b < beys.length; b++) 
 }
 const ok = fica.filter(Number.isFinite);
 const nome = process.env.DIAG_PHI ? `${v}+phi${process.env.DIAG_PHI}` : v;
-console.log(`${nome}: ${vDepois.length} duelos · giro que fica 100 ms depois do 1º choque: p10 ${q(ok, 0.1).toFixed(2)} · p25 ${q(ok, 0.25).toFixed(2)} · mediana ${q(ok, 0.5).toFixed(2)} · eliminados em 100 ms ${fica.length - ok.length}/${fica.length}`);
-console.log(`  inclinação 100 ms depois: mediana ${q(incl, 0.5).toFixed(0)}° · > 30°: ${incl.filter((x) => x > 30).length}/${incl.length} · |v| máx antes ${q(vAntes, 0.5).toFixed(2)} → depois ${q(vDepois, 0.5).toFixed(2)} m/s (medianas)`);
-console.log(`  dos beys que perderam > 2% de L nos 10 ms do choque (${parteNormal.length}): fração da perda que veio do braço do impulso normal: p25 ${q(parteNormal, 0.25).toFixed(2)} · mediana ${q(parteNormal, 0.5).toFixed(2)} · p75 ${q(parteNormal, 0.75).toFixed(2)}`);
+console.log(
+  `${nome}: ${vDepois.length} duelos · giro que fica 100 ms depois do 1º choque: p10 ${q(ok, 0.1).toFixed(2)} · p25 ${
+    q(ok, 0.25).toFixed(2)
+  } · mediana ${q(ok, 0.5).toFixed(2)} · eliminados em 100 ms ${
+    fica.length - ok.length
+  }/${fica.length}`
+);
+console.log(
+  `  inclinação 100 ms depois: mediana ${q(incl, 0.5).toFixed(0)}° · > 30°: ${
+    incl.filter((x) => x > 30).length
+  }/${incl.length} · |v| máx antes ${q(vAntes, 0.5).toFixed(2)} → depois ${q(vDepois, 0.5).toFixed(2)} m/s (medianas)`
+);
+console.log(
+  `  dos beys que perderam > 2% de L nos 10 ms do choque (${parteNormal.length}): fração da perda que veio do braço do impulso normal: p25 ${
+    q(parteNormal, 0.25).toFixed(2)
+  } · mediana ${q(parteNormal, 0.5).toFixed(2)} · p75 ${q(parteNormal, 0.75).toFixed(2)}`
+);

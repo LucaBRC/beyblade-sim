@@ -17,5 +17,7 @@ export const GRUPOS_AVANCADO: readonly GrupoAvancado[] = [
 
 /** Os sliders da lista, agrupados e na ordem dela; chave da lista que o catálogo não tem some, chave do catálogo fora da lista também. */
 export function agruparPorCategoria(sliders: readonly Slider[]): { categoria: string; sliders: Slider[] }[] {
-  return GRUPOS_AVANCADO.map((g) => ({ categoria: g.titulo, sliders: g.chaves.flatMap((k) => sliders.filter((s) => s.chave === k)) })).filter((g) => g.sliders.length > 0);
+  return GRUPOS_AVANCADO.map(
+    (g) => ({ categoria: g.titulo, sliders: g.chaves.flatMap((k) => sliders.filter((s) => s.chave === k)) })
+  ).filter((g) => g.sliders.length > 0);
 }

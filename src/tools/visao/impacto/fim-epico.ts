@@ -1,5 +1,6 @@
 // claude---(fim-epico)
-// O fim de rodada encenado (LIGADO por padrão desde 06-10-2026, decisão 10 do dono sobre o diagnóstico; ?fimEpico=0 desliga; ?epico=1 liga também as partículas; só o desenho). Com ela, o look de impacto:
+// O fim de rodada encenado (LIGADO por padrão desde 06-10-2026, decisão 10 do dono sobre o diagnóstico; ?fimEpico=0 desliga; ?epico=1 liga também as
+// partículas; só o desenho). Com ela, o look de impacto:
 //  1. volta ao golpe que decidiu e o repassa na câmera lenta do fim (o mesmo do ?golpeFinal=1, golpe-final.ts);
 //  2. dá a esse golpe a reação do nível fortíssimo, mesmo quando foi um toque: o que conta é a consequência (na tela de hoje
 //     o tombo final vem quase sempre de um toque fraco num bey a ~5% do giro: docs/agentes/diagnostico-batalhas.md);

@@ -56,7 +56,9 @@ function painelArcade(j: EstadoJanela, a: Acoes): HTMLElement {
 function teclas(aba: Aba, a: Acoes): HTMLElement | null {
   if (aba.teclas.length === 0) return null;
   const p = el('div', 'painel');
-  for (const code of aba.teclas) p.append(botao(TECLAS[code] ?? code, () => a.tecla(code), 'btn', 'aperta a mesma tecla na batalha (não salva: volta ao padrão ao recarregar)'));
+  for (const code of aba.teclas) p.append(
+    botao(TECLAS[code] ?? code, () => a.tecla(code), 'btn', 'aperta a mesma tecla na batalha (não salva: volta ao padrão ao recarregar)')
+  );
   return filhos(el('div'), sub('Atalhos da batalha (manda a tecla)'), p);
 }
 

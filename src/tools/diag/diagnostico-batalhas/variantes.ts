@@ -35,7 +35,9 @@ export function comTigela(chao: Chao, H: number, R: number): Chao {
   return {
     altura: (x, z) => chao.altura(x, z) + d(x, z),
     normal,
-    alturaENormal: (x: number, z: number, o: AmostraChao) => { const n = normal(x, z); o.altura = chao.altura(x, z) + d(x, z); o.nx = n.x; o.ny = n.y; o.nz = n.z; },
+    alturaENormal: (x: number, z: number, o: AmostraChao) => {
+      const n = normal(x, z); o.altura = chao.altura(x, z) + d(x, z); o.nx = n.x; o.ny = n.y; o.nz = n.z;
+    },
   };
 }
 

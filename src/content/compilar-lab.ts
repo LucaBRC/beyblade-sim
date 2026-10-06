@@ -54,13 +54,18 @@ export function compilarEstadioLab(e: EstadioLab, tuning: Record<string, number>
   const raioPiso = r(e.raioPiso, 'raioPiso');
   const p = e.perfil;
   const perfil = p.tipo === 'plano' ? { raioDisco: 0, tangente: 0, concordancia: raioPiso, raioPiso }
-    : { raioDisco: p.tipo === 'disco' ? r(p.raioDisco, 'perfil.raioDisco') : 0, tangente: tan(r(p.inclinacao, 'perfil.inclinacao')), concordancia: r(p.concordancia, 'perfil.concordancia'), raioPiso };
+    : {
+      raioDisco: p.tipo === 'disco' ? r(p.raioDisco, 'perfil.raioDisco') : 0, tangente: tan(r(p.inclinacao, 'perfil.inclinacao')),
+      concordancia: r(p.concordancia, 'perfil.concordancia'), raioPiso
+    };
   const cristas = (e.cristas ?? []).map((c, i): CristaCompilada => {
     const k = `cristas.${i}`;
     return {
       raio: r(c.raio, `${k}.raio`), altura: r(c.altura, `${k}.altura`), perfil: c.perfil.tipo, largura: r(c.largura, `${k}.largura`),
       subida: c.perfil.tipo === 'degrau' ? r(c.perfil.subida, `${k}.subida`) : 0, descida: c.perfil.tipo === 'degrau' ? r(c.perfil.descida, `${k}.descida`) : 0,
-      entalhes: (c.entalhes ?? []).map((n, j) => entalheLab(r(n.angulo, `${k}.entalhes.${j}.angulo`), r(n.largura, `${k}.entalhes.${j}.largura`), r(n.borda, `${k}.entalhes.${j}.borda`))),
+      entalhes: (c.entalhes ?? []).map(
+        (n, j) => entalheLab(r(n.angulo, `${k}.entalhes.${j}.angulo`), r(n.largura, `${k}.entalhes.${j}.largura`), r(n.borda, `${k}.entalhes.${j}.borda`))
+      ),
     };
   });
   const contato = pares(e.contato, 'contato');

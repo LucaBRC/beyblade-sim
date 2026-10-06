@@ -32,7 +32,9 @@ await comFila(`diag-saida duelos ${args.join(' ')}`, async () => {
       const choques = d.fatos.filter((f) => f.tipo === 'choque').length;
       soma += d.ticks / 2000;
       let txt = 'teto';
-      if (fim?.tipo === 'saiu') { saidas++; lados[fim.corpo]!++; txt = `SAIU lado ${fim.corpo} ${fim.saida === null ? 'por cima da parede' : `pela saída ${fim.saida}`}`; }
+      if (fim?.tipo === 'saiu') {
+        saidas++; lados[fim.corpo]!++; txt = `SAIU lado ${fim.corpo} ${fim.saida === null ? 'por cima da parede' : `pela saída ${fim.saida}`}`;
+      }
       else if (fim?.tipo === 'parou') txt = `parou lado ${fim.corpo} (${fim.motivo})`;
       if (lista || nomes.length === 1) console.log(`${String(s).padStart(2)} ${(d.ticks / 2000).toFixed(2).padStart(6)} s  ${txt} · choques ${choques}`);
     }

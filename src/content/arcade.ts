@@ -48,10 +48,15 @@ export interface Arcade {
   readonly imaCentro?: { readonly ligado: Faixa; readonly aceleracao: Faixa; readonly inicio: Faixa; readonly vReferencia: Faixa };
   /** claude---(arcade-status) modelo dos status: toggle 0 (hoje), 1 ou 2 (os protótipos de docs/agentes/nuvem/arcade-status-resultado.md) */
   readonly status?: { readonly modelo: Faixa; readonly handicapMassa?: Faixa }; // claude---(balanceamento-diag) handicapMassa
-  /** claude---(balanceamento-v3) equilíbrio de massa no choque: recuo e inclinação (β de 0 a 4 cada), elástico (κ, 1/s) e o teto dele (fração); tudo em 0 = hoje */
+  /**
+   * claude---(balanceamento-v3) equilíbrio de massa no choque: recuo e inclinação (β de 0 a 4 cada), elástico (κ, 1/s) e o teto dele (fração); tudo em 0 = hoje
+   */
   readonly equilibrio?: { readonly recuo: Faixa; readonly inclinacao: Faixa; readonly elastico: Faixa; readonly tetoElastico: Faixa };
   /** claude---(triangulo-tipos) o dano cresce com a velocidade de aproximação: toggle 0/1, ganho (adimensional), velocidade de referência (m/s) */
-  readonly triangulo?: { readonly ligado: Faixa; readonly ganho: Faixa; readonly vReferencia: Faixa; readonly pressao?: Faixa; readonly janela?: Faixa; readonly desgaste?: Faixa }; // claude---(triangulo-tipos-2) pressão (ganho), janela (s) e desgaste (fração do dano), 0 = desligado
+  // claude---(triangulo-tipos-2) pressão (ganho), janela (s) e desgaste (fração do dano), 0 = desligado
+  readonly triangulo?: {
+    readonly ligado: Faixa; readonly ganho: Faixa; readonly vReferencia: Faixa; readonly pressao?: Faixa; readonly janela?: Faixa; readonly desgaste?: Faixa
+  };
   /** claude---(oficina-tela) a Oficina de combos na seleção: toggle 0/1 (só a tela lê; nada da física) */
   readonly oficina?: { readonly ligado: Faixa };
   /** claude---(leva-efeitos-sons) os efeitos e os sons do 3DS: toggles 0/1 (só a tela e o som leem; nada da física) */
@@ -59,7 +64,9 @@ export interface Arcade {
   /** claude---(leva-lancador-cenario) só desenho: o lançador 3D (toggle 0/1) e o cenário do 3DS em volta do estádio (0 = nenhum, 1 a 7); nada da física */
   readonly lancador3d?: { readonly ligado: Faixa };
   readonly cenario?: { readonly escolha: Faixa };
-  /** claude---(batalha-serie-relogio) a partida ao vivo: série (toggle 0/1), tempo da rodada (s; 0 = sem relógio) e folga do desempate (fração da barra de giro) */
+  /**
+   * claude---(batalha-serie-relogio) a partida ao vivo: série (toggle 0/1), tempo da rodada (s; 0 = sem relógio) e folga do desempate (fração da barra de giro)
+   */
   readonly partida?: { readonly serie: Faixa; readonly relogioS: Faixa; readonly folgaGiro: Faixa };
   /** atributos ATK/DEF/STA das peças (src/content/atributos-arcade.ts) */
   readonly atributos?: Readonly<Record<(typeof CAMPOS_ATRIBUTOS)[number], Valor>>;
@@ -76,29 +83,52 @@ export const CAMPOS_ATRIBUTOS = ['pisoAtributo', 'tetoAtributo', 'empurraoTipo',
   'staRelativa' /* claude---(sta-relativa) */] as const;
 
 export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
-  lancador: z.strictObject({ rpmMax: esquemaValor, forcaMin: esquemaFaixa, forcaMax: esquemaFaixa, ligado: esquemaFaixa.optional(), forcaJogador: esquemaFaixa.optional() }), // claude---(lancamento-forca) ligado, forcaJogador
-  choque: z.strictObject({ forca: esquemaFaixa, soPrimeiro: esquemaFaixa.optional() }).optional(), // claude---(arcade-choque) claude---(teto-primeiro-choque) soPrimeiro
-  giro: z.strictObject({ ar: esquemaFaixa, ponta: esquemaFaixa.optional(), pancada: esquemaFaixa.optional(), conservar: esquemaFaixa.optional() /* claude---(ganho-giro) */, teto: esquemaFaixa.optional() /* claude---(teto-devolucao) */, parede: esquemaFaixa.optional() /* claude---(perda-de-giro) */ }).optional(), // claude---(arcade-choque)
-  estabilidade: z.strictObject({ firmeza: esquemaFaixa, amortecimento: esquemaFaixa.optional(), folga: esquemaFaixa.optional() }).optional(), // claude---(firmeza-eixo) // claude---(arcade-feel)
+  // claude---(lancamento-forca) ligado, forcaJogador
+  lancador: z.strictObject(
+    { rpmMax: esquemaValor, forcaMin: esquemaFaixa, forcaMax: esquemaFaixa, ligado: esquemaFaixa.optional(), forcaJogador: esquemaFaixa.optional() }
+  ),
+  // claude---(arcade-choque) claude---(teto-primeiro-choque) soPrimeiro
+  choque: z.strictObject({ forca: esquemaFaixa, soPrimeiro: esquemaFaixa.optional() }).optional(),
+  // claude---(arcade-choque)
+  giro: z.strictObject(
+    {
+      ar: esquemaFaixa, ponta: esquemaFaixa.optional(), pancada: esquemaFaixa.optional(), conservar: esquemaFaixa.optional() /* claude---(ganho-giro) */,
+      teto: esquemaFaixa.optional() /* claude---(teto-devolucao) */, parede: esquemaFaixa.optional()
+    }
+  ).optional(),
+  // claude---(firmeza-eixo) // claude---(arcade-feel)
+  estabilidade: z.strictObject({ firmeza: esquemaFaixa, amortecimento: esquemaFaixa.optional(), folga: esquemaFaixa.optional() }).optional(),
   ponta: z.strictObject({ tracao: esquemaFaixa }).optional(), // claude---(arcade-feel)
   jogo: z.strictObject({ velocidade: esquemaFaixa }).optional(), // claude---(arcade-feel)
   vida: z.strictObject({ hp: esquemaFaixa }).optional(), // claude---(arcade-regras)
   dano: z.strictObject({ escalaDano: esquemaFaixa, tetoDano: esquemaFaixa, rampa: esquemaFaixa }).optional(),
   atracao: z.strictObject({ forca: esquemaFaixa, familia: esquemaFaixa.optional() }).optional(), // claude---(busca-familia)
-  imaCentro: z.strictObject({ ligado: esquemaFaixa, aceleracao: esquemaFaixa, inicio: esquemaFaixa, vReferencia: esquemaFaixa }).optional(), // claude---(ima-centro)
+  // claude---(ima-centro)
+  imaCentro: z.strictObject({ ligado: esquemaFaixa, aceleracao: esquemaFaixa, inicio: esquemaFaixa, vReferencia: esquemaFaixa }).optional(),
   status: z.strictObject({ modelo: esquemaFaixa, handicapMassa: esquemaFaixa.optional() }).optional(), // claude---(arcade-status)
-  equilibrio: z.strictObject({ recuo: esquemaFaixa, inclinacao: esquemaFaixa, elastico: esquemaFaixa, tetoElastico: esquemaFaixa }).optional(), // claude---(balanceamento-v3)
-  triangulo: z.strictObject({ ligado: esquemaFaixa, ganho: esquemaFaixa, vReferencia: esquemaFaixa, pressao: esquemaFaixa.optional(), janela: esquemaFaixa.optional(), desgaste: esquemaFaixa.optional() }).optional(), // claude---(triangulo-tipos) claude---(triangulo-tipos-2)
+  // claude---(balanceamento-v3)
+  equilibrio: z.strictObject({ recuo: esquemaFaixa, inclinacao: esquemaFaixa, elastico: esquemaFaixa, tetoElastico: esquemaFaixa }).optional(),
+  // claude---(triangulo-tipos) claude---(triangulo-tipos-2)
+  triangulo: z.strictObject(
+    {
+      ligado: esquemaFaixa, ganho: esquemaFaixa, vReferencia: esquemaFaixa, pressao: esquemaFaixa.optional(), janela: esquemaFaixa.optional(),
+      desgaste: esquemaFaixa.optional()
+    }
+  ).optional(),
   oficina: z.strictObject({ ligado: esquemaFaixa }).optional(), // claude---(oficina-tela)
   ds3: z.strictObject({ efeitos: esquemaFaixa, sons: esquemaFaixa }).optional(), // claude---(leva-efeitos-sons)
-  lancador3d: z.strictObject({ ligado: esquemaFaixa }).optional(), cenario: z.strictObject({ escolha: esquemaFaixa }).optional(), // claude---(leva-lancador-cenario)
+  // claude---(leva-lancador-cenario)
+  lancador3d: z.strictObject({ ligado: esquemaFaixa }).optional(), cenario: z.strictObject({ escolha: esquemaFaixa }).optional(),
   partida: z.strictObject({ serie: esquemaFaixa, relogioS: esquemaFaixa, folgaGiro: esquemaFaixa }).optional(), // claude---(batalha-serie-relogio)
-  atributos: z.strictObject(Object.fromEntries(CAMPOS_ATRIBUTOS.map((k) => [k, esquemaValor])) as Record<(typeof CAMPOS_ATRIBUTOS)[number], typeof esquemaValor>).optional(),
+  atributos: z.strictObject(
+    Object.fromEntries(CAMPOS_ATRIBUTOS.map((k) => [k, esquemaValor])) as Record<(typeof CAMPOS_ATRIBUTOS)[number], typeof esquemaValor>
+  ).optional(),
 });
 
 // claude---(preset-realista) presets da batalha (data/presets-arcade.ts): valores por cima do tuning e os grupos desligados
 /** Os grupos opcionais de data/arcade.ts (um preset pode desligar qualquer um: fica null, como em SEM_ARCADE). */
-export const GRUPOS_OPCIONAIS = ['choque', 'giro', 'estabilidade', 'ponta', 'jogo', 'vida', 'dano', 'atracao', 'imaCentro', 'status', 'atributos'] as const; // claude---(ima-centro) imaCentro claude---(arcade-status) status
+// claude---(ima-centro) imaCentro claude---(arcade-status) status
+export const GRUPOS_OPCIONAIS = ['choque', 'giro', 'estabilidade', 'ponta', 'jogo', 'vida', 'dano', 'atracao', 'imaCentro', 'status', 'atributos'] as const;
 export type GrupoOpcional = (typeof GRUPOS_OPCIONAIS)[number];
 
 export interface PresetArcade {

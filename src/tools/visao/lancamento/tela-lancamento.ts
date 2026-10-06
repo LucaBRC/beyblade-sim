@@ -25,7 +25,10 @@ export interface LigacaoTela {
 }
 
 interface Humano { readonly lado: 0 | 1; readonly guia: Guia; readonly linha: Linha; t: number; pos: number; travada: number | null }
-interface Partida { readonly r: Rodada; readonly ctx: Contexto; readonly lancador: ForcaDoLancamento; readonly ids: readonly [string, string]; readonly cpu: readonly [boolean, boolean]; readonly humanos: Humano[] }
+interface Partida {
+  readonly r: Rodada; readonly ctx: Contexto; readonly lancador: ForcaDoLancamento; readonly ids: readonly [string, string];
+  readonly cpu: readonly [boolean, boolean]; readonly humanos: Humano[]
+}
 
 /** o 2P larga a agulha em outra fase, para as duas não andarem juntas */
 const FASE_DO_SEGUNDO = 0.8;
@@ -54,7 +57,9 @@ export class TelaLancamento {
   get aguardando(): boolean { return this.p !== null; }
 
   /** Chamar a cada lançamento (rodada nova, ainda no tick 0). `arcade`: a camada da rodada (undefined = a de data/). `vale` false: replay. */
-  aoLancar(r: Rodada, ctx: Contexto, arcade: ArcadeDaBatalha | undefined, ids: readonly [string, string], cpu: readonly [boolean, boolean], vale: boolean): void {
+  aoLancar(
+    r: Rodada, ctx: Contexto, arcade: ArcadeDaBatalha | undefined, ids: readonly [string, string], cpu: readonly [boolean, boolean], vale: boolean
+  ): void {
     this.fechar();
     const lancador = (arcade ?? compilarArcade(ctx.dados)).lancador; // só existe com o toggle ligado (e fora do Realista e da física pura)
     const lados = ([0, 1] as const).filter((i) => !cpu[i]);
@@ -66,7 +71,8 @@ export class TelaLancamento {
       linha.raiz.addEventListener('pointerdown', (e) => { e.preventDefault(); this.travar(humanos[k]!); });
       return { lado, guia, linha, t: k === 1 ? FASE_DO_SEGUNDO : 0, pos: 0, travada: null };
     });
-    this.p = { r, ctx, lancador, ids, cpu: [cpu[0], cpu[1]], humanos }; // cópia: a tecla Y muda o array do 1P/2P com a barra aberta, e a força da CPU não pode mudar
+    // cópia: a tecla Y muda o array do 1P/2P com a barra aberta, e a força da CPU não pode mudar
+    this.p = { r, ctx, lancador, ids, cpu: [cpu[0], cpu[1]], humanos };
     this.decorrido = 0;
     this.frase.innerHTML = dois ? '1P <kbd>ESPAÇO</kbd> · 2P <kbd>NUM 0</kbd> ou <kbd>ENTER</kbd>' : 'Toque <kbd>ESPAÇO</kbd> uma vez para lançar';
     this.raiz.replaceChildren(...humanos.map((h) => h.linha.raiz), this.frase);

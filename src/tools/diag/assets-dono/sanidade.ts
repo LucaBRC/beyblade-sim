@@ -14,16 +14,26 @@ import { carregarDadosNode } from '../../node/carregar-dados.ts';
 import { percentil } from '../percentis.ts';
 import type { BeySpec } from '../../../sim/bey-spec.ts';
 
-const ALVOS = (process.env.ALVOS ?? 'storm-pegasus-105rf,flame-libra-t125es').split(','), SEMENTES = Number(process.env.SEMENTES ?? 10), TETO = 40; // claude---(integra-assets) ALVOS e SEMENTES por ambiente
+// claude---(integra-assets) ALVOS e SEMENTES por ambiente
+const ALVOS = (process.env.ALVOS ?? 'storm-pegasus-105rf,flame-libra-t125es').split(','), SEMENTES = Number(process.env.SEMENTES ?? 10), TETO = 40;
 const dados = await carregarDadosNode();
 const ctx = criarContexto(dados);
 const base = compilarArcade(dados);
 
 function rodada(c: Contexto, ids: [string, string], semente: number, arcade: ArcadeDaBatalha): Rodada {
   const specs = ids.map((id, lado) => comArcade(compilarBey(id, c.dados), arcade, lado)) as [BeySpec, BeySpec];
-  const mundo = criarMundoDeJogo({ chao: c.chao, beys: specs, semente, materiais: c.materiais, arena: c.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras, ...(c.mesa ? { posRodada: { mesa: c.mesa } } : {}) });
+  const mundo = criarMundoDeJogo(
+    {
+      chao: c.chao, beys: specs, semente, materiais: c.materiais, arena: c.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras,
+      ...(c.mesa ? { posRodada: { mesa: c.mesa } } : {})
+    }
+  );
   const prng = criarPrng(semente);
-  specs.forEach((spec, lado) => enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', c.omegaLancador), prng) }));
+  specs.forEach(
+    (spec, lado) => enfileirar(
+      mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', c.omegaLancador), prng) }
+    )
+  );
   return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade };
 }
 
@@ -42,6 +52,14 @@ for (const bey of process.argv.slice(2)) {
       if ((res as { vencedor?: number }).vencedor === lado) venceu++;
     }
     dur.sort((x, y) => x - y);
-    console.log(`${bey} (lado ${lado}) × ${alvo}: p10 ${percentil(dur, 10).toFixed(1)} · p50 ${percentil(dur, 50).toFixed(1)} · p90 ${percentil(dur, 90).toFixed(1)} s; fins giro ${fins.giro} saída ${fins.saida} empate ${fins.empate} teto ${fins.teto}; vitórias do bey ${venceu}/${SEMENTES}`);
+    console.log(
+      `${bey} (lado ${lado}) × ${alvo}: p10 ${
+        percentil(dur, 10).toFixed(1)
+      } · p50 ${
+        percentil(dur, 50).toFixed(1)
+      } · p90 ${
+        percentil(dur, 90).toFixed(1)
+      } s; fins giro ${fins.giro} saída ${fins.saida} empate ${fins.empate} teto ${fins.teto}; vitórias do bey ${venceu}/${SEMENTES}`
+    );
   }
 }

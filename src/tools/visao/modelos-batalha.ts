@@ -33,7 +33,11 @@ export class Modelos {
     const combo = id.startsWith('combo-') && Modelos.montarCombo; // claude---(oficina-tela) sem cache: o combo salvo de novo troca as peças
     let p = combo ? undefined : this.cache.get(id);
     if (!p) {
-      p = (combo ? combo(id).then((cena) => { if (!cena) throw new Error('nenhuma peça com malha'); return { scene: cena }; }) : this.carregador.loadAsync(`/modelos/${id}.glb`)).then(async (glb) => {
+      p = (
+        combo ? combo(id).then(
+          (cena) => { if (!cena) throw new Error('nenhuma peça com malha'); return { scene: cena }; }
+        ) : this.carregador.loadAsync(`/modelos/${id}.glb`)
+      ).then(async (glb) => {
         glb.scene.traverse((o) => {
           const m = o instanceof THREE.Mesh ? (o.material as THREE.Material | THREE.Material[]) : null;
           for (const x of Array.isArray(m) ? m : m ? [m] : []) {

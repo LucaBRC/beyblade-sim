@@ -33,7 +33,8 @@ export function desenharAbas(nav: HTMLElement, j: EstadoJanela, a: Acoes): void 
 }
 
 const CHIPS: readonly [Etiqueta | 'alterados' | 'salvaveis', string, string | null][] = [
-  ['FÍS', 'Física', 'var(--fis)'], ['ARC', 'Arcade', 'var(--arc)'], ['VIS', 'Visual', 'var(--vis)'], ['alterados', 'Só alterados', null], ['salvaveis', 'Só salváveis', null],
+  ['FÍS', 'Física', 'var(--fis)'], ['ARC', 'Arcade', 'var(--arc)'], ['VIS', 'Visual', 'var(--vis)'], ['alterados', 'Só alterados', null],
+  ['salvaveis', 'Só salváveis', null],
 ];
 
 export function desenharChips(raiz: HTMLElement, j: EstadoJanela, a: Acoes): void {

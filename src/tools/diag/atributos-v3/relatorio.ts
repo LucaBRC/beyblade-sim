@@ -20,7 +20,13 @@ export function relatorio(dados: Dados, linhas: LinhaV3[], carimbo: string, cpu:
     const ls = linhas.filter((l) => l.versao === v), duelos = ls.length * 6;
     const soma = (f: (l: LinhaV3) => number) => ls.reduce((s, l) => s + f(l), 0);
     const cem = ls.filter((l) => l.a !== l.b && (l.vitoriasA === 6 || l.vitoriasB === 6)).length;
-    texto.push(`| (${v}) ${DESCRICOES[v]} | ${cem}/${ls.filter((l) => l.a !== l.b).length} | ${(soma((l) => l.duracaoMedia) / ls.length).toFixed(2)} | ${soma((l) => l.fins['ring-out'])}/${duelos} | ${soma((l) => l.fins['sleep-out'])}/${duelos} | ${soma((l) => l.fins.empate + l.fins.teto + l.fins.tempo)}/${duelos} |`);
+    texto.push(
+      `| (${v}) ${DESCRICOES[v]} | ${cem}/${ls.filter((l) => l.a !== l.b).length} | ${
+        (soma((l) => l.duracaoMedia) / ls.length).toFixed(2)
+      } | ${soma((l) => l.fins['ring-out'])}/${duelos} | ${soma((l) => l.fins['sleep-out'])}/${duelos} | ${
+        soma((l) => l.fins.empate + l.fins.teto + l.fins.tempo)
+      }/${duelos} |`
+    );
   }
   for (const v of VERSOES) {
     const r = ranking(linhas.filter((l) => l.versao === v));
@@ -28,7 +34,10 @@ export function relatorio(dados: Dados, linhas: LinhaV3[], carimbo: string, cpu:
     for (const [nome, itens] of [['topo', r.slice(0, 5)], ['fundo', r.slice(-5).reverse()]] as const)
       for (const x of itens) texto.push(`| ${nome} | ${x.id} | ${(100 * x.taxa).toFixed(1)}% | ${x.v}–${x.d}–${x.e} |`);
   }
-  texto.push('', '## Notas dos 46 beys', '', 'Calculadas das peças com tuning carregado, modo padrão, sem ajustes individuais; k = 0,1 só afeta a conversão para o sim.', '', '| bey | ATK | DEF | STA |', '|---|---:|---:|---:|');
+  texto.push(
+    '', '## Notas dos 46 beys', '', 'Calculadas das peças com tuning carregado, modo padrão, sem ajustes individuais; k = 0,1 só afeta a conversão para o sim.',
+    '', '| bey | ATK | DEF | STA |', '|---|---:|---:|---:|'
+  );
   const d = dadosDaVersao(dados, 'd');
   for (const b of [...d.beys.values()].sort((a, b) => a.tipo.localeCompare(b.tipo) || a.id.localeCompare(b.id))) {
     const a = atributosEfetivos(d, b.id);
@@ -39,6 +48,7 @@ export function relatorio(dados: Dados, linhas: LinhaV3[], carimbo: string, cpu:
     '- k ajustável em [0; 0,18], padrão 0,1: mantém multiplicadores positivos inclusive nas notas manuais 0 e 10.',
     '- Ajustes separados no localStorage (`beyblade.ajuste-atributos-v3`), sem migrar silenciosamente multiplicadores antigos para notas. Passo manual preservado em 0,05.',
     '- Perda passiva usa vida/(33,0682 × multSTA), a referência congelada existente. É aproximação instantânea, não garantia de duração solo proporcional; não calibrei tolerâncias nem resultados.',
-    '- Execução local restrita à worktree: não usa a fila que escreveria no repositório principal. Limites de CPU e relógio são aplicados pelo próprio script.', '');
+    '- Execução local restrita à worktree: não usa a fila que escreveria no repositório principal. Limites de CPU e relógio são aplicados pelo próprio script.',
+    '');
   return texto.join('\n');
 }

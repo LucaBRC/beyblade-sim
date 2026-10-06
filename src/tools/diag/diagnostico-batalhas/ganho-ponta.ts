@@ -21,7 +21,8 @@ if (process.argv[2] === 'troca') {
   const s = Number(arg('--s', '14')), t0 = Number(arg('--t0', '12.5')), t1 = Number(arg('--t1', '14.5'));
   const trocas: Record<string, (a: RegrasArcade) => RegrasArcade> = {
     'nenhuma': (a) => a, 'sem eixo firme (amortecimento)': (a) => ({ ...a, amortecimento: null }),
-    'ponta física (giroPonta e hp nulos)': (a) => ({ ...a, giroPonta: null, hp: null }), 'sem atributos por corpo': (a) => ({ ...a, corpos: null, atributosV3: false }),
+    'ponta física (giroPonta e hp nulos)': (a) => ({ ...a, giroPonta: null, hp: null }),
+    'sem atributos por corpo': (a) => ({ ...a, corpos: null, atributosV3: false }),
     'com o teto da devolução': (a) => ({ ...a, tetoDevolucao: true }), 'física pura': () => SEM_ARCADE,
   };
   for (const [nome, f] of Object.entries(trocas)) {
@@ -30,7 +31,10 @@ if (process.argv[2] === 'troca') {
     (r.mundo as { arcade: RegrasArcade }).arcade = f(r.mundo.arcade);
     const L0 = nL(r.mundo.corpos[1] as Corpo);
     while (r.mundo.tick * DT < t1 && !r.resultado) avancar(r, ctx);
-    console.log(nome.padEnd(36), `|L| de B: ${((100 * (nL(r.mundo.corpos[1] as Corpo) - L0)) / L0).toFixed(2)}% em ${(t1 - t0).toFixed(1)} s`, r.resultado ? '(a rodada acabou)' : '');
+    console.log(
+      nome.padEnd(36), `|L| de B: ${((100 * (nL(r.mundo.corpos[1] as Corpo) - L0)) / L0).toFixed(2)}% em ${(t1 - t0).toFixed(1)} s`,
+      r.resultado ? '(a rodada acabou)' : ''
+    );
   }
 } else {
   const [s0, s1] = arg('--sementes', '1-20').split('-').map(Number) as [number, number];
@@ -50,6 +54,10 @@ if (process.argv[2] === 'troca') {
       });
     }
     const f = (x: { d: number; t: number; c: number }): string => `+${(100 * x.d).toFixed(2)}% @${x.t.toFixed(1)} s (${x.c} ticks encostados)`;
-    console.log(`semente ${s}: ${r.resultado ? `${(r.resultado.tick * DT).toFixed(1)} s ${r.resultado.finalizacao}` : 'teto'} | A ${f(maior[0] as never)} | B ${f(maior[1] as never)}`);
+    console.log(
+      `semente ${s}: ${
+        r.resultado ? `${(r.resultado.tick * DT).toFixed(1)} s ${r.resultado.finalizacao}` : 'teto'
+      } | A ${f(maior[0] as never)} | B ${f(maior[1] as never)}`
+    );
   }
 }

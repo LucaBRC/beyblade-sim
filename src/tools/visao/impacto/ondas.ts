@@ -35,7 +35,9 @@ export function opacidadePoca(pico: number, t: number): number {
 }
 
 export class Ondas {
-  readonly marcas: Marca[] = Array.from({ length: CAPACIDADE }, () => ({ tipo: 'onda' as TipoMarca, x: 0, y: 0, z: 0, alcance: 0, pico: 0, atraso: 0, idade: 0, viva: false }));
+  readonly marcas: Marca[] = Array.from(
+    { length: CAPACIDADE }, () => ({ tipo: 'onda' as TipoMarca, x: 0, y: 0, z: 0, alcance: 0, pico: 0, atraso: 0, idade: 0, viva: false })
+  );
   private cursor = 0;
 
   private nova(tipo: TipoMarca, x: number, y: number, z: number, alcance: number, pico: number, atraso: number): void {

@@ -16,7 +16,13 @@ for (const ligado of [0, 1]) {
   while (!r.resultado && r.mundo.tick * dt < Number(T)) {
     avancar(r, ctx);
     if (r.mundo.tick % cada) continue;
-    console.log(r.mundo.corpos.map((c) => `r ${(Math.sqrt(c.p.x * c.p.x + c.p.z * c.p.z) * 1000).toFixed(0).padStart(3)} v ${Math.sqrt(c.v.x * c.v.x + c.v.z * c.v.z).toFixed(2)} ω ${Math.abs(giro(c)).toFixed(0).padStart(3)}`).join('  |  ') + `  t ${(r.mundo.tick * dt).toFixed(2)}`);
+    console.log(
+      r.mundo.corpos.map(
+        (c) => `r ${
+          (Math.sqrt(c.p.x * c.p.x + c.p.z * c.p.z) * 1000).toFixed(0).padStart(3)
+        } v ${Math.sqrt(c.v.x * c.v.x + c.v.z * c.v.z).toFixed(2)} ω ${Math.abs(giro(c)).toFixed(0).padStart(3)}`
+      ).join('  |  ') + `  t ${(r.mundo.tick * dt).toFixed(2)}`
+    );
   }
   console.log(`fim ${JSON.stringify(r.resultado)}`);
 }

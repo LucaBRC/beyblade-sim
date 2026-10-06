@@ -30,7 +30,10 @@ export function resumir(linhas: readonly Linha[], carimbo: string): string {
     const fins = { 'ring-out': 0, 'sleep-out': 0, empate: 0, teto: 0, burst: 0 };
     for (const l of ls) for (const k of Object.keys(fins) as (keyof typeof fins)[]) fins[k] += l.fins[k];
     const dur = ls.reduce((s, l) => s + l.duracaoMedia * l.sementes, 0) / duelos;
-    saida.push(`## Preset ${preset}`, '', `${ls.length} pares, ${duelos} duelos · empate (sem vencedor) ${pct(ls.reduce((n, l) => n + l.empates, 0) / duelos)} · duração média ${dur.toFixed(1)} s · fins: ` +
+    saida.push(`## Preset ${preset}`, '',
+      `${ls.length} pares, ${duelos} duelos · empate (sem vencedor) ${
+        pct(ls.reduce((n, l) => n + l.empates, 0) / duelos)
+      } · duração média ${dur.toFixed(1)} s · fins: ` +
       `ring-out ${pct(fins['ring-out'] / duelos)}, sleep-out ${pct(fins['sleep-out'] / duelos)}, teto ${pct(fins.teto / duelos)}, burst ${fins.burst}`, '');
     const cab = '| bey | taxa | V–D–E |\n|---|---|---|';
     saida.push('### 5 mais fortes', '', cab, tabela(r.slice(0, 5)), '', '### 5 mais fracos', '', cab, tabela(r.slice(-5).reverse()), '');

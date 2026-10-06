@@ -8,7 +8,9 @@ import { paresDoTriangulo, type Tipo } from './elenco.ts';
 
 export interface Duelo { ta: Tipo; tb: Tipo; a: string; b: string; semente: number; vencedorA: 1 | 0 | 0.5; fim: Fim; duracao: number }
 
-const [fatia, fatias, sementes, comEq, sobre, passo] = [Number(process.argv[2]), Number(process.argv[3]), Number(process.argv[4]), process.argv[5] === '1', process.argv[6] ?? '', Number(process.argv[7] ?? '1')];
+const [fatia, fatias, sementes, comEq, sobre, passo] = [
+  Number(process.argv[2]), Number(process.argv[3]), Number(process.argv[4]), process.argv[5] === '1', process.argv[6] ?? '', Number(process.argv[7] ?? '1')
+];
 const dados = await carregarDadosNode();
 for (const kv of sobre.split(',').filter(Boolean)) { const [k, v] = kv.split('='); dados.tuning[k!] = Number(v); }
 const ctx = contexto(dados), arcade = arcadeDoPresetNome(dados, 'arcade');

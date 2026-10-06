@@ -14,9 +14,13 @@ function camada(css: string): HTMLDivElement {
 }
 
 export class Sobreposicao {
-  private readonly clarao = camada('background:radial-gradient(circle at var(--x) var(--y), rgba(255,255,255,0.8) 0%, rgba(255,236,190,0.35) 25%, transparent 65%);mix-blend-mode:screen;');
+  private readonly clarao = camada(
+    'background:radial-gradient(circle at var(--x) var(--y), rgba(255,255,255,0.8) 0%, rgba(255,236,190,0.35) 25%, transparent 65%);mix-blend-mode:screen;'
+  );
   private readonly linhas = camada(`background:${RAIOS};-webkit-mask-image:${MASCARA};mask-image:${MASCARA};`);
-  private readonly quadro = camada('border:16px solid #fff;box-shadow:inset 0 0 0 5px #000,0 0 0 5px #000;box-sizing:border-box;transform:skew(-1.5deg) scale(0.985);');
+  private readonly quadro = camada(
+    'border:16px solid #fff;box-shadow:inset 0 0 0 5px #000,0 0 0 5px #000;box-sizing:border-box;transform:skew(-1.5deg) scale(0.985);'
+  );
   private forcaClarao = 0;
   private forcaAnime = 0;
 

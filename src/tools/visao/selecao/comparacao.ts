@@ -24,7 +24,9 @@ export class Comparacao {
   alternar(on = !this.aberta): void { classe(this.raiz, 'on', on); }
 
   // claude---(selecao-atributos) `atr`: ATK/DEF/STA de cada lado (atributos.ts), lado a lado; entram na chave de redesenho
-  mostrar(a: Ficha, b: Ficha, r: Retratos, modos: readonly [string, string], atr: readonly [AtributosDaFicha | null, AtributosDaFicha | null] = [null, null]): void {
+  mostrar(
+    a: Ficha, b: Ficha, r: Retratos, modos: readonly [string, string], atr: readonly [AtributosDaFicha | null, AtributosDaFicha | null] = [null, null]
+  ): void {
     const chave = `${a.id}|${b.id}|${modos.join('|')}|${r.temFoto(a.id)}|${r.temFoto(b.id)}|${atr.map(chaveAtributos).join('|')}`;
     if (chave === this.chave) return;
     this.chave = chave;
@@ -36,7 +38,9 @@ export class Comparacao {
     const dif = a.massaG - b.massaG;
     const massa = (x: Ficha, lado: 0 | 1): string => {
       const mais = (lado === 0 ? dif : -dif) > 0.05 ? `<span class="mais">+${num(Math.abs(dif))}</span>` : '';
-      return `<b style="font:700 17px Bahnschrift">${num(x.massaG)} g</b>${mais}<div class="barra b${lado + 1}"><i style="width:${(100 * x.massaG) / this.maisPesado}%"></i></div>`;
+      return `<b style="font:700 17px Bahnschrift">${num(x.massaG)} g</b>${mais}<div class="barra b${lado + 1}"><i style="width:${
+        (100 * x.massaG) / this.maisPesado
+      }%"></i></div>`;
     };
     const foto = (x: Ficha, lado: 0 | 1): string =>
       `<div class="f${lado + 1}${r.temFoto(x.id) ? '' : ' gerado'}"><span>${lado + 1}P</span><img alt="" src="${r.url(x.id)}"></div>`;

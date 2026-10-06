@@ -9,7 +9,9 @@ import type { Encaixe } from '../../../content/oficina-pecas.ts';
 import { pilhaDoBey } from '../../../content/pilha-bey.ts';
 import type { MalhasPecas } from './malhas-pecas.ts';
 
-const NA_PILHA: Readonly<Record<Encaixe, 'ponta' | 'track' | 'roda' | 'clearWheel' | 'face'>> = { tip: 'ponta', track: 'track', metalWheel: 'roda', clearWheel: 'clearWheel', face: 'face' };
+const NA_PILHA: Readonly<Record<Encaixe, 'ponta' | 'track' | 'roda' | 'clearWheel' | 'face'>> = {
+  tip: 'ponta', track: 'track', metalWheel: 'roda', clearWheel: 'clearWheel', face: 'face'
+};
 
 /** O grupo do combo `id` (y = 0 no fundo da ponta, como os glb), ou null se nenhuma peça tem malha. */
 export async function modeloDoCombo(dados: Dados, malhas: MalhasPecas, id: string): Promise<THREE.Object3D | null> {
@@ -24,7 +26,13 @@ export async function modeloDoCombo(dados: Dados, malhas: MalhasPecas, id: strin
     if (!achado || yDoador === undefined) continue;
     achado.no.position.y += y - yDoador;
     // material próprio: quem carrega põe o envMap do renderer DELE (Modelos.carregar), e o do doador é dividido com a vista da Oficina
-    achado.no.traverse((o) => { if (o instanceof THREE.Mesh) o.material = Array.isArray(o.material) ? o.material.map((m: THREE.Material) => m.clone()) : (o.material as THREE.Material).clone(); });
+    achado.no.traverse(
+      (o) => {
+        if (o instanceof THREE.Mesh) o.material = Array.isArray(o.material) ? o.material.map(
+          (m: THREE.Material) => m.clone()
+        ) : (o.material as THREE.Material).clone();
+      }
+    );
     grupo.add(achado.no);
   }
   return grupo.children.length > 0 ? grupo : null;

@@ -23,7 +23,7 @@ import { ATRASO_LENTO, RelogioVisual } from './relogio.ts'; // claude---(golpe-f
 /** claude---(golpe-final) s de sim de eventos guardados para o replay do golpe final */
 const HISTORICO_S = 2;
 import { LancamentoVfx } from './lancamento.ts';
-import { pontoDeSaida } from './ringout.ts';
+import { eventosDoTick } from './eventos-do-tick.ts'; // claude---(a1-colunas)
 
 export class NucleoVfx {
   readonly relogio = new RelogioVisual();
@@ -89,32 +89,8 @@ export class NucleoVfx {
 
   /** Depois de cada `avancar`: guarda a pose do tick e enfileira os eventos dos fatos. */
   aoTick(rodada: Rodada, choques: readonly Choque[]): void {
-    const { mundo } = rodada, lim = this.lim;
-    this.poses.gravar(mundo.tick, mundo.corpos);
-    for (const k of choques) {
-      this.fila.push({
-        tipo: 'choque', tick: k.tick, x: k.ponto.x, y: k.ponto.y, z: k.ponto.z, nx: k.normal.x, ny: k.normal.y, nz: k.normal.z,
-        magnitude: k.impulso, par: 'bey-bey', materiais: k.materiais, deslizamento: 0, a: k.a, b: k.b,
-      });
-    }
-    for (const f of rodada.ultimos) {
-      if (f.tipo === 'contato') {
-        if (f.par === 'bey-bey') { if (choques.some((k) => k.tick === f.tick)) continue; }
-        else if (f.deslizamento < lim.deslizamentoMinimo && f.forca < lim.forcaEstadio.forte) continue;
-        this.fila.push({
-          tipo: 'contato', tick: f.tick, x: f.ponto.x, y: f.ponto.y, z: f.ponto.z, nx: f.normal.x, ny: f.normal.y, nz: f.normal.z,
-          magnitude: f.par === 'bey-bey' ? f.forca * DT : f.forca, par: f.par, materiais: f.materiais, deslizamento: f.deslizamento, a: f.a, b: f.b,
-        });
-      } else if (f.tipo === 'parou') { // claude---(vfx-opus) sleep-out: só as direções desenham
-        const c = mundo.corpos[f.corpo]!;
-        this.fila.push({ tipo: 'parou', tick: f.tick, x: c.p.x, y: c.p.y, z: c.p.z, nx: 0, ny: 1, nz: 0, magnitude: 0, par: 'saiu', materiais: ['metal', 'metal'], deslizamento: 0, a: f.corpo, b: -1 });
-      } else if (f.tipo === 'saiu') {
-        const c = mundo.corpos[f.corpo]!;
-        // claude---(vfx-gemini)
-        const d = this.arena ? pontoDeSaida(c.p.x, c.p.y, c.p.z, this.arena.raioFora, this.altura) : { x: c.p.x, y: c.p.y, z: c.p.z, nx: 0, ny: 1, nz: 0 };
-        this.fila.push({ tipo: 'saiu', tick: f.tick, x: d.x, y: d.y, z: d.z, nx: d.nx, ny: d.ny, nz: d.nz, magnitude: 0, par: 'saiu', materiais: ['metal', 'metal'], deslizamento: 0, a: f.corpo, b: -1 });
-      }
-    }
+    this.poses.gravar(rodada.mundo.tick, rodada.mundo.corpos);
+    this.fila.push(...eventosDoTick(rodada, choques, this.lim, this.arena, this.altura)); // claude---(a1-colunas) a conta saiu para eventos-do-tick.ts
   }
 
   /** Impacto de demonstração (tecla I) com a grandeza do menor valor do nível: passa pelos mesmos limiares. */
@@ -150,10 +126,13 @@ export class NucleoVfx {
    * para o golpe final passar outra vez (em câmera lenta, com o fim-rodada.ts). Recusa (false) se o tick não está no passado do
    * render ou passou do que o anel de poses e a câmera lenta aguentam (ATRASO_LENTO).
    */
-  rebobinar(tick: number, realce?: { readonly tick: number; readonly minimo: number }): boolean { // claude---(fim-epico) realce: o choque desse tick volta com pelo menos `minimo` de impulso
+  // claude---(fim-epico) realce: o choque desse tick volta com pelo menos `minimo` de impulso
+  rebobinar(tick: number, realce?: { readonly tick: number; readonly minimo: number }): boolean {
     const t = tick * DT, tR = this.relogio.tRender;
     if (!(t < tR) || this.tSim - t > ATRASO_LENTO || tick < this.poses.primeiro) return false;
-    const de = this.historico.filter((ev) => ev.tick >= tick).map((ev) => (realce && ev.tipo === 'choque' && ev.tick === realce.tick ? { ...ev, magnitude: Math.max(ev.magnitude, realce.minimo) } : ev));
+    const de = this.historico.filter((ev) => ev.tick >= tick).map(
+      (ev) => (realce && ev.tipo === 'choque' && ev.tick === realce.tick ? { ...ev, magnitude: Math.max(ev.magnitude, realce.minimo) } : ev)
+    );
     this.historico = this.historico.filter((ev) => ev.tick < tick);
     this.fila = [...de, ...this.fila.slice(this.cabeca)];
     this.cabeca = 0;
@@ -164,7 +143,9 @@ export class NucleoVfx {
 
   private despachar(ev: Evento): void {
     this.historico.push(ev); // claude---(golpe-final)
-    if (this.historico.length > 512 || (this.historico[0] && ev.tick - this.historico[0].tick > HISTORICO_S / DT)) this.historico = this.historico.filter((x) => ev.tick - x.tick <= HISTORICO_S / DT).slice(-512);
+    if (
+      this.historico.length > 512 || (this.historico[0] && ev.tick - this.historico[0].tick > HISTORICO_S / DT)
+    ) this.historico = this.historico.filter((x) => ev.tick - x.tick <= HISTORICO_S / DT).slice(-512);
     if (this.desvio) this.desvio(ev); else this.emissor.processar(ev, this.sinais); // claude---(vfx-opus)
     if (this.sinais.hitstop > 0) {
       if (this.hitstopLigado && this.relogio.congelar(this.sinais.hitstop, this.tSim)) this.hitstops++; // claude---(sem-hitstop)

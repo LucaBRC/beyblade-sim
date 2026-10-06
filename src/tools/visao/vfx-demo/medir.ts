@@ -47,7 +47,9 @@ export async function medirGpu(o: Medicao): Promise<void> {
         if (n % 5 === 0) o.motor.evento(evento('saiu', prox, 0.15, 0.04, 0.1, [0.83 * k, 0.5 * k, 0.55 * k], 'saiu', ['metal', 'metal'], 1, -1));
         prox += 0.4;
       }
-      for (let i = 0; i < 6; i++) o.motor.evento(evento('contato', t, -0.16, 0.05, 0.03 + i * 0.002, [1, 0.2, 0], 'roda-chao', ['metal', 'plastico'], 0, -1, 2), 1);
+      for (let i = 0; i < 6; i++) o.motor.evento(
+        evento('contato', t, -0.16, 0.05, 0.03 + i * 0.002, [1, 0.2, 0], 'roda-chao', ['metal', 'plastico'], 0, -1, 2), 1
+      );
       o.andar(t);
       const com = q % 2 === 0;
       o.tela.escrever(t, o.camera, innerHeight);
@@ -68,8 +70,10 @@ export async function medirGpu(o: Medicao): Promise<void> {
     requestAnimationFrame(quadro);
   });
   const g = [...gpu].sort((x, y) => x - y), b = [...sem].sort((x, y) => x - y), j = [...js.slice(60)].sort((x, y) => x - y);
-  const r = { direcao: o.direcao, gpuNome, tela: `${innerWidth}x${innerHeight}`, quadros: g.length, gpuP50: r2(pc(g, 0.5)), gpuP95: r2(pc(g, 0.95)), gpuP99: r2(pc(g, 0.99)),
-    gpuMax: r2(g[g.length - 1] ?? 0), baseP50: r2(pc(b, 0.5)), baseP95: r2(pc(b, 0.95)), deltaP50: r2(pc(g, 0.5) - pc(b, 0.5)), deltaP95: r2(pc(g, 0.95) - pc(b, 0.95)), jsP50: r2(pc(j, 0.5)), jsP99: r2(pc(j, 0.99)), particulasMax: maxVivas, semTimer: !ext };
+  const r = { direcao: o.direcao, gpuNome, tela: `${innerWidth}x${innerHeight}`, quadros: g.length, gpuP50: r2(pc(g, 0.5)), gpuP95: r2(pc(g, 0.95)),
+    gpuP99: r2(pc(g, 0.99)),
+    gpuMax: r2(g[g.length - 1] ?? 0), baseP50: r2(pc(b, 0.5)), baseP95: r2(pc(b, 0.95)), deltaP50: r2(pc(g, 0.5) - pc(b, 0.5)),
+    deltaP95: r2(pc(g, 0.95) - pc(b, 0.95)), jsP50: r2(pc(j, 0.5)), jsP99: r2(pc(j, 0.99)), particulasMax: maxVivas, semTimer: !ext };
   (window as unknown as { __resultado: unknown }).__resultado = r;
   (document.getElementById('saida') as HTMLDivElement).textContent = JSON.stringify(r, null, 1);
 }

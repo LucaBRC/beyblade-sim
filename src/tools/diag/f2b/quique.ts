@@ -44,5 +44,9 @@ console.log('| especulativo | e do par | massa | g | e medido (média) | desvio 
 for (const esp of [true, false]) for (const e of [0.1, 0.25, 0.4]) for (const m of [0.04, 0.0125]) for (const g of [false, true]) {
   const es = Array.from({ length: FASES }, (_, j) => quique({ ...base, restituicao: e }, m, (j + 0.5) / FASES, g, esp));
   const media = es.reduce((s, x) => s + x, 0) / FASES;
-  console.log(`| ${esp ? 'com' : 'sem'} | ${e} | ${m * 1000} g | ${g ? 'com' : 'sem'} | ${media.toFixed(4)} | ${((media / e - 1) * 100).toFixed(2)}% | ${Math.min(...es).toFixed(4)} | ${Math.max(...es).toFixed(4)} |`);
+  console.log(
+    `| ${esp ? 'com' : 'sem'} | ${e} | ${m * 1000} g | ${g ? 'com' : 'sem'} | ${media.toFixed(4)} | ${
+      ((media / e - 1) * 100).toFixed(2)
+    }% | ${Math.min(...es).toFixed(4)} | ${Math.max(...es).toFixed(4)} |`
+  );
 }

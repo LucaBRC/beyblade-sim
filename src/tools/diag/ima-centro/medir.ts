@@ -18,7 +18,8 @@ const PARES: readonly (readonly [string, string])[] = [
 ];
 const args = process.argv.slice(2);
 const opcao = (nome: string, padrao: number): number => { const i = args.indexOf(`--${nome}`); return i >= 0 ? Number(args[i + 1]) : padrao; };
-const SO_LIGADO = args.includes('--so-ligado'), SEMENTES = opcao('sementes', 16), TETO = opcao('teto', 30), SO_PAR = opcao('par', -1), BORDA = 0.7, SEMENTE_DONO = 973229;
+const SO_LIGADO = args.includes('--so-ligado'), SEMENTES = opcao('sementes', 16), TETO = opcao('teto', 30), SO_PAR = opcao('par', -1), BORDA = 0.7,
+SEMENTE_DONO = 973229;
 
 const dados = await carregarDadosNode();
 const iT = args.indexOf('--tuning'); // sobrepõe o data/tuning só nesta medida (nada é gravado)
@@ -49,11 +50,21 @@ function medir(a: string, b: string, sementes: readonly number[], ligado: boolea
   return L;
 }
 const p50 = (x: number[]): string => (x.length ? percentil([...x].sort((u, w) => u - w), 50).toFixed(2) : '—');
-const fmt = (L: Linha): string => `cedo ${L.cedo}/${L.n} (${((100 * L.cedo) / L.n).toFixed(0)}%) · ring outs ${L.saidas}/${L.n} · dur p50 ${p50(L.dur)} s · v borda p50 ${p50(L.vBorda)} m/s (${((100 * L.vBorda.length) / Math.max(1, L.amostras)).toFixed(0)}% do tempo na borda)`;
+const fmt = (L: Linha): string => `cedo ${L.cedo}/${L.n} (${
+  ((100 * L.cedo) / L.n).toFixed(0)
+}%) · ring outs ${L.saidas}/${L.n} · dur p50 ${p50(L.dur)} s · v borda p50 ${p50(L.vBorda)} m/s (${
+  ((100 * L.vBorda.length) / Math.max(1, L.amostras)).toFixed(0)
+}% do tempo na borda)`;
 
-console.log(`[medida] ${rotulo(carimbar())} ${iT >= 0 ? `tuning ${args[iT + 1]}` : 'tuning de data/tuning'}; teto ${TETO} s; borda = r > ${BORDA}·${(ctx.arena.raioFora * 1000).toFixed(0)} mm`);
+console.log(
+  `[medida] ${rotulo(carimbar())} ${
+    iT >= 0 ? `tuning ${args[iT + 1]}` : 'tuning de data/tuning'
+  }; teto ${TETO} s; borda = r > ${BORDA}·${(ctx.arena.raioFora * 1000).toFixed(0)} mm`
+);
 const g = (k: string): number => dados.tuning[k] as number;
-console.log(`ímã: aceleracao ${g('arcade.imaCentro.aceleracao')} m/s² · inicio ${g('arcade.imaCentro.inicio')} · vReferencia ${g('arcade.imaCentro.vReferencia')} m/s`);
+console.log(
+  `ímã: aceleracao ${g('arcade.imaCentro.aceleracao')} m/s² · inicio ${g('arcade.imaCentro.inicio')} · vReferencia ${g('arcade.imaCentro.vReferencia')} m/s`
+);
 const t0 = performance.now();
 PARES.forEach(([a, b], i) => {
   if (SO_PAR >= 0 && SO_PAR !== i) return;

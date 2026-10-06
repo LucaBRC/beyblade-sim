@@ -18,7 +18,10 @@ export class CartoesSensacao {
   constructor(raiz: HTMLElement, aoClicar: (s: Sensacao) => void) {
     const grade = el('div', 'sensacoes');
     for (const s of SENSACOES) {
-      const b = comDica(el('button', 'sens'), `${s.resumo}. Aplica ${Object.keys(s.valores).length} botões de uma vez; mexer num ajuste depois vira "${s.nome} + ajustes".`, s.nome);
+      const b = comDica(
+        el('button', 'sens'), `${s.resumo}. Aplica ${Object.keys(s.valores).length} botões de uma vez; mexer num ajuste depois vira "${s.nome} + ajustes".`,
+        s.nome
+      );
       b.type = 'button';
       b.append(el('h4', '', s.nome), el('p', 'resumo', s.resumo));
       const mapa = new Map<keyof Barras, HTMLElement>();
@@ -47,6 +50,8 @@ export class CartoesSensacao {
       const b = barras(c.s, e.desligados);
       for (const [k, i] of c.barras) i.style.width = `${Math.round(b[k] * 100)}%`;
     }
-    this.rotulo.textContent = e.preset === 'pura' ? 'Física pura: não existe camada arcade, nada para escolher' : `Sensação: ${e.rotulo()}${e.desligados.size > 0 ? ' · só o que este modo tem' : ''}`;
+    this.rotulo.textContent = e.preset === 'pura' ? 'Física pura: não existe camada arcade, nada para escolher' : `Sensação: ${e.rotulo()}${
+      e.desligados.size > 0 ? ' · só o que este modo tem' : ''
+    }`;
   }
 }

@@ -41,7 +41,11 @@ export function direcoes(ticks: readonly Tick[], passo: number): string[] {
     const reta = (a: number) => { const x = Math.abs(a * grau) % 180; return x > 90 ? 180 - x : x; };
     const entre = reta(fReta.media - tr.eixo), rolar = reta(borda.media + Math.PI / 2 - tr.eixo);
     linhas.push(`  ${f(ts[0]!.tick / 2000, 2)}–${f((ts.at(-1)!.tick + 1) / 2000, 2)} s: trajetória ${f(tr.eixo * grau, 0)}°, ${f(tr.razao, 1)} | ` +
-      `atrito ${f(fComSentido.media * grau, 0)}°, R̄ ${f(fComSentido.R)}, reta R̄ ${f(fReta.R)} (${P.length} ticks) | borda ${f(borda.media * grau, 0)}°, R̄ ${f(borda.R)} | ${f(entre, 0)}° | rolar (⟂ borda) × trajetória ${f(rolar, 0)}°`);
+      `atrito ${
+        f(fComSentido.media * grau, 0)
+      }°, R̄ ${f(fComSentido.R)}, reta R̄ ${f(fReta.R)} (${P.length} ticks) | borda ${
+        f(borda.media * grau, 0)
+      }°, R̄ ${f(borda.R)} | ${f(entre, 0)}° | rolar (⟂ borda) × trajetória ${f(rolar, 0)}°`);
   }
   return linhas;
 }

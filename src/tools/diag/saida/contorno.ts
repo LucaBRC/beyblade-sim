@@ -14,6 +14,10 @@ for (const id of ['meteo-l-drago-lw105lf', 'storm-pegasus-105rf']) {
     for (const m of f.materiais) mats[m] = (mats[m] ?? 0) + 1;
     const rmax = Math.max(...f.raios), rmin = Math.min(...f.raios);
     const noCasco = casco.filter((c) => c.faixa === f).map((c) => (c.y * 1000).toFixed(1)).join('/');
-    console.log(`  y ${(f.y0 * 1000).toFixed(1)}–${(f.y1 * 1000).toFixed(1)} r ${(rmin * 1000).toFixed(1)}–${(rmax * 1000).toFixed(1)} ${JSON.stringify(mats)} ${noCasco ? 'CASCO em y ' + noCasco : ''}`);
+    console.log(
+      `  y ${(f.y0 * 1000).toFixed(1)}–${(f.y1 * 1000).toFixed(1)} r ${(rmin * 1000).toFixed(1)}–${(rmax * 1000).toFixed(1)} ${JSON.stringify(mats)} ${
+        noCasco ? 'CASCO em y ' + noCasco : ''
+      }`
+    );
   }
 }

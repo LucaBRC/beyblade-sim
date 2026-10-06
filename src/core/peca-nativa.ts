@@ -23,18 +23,23 @@ export const NATIVAS: Readonly<Record<string, string>> = {
   'tip:b': 'counter-leone-d125b', 'tip:d': 'vulcan-horuseus-145d', 'tip:hf': 'lightning-l-drago-100hf',
   'tip:sd': 'dark-bull-h145sd', 'tip:wb': 'rock-leone-145wb', 'tip:wd': 'earth-eagle-145wd',
   'tip:wf': 'wing-pegasis-90wf', 'tip:xf': 'mercury-anubis-85xf',
-  // claude---(juntar-6) peças que as levas 1, 3 e 6 tornaram compartilhadas. Menor número BB do `fonteTipo`: Ray Unicorno 71 < Ray Gil 91 (a RSF é exceção, abaixo),
-  // Fang Leone 106 < Divine/Forbidden 116, Death Quetzalcoatl 119 < Hell Beelzeb 123; sem número distinto (os BB-116, ou o Kerbecs sem número): o mais conhecido
+  // claude---(juntar-6) peças que as levas 1, 3 e 6 tornaram compartilhadas. Menor número BB do `fonteTipo`: Ray Unicorno 71 < Ray Gil 91 (a RSF é exceção,
+  // abaixo),
+  // Fang Leone 106 < Divine/Forbidden 116, Death Quetzalcoatl 119 < Hell Beelzeb 123; sem número distinto (os BB-116, ou o Kerbecs sem número): o mais
+  // conhecido
   'face:ionis': 'forbidden-ionis-ed145fb', 'clearWheel:ionis': 'forbidden-ionis-ed145fb', 'metalWheel:forbidden': 'forbidden-ionis-ed145fb',
   'metalWheel:divine': 'divine-crown-tr145d', 'metalWheel:hades': 'hades-kerbecs-bd145ds', 'metalWheel:ray': 'ray-unicorno-d125cs',
-  // tip:rsf = Blitz Striker (117), não o Ray Gil (91): a RSF do Ray Gil é a mesma malha do STL do dono, sem textura do dump, e sairia sem cor; o glb pronto do Blitz a traz pintada
+  // tip:rsf = Blitz Striker (117), não o Ray Gil (91): a RSF do Ray Gil é a mesma malha do STL do dono, sem textura do dump, e sairia sem cor; o glb pronto do
+  // Blitz a traz pintada
   'track:125': 'death-quetzalcoatl-125rdf', 'track:130': 'fang-leone-130w2d', 'tip:rsf': 'blitz-striker-100rsf', 'tip:w2d': 'fang-leone-130w2d',
   // claude---(juntar-6) as 7 versões v2 da leva 8b repetem as peças da v1 (só o glb pintado muda): o nativo é a v1
   'face:byxis': 'flame-byxis-230wd', 'face:eagle': 'earth-eagle-145wd', 'face:fireblaze': 'burn-fireblaze-135ms', 'face:kronos': 'scythe-kronos-t125eds',
-  'face:lyre': 'spiral-lyre-ed145mf', 'face:sagittario': 'flame-sagittario-c145s', 'clearWheel:byxis': 'flame-byxis-230wd', 'clearWheel:eagle': 'earth-eagle-145wd',
+  'face:lyre': 'spiral-lyre-ed145mf', 'face:sagittario': 'flame-sagittario-c145s', 'clearWheel:byxis': 'flame-byxis-230wd',
+  'clearWheel:eagle': 'earth-eagle-145wd',
   'clearWheel:fireblaze': 'burn-fireblaze-135ms', 'clearWheel:kronos': 'scythe-kronos-t125eds', 'clearWheel:lyre': 'spiral-lyre-ed145mf',
   'clearWheel:sagittario': 'flame-sagittario-c145s', 'metalWheel:burn': 'burn-fireblaze-135ms', 'metalWheel:earth': 'earth-eagle-145wd',
-  'metalWheel:scythe': 'scythe-kronos-t125eds', 'metalWheel:spiral': 'spiral-lyre-ed145mf', 'track:135': 'burn-fireblaze-135ms', 'track:c145': 'flame-sagittario-c145s',
+  'metalWheel:scythe': 'scythe-kronos-t125eds', 'metalWheel:spiral': 'spiral-lyre-ed145mf', 'track:135': 'burn-fireblaze-135ms',
+  'track:c145': 'flame-sagittario-c145s',
   'tip:eds': 'scythe-kronos-t125eds', 'tip:mf': 'spiral-lyre-ed145mf', 'tip:ms': 'burn-fireblaze-135ms', 'tip:s': 'flame-sagittario-c145s',
   // claude---(juntar-6) as 8 versões v2 da leva 8a dividem as outras peças com a v1 (as faces v2 e as 5 do Storm Aquario v2 são próprias): o nativo é a v1
   'clearWheel:capricorn': 'storm-capricorn-m145q', 'clearWheel:destroyer': 'gravity-destroyer-ad145wd', 'clearWheel:horuseus': 'vulcan-horuseus-145d',
@@ -47,11 +52,14 @@ export const NATIVAS: Readonly<Record<string, string>> = {
   // track guardado da ponta não mudam para quem já via a peça na Oficina)
   'clearWheel:pegasus': 'storm-pegasus-105rf', 'face:libra': 'flame-libra-t125es', 'clearWheel:libra': 'flame-libra-t125es',
   'face:serpent': 'poison-serpent-sw145sd', 'clearWheel:serpent': 'poison-serpent-sw145sd',
-  'face:aquario': 'storm-aquario-100hf-s', 'clearWheel:aquario': 'storm-aquario-100hf-s', 'face:aries': 'rock-aries-ed145b', 'clearWheel:aries': 'rock-aries-ed145b',
+  'face:aquario': 'storm-aquario-100hf-s', 'clearWheel:aquario': 'storm-aquario-100hf-s', 'face:aries': 'rock-aries-ed145b',
+  'clearWheel:aries': 'rock-aries-ed145b',
   'face:wolf': 'dark-wolf-df145fs', 'clearWheel:wolf': 'dark-wolf-df145fs', 'face:bull': 'dark-bull-h145sd', 'clearWheel:bull': 'dark-bull-h145sd',
-  'face:capricorn': 'storm-capricorn-m145q', 'face:unicorno': 'ray-unicorno-d125cs', 'face:cetus': 'grand-cetus-wd145rs', 'clearWheel:cetus': 'grand-cetus-wd145rs',
+  'face:capricorn': 'storm-capricorn-m145q', 'face:unicorno': 'ray-unicorno-d125cs', 'face:cetus': 'grand-cetus-wd145rs',
+  'clearWheel:cetus': 'grand-cetus-wd145rs',
   'metalWheel:grand': 'grand-cetus-wd145rs', 'track:h145': 'dark-bull-h145sd', 'track:wa130': 'thermal-lacerta-wa130hf', 'track:wd145': 'grand-cetus-wd145rs',
-  'tip:rf': 'storm-pegasus-105rf', 'tip:f': 'cyclone-herculeo-105f', 'tip:es': 'flame-libra-t125es', 'tip:jb': 'rock-scorpio-t125jb', 'tip:rs': 'grand-cetus-wd145rs',
+  'tip:rf': 'storm-pegasus-105rf', 'tip:f': 'cyclone-herculeo-105f', 'tip:es': 'flame-libra-t125es', 'tip:jb': 'rock-scorpio-t125jb',
+  'tip:rs': 'grand-cetus-wd145rs',
 };
 
 /**

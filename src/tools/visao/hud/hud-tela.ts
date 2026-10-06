@@ -2,12 +2,9 @@
 // O HUD novo da batalha (mockup extra-hud): barras de giro, placar em losangos (só com modo de partida; hoje só a
 // rodada), tempo, feed de eventos, chamada de impacto com limite de frequência e atalhos. Lê a rodada; não escreve nela.
 import type { TipoBey } from '../../../content/tipos.ts';
-import type { Placar } from '../../../game/placar.ts';
-import type { EstadoControles } from '../../../game/controles-tipos.ts'; // claude---(vfx-astra)
 import { DT } from '../../../sim/mundo.ts';
 import type { Rodada } from '../batalha.ts';
 import { acaoDoR, fimDaSerie } from '../serie-visao.ts'; // claude---(batalha-serie-relogio)
-import type { DaSerie } from '../serie-visao.ts'; // claude---(batalha-serie-relogio)
 import { el, texto } from '../selecao/dom.ts';
 import type { LimiaresVfx } from '../vfx/niveis.ts';
 import { BarraLado } from './barra-lado.ts';
@@ -15,31 +12,14 @@ import { EnergiaLado } from './energia.ts'; // claude---(controles-manuais)
 import { LimiteChamada } from './chamada.ts';
 import { LeitorDeFatos } from './eventos.ts';
 import type { EventoHud } from './eventos.ts';
+import type { QuadroHud } from './quadro-hud.ts'; // claude---(a1-colunas)
+export type { QuadroHud } from './quadro-hud.ts';
 
-export interface QuadroHud {
-  readonly rodada: Rodada;
-  readonly metal?: { ativo: boolean; tick: number; vencedor: boolean; estado?: EstadoControles | null }; // claude---(vfx-astra)
-  readonly segura?: boolean; // claude---(fim-epico) o fim épico ainda no replay: o resultado e os eventos esperam o render (como no metal)
-  /** nome do modo (K) de cada lado; '' sem modos */
-  readonly modos: readonly [string, string];
-  readonly estadio: string;
-  /** número da rodada com este par */
-  readonly numero: number;
-  /** placar da partida; null = sem modo de partida (o centro mostra só a rodada) */
-  readonly placar: Placar | null;
-  readonly pontosParaVencer: number;
-  readonly pausado: boolean;
-  readonly lento: boolean;
-  /** claude---(preset-realista) o preset que vale nesta rodada (ARCADE, REALISTA, FÍSICA PURA); ausente = não mostra */
-  readonly preset?: string;
-  readonly look?: string; // claude---(vfx-gemini-a) claude---(vfx-gemini-b)
-  /** claude---(batalha-serie-relogio) a série ao vivo (arcade.partida.serie); ausente = uma rodada, R relança */
-  readonly serie?: DaSerie | null;
-}
 
 const LADO = ['VERMELHO', 'AZUL'] as const;
 const FEED_MAX = 4;
-const FIM: Readonly<Record<string, string>> = { 'ring-out': 'ring out', 'sleep-out': 'sleep out', empate: 'empate', tempo: 'relógio' }; // claude---(batalha-serie-relogio)
+// claude---(batalha-serie-relogio)
+const FIM: Readonly<Record<string, string>> = { 'ring-out': 'ring out', 'sleep-out': 'sleep out', empate: 'empate', tempo: 'relógio' };
 
 export class HudNovo {
   readonly raiz: HTMLDivElement;
@@ -123,9 +103,12 @@ export class HudNovo {
     const res = (q.metal?.ativo && !q.metal.vencedor) || q.segura ? null : r.resultado; // claude---(vfx-astra) claude---(fim-epico) segura
     if (res && !this.fimVisto) {
       this.fimVisto = true;
-      const quem = q.serie?.fim ? fimDaSerie(q.serie).titulo : res.vencedor === null ? 'EMPATE' : `${LADO[res.vencedor]} VENCE`; // claude---(batalha-serie-relogio)
+      // claude---(batalha-serie-relogio)
+      const quem = q.serie?.fim ? fimDaSerie(q.serie).titulo : res.vencedor === null ? 'EMPATE' : `${LADO[res.vencedor]} VENCE`;
       const acao = acaoDoR(q.serie ?? null); // claude---(batalha-serie-relogio)
-      this.eventos.unshift({ e: { t: res.tick * DT, texto: `Rodada ${q.numero}: ${quem} · ${FIM[res.finalizacao]}`, detalhe: '', nivel: null }, classe: 'fimr' });
+      this.eventos.unshift(
+        { e: { t: res.tick * DT, texto: `Rodada ${q.numero}: ${quem} · ${FIM[res.finalizacao]}`, detalhe: '', nivel: null }, classe: 'fimr' }
+      );
       if (cmf && res.finalizacao === 'ring-out') { // claude---(vfx-gemini-a) encenação ring out
         this.fim.innerHTML = `<span class="cmf-fora">PRA FORA!</span><small>${quem} · ${(res.tick * DT).toFixed(1).replace('.', ',')} s · ${acao}</small>`;
       } else if (cmf && res.finalizacao === 'sleep-out') { // claude---(vfx-gemini-a) encenação sleep out

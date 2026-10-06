@@ -75,7 +75,8 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
     const k = contatoDaPonta(c, m.chao);
     const ponta = k && mesa && naMesa(mesa, k.ponto.x, k.ponto.z) ? naMadeira(k, mesa.contato[materialDaPonta(c)]) : k;
     if (ponta) {
-      indicePonta.set(c, contatos.push(m.ganchos?.ponta ? m.ganchos.ponta(ponta, m.corpos.indexOf(c)) : ponta) - 1); // claude---(a2-ganchos) a tração da ponta (arcade) é um gancho
+      // claude---(a2-ganchos) a tração da ponta (arcade) é um gancho
+      indicePonta.set(c, contatos.push(m.ganchos?.ponta ? m.ganchos.ponta(ponta, m.corpos.indexOf(c)) : ponta) - 1);
       if (emitir) rotulos[contatos.length - 1] = { par: 'ponta-chao', materiais: [materialDaPonta(c), 'plastico'] };
     }
     let rodas: ContatoRoda[];

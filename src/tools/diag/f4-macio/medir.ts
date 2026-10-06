@@ -56,7 +56,9 @@ function duelo(dados: Dados, a: string, b: string, f: number, s: number) {
       prof = Math.max(prof, pen); subida = Math.max(subida, (energia(m) - estado.e) / antes.e);
     }
     if (t0 >= 0 && m.tick === t0 + janela) {
-      return { pa: 1 - giro(a1) / antes.ga, pb: 1 - giro(b1) / antes.gb, dv: Math.hypot(b1.v.x - antes.vx, b1.v.z - antes.vz), prof: prof * 1000, subida, ticksMacio };
+      return {
+        pa: 1 - giro(a1) / antes.ga, pb: 1 - giro(b1) / antes.gb, dv: Math.hypot(b1.v.x - antes.vx, b1.v.z - antes.vz), prof: prof * 1000, subida, ticksMacio
+      };
     }
     if (!a1.ativo || !b1.ativo) break;
   }
@@ -86,12 +88,22 @@ console.log('\npar | Hz | variante | perda atacante | perda alvo | Δv alvo (m/s
 for (const [a, b, nome] of soInteiro ? [] : PARES) for (const f of hz) for (const [v, dados] of VARIANTES) {
   const r = Array.from({ length: nSem }, (_, i) => duelo(dados, a, b, f, i + 1)).filter((x) => x !== null);
   const mx = (g: (x: (typeof r)[number]) => number) => Math.max(...r.map(g));
-  console.log(`${nome} | ${f} | ${v} | ${pct(mediana(r.map((x) => x.pa)))} | ${pct(mediana(r.map((x) => x.pb)))} | ${mediana(r.map((x) => x.dv)).toFixed(2)} | ${mx((x) => x.prof).toFixed(3)} | ${mediana(r.map((x) => x.ticksMacio))} | ${mx((x) => x.subida).toExponential(1)} | ${r.length}`);
+  console.log(
+    `${nome} | ${f} | ${v} | ${pct(mediana(r.map((x) => x.pa)))} | ${pct(mediana(r.map((x) => x.pb)))} | ${
+      mediana(r.map((x) => x.dv)).toFixed(2)
+    } | ${mx((x) => x.prof).toFixed(3)} | ${mediana(r.map((x) => x.ticksMacio))} | ${mx((x) => x.subida).toExponential(1)} | ${r.length}`
+  );
 }
 
 console.log('\nduelo inteiro, 2000 Hz, até 3 s (todos os ticks)');
 console.log('par | variante | sementes com par macio (ponto macio no par, mesmo sem penetrar) | ticks de par macio (soma) | sementes com mola penetrando | ticks com mola penetrando (soma) | penetração máx (mm) | giro atacante 3 s (mediana, rad/s) | giro alvo 3 s | ring-out');
 for (const [a, b, nome] of PARES) for (const [v, dados] of VARIANTES) {
   const r = Array.from({ length: nSem }, (_, i) => inteiro(dados, a, b, 2000, i + 1));
-  console.log(`${nome} | ${v} | ${r.filter((x) => x.par > 0).length}/${r.length} | ${r.reduce((t, x) => t + x.par, 0)} | ${r.filter((x) => x.ticks > 0).length}/${r.length} | ${r.reduce((t, x) => t + x.ticks, 0)} | ${Math.max(...r.map((x) => x.prof)).toFixed(3)} | ${mediana(r.map((x) => x.ga)).toFixed(0)} | ${mediana(r.map((x) => x.gb)).toFixed(0)} | ${r.filter((x) => x.saiu).length}/${r.length}`);
+  console.log(
+    `${nome} | ${v} | ${r.filter((x) => x.par > 0).length}/${r.length} | ${r.reduce((t, x) => t + x.par, 0)} | ${
+      r.filter((x) => x.ticks > 0).length
+    }/${r.length} | ${r.reduce((t, x) => t + x.ticks, 0)} | ${
+      Math.max(...r.map((x) => x.prof)).toFixed(3)
+    } | ${mediana(r.map((x) => x.ga)).toFixed(0)} | ${mediana(r.map((x) => x.gb)).toFixed(0)} | ${r.filter((x) => x.saiu).length}/${r.length}`
+  );
 }

@@ -28,7 +28,9 @@ function medir(a: string, b: string, ligado: boolean) {
     if (r.resultado?.finalizacao === 'ring-out') { saidas++; if (t < 5) cedo++; }
     feitos += r.mundo.estadoArcade.choqueFeito.length;
   }
-  return `duração média ${(soma / SEMENTES).toFixed(2)} s · ring outs ${saidas}/${SEMENTES} (${((100 * saidas) / SEMENTES).toFixed(0)}%) · < 5 s ${cedo}/${SEMENTES} · 1ºs choques fechados ${feitos}`;
+  return `duração média ${(soma / SEMENTES).toFixed(2)} s · ring outs ${saidas}/${SEMENTES} (${
+    ((100 * saidas) / SEMENTES).toFixed(0)
+  }%) · < 5 s ${cedo}/${SEMENTES} · 1ºs choques fechados ${feitos}`;
 }
 console.log(`[medida] ${rotulo(carimbar())} ${SEMENTES} sementes, teto ${TETO} s, forca ${dados.tuning['arcade.choque.forca']} N`);
 for (const [a, b] of PARES) {

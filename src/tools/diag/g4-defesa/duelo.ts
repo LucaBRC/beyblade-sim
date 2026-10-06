@@ -54,7 +54,9 @@ export function duelar(ctx: Contexto, ids: readonly [string, string], semente: n
   let fim = 'teto';
   if (res) {
     const parou = r.fatos.find((f) => f.tipo === 'parou');
-    fim = res.finalizacao === 'ring-out' ? 'ring-out' : res.finalizacao === 'sleep-out' ? (parou?.tipo === 'parou' && parou.motivo === 'tombou' ? 'tombou' : 'sem giro') : 'empate';
+    fim = res.finalizacao === 'ring-out' ? 'ring-out' : res.finalizacao === 'sleep-out' ? (
+      parou?.tipo === 'parou' && parou.motivo === 'tombou' ? 'tombou' : 'sem giro'
+    ) : 'empate';
   }
   const fontes = [0, 1].map((i) => {
     const o = col?.orc[i], g = col?.inicial[i] || 1, saida: Record<string, number> = {};
@@ -65,6 +67,7 @@ export function duelar(ctx: Contexto, ids: readonly [string, string], semente: n
   const cpu = process.cpuUsage(t0);
   return {
     ids, semente, fim, vencedor: res?.vencedor ?? null, duracao: res ? res.tick * DT : r.mundo.tick * DT, barra, t50, fontes,
-    inclinacaoFim: [inclinacao(r.mundo.corpos[0]!) * grau, inclinacao(r.mundo.corpos[1]!) * grau], hash: hashMundo(r.mundo), cpuS: (cpu.user + cpu.system) / 1e6,
+    inclinacaoFim: [inclinacao(r.mundo.corpos[0]!) * grau, inclinacao(r.mundo.corpos[1]!) * grau], hash: hashMundo(r.mundo),
+    cpuS: (cpu.user + cpu.system) / 1e6,
   };
 }

@@ -20,7 +20,9 @@ const opcao = (n: string, p: string): string => { const i = args.indexOf(`--${n}
 const nSem = Number(opcao('sementes', '10')), corte = Number(opcao('corte', '22.5')) / 1000, RPM = 60 / (2 * Math.PI);
 const LD = 'l-drago-destroy-f-s', HADES = 'fusion-hades-ad145swd', SEMENTE_DONO = 973229;
 
-const aparar = (s: BeySpec): BeySpec => ({ ...s, contorno: s.contorno.map((f) => (f.y1 > 0.016 ? f : { ...f, raios: f.raios.map((r, i) => (f.materiais[i] === 'metal' ? r : Math.min(r, corte))) })) });
+const aparar = (s: BeySpec): BeySpec => (
+  { ...s, contorno: s.contorno.map((f) => (f.y1 > 0.016 ? f : { ...f, raios: f.raios.map((r, i) => (f.materiais[i] === 'metal' ? r : Math.min(r, corte))) })) }
+);
 
 const dados = await carregarDadosNode();
 const ctx = criarContexto(dados, 'bb10');
@@ -43,7 +45,11 @@ function rodadaComSpec(c: Config, a: string, b: string, semente: number): Rodada
   const specs: [BeySpec, BeySpec] = [aparar(r.specs[0]), r.specs[1]];
   const mundo = criarMundoDeJogo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, arcade: r.mundo.arcade });
   const prng = criarPrng(semente);
-  specs.forEach((spec, lado) => enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }));
+  specs.forEach(
+    (spec, lado) => enfileirar(
+      mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }
+    )
+  );
   return { ...r, mundo, specs };
 }
 
@@ -75,7 +81,9 @@ function dono(c: Config): string {
     for (const s of [1, 2, 4, 8]) if (Math.abs(t - s) < DT / 2) pontos[s] = (Math.abs(giro(l)) * RPM).toFixed(0);
   }
   const fim = r.resultado ? `${r.resultado.finalizacao} em ${(r.resultado.tick * DT).toFixed(1)} s` : 'segue em 8 s';
-  return `${(ini * RPM).toFixed(0)} | ${[1, 2, 4, 8].map((s) => pontos[s] ?? '–').join(' / ')} | ${(raio * 1000).toFixed(0)} | ${((100 * ticksBorda) / r.mundo.tick).toFixed(0)} | ${fim}`;
+  return `${(ini * RPM).toFixed(0)} | ${
+    [1, 2, 4, 8].map((s) => pontos[s] ?? '–').join(' / ')
+  } | ${(raio * 1000).toFixed(0)} | ${((100 * ticksBorda) / r.mundo.tick).toFixed(0)} | ${fim}`;
 }
 
 console.log(`<!-- ${rotulo(carimbar())} BB-10, ${nSem} sementes solo 8 s, corte do contorno ${(corte * 1000).toFixed(1)} mm -->`);

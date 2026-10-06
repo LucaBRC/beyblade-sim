@@ -12,7 +12,9 @@ export const PARES: readonly (readonly [string, string])[] = [
 const [fatia, de, sementes, estadios] = [Number(process.argv[2]), Number(process.argv[3]), Number(process.argv[4]), process.argv[5]!.split(',')];
 const dados = await carregarDadosNode();
 const jobs: [string, 'fisica' | 'arcade', string, string, number][] = [];
-for (const est of estadios) for (const modo of ['fisica', 'arcade'] as const) for (const [a, b] of PARES) for (let s = 1; s <= sementes; s++) jobs.push([est, modo, s % 2 === 0 ? b : a, s % 2 === 0 ? a : b, s * 7919]);
+for (const est of estadios) for (const modo of ['fisica', 'arcade'] as const) for (const [a, b] of PARES) for (let s = 1; s <= sementes; s++) jobs.push(
+  [est, modo, s % 2 === 0 ? b : a, s % 2 === 0 ? a : b, s * 7919]
+);
 const ctxs = new Map(estadios.map((e) => [e, criarContexto(dados, e)]));
 const saida: Medida[] = [];
 jobs.forEach(([est, modo, a, b, s], k) => { if (k % de === fatia) saida.push(medirDuelo(ctxs.get(est)!, modo, a, b, est, s)); });

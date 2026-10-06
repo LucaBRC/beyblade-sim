@@ -20,10 +20,16 @@ export interface Navegador {
 export async function abrirEdge(tela: string, porta = 9351, extras: readonly string[] = [], perfil = 'D:/beyblade/tmp/edge-vfx'): Promise<Navegador> {
   const nome = perfil.split('/').pop() ?? 'edge-vfx';
   try {
-    execSync(`powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name='msedge.exe'\\" | ? { $_.CommandLine -like '*${nome}*' } | % { Stop-Process -Id $_.ProcessId -Force }"`, { stdio: 'ignore' });
+    execSync(
+      `powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \\"Name='msedge.exe'\\" | ? { $_.CommandLine -like '*${
+        nome
+      }*' } | % { Stop-Process -Id $_.ProcessId -Force }"`,
+      { stdio: 'ignore' }
+    );
   } catch { /* nenhum */ }
   const proc = spawn(EDGE, ['--headless=new', '--hide-scrollbars', `--remote-debugging-port=${porta}`, '--remote-allow-origins=*',
-    '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', `--window-size=${tela}`, `--user-data-dir=${perfil}`, ...extras, 'about:blank'], { stdio: 'ignore' });
+    '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', `--window-size=${tela}`, `--user-data-dir=${perfil}`, ...extras, 'about:blank'],
+    { stdio: 'ignore' });
   const dormir = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
   let ws: WebSocket | undefined, aberto: Promise<unknown> = Promise.resolve();
   for (let i = 0; i < 40 && !ws; i++) {
@@ -39,7 +45,10 @@ export async function abrirEdge(tela: string, porta = 9351, extras: readonly str
   const sock = ws, pend = new Map<number, (d: unknown) => void>(), consoleMsgs: string[] = [];
   let id = 0;
   sock.addEventListener('message', (m) => {
-    const d = JSON.parse(String(m.data)) as { id?: number; method?: string; params?: { type?: string; args?: { value?: unknown; description?: string }[]; exceptionDetails?: { exception?: { description?: string } } } };
+    const d = JSON.parse(String(m.data)) as {
+      id?: number; method?: string;
+      params?: { type?: string; args?: { value?: unknown; description?: string }[]; exceptionDetails?: { exception?: { description?: string } } }
+    };
     if (d.id && pend.has(d.id)) { pend.get(d.id)?.(d); pend.delete(d.id); }
     if (d.method === 'Runtime.consoleAPICalled' && (d.params?.type === 'error' || d.params?.type === 'warning'))
       consoleMsgs.push(`${d.params.type}: ${(d.params.args ?? []).map((a) => String(a.value ?? a.description)).join(' ')}`.slice(0, 400));
@@ -48,7 +57,9 @@ export async function abrirEdge(tela: string, porta = 9351, extras: readonly str
   const cdp = (method: string, params: object = {}): Promise<unknown> =>
     new Promise((r) => { const i = ++id; pend.set(i, r); sock.send(JSON.stringify({ id: i, method, params })); });
   const avaliar = async (expr: string): Promise<unknown> => {
-    const r = await cdp('Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }) as { result?: { result?: { value?: unknown }; exceptionDetails?: unknown } };
+    const r = await cdp(
+      'Runtime.evaluate', { expression: expr, awaitPromise: true, returnByValue: true }
+    ) as { result?: { result?: { value?: unknown }; exceptionDetails?: unknown } };
     if (r.result?.exceptionDetails) throw new Error(JSON.stringify(r.result.exceptionDetails).slice(0, 400));
     return r.result?.result?.value;
   };
@@ -65,7 +76,9 @@ export async function abrirEdge(tela: string, porta = 9351, extras: readonly str
       throw new Error(`não ficou pronto em ${tetoS} s: ${url}\n${consoleMsgs.join('\n')}`);
     },
     async print(arquivo, w, h) {
-      const r = await cdp('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: w, height: h, scale: 1 }, captureBeyondViewport: true }) as { result: { data: string } };
+      const r = await cdp(
+        'Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: w, height: h, scale: 1 }, captureBeyondViewport: true }
+      ) as { result: { data: string } };
       const { writeFileSync } = await import('node:fs');
       writeFileSync(arquivo, Buffer.from(r.result.data, 'base64'));
     },

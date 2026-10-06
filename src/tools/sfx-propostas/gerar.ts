@@ -43,14 +43,19 @@ async function principal() {
     writeFileSync(join(SAIDA, `demo-${d.letra}.wav`), gravarWav({ taxa: TAXA, canais: demo.canais }));
     linhas.push({ direcao: d.letra, arquivo: `demo-${d.letra}.wav`, evento: 'demo', alvo: ALVO_DEMO, m: medir(demo.canais) });
     demos.push({ letra: d.letra, ganhoDb: demo.ganhoDb, reducaoMaxDb: demo.reducaoMaxDb, tReducaoMax: demo.tReducaoMax, msAcima3: demo.msAcima3 });
-    console.log(`${d.letra}: ${EVENTOS.length} eventos + demo (ganho ${fmt(demo.ganhoDb)} dB, limitador até ${fmt(demo.reducaoMaxDb)} dB em ${fmt(demo.tReducaoMax, 2)} s, ${fmt(demo.msAcima3, 0)} ms acima de 3 dB)`);
+    console.log(
+      `${d.letra}: ${EVENTOS.length} eventos + demo (ganho ${fmt(demo.ganhoDb)} dB, limitador até ${fmt(demo.reducaoMaxDb)} dB em ${
+        fmt(demo.tReducaoMax, 2)
+      } s, ${fmt(demo.msAcima3, 0)} ms acima de 3 dB)`
+    );
   }
   writeFileSync(join(SAIDA, 'medidas.json'), JSON.stringify({ replay: REPLAY, corte: CORTE, linhaDoTempo: lt.resumo, demos, linhas }, null, 1));
   writeFileSync(join(SAIDA, 'ouvir.html'), pagina([DIRECAO_A, DIRECAO_B, DIRECAO_C], linhas, lt.resumo, demos));
   for (const l of linhas) {
     const m = l.m;
     console.log([l.arquivo.padEnd(28), `pico ${fmt(m.pico)}`, `rms ${fmt(m.rms)}`, `I ${fmt(m.lufsI)}`, `M ${fmt(m.lufsM)}`,
-      `alvo ${l.alvo ?? ''}`, `cent ${Math.round(m.centroide)}`, `dom ${Math.round(m.dominante)}`, `sat ${m.saturadas}`, `${m.duracao.toFixed(2)} s`].join('  '));
+      `alvo ${l.alvo ?? ''}`, `cent ${Math.round(m.centroide)}`, `dom ${Math.round(m.dominante)}`, `sat ${m.saturadas}`,
+      `${m.duracao.toFixed(2)} s`].join('  '));
   }
   console.log(`saída: ${SAIDA}`);
 }

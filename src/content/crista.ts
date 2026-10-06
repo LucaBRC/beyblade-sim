@@ -27,8 +27,14 @@ const DECLIVE_MAX_PONTA = Math.sqrt(3);
 export function validarRessalto(c: RessaltoMm): void {
   const minFora = (1.5 * c.altura) / DECLIVE_TIGELA;
   const minDentro = (1.5 * c.altura) / (DECLIVE_MAX_PONTA - DECLIVE_TIGELA);
-  if (c.flancoFora < minFora) throw new Error(`crista: flancoFora ${c.flancoFora} mm < ${minFora.toFixed(2)} mm (1,5·altura/0,28 para altura ${c.altura} mm): haveria vale atrás da crista`);
-  if (c.flancoDentro <= minDentro) throw new Error(`crista: flancoDentro ${c.flancoDentro} mm ≤ ${minDentro.toFixed(2)} mm (1,5·altura/(√3 − 0,28) para altura ${c.altura} mm): a subida seria íngreme demais para a ponta`);
+  if (c.flancoFora < minFora) throw new Error(
+    `crista: flancoFora ${c.flancoFora} mm < ${minFora.toFixed(2)} mm (1,5·altura/0,28 para altura ${c.altura} mm): haveria vale atrás da crista`
+  );
+  if (c.flancoDentro <= minDentro) throw new Error(
+    `crista: flancoDentro ${c.flancoDentro} mm ≤ ${
+      minDentro.toFixed(2)
+    } mm (1,5·altura/(√3 − 0,28) para altura ${c.altura} mm): a subida seria íngreme demais para a ponta`
+  );
 }
 
 // claude---(crista-normal) o smoothstep 3s² − 2s³ (só + − × ÷) mora no core, com a derivada, para o chão

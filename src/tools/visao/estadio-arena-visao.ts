@@ -58,7 +58,9 @@ function malhaPintada(g: EstadioCompilado, z: Zonas, arena: Arena, salto = 2): T
 /** Linha que acompanha o chão (0,6 mm acima), amostrada no mapa. */
 function linhaNoChao(g: EstadioCompilado, pontos: [number, number][], material: THREE.LineBasicMaterial, fechada: boolean): THREE.Line {
   const p = pontos.map(([x, y]) => new THREE.Vector3(x, alturaNaGrade(g, x, y) + 0.0006, y));
-  return fechada ? new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(p), material) : new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), material);
+  return fechada ? new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints(p), material
+  ) : new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), material);
 }
 
 const anel = (r: number, n = 256): [number, number][] =>

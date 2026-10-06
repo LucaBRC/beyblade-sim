@@ -8,7 +8,9 @@ import { execSync } from 'node:child_process';
 import { abrirEdge } from './cdp.ts';
 import { comFila } from '../saida/fila-diag.ts';
 
-const arg = (nome: string, padrao: string): string => { const i = process.argv.indexOf(`--${nome}`); return i >= 0 ? (process.argv[i + 1] ?? padrao) : padrao; };
+const arg = (nome: string, padrao: string): string => {
+  const i = process.argv.indexOf(`--${nome}`); return i >= 0 ? (process.argv[i + 1] ?? padrao) : padrao;
+};
 const siglas = arg('siglas', '0,A,B,C').split(','), rodadas = Number(arg('rodadas', '2'));
 let carimbo = execSync('git rev-parse --short HEAD').toString().trim();
 if (execSync('git status --porcelain --untracked-files=no').toString().trim()) carimbo += '*';

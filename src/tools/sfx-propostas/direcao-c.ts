@@ -84,7 +84,9 @@ export function gerarC(id: string): Sinal {
       [0, 0.75, 1.5].forEach((t) => { x = somar(x, somar(bipe(587, 0.18, 1.3), soco(0.5, 0.05)), t); });
       return comReverb(x, arena(), 0.35);
     }
-    case 'contagem_go': return somar(comReverb(somar(bipe(1175, 0.5, 1.3), whoosh(0.7, 400, 7000, 11, 1.4, 0.85), 0, 0.6), arena(), 0.35), clang(0.4, 12), 0.05, 0.5);
+    case 'contagem_go': return somar(
+      comReverb(somar(bipe(1175, 0.5, 1.3), whoosh(0.7, 400, 7000, 11, 1.4, 0.85), 0, 0.6), arena(), 0.35), clang(0.4, 12), 0.05, 0.5
+    );
     case 'lancamento': return lancamento();
     case 'choque_leve': return clang(0.15, 101);
     case 'choque_medio_1': return clang(0.4, 111);
@@ -104,7 +106,10 @@ export function gerarC(id: string): Sinal {
     case 'ringout': return ringout();
     case 'parou': return parou();
     case 'tombou': return tombou();
-    case 'mesa_madeira': return comReverb(saturar(somar(quiques((a, i) => madeira(a, 200 + i, 0.5), 7, 0.3, 0.65), envolver(filtrar(ruido(0.1, rng(9)), 'lp', 300), ad(0.001, 0.03)), 0, 0.6), 2), sala(), 0.35);
+    case 'mesa_madeira': return comReverb(
+      saturar(somar(quiques((a, i) => madeira(a, 200 + i, 0.5), 7, 0.3, 0.65), envolver(filtrar(ruido(0.1, rng(9)), 'lp', 300), ad(0.001, 0.03)), 0, 0.6), 2),
+      sala(), 0.35
+    );
     case 'vitoria': return vitoria();
   }
   throw new Error(`C: evento sem receita: ${id}`);

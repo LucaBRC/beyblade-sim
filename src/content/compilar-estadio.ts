@@ -63,7 +63,17 @@ export function compilarEstadio(id: string, dados: Dados): EstadioCompilado {
   aplicarSoleira(alturas, id, estadio, grade, dados.tuning, kh); // claude---(soleira-ajuste) (valor − assada) × perfil; com o assado, nada
   return {
     n: grade.n, passo: grade.passoMm * k, origem: grade.origemMm * k, alturas,
-    ...(dados.fisica?.normalGradienteExato && resolver(dados.fisica.normalGradienteExato, 'fisica.normalGradienteExato', dados.tuning) > 0.5 ? { normalExata: true as const } : {}), // claude---(f3-normal)
-    ...(crista ? { ressalto: { raio: crista.raio * k, altura: crista.altura * kh, flancoDentro: crista.flancoDentro * k, flancoFora: crista.flancoFora * k } } : {}), // claude---(crista-normal)
+    // claude---(f3-normal)
+    ...(
+      dados.fisica?.normalGradienteExato && resolver(
+        dados.fisica.normalGradienteExato, 'fisica.normalGradienteExato', dados.tuning
+      ) > 0.5 ? { normalExata: true as const } : {}
+    ),
+    // claude---(crista-normal)
+    ...(
+      crista ? {
+        ressalto: { raio: crista.raio * k, altura: crista.altura * kh, flancoDentro: crista.flancoDentro * k, flancoFora: crista.flancoFora * k }
+      } : {}
+    ),
   };
 }

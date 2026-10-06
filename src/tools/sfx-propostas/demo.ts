@@ -29,7 +29,9 @@ function porAmostra(serie: readonly number[], passo: number, n: number): Float32
  * 8000 rpm e devolve a correção em dB (interpolada em log do rpm) que leva o giro a `alvoGiro(rpm)`.
  */
 function calibrarGiro(d: Direcao, ponta: MaterialPonta, semente: number): (rpm: number) => number {
-  const pts = [2000, 5000, 8000].map((r) => [Math.log10(r), alvoGiro(r) - loudnessIntegrado([d.giroContinuo(new Float32Array(2 * TAXA).fill(r), ponta, semente)])] as const);
+  const pts = [2000, 5000, 8000].map(
+    (r) => [Math.log10(r), alvoGiro(r) - loudnessIntegrado([d.giroContinuo(new Float32Array(2 * TAXA).fill(r), ponta, semente)])] as const
+  );
   return (rpm) => {
     const l = Math.log10(Math.max(rpm, 200)), [a, b, c] = pts as unknown as [readonly [number, number], readonly [number, number], readonly [number, number]];
     const [p, q] = l <= b[0] ? [a, b] : [b, c], u = Math.max(0, Math.min(1, (l - p[0]) / (q[0] - p[0])));

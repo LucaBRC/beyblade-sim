@@ -13,7 +13,8 @@ export type Preset = typeof PRESETS[number];
 export const TETO_S = 75;
 
 /** Fim do duelo; `burst` o sim ainda não modela (sempre 0 na tabela), fica na lista para a tabela não mudar de forma quando entrar. */
-export type Fim = 'ring-out' | 'sleep-out' | 'empate' | 'teto' | 'burst' | 'tempo'; // claude---(batalha-serie-relogio) 'tempo': o relógio da rodada (arcade.partida.relogioS)
+// claude---(batalha-serie-relogio) 'tempo': o relógio da rodada (arcade.partida.relogioS)
+export type Fim = 'ring-out' | 'sleep-out' | 'empate' | 'teto' | 'burst' | 'tempo';
 export interface Resultado { readonly vencedor: 0 | 1 | null; readonly fim: Fim; readonly duracao: number }
 
 export function contexto(dados: Dados): Contexto { return criarContexto(dados, 'bb10'); }

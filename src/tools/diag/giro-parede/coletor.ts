@@ -1,7 +1,8 @@
 // claude---(perda-de-giro)
 // Observador (só lê) da perda de giro por canal numa batalha de 2 beys: ponta, parede/talude, piso (roda no piso) e batida bey × bey.
 // "Batida de parede" = episódio de contato roda × tigela com normal.y < NORMAL_PAREDE (a grade do BB-10 não tem parede analítica);
-// um episódio acaba quando passam FOLGA_PAREDE (ou FOLGA_BATIDA, no bey × bey) ticks sem contato. Perda = −sinal·(bruto + devolução), em rad/s, como giro-canais.
+// um episódio acaba quando passam FOLGA_PAREDE (ou FOLGA_BATIDA, no bey × bey) ticks sem contato. Perda = −sinal·(bruto + devolução), em rad/s, como
+// giro-canais.
 import type { ContatoGiro, ObservadorGiro } from '../../../sim/observador-giro.ts';
 import type { Mundo } from '../../../sim/mundo.ts';
 import { giro } from '../../../sim/corpo.ts';
@@ -41,7 +42,8 @@ export class ColetorParede implements ObservadorGiro {
       if (c.b >= 0) this.somar(this.batida, this.abertoB, this.batidas, i, perda, FOLGA_BATIDA);
       else if (c.k.contensou) this.ponta[i] = (this.ponta[i] as number) + perda;
       else if (c.k.normal.y < NORMAL_PAREDE) {
-        this.paredeBruto[i] = (this.paredeBruto[i] as number) - (this.s[i] as number) * bruto; this.paredeDev[i] = (this.paredeDev[i] as number) - (this.s[i] as number) * dev;
+        this.paredeBruto[i] = (this.paredeBruto[i] as number) - (this.s[i] as number) * bruto;
+        this.paredeDev[i] = (this.paredeDev[i] as number) - (this.s[i] as number) * dev;
         this.somar(this.parede, this.abertoP, this.paredes, i, perda, FOLGA_PAREDE);
       }
       else this.piso[i] = (this.piso[i] as number) + perda;

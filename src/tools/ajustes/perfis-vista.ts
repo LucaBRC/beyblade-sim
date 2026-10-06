@@ -19,8 +19,13 @@ export function desenharPerfis(raiz: HTMLElement, j: EstadoJanela, a: Acoes): vo
   const visto = j.perfilVisto ? j.perfis.get(j.perfilVisto) ?? {} : {};
   const difs = compararComSalvo(j.itens, visto);
   const dl = el('div', 'dl');
-  for (const d of difs) dl.append(filhos(el('span', 'nm', `${d.item.nome} · ${d.item.contexto}`)), el('span', 'a', formatar(d.item, d.salvoSi)), el('span', 'n', formatar(d.item, d.perfilSi)), etiqueta(d.item));
-  const titulo = j.perfilVisto ? `Perfil ${j.perfilVisto} × salvo: ${difs.length} diferença${difs.length === 1 ? '' : 's'}` : 'Só o salvo: data/tuning/ sem perfil por cima';
+  for (const d of difs) dl.append(
+    filhos(el('span', 'nm', `${d.item.nome} · ${d.item.contexto}`)), el('span', 'a', formatar(d.item, d.salvoSi)),
+    el('span', 'n', formatar(d.item, d.perfilSi)), etiqueta(d.item)
+  );
+  const titulo = j.perfilVisto ? `Perfil ${j.perfilVisto} × salvo: ${difs.length} diferença${
+    difs.length === 1 ? '' : 's'
+  }` : 'Só o salvo: data/tuning/ sem perfil por cima';
 
   const emUso = Object.keys(diferencasDoSalvo(j.itens, (k) => j.atual(k))).length;
   const nome = el('input', 'num');
@@ -37,7 +42,10 @@ export function desenharPerfis(raiz: HTMLElement, j: EstadoJanela, a: Acoes): vo
   if (j.perfis.size === 0) raiz.append(el('div', 'vazio', 'Nenhum perfil ainda: mexa nos valores e salve com um nome.'));
   raiz.append(
     filhos(el('div', 'linha'),
-      botao(j.perfilVisto === j.perfilBatalha ? 'Em uso' : 'Carregar este', () => a.carregarPerfil(j.perfilVisto), 'btn', 'põe o perfil em uso na batalha (vale na próxima rodada) e o lembra em data/tuning/perfis/_ativo.ts'),
+      botao(
+        j.perfilVisto === j.perfilBatalha ? 'Em uso' : 'Carregar este', () => a.carregarPerfil(j.perfilVisto), 'btn',
+        'põe o perfil em uso na batalha (vale na próxima rodada) e o lembra em data/tuning/perfis/_ativo.ts'
+      ),
       botao('Exportar JSON', () => a.exportarPerfil(), 'btn', 'baixa o perfil escolhido (ou o que está em uso, se nenhum)'),
       botao('Importar', () => a.importarPerfil(), 'btn', 'lê um JSON exportado e grava como perfil')),
     filhos(el('div', 'linha'), nome, salvar),

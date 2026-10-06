@@ -35,7 +35,10 @@ export class PainelPecas {
   }
 
   /** A grade do encaixe; `nomeDe` dá o nome curto e a origem ("Galaxy Pegasus"). */
-  mostrarPecas(rotulo: string, lista: readonly PecaDisponivel[], atual: string | undefined, nomeDe: (p: PecaDisponivel) => { nome: string; origem: string }, foto: (id: string) => string | undefined): void {
+  mostrarPecas(
+    rotulo: string, lista: readonly PecaDisponivel[], atual: string | undefined, nomeDe: (p: PecaDisponivel) => { nome: string; origem: string },
+    foto: (id: string) => string | undefined
+  ): void {
     this.trocarAba('pecas');
     const livres = lista.filter((p) => !p.bloqueio).length;
     this.titulo.innerHTML = `${esc(rotulo)} <small>${livres} de ${lista.length} encaixam · clique escolhe · <kbd>A</kbd>/<kbd>D</kbd></small>`;
@@ -67,7 +70,9 @@ export class PainelPecas {
     this.grade.innerHTML = combos.length === 0 ? '<div class="of-vazio">nenhum combo salvo ainda: monte um e clique em Salvar combo</div>'
       : combos.map((c, i) => `<div class="of-salvo" data-i="${i}"><b>${esc(c.nome)}</b><span>${esc(nomeDasPecas(c))}</span>
         <div class="bts"><button data-acao="carregar">carregar</button><button data-acao="renomear">renomear</button>
-        <button data-acao="apagar" class="${this.apagando === c.id ? 'conf' : ''}">${this.apagando === c.id ? 'apagar mesmo?' : 'apagar'}</button></div></div>`).join('');
+        <button data-acao="apagar" class="${this.apagando === c.id ? 'conf' : ''}">${
+  this.apagando === c.id ? 'apagar mesmo?' : 'apagar'
+}</button></div></div>`).join('');
   }
 
   private trocarAba(a: Aba): void { for (const k of ['pecas', 'salvos'] as const) classe(this.abas[k], 'on', k === a); }

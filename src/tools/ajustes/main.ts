@@ -27,7 +27,10 @@ if (dados.erros.length > 0) console.warn('dados com erro:\n' + dados.erros.join(
 const pecas = { faces: dados.faces, clearWheels: dados.clearWheels, metalWheels: dados.metalWheels, tracks: dados.tracks } as const;
 const nomes = (tipo: string, id: string): string | undefined => {
   if (tipo === 'peca') { const [mapa = '', p = ''] = id.split(':'); return pecas[mapa as keyof typeof pecas]?.get(p)?.nome; }
-  return tipo === 'bey' ? dados.beys.get(id)?.nome : tipo === 'ponta' ? dados.tips.get(id)?.nome : tipo === 'lab' ? dados.laboratorios.get(id)?.nome ?? dados.estadios.get(id)?.nome : undefined; // claude---(soleira-ajuste) o arena aparece pelo nome
+  // claude---(soleira-ajuste) o arena aparece pelo nome
+  return tipo === 'bey' ? dados.beys.get(
+    id
+  )?.nome : tipo === 'ponta' ? dados.tips.get(id)?.nome : tipo === 'lab' ? dados.laboratorios.get(id)?.nome ?? dados.estadios.get(id)?.nome : undefined;
 };
 const itens = montarItens(listarParametros(dados), nomes, arquivosDoTuning(import.meta.glob('/data/tuning/*.ts', { eager: true })));
 const beys = [...dados.beys.values()].map((b) => ({ id: b.id, nome: b.nome })).sort((a, b) => (a.nome < b.nome ? -1 : 1));
@@ -58,7 +61,9 @@ function desenhar(): void {
   desenharRodape($('rodape'), j, acoes, nomeDe);
 }
 
-const semBatalha = (): boolean => { if (!j.conectada) dizer('a batalha não está conectada: abra /src/tools/visao/ no mesmo endereço e aperte F2'); return !j.conectada; };
+const semBatalha = (): boolean => {
+  if (!j.conectada) dizer('a batalha não está conectada: abra /src/tools/visao/ no mesmo endereço e aperte F2'); return !j.conectada;
+};
 
 const acoes: Acoes = {
   irAba: (id) => { j.aba = id; $('conteudo').scrollTop = 0; desenhar(); },
@@ -136,7 +141,11 @@ $<HTMLInputElement>('arquivo-importar').addEventListener('change', (e) => {
     if (!g.ok) return dizer(`não gravou o importado: ${g.erro}`);
     j.perfis.set(r.nome, r.valores);
     j.perfilVisto = r.nome;
-    dizer(`importado ${r.nome} (${Object.keys(r.valores).length} chaves${r.ignoradas.length ? `; ignoradas: ${r.ignoradas.join(', ')}` : ''}): Carregar este põe em uso`);
+    dizer(
+      `importado ${r.nome} (${Object.keys(r.valores).length} chaves${
+        r.ignoradas.length ? `; ignoradas: ${r.ignoradas.join(', ')}` : ''
+      }): Carregar este põe em uso`
+    );
   });
 });
 

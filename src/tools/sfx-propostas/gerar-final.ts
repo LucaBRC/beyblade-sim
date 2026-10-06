@@ -183,7 +183,8 @@ document.addEventListener('click',e=>{
   for (const l of linhas) {
     const med = l.m;
     console.log([l.arquivo.padEnd(28), `pico ${fmt(med.pico)}`, `rms ${fmt(med.rms)}`, `I ${fmt(med.lufsI)}`, `M ${fmt(med.lufsM)}`,
-      `alvo ${l.alvo ?? ''}`, `cent ${Math.round(med.centroide)}`, `dom ${Math.round(med.dominante)}`, `sat ${med.saturadas}`, `${med.duracao.toFixed(2)} s`].join('  '));
+      `alvo ${l.alvo ?? ''}`, `cent ${Math.round(med.centroide)}`, `dom ${Math.round(med.dominante)}`, `sat ${med.saturadas}`,
+      `${med.duracao.toFixed(2)} s`].join('  '));
   }
   console.log(`saída: ${SAIDA}`);
 }

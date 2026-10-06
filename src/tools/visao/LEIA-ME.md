@@ -128,7 +128,7 @@ e a compilação usa o dado original com tuning (veja `src/tools/painel/LEIA-ME.
 
 | Arquivo | O que faz |
 |---|---|
-| `main.ts`, `index.html` | a tela de batalha: laço de quadro, teclas, ligação de tudo |
+| `main.ts`, `index.html` | a tela de batalha: laço de quadro, teclas, ligação de tudo <!-- claude---(a1-colunas) -->; `efeitos-visao.ts` monta VFX, Impacto, MetalTela, som e depuração; `iniciar-visao.ts` carrega o `?replay=` e abre a 1ª rodada |
 | `batalha.ts` | a rodada: monta o mundo, lança (lançamento normal perturbado pela semente), avança um tick, relata choques e o fim; `criarContexto` do BB-10 |
 | `estadio-visao.ts` | `montarEstadio`: BB-10 (grade) ou laboratório (chão analítico) → contexto da rodada e malhas |
 | `ciclo-estadio.ts` | ciclo puro de ids e seleção por URL, com o alias `lab` → `lab-padrao` | <!-- claude---(arenas-codex) -->

@@ -21,7 +21,9 @@ export function esquemaRestituicao(valor: z.ZodType<Valor>): z.ZodType<Valor> {
     const onde = 'si' in v ? 'valor' : 'máximo da faixa';
     ctx.addIssue({
       code: 'custom',
-      message: `restituição deve ser ≤ ${virgula(RESTITUICAO_MAXIMA)}, mas o ${onde} é ${virgula(conta)} (numa faixa quem conta é o máximo; sem compensação da gravidade no solver, e ≥ 0,91 sustenta o quique)`,
+      message: `restituição deve ser ≤ ${
+        virgula(RESTITUICAO_MAXIMA)
+      }, mas o ${onde} é ${virgula(conta)} (numa faixa quem conta é o máximo; sem compensação da gravidade no solver, e ≥ 0,91 sustenta o quique)`,
     });
   });
 }

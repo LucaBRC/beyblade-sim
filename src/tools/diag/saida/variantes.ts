@@ -40,7 +40,10 @@ export const VARIANTES: readonly Variante[] = [
   { nome: 'ponta-raio-0.2mm', banc: mesma, spec: (s) => ({ ...s, ponta: { ...s.ponta, raio: 0.0002 } }) },
   { nome: 'borracha=metal', banc: (b) => ({ ...b, arena: { ...b.arena, contato: { ...b.arena.contato, borracha: b.arena.contato.metal } } }), spec: igual },
   { nome: 'ponta-na-borda', banc: mesma, spec: igual, antes: trocarPontaPlana },
-  { nome: 'sem-crista', banc: mesma, spec: igual, dados: (d) => ({ ...d, estadios: new Map(d.estadios).set('bb10', { ...d.estadios.get('bb10')!, crista: undefined }) }) },
+  {
+    nome: 'sem-crista', banc: mesma, spec: igual,
+    dados: (d) => ({ ...d, estadios: new Map(d.estadios).set('bb10', { ...d.estadios.get('bb10')!, crista: undefined }) })
+  },
   { nome: 'borda+roda-sem-atrito', banc: (b) => comContato(b, (p) => ({ ...p, atrito: 0 })), spec: igual, antes: trocarPontaPlana },
   { nome: 'bey-sem-quique', banc: (b) => ({ ...b, materiais: semQuique(b.materiais) }), spec: igual },
 ];

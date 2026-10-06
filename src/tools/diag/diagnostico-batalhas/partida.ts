@@ -37,5 +37,9 @@ for (const v of [...new Set(ms.map((m) => m.variante))]) {
     if (atras[venc]) virada++;
     atras = [false, false];
   }
-  console.log(`| ${v} | ${[0.25, 0.5, 0.75].map((x) => f(q(dur, x))).join(' / ')} | ${q(rods, 0.5)} | ${f((100 * zero) / n)}% | ${f((100 * virada) / n)}% | ${f((100 * dois) / n)}% |`);
+  console.log(
+    `| ${v} | ${
+      [0.25, 0.5, 0.75].map((x) => f(q(dur, x))).join(' / ')
+    } | ${q(rods, 0.5)} | ${f((100 * zero) / n)}% | ${f((100 * virada) / n)}% | ${f((100 * dois) / n)}% |`
+  );
 }

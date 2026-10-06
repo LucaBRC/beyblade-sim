@@ -82,7 +82,10 @@ export function montarMundoDoReplay(
   const d = dadosDoReplay(r, base); // claude---(soleira-ajuste) a soleira do replay, nunca a do tuning salvo
   const mundo = criarMundoDeJogo({
     chao: r.lab ? criarChaoLab(r.lab.parametros) : criarChaoGrade(compilarEstadio(r.estadio, d)), // claude---(arena-lab)
-    beys: r.specs ? [...r.specs] : r.beys.map((id, i) => { const s = compilarBey(id, dadosDoLado(r, i, d), r.modos?.[i] ?? undefined); return r.arcade ? comArcade(s, r.arcade, i) : s; }), // claude---(sistema-4d) o modo escolhido; claude---(arcade-regras) o ar do arcade claude---(oficina-tela) o combo
+    // claude---(sistema-4d) o modo escolhido; claude---(arcade-regras) o ar do arcade claude---(oficina-tela) o combo
+    beys: r.specs ? [...r.specs] : r.beys.map(
+      (id, i) => { const s = compilarBey(id, dadosDoLado(r, i, d), r.modos?.[i] ?? undefined); return r.arcade ? comArcade(s, r.arcade, i) : s; }
+    ),
     semente: r.semente,
     // claude---(replay-1b) a física completa: pares de materiais e arena (saídas, raio de fora)
     materiais: compilarMateriais(base), // claude---(replay-tela)

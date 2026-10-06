@@ -8,15 +8,20 @@
 import { mkdirSync } from 'node:fs';
 import { abrirEdge } from './folhas/cdp.ts';
 
-const arg = (nome: string, padrao: string): string => { const i = process.argv.indexOf(`--${nome}`); return i >= 0 ? (process.argv[i + 1] ?? padrao) : padrao; };
+const arg = (nome: string, padrao: string): string => {
+  const i = process.argv.indexOf(`--${nome}`); return i >= 0 ? (process.argv[i + 1] ?? padrao) : padrao;
+};
 const porta = arg('porta-vite', '5199'), saida = arg('saida', 'D:/beyblade/renders/oficina');
 mkdirSync(saida, { recursive: true });
 let W = 1600, H = 900; // a janela headless tem menos área útil que o --window-size: o print usa a área de verdade (innerWidth × innerHeight)
 const dormir = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 const nav = await abrirEdge(`${W},${H + 92}`, 9361, [], 'D:/beyblade/tmp/edge-oficina');
 const js = (s: string): Promise<unknown> => nav.avaliar(s);
-const clicar = (sel: string): Promise<unknown> => js(`(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('sem ${sel}'); e.click(); return true; })()`);
-const vistaPronta = "!!document.querySelector('#oficina.aberta') && document.querySelectorAll('.of-rot').length >= 4 && document.querySelectorAll('.of-peca img').length > 3";
+const clicar = (sel: string): Promise<unknown> => js(
+  `(() => { const e = document.querySelector(${JSON.stringify(sel)}); if (!e) throw new Error('sem ${sel}'); e.click(); return true; })()`
+);
+const vistaPronta =
+  "!!document.querySelector('#oficina.aberta') && document.querySelectorAll('.of-rot').length >= 4 && document.querySelectorAll('.of-peca img').length > 3";
 try {
   // 1) a bancada: Galaxy Pegasus no 1P, trocando o track pelo do Storm (105) e a ponta pela WD
   await nav.ir(`http://localhost:${porta}/src/tools/visao/?a=galaxy-pegasus-w105r2f&b=rock-leone-145wb&oficina=1`, vistaPronta, 120);
@@ -26,7 +31,9 @@ try {
   await clicar('.of-slot:nth-child(5)'); await dormir(300);
   await clicar('.of-peca[data-id="wd"]'); await dormir(4000);
   await nav.print(`${saida}/1-oficina-combo-valido.png`, W, H);
-  console.log(`1: ${String(await js("document.querySelector('.of-rod .selo').textContent + ' · ' + document.querySelector('.of-rod').innerText.replace(/\\s+/g, ' ')"))}`);
+  console.log(
+    `1: ${String(await js("document.querySelector('.of-rod .selo').textContent + ' · ' + document.querySelector('.of-rod').innerText.replace(/\\s+/g, ' ')"))}`
+  );
   // 2) bloqueada: o encaixe da roda, com o cartão do L-Drago Destroy à vista
   await clicar('.of-slot:nth-child(3)'); await dormir(4000);
   await js("document.querySelector('.of-peca[data-id=\"l-drago-destroy\"]').scrollIntoView({ block: 'center' }); true");

@@ -41,11 +41,15 @@ for (const chave of opcao('pares', 'p-l,l-l').split(',')) {
   const choque = todos.filter((r) => r.primeiro);
   const saida = duelos.flatMap((d) => (d.saiu === null ? [] : d.registros.filter((r) => r.tick >= d.saiu! - JANELA_SAIDA)));
   const rapidos = duelos.filter((d) => d.saiu !== null && d.saiu < RAPIDO).flatMap((d) => d.registros);
-  const recortes: [string, RegistroDuelo[]][] = [['todos', todos], ['1º tick do choque', choque], ['0,5 s antes da saída', saida], ['ring-outs < 5 s', rapidos]];
+  const recortes: [string, RegistroDuelo[]][] = [
+    ['todos', todos], ['1º tick do choque', choque], ['0,5 s antes da saída', saida], ['ring-outs < 5 s', rapidos]
+  ];
   const saidas = duelos.filter((d) => d.saiu !== null);
   const media = (g: (d: ResultadoDuelo) => number): string => (duelos.reduce((x, d) => x + g(d), 0) / duelos.length).toFixed(3);
   console.log(`\n## ${a} × ${b}\n`);
-  console.log(`ring-outs ${saidas.length}/${n} (rápidos < 5 s: ${saidas.filter((d) => d.saiu! < RAPIDO).length}) · vy máx médio ${media((d) => d.vyMax)} m/s · ` +
+  console.log(`ring-outs ${saidas.length}/${n} (rápidos < 5 s: ${
+    saidas.filter((d) => d.saiu! < RAPIDO).length
+  }) · vy máx médio ${media((d) => d.vyMax)} m/s · ` +
     `maior ${Math.max(...duelos.map((d) => d.vyMax)).toFixed(3)} m/s · altura máx média ${(1000 * Number(media((d) => d.alturaMax))).toFixed(1)} mm · ` +
     `divergências ${duelos.reduce((x, d) => x + d.divergencias, 0)}`);
   console.log(`sementes que saíram: ${saidas.map((d) => `${d.semente}@${(d.saiu! / 2000).toFixed(2)}s`).join(' ')}\n`);

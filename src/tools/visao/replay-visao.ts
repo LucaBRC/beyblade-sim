@@ -100,7 +100,9 @@ export class SessaoReplay {
   }
 
   /** Um quadro, como `Ciclo.quadro`, mas o fim é o último tick do replay (o resultado da rodada não para nada). */
-  quadro(dtReal: number, escala: number, pausado: boolean, rodada: Rodada, ctx: Contexto, nucleo: AlvoTick & { quadro(d: number, e: number, t: number): number }): number {
+  quadro(
+    dtReal: number, escala: number, pausado: boolean, rodada: Rodada, ctx: Contexto, nucleo: AlvoTick & { quadro(d: number, e: number, t: number): number }
+  ): number {
     if (!pausado && !this.fim(rodada)) this.acumulado += dtReal * escala;
     const n = Math.min(Math.floor(this.acumulado / DT), MAX_TICKS_POR_QUADRO);
     const andou = avancarTicks(n, rodada, ctx, nucleo, this);

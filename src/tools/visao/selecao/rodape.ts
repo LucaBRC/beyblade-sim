@@ -15,7 +15,8 @@ export interface AcoesRodape {
   oficina?(): void;
 }
 
-export const rotuloEstadio = (id: string): string => (id === 'bb10' ? 'BB-10 (real)' : id.replace(/^estadio-/, '').replace('padrao', 'padrão')); // claude---(integra-assets) estádios do acervo sem o prefixo
+// claude---(integra-assets) estádios do acervo sem o prefixo
+export const rotuloEstadio = (id: string): string => (id === 'bb10' ? 'BB-10 (real)' : id.replace(/^estadio-/, '').replace('padrao', 'padrão'));
 
 export class Rodape {
   readonly raiz: HTMLDivElement;
@@ -67,7 +68,9 @@ export class Rodape {
     this.chave = chave;
     this.vistas = [...partidas];
     this.hist.innerHTML = partidas.length === 0 ? '<div class="vazio">nenhuma ainda nesta sessão</div>'
-      : partidas.slice(0, 3).map((p, i) => `<div data-i="${i}"><span style="color:${i === 0 ? '#fff' : ''}">${this.nomes(p.escolhas[0].origem)} × ${this.nomes(p.escolhas[1].origem)}</span>
+      : partidas.slice(0, 3).map((p, i) => `<div data-i="${i}"><span style="color:${i === 0 ? '#fff' : ''}">${
+        this.nomes(p.escolhas[0].origem)
+      } × ${this.nomes(p.escolhas[1].origem)}</span>
         <span>${p.resultado} · ${p.estadio === 'bb10' ? 'BB-10' : p.estadio}</span></div>`).join('');
   }
 

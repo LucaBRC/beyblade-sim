@@ -22,7 +22,12 @@ const limiar = opcao('jn', 0.01);
 const grau = (x: number) => ((x * 180) / Math.PI).toFixed(0);
 let jnTot = 0, jnGiro = 0, nTot = 0, nGiro = 0;
 for (const s of args[2]!.split(',').map(Number)) {
-  const r = rastrear({ chao: banc.chao, arena: banc.arena, materiais: banc.materiais, specs, comandos: comandosDeLancamento(banc, specs, s), semente: s, tetoSegundos: opcao('teto', 30) });
+  const r = rastrear(
+    {
+      chao: banc.chao, arena: banc.arena, materiais: banc.materiais, specs, comandos: comandosDeLancamento(banc, specs, s), semente: s,
+      tetoSegundos: opcao('teto', 30)
+    }
+  );
   console.log(`\n== semente ${s}: ${descreverFim(r)} · divergências ${r.divergencias}`);
   for (let i = 0; i < r.ticks.length; i++) {
     const t = r.ticks[i]!;

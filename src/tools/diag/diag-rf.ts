@@ -32,9 +32,13 @@ const { ticks, mundo, mesmoHash: mesmo } = rastrearSolo(banc, bey, semente, de, 
 const c = mundo.corpos[0]!;
 
 const f = (x: number, d = 1) => (Number.isFinite(x) ? x.toFixed(d) : String(x));
-console.log(`${rotulo(carimbar())} ${bey}${variante === 'dado' ? '' : ` [${variante}]`}${centro15 ? ' [do centro a 15°]' : ''} semente ${semente}, janela ${f(de * DT, 2)}–${f(ate * DT, 2)} s, ` +
+console.log(`${rotulo(carimbar())} ${bey}${
+  variante === 'dado' ? '' : ` [${variante}]`
+}${centro15 ? ' [do centro a 15°]' : ''} semente ${semente}, janela ${f(de * DT, 2)}–${f(ate * DT, 2)} s, ` +
   `${ticks.length} ticks; hash igual ao rodarSolo: ${mesmo}; I3 ${spec.I3.toExponential(3)} kg·m², m ${(spec.massa * 1000).toFixed(1)} g, ` +
-  `ponta ${spec.ponta.forma} a ${(spec.ponta.raio * 1000).toFixed(3)} mm μ ${spec.ponta.atrito.toFixed(2)} raioGiro ${(spec.ponta.raioGiro * 1000).toFixed(3)} mm ` +
+  `ponta ${spec.ponta.forma} a ${(spec.ponta.raio * 1000).toFixed(3)} mm μ ${spec.ponta.atrito.toFixed(2)} raioGiro ${
+    (spec.ponta.raioGiro * 1000).toFixed(3)
+  } mm ` +
   `k ${f(spec.ponta.rigidezInclinacao, 3)} N·m/rad`); // claude---(ponta-johnson) no lugar do ângulo de transição
 if (!mesmo) throw new Error('a corrida do diagnóstico não é a do rodarSolo');
 
@@ -64,4 +68,6 @@ console.log(`r(t) a cada 0,1 s (mm): ${rs.filter((_, i) => i % 200 === 0).map((r
 console.log(`tempo com r em 115–130 mm: ${f((100 * rs.filter((r) => r >= 115 && r <= 130).length) / (rs.length || 1), 0)}% da janela; ` +
   `r médio ${f(rs.reduce((a, b) => a + b, 0) / (rs.length || 1), 0)} mm; fim: ${c.ativo ? 'girando' : 'parou/saiu'} aos ${f(mundo.tick * DT, 2)} s`);
 const sub = opcao('subjanela', 0);
-for (const linha of [...resumir(ticks, spec), ...porRegiao(ticks, spec.massa), ...causas(ticks, spec), ...(sub > 0 ? direcoes(ticks, sub) : [])]) console.log(linha);
+for (
+  const linha of [...resumir(ticks, spec), ...porRegiao(ticks, spec.massa), ...causas(ticks, spec), ...(sub > 0 ? direcoes(ticks, sub) : [])]
+) console.log(linha);

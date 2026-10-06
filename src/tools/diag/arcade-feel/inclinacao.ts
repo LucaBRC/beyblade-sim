@@ -51,7 +51,9 @@ const med = (x: number[]) => percentil(ordenar(x), 50);
 const fmt = (x: number, d = 1) => (Number.isFinite(x) ? x.toFixed(d) : '-').padStart(5);
 function par(x: number[], d = 1): string { const o = ordenar(x); return `${fmt(percentil(o, 50), d)} / ${fmt(percentil(o, 90), d)}`; }
 function linha(t: number, a: Amostra[]): string {
-  return `${t.toFixed(1).padStart(4)} | ${String(a.length).padStart(2)} | ${par(a.map((x) => x.incl)).padStart(21)} | ${par(a.map((x) => x.inclL)).padStart(18)} | ` +
+  return `${t.toFixed(1).padStart(4)} | ${String(a.length).padStart(2)} | ${par(a.map((x) => x.incl)).padStart(21)} | ${
+    par(a.map((x) => x.inclL)).padStart(18)
+  } | ` +
     `${par(a.map((x) => x.nut)).padStart(19)} | ${par(a.map((x) => x.giro), 0).padStart(20)} | ${par(a.map((x) => x.vh), 3).padStart(21)}`;
 }
 
@@ -86,7 +88,9 @@ await comFila(`arcade-feel inclinacao ${args.join(' ')}`, async () => {
     for (let tick = 1; k < INSTANTES.length && vivo; tick++) {
       const fatos = passo(m);
       if (fatos.some((f) => f.tipo === 'saiu' || f.tipo === 'parou')) vivo = false;
-      if (vivo && tick % 10 === 0) m.corpos.forEach((corpo, i) => { const j = tick * DT <= 3 ? 0 : 2; soma[i]![j]! += Math.hypot(corpo.v.x, corpo.v.z); soma[i]![j + 1]!++; });
+      if (vivo && tick % 10 === 0) m.corpos.forEach(
+        (corpo, i) => { const j = tick * DT <= 3 ? 0 : 2; soma[i]![j]! += Math.hypot(corpo.v.x, corpo.v.z); soma[i]![j + 1]!++; }
+      );
       if (vivo && Math.abs(tick * DT - (INSTANTES[k] as number)) < DT / 2) {
         m.corpos.forEach((corpo, i) => {
           const a = amostrar(corpo);
@@ -113,9 +117,15 @@ await comFila(`arcade-feel inclinacao ${args.join(' ')}`, async () => {
       console.log(`\n## ${cen.nome} · ${modo} · ${SEMENTES} sementes`);
       console.log('   t |  n | incl eixo p50/p90 (°) | incl L p50/p90 (°) | nutação p50/p90 (°) | giro p50/p90 (rad/s) | v horiz p50/p90 (m/s)');
       INSTANTES.forEach((t, k) => console.log(linha(t, tudo[k]!)));
-      console.log(`  v horiz média 0–3 s p50/p90 ${par(janelas[0]!, 3)} (n ${janelas[0]!.length}) · 3–10 s ${par(janelas[1]!, 3)} (n ${janelas[1]!.length}) m/s`);
+      console.log(
+        `  v horiz média 0–3 s p50/p90 ${par(janelas[0]!, 3)} (n ${janelas[0]!.length}) · 3–10 s ${par(janelas[1]!, 3)} (n ${janelas[1]!.length}) m/s`
+      );
       if (args.includes('--por-bey') && cen.listas[0]!.length === 1) {
-        for (const id of ids) console.log(`  ${id.padEnd(26)} ` + INSTANTES.map((t, k) => { const a = porBey.get(id)![k]!; return `${t}s ${a.length ? fmt(med(a.map((x) => x.incl))) : '  - '}°`; }).join('  '));
+        for (const id of ids) console.log(
+          `  ${id.padEnd(26)} ` + INSTANTES.map(
+            (t, k) => { const a = porBey.get(id)![k]!; return `${t}s ${a.length ? fmt(med(a.map((x) => x.incl))) : '  - '}°`; }
+          ).join('  ')
+        );
       }
     }
   }

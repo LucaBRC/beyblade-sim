@@ -28,7 +28,9 @@ export async function tratarPerfil(req: IncomingMessage, res: ServerResponse, o:
   if (bruto === null) return responder(res, 400, { ok: false, erro: `corpo maior que ${MAX_CORPO_PERFIL} bytes` });
   let pedido: unknown;
   try { pedido = JSON.parse(bruto); } catch { return responder(res, 400, { ok: false, erro: 'corpo não é JSON válido' }); }
-  if (typeof pedido !== 'object' || pedido === null || Array.isArray(pedido)) return responder(res, 400, { ok: false, erro: 'o corpo deve ser um objeto JSON' });
+  if (
+    typeof pedido !== 'object' || pedido === null || Array.isArray(pedido)
+  ) return responder(res, 400, { ok: false, erro: 'o corpo deve ser um objeto JSON' });
   const { acao, nome, valores } = pedido as { acao?: unknown; nome?: unknown; valores?: unknown };
   if (acao !== 'gravar' && acao !== 'ativar') return responder(res, 400, { ok: false, erro: "acao deve ser 'gravar' ou 'ativar'" });
   try {

@@ -23,7 +23,9 @@ export function errosDoBey(bey: Bey, existe: (mapa: MapaDePecas, id: string) => 
   // claude---(sistema-4d) o modo que troca de ponta aponta para uma variante que a ponta tem
   const variantes = ponta(bey.pecas.tip)?.variantes ?? {};
   (bey.modos ?? []).forEach((m, i) => {
-    if (m.ponta !== undefined && !Object.hasOwn(variantes, m.ponta)) erros.push([`modos.${i}.ponta`, `a ponta '${bey.pecas.tip}' não tem a variante '${m.ponta}'`]);
+    if (m.ponta !== undefined && !Object.hasOwn(variantes, m.ponta)) erros.push(
+      [`modos.${i}.ponta`, `a ponta '${bey.pecas.tip}' não tem a variante '${m.ponta}'`]
+    );
   });
   return erros;
 }

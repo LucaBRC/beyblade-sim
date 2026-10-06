@@ -28,7 +28,9 @@ const BRACO_TOPO = 2.9;
 /** a irregularidade da roda (dentes) que vira o piso e o teto do ATK do modelo 2: o mínimo e o percentil 90 do catálogo (0,010 e 0,078) */
 const IRREGULAR_BASE = 0.01, IRREGULAR_TOPO = 0.078;
 
-export const spdDoBey = (spec: BeySpec, k: ParamsAtributos): number => Math.min(k.teto, Math.max(k.piso, k.piso + ((k.teto - k.piso) * bracoDeContato(spec)) / BRACO_TOPO));
+export const spdDoBey = (spec: BeySpec, k: ParamsAtributos): number => Math.min(
+  k.teto, Math.max(k.piso, k.piso + ((k.teto - k.piso) * bracoDeContato(spec)) / BRACO_TOPO)
+);
 
 /** ATK do modelo 2: só os dentes da roda, na mesma reta do piso ao teto, + o empurrão do tipo (como em atributosDoBey) */
 function atkSemPonta(spec: BeySpec, tipo: string, k: ParamsAtributos): number {
@@ -49,7 +51,8 @@ export function atributosDoModelo(dados: Dados, id: string, k: ParamsAtributos, 
   const base = modelo === 2 ? { ...medido, atk: atkSemPonta(spec, bey.tipo, k) } : medido;
   const ef = mesclarAjuste(base, ajuste?.[id], k);
   const pas = modelo === 2 ? brutos(spec).vida / vidaRef(k) / ef.sta : medido.sta / ef.sta;
-  return { ...ef, spd: dados.tuning['arcade.status.semSpd'] === 1 ? 1 : spdDoBey(spec, k), pas }; // claude---(balanceamento-diag) chave só de diagnóstico (não declarada em data/tuning): 1 = SPD neutro (λ = 0 da marcha)
+  // claude---(balanceamento-diag) chave só de diagnóstico (não declarada em data/tuning): 1 = SPD neutro (λ = 0 da marcha)
+  return { ...ef, spd: dados.tuning['arcade.status.semSpd'] === 1 ? 1 : spdDoBey(spec, k), pas };
 }
 
 /** claude---(g2-ancora) revisão total G2: a vida de referência da perda passiva. Com o STA relativo (arcade.atributos.staRelativa), a

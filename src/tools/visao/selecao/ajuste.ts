@@ -50,7 +50,10 @@ export class AjusteDoDono {
   /** O ajuste em vigor (o que vai para a rodada); undefined sem nenhum, para o caminho de sempre. */
   atual(): AjusteAtributos | undefined { this.sincronizar(); return Object.keys(this.ajuste).length > 0 ? this.ajuste : undefined; } // claude---(atributos-v3)
 
-  /** − / + (±passoDe: 0,05 na escala de 0–2, 0,25 na nota 0–10, a partir do valor efetivo, no modo `modo`) ou padrão (volta ao das peças). Devolve se algo mudou. */
+  /**
+   * − / + (±passoDe: 0,05 na escala de 0–2, 0,25 na nota 0–10, a partir do valor efetivo, no modo `modo`) ou padrão (volta ao das peças). Devolve se algo
+   * mudou.
+   */
   mudar(id: string, modo: string | undefined, chave: Atributo, acao: AcaoAtributo): boolean {
     this.sincronizar(); // claude---(atributos-v3)
     const k = compilarParamsAtributos(this.dados);

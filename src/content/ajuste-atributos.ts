@@ -13,7 +13,8 @@ export type AjusteAtributos = Readonly<Record<string, AjusteBey>>;
 
 const ATRIBUTOS = ['atk', 'def', 'sta'] as const;
 const finito = z.number().refine(Number.isFinite, 'tem de ser finito');
-const esquemaUm = z.union([z.strictObject({ mult: finito.refine((x) => x > 0, 'mult tem de ser > 0') }), z.strictObject({ valor: finito })]); // claude---(atributos-v3) zero é nota válida; os limites abaixo validam cada modelo
+// claude---(atributos-v3) zero é nota válida; os limites abaixo validam cada modelo
+const esquemaUm = z.union([z.strictObject({ mult: finito.refine((x) => x > 0, 'mult tem de ser > 0') }), z.strictObject({ valor: finito })]);
 const esquemaAjuste = z.record(z.string(), z.strictObject({ atk: esquemaUm.optional(), def: esquemaUm.optional(), sta: esquemaUm.optional() }));
 
 export interface Limites { readonly limiteMin: number; readonly limiteMax: number }
@@ -22,7 +23,9 @@ export interface Limites { readonly limiteMin: number; readonly limiteMax: numbe
  * Valida o que veio do JSON (importado ou do localStorage): forma, números finitos e > 0, `valor` dentro de [min, max]
  * e, se `beys` vier, só ids que existem. Devolve o ajuste ou a lista de erros (`bey.atributo: motivo`); nunca lança.
  */
-export function validarAjuste(json: unknown, lim: Limites, beys?: ReadonlySet<string>): { ajuste: AjusteAtributos; erros: [] } | { ajuste: null; erros: string[] } {
+export function validarAjuste(
+  json: unknown, lim: Limites, beys?: ReadonlySet<string>
+): { ajuste: AjusteAtributos; erros: [] } | { ajuste: null; erros: string[] } {
   const r = esquemaAjuste.safeParse(json);
   if (!r.success) return { ajuste: null, erros: r.error.issues.map((i) => `${i.path.join('.') || '(raiz)'}: ${i.message}`) };
   const erros: string[] = [];
@@ -30,7 +33,9 @@ export function validarAjuste(json: unknown, lim: Limites, beys?: ReadonlySet<st
     if (beys && !beys.has(id)) erros.push(`${id}: bey não existe`);
     for (const k of ATRIBUTOS) {
       const u = aj[k];
-      if (u && 'valor' in u && (u.valor < lim.limiteMin || u.valor > lim.limiteMax)) erros.push(`${id}.${k}: valor ${u.valor} fora de [${lim.limiteMin}, ${lim.limiteMax}]`);
+      if (u && 'valor' in u && (u.valor < lim.limiteMin || u.valor > lim.limiteMax)) erros.push(
+        `${id}.${k}: valor ${u.valor} fora de [${lim.limiteMin}, ${lim.limiteMax}]`
+      );
     }
   }
   return erros.length ? { ajuste: null, erros } : { ajuste: r.data as AjusteAtributos, erros: [] };

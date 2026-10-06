@@ -19,9 +19,17 @@ const ctx = criarContexto(await carregarDadosNode(), opc('estadio', 'bb10'));
 const chao = ctx.chao;
 const h = (r: number) => chao.altura(r / 1000, 0) * 1000; // mm, perfil radial em z = 0 (x = r)
 const f = (x: number, d = 2) => x.toFixed(d);
-console.log(`${rotulo(carimbar())} esfera assentada no perfil radial (z = 0) de ${opc('estadio', 'bb10')}; pen modelo = R − (yc − h)·n.y; BETA ${BETA}, DT ${DT}, FOLGA ${FOLGA * 1000} mm`);
+console.log(
+  `${rotulo(carimbar())} esfera assentada no perfil radial (z = 0) de ${
+    opc('estadio', 'bb10')
+  }; pen modelo = R − (yc − h)·n.y; BETA ${BETA}, DT ${DT}, FOLGA ${FOLGA * 1000} mm`
+);
 for (const R of raios) {
-  console.log(`\nR = ${R} mm   rC(mm) | h(mm) | yc exato (mm) | n.y (°) modelo | normal REAL no contato (°, ponto) | pen modelo (mm) | Baumgarte v (m/s) e componente radial (m/s)`);
+  console.log(
+    `\nR = ${
+      R
+    } mm   rC(mm) | h(mm) | yc exato (mm) | n.y (°) modelo | normal REAL no contato (°, ponto) | pen modelo (mm) | Baumgarte v (m/s) e componente radial (m/s)`
+  );
   let maxPen = 0, rMax = 0;
   for (let rc = de; rc <= ate + 1e-9; rc += passo) {
     // altura do centro com a esfera apoiada no perfil: max sobre x de h(x) + √(R² − (x − rc)²)
@@ -37,7 +45,11 @@ for (const R of raios) {
     const vb = pen > FOLGA * 1000 ? Math.min(1, (BETA / DT) * (pen - FOLGA * 1000) / 1000) : 0;
     const nr = n.x; // componente radial da normal do modelo (+ = para fora)
     if (pen > maxPen) { maxPen = pen; rMax = rc; }
-    if (pen > 0.01 || Math.abs(rc - 125) < 1) console.log(`  ${f(rc)} | ${f(h(rc), 3)} | ${f(yc, 3)} | ${f(nyModelo, 3)} (${f(ang, 1)}) | ${f(angReal, 1)} @${f(xTocado)} | ${f(pen, 3)} | ${f(vb, 3)} (radial ${f(vb * nr, 3)})`);
+    if (pen > 0.01 || Math.abs(rc - 125) < 1) console.log(
+      `  ${f(rc)} | ${f(h(rc), 3)} | ${f(yc, 3)} | ${
+        f(nyModelo, 3)
+      } (${f(ang, 1)}) | ${f(angReal, 1)} @${f(xTocado)} | ${f(pen, 3)} | ${f(vb, 3)} (radial ${f(vb * nr, 3)})`
+    );
   }
   console.log(`  >> pen fantasma máxima ${f(maxPen, 3)} mm em rC = ${f(rMax)} mm`);
 }

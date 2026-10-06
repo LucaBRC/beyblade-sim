@@ -11,7 +11,9 @@ import { execSync } from 'node:child_process';
 import { abrirEdge } from '../folhas/cdp.ts';
 import { comFila } from '../saida/fila-diag.ts';
 
-const arg = (nome: string, padrao: string): string => { const i = process.argv.indexOf(`--${nome}`); return i >= 0 ? (process.argv[i + 1] ?? padrao) : padrao; };
+const arg = (nome: string, padrao: string): string => {
+  const i = process.argv.indexOf(`--${nome}`); return i >= 0 ? (process.argv[i + 1] ?? padrao) : padrao;
+};
 const blocos = Number(arg('blocos', '4')), seg = Number(arg('seg', '4'));
 let carimbo = execSync('git rev-parse --short HEAD').toString().trim();
 if (execSync('git status --porcelain --untracked-files=no').toString().trim()) carimbo += '*';
@@ -41,7 +43,9 @@ await comFila('custo do look de impacto', async () => {
   const nav = await abrirEdge('1920,1080', 9361, [], 'D:/beyblade/tmp/edge-impacto');
   try {
     await nav.cdp('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
-    await nav.ir('http://localhost:5191/src/tools/visao/?a=storm-pegasus-105rf&b=meteo-l-drago-lw105lf&semente=31', `document.querySelector('canvas') !== null`, 120);
+    await nav.ir(
+      'http://localhost:5191/src/tools/visao/?a=storm-pegasus-105rf&b=meteo-l-drago-lw105lf&semente=31', `document.querySelector('canvas') !== null`, 120
+    );
     await dormir(4000);
     console.log(`carimbo ${carimbo} · patch ${String(await nav.avaliar(PATCH))}`);
     let look = 'impacto'; // o padrão
@@ -69,7 +73,11 @@ await comFila('custo do look de impacto', async () => {
     }
     console.table(linhas);
     const a = linhas['antigo'], i = linhas['impacto'], ii = linhas['impacto+I'];
-    if (a && i && ii) console.log(`Δ impacto − antigo: p50 ${(i.p50 - a.p50).toFixed(2)} ms · p95 ${(i.p95 - a.p95).toFixed(2)} ms · ondas (I − sem I): p50 ${(ii.p50 - i.p50).toFixed(2)} ms`);
+    if (a && i && ii) console.log(
+      `Δ impacto − antigo: p50 ${(i.p50 - a.p50).toFixed(2)} ms · p95 ${(i.p95 - a.p95).toFixed(2)} ms · ondas (I − sem I): p50 ${
+        (ii.p50 - i.p50).toFixed(2)
+      } ms`
+    );
   } finally {
     if (nav.console.length) console.log('console:\n' + nav.console.filter((x) => !x.includes('X4122') && !x.includes('SFX')).slice(0, 10).join('\n'));
     nav.fechar();

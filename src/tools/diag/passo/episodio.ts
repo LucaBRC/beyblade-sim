@@ -68,7 +68,8 @@ export function rodarEpisodio(banc: Bancada, a: string, b: string, semente: numb
   const porRamo: Record<Ramo, number> = { espSH: 0, espQuique: 0, penQuique: 0, pen0: 0 };
   let t1 = -1, ticks = 0, somaJn = 0, J: Vec3 = { x: 0, y: 0, z: 0 }, requique = 0, pontosMax = 0, ativos = 0;
   let antes: [Foto, Foto] | null = null, depois: [Foto, Foto] | null = null, deriva: [Vec3, Vec3] | null = null;
-  let vn0Primeiro = 0, vnCentroPrimeiro = 0, folgaPrimeiro = 0, cosLinha = 0, eMaterial = 0, vnDepoisPrimeiro = 0, restoA: Vec3 = { x: 0, y: 0, z: 0 }, jnPontaA = 0, muPontaA = 0, hash = '', acabou = false, derivaEr = 0;
+  let vn0Primeiro = 0, vnCentroPrimeiro = 0, folgaPrimeiro = 0, cosLinha = 0, eMaterial = 0, vnDepoisPrimeiro = 0, restoA: Vec3 = { x: 0, y: 0, z: 0 },
+  jnPontaA = 0, muPontaA = 0, hash = '', acabou = false, derivaEr = 0;
   let jSoma = 0, jJ: Vec3 = { x: 0, y: 0, z: 0 }, jEpisodios = 0, jDepois: [Foto, Foto] | null = null, emEp = false;
   while (m.tick < teto) {
     const [A, B] = m.corpos as [Corpo, Corpo];
@@ -139,7 +140,8 @@ export function rodarEpisodio(banc: Bancada, a: string, b: string, semente: numb
   const nMedia = scale(J, 1 / len(J));
   return {
     t1, ticks, hash, somaJn, J, nMedia, porRamo, requique, pontosMax, ativosMedio: ativos / ticks, antes, depois, deriva, derivaEr,
-    restoA, jnPontaA, muPontaA, vn0Primeiro, vnDepoisPrimeiro, vnCentroPrimeiro, folgaPrimeiro, cosLinha, eMaterial, janela: { somaJn: jSoma, J: jJ, depois: jDepois, episodios: jEpisodios },
+    restoA, jnPontaA, muPontaA, vn0Primeiro, vnDepoisPrimeiro, vnCentroPrimeiro, folgaPrimeiro, cosLinha, eMaterial,
+    janela: { somaJn: jSoma, J: jJ, depois: jDepois, episodios: jEpisodios },
     massas: [specs[0].massa, specs[1].massa],
   };
 }

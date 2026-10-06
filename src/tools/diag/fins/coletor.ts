@@ -114,7 +114,9 @@ export class Coletor implements ObservadorGiro {
       if (janela) o.impacto += this.bey[i] as number; else o.continuo += this.bey[i] as number;
       o.roubo -= this.roubo[i] as number;
       o.devolucaoPancada += this.devBey[i] as number;
-      if (this.evento && i < 2) this.evento.perda[i] = (this.evento.perda[i] as number) + (this.bey[i] as number) - (this.roubo[i] as number) + (this.devBey[i] as number);
+      if (this.evento && i < 2) this.evento.perda[i] = (
+        this.evento.perda[i] as number
+      ) + (this.bey[i] as number) - (this.roubo[i] as number) + (this.devBey[i] as number);
     }
   }
 

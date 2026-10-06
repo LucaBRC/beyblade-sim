@@ -20,7 +20,10 @@ function restaurar(i: Item, a: Acoes): HTMLElement {
     const r = alvo(i, s);
     const b = el('button', n === 0 ? 'r1' : n === 1 ? 'r2' : '');
     b.type = 'button';
-    filhos(b, TITULO_SENTIDO[s], el('b', '', 'si' in r ? formatar(i, r.si) : '—'), 'si' in r ? (s === 'salvo' ? i.arquivoTuning ?? 'meio da faixa' : s === 'meio' ? textoFaixa(i) : 'ARCADE_NEUTRO') : r.motivo);
+    filhos(
+      b, TITULO_SENTIDO[s], el('b', '', 'si' in r ? formatar(i, r.si) : '—'),
+      'si' in r ? (s === 'salvo' ? i.arquivoTuning ?? 'meio da faixa' : s === 'meio' ? textoFaixa(i) : 'ARCADE_NEUTRO') : r.motivo
+    );
     b.disabled = !('si' in r);
     if ('si' in r) b.addEventListener('click', () => a.mudar({ [i.chave]: r.si }));
     caixa.append(b);
@@ -44,7 +47,9 @@ function campoExato(i: Item, j: EstadoJanela, a: Acoes, grande: HTMLElement): HT
 export function desenharInspetor(raiz: HTMLElement, j: EstadoJanela, a: Acoes): void {
   const i = j.selecionado ? j.porChave.get(j.selecionado) : undefined;
   if (!i) {
-    raiz.replaceChildren(el('div', 'k2', 'INSPETOR'), el('div', 'vazio', 'Clique num item (ou num resultado da busca) para ver a faixa, a fonte, os arquivos e os três restaurar.'));
+    raiz.replaceChildren(
+      el('div', 'k2', 'INSPETOR'), el('div', 'vazio', 'Clique num item (ou num resultado da busca) para ver a faixa, a fonte, os arquivos e os três restaurar.')
+    );
     return;
   }
   const v = j.atual(i.chave) ?? i.salvoSi;

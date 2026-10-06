@@ -22,13 +22,19 @@ export function textoAviso(r: Rodada, serie: DaSerie | null = null): { titulo: s
   if (!res) return null;
   const fato = r.fatos.find((f) => f.tick === res.tick && (f.tipo === 'saiu' || f.tipo === 'parou'));
   const porque = res.finalizacao === 'empate' ? 'os dois caíram no mesmo tick'
-    : res.finalizacao === 'tempo' ? `TEMPO: ${res.vencedor === null ? 'giros parecidos, a rodada se repete' : `${LADO[res.vencedor].toLowerCase()} guardou mais giro`}` : `${res.finalizacao.toUpperCase()}: ${motivo(fato)}`; // claude---(batalha-serie-relogio)
+    // claude---(batalha-serie-relogio)
+    : res.finalizacao === 'tempo' ? `TEMPO: ${
+      res.vencedor === null ? 'giros parecidos, a rodada se repete' : `${LADO[res.vencedor].toLowerCase()} guardou mais giro`
+    }` : `${res.finalizacao.toUpperCase()}: ${motivo(fato)}`;
   const segue = res.vencedor !== null && r.mundo.posRodada ? ' · o vencedor segue girando' : '';
   const fim = serie?.fim ? fimDaSerie(serie) : null; // claude---(batalha-serie-relogio)
   const pontos = `+${res.pontos} ponto${res.pontos === 1 ? '' : 's'}`;
   return {
     titulo: fim ? fim.titulo : res.vencedor === null ? 'EMPATE' : `${LADO[res.vencedor]} VENCE`,
-    detalhe: serie ? `${porque} · ${pontos} · placar ${serie.placar.pontos[0]} × ${serie.placar.pontos[1]} (${serie.pontosParaVencer} vencem)${segue} · ${acaoDoR(serie)}` // claude---(batalha-serie-relogio)
+    // claude---(batalha-serie-relogio)
+    detalhe: serie ? `${porque} · ${pontos} · placar ${
+      serie.placar.pontos[0]
+    } × ${serie.placar.pontos[1]} (${serie.pontosParaVencer} vencem)${segue} · ${acaoDoR(serie)}`
       : `${porque} · ${pontos}${segue} · R recomeça`,
     cor: res.vencedor === null ? '#e8e8e8' : COR[res.vencedor],
   };

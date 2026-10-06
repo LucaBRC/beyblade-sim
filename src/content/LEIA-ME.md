@@ -25,7 +25,7 @@ para o catálogo (`docs/parametros.md`).
 | `arcadeDoPreset` | `presets-arcade.ts` | <!-- claude---(preset-realista) --> um preset de `data/presets-arcade.ts` (o Realista): o tuning do preset por cima, os grupos que ele desliga fora, e o `compilarArcade`; só a batalha chama |
 | `compilarArcade`, `comArcade` | `compilar-arcade.ts` | <!-- claude---(arcade-choque) --> regras da batalha (`data/arcade.ts`: força do choque, escala do ar); só a batalha chama |
 | `montarCombo`, `validarEncaixe` | `oficina-combo.ts`, `oficina-encaixe.ts` | <!-- claude---(oficina-logica) --> Oficina de combos (só a lógica, ninguém chama ainda): monta um combo de peças de beys diferentes e o compila por `compilarBey` numa cópia de `Dados`; `{ ok, spec, resumo, atributos, avisos }` ou `{ ok: false, erros }` legíveis. Fundo 4D × track e peça que não existe são erro; 4D × roda comum e Hybrid × clear wheel comum são aviso (`sistemaEstrito` os promove a erro). Combo = bey de fábrica sai bit a bit igual; hR sem bey de referência é estimado (faixa). <!-- claude---(oficina-soltas) --> Roda sem bey de fábrica monta: sentido do `giro` opcional da `MetalWheel` (padrão `direita`; bey de fábrica manda quando existe), altura pela pilha (folga ponta × track); fundo 4D sem bey de referência recusa |
-| `listarParametros` | `parametros.ts` | o catálogo: chave, valor efetivo, unidade, faixa, fonte, arquivo |
+| `listarParametros` | `parametros.ts` | o catálogo: chave, valor efetivo, unidade, faixa, fonte, arquivo <!-- claude---(a1-colunas) -->; `unidadeDe` está em `parametros-unidades.ts` e `efetivosDasCompilacoes` em `parametros-efetivos.ts` |
 | `perfilAtivoDe`, `comPerfil` | `perfis.ts` | <!-- claude---(ajustes) --> o perfil ativo (`data/tuning/perfis/`) e o tuning com ele por cima; só a batalha usa |
 
 As regras (`data/regras.ts`) não se compilam: `Dados.regras` já é o formato do `game`.
@@ -55,7 +55,8 @@ As regras (`data/regras.ts`) não se compilam: `Dados.regras` já é o formato d
 ## Como estender
 
 - **Tipo de dado novo** (ex.: uma categoria nova de peça): tipo em `tipos.ts` + esquema em `esquemas.ts` + rota em `ROTAS`
-  de `carregar.ts` (e um mapa em `Dados`). Se tiver números, **o catálogo é escrito à mão**: `listarParametros` em
+  de `rotas-dados.ts` (e um mapa em `Dados`, em `carregar.ts`). <!-- claude---(a1-colunas) --> `data/**/_<assunto>.ts` é pedaço de um dado grande:
+  o carregador o ignora (`PARCIAL_DE_DADO`). Se tiver números, **o catálogo é escrito à mão**: `listarParametros` em
   `parametros.ts` percorre cada tipo, então ele precisa de uma entrada lá. O teste `tests/content/catalogo.test.ts` falha se uma chave
   que a compilação resolve não estiver no catálogo, ou se `docs/parametros.md` não for o que `npm run catalogo` gera.
 - **Parâmetro novo num tipo que já existe:** campo no tipo + no esquema (zod estrito: campo desconhecido é erro) + `resolver` na compilação com

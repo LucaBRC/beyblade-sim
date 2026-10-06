@@ -16,5 +16,9 @@ for (let rmm = 0; rmm <= 160; rmm += 10) {
     const d = (alt((r + 0.001) * c, (r + 0.001) * s) - alt(Math.max(r - 0.001, 0) * c, Math.max(r - 0.001, 0) * s)) / (r > 0 ? 0.002 : 0.001);
     dmed += d; dmin = Math.min(dmin, d);
   }
-  console.log(`r ${String(rmm).padStart(3)} mm  h ${(h / N * 1000).toFixed(3)} mm  declive médio ${(Math.atan(dmed / N) * 180 / Math.PI).toFixed(2)}°  mín ${(Math.atan(dmin) * 180 / Math.PI).toFixed(2)}°`);
+  console.log(
+    `r ${String(rmm).padStart(3)} mm  h ${(h / N * 1000).toFixed(3)} mm  declive médio ${
+      (Math.atan(dmed / N) * 180 / Math.PI).toFixed(2)
+    }°  mín ${(Math.atan(dmin) * 180 / Math.PI).toFixed(2)}°`
+  );
 }

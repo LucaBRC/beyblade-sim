@@ -22,5 +22,7 @@ for (const [k, ds] of grupos) {
     const dif = (b[lS] as number) - (b[1 - lS] as number);
     if (dif >= fol) vS++; else if (dif <= -fol) vD++; else emp++;
   }
-  console.log(`${k}: stamina ${textoTaxa(vS, ds.length)} · defesa ${textoTaxa(vD, ds.length)} · empate ${emp}/${ds.length}${antes ? ` (${antes} já tinham acabado)` : ''}`);
+  console.log(
+    `${k}: stamina ${textoTaxa(vS, ds.length)} · defesa ${textoTaxa(vD, ds.length)} · empate ${emp}/${ds.length}${antes ? ` (${antes} já tinham acabado)` : ''}`
+  );
 }

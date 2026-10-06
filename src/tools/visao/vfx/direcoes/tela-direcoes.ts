@@ -68,7 +68,8 @@ export class TelaDirecoes {
     const ativoQ = d.sigla === 'Q';
     this.quarks.ativar(ativoQ);
     if (ativoQ && dtVisual > 0) this.quarks.passo(dtVisual);
-    const ativo3 = d.sigla === 'D' && opcoes3ds.efeitos; this.ds3.ativar(ativo3); if (ativo3) this.ds3.quadro(dtVisual, camera, this.motor.poses); // claude---(leva-efeitos-sons) por cima do look de impacto
+    // claude---(leva-efeitos-sons) por cima do look de impacto
+    const ativo3 = d.sigla === 'D' && opcoes3ds.efeitos; this.ds3.ativar(ativo3); if (ativo3) this.ds3.quadro(dtVisual, camera, this.motor.poses);
     for (const x of this.extras) x.visible = false;
     this.fitas.forEach((f, lado) => {
       if (d.sigla === 'M' && this.motor.metal.fim) { f.limpar(); return; } // claude---(vfx-astra)

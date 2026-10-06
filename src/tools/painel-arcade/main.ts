@@ -35,7 +35,8 @@ const dizer = (texto: string): void => { status.textContent = texto; };
 // claude---(painel-b) o estado da janela como dado (estado-janela.ts) e as três vistas dele: sensações, ajuste fino e Avançado
 const botoes = botoesArcade(listarParametros(dados));
 const doArcade = Object.fromEntries(botoes.map((s) => [s.chave, s.valorSi]));
-const estado = new EstadoJanela(botoes, { arcade: doArcade, realista: { ...doArcade, ...dados.presetsArcade.get('realista')?.tuning }, pura: doArcade }); // claude---(realista-custom) o custom parte dos valores do Realista
+// claude---(realista-custom) o custom parte dos valores do Realista
+const estado = new EstadoJanela(botoes, { arcade: doArcade, realista: { ...doArcade, ...dados.presetsArcade.get('realista')?.tuning }, pura: doArcade });
 const desenhar = (): void => { emTeste.atualizar(estado); cartoesSensacao.atualizar(estado); ajuste.atualizar(estado); avancado.atualizar(estado); };
 const mandar = (ms: Mensagem[]): void => {
   if (ms.some((m) => m.tipo === 'mudar')) dizer('vale na próxima rodada: Relançar ou Repetir semente');
@@ -75,19 +76,37 @@ botao('salvar', DICAS_BOTOES.salvar, () => {
   dizer('salvando…');
   enviar(P.salvar());
   clearTimeout(esperaSalvar);
-  esperaSalvar = setTimeout(() => dizer('a batalha não respondeu em 8 s: confira se a janela da batalha está aberta' /* claude---(salvar-j) vale no app e no dev */), 8000);
+  esperaSalvar = setTimeout(
+    () => dizer('a batalha não respondeu em 8 s: confira se a janela da batalha está aberta' /* claude---(salvar-j) vale no app e no dev */), 8000
+  );
 });
 // claude---(preset-realista) o seletor de preset (era o botão Física pura): vale na próxima rodada, e a batalha lembra
-const marcarPreset = (): void => { for (const p of P.PRESETS) { const b = $(`preset-${p}`); b.classList.toggle('ligado', p === preset); b.setAttribute('aria-checked', String(p === preset)); } $('restaurar-custom').hidden = preset !== 'realista-custom'; }; // claude---(realista-custom) o Restaurar padrão só com o custom ativo
+// claude---(realista-custom) o Restaurar padrão só com o custom ativo
+const marcarPreset = (): void => {
+  for (const p of P.PRESETS) {
+    const b = $(`preset-${p}`); b.classList.toggle('ligado', p === preset); b.setAttribute('aria-checked', String(p === preset));
+  } $('restaurar-custom').hidden = preset !== 'realista-custom';
+};
 for (const p of P.PRESETS) botao(`preset-${p}`, DICAS_BOTOES[p], () => {
   preset = p;
   marcarPreset();
   enviar(P.preset(p));
-  dizer(`${P.ROTULOS_PRESET[p]}: vale na próxima rodada (Relançar ou Repetir semente)${p === 'realista' ? '\nno Realista os sliders partem dos valores do preset (data/presets-arcade.ts) e valem por cima dele; clicar em Realista de novo os devolve' : p === 'realista-custom' ? '\nno Realista custom o Salvar guarda só aqui (o Arcade, o Realista e o padrão do jogo não mudam); clicar de novo volta ao que você salvou' : ''}`); // claude---(painel-j)
+  // claude---(painel-j)
+  dizer(
+    `${P.ROTULOS_PRESET[p]}: vale na próxima rodada (Relançar ou Repetir semente)${
+      p === 'realista'
+        ? '\nno Realista os sliders partem dos valores do preset (data/presets-arcade.ts) e valem por cima dele; clicar em Realista de novo os devolve' : p
+        === 'realista-custom'
+        ? '\nno Realista custom o Salvar guarda só aqui (o Arcade, o Realista e o padrão do jogo não mudam); clicar de novo volta ao que você salvou' : ''
+    }`
+  );
 });
 marcarPreset();
 // claude---(realista-custom) Restaurar padrão: apaga o salvo do custom e volta aos valores do Realista (a batalha responde com o texto)
-botao('restaurar-custom', DICAS_BOTOES.restaurarCustom, () => { if (confirm('Apagar o que você salvou no Realista custom e voltar aos valores do Realista?')) enviar(P.restaurarCustom()); });
+botao(
+  'restaurar-custom', DICAS_BOTOES.restaurarCustom,
+  () => { if (confirm('Apagar o que você salvou no Realista custom e voltar aos valores do Realista?')) enviar(P.restaurarCustom()); }
+);
 
 let conectada = false;
 canal.onmessage = (e: MessageEvent) => {
@@ -106,7 +125,10 @@ canal.onmessage = (e: MessageEvent) => {
   conexao.className = 'conexao ok';
   conexao.textContent = m.replay
     ? `batalha em replay (semente ${m.semente}): par e preset não valem`
-    : `batalha conectada · ${nomeDe(m.vermelho)} × ${nomeDe(m.azul)} · semente ${m.semente} · ${P.ROTULOS_PRESET[m.presetNaRodada ?? (m.fisicaPuraNaRodada ? 'pura' : 'arcade')]} nesta rodada`; // claude---(preset-realista)
+    // claude---(preset-realista)
+    : `batalha conectada · ${nomeDe(m.vermelho)} × ${nomeDe(m.azul)} · semente ${m.semente} · ${
+      P.ROTULOS_PRESET[m.presetNaRodada ?? (m.fisicaPuraNaRodada ? 'pura' : 'arcade')]
+    } nesta rodada`;
 };
 
 enviar(P.pedirEstado());

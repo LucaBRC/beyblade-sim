@@ -21,10 +21,15 @@ export const energia = (c: Corpo): number => 0.5 * c.spec.massa * dot(c.v, c.v) 
 
 /** um ponto bey × bey do tick: Δω (rad/s, no sinal do giro do corpo) que o solver deu (b = bruto) e que a devolução mexeu (d), de A e de B */
 export interface Ponto { jn: number; bA: number; dA: number; bB: number; dB: number; wA: number; wB: number }
-export interface Choque { inicio: number; fim: number; solver: number; devolver: number; ponta: number; dano: number; pts: Ponto[]; antes: number; depois: number; giroA: [number, number]; giroB: [number, number]; }
+export interface Choque {
+  inicio: number; fim: number; solver: number; devolver: number; ponta: number; dano: number; pts: Ponto[]; antes: number; depois: number;
+  giroA: [number, number]; giroB: [number, number];
+}
 
 /** Mede a rodada inteira; devolve um registro por sequência de contato bey × bey e a série de |giro| de cada bey. */
-export function medirRodada(r: ReturnType<typeof novaRodada>, ctx: ReturnType<typeof criarContexto>, teto: number): { choques: Choque[]; serie: [number, number, number][] } {
+export function medirRodada(
+  r: ReturnType<typeof novaRodada>, ctx: ReturnType<typeof criarContexto>, teto: number
+): { choques: Choque[]; serie: [number, number, number][] } {
   const m: Mundo = r.mundo, choques: Choque[] = [], serie: [number, number, number][] = [];
   let corrente: Choque | null = null, e0 = 0, ePre = [0, 0], eSolver = [0, 0], eFim = [0, 0], devolvido = 0, devPonta = 0, pts: Ponto[] = [];
   const E = (): number[] => m.corpos.map(energia);
@@ -32,7 +37,9 @@ export function medirRodada(r: ReturnType<typeof novaRodada>, ctx: ReturnType<ty
     pre: () => { ePre = E(); devolvido = 0; devPonta = 0; pts = []; },
     contato: (c: ContatoGiro) => {
       // variação de ½ I3 ω² pela devolução (devA = Δω do corpo a, ω_depois lido agora); ponta e bey em colunas separadas
-      for (const [i, d] of [[c.a, c.devA], [c.b, c.devB]] as const) if (i >= 0 && d !== 0) { const cc = m.corpos[i]!, de = cc.spec.I3 * d * (giro(cc) - d / 2); if (c.tipo === 'bey') devolvido += de; else devPonta += de; }
+      for (const [i, d] of [[c.a, c.devA], [c.b, c.devB]] as const) if (i >= 0 && d !== 0) {
+        const cc = m.corpos[i]!, de = cc.spec.I3 * d * (giro(cc) - d / 2); if (c.tipo === 'bey') devolvido += de; else devPonta += de;
+      }
       if (c.tipo === 'bey') pts.push({ jn: c.jn, bA: c.brutoA, dA: c.devA, bB: c.brutoB, dB: c.devB, wA: giro(m.corpos[c.a]!), wB: giro(m.corpos[c.b]!) });
     },
     etapa: (nome) => {
@@ -50,8 +57,12 @@ export function medirRodada(r: ReturnType<typeof novaRodada>, ctx: ReturnType<ty
     // choque: tick com impulso bey × bey (emContato) — o solver e a devolução desse tick
     if (m.emContato.size > 0) {
       const sol = eSolver[0]! + eSolver[1]! - (ePre[0]! + ePre[1]!), dano = eFim[0]! + eFim[1]! - (eSolver[0]! + eSolver[1]!);
-      if (!corrente) corrente = { inicio: m.tick - 1, fim: m.tick - 1, solver: 0, devolver: 0, ponta: 0, dano: 0, pts: [], antes: e0, depois: e0, giroA: [giroAntes[0], giroAntes[0]], giroB: [giroAntes[1], giroAntes[1]] };
-      corrente.fim = m.tick - 1; corrente.solver += sol - devolvido - devPonta; corrente.devolver += devolvido; corrente.ponta += devPonta; corrente.pts.push(...pts); corrente.dano += dano;
+      if (!corrente) corrente = {
+        inicio: m.tick - 1, fim: m.tick - 1, solver: 0, devolver: 0, ponta: 0, dano: 0, pts: [], antes: e0, depois: e0, giroA: [giroAntes[0], giroAntes[0]],
+        giroB: [giroAntes[1], giroAntes[1]]
+      };
+      corrente.fim = m.tick - 1; corrente.solver += sol - devolvido - devPonta; corrente.devolver += devolvido; corrente.ponta += devPonta;
+      corrente.pts.push(...pts); corrente.dano += dano;
       corrente.depois = E().reduce((a, b) => a + b, 0); corrente.giroA[1] = giro(m.corpos[0]!); corrente.giroB[1] = giro(m.corpos[1]!);
     } else if (corrente) { choques.push(corrente); corrente = null; }
   }
@@ -84,10 +95,28 @@ if (process.argv[1]?.endsWith('energia.ts')) {
   const r = novaRodada(ctx, a, b, Number(sem), arcade);
   const { choques, serie } = medirRodada(r, ctx, Number(opcao('teto') ?? 20));
   const f = (x: number): string => (x >= 0 ? '+' : '') + x.toFixed(5);
-  console.log(`# carimbo ${rotulo(carimbar())}: ${a} × ${b} semente ${sem}: ${choques.length} sequências de contato bey × bey. ΔE em J (translação + rotação dos dois beys)`);
+  console.log(
+    `# carimbo ${
+      rotulo(carimbar())
+    }: ${a} × ${b} semente ${sem}: ${choques.length} sequências de contato bey × bey. ΔE em J (translação + rotação dos dois beys)`
+  );
   console.log('seq | ticks | ΔE_solver(puro) | ΔE_devolver(bey) | ΔE_devolver(ponta) | ΔE_dano | ΔE_total | ω_a antes→depois | ω_b antes→depois');
-  choques.forEach((c, i) => console.log(`${i} | ${c.inicio}-${c.fim} | ${f(c.solver)} | ${f(c.devolver)} | ${f(c.ponta)} | ${f(c.dano)} | ${f(c.solver + c.devolver + c.ponta + c.dano)} | ${c.giroA[0].toFixed(1)}→${c.giroA[1].toFixed(1)} | ${c.giroB[0].toFixed(1)}→${c.giroB[1].toFixed(1)}`));
-  if (args.includes('--pontos')) choques.forEach((c, i) => console.log(`seq ${i} (${c.inicio}-${c.fim}): ${c.pts.map((q) => `jn=${q.jn.toExponential(2)} A(bruto ${q.bA.toFixed(2)}, dev ${q.dA.toFixed(2)}) B(bruto ${q.bB.toFixed(2)}, dev ${q.dB.toFixed(2)})`).join(' ;; ')}`));
+  choques.forEach(
+    (c, i) => console.log(
+      `${i} | ${c.inicio}-${c.fim} | ${f(c.solver)} | ${f(c.devolver)} | ${f(c.ponta)} | ${f(c.dano)} | ${
+        f(c.solver + c.devolver + c.ponta + c.dano)
+      } | ${c.giroA[0].toFixed(1)}→${c.giroA[1].toFixed(1)} | ${c.giroB[0].toFixed(1)}→${c.giroB[1].toFixed(1)}`
+    )
+  );
+  if (args.includes('--pontos')) choques.forEach(
+    (c, i) => console.log(
+      `seq ${i} (${c.inicio}-${c.fim}): ${
+        c.pts.map(
+          (q) => `jn=${q.jn.toExponential(2)} A(bruto ${q.bA.toFixed(2)}, dev ${q.dA.toFixed(2)}) B(bruto ${q.bB.toFixed(2)}, dev ${q.dB.toFixed(2)})`
+        ).join(' ;; ')
+      }`
+    )
+  );
   console.log('# série (t, ω_a, ω_b) a cada 0,1 s:\n' + serie.map(([t, x, y]) => `${t.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`).join('\n'));
 }
 

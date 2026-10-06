@@ -48,7 +48,9 @@ export async function linhaDoTempo(raiz: string): Promise<LinhaDoTempo> {
   while (m.tick <= CORTE / DT) {
     const fatos = passo(m), t = PRE + m.tick * DT;
     for (const f of fatos) {
-      if (f.tipo === 'lancou' && !lancou) { lancou = true; disparos.push({ t, id: 'lancamento', db: 0, pan: 0 }, { t: t + 0.03, id: 'lancamento', db: -5, pan: 0.4 }); }
+      if (f.tipo === 'lancou' && !lancou) {
+        lancou = true; disparos.push({ t, id: 'lancamento', db: 0, pan: 0 }, { t: t + 0.03, id: 'lancamento', db: -5, pan: 0.4 });
+      }
       if (f.tipo === 'choque') {
         const imp = f.impulsoLivre ?? f.impulso, nivel = classificar(imp, lim);
         const borr = f.materiais.includes('borracha');

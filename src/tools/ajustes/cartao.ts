@@ -63,6 +63,9 @@ export function linha(i: Item, j: EstadoJanela, a: Acoes): HTMLTableRowElement {
 export function botoesRestaurar(itens: readonly Item[], a: Acoes, rotulo: string): HTMLElement {
   return filhos(el('div', 'barra'), el('span', '', rotulo),
     botao('Voltar ao salvo', () => a.restaurar(itens, 'salvo'), 'btn peq', 'o valor de data/tuning/ (ou o meio da faixa, se não há tuning)'),
-    botao('Física pura', () => a.restaurar(itens, 'puro'), 'btn peq', 'só as chaves arcade: o valor que desliga a camada (a força do choque sem teto só pelo botão Física pura)'),
+    botao(
+      'Física pura', () => a.restaurar(itens, 'puro'), 'btn peq',
+      'só as chaves arcade: o valor que desliga a camada (a força do choque sem teto só pelo botão Física pura)'
+    ),
     botao('Meio da faixa', () => a.restaurar(itens, 'meio'), 'btn peq', 'o que o resolver usa quando não há tuning'));
 }

@@ -50,7 +50,9 @@ export function parede(l: Lance, n: Nivel, dt: number): void {
 
 export function poeira(l: Lance): void {
   if (l.vel >= 0.4 && P.liberar('wind01', l.lado, 0.45)) P.criar('wind01', noPiso(l));
-  if (l.vel >= CORRIDA && P.liberar('boost01', l.lado, 0.12)) P.criar('boost01', { ...noPonto(l), y: l.piso + 0.004, yaw: atras(l), mult: 0.8 + 0.3 * Math.min(1, l.vel - CORRIDA) });
+  if (l.vel >= CORRIDA && P.liberar('boost01', l.lado, 0.12)) P.criar(
+    'boost01', { ...noPonto(l), y: l.piso + 0.004, yaw: atras(l), mult: 0.8 + 0.3 * Math.min(1, l.vel - CORRIDA) }
+  );
 }
 
 export function voo(l: Lance, forca: number): void {

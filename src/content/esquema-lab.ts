@@ -16,7 +16,10 @@ const minimo = (v: Valor): number => ('si' in v ? v.si : v.min);
 const maximo = (v: Valor): number => ('si' in v ? v.si : v.max);
 const positivo = (nome: string) => esquemaValor.refine((v) => minimo(v) > 0, { message: `${nome} deve ser > 0` });
 
-const par: z.ZodType<ParMaterial> = z.strictObject({ atrito: esquemaValor, restituicao: esquemaRestituicao(esquemaValor), escoamento: esquemaValor.optional() }); // claude---(restituicao-rapier)
+// claude---(restituicao-rapier)
+const par: z.ZodType<ParMaterial> = z.strictObject(
+  { atrito: esquemaValor, restituicao: esquemaRestituicao(esquemaValor), escoamento: esquemaValor.optional() }
+);
 const contato = z.strictObject({ metal: par, plastico: par, borracha: par });
 
 const perfil = z.discriminatedUnion('tipo', [
@@ -79,8 +82,12 @@ export const esquemaEstadioLab: z.ZodType<EstadioLab> = z.strictObject({
   const piso = meio(e.raioPiso);
   (e.cristas ?? []).forEach((c, i) => {
     const meia = meio(c.largura) / 2 + (c.perfil.tipo === 'degrau' ? Math.max(meio(c.perfil.subida), meio(c.perfil.descida)) : 0);
-    if (meio(c.raio) - meia <= 0 || meio(c.raio) + meia >= piso) ctx.addIssue({ code: 'custom', path: ['cristas', i, 'raio'], message: 'a crista precisa caber entre o centro e o pé da parede' });
+    if (meio(c.raio) - meia <= 0 || meio(c.raio) + meia >= piso) ctx.addIssue(
+      { code: 'custom', path: ['cristas', i, 'raio'], message: 'a crista precisa caber entre o centro e o pé da parede' }
+    );
   });
-  if (e.perfil.tipo === 'disco' && meio(e.perfil.raioDisco) >= piso) ctx.addIssue({ code: 'custom', path: ['perfil', 'raioDisco'], message: 'o disco precisa ser menor que o piso' });
+  if (e.perfil.tipo === 'disco' && meio(e.perfil.raioDisco) >= piso) ctx.addIssue(
+    { code: 'custom', path: ['perfil', 'raioDisco'], message: 'o disco precisa ser menor que o piso' }
+  );
   if (e.parede === null && !e.margemFora) ctx.addIssue({ code: 'custom', path: ['margemFora'], message: 'sem parede, margemFora é obrigatória' });
 }) as z.ZodType<EstadioLab>;

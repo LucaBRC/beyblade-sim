@@ -27,7 +27,11 @@ export function destinoDoAmbiente(): DestinoReplay {
   return {
     async gravar(nome, replay) {
       if (location.protocol === 'app:') {
-        const j = (await (await fetch('/__replays/salvar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nome, replay }) })).json()) as { ok: boolean; arquivo?: string; erro?: string };
+        const j = (
+          await (
+            await fetch('/__replays/salvar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nome, replay }) })
+          ).json()
+        ) as { ok: boolean; arquivo?: string; erro?: string };
         if (!j.ok) throw new Error(j.erro ?? 'o app recusou');
         return j.arquivo ?? nome;
       }
@@ -41,7 +45,9 @@ export function destinoDoAmbiente(): DestinoReplay {
 }
 
 /** Liga a tecla. `digitando`: o painel está com um campo em foco (a tecla não vale). O aviso fica 4 s no canto da tela. */
-export function instalarSalvarRodada(o: { rodada: () => Rodada | undefined; digitando: (e: KeyboardEvent) => boolean }, destino: DestinoReplay = destinoDoAmbiente()): void {
+export function instalarSalvarRodada(
+  o: { rodada: () => Rodada | undefined; digitando: (e: KeyboardEvent) => boolean }, destino: DestinoReplay = destinoDoAmbiente()
+): void {
   const aviso = document.createElement('div');
   aviso.style.cssText = 'position:fixed;left:12px;bottom:44px;z-index:30;padding:6px 10px;background:#000c;color:#fff;font:12px monospace;border-radius:4px;display:none;pointer-events:none';
   document.body.append(aviso);

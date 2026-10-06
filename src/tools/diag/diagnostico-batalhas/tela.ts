@@ -2,7 +2,8 @@
 // A rodada COMO A TELA RODA: novaRodada + avancar de src/tools/visao/batalha.ts (camada arcade compilada, atributos,
 // força do lançador, relógio da partida e, com CPU, os golpes dos dois lados), medida pelo Coletor. Grava uma linha JSON
 // por duelo, em fatias, como o medir.ts. Com DIAG_PHI, o gancho da normal (gancho-normal.ts) vale aqui também.
-// uso: [DIAG_PHI=10] node src/tools/diag/diagnostico-batalhas/tela.ts <tela|tela-cpu> <fatia> <fatias> <saida.jsonl> [--teto 120] [--sementes 1,2,3] [--beys a,b,...] [--tuning '{"k":v}'] [--nome rótulo]
+// uso: [DIAG_PHI=10] node src/tools/diag/diagnostico-batalhas/tela.ts <tela|tela-cpu> <fatia> <fatias> <saida.jsonl> [--teto 120] [--sementes 1,2,3] [--beys
+// a,b,...] [--tuning '{"k":v}'] [--nome rótulo]
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { register } from 'node:module';
 
@@ -39,6 +40,8 @@ tarefas.forEach(([a, b, s], k) => {
   while (!r.resultado && r.mundo.tick < teto) { avancar(r, ctx); col.observar(r.mundo, r.ultimos); }
   const res = r.resultado;
   const base = { a, b, semente: s, variante: nome, fim: res ? res.tick * DT : null, como: 'teto', perdedor: null as number | null };
-  if (res) { base.como = comoAcabou(r.fatos, res.tick, res.finalizacao === 'empate'); base.perdedor = res.vencedor === null ? null : res.vencedor === 0 ? 1 : 0; }
+  if (res) {
+    base.como = comoAcabou(r.fatos, res.tick, res.finalizacao === 'empate'); base.perdedor = res.vencedor === null ? null : res.vencedor === 0 ? 1 : 0;
+  }
   appendFileSync(saida, JSON.stringify(col.fechar(r.mundo, base)) + '\n');
 });

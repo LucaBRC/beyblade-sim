@@ -65,7 +65,9 @@ export class MotorDirecoes {
   tirarTremor(): number { const t = this.tremor; this.tremor = 0; return t; }
   private pedir(t: number): void { this.tremor = Math.max(this.tremor, t); }
 
-  private lance(ev: { x: number; y: number; z: number; nx: number; ny: number; nz: number; materiais: Evento['materiais'] }, lado: number, vel?: number): Lance {
+  private lance(
+    ev: { x: number; y: number; z: number; nx: number; ny: number; nz: number; materiais: Evento['materiais'] }, lado: number, vel?: number
+  ): Lance {
     const m = ev.materiais, p = this.poses[lado] ?? poseVazia(), v = Math.sqrt(p.vx * p.vx + p.vz * p.vz);
     const classe = m[0] === 'borracha' || m[1] === 'borracha' ? 'borracha' : m[0] === 'metal' && m[1] === 'metal' ? 'metal'
       : m[0] === 'metal' || m[1] === 'metal' ? 'misto' : 'plastico';
@@ -100,7 +102,9 @@ export class MotorDirecoes {
     } else if (ev.tipo === 'saiu') this.pedir(d.ringOut(p, this.lance(ev, lado)));
     else if (ev.tipo === 'parou') this.pedir(d.parou(p, this.lance(ev, lado)));
     else if (ev.par === 'bey-bey') {
-      if (ev.materiais[0] === 'metal' && ev.materiais[1] === 'metal' && ev.deslizamento >= lim.deslizamentoMinimo) d.atrito(p, this.lance(ev, lado, ev.deslizamento), this.dtContato);
+      if (
+        ev.materiais[0] === 'metal' && ev.materiais[1] === 'metal' && ev.deslizamento >= lim.deslizamentoMinimo
+      ) d.atrito(p, this.lance(ev, lado, ev.deslizamento), this.dtContato);
     } else if (ev.par === 'roda-chao') {
       const n = nivel ?? classificar(ev.magnitude, lim.forcaEstadio);
       if (n >= 2 && t - (this.ultimaParede[lado] ?? -1) > RESPIRO_PAREDE) {
@@ -130,7 +134,10 @@ export class MotorDirecoes {
         if (!ps.ativo || this.pousou[lado] || agora > JANELA_VOO + 0.4) return;
         const piso = altura(ps.px, ps.pz);
         const l = this.lance({ x: ps.px, y: ps.py, z: ps.pz, nx: 0, ny: 1, nz: 0, materiais: ['metal', 'metal'] }, lado);
-        if (ps.py > piso + (d.sigla === 'M' ? 0.005 : 0.002)) { if (d.sigla !== 'M') d.voo(this.pincel, { ...l, x: ps.x, y: ps.y, z: ps.z }, Math.max(0, 1 - agora / JANELA_VOO), dt); } // claude---(vfx-astra)
+        // claude---(vfx-astra)
+        if (ps.py > piso + (d.sigla === 'M' ? 0.005 : 0.002)) {
+          if (d.sigla !== 'M') d.voo(this.pincel, { ...l, x: ps.x, y: ps.y, z: ps.z }, Math.max(0, 1 - agora / JANELA_VOO), dt);
+        }
         else { this.pousou[lado] = true; this.pedir(d.pouso(this.pincel, { ...l, y: piso })); }
       });
     }

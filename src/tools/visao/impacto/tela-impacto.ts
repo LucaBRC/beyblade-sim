@@ -48,7 +48,9 @@ export class TelaImpacto {
     const geo = new THREE.PlaneGeometry(2, 2);
     geo.rotateX(-Math.PI / 2);
     for (let i = 0; i < CAPACIDADE; i++) {
-      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: this.texOnda, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+      const m = new THREE.Mesh(
+        geo, new THREE.MeshBasicMaterial({ map: this.texOnda, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })
+      );
       m.frustumCulled = false;
       m.renderOrder = 14;
       this.malhas.push(m);

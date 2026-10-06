@@ -79,7 +79,10 @@ export class Pincel {
   }
 
   /** Anel que abre de r0 a r1 no plano da normal; `larg` = espessura da banda, m. */
-  anel(o: Ponto, n: Normal, r0: number, r1: number, larg: number, vida: number, cor: Cor3, a: number, dureza = 0, curva: number = CURVA.estalo, alvo: Particulas = this.luz): void {
+  anel(
+    o: Ponto, n: Normal, r0: number, r1: number, larg: number, vida: number, cor: Cor3, a: number, dureza = 0, curva: number = CURVA.estalo,
+    alvo: Particulas = this.luz
+  ): void {
     const m = this.base(o);
     m.forma = FORMA.anel; m.ex = n.nx; m.ey = n.ny; m.ez = n.nz; m.tam0 = r0; m.tam1 = r1; m.larg = larg; m.vida = vida;
     m.dureza = dureza; m.curva = curva; m.nucleo = dureza > 0.5 ? 0.5 : 0.3;
@@ -88,7 +91,10 @@ export class Pincel {
   }
 
   /** Estrela de 4 pontas (ou disco, `forma` = FORMA.disco) de frente para a câmera, de t0 a t1. */
-  estrela(o: Ponto, t0: number, t1: number, vida: number, cor: Cor3, a: number, dureza = 0, nucleo = 1, forma: number = FORMA.estrela, curva: number = CURVA.estalo, alvo: Particulas = this.luz): void {
+  estrela(
+    o: Ponto, t0: number, t1: number, vida: number, cor: Cor3, a: number, dureza = 0, nucleo = 1, forma: number = FORMA.estrela, curva: number = CURVA.estalo,
+    alvo: Particulas = this.luz
+  ): void {
     const m = this.base(o);
     m.forma = forma as MoldeP['forma']; m.tam0 = t0; m.tam1 = t1; m.vida = vida; m.dureza = dureza; m.nucleo = nucleo; m.curva = curva;
     this.pintar(cor, a);
@@ -96,7 +102,9 @@ export class Pincel {
   }
 
   /** Lascas radiais deitadas no piso (linhas de impacto do anime, marcas de grafismo): n linhas de r0 até r1. */
-  lascas(o: Ponto, q: number, r0: number, r1: number, comp: number, larg: number, vida: number, cor: Cor3, a: number, dureza = 1, alvo: Particulas = this.luz): void {
+  lascas(
+    o: Ponto, q: number, r0: number, r1: number, comp: number, larg: number, vida: number, cor: Cor3, a: number, dureza = 1, alvo: Particulas = this.luz
+  ): void {
     const m = this.base(o), k = this.contar(q), fase = this.alea() * 2 * Math.PI;
     for (let i = 0; i < k; i++) {
       const th = fase + (i + this.alea() * 0.5) * (2 * Math.PI / k), c = Math.cos(th), s = Math.sin(th);

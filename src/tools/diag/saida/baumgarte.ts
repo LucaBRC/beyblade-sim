@@ -18,7 +18,11 @@ if (args.includes('--borda')) trocarPontaPlana();
 const id = args[0]!;
 const tab = new Map<string, { dT: number; n: number; erro: number; prof: number }>();
 for (const s of args[1]!.split(',').map(Number)) {
-  const r = rastrear({ chao: banc.chao, arena: banc.arena, materiais: banc.materiais, specs: [banc.spec(id)], comandos: comandosSolo(banc, id, s), semente: s, tetoSegundos: teto });
+  const r = rastrear(
+    {
+      chao: banc.chao, arena: banc.arena, materiais: banc.materiais, specs: [banc.spec(id)], comandos: comandosSolo(banc, id, s), semente: s, tetoSegundos: teto
+    }
+  );
   for (const t of r.ticks) for (const k of t.contatos) {
     if (!(k.baumgarte > k.quique && k.vn0 > 0 && k.dTn > 0)) continue;
     const faixa = Math.floor((Math.hypot(k.ponto.x, k.ponto.z) * 1000) / 10) * 10;
@@ -29,5 +33,9 @@ for (const s of args[1]!.split(',').map(Number)) {
   }
 }
 for (const [chave, q] of [...tab].sort((a, b) => b[1].dT - a[1].dT).slice(0, 12)) {
-  console.log(`${chave}: +${(q.dT * 1000).toFixed(2)} mJ em ${q.n} ticks · erro médio da normal ${(q.erro / q.n).toFixed(0)}° · profundidade máx ${(q.prof * 1000).toFixed(2)} mm`);
+  console.log(
+    `${chave}: +${(q.dT * 1000).toFixed(2)} mJ em ${q.n} ticks · erro médio da normal ${(q.erro / q.n).toFixed(0)}° · profundidade máx ${
+      (q.prof * 1000).toFixed(2)
+    } mm`
+  );
 }

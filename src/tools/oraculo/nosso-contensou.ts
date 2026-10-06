@@ -27,7 +27,9 @@ export interface PontoContensou {
 export function nossoContensouPonto(corpo: CorpoDoOraculo, u: number, v: number, omega: number = CENARIOS.contensou.omega): PontoContensou {
   const C = CENARIOS.contensou;
   const a = C.raio;
-  const spec = specDoOraculo(corpo, { forma: 'flat', raio: a, atrito: C.atrito, raioGiro: (2 / 3) * a, rigidezInclinacao: rigidezEquivalente(a, corpo.massa, Math.PI / 4) });
+  const spec = specDoOraculo(
+    corpo, { forma: 'flat', raio: a, atrito: C.atrito, raioGiro: (2 / 3) * a, rigidezInclinacao: rigidezEquivalente(a, corpo.massa, Math.PI / 4) }
+  );
   const m = criarMundo({ chao: criarChaoPlano(), beys: [spec], semente: 1 });
   enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0, direcao: 0, velocidade: 0, omega: C.omega, alturaQueda: 0 } });
   const c = m.corpos[0]!;

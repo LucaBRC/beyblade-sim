@@ -30,7 +30,9 @@ export interface PalcoDirecao {
 
 /** Cada método devolve o tremor de câmera que pede, m (0 = nenhum). */
 export interface Direcao {
-  readonly sigla: 'A' | 'B' | 'C' | 'D' | 'M' | 'CMF' | 'FP' | 'Q'; // claude---(vfx-quarks) Q = Partículas (quarks); claude---(vfx-astra) M = Metal sob pressão; claude---(vfx-gemini-a) CMF = Corte Metal Fight; claude---(vfx-gemini-b) FP = Faísca e Poeira; claude---(impacto-arena) D = impacto (arena)
+  // claude---(vfx-quarks) Q = Partículas (quarks); claude---(vfx-astra) M = Metal sob pressão; claude---(vfx-gemini-a) CMF = Corte Metal Fight;
+  // claude---(vfx-gemini-b) FP = Faísca e Poeira; claude---(impacto-arena) D = impacto (arena)
+  readonly sigla: 'A' | 'B' | 'C' | 'D' | 'M' | 'CMF' | 'FP' | 'Q';
   readonly nome: string;
   readonly palco: PalcoDirecao;
   readonly fita: EstiloFita | null;

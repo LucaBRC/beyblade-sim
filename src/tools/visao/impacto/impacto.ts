@@ -8,12 +8,9 @@
 //   onde o dono deixou (o ângulo dele fica).
 
 import type * as THREE from 'three';
-import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { DT } from '../../../sim/mundo.ts';
 import type { Rodada } from '../batalha.ts';
 import type { Evento } from '../vfx/evento.ts';
-import type { LimiaresVfx } from '../vfx/niveis.ts';
-import type { Vfx } from '../vfx/vfx.ts';
 import { LOOKS } from '../vfx/looks.ts';
 import { DIRECOES } from '../vfx/direcoes/index.ts';
 import { limiaresDaUrl } from '../vfx/direcoes/ponte.ts';
@@ -24,6 +21,8 @@ import { LIMIARES_ARCADE, Reacao } from './reacao.ts';
 import { TelaImpacto } from './tela-impacto.ts';
 import { GOLPE_MINIMO, golpeDecisivo, inicioDoReplay } from './golpe-final.ts'; // claude---(golpe-final)
 import { EsperaFim, REALCE, fimEpicoNaUrl } from './fim-epico.ts'; // claude---(fim-epico)
+import type { OpcoesImpacto } from './opcoes-impacto.ts'; // claude---(a1-colunas)
+export type { OpcoesImpacto } from './opcoes-impacto.ts';
 
 /** índice do look de impacto na tecla V (vfx.ts: os 3 looks antigos e depois as direções) */
 export const LOOK_IMPACTO = LOOKS.length + DIRECOES.findIndex((d) => d.sigla === 'D');
@@ -34,16 +33,6 @@ export const SEGUE_SAIDA = 1.2;
 /** candela no pico: luz de cada bey (3,5 cm acima dele) e a da poça (2 cm acima do piso) */
 const LUZ = { bey: 0.006, alturaBey: 0.035, impacto: 0.004, alturaImpacto: 0.02 } as const;
 
-export interface OpcoesImpacto {
-  readonly vfx: Vfx; readonly camera: THREE.PerspectiveCamera; readonly controles: OrbitControls; readonly cena: THREE.Scene;
-  readonly limiares: LimiaresVfx;
-  /** raio de saída do estádio atual, m */
-  readonly raio: () => number;
-  /** a câmera fixa de antes (main.ts) */
-  readonly enquadrar: () => void;
-  /** true = tecla não é para cá (painel digitando, seleção aberta) */
-  readonly ocupado: (e: KeyboardEvent) => boolean;
-}
 
 export class Impacto {
   viva = true;
@@ -68,11 +57,14 @@ export class Impacto {
   private readonly golpeFinal = this.fimEpico || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('golpeFinal') === '1');
   readonly espera = new EsperaFim(); // claude---(fim-epico)
   /** claude---(fim-epico) a faixa do resultado (main.ts) espera o fim passar na tela */
-  get fimLiberado(): boolean { return !this.fimEpico || !this.ligado || (this.fimFeito ? this.espera.liberado : !this.rodada?.resultado); } // o sim já decidiu e o render não chegou: segura
+  // o sim já decidiu e o render não chegou: segura
+  get fimLiberado(): boolean { return !this.fimEpico || !this.ligado || (this.fimFeito ? this.espera.liberado : !this.rodada?.resultado); }
 
   constructor(o: OpcoesImpacto) {
     this.o = o;
-    this.reacao = new Reacao(limiaresDaUrl(typeof location === 'undefined' ? '' : location.search, { ...o.limiares, impulsoBeyBey: LIMIARES_ARCADE }), o.limiares.impulsoBeyBey);
+    this.reacao = new Reacao(
+      limiaresDaUrl(typeof location === 'undefined' ? '' : location.search, { ...o.limiares, impulsoBeyBey: LIMIARES_ARCADE }), o.limiares.impulsoBeyBey
+    );
     this.reacao.manga = typeof location !== 'undefined' && new URLSearchParams(location.search).get('manga') === '1';
     this.cam = new CameraViva(o.camera.fov);
     this.fovSoco = o.camera.fov;
@@ -99,7 +91,9 @@ export class Impacto {
   }
 
   /** Linha do HUD técnico (H). */
-  linhaHud(): string { return this.ligado ? `\ncâmera viva (O): ${this.viva ? (this.mexendo || this.solto < RETOMA ? 'pausada pelo mouse' : 'ligada') : 'desligada'}` : ''; }
+  linhaHud(): string {
+    return this.ligado ? `\ncâmera viva (O): ${this.viva ? (this.mexendo || this.solto < RETOMA ? 'pausada pelo mouse' : 'ligada') : 'desligada'}` : '';
+  }
 
   /** Um quadro, depois das poses e antes do render. `parada` = pausa ou seleção na frente (a órbita não anda). */
   quadro(dtReal: number, rodada: Rodada, parada: boolean): void {
@@ -158,7 +152,8 @@ export class Impacto {
     const perdedor = res.vencedor === null ? null : this.beys()[1 - res.vencedor];
     this.reacao.fim(perdedor ? { x: perdedor.px, y: perdedor.py, z: perdedor.pz } : null);
     const golpe = this.golpeFinal ? golpeDecisivo(rodada.fatos, res.tick, GOLPE_MINIMO) : null; // claude---(golpe-final)
-    const realce = golpe !== null && this.fimEpico ? { tick: golpe, minimo: REALCE } : undefined; // claude---(fim-epico) o golpe que decidiu volta como fortíssimo
+    // claude---(fim-epico) o golpe que decidiu volta como fortíssimo
+    const realce = golpe !== null && this.fimEpico ? { tick: golpe, minimo: REALCE } : undefined;
     if (golpe !== null && this.o.vfx.nucleo.rebobinar(inicioDoReplay(golpe), realce)) this.tAnterior = this.o.vfx.nucleo.relogio.tRender;
     if (this.fimEpico) this.espera.armar(res.tick);
     this.fim.disparar();

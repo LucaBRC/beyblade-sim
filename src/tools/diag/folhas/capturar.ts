@@ -6,7 +6,9 @@
 import { mkdirSync } from 'node:fs';
 import { abrirEdge } from './cdp.ts';
 
-const arg = (nome: string, padrao: string): string => { const i = process.argv.indexOf(`--${nome}`); return i >= 0 ? (process.argv[i + 1] ?? padrao) : padrao; };
+const arg = (nome: string, padrao: string): string => {
+  const i = process.argv.indexOf(`--${nome}`); return i >= 0 ? (process.argv[i + 1] ?? padrao) : padrao;
+};
 const direcoes = arg('direcoes', 'A,B,C').split(',');
 const cenas = arg('cenas', 'choque-forte,choque-borracha,niveis,parede,lancamento,ring-out,rastro,deslize-parou').split(',');
 const saida = arg('saida', 'D:/beyblade/acervo/mockups-arte/vfx-opus');

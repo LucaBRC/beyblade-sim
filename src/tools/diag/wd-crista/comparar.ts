@@ -22,8 +22,14 @@ function linha(rot: string, base: Omit<Cenario, 'semente'>): void {
   const ms: Medida[] = semDono.map((semente) => correr({ ...base, semente }));
   const dono = ms[0]!, resto = ms.slice(1);
   const soma = (k: keyof Medida) => resto.reduce((a, m) => a + (m[k] as number), 0);
-  console.log(`${rot.padEnd(34)} | dono: saltos ${dono.saltos} altMax ${f(dono.alturaMax)} mm inj ${f(dono.injecao, 1)} mJ Δvy ${f(dono.maiorDvy, 2)} 1º@${dono.primeiro ?? '-'} | ` +
-    `${N} sementes: saltos ${soma('saltos')} (média ${f(soma('saltos') / N, 1)}) altMax méd ${f(soma('alturaMax') / N)} mm inj méd ${f(soma('injecao') / N, 1)} mJ Δvy máx ${f(Math.max(...resto.map((m) => m.maiorDvy)), 2)} m/s`);
+  console.log(`${rot.padEnd(34)} | dono: saltos ${dono.saltos} altMax ${f(dono.alturaMax)} mm inj ${f(dono.injecao, 1)} mJ Δvy ${f(dono.maiorDvy, 2)} 1º@${
+    dono.primeiro ?? '-'
+  } | ` +
+    `${N} sementes: saltos ${soma('saltos')} (média ${f(soma('saltos') / N, 1)}) altMax méd ${f(soma('alturaMax') / N)} mm inj méd ${
+      f(soma('injecao') / N, 1)
+    } mJ Δvy máx ${
+      f(Math.max(...resto.map((m) => m.maiorDvy)), 2)
+    } m/s`);
 }
 
 function bloco(titulo: string, curto = false): void {
@@ -36,7 +42,11 @@ function bloco(titulo: string, curto = false): void {
   linha('R 4,6 (WB), SEM crista', { ...base, raio: 0.0046, semCrista: true });
 }
 
-console.log(`${rotulo(carimbar())} modo ${modo}, ${fisica || modo === 'solo' ? 'física pura' : 'arcade'}, ${N}+1 sementes, ${ate} s; inj = Σ ΔE⁺ do contato com o chão (mJ), saltos = CM > 36 mm do chão`);
+console.log(
+  `${rotulo(carimbar())} modo ${modo}, ${
+    fisica || modo === 'solo' ? 'física pura' : 'arcade'
+  }, ${N}+1 sementes, ${ate} s; inj = Σ ΔE⁺ do contato com o chão (mJ), saltos = CM > 36 mm do chão`
+);
 bloco('plano local no centro (como o sim está)');
 if (!args.includes('--sem-exato')) {
   aplicarContatoExato();
@@ -44,7 +54,8 @@ if (!args.includes('--sem-exato')) {
   restaurarContato();
 }
 // claude---(wd-crista) o toggle de verdade (fisica.contatoBolaExato = 1 no tuning em memória): tips/bola-exata.ts no lugar do contrafactual
-dados.tuning['fisica.contatoBolaExato'] = 1; bloco('TOGGLE fisica.contatoBolaExato = 1 (sim real, tips/bola-exata.ts)'); dados.tuning['fisica.contatoBolaExato'] = 0;
+dados.tuning['fisica.contatoBolaExato'] = 1; bloco('TOGGLE fisica.contatoBolaExato = 1 (sim real, tips/bola-exata.ts)');
+dados.tuning['fisica.contatoBolaExato'] = 0;
 if (args.includes('--variantes')) {
   aplicarContatoIterado(1); bloco('B1: plano no ponto de contato estimado, 1 iteração (contrafactual)', true);
   aplicarContatoIterado(2); bloco('B2: idem, 2 iterações (contrafactual)', true);

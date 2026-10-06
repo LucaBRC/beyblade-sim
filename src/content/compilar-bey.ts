@@ -83,7 +83,11 @@ export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
   const contorno = contornoDoBey(
     {
       ...(track ? { track: { id: track.p.geometria, geo: track.geo } } : {}),
-      roda: { id: mw.p.geometria, geo: mw.geo, ...(m?.giroDaRoda ? { giro: resolver(m.giroDaRoda, `${bey.id}.modos.${m.id}.giroDaRoda`, tuning) } : {}), ...(mw.p.material ? { material: mw.p.material } : {}) }, // claude---(integra-stl) frame girado no modo claude---(material-peca)
+      // claude---(integra-stl) frame girado no modo claude---(material-peca)
+      roda: {
+        id: mw.p.geometria, geo: mw.geo, ...(m?.giroDaRoda ? { giro: resolver(m.giroDaRoda, `${bey.id}.modos.${m.id}.giroDaRoda`, tuning) } : {}),
+        ...(mw.p.material ? { material: mw.p.material } : {})
+      },
       clearWheel: { id: cw.p.geometria, geo: cw.geo, ...(cw.p.material ? { material: cw.p.material } : {}) }, // claude---(material-peca)
       ...(corte ? { fundo4d: { id: tip.p.geometria, geo: tip.geo, acimaDe: corte.contornoAcimaDe.si } } : {}),
     },
@@ -110,10 +114,25 @@ export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
     ar: { c: coeficienteDoAr(contorno, arFormato(fisica, tuning)) }, // claude---(ar-geometrico)
     ...choqueLimitado(fisica, tuning), ...quiqueGeometrico(fisica, tuning), // claude---(calibrar-pontas)
     restituicao: resolver(fisica.restituicao, 'fisica.restituicao', tuning),
-    ...(fisica.choqueSemQuiqueEspeculativo && resolver(fisica.choqueSemQuiqueEspeculativo, 'fisica.choqueSemQuiqueEspeculativo', tuning) > 0.5 ? { semQuiqueEspeculativo: true as const } : {}), // claude---(choque-especulativo)
-    ...(fisica.choqueFechamentoGeometrico && resolver(fisica.choqueFechamentoGeometrico, 'fisica.choqueFechamentoGeometrico', tuning) > 0.5 ? { fechamentoGeometrico: true as const } : {}), // claude---(choque-geometrico)
+    // claude---(choque-especulativo)
+    ...(
+      fisica.choqueSemQuiqueEspeculativo && resolver(
+        fisica.choqueSemQuiqueEspeculativo, 'fisica.choqueSemQuiqueEspeculativo', tuning
+      ) > 0.5 ? { semQuiqueEspeculativo: true as const } : {}
+    ),
+    // claude---(choque-geometrico)
+    ...(
+      fisica.choqueFechamentoGeometrico && resolver(
+        fisica.choqueFechamentoGeometrico, 'fisica.choqueFechamentoGeometrico', tuning
+      ) > 0.5 ? { fechamentoGeometrico: true as const } : {}
+    ),
     ...(fisica.arSoNoEixo && resolver(fisica.arSoNoEixo, 'fisica.arSoNoEixo', tuning) > 0.5 ? { arSoNoEixo: true as const } : {}), // claude---(f6-baixos)
-    ...(fisica.correcaoChaoMaxima && resolver(fisica.correcaoChaoMaxima, 'fisica.correcaoChaoMaxima', tuning) < 1 ? { correcaoChao: resolver(fisica.correcaoChaoMaxima, 'fisica.correcaoChaoMaxima', tuning) } : {}), // claude---(correcao-chao)
+    // claude---(correcao-chao)
+    ...(
+      fisica.correcaoChaoMaxima && resolver(fisica.correcaoChaoMaxima, 'fisica.correcaoChaoMaxima', tuning) < 1 ? {
+        correcaoChao: resolver(fisica.correcaoChaoMaxima, 'fisica.correcaoChaoMaxima', tuning)
+      } : {}
+    ),
   };
 }
 
@@ -123,7 +142,9 @@ function choqueLimitado(fisica: Fisica, tuning: Record<string, number>): { choqu
   const ligado = resolver(fisica.choqueNormalLimitada, 'fisica.choqueNormalLimitada', tuning) > 0.5;
   const t = resolver(fisica.choqueTangenteMax, 'fisica.choqueTangenteMax', tuning);
   // claude---(calibrar-pontas) pela força da pancada (normal-contato.ts, misturarPorForca): só junto com a limitada
-  const porForca = fisica.choqueNormalPorForca && fisica.choqueVelocidadeForte ? resolver(fisica.choqueNormalPorForca, 'fisica.choqueNormalPorForca', tuning) > 0.5 : false;
+  const porForca = fisica.choqueNormalPorForca && fisica.choqueVelocidadeForte ? resolver(
+    fisica.choqueNormalPorForca, 'fisica.choqueNormalPorForca', tuning
+  ) > 0.5 : false;
   const vForte = fisica.choqueVelocidadeForte ? resolver(fisica.choqueVelocidadeForte, 'fisica.choqueVelocidadeForte', tuning) : 0;
   return ligado ? { choqueTangenteMax: t, ...(porForca ? { choqueVelocidadeForte: vForte } : {}) } : {};
 }

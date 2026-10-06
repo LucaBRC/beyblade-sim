@@ -8,18 +8,27 @@ export const CANAL_ARCADE = 'beyblade-arcade';
 // claude---(preset-realista) o preset da batalha: o modo Arcade de hoje, o Realista (data/presets-arcade.ts) ou a física pura
 export const PRESETS = ['arcade', 'realista', 'realista-custom', 'pura'] as const; // claude---(realista-custom) o 4º: o Realista com o que o dono salvou
 export type PresetBatalha = (typeof PRESETS)[number];
-export const ROTULOS_PRESET: Readonly<Record<PresetBatalha, string>> = { arcade: 'Arcade', realista: 'Realista', 'realista-custom': 'Realista custom', pura: 'Física pura' };
+export const ROTULOS_PRESET: Readonly<Record<PresetBatalha, string>> = {
+  arcade: 'Arcade', realista: 'Realista', 'realista-custom': 'Realista custom', pura: 'Física pura'
+};
 /** claude---(realista-custom) os dois presets que usam data/presets-arcade.ts ('realista') com os sliders por cima */
 export const ehRealista = (p: PresetBatalha): boolean => p === 'realista' || p === 'realista-custom';
 /** claude---(realista-custom) a tecla B: Arcade → Realista → Realista custom → Arcade (da Física pura vai ao Realista) */
-export const proximoPreset = (p: PresetBatalha): PresetBatalha => (p === 'arcade' ? 'realista' : p === 'realista' ? 'realista-custom' : p === 'realista-custom' ? 'arcade' : 'realista');
+export const proximoPreset = (p: PresetBatalha): PresetBatalha => (
+  p === 'arcade' ? 'realista' : p === 'realista' ? 'realista-custom' : p === 'realista-custom' ? 'arcade' : 'realista'
+);
 export const ehPreset = (x: unknown): x is PresetBatalha => typeof x === 'string' && (PRESETS as readonly string[]).includes(x);
 
 export type Mensagem =
   /** janela → batalha: quero o estado atual (ao abrir) */
   | { tipo: 'pedir-estado' }
   /** batalha → janela: depois de cada lançamento, de salvar e quando pedem */
-  | { tipo: 'estado'; vermelho: string; azul: string; semente: number; valores: Record<string, number>; alterados: string[]; fisicaPura: boolean; fisicaPuraNaRodada: boolean; replay: boolean; preset?: PresetBatalha; presetNaRodada?: PresetBatalha; desligados?: string[] } // claude---(preset-realista) fisicaPura = (preset === 'pura') claude---(painel-j) desligados: as chaves que o preset ativo não tem (o slider fica desabilitado)
+  // claude---(preset-realista) fisicaPura = (preset === 'pura') claude---(painel-j) desligados: as chaves que o preset ativo não tem (o slider fica
+  // desabilitado)
+  | {
+    tipo: 'estado'; vermelho: string; azul: string; semente: number; valores: Record<string, number>; alterados: string[]; fisicaPura: boolean;
+    fisicaPuraNaRodada: boolean; replay: boolean; preset?: PresetBatalha; presetNaRodada?: PresetBatalha; desligados?: string[]
+  }
   /** janela → batalha: o dono arrastou um slider (só a chave mexida; vale na próxima rodada) */
   | { tipo: 'mudar'; chave: string; valor: number }
   | { tipo: 'relancar' }
@@ -84,12 +93,14 @@ export function lerMensagem(x: unknown): Mensagem | null {
       const alterados = Array.isArray(x.alterados) && x.alterados.every(ehTexto) ? (x.alterados as string[]) : null;
       if (!ehTexto(x.vermelho) || !ehTexto(x.azul) || !ehNumero(x.semente) || !valores || !alterados) return null;
       if (!ehBool(x.fisicaPura) || !ehBool(x.fisicaPuraNaRodada) || !ehBool(x.replay)) return null;
-      if ((x.preset !== undefined && !ehPreset(x.preset)) || (x.presetNaRodada !== undefined && !ehPreset(x.presetNaRodada))) return null; // claude---(preset-realista)
+      // claude---(preset-realista)
+      if ((x.preset !== undefined && !ehPreset(x.preset)) || (x.presetNaRodada !== undefined && !ehPreset(x.presetNaRodada))) return null;
       const desligados = Array.isArray(x.desligados) && x.desligados.every(ehTexto) ? (x.desligados as string[]) : undefined; // claude---(painel-j) opcional
       return {
         tipo: 'estado', vermelho: x.vermelho, azul: x.azul, semente: x.semente, valores, alterados: [...alterados],
         fisicaPura: x.fisicaPura, fisicaPuraNaRodada: x.fisicaPuraNaRodada, replay: x.replay,
-        ...(ehPreset(x.preset) ? { preset: x.preset } : {}), ...(ehPreset(x.presetNaRodada) ? { presetNaRodada: x.presetNaRodada } : {}), // claude---(preset-realista)
+        // claude---(preset-realista)
+        ...(ehPreset(x.preset) ? { preset: x.preset } : {}), ...(ehPreset(x.presetNaRodada) ? { presetNaRodada: x.presetNaRodada } : {}),
         ...(desligados ? { desligados: [...desligados] } : {}), // claude---(painel-j)
       };
     }

@@ -87,5 +87,7 @@ for (const [nome, entrada] of Object.entries(REFERENCIAS)) {
 }
 
 // claude---(juntar-8) a trava dos ganchos (tests/sim/trava-ganchos) regrava no mesmo comando (conferente Opus da A2)
-const trava = spawnSync('npx', ['vitest', 'run', 'tests/sim/trava-ganchos.test.ts'], { cwd: RAIZ, stdio: 'inherit', shell: true, env: { ...process.env, TRAVA_GERAR: '1' } });
+const trava = spawnSync(
+  'npx', ['vitest', 'run', 'tests/sim/trava-ganchos.test.ts'], { cwd: RAIZ, stdio: 'inherit', shell: true, env: { ...process.env, TRAVA_GERAR: '1' } }
+);
 console.log(trava.status === 0 ? 'trava-ganchos: regravada' : 'trava-ganchos: FALHOU ao regravar');
