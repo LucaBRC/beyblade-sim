@@ -43,8 +43,8 @@ const mm = (x: number) => x * 1000;
 // claude---(leva-dump-combos) Bakushin Susanow 90WF: track 90, hR 9,29 (folga ponta × track do dump), l 13,77 // claude---(integra-assets) Omega Dragonis 85XF:
 // track 85, hR 8,64, l 13,95
 // claude---(metal-c) aproximação: o Twisted Befall BD145RSF soma 60,3 g (Twisted 47,6 + BD145 8,0 + Befall 2,9 + face 1,0 + RSF 0,8, da Fandom); o teto de
-// sanidade é de 60 g. Medido 60,3, arredondado para o teto 60,5 só para este bey (as 5 peças são as dos beys de fábrica; 0,3 g não muda o comportamento); o
-// teto geral de 60 g (e o de I3 e I1) continua igual para todos os outros
+// sanidade é de 60 g. A massa não é arredondada: o sim usa os 60,3 g reais; só o teto de sanidade sobe para 60,5, só para este id (as 5 peças são as dos
+// beys de fábrica). O teto geral de 60 g (e o de I3 e I1) continua igual para todos os outros
 const TETO_MASSA_G: Record<string, number> = { 'twisted-befall-bd145rsf': 60.5 };
 const L_MIN_MM: Record<string, number> = { 'lightning-l-drago-100hf': 13, 'omega-dragonis-85xf': 13, 'bakushin-susanow-90wf': 13 };
 // claude---(leva-v2-b) a v2 repete as peças da v1 (track 230, mesmo l)
