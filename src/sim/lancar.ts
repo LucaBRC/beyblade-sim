@@ -14,7 +14,7 @@ export function lancar(chao: Chao, c: Corpo, p: LaunchParams): void {
   // claude---(lancar-plana) ponta com disco (flat, borracha) inclinada de θ: a borda baixa fica a·sen θ abaixo do centro
   // da ponta. Soma-se só o déficit sobre a alturaQueda (com queda ≥ a·sen θ nada muda, bit a bit); bola/afiada não têm borda.
   const comDisco = c.spec.ponta.forma === 'flat' || c.spec.ponta.forma === 'borracha';
-  const deficit = comDisco ? c.spec.ponta.raio * sen(p.inclinacao) - p.alturaQueda : 0;
+  const deficit = comDisco ? c.spec.ponta.raio * Math.abs(sen(p.inclinacao)) - p.alturaQueda : 0; // claude---(juntar-5) |sen θ|: conferente Opus
   const queda = deficit > 0 ? p.alturaQueda + deficit : p.alturaQueda;
   const fundo = v(p.x, chao.altura(p.x, p.z) + queda, p.z);
   // claude---(fase-lancamento) a fase gira a roda em torno do próprio eixo antes de inclinar
