@@ -56,5 +56,7 @@ describe('os replays novos pegam uma mudança de física (M5)', () => {
     expect(primeiraDivergencia(gravados, rodar(dados).hashes)).toBeNull(); // controle: a tela de hoje reproduz o gravado
     const mexido: Dados = { ...dados, tuning: { ...dados.tuning, 'arcade.giro.ponta': 0.2 } };
     expect(primeiraDivergencia(gravados, rodar(mexido).hashes)?.tick).toBe(1000);
+    // e o contrário, que é o limite do formato: o replay GRAVADO leva o arcade resolvido no JSON, então o rodarReplay não nota a mudança
+    expect(divergenciaNoInicio(rep, mexido)).toBeNull();
   });
 });
