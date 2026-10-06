@@ -21,11 +21,11 @@ beforeAll(async () => {
 });
 
 describe('oficina: os beys de fábrica remontados pelas peças', () => {
-  // claude---(leva-v2-b) PROVISÓRIO (juntar-6: contagens da v2 somadas às das outras levas). As 7 versões v2 da leva 8b repetem as peças e o hR da v1 (só o glb pintado muda): `montarBey` acha o bey de fábrica idêntico
-  // pelo Map, onde a v2 vem antes da v1 ('-' antes de '.' no nome do arquivo), e devolve o id e o nome da v2 para o combo da v1 (`beysDaRoda`, ordenado por id, põe a v1
-  // primeiro). Com `igual` na ordem de id (uma linha em src/content/oficina-combo.ts, fora da leva), `unicos` volta a ser `semV2` e as 46 v1 voltam ao teste.
-  const v2 = (b: { id: string }) => IDS_V2B.includes(b.id), gemeo = (b: { id: string }) => v2(b) || IDS_V2B.includes(`${b.id}-v2`);
-  const semV2 = () => [...dados.beys.values()].filter((b) => !v2(b)), unicos = () => [...dados.beys.values()].filter((b) => !gemeo(b));
+  // claude---(leva-v2-b) claude---(juntar-6) as 7 versões v2 da leva 8b repetem as peças e o hR da v1 (só o glb pintado muda). O `montarBey` acha o bey de fábrica
+  // idêntico por ordem de id (a v1 vem antes da v2), então o combo das peças devolve a v1. As v1 voltam ao laço bit a bit; as v2 ficam fora dele com este motivo:
+  // o combo delas é o da v1 e a spec sairia com o id e o nome da v1, não com os da v2.
+  const v2 = (b: { id: string }) => IDS_V2B.includes(b.id);
+  const semV2 = () => [...dados.beys.values()].filter((b) => !v2(b));
   it('são 59 combos de peças distintos (+ as 7 v2 da leva 8b, que repetem os da v1)', () => {
     expect(dados.beys.size).toBe(53 + BEYS_DUMP_SOLTAS.length + IDS_V2B.length); // claude---(juntar-6) 59 + 7 v2
     const chaves = new Set([...dados.beys.values()].map((b) => JSON.stringify(b.pecas)));
@@ -33,20 +33,20 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
     expect(new Set(semV2().map((b) => JSON.stringify(b.pecas))).size).toBe(53 + BEYS_DUMP_SOLTAS.length);
   });
 
-  it('cada v2 da leva 8b tem as peças e o sentido de uma v1, e o combo dessas peças monta (acha a v1 ou a v2)', () => { // claude---(leva-v2-b)
+  it('cada v2 da leva 8b tem as peças e o sentido de uma v1, e o combo dessas peças monta e acha a v1', () => { // claude---(leva-v2-b)
     for (const id of IDS_V2B) {
       const dois = dados.beys.get(id)!, um = dados.beys.get(id.slice(0, -3))!;
       expect(um, id).toBeDefined();
       expect(dois.pecas, id).toEqual(um.pecas);
       expect(dois.sentido, id).toBe(um.sentido);
       expect(montarCombo(dados, dois.pecas).ok, id).toBe(true);
-      expect([um.id, dois.id], id).toContain((montarBey(dados, dois.pecas) as { bey: { id: string } }).bey.id);
+      expect((montarBey(dados, dois.pecas) as { bey: { id: string } }).bey.id, id).toBe(um.id); // claude---(juntar-6) a v1, por ordem de id
     }
   });
 
   it('spec e atributos idênticos, bit a bit, em todo modo de todo bey', () => {
     let casos = 0;
-    for (const bey of unicos()) {
+    for (const bey of semV2()) {
       for (const modo of bey.modos?.map((m) => m.id) ?? [undefined]) {
         const r = montarCombo(dados, bey.pecas, modo === undefined ? {} : { modo });
         expect(r.ok, `${bey.id} ${modo}: ${r.ok ? '' : r.erros.join('; ')}`).toBe(true);
@@ -62,7 +62,7 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
   });
 
   it('com outro id e sem ser o bey de fábrica, o hR e os modos vêm do doador e a spec só muda no id e no nome', () => {
-    for (const bey of unicos()) { // claude---(leva-v2-b)
+    for (const bey of semV2()) { // claude---(leva-v2-b)
       const r = montarCombo(dados, bey.pecas, { id: 'outro', nome: 'Outro' });
       expect(r.ok, bey.id).toBe(true);
       if (!r.ok) continue;

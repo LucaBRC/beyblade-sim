@@ -75,7 +75,8 @@ const faixaDe = (hR: number, incerteza: number, ref: string, nota: string): Faix
 export function montarBey(dados: Dados, p: PecasDoCombo, o: OpcoesCombo = {}): { bey: Bey; avisos: string[] } | { erro: string } {
   const avisos: string[] = [];
   const daRoda = beysDaRoda(dados, p.metalWheel);
-  const igual = [...dados.beys.values()].find((b) => mesmas(b.pecas, p));
+  // claude---(juntar-6) por ordem de id (daRoda), fábrica antes de combo salvo: a v1 vem antes da v2 de mesmas peças (flame-byxis-230wd < flame-byxis-230wd-v2), não pela ordem do Map
+  const igual = daRoda.find((b) => !b.id.startsWith('combo-') && mesmas(b.pecas, p)) ?? daRoda.find((b) => mesmas(b.pecas, p));
   const modelo = igual ?? daRoda.find((b) => mesmoFundo(b.pecas, p)) ?? daRoda[0];
   const doFundo = daRoda.find((b) => mesmoFundo(b.pecas, p));
   // roda de cubo fechado (*SobARoda): a posição da peça vem da montagem do STL, então a peça daquele encaixe não troca
