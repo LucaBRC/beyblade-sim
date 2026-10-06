@@ -27,6 +27,9 @@ export default fisica({
   // claude---(correcao-chao) teto (m/s) da velocidade com que a ponta e a roda saem de dentro do chão ou da parede (Baumgarte); padrão 1 em
   // data/tuning/correcao-chao.ts. Revisão total F2: com 1 m/s a correção cria energia e o bey decola na Tornado Ridge
   correcaoChaoMaxima: faixa(0.01, 1, fonte('design', 'teto da correção de penetração da ponta e da roda × estádio (preparar.ts)', 'revisão total F2: o Baumgarte faz 75% da energia de translação no flanco da crista; proposta ≤ 0,05 m/s')),
+  // claude---(f3-normal) toggle (0/1; padrão 0 em data/tuning/normal-chao.ts). 1 = a normal do chão de grade é o gradiente exato da bilinear da célula (a
+  // mesma da altura), não a bilinear dos gradientes dos nós; revisão total F3: em faces de 45°+ o desvio chegava a 29° (p95 9°)
+  normalGradienteExato: faixa(0, 1, fonte('design', 'normal do chão de grade = gradiente exato da altura bilinear (src/sim/chao-grade.ts)', 'revisão total F3: o corpo desliza numa normal e penetra outra superfície; Em teste, decisão do dono')),
   choqueFechamentoGeometrico: faixa(0, 1, fonte('design', 'a folga do choque bey × bey fecha pela geometria dos dois contornos girados, não pela velocidade de um ponto no ar', 'revisão total F1 passo 2; Em teste, decisão do dono')),
   choqueSemQuiqueEspeculativo: faixa(0, 1, fonte('design', 'o choque bey × bey só quica quando os contornos se tocam (src/sim/preparar.ts)', 'revisão total F1: perda de giro dependente do dt (55% em 1/2000, 22% convergido); Em teste, decisão do dono')),
   // claude---(calibrar-pontas) toggle (0 desliga, 1 liga; limiar 0,5; sem tuning fica desligado): a normal horizontal do choque
