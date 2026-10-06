@@ -28,24 +28,24 @@ export const PONTAS: Readonly<Record<string, { familia: Familia; bey: string }>>
   rs: { familia: 'afiadaBorracha', bey: 'grand-cetus-t125rs' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
   cs: { familia: 'afiadaBorracha', bey: 'ray-unicorno-d125cs' },
   lf: { familia: 'flatPlastico', bey: 'meteo-l-drago-lw105lf' },
-  hf: { familia: 'flatPlastico', bey: 'flame-capricorne-t125hf' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
+  hf: { familia: 'flatPlastico', bey: 'burn-sagittario-105hf' }, // claude---(metal-a) o primeiro em ordem alfabetica mudou
   'hf-s': { familia: 'flatPlastico', bey: 'storm-aquario-100hf-s' },
   mf: { familia: 'flatPlastico', bey: 'spiral-lyre-ed145mf' },
   wf: { familia: 'flatPlastico', bey: 'bakushin-susanow-90wf' }, // claude---(juntar-6) o primeiro em ordem alfabetica mudou
-  xf: { familia: 'flatPlastico', bey: 'hell-beelzeb-125xf' }, // claude---(juntar-6) o primeiro em ordem alfabetica mudou
+  xf: { familia: 'flatPlastico', bey: 'bakushin-beelzeb-t125xf' }, // claude---(metal-a) o primeiro em ordem alfabetica mudou
   q: { familia: 'flatPlastico', bey: 'storm-aquario-m145q' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
   'f-s': { familia: 'flatPlastico', bey: 'l-drago-destroy-f-s' },
   'f-d': { familia: 'flatPlastico', bey: 'big-bang-pegasis-f-d' },
   'x-d': { familia: 'flatPlastico', bey: 'diablo-nemesis-x-d' },
   // claude---(juntar-6) pontas das levas com bey; as soltas (sem bey) nao se medem sozinhas e ficam fora da calibracao
   cf: { familia: 'flatPlastico', bey: 'samurai-ifrit-w145cf' },
-  f: { familia: 'flatPlastico', bey: 'cyber-pegasus-105f' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
+  f: { familia: 'flatPlastico', bey: 'bakushin-susanow-105f' }, // claude---(metal-a) o primeiro em ordem alfabetica mudou
   fb: { familia: 'bola', bey: 'forbidden-ionis-ed145fb' },
   'hf-s-v2': { familia: 'stamina', bey: 'storm-aquario-100hf-s-v2' },
   wb: { familia: 'bola', bey: 'rock-leone-145wb' },
   wd: { familia: 'bola', bey: 'beat-lynx-th170wd' },
   w2d: { familia: 'bola', bey: 'divine-fox-90w2d' }, // claude---(juntar-6) o primeiro em ordem alfabetica mudou
-  d: { familia: 'bola', bey: 'divine-crown-tr145d' }, // claude---(juntar-6) idem
+  d: { familia: 'bola', bey: 'counter-leone-145d' }, // claude---(metal-a) o primeiro em ordem alfabetica mudou
   dd: { familia: 'bola', bey: 'variares-d-d' },
   sd: { familia: 'bola', bey: 'dark-bull-h145sd' },
   b: { familia: 'bola', bey: 'counter-leone-d125b' }, // claude---(juntar-6) idem

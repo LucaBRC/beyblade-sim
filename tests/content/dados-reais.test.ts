@@ -11,6 +11,7 @@ import { BEYS_DUMP_SOLTAS, CONTORNOS_DUMP_SOLTAS } from '../pipeline/massas-dump
 import { CONTORNOS_THINGIVERSE } from '../pipeline/massas-thingiverse.ts'; // claude---(leva-thingiverse)
 import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 import { IDS_COMBOS_EXTRAS } from '../ids-combos-extras.ts'; // claude---(combos-extras)
+import { IDS_METAL_A } from '../ids-metal-a.ts'; // claude---(metal-a)
 // claude---(leva-v2-a) os 8 beys v2 do STL do dono da leva 8a
 const V2A = [
   'galaxy-pegasus-w105r2f-v2',
@@ -106,7 +107,8 @@ describe('dados reais do slice', () => {
       'wing-pegasis-90wf',
     // claude---(leva-rex-serpent) +2 beys; claude---(juntar-6) +Cyclone Herculeo 105F; claude---(leva-evolution-ds) +Hell Beelzeb 125XF; claude---(leva-v2-a)
     // +8 v2; claude---(combos-extras) +22 combos oficiais de peças que o jogo já tinha
-    ].concat(['nightmare-rex-sw145sd', 'poison-serpent-sw145sd', 'cyclone-herculeo-105f', 'hell-beelzeb-125xf'], IDS_V2B, V2A, IDS_COMBOS_EXTRAS).sort());
+    ].concat(['nightmare-rex-sw145sd', 'poison-serpent-sw145sd', 'cyclone-herculeo-105f', 'hell-beelzeb-125xf'], IDS_V2B, V2A, IDS_COMBOS_EXTRAS,
+      IDS_METAL_A).sort());
 
     const linhas =['bey | m g | I3 kg·m² | I1 kg·m² | l mm | raio mm | base mm'];
     const casos = [...dados.beys.values()].map((bey) => {
