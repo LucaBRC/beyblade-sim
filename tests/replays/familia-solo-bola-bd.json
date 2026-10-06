@@ -1,0 +1,126 @@
+{
+  "beys": [
+    "phantom-orion-b-d"
+  ],
+  "estadio": "bb10",
+  "semente": 1,
+  "ticks": 24682,
+  "comandos": [
+    {
+      "tick": 0,
+      "tipo": "lancar",
+      "corpo": 0,
+      "params": {
+        "x": 0.12,
+        "z": 0,
+        "inclinacao": 0.17453292519943295,
+        "direcao": 1.5707963267948966,
+        "velocidade": 0.3,
+        "omega": 59.69026041820607,
+        "alturaQueda": 0.01
+      }
+    }
+  ],
+  "hashes": [
+    {
+      "tick": 1000,
+      "hash": "11a8d48b"
+    },
+    {
+      "tick": 2000,
+      "hash": "8ec5205a"
+    },
+    {
+      "tick": 3000,
+      "hash": "be4c63ea"
+    },
+    {
+      "tick": 4000,
+      "hash": "32afed0e"
+    },
+    {
+      "tick": 5000,
+      "hash": "f0255d50"
+    },
+    {
+      "tick": 6000,
+      "hash": "c66bb97f"
+    },
+    {
+      "tick": 7000,
+      "hash": "49bad111"
+    },
+    {
+      "tick": 8000,
+      "hash": "71f84fe8"
+    },
+    {
+      "tick": 9000,
+      "hash": "20ebfd1e"
+    },
+    {
+      "tick": 10000,
+      "hash": "8341e554"
+    },
+    {
+      "tick": 11000,
+      "hash": "178418db"
+    },
+    {
+      "tick": 12000,
+      "hash": "2b4bc9a1"
+    },
+    {
+      "tick": 13000,
+      "hash": "46ef1415"
+    },
+    {
+      "tick": 14000,
+      "hash": "c3fbe1b0"
+    },
+    {
+      "tick": 15000,
+      "hash": "3a173f3a"
+    },
+    {
+      "tick": 16000,
+      "hash": "ee05fb25"
+    },
+    {
+      "tick": 17000,
+      "hash": "3612321b"
+    },
+    {
+      "tick": 18000,
+      "hash": "4889e02b"
+    },
+    {
+      "tick": 19000,
+      "hash": "f69562c2"
+    },
+    {
+      "tick": 20000,
+      "hash": "262e8e92"
+    },
+    {
+      "tick": 21000,
+      "hash": "b8593553"
+    },
+    {
+      "tick": 22000,
+      "hash": "d59ddb60"
+    },
+    {
+      "tick": 23000,
+      "hash": "33dcc6a4"
+    },
+    {
+      "tick": 24000,
+      "hash": "ac8d1fec"
+    },
+    {
+      "tick": 24682,
+      "hash": "bb922f15"
+    }
+  ]
+}
