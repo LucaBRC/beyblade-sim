@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
-import { atributosDoBey, compilarParamsAtributos } from '../../src/content/atributos-arcade.ts';
+import { atributosDoBey, brutos, compilarParamsAtributos } from '../../src/content/atributos-arcade.ts';
 import { ancoraDe, quantil } from '../../src/content/atributos-ancoras.ts';
 import { tanh } from '../../src/core/tanh.ts';
 
@@ -48,12 +48,26 @@ describe('atributos por tipo (formulaTipo)', () => {
     for (const at of ['atk', 'def', 'sta'] as const) expect(Math.abs(w.a[at] - 1.05)).toBeLessThanOrEqual(0.2 + 1e-12);
   });
 
-  it('acrescentar um bey falso ao catálogo não muda os atributos dos outros (âncoras congeladas)', () => {
+  // claude---(fonte-unica) premissa nova, decisão do dono 06-10-2026 (A6 da revisão): no modelo 0 o STA é relativo ao elenco (vidaElenco: mediana e
+  // escala da vida de HOJE), então um bey a mais o move um pouco; ATK e DEF seguem nas âncoras congeladas e não mudam. A conta do limite: com a
+  // fórmula por tipo, sta = base + amplitude·tanh(z) e z = (vida − M)/E (M e E: mediana e escala da vida do elenco). tanh tem inclinação ≤ 1, então
+  // |ΔSTA| ≤ amplitude·|Δz| e |Δz| ≤ (|ΔM| + |z|·|ΔE|)/E', com M, E → M', E' ao acrescentar o bey. Hoje M 120,18 → 119,53 e E 44,23 → 43,48.
+  it('acrescentar um bey falso ao catálogo não muda ATK e DEF dos outros (âncoras congeladas); o STA, relativo ao elenco, muda pouco', () => {
     const falso = { ...dados.beys.get('storm-pegasus-105rf')!, id: 'bey-falso', nome: 'Bey Falso', tipo: 'defesa' as const };
     const d2 = { ...ligado, beys: new Map([...ligado.beys, ['bey-falso', falso]]) };
     const k2 = compilarParamsAtributos(d2)!;
-    expect(k2).toEqual(k);
-    for (const e of elenco) expect(atributosDoBey(compilarBey(e.id, d2), e.tipo, k2)).toEqual(e.a);
+    const { vidaElenco: v1, ...resto1 } = k, { vidaElenco: v2, ...resto2 } = k2;
+    expect(resto2).toEqual(resto1); // só a vida do elenco muda
+    const dM = Math.abs(v2!.mediana - v1!.mediana), dE = Math.abs(v2!.escala - v1!.escala);
+    const zMax = Math.max(...ids.map((id) => Math.abs((brutos(compilarBey(id, ligado)).vida - v1!.mediana) / v1!.escala)));
+    const limite = k.amplitude * (dM + zMax * dE) / v2!.escala;
+    expect(dM).toBeGreaterThan(0); expect(dM).toBeLessThan(2); expect(limite).toBeLessThan(0.02); // a conta não é folgada: ~0,01 de uma faixa de 0,8
+    for (const e of elenco) {
+      const a2 = atributosDoBey(compilarBey(e.id, d2), e.tipo, k2);
+      expect(a2.atk).toBe(e.a.atk);
+      expect(a2.def).toBe(e.a.def);
+      expect(Math.abs(a2.sta - e.a.sta), `${e.id}: ΔSTA`).toBeLessThanOrEqual(limite + 1e-12);
+    }
   });
 
   it('âncoras: ancoraDe recalcula (mediana, IQR/1,349), o congelado não', () => {
