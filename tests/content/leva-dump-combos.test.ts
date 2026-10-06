@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { SEM_BEY_LEVA_DUMP_COMBOS } from './pecas-sem-bey.ts';
-import { IDS_METAL_A } from '../ids-metal-a.ts'; // claude---(metal-a)
 
 const dados = await carregarDadosNode();
 
@@ -36,22 +35,24 @@ describe('leva dump-combos: os 3 beys', () => {
 
 describe('leva dump-combos: peças sem bey', () => {
   const massas: Record<string, Record<string, number>> = {
-    face: { jupiter: 1, virgo: 1 },
-    clearWheel: { jupiter: 3.1, virgo: 2.8 },
+    face: { jupiter: 1 },
+    clearWheel: { jupiter: 3.1 },
     metalWheel: { jade: 39.2 },
     track: {},
     tip: {},
   };
-  // claude---(metal-c) as peças do dump-combos que a trilha metal-c juntou em beys (Rock Gasher DF145WB, Spiral Herculeo/Tempo S130, Rock Aquario 125SF)
-  const juntadas: Record<string, Record<string, number>> = { face: { gasher: 1 }, clearWheel: { gasher: 3.1 }, track: { s130: 3.3 }, tip: { sf: 0.6 } };
+  // claude---(metal-c) as peças do dump-combos que as trilhas metal-a e metal-c juntaram em beys (Earth Virgo T125ES, Earth Cancer DF145ES, Rock Gasher
+  // DF145WB, Spiral Herculeo/Tempo S130, Rock Aquario 125SF)
+  const juntadas: Record<string, Record<string, number>> = {
+    face: { gasher: 1, virgo: 1 }, clearWheel: { gasher: 3.1, virgo: 2.8 }, track: { s130: 3.3 }, tip: { sf: 0.6 },
+  };
   const mapas = { face: dados.faces, clearWheel: dados.clearWheels, metalWheel: dados.metalWheels, track: dados.tracks, tip: dados.tips } as const;
   for (const encaixe of Object.keys(massas) as (keyof typeof mapas)[]) {
     it(`${encaixe}: a lista de peças sem bey é a que carrega, com a massa da Fandom, e nenhum bey de fábrica a usa`, () => {
       expect([...SEM_BEY_LEVA_DUMP_COMBOS[encaixe]].sort()).toEqual(Object.keys(massas[encaixe]!).sort());
       for (const [id, g] of Object.entries(massas[encaixe]!)) {
         expect(mapas[encaixe].get(id)!.massa.si * 1000, id).toBeCloseTo(g, 6);
-        // claude---(metal-a) o Earth Virgo T125ES e o Earth Cancer DF145ES (trilha metal-a) passaram a usar o virgo e o gasher: só eles
-        expect([...dados.beys.values()].filter((b) => b.pecas[encaixe] === id && !IDS_METAL_A.includes(b.id)), id).toEqual([]);
+        expect([...dados.beys.values()].filter((b) => b.pecas[encaixe] === id), id).toEqual([]);
       }
     });
   }

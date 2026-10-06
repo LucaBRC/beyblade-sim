@@ -9,8 +9,8 @@ type Lista = Readonly<Record<Encaixe, readonly string[]>>;
 // claude---(leva-dump-combos) Combos que não fecham: Jade Jupiter S130RB (falta a ponta RB), Dark Gasher CH120SF (falta o track CH120;
 // a ponta SF entra) e Earth Virgo GB145BS (faltam o GB145 e a BS).
 export const SEM_BEY_LEVA_DUMP_COMBOS: Lista = {
-  face: ['jupiter', 'virgo'], // claude---(metal-c) a Gasher entrou no Rock Gasher DF145WB
-  clearWheel: ['jupiter', 'virgo'],
+  face: ['jupiter'], // claude---(metal-c) a Gasher entrou no Rock Gasher DF145WB, e a Virgo no Earth Virgo T125ES (metal-a)
+  clearWheel: ['jupiter'],
   metalWheel: ['jade'],
   track: [], // claude---(metal-c) a S130 entrou no Spiral Herculeo S130WD e no Spiral Tempo S130MF
   tip: [], // claude---(metal-c) a SF entrou no Rock Aquario 125SF
