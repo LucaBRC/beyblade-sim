@@ -76,6 +76,10 @@ export interface BeySpec {
   readonly contorno: readonly FaixaContorno[];
   /** arrasto do ar (disco laminar, content/arrasto-ar.ts): torque = −c·|ω|^1,5, contra o giro. kg·m²·s^-0,5 */ // claude---(ar-geometrico)
   readonly ar: { readonly c: number };
+  /** claude---(calibrar-pontas) só com fisica.choqueNormalLimitada: tan máx entre a normal horizontal do choque bey × bey e a radial do alvo */
+  readonly choqueTangenteMax?: number;
+  /** claude---(calibrar-pontas) só com fisica.choqueNormalPorForca: aproximação (m/s) a partir da qual vale a normal do flanco inteira */
+  readonly choqueVelocidadeForte?: number;
   /** restituição ponta × estádio */
   readonly restituicao: number;
   /**

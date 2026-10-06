@@ -10,6 +10,7 @@ import { fromAxisAngle, rotate } from '../../src/core/quat.ts';
 import { len, scale, v } from '../../src/core/vec3.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { criarBancada, comandosDeLancamento } from '../../src/tools/bancada/duelo.ts';
+import { lancamento } from '../../src/tools/bancada/lancamentos.ts'; // claude---(cenarios-explicitos)
 import { specTeste } from './apoio.ts';
 
 const DT = 1 / 2000;
@@ -86,7 +87,10 @@ describe('firmeza no BB-10', () => {
       const spec = banc.spec(id);
       const solo = (arcade?: Partial<RegrasArcade>) => {
         const m = criarMundo({ chao: banc.chao, beys: [spec], semente: 1, materiais: banc.materiais, arena: banc.arena, ...(arcade ? { arcade } : {}) });
-        enfileirar(m, comandosDeLancamento(banc, [spec, spec], 1)[0]!);
+        // claude---(cenarios-explicitos) lançamento explícito (estilo inclinado, 25°, sem a perturbação da semente): o cenário
+        // "bey que cambaleia" não pode depender de onde a semente cai. Com a perturbação da semente 1, a calibração das pontas
+        // (ar 1) deixava o L-Drago a 3,0° aos 1 s e a pré-condição de > 4° caía; aqui a física fica em 16–19° nas duas bases
+        enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: lancamento(spec, 0, 'inclinado', banc.omegaLancador) });
         while (m.tick < 2000) passo(m);
         return inclinacao(m.corpos[0]!);
       };

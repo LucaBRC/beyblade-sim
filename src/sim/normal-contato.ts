@@ -42,6 +42,53 @@ export function inclinacaoDaFaixa(spec: BeySpec, f: FaixaContorno, theta: number
  * da ponta, ângulo e o vetor horizontal desde o eixo); f, θ: a faixa e o ângulo da amostra de P.
  */
 export function normalDoContato(A: Corpo, P: Corpo, yA: number, phi: number, qx: number, qz: number, f: FaixaContorno, theta: number): Normal3 {
+  const n = normalBruta(A, P, yA, phi, qx, qz, f, theta);
+  const tMax = A.spec.choqueTangenteMax; // claude---(calibrar-pontas) só com o toggle fisica.choqueNormalLimitada
+  if (tMax === undefined) return n;
+  const lim = limitarNaRadial(n, qx, qz, tMax);
+  const vForte = A.spec.choqueVelocidadeForte; // claude---(calibrar-pontas) só com o toggle fisica.choqueNormalPorForca
+  if (vForte === undefined || lim === n) return lim;
+  const dv = rotate(conj(A.q), { x: P.v.x - A.v.x, y: P.v.y - A.v.y, z: P.v.z - A.v.z });
+  return misturarPorForca(n, lim, -(dv.x * n.x + dv.y * n.y + dv.z * n.z), vForte);
+}
+
+/**
+ * claude---(calibrar-pontas) Normal limitada pela força da pancada (pedido do dono, 05-10-2026: "cada pancadinha tira
+ * tudo isso"; hoje um toque leve tira ~19% do giro de cada bey, mais que um golpe médio). `aprox`: a velocidade com que
+ * P se aproxima de A pela normal (m/s, centros). Abaixo dela vale a normal limitada (quase radial: pouca alavanca, pouco
+ * giro perdido); de `vForte` para cima, a normal do flanco inteira (o smash); no meio, a mistura linear, normalizada.
+ * Só + − × ÷ e sqrt.
+ */
+export function misturarPorForca(bruta: Normal3, limitada: Normal3, aprox: number, vForte: number): Normal3 {
+  const s = aprox <= 0 ? 0 : aprox >= vForte ? 1 : aprox / vForte;
+  if (s === 0) return limitada;
+  if (s === 1) return bruta;
+  const x = (1 - s) * limitada.x + s * bruta.x, y = (1 - s) * limitada.y + s * bruta.y, z = (1 - s) * limitada.z + s * bruta.z;
+  const m = Math.sqrt(x * x + y * y + z * z);
+  return { x: x / m, y: y / m, z: z / m };
+}
+
+/**
+ * claude---(calibrar-pontas) Limita o ângulo entre a parte horizontal da normal e a radial de A no ponto: a componente
+ * tangencial fica ≤ tMax × a radial (só + − × ÷ e sqrt). A vertical fica; o vetor volta a ter norma 1. Normal que não
+ * aponta para fora na radial (n·ρ̂ ≤ 0) ou ponto no eixo passam sem mudança.
+ */
+export function limitarNaRadial(n: Normal3, qx: number, qz: number, tMax: number): Normal3 {
+  const q = Math.sqrt(qx * qx + qz * qz);
+  if (q === 0) return n;
+  const rx = qx / q, rz = qz / q;
+  const nr = n.x * rx + n.z * rz;
+  if (nr <= 0) return n;
+  const tx = n.x - nr * rx, tz = n.z - nr * rz;
+  const t = Math.sqrt(tx * tx + tz * tz), teto = tMax * nr;
+  if (t <= teto) return n;
+  const k = teto / t;
+  const x = nr * rx + k * tx, z = nr * rz + k * tz, y = n.y;
+  const m = Math.sqrt(x * x + y * y + z * z);
+  return { x: x / m, y: y / m, z: z / m };
+}
+
+function normalBruta(A: Corpo, P: Corpo, yA: number, phi: number, qx: number, qz: number, f: FaixaContorno, theta: number): Normal3 {
   const faceA = normalNaFace(A.spec, yA, phi);
   if (faceA) return faceA;
   const dyP = inclinacaoDaFaixa(P.spec, f, theta);

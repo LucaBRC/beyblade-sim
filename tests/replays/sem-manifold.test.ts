@@ -16,6 +16,8 @@
 //    anguloTransicao), sobre o master cc9217a: regerada com manifold e warm start desligados (muda a partir do tick 2000).
 // claude---(bacia-bb10) 7) rebaixo central no BB-10 (o estádio mudou, não o solver), sobre o master c3396b1: regerada com
 //    manifold e warm start desligados (muda a partir do tick 1000).
+// claude---(calibrar-pontas) 8) calibração por ponta, opção B (fisica.arFormato 4,5 → 1 e raioGiro das pontas; o solver não mudou):
+//    regerada com manifold e warm start desligados (muda a partir do tick 1000).
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

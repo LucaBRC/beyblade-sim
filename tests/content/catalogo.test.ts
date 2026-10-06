@@ -42,8 +42,9 @@ describe('catálogo de parâmetros', () => {
     const dados = await carregarDadosNode();
     const por = new Map(listarParametros(dados).map((p) => [p.chave, p]));
     expect(por.get('estadios.bb10.crista.altura')).toMatchObject({ valor: 0.00212, tuning: true, calibravel: true, unidade: 'm' });
-    // claude---(calibracao) a calibração da Fase E gravou o arFormato (4,5); sem tuning ele seria a média geométrica da faixa 1–8
-    expect(por.get('fisica.arFormato')).toMatchObject({ valor: 4.5, tuning: true });
+    // claude---(calibracao) claude---(calibrar-pontas) a calibração grava o arFormato (Fase E: 4,5; opção B das pontas: 1, o piso da faixa);
+    // sem tuning ele seria a média geométrica da faixa 1–8
+    expect(por.get('fisica.arFormato')).toMatchObject({ valor: 1, tuning: true });
     expect(arFormato(dados.fisica!, {})).toBe(Math.sqrt(8));
     expect(por.get('fisica.lancadorRpm')).toMatchObject({ bloco: 'arcade', aliases: ['arcade.lancador.rpmMax'] });
     expect(por.get('estadios.bb10.escala')).toMatchObject({ aliases: [], calibravel: false });

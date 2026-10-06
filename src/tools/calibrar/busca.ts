@@ -17,14 +17,15 @@ export function secaoAurea(f: (x: number) => number, a: number, b: number, itera
   let lo = ida(a), hi = ida(b);
   let melhor = { x: inicio ?? volta((lo + hi) / 2), perda: Infinity };
   let avaliacoes = 0;
-  const g = (u: number): number => {
-    const x = volta(u);
+  const avaliar = (x: number): number => {
     const p = f(x);
     avaliacoes++;
     if (p < melhor.perda) melhor = { x, perda: p };
     return p;
   };
-  if (inicio !== undefined) g(ida(inicio));
+  const g = (u: number): number => avaliar(volta(u));
+  // claude---(calibrar-pontas) o início entra EXATO: exp(log(x)) muda a última casa, e o sim é caótico nela
+  if (inicio !== undefined) avaliar(inicio);
   let u1 = hi - PHI * (hi - lo), u2 = lo + PHI * (hi - lo);
   let f1 = g(u1), f2 = g(u2);
   for (let i = 0; i < iteracoes; i++) {
@@ -62,7 +63,7 @@ export async function secaoAureaAsync(f: (x: number) => Promise<number>, a: numb
     return p;
   };
   let u1 = hi - PHI * (hi - lo), u2 = lo + PHI * (hi - lo);
-  const e0 = inicio !== undefined ? lancar(ida(inicio)) : null, e1 = lancar(u1), e2 = lancar(u2);
+  const e0 = inicio !== undefined ? { x: inicio, p: f(inicio) } : null, e1 = lancar(u1), e2 = lancar(u2); // claude---(calibrar-pontas) início exato
   if (e0) await registrar(e0);
   let f1 = await registrar(e1), f2 = await registrar(e2);
   for (let i = 0; i < iteracoes; i++) {

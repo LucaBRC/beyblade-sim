@@ -7,6 +7,7 @@ export default {
   'arcade.giro.ar': 0.6, // o ar gasta 60% do que a física calibrada gasta
   'arcade.giro.ponta': 0.6, // a ponta gasta 60% do giro que gastaria no chão
   'arcade.giro.conservar': 0, // claude---(ganho-giro) toggle: 0 = desligado (como antes), 1 = a devolução da batida não cria energia
+  'arcade.giro.teto': 0, // claude---(teto-devolucao) toggle: 0 = desligado (como antes), 1 = a devolução nunca faz o giro subir
   'arcade.giro.parede': 0, // claude---(perda-de-giro) toggle: 0 = desligado (como antes), 1 = a roda no talude devolve o mesmo desconto da ponta
   'arcade.giro.pancada': 0.6, // de cada perda de giro numa batida, 60% fica e 40% volta
   'arcade.estabilidade.firmeza': 3, // 1/s: claude---(firmeza-cone) só puxa o excesso acima do cone da ponta (θ* + 3°): não estaciona. Medido (L-Drago Destroy e Meteo, 4 pares): inclinação p50 6,6° → 4,5°, velocidade média 0,29 → 0,27–0,33 m/s
@@ -19,6 +20,7 @@ export default {
   'arcade.dano.escalaDano': 500, // rad/s por N·s: rodada p50 14–16 s nos pares com ataque; 800 dava 6–7 s
   'arcade.dano.tetoDano': 0.2,
   'arcade.dano.rampa': 1.25,
+  'arcade.atracao.familia': 0, // claude---(busca-familia) toggle: 1 = a atração pelo peso da forma da ponta de cada bey (desligado)
   'arcade.atracao.forca': 0.02, // N: ~0,5 m/s² num bey de 40 g; 0 e 0,02 deram o mesmo ring out no 1º choque (3/32)
   'arcade.status.modelo': 0, // claude---(arcade-status) toggle: 0 = hoje (padrão), 1 = razão única, 2 = parcela do impulso
   'arcade.equilibrio.recuo': 0, // claude---(balanceamento-v3) toggle: β do recuo por massa no choque (0 = hoje, padrão)
@@ -59,4 +61,5 @@ export default {
   'arcade.atributos.pesoForma': 0.2,
   'arcade.atributos.staBase': 25,
   'arcade.atributos.staTopo': 45,
+  'arcade.atributos.staRelativa': 0, // claude---(sta-relativa) toggle: 1 = STA relativo ao elenco (desligado: a vida absoluta, como hoje)
 };

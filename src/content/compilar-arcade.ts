@@ -22,6 +22,8 @@ export interface ArcadeDaBatalha {
   readonly velocidade: number;
   /** claude---(lancamento-forca) a força do lançamento (toggle em teste `arcade.lancador.ligado`); ausente = desligada (como antes: força 1, mesmo JSON e hash). Vai no replay junto com o resto */
   readonly lancador?: ForcaDoLancamento;
+  /** claude---(busca-familia) toggle `arcade.atracao.familia`: a rodada põe o peso da busca de cada bey (atributos-rodada.ts); ausente = desligado */
+  readonly buscaFamilia?: boolean;
 }
 
 export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: SEM_ARCADE, escalaAr: 1, velocidade: 1 }; // claude---(arcade-feel) claude---(arcade-regras) SEM_ARCADE
@@ -119,11 +121,13 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       corpos: null,
       ...(a.giro?.parede && resolver(a.giro.parede, 'arcade.giro.parede', dados.tuning) >= 0.5 ? { giroParede: true } : {}), // claude---(perda-de-giro) toggle: só entra no objeto ligado
       ...(a.giro?.conservar && resolver(a.giro.conservar, 'arcade.giro.conservar', dados.tuning) >= 0.5 ? { conservarEnergia: true } : {}), // claude---(ganho-giro) toggle: só entra no objeto ligado
+      ...(a.giro?.teto && resolver(a.giro.teto, 'arcade.giro.teto', dados.tuning) >= 0.5 ? { tetoDevolucao: true } : {}), // claude---(teto-devolucao) toggle: só entra no objeto ligado
       ...(a.estabilidade?.folga ? { senFolga: senDosGraus(resolver(a.estabilidade.folga, 'arcade.estabilidade.folga', dados.tuning)) } : {}), // claude---(cambaleio-folga) só com a regra no data
     },
     escalaAr: a.giro ? resolver(a.giro.ar, 'arcade.giro.ar', dados.tuning) : 1,
     velocidade: a.jogo ? resolver(a.jogo.velocidade, 'arcade.jogo.velocidade', dados.tuning) : 1, // claude---(arcade-feel)
     ...(forca.ligado ? { lancador: forca } : {}), // claude---(lancamento-forca)
+    ...(a.atracao?.familia && resolver(a.atracao.familia, 'arcade.atracao.familia', dados.tuning) >= 0.5 ? { buscaFamilia: true } : {}), // claude---(busca-familia) só ligado
   };
 }
 
