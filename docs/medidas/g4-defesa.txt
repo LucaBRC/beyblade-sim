@@ -1,14 +1,20 @@
 g4-defesa: por que a DEFESA domina a STAMINA? (investigação por medida; nada de física ou regra mudou)
 ================================================================================================
+RESULTADO EM UMA LINHA
+Na configuração do exe novo a dominância da defesa NÃO se reproduz enquanto o contato não é forçado: em 75 s ninguém acaba e a stamina está à frente na
+barra. Ela só aparece com contato forçado (Investida da CPU e sem atração por família), e aí a bey que tomba é a Libra (ponta afiada), não por massa,
+eixo firme, ponta trocada ou nota ATK/DEF (nenhum desses, sozinho, separa com n = 10). Detalhes e números na CONCLUSÃO, no fim.
+
 Carimbos (commit da ferramenta; árvore limpa em todos):
   3cd0923  base nos 3 pares a 30 s (p3-base.json), base no Leone × Libra a 75 s (l1-base75.json)
   4859a48  e2 e e3 (l1-inv.json)
   a85ca25  e3a, e3d1, e3d2 (l1-e3x.json)
   260ba95  e3f (l1-e3f.json)
-Os commits depois de 3cd0923 só mexeram em resumo, config, medir (--filhos) e acrescentaram variantes e a opção `chatos` (desligada por
-padrão); o caminho do duelo (rodada.ts, duelo.ts) é o mesmo. Os dados brutos estão em docs/medidas/g4-defesa-bruto/.
-Reproduzir: npm run medir -- --teto-min 10 diag:g4-defesa -- --variantes <ids> --pares <L1|P3|D3|P9> --sementes 10 --teto <s> [--filhos N] --saida <json>
-            node src/tools/diag/g4-defesa/resumo.ts <json...>      node src/tools/diag/g4-defesa/config.ts
+  0b86d8f  e3 no Tempo × Orion (t1-e3.json)
+Os commits depois de 3cd0923 só mexeram em resumo, config, medir (--filhos), pares e acrescentaram variantes, a opção `chatos` (desligada por padrão) e
+o relogio.ts; o caminho do duelo (rodada.ts, duelo.ts) é o mesmo. Dados brutos: docs/medidas/g4-defesa-bruto/.
+Reproduzir: npm run medir -- --teto-min 10 diag:g4-defesa -- --variantes <ids> --pares <L1|T1|P3|D3|P9> --sementes 10 --teto <s> [--filhos N] --saida <json>
+            node src/tools/diag/g4-defesa/resumo.ts <json...>   node src/tools/diag/g4-defesa/config.ts   node src/tools/diag/g4-defesa/relogio.ts <s> <folga> <json...>
 
 CAMINHO E BASE
 - Caminho da tela: novaRodada + avancar (visao/batalha.ts). `rodada.ts` é a cópia de novaRodada com um gancho (troca de spec em memória antes
@@ -18,14 +24,16 @@ CAMINHO E BASE
   Relógio da rodada desligado (arcade.partida.relogioS = 0): a rodada só acaba por eliminação (ring-out, tombou, sem giro). O teto de 30/20/75 s é DA MEDIDA.
 - Pares [defesa, stamina]. O Dark Bull H145SD do briefing é tipo 'equilibrio' em data/beys, então entrou o Kreis Cygnus 145WD (defesa; o 62-7 da revisão).
   P3 = Rock Leone 145WB × Flame Libra T125ES, Twisted Tempo 145WD × Phantom Orion B:D, Kreis Cygnus 145WD × Hades Kerbecs BD145DS.
-  L1 = Leone × Libra. 10 sementes por par (s × 7919, s = 1..10); semente par: stamina no lado 0, ímpar: defesa (lados trocados, 5 de cada).
+  L1 = Leone × Libra, T1 = Tempo × Orion. 10 sementes por par (s × 7919, s = 1..10); semente par: stamina no lado 0, ímpar: defesa (lados trocados, 5 de cada).
+  Os duelos do L1 a 30 s (dentro do P3) e a 75 s são as mesmas simulações (mesmas sementes): não somam como 20 duelos independentes.
 - Placar: vencedor pelo TIPO do bey, nunca pelo lado. IC = Wilson 95%. "Sem vencedor" = chegou ao teto da medida.
 - Variantes: cada uma troca UMA coisa (o spec em memória; data/, src/sim e src/content intactos). Todas mudam o hash da semente 1 aos 3 s (piloto):
   nenhuma é "sem efeito". As trocas de massa e ponta mudam só a física: ATK/DEF/STA continuam os do bey original.
 
 CUSTO (o teto era 25 min de CPU = 1500 s)
 - Soma do laço dos duelos: 124 (L1 30 s, redundante com o P3; não está nos brutos) + 350 (P3 30 s) + 296 (L1 75 s) + 144 (e2, e3) + 210 (e3a, e3d1, e3d2)
-  + 68 (e3f) = 1192 s. Mais ~92 s de carga de dados dos filhos (2,6 s cada, medido), ~25 s do piloto e ~10 s de config.ts: cerca de 1320 s (22 min).
+  + 68 (e3f) + 81 (T1 e3) = 1273 s. Mais ~118 s de carga de dados dos filhos (2,6 s cada, medido), ~25 s do piloto e ~10 s de config.ts: cerca de
+  1430 s (23,8 min), sob o teto.
 - Um duelo custa ~0,4 s de CPU por segundo simulado (5 mil ticks/s, com o Coletor: +12%). Uma rodada que só acaba depois de 75 s custa 30 s de CPU.
   Por isso o desenho foi cortado (ver "O que ficou de fora").
 
@@ -234,62 +242,104 @@ CPU gasta nos duelos destes arquivos: 422 s; 60 duelos; 1 pares
   - defesa:  ponta 0.40 | pancada 2.91 | devolução -1.28 | dano extra 1.58 | ar+eixo 0.08 | resíduo 0.26 | total 3.95
 - nos 5 que chegaram ao teto: a stamina estava com a barra maior em 0
 
-TABELA-RESUMO (Leone × Libra, 10 sementes; IC de Wilson 95%; "sem v." = chegou ao teto da medida)
-| variante | teto | stamina vence | defesa vence | sem v. | como acabou | perda total %ω0/s (stamina | defesa) |
+## e3 no Tempo x Orion (0b86d8f)
+CPU gasta nos duelos destes arquivos: 81 s; 10 duelos; 1 pares
+
+### TODOS OS PARES JUNTOS
+
+#### e3. sem atração por família e com a Investida
+- duelos 10; vitória da STAMINA 10% [2–40] (1/10); da defesa 0% [0–28] (0/10); sem vencedor 9
+- fins: ring-out 1 | tombou 0 | sem giro 0 | empate 0 | teto 9 || stamina perde: –; defesa perde: ring-out 1, tombou 0, sem giro 0
+- duração s: p25 20.0 · p50 20.0 · p75 20.0
+- duelos em que a barra de giro cai a 50% (mediana do instante): stamina 8/10 (mediana 19.0 s) · defesa 7/10 (mediana 12.5 s)
+- barra média ao longo do tempo (só onde todos os duelos chegaram): stamina 5s 0.86
+  defesa 5s 0.83
+- barra de giro na última amostra (média; quem perdeu está perto de 0): stamina 0.50 · defesa 0.40
+- barra da stamina menos a da defesa na última amostra: +0.102 ± 0.101 (IC95, t); stamina à frente por ≥ 3 pontos em 5, atrás em 0, de 10 (a regra do relógio, F2)
+- perda de giro, % do giro do começo por s de duelo (ponta | pancada | devolução | dano extra | ar+eixo | resíduo | total):
+  - stamina: ponta 0.49 | pancada 1.60 | devolução -0.86 | dano extra 1.05 | ar+eixo 0.16 | resíduo 0.20 | total 2.64
+  - defesa:  ponta 0.78 | pancada 1.97 | devolução -0.88 | dano extra 1.06 | ar+eixo 0.07 | resíduo 0.18 | total 3.18
+- nos 9 que chegaram ao teto: a stamina estava com a barra maior em 5
+
+## Relogio (relogio.ts)
+relógio de 25 s, folga 0.03 (barra = ω ÷ ω aos 0,2 s)
+base rock-leone-145wb × flame-libra-t125es: stamina 10% [2–40] (1/10) · defesa 0% [0–28] (0/10) · empate 9/10
+base twisted-tempo-145wd × phantom-orion-b-d: stamina 20% [6–51] (2/10) · defesa 0% [0–28] (0/10) · empate 8/10
+base kreis-cygnus-145wd × hades-kerbecs-bd145ds: stamina 90% [60–98] (9/10) · defesa 0% [0–28] (0/10) · empate 1/10
+relógio de 30 s, folga 0.03 (barra = ω ÷ ω aos 0,2 s)
+base rock-leone-145wb × flame-libra-t125es: stamina 30% [11–60] (3/10) · defesa 0% [0–28] (0/10) · empate 7/10
+base twisted-tempo-145wd × phantom-orion-b-d: stamina 30% [11–60] (3/10) · defesa 0% [0–28] (0/10) · empate 7/10
+base kreis-cygnus-145wd × hades-kerbecs-bd145ds: stamina 90% [60–98] (9/10) · defesa 0% [0–28] (0/10) · empate 1/10
+
+O QUE O RELÓGIO DA RODADA (F2: 25 s, folga de 3 pontos de barra) DARIA NOS DUELOS DA BASE (relogio.ts; só lê os JSON)
+- 25 s, 30 duelos (P3): stamina 12/30 [25–58], defesa 0/30 [0–11], empate 18/30. Por par: Leone × Libra 1/10 (9 empates), Tempo × Orion 2/10 (8 empates),
+  Cygnus × Kerbecs 9/10 (1 empate). A 30 s: stamina 15/30 (3, 3 e 9 de 10), defesa 0/30. O Leone × Libra a 25 s dá o mesmo nos dois arquivos (a mesma simulação).
+- Aos 75 s (só Leone × Libra, 10): stamina 10/10 [72–100]. Mas é a barra aos 75 s, que o relógio de 25 s não olha.
+
+TABELA-RESUMO (Leone × Libra, 10 sementes por linha, salvo a indicada; IC de Wilson 95%; "sem v." = chegou ao teto da medida)
+| variante | teto | stamina vence | defesa vence | sem v. | como acabou | perda total %ω0/s (stamina / defesa) |
 |---|---|---|---|---|---|---|
-| base (exe novo) | 75 s | 0/10 [0–28] | 0/10 [0–28] | 10 | ninguém acabou; barra S 0,55 × D 0,48 (S à frente nas 10) | 0,60 | 0,70 |
-| base, 3 pares (P3) | 30 s | 0/30 [0–11] | 0/30 [0–11] | 30 | ninguém acabou; S à frente por ≥ 3 pontos em 15, atrás em 0 | 1,34 | 1,48 |
-| e2: CPU com a Investida | 20 s | 2/10 [6–51] | 2/10 [6–51] | 6 | ring-out 3, sem giro 1 | 2,69 | 2,63 |
-| e3: sem atração + Investida | 20 s | 1/10 [2–40] | 4/10 [17–69] | 5 | tombou 5 (4 eram a stamina) | 4,42 | 4,11 |
-| e3a: e3 sem eixo firme | 20 s | 1/10 [2–40] | 7/10 [40–89] | 2 | tombou 5, sem giro 2, ring-out 1 (a stamina perdeu 7 de 8) | 5,26 | 4,84 |
-| e3d1: e3, defesa com a ponta ES | 20 s | 3/10 [11–60] | 4/10 [17–69] | 3 | tombou 7 (4 a stamina, 3 a defesa) | 4,79 | 4,32 |
-| e3d2: e3, stamina com a ponta WB | 20 s | 0/10 [0–28] | 5/10 [24–76] | 5 | tombou 3, sem giro 2 (todos da stamina) | 4,38 | 3,95 |
-| e3f: e3 com ATK = DEF = 1 | 20 s | 1/10 [2–40] | 8/10 [49–94] | 1 | tombou 9 (8 eram a stamina) | 5,47 | 5,12 |
-Nenhuma variante tem IC que não se sobreponha ao e3 (n = 10 por linha). O que vale é o padrão, não cada taxa.
+| base (exe novo) | 75 s | 0/10 [0–28] | 0/10 [0–28] | 10 | ninguém acabou; barra S 0,55 × D 0,48 (S à frente nas 10) | 0,60 / 0,70 |
+| base, 3 pares (P3, 30 duelos) | 30 s | 0/30 [0–11] | 0/30 [0–11] | 30 | ninguém acabou; S à frente por ≥ 3 pontos em 15, atrás em 0 | 1,34 / 1,48 |
+| e2: CPU com a Investida | 20 s | 2/10 [6–51] | 2/10 [6–51] | 6 | ring-out 3, sem giro 1 | 2,69 / 2,63 |
+| e3: sem atração + Investida | 20 s | 1/10 [2–40] | 4/10 [17–69] | 5 | tombou 5 (4 eram a Libra) | 4,42 / 4,11 |
+| e3a: e3 sem eixo firme | 20 s | 1/10 [2–40] | 7/10 [40–89] | 2 | tombou 5, sem giro 2, ring-out 1 (a Libra perdeu 7 de 8) | 5,26 / 4,84 |
+| e3d1: e3, defesa com a ponta ES | 20 s | 3/10 [11–60] | 4/10 [17–69] | 3 | tombou 7 (4 a Libra, 3 a defesa) | 4,79 / 4,32 |
+| e3d2: e3, Libra com a ponta WB | 20 s | 0/10 [0–28] | 5/10 [24–76] | 5 | tombou 3, sem giro 2 (todos da Libra) | 4,38 / 3,95 |
+| e3f: e3 com ATK = DEF = 1 | 20 s | 1/10 [2–40] | 8/10 [49–94] | 1 | tombou 9 (8 eram a Libra) | 5,47 / 5,12 |
+| e3 no Tempo × Orion (T1) | 20 s | 1/10 [2–40] | 0/10 [0–28] | 9 | ring-out 1 (da defesa); NINGUÉM tombou | 2,64 / 3,18 |
+Nenhuma variante do Leone × Libra tem IC que não se sobreponha ao e3 (n = 10 por linha). O que vale é o padrão, não cada taxa.
+Agregado das três variantes que mantêm as pontas originais e não se separam entre si (e3, e3a, e3f; 30 rodadas, 22 decididas): a Libra é a eliminada em
+19 de 22 (86% [67–95]); só 1 dessas 22 foi um ring-out. Pesa mais do que o IC de cada uma, mas são rodadas do mesmo par, não pares diferentes.
 
 CONCLUSÃO
 1. Na configuração do exe, SEM golpes e com a atração por família, a defesa NÃO domina: ninguém acaba. Em 75 s (Leone × Libra) as duas barras
-   ficam perto de 0,5 e a stamina está à frente nas 10 de 10 rodadas (+0,071 ± 0,009 de barra); nos 3 pares a 30 s, a stamina está à frente em 15 e
-   atrás em 0 (+0,041 ± 0,014). A defesa gasta 0,70 %ω0/s e a stamina 0,60: a diferença vem da PONTA da defesa (bola no piso: 0,23 contra 0,03 da
-   stamina); as pancadas são simétricas (0,30 × 0,29) e o ar também (0,23 × 0,22). A tela não tem teto, então a rodada se decide DEPOIS dos 75 s
-   (por extrapolação linear das taxas, bem além de 100 s; não medido, ver "ficou de fora"). A frase correta é "não decidido até 75 s, stamina
-   à frente na barra", e não "a defesa vence". O problema desta configuração é o empate arrastado, não a dominância.
-2. A dominância da defesa aparece quando o contato é forçado (e3: sem atração por família e com a Investida da CPU): dos duelos que acabam em
-   20 s, a stamina é quem tomba (e3: 4 de 5; e3a: 7 de 8; e3f: 8 de 9; só tombos e sem giro, nenhum ring-out relevante). Aqui as pancadas passam
-   de 3 %ω0/s e são ~90% da perda; a ponta e o ar viram ruído (stamina 0,03 e 0,05, defesa 0,45 e 0,11 no e3). Ou seja: a regra do jogo que importa
-   para este duelo é a PANCADA (bruta + dano extra), e nela a stamina perde mais: e3 3,47 + 1,92 contra 3,09 + 1,59.
+   ficam perto de 0,5 e a Libra está à frente nas 10 de 10 rodadas (+0,071 ± 0,009 de barra); nos 3 pares a 30 s, a stamina está à frente em 15 e
+   atrás em 0 (+0,041 ± 0,014). A defesa gasta 0,70 %ω0/s e a Libra 0,60: a diferença vem da PONTA da defesa (bola no piso: 0,23 contra 0,03 da
+   Libra); as pancadas são simétricas (0,30 × 0,29) e o ar também (0,23 × 0,22). A tela não tem teto, então a rodada se decide DEPOIS dos 75 s
+   (por extrapolação linear das taxas, bem além de 100 s; não medido, ver "ficou de fora"). Estar à frente na barra não garante a vitória: quem
+   decide é a parada (tombar com 60° e roda no chão, ou ω < 5 rad/s, sim/mundo.ts). A frase correta é "não decidido até 75 s, Libra à frente na
+   barra", e não "a defesa vence". O problema desta configuração é o empate arrastado, não a dominância.
+2. A dominância da defesa aparece quando o contato é forçado (e3: sem atração por família e com a Investida da CPU), e SÓ no Leone × Libra: dos duelos
+   que acabam em 20 s, quem tomba é a Libra (e3: 4 de 5; e3a: 7 de 8; e3f: 8 de 9). Aqui as pancadas (bruta + dano extra + devolução) são ~93% da
+   perda, acima de 3 %ω0/s; a ponta e o ar viram ruído (Libra 0,03 e 0,05, defesa 0,45 e 0,11 no e3). A regra que importa para este duelo é a
+   PANCADA, e nela a Libra perde mais: e3 3,47 + 1,92 contra 3,09 + 1,59 (bruta + dano extra).
+   No Tempo × Orion, no mesmo e3, NINGUÉM tomba (0 em 10), a perda total é MENOR na stamina (2,64 contra 3,18; ponta 0,49 × 0,78; pancada 1,60 × 1,97)
+   e a única rodada decidida é um ring-out da defesa. A dominância não é "defesa contra stamina": é a Libra.
 3. Hipóteses, uma de cada vez (todas dentro do ruído de n = 10, mas com direção):
-   a. eixo firme (G6): NÃO é a causa. Sem ele a stamina continua tombando (e3a: 5 tombou + 2 sem giro, a defesa vence 7/10 contra 4/10 do e3).
+   a. eixo firme (G6): NÃO é a causa. Sem ele a Libra continua tombando (e3a: 5 tombou + 2 sem giro, a defesa vence 7/10 contra 4/10 do e3).
    b. perda passiva (ar e ponta): NÃO é a causa no regime decidido: ponta e ar somam < 0,5 de ~4,4 %ω0/s. Não foi rodada (variante b) por custo;
       a conclusão sai do orçamento por fonte (pancada ≥ 90% da perda).
    c. massa: NÃO explica. Leone 37,4 g × Libra 39,2 g; Tempo 53,5 × Orion 50,3; Cygnus 49,4 × Kerbecs 52,8. A diferença é de 5 a 7% e em dois
       sentidos (a Libra e o Kerbecs são MAIS pesados que a defesa deles). Fechado pela ficha, sem gastar CPU. Os I3 seguem a massa.
-   d. ponta: NÃO sozinha. Mesma ponta nos dois (e3d1: 4,79 × 4,32; ponta 0,03 nos dois) e a stamina ainda perde mais. Dar a ponta ES à defesa
-      sobe os tombos da defesa (1 → 3 de 10) e a vitória da stamina (1 → 3), na direção esperada, sem significância; dar a WB à stamina não a salva
+   d. ponta: NÃO sozinha. Mesma ponta nos dois (e3d1: 4,79 × 4,32; ponta 0,03 nos dois) e a Libra ainda perde mais. Dar a ponta ES à defesa
+      sobe os tombos da defesa (1 → 3 de 10) e a vitória da Libra (1 → 3), na direção esperada, sem significância; dar a WB à Libra não a salva
       (0/10, 5 acabaram, todos contra ela).
    e. atração por família: e2 (Investida COM atração) e e3 (Investida SEM atração) diferem só nela. Sem a atração a perda sobe de 2,69 para
-      4,42 %ω0/s e o fim muda de ring-out (3 em e2, 0 em e3) para tombo (0 em e2, 5 em e3), com a stamina tombando em 4 de 5. A atração é o que
+      4,42 %ω0/s e o fim muda de ring-out (3 em e2, 0 em e3) para tombo (0 em e2, 5 em e3), com a Libra tombando em 4 de 5. A atração é o que
       mantém os beys longe do choque contínuo; o e1 sozinho (sem atração e sem Investida) não foi rodado. A defesa só passa à frente no e3
-      (4/10 contra 1/10 da stamina, e os tombos), mas e2 × e3 se sobrepõem no IC.
-   f. contrafactual extra: ATK = DEF = 1 (e3f) NÃO tira a dominância (8/10 da defesa, tombou 9) e iguala o dano extra (2,31 × 2,25), mas a stamina
+      (4/10 contra 1/10 da Libra, e os tombos), mas e2 × e3 se sobrepõem no IC.
+   f. contrafactual extra: ATK = DEF = 1 (e3f) NÃO tira a dominância (8/10 da defesa, tombou 9) e iguala o dano extra (2,31 × 2,25), mas a Libra
       ainda perde mais na pancada bruta (4,36 × 3,74). A nota de DEF (defesas 1,20–1,33; Libra 0,83; Orion 1,22; Kerbecs 0,91) explica só uma
       parte do dano extra e nada da dominância.
-4. O que sobra como candidata, SEM prova (não isolado): a forma do choque e do tombo da stamina de ponta afiada. A Libra (ponta afiada solta,
-   raio 0,75 mm) é quem tomba, o Orion (bola solta, 7,95 mm) e o Kerbecs (afiada, 0,75 mm) não foram medidos no e3. Medir o tombo (inclinação
-   de 60° com a roda no chão, sim/mundo.ts INCLINACAO_TOMBO) e a pancada bruta por par, não a ponta isolada, é o próximo passo barato.
+4. O que sobra como candidata, SEM prova (não isolado): a forma do choque e do tombo da ponta afiada solta. O Orion (bola solta de 7,95 mm) não tomba
+   no mesmo regime e a Libra (afiada, 0,75 mm) tomba 19 de 22; isto SUGERE a ponta afiada, mas o Orion também difere da Libra em massa, DEF (1,22
+   contra 0,83), I e contorno, e o d2 (dar a bola à Libra) não a salvou. O Kerbecs (afiada, 0,75 mm, não solta) não foi medido no e3. Próximo passo
+   barato: medir o tombo (inclinação por tick, INCLINACAO_TOMBO de 60°) e a pancada bruta por par, e rodar o e3 no Cygnus × Kerbecs.
 
 O QUE MUDARIA SE FOSSE CORRIGIDO (sem implementar)
-- Nenhum botão testado (eixo firme, ar e ponta, massa, atribuição ATK/DEF) muda o resultado de forma separável no regime em que a rodada se decide.
-  Corrigir só um deles não devolveria a stamina. O ganho barato e seguro é outro: a base do exe empata até 75 s, então o que decide a rodada é o relógio
-  (F2), e nele a stamina já ganha (à frente em 10/10 aos 75 s). Se o jogo ligar o relógio, o "stamina > defesa" volta sem tocar na física.
-- A defesa só vence quando a rodada vira uma briga de choque. Se o dono quiser a stamina viva nesse regime, o alvo é a pancada (bruta + dano extra) e o
+- Nenhum botão testado (eixo firme, ar e ponta, massa, atribuição ATK/DEF) muda o resultado de forma separável no regime em que a Libra perde.
+  Corrigir só um deles não devolveria a stamina. A candidata é a pancada e o tombo da ponta afiada (item 4), ainda sem prova.
+- A base do exe empata até 75 s e a defesa nunca vence pelo relógio de 25 s (0/30); com o relógio a stamina ganha 12/30, mas quase tudo por um par
+  (Kerbecs 9/10), e 18/30 viram empate (Libra e Orion). Ligar o relógio não é um conserto: só troca "empate arrastado" por "empate curto".
+- A defesa só vence quando a rodada vira uma briga de choque. Se o dono quiser a Libra viva nesse regime, o alvo é a pancada (bruta + dano extra) e o
   tombo da ponta afiada, não a perda passiva.
 
 O QUE FICOU DE FORA (e o custo para agendar)
 - Rodar a base ATÉ O FIM (sem teto de 75 s): estimado em 150 s de simulado por duelo, ~60 s de CPU: 10 duelos ≈ 600 s de CPU por par e por variante.
 - a (eixo firme), b (ar e ponta 1), d (pontas), e1 (sem atração) e física pura no regime da base e a 75 s: mesmo custo por variante.
 - Variante c (massa): fechada pela ficha, não rodada. Variante b: não rodada (ver 3b).
-- Os pares P9 inteiros e as três staminas nas variantes (as variantes só rodaram no Leone × Libra, a única com ponta ES para trocar).
+- Os pares P9 inteiros: as variantes só rodaram no Leone × Libra (a defesa com ponta ES para trocar), e o e3 no Tempo × Orion; Cygnus × Kerbecs só na base.
 - O solo por canal (diag/giro-canais) dos 6 beys: o Coletor de duelo já deu o orçamento por fonte nas rodadas, a um custo menor.
 - Limitações: n = 10 por linha (IC de ±30 pontos); o ar e o eixo do Coletor foram atribuídos com a conta do ar sem `arSoNoEixo`, então só a soma
   "ar+eixo" vale; o teto de 20 s corta o e3 no meio (as "sem v." são rodadas que seguiam vivas).
