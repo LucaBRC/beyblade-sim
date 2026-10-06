@@ -13,7 +13,6 @@ import type { ContatoRoda } from './contato-roda-chao.ts';
 import type { ContatoImpulso } from './impulsos.ts';
 import type { ParContato } from './materiais.ts';
 import { MODELOS } from './tips/index.ts';
-import { raioGiroEfetivo, tetoGiro } from './ponta-solta.ts';
 import { pontaAtiva } from './ponta-ativa.ts'; // claude---(sistema-4d)
 
 export function contatoDaPonta(c: Corpo, chao: Chao): ContatoImpulso | null {
@@ -22,8 +21,8 @@ export function contatoDaPonta(c: Corpo, chao: Chao): ContatoImpulso | null {
   if (!k) return null;
   return {
     a: c, b: null, ponto: k.ponto, tocado: k.tocado, normal: k.normal, profundidade: k.profundidade, // claude---(crista-normal) tocado (só saída)
-    atrito: p.atrito, restituicao: c.spec.restituicao, raioGiro: raioGiroEfetivo(p, k.raioGiro),
-    contensou: { raio: k.raioContato, pressao: k.pressao, tetoGiro: tetoGiro(p) }, // claude---(contensou)
+    atrito: p.atrito, restituicao: c.spec.restituicao, raioGiro: k.raioGiro, // claude---(tirar-ponta-solta) sem teto do eixo: o torque é μ·N·raioGiro
+    contensou: { raio: k.raioContato, pressao: k.pressao }, // claude---(contensou)
     ...(c.spec.correcaoChao !== undefined ? { correcaoMaxima: c.spec.correcaoChao } : {}), // claude---(correcao-chao)
   };
 }

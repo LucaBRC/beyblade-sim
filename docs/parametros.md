@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **772** parâmetros (beys 429, materiais 30, estadio 117, fisica 19, regras 3, vfx 9, arcade 165).
+Total: **768** parâmetros (beys 425, materiais 30, estadio 117, fisica 19, regras 3, vfx 9, arcade 165).
 
 ## Beys e peças
 
@@ -209,12 +209,11 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.b.raio` | 0.002985 | m | 2.985 mm [2.97–3] | [0.00297, 0.003] | dump-3ds: BO_B | `data/parts/tips/b.ts` | sim |
 | `tips.b.raioGiro` | 0.00017 | m | 0.17 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/b.ts` | sim, com tuning |
 | `tips.bd.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/bd.ts` | sim |
-| `tips.bd.atritoInterno` | 0.055 | – | — | [0.01, 0.1] | estimativa: rolamento de esferas de aço (Fandom: Performance Tip - Bearing Drive) | `data/parts/tips/bd.ts` | sim |
+| `tips.bd.estabilidadeLivre` | 0.407427 | – | — | [0.407427, 0.407427] | design: atributos v3: bônus de estabilidade da antiga ponta solta | `data/parts/tips/bd.ts` | sim |
 | `tips.bd.fundo4d.contornoAcimaDe` | 0.0035 | m | 3.5 mm | — | stl: bo-bd-corpo--plastico.stl | `data/parts/tips/bd.ts` | não |
 | `tips.bd.massa` | 0.0035 | kg | 3.5 g | — | fandom: https://beyblade.fandom.com/wiki/Performance_Tip_-_Bearing_Drive | `data/parts/tips/bd.ts` | não |
 | `tips.bd.raio` | 0.00795 | m | 7.95 mm [3.4–12.5] | [0.0034, 0.0125] | stl: STL do dono (acervo/modelagem/fisica/phantom-orion-b-d/bo-bd-ponta--plastico.stl) | `data/parts/tips/bd.ts` | sim |
 | `tips.bd.raioGiro` | 0.0000863029 | m | 0.0863029 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/bd.ts` | sim, com tuning |
-| `tips.bd.raioInterno` | 0.00445 | m | 4.45 mm [2–6.9] | [0.002, 0.0069] | stl: bo-bd-rolamento--aco.stl | `data/parts/tips/bd.ts` | sim |
 | `tips.cs.atrito` | 0.8 | – | — | [0.6, 1] | estimativa: borracha × plástico | `data/parts/tips/cs.ts` | sim |
 | `tips.cs.massa` | 0.0008 | kg | 0.8 g | — | fandom: Performance Tip - Coating Spike: https://beyblade.fandom.com/wiki/Performance_Tip_-_Coating_Spike | `data/parts/tips/cs.ts` | não |
 | `tips.cs.raio` | 0.00075 | m | 0.75 mm [0.5–1] | [0.0005, 0.001] | estimativa: dump BO_CS: ápice de plástico (malha CS0a) e anel em r 1,50, y 0,35; a borracha (CS1a) é o anel de r 1,50 a 2,48 a 0,35 mm do ápice | `data/parts/tips/cs.ts` | sim |
@@ -239,23 +238,20 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.ds.raio` | 0.00075 | m | 0.75 mm [0.5–1] | [0.0005, 0.001] | estimativa: dump BO_DS: ápice e 1º anel em r 0,94, y 0,29 (como na ES) | `data/parts/tips/ds.ts` | sim |
 | `tips.ds.raioGiro` | 0.0000516667 | m | 0.0516667 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/ds.ts` | sim, com tuning |
 | `tips.eds.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/eds.ts` | sim |
-| `tips.eds.atritoInterno` | 0.175 | – | — | [0.05, 0.3] | literatura: POM × PA, eixo sem rolamento | `data/parts/tips/eds.ts` | sim |
+| `tips.eds.estabilidadeLivre` | 0.103714 | – | — | [0.103714, 0.103714] | design: atributos v3: bônus de estabilidade da antiga ponta solta | `data/parts/tips/eds.ts` | sim |
 | `tips.eds.massa` | 0.0011 | kg | 1.1 g | — | fandom: Performance Tip - Eternal Defense Spike: https://beyblade.fandom.com/wiki/Performance_Tip_-_Eternal_Defense_Sharp | `data/parts/tips/eds.ts` | não |
 | `tips.eds.raio` | 0.00075 | m | 0.75 mm [0.5–1] | [0.0005, 0.001] | estimativa: dump BO_EDS: ápice e 1º anel em r 0,54, y 0,46 (esfera de 0,55 mm); 2º anel em r 1,13, y 0,72 (1,25 mm) | `data/parts/tips/eds.ts` | sim |
 | `tips.eds.raioGiro` | 0.0000516667 | m | 0.0516667 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/eds.ts` | sim, com tuning |
-| `tips.eds.raioInterno` | 0.001 | m | 1 mm [0.5–1.5] | [0.0005, 0.0015] | estimativa: eixo metálico da ponta solta, como na ES | `data/parts/tips/eds.ts` | sim |
 | `tips.es.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/es.ts` | sim, com tuning |
-| `tips.es.atritoInterno` | 0.175 | – | — | [0.05, 0.3] | literatura: POM × PA, eixo sem rolamento | `data/parts/tips/es.ts` | sim, com tuning |
+| `tips.es.estabilidadeLivre` | 0.103714 | – | — | [0.103714, 0.103714] | design: atributos v3: bônus de estabilidade da antiga ponta solta | `data/parts/tips/es.ts` | sim |
 | `tips.es.massa` | 0.001 | kg | 1 g | — | fandom: Performance Tip ES (Eternal Sharp): https://beyblade.fandom.com/wiki/Performance_Tip_-_Eternal_Spike | `data/parts/tips/es.ts` | não |
 | `tips.es.raio` | 0.00075 | m | 0.75 mm [0.5–1] | [0.0005, 0.001] | estimativa: dump: r ≈ 0,7 mm no fundo | `data/parts/tips/es.ts` | sim |
 | `tips.es.raioGiro` | 0.0000182574 | m | 0.0182574 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/es.ts` | sim, com tuning |
-| `tips.es.raioInterno` | 0.001 | m | 1 mm [0.5–1.5] | [0.0005, 0.0015] | estimativa: eixo metálico da ES | `data/parts/tips/es.ts` | sim |
 | `tips.ewd.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/ewd.ts` | sim |
-| `tips.ewd.atritoInterno` | 0.055 | – | — | [0.01, 0.1] | estimativa: rolamento de esferas pequeno de plástico (Fandom: Performance Tip - Eternal Wide Defense) | `data/parts/tips/ewd.ts` | sim |
+| `tips.ewd.estabilidadeLivre` | 0.407427 | – | — | [0.407427, 0.407427] | design: atributos v3: bônus de estabilidade da antiga ponta solta | `data/parts/tips/ewd.ts` | sim |
 | `tips.ewd.massa` | 0.0012 | kg | 1.2 g | — | fandom: Performance Tip - Eternal Wide Defense: https://beyblade.fandom.com/wiki/Performance_Tip_-_Eternal_Wide_Defense | `data/parts/tips/ewd.ts` | não |
 | `tips.ewd.raio` | 0.01035 | m | 10.35 mm [7.1–13.6] | [0.0071, 0.0136] | stl: STL do dono (acervo/modelagem/fisica/evil-befall-uw145ewd/bo-ewd--plastico.stl) | `data/parts/tips/ewd.ts` | sim |
 | `tips.ewd.raioGiro` | 0.0000566667 | m | 0.0566667 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/ewd.ts` | sim, com tuning |
-| `tips.ewd.raioInterno` | 0.0015 | m | 1.5 mm [1–2] | [0.001, 0.002] | stl: bo-ewd--plastico.stl | `data/parts/tips/ewd.ts` | sim |
 | `tips.f-d.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/f-d.ts` | sim |
 | `tips.f-d.fundo4d.contornoAcimaDe` | 0.003 | m | 3 mm | — | dump-3ds: BO_X_D escalado (bo-f-d) | `data/parts/tips/f-d.ts` | não |
 | `tips.f-d.massa` | 0.0059 | kg | 5.9 g | — | fandom: Performance Tip - Final Drive: https://beyblade.fandom.com/wiki/Performance_Tip_-_Final_Drive | `data/parts/tips/f-d.ts` | não |
@@ -830,13 +826,14 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (308).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (312).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
 | `diablo-nemesis-x-d.modos.ub.frameLivre` | 0.3 | – | — | [0.1, 0.5] | design: frame que gira solto (Beywiki: "decreased attack power due to the free-spinning nature of the Metal Frame") | `data/beys/diablo-nemesis-x-d.ts` | sim |
 | `tips.as.raioGiro` | 0.0000319463 | m | 0.0319463 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/as.ts` | sim, com tuning |
 | `tips.b.raioGiro` | 0.00017 | m | 0.17 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/b.ts` | sim, com tuning |
+| `tips.bd.estabilidadeLivre` | 0.407427 | – | — | [0.407427, 0.407427] | design: atributos v3: bônus de estabilidade da antiga ponta solta | `data/parts/tips/bd.ts` | sim |
 | `tips.bd.raioGiro` | 0.0000863029 | m | 0.0863029 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/bd.ts` | sim, com tuning |
 | `tips.cs.raioGiro` | 0.0003 | m | 0.3 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/cs.ts` | sim, com tuning |
 | `tips.d.raioGiro` | 0.000111923 | m | 0.111923 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/d.ts` | sim, com tuning |
@@ -844,8 +841,11 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `tips.dd.variantes.flat.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/dd.ts` | sim |
 | `tips.dd.variantes.sharp.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/dd.ts` | sim |
 | `tips.ds.raioGiro` | 0.0000516667 | m | 0.0516667 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/ds.ts` | sim, com tuning |
+| `tips.eds.estabilidadeLivre` | 0.103714 | – | — | [0.103714, 0.103714] | design: atributos v3: bônus de estabilidade da antiga ponta solta | `data/parts/tips/eds.ts` | sim |
 | `tips.eds.raioGiro` | 0.0000516667 | m | 0.0516667 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/eds.ts` | sim, com tuning |
+| `tips.es.estabilidadeLivre` | 0.103714 | – | — | [0.103714, 0.103714] | design: atributos v3: bônus de estabilidade da antiga ponta solta | `data/parts/tips/es.ts` | sim |
 | `tips.es.raioGiro` | 0.0000182574 | m | 0.0182574 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/es.ts` | sim, com tuning |
+| `tips.ewd.estabilidadeLivre` | 0.407427 | – | — | [0.407427, 0.407427] | design: atributos v3: bônus de estabilidade da antiga ponta solta | `data/parts/tips/ewd.ts` | sim |
 | `tips.ewd.raioGiro` | 0.0000566667 | m | 0.0566667 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/ewd.ts` | sim, com tuning |
 | `tips.f-d.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/f-d.ts` | sim, com tuning |
 | `tips.f-d.troca.abaixoDe` | 261.799 | rad/s | 2500 rpm [2500–2500] | [261.799, 261.799] | design: sem número publicado; 2500 rpm por decisão do dono (03-10-2026) | `data/parts/tips/f-d.ts` | sim |

@@ -12,7 +12,7 @@
 //   DEF = massa/40 g × (1 + pesoBorracha·fração de borracha do contorno) ± pesoForma: + na ponta de bola (larga, firme no
 //     centro), − na afiada (apoio de ~0,75 mm: o bey de stamina bambeia e cede quando apanha; o dono: o Libra "tem pouca defesa")
 //   STA = vida em s = ω_ref/perda passiva(ω_ref), com ω_ref = 500 rad/s e perda = (torque da ponta + c·ω^1,5)/I3
-//     (torque da ponta = μ·m·g·raioGiro; na ponta solta, o menor entre o do chão e o do eixo interno: o mesmo do sim)
+//     (torque da ponta = μ·m·g·raioGiro)
 // mediana e escala de cada bruto: congeladas do catálogo de 46 beys (atributos-ancoras.ts; script `npm run arcade:ancoras`).
 import type { BeySpec } from '../sim/bey-spec.ts';
 import type { AtributosArcade } from '../sim/arcade.ts';
@@ -82,7 +82,10 @@ export function compilarParamsAtributos(dados: Dados): ParamsAtributos | null {
     staBase: v.staBase, staTopo: v.staTopo, pesoSmash: v.pesoSmash, pesoRedonda: v.pesoRedonda, pesoForma: v.pesoForma, pesoBorracha: v.pesoBorracha,
     formulaTipo, amplitude: v.amplitude, base,
     ancora: { atk: { mediana: v.medianaAtk, escala: v.escalaAtk }, def: { mediana: v.medianaDef, escala: v.escalaDef }, sta: { mediana: v.medianaSta, escala: v.escalaSta } },
-    vidaElenco: v.staRelativa >= 0.5 ? vidaDoElenco(dados) : null, // claude---(sta-relativa)
+    // claude---(sta-relativa) claude---(fonte-unica) A6: no modelo 0 a vida é SEMPRE relativa ao elenco de hoje (a âncora congelada, de 33 s, ficou
+    // fora do elenco com o ar 1: os 46 beys passavam do teto e o STA dava 1,600 para todos). O toggle `staRelativa` só decide no modelo 1 (v3, o
+    // padrão: lá a vida só entra no `pas`, e ligar mudaria o jogo). Afeta também, no modelo 0, a `formulaTipo` e o `pas` do statusModelo 1 e 2.
+    vidaElenco: v.staRelativa >= 0.5 || v.modelo < 0.5 ? vidaDoElenco(dados) : null,
     ...(v.modelo >= 0.5 ? { piso: 0, teto: 10, limiteMin: 0, limiteMax: 10 } : {}), // claude---(atributos-v3) UI e ajuste em notas
   };
 }
@@ -103,7 +106,7 @@ export function brutos(spec: BeySpec): Brutos {
   const irregularidade = (Math.max(...larga.raios) - media) / media;
   const borracha = alturaTotal > 0 ? alturaBorracha / alturaTotal : 0;
   const N = spec.massa * G;
-  const torque = p.solta ? Math.min(p.atrito * N * p.raioGiro, p.atritoInterno * N * p.raioInterno) : p.atrito * N * p.raioGiro;
+  const torque = p.atrito * N * p.raioGiro; // claude---(tirar-ponta-solta) sem eixo interno
   const perda = (torque + spec.ar.c * OMEGA_REF_STA * Math.sqrt(OMEGA_REF_STA)) / spec.I3;
   return { agressao, irregularidade, borracha, massa40: spec.massa / 0.04, vida: OMEGA_REF_STA / perda, redonda, bola: p.forma === 'bola', afiada: p.forma === 'afiada' };
 }

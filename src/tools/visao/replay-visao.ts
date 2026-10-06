@@ -7,7 +7,7 @@
 
 import type * as THREE from 'three';
 import type { Dados } from '../../content/carregar.ts';
-import { resolver } from '../../content/carregar.ts';
+import { giroDoLancador } from '../../content/compilar-lancador.ts';
 import { compilarEstadio } from '../../content/compilar-estadio.ts';
 import type { ChaoLab } from '../../sim/chao-lab.ts';
 import type { OpcoesMundo } from '../../sim/mundo.ts';
@@ -76,7 +76,7 @@ export class SessaoReplay {
     if (!mundo.arena) throw new Error('replay sem arena');
     this.ctx = {
       dados: d, chao: mundo.chao, materiais: mundo.materiais, arena: mundo.arena,
-      omegaLancador: d.fisica ? resolver(d.fisica.lancadorRpm, 'fisica.lancadorRpm', d.tuning) : 500,
+      omegaLancador: giroDoLancador(d) /* claude---(fonte-unica) */,
     };
     this.acumulado = 0; this.conferidos = 0; this.ultimoOk = null; this.divergiu = null;
     const specs = [mundo.corpos[0]!.spec, mundo.corpos[1]!.spec] as const;

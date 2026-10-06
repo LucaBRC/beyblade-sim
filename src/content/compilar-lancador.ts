@@ -11,12 +11,19 @@ export interface Lancador {
   readonly forcaMax: number;
 }
 
+// claude---(fonte-unica) A FONTE ÚNICA do giro do lançador (rad/s). Antes cada tela, bancada e diag resolvia `fisica.lancadorRpm` por conta
+// própria, com reserva de 500 (visão, diag) ou 576 (solo.ts). A reserva só vale se data/fisica.ts não carrega (o duelo e o lab lançam erro
+// antes); o valor de jogo é 4750 rpm ≈ 497,4 rad/s (data/arcade.ts), então nenhuma das duas é o valor real. Uma só: 500 (a da visão).
+export const GIRO_LANCADOR_RESERVA = 500;
+export const giroDoLancador = (dados: Dados): number =>
+  dados.fisica ? resolver(dados.fisica.lancadorRpm, 'fisica.lancadorRpm', dados.tuning) : GIRO_LANCADOR_RESERVA;
+
 /** Chaves do tuning: `fisica.lancadorRpm` (a que a bancada e a batalha já leem), `arcade.lancador.forcaMin|forcaMax`. */
 export function compilarLancador(dados: Dados): Lancador {
   const a = dados.arcade;
   if (!a) throw new Error('data/arcade.ts ausente ou inválido (ver Dados.erros)');
   const l = {
-    omegaMax: resolver(a.lancador.rpmMax, 'fisica.lancadorRpm', dados.tuning),
+    omegaMax: giroDoLancador(dados), // claude---(fonte-unica) data/fisica.ts aponta para arcade.lancador.rpmMax (o mesmo Valor)
     forcaMin: resolver(a.lancador.forcaMin, 'arcade.lancador.forcaMin', dados.tuning),
     forcaMax: resolver(a.lancador.forcaMax, 'arcade.lancador.forcaMax', dados.tuning),
   };

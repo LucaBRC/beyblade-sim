@@ -84,7 +84,7 @@ function preparar(k: ContatoImpulso, dt: number): Prep {
     const w = b ? sub(omega(a), omega(b)) : omega(a);
     const f = fatoresContensou(k.contensou.pressao, vt0, Math.abs(dot(w, n)) * k.contensou.raio);
     fator = f.forca;
-    raioGiro = Math.min(k.contensou.raio * f.giro, k.contensou.tetoGiro);
+    raioGiro = k.contensou.raio * f.giro; // claude---(tirar-ponta-solta)
   }
   const e = k.escoamento !== undefined && -vn0 > k.escoamento ? k.restituicao * (k.escoamento / -vn0) ** 0.25 : k.restituicao;
   const quique = vn0 < -LIMIAR_QUIQUE ? -e * vn0 : 0;

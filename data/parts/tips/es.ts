@@ -10,8 +10,6 @@ export default tip({
   raio: faixaMm(0.5, 1.0, fonte('estimativa', 'dump: r ≈ 0,7 mm no fundo')),
   atrito: faixa(0.10, 0.45, fonte('literatura', 'POM × PA; ABS × aço')),
   raioGiro: faixaMm(0.01, 0.3, fonte('design', 'arcade: a ponta gasta menos giro', 'estimativa real: 0.05–0.3 mm')), // claude---(arcade)
-  solta: true,
-  // claude---(content-1b) eixo interno da ponta solta (divergência 1 do plano 1B)
-  atritoInterno: faixa(0.05, 0.30, fonte('literatura', 'POM × PA, eixo sem rolamento')),
-  raioInterno: faixaMm(0.5, 1.5, fonte('estimativa', 'eixo metálico da ES')),
+  // claude---(tirar-ponta-solta) bônus de E do v3 da antiga ponta solta; não é física (μi de antes: 0.175, fora do sim)
+  estabilidadeLivre: faixa(0.60 / (1 + (0.175 / 0.08) ** 2), 0.60 / (1 + (0.175 / 0.08) ** 2), fonte('design', 'atributos v3: bônus de estabilidade da antiga ponta solta', 'não é física; a mesma expressão de antes, 0,60/(1+(μi/0,08)²), para o Arcade não mudar')),
 });

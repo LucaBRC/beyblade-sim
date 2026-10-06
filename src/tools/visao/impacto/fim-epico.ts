@@ -1,5 +1,5 @@
 // claude---(fim-epico)
-// O fim de rodada encenado (opção ?fimEpico=1, ou ?epico=1 com as partículas; desligada; só o desenho). Com ela, o look de impacto:
+// O fim de rodada encenado (LIGADO por padrão desde 06-10-2026, decisão 10 do dono sobre o diagnóstico; ?fimEpico=0 desliga; ?epico=1 liga também as partículas; só o desenho). Com ela, o look de impacto:
 //  1. volta ao golpe que decidiu e o repassa na câmera lenta do fim (o mesmo do ?golpeFinal=1, golpe-final.ts);
 //  2. dá a esse golpe a reação do nível fortíssimo, mesmo quando foi um toque: o que conta é a consequência (na tela de hoje
 //     o tombo final vem quase sempre de um toque fraco num bey a ~5% do giro: docs/agentes/diagnostico-batalhas.md);
@@ -12,8 +12,8 @@ export const RESPIRO = 0.9;
 /** o impulso que o golpe decisivo ganha no replay: acima do fortíssimo da reação (N·s) */
 export const REALCE = LIMIARES_ARCADE.fortissimo * 1.05;
 
-/** ?fimEpico=1 só o fim; ?epico=1 liga tudo (o fim e as partículas, vfx/direcoes/epico.ts) */
-export const fimEpicoNaUrl = (busca: string): boolean => { const q = new URLSearchParams(busca); return q.get('fimEpico') === '1' || q.get('epico') === '1'; };
+/** claude---(decisoes-dono) ligado por padrão; ?fimEpico=0 desliga; ?epico=1 liga tudo (o fim e as partículas, vfx/direcoes/epico.ts) */
+export const fimEpicoNaUrl = (busca: string): boolean => { const q = new URLSearchParams(busca); return q.get('epico') === '1' || q.get('fimEpico') !== '0'; };
 
 /** Armada no fim; libera a faixa do resultado RESPIRO s depois que o render chega no tick do fim. */
 export class EsperaFim {

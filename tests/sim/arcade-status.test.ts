@@ -98,7 +98,11 @@ describe('status: SPD pela ponta e a marcha', () => {
     const [a1, a2] = [1, 2].map((m) => arcadeDaRodada(dados, comModelo(m), [P, L]).regras.corpos!);
     expect(a1!.map((c) => c.pas)).toEqual([1, 1]);
     const vida = [P, L].map((id) => brutos(compilarBey(id, dados)).vida);
-    a2!.forEach((c, i) => expect(c.pas! * c.sta).toBeCloseTo(vida[i]! / k.ancora.sta.mediana, 12));
+    // claude---(fonte-unica) premissa nova, decisão do dono 06-10-2026 (A6 da revisão): pas·sta = vida / vidaRef, e vidaRef (atributos-status.ts) é a mediana
+    // da vida do ELENCO quando existe (no modelo 0 sempre), senão a âncora congelada. Hoje: Pegasus 2,723 (÷ 33,07 congelada) → 0,749 (÷ mediana do elenco).
+    const vidaRef = k.vidaElenco?.mediana ?? k.ancora.sta.mediana;
+    expect(k.vidaElenco).not.toBeNull();
+    a2!.forEach((c, i) => expect(c.pas! * c.sta).toBeCloseTo(vida[i]! / vidaRef, 12));
   });
   const andando = (spd: number | undefined, vx: number) => {
     const spec = compilarBey(P, dados);

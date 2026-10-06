@@ -14,8 +14,6 @@ const norma = (a: V2): number => Math.sqrt(a[0] * a[0] + a[1] * a[1]);
 const unit = (a: V2): V2 => { const n = norma(a); return n > 1e-9 ? [a[0] / n, a[1] / n] : [0, 0]; };
 const mistura = (a: V2, b: V2, w: number): V2 => [a[0] * (1 - w) + b[0] * w, a[1] * (1 - w) + b[1] * w];
 
-export const custoDe = (p: ParamsControles, g: NomeGolpe): number => p[g].custo;
-
 /** Direção da Investida: do bey ao rival, puxada `puxada` para onde o rival estará em `previsao` s (ou antes, se o impulso chega primeiro). */
 export function direcaoInvestida(me: CorpoFoto, riv: CorpoFoto, p: ParamsControles['investida']): V2 {
   const para: V2 = [riv.x - me.x, riv.z - me.z], d = norma(para);

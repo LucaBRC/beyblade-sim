@@ -30,7 +30,7 @@ data ───────┘ (só autoria)          pipeline ──► formatos
 |---|---|---|---|
 | core | `src/core/` | vetor, quatérnio, PRNG, hash, assento e pilha das peças, trigonometria própria (`trig/`) | nada |
 | sim | `src/sim/` | física a 2 kHz; só conhece o `BeySpec` e os contratos (materiais, arena, comandos) | core |
-| content | `src/content/` | valida `data/` e compila para `BeySpec`, materiais, arena e chão; lista os parâmetros (catálogo) | core, os contratos do sim (`bey-spec.ts`, `materiais.ts`, `arena.ts`), zod |
+| content | `src/content/` | valida `data/` e compila para `BeySpec`, materiais, arena e chão; lista os parâmetros (catálogo) | core, os contratos do sim (`bey-spec.ts`, `materiais.ts`, `arena.ts` e `arcade.ts`: tipos de atributos e regras arcade que o `compilar-arcade` e os `atributos-*` produzem), zod |
 | data | `data/` | peças, beys, estádios, física, regras, botões de jogo e tuning, com fonte | `content/autoria.ts`, `content/formatos-gerados.ts` |
 | pipeline | `pipeline/` | malhas do acervo → `data/*.gerado.ts` | core, `content/formatos-gerados.ts`, node |
 | tools | `src/tools/` | bancada, replays, visão, painel F1, catálogo, diagnósticos, página de determinismo, infra de agentes | tudo em `src/` (visão e determinismo rodam no navegador: sem node; a página de determinismo lê `tests/replays/*.json` por `import.meta.glob`) |
@@ -46,7 +46,7 @@ Mudar um contrato é mudar a arquitetura: faça num commit próprio e rode `npm 
 | Guarda | Pega |
 |---|---|
 | `tsc` estrito | tipo errado, import sem `.ts`, forma de ponta sem modelo |
-| `tests/arquitetura/fronteiras` | import que cruza bloco errado, pacote proibido, arquivo com mais de 200 linhas, pasta fora de bloco |
+| `tests/arquitetura/fronteiras` | <!-- claude---(fronteiras-docs) --> import (estático, `import()`/`require`, `import.meta.glob`, `new URL(..., import.meta.url)`, `/// <reference>`) que cruza bloco errado, caminho não literal sem exceção em `fronteiras-excecoes.ts` (com motivo), pacote proibido, arquivo com mais de 200 linhas, pasta fora de bloco |
 | portões analíticos (`tests/sim/`: `fluxo-livre`, `contato`, `giroscopio`, `colisao`, `arena`, `arrasto-ar`) | física que deixou de bater com a fórmula fechada |
 | esquemas zod (`tests/content`) | dado sem fonte, unidade errada, peça que não existe (`arquivo → campo`) |
 | catálogo (`tests/content/catalogo.test.ts`) | `docs/parametros.md` que ficou para trás de `data/`, ou chave de tuning que a compilação resolve e o catálogo não lista |

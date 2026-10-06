@@ -36,15 +36,9 @@ export interface PontaSpec {
    * O centro de pressão fica a e = min(a, k·s/(m·g)) do eixo (s: seno da inclinação). N·m/rad. Bola e afiada: não usam.
    */
   readonly rigidezInclinacao: number;
-  /** ponta que gira solta (ES) num eixo interno */
-  readonly solta: boolean;
-  /**
-   * Ponta solta: atrito e raio do eixo interno. O torque de giro que chega ao corpo é o menor
-   * entre o do chão (atrito·N·raioGiro) e o do eixo (atritoInterno·N·raioInterno).
-   * Ignorados quando solta = false.
-   */
-  readonly atritoInterno: number;
-  readonly raioInterno: number;
+  // claude---(tirar-ponta-solta) a ponta solta (solta, atritoInterno, raioInterno) saiu: o torque de giro é atrito·N·raioGiro
+  /** claude---(tirar-ponta-solta) SÓ DE DESIGN, não é física: bônus de E do v3 da antiga ponta solta (o sim não lê; atributos-v3.ts) */
+  readonly estabilidadeLivre?: number;
   /** claude---(wd-crista) bola: contato exato da esfera com o relevo (tips/bola.ts), em vez do plano sob o centro. Ausente = desligado */
   readonly contatoExato?: boolean;
   /**

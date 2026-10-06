@@ -27,7 +27,9 @@ export function forcasDaRodada(dados: Dados, f: ForcaDoLancamento | undefined, i
   return [lado(0), lado(1)];
 }
 
-/** Os comandos `lancar` do tick 0, na ordem da bancada (lado 0, lado 1): estilo normal, perturbado pelo `prng` e depois escalado pela força. */
+/** Os comandos `lancar` do tick 0, na ordem da bancada (lado 0, lado 1): estilo normal, perturbado pelo `prng` e depois escalado pela força.
+ * claude---(fonte-unica) NÃO é a `comandosDeLancamento` da bancada (src/tools/bancada/duelo.ts: estilos, `perturbar` opcional, PRNG próprio da
+ * semente, sem força). Com forças [1, 1] e `criarPrng(semente)` recém-criado saem os mesmos comandos, bit a bit (comForca(p, 1) devolve p). */
 export function comandosDeLancamento(specs: readonly [BeySpec, BeySpec], omegaLancador: number, forcas: readonly [number, number], prng: Prng): Comando[] {
   return specs.map((spec, lado) => ({
     tick: 0, tipo: 'lancar' as const, corpo: lado,

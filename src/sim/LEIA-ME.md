@@ -32,7 +32,7 @@ contorno × chão (e × parede, no laboratório) e bey × bey resolvidos juntos 
 | chão e estádio | `mesa.ts` (mesa em volta e pós-rodada; claude---(pos-rodada)), `chao.ts` (plano), `chao-grade.ts` (mapa de altura do BB-10), `chao-lab.ts` + `perfil-lab.ts` + `parede-lab.ts` (laboratório analítico), `arena.ts` |
 | contatos | `contato-chao.ts` (ponta, contorno), `ponta-ativa.ts` (troca pelo giro), `contato-roda-chao.ts`, `contato-parede.ts`, `contato-beys.ts`, `contorno.ts`, `normal-contato.ts`, `tips/` |
 | manifold (vários pontos) | `manifold.ts` (config e escolha), `manifold-beys.ts`, `manifold-roda.ts`, `warm-start.ts`, `bloco.ts` |
-| solver | `impulsos.ts` (laço), `preparar.ts` (massas efetivas, alvo), `atrito-bloco.ts`, `contensou.ts`, `restituir.ts`, `ponta-solta.ts` |
+| solver | `impulsos.ts` (laço), `preparar.ts` (massas efetivas, alvo), `atrito-bloco.ts`, `contensou.ts`, `restituir.ts` |
 | contato macio (desligado) | `macio.ts`, `macio-par.ts`, `restituir.ts` |
 | trigonometria sem `Math` | `trig-poli.ts` (a do lab); a do projeto todo está em `src/core/trig/` |
 
@@ -170,7 +170,7 @@ das regras de giro mudou; etapas `contatos`, `dano` e `fim`). Só lê: o estado,
 **Troca de ponta pelo giro** (F:D; a cadeia do X:D no Ultimate Balance): `PontaSpec.troca = { abaixoDe, ponta }` (rad/s; `ponta` pode trocar de novo).
 `pontaAtiva(c)` (`ponta-ativa.ts`) desce a cadeia enquanto |giro| < `abaixoDe` (no limiar exato fica a de cima). Sem estado: o mecanismo
 centrífugo é reversível, então nada entra no `Corpo` nem no `hashMundo`. Quem lê a ponta usa a ativa: `contatoDaPonta` (`contato-chao.ts`) a acha
-uma vez e a passa ao modelo de `tips/` (forma, raio, `raioGiro`, rigidez), ao atrito, ao `raioGiroEfetivo` e ao `tetoGiro`; `materialDaPonta`
+uma vez e a passa ao modelo de `tips/` (forma, raio, `raioGiro`, rigidez), ao atrito (o torque de giro é μ·N·raioGiro; a ponta solta saiu em 06-10-2026, claude---(tirar-ponta-solta)); `materialDaPonta`
 (`fatos-contato.ts`) também. Sem `troca`, devolve `c.spec.ponta` antes de qualquer conta: os replays de hoje não mudam um bit.
 Limites: massa, inércia e `l` são os do bey em toda ponta da cadeia (a F:D publicada fica 1,53 mm mais alta em SF que na borracha:
 21,18 contra 19,65 mm, Beywiki); sem histerese, perto do limiar a ponta pode alternar de um tick para o outro.

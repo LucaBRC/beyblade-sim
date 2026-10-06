@@ -8,7 +8,8 @@ import { perdaPassiva } from '../../../sim/arcade.ts';
 import { giro } from '../../../sim/corpo.ts';
 import { DT, inclinacao } from '../../../sim/mundo.ts';
 import { avancar, criarContexto, novaRodada, type Contexto } from '../../visao/batalha.ts';
-import { resolver, type Dados } from '../../../content/carregar.ts';
+import { type Dados } from '../../../content/carregar.ts';
+import { giroDoLancador } from '../../../content/compilar-lancador.ts';
 import { compilarEstadioLab } from '../../../content/compilar-lab.ts';
 import { compilarMateriais } from '../../../content/compilar-materiais.ts';
 import { criarChaoLab } from '../../../sim/chao-lab.ts';
@@ -26,7 +27,7 @@ export function contextoDoEstadio(dados: Dados, estadio: string): Contexto {
   const lab = compilarEstadioLab(estadio === 'lab-padrao' ? variante(base, valoresDaUrl('')) : base, dados.tuning);
   return {
     dados, chao: criarChaoLab(lab.parametros), materiais: compilarMateriais(dados), arena: lab.arena,
-    omegaLancador: dados.fisica ? resolver(dados.fisica.lancadorRpm, 'fisica.lancadorRpm', dados.tuning) : 500,
+    omegaLancador: giroDoLancador(dados) /* claude---(fonte-unica) */,
   };
 }
 

@@ -104,7 +104,7 @@ export function preparar(k: ContatoImpulso, dt: number): Preparado {
     const w = b ? sub(omega(a), omega(b)) : omega(a);
     const f = fatoresContensou(k.contensou.pressao, Math.sqrt(tx * tx + ty * ty + tz * tz), Math.abs(dot(w, n)) * k.contensou.raio);
     fator = k.tracao === undefined ? f.forca : f.forca * k.tracao; // claude---(arcade-feel) tração da ponta (só a batalha)
-    raioGiro = Math.min(k.contensou.raio * f.giro, k.contensou.tetoGiro);
+    raioGiro = k.contensou.raio * f.giro; // claude---(tirar-ponta-solta) sem teto do eixo
   }
   // claude---(f2b-ligar) ponto macio penetrando: a mola dá o alvo (sem quique nem Baumgarte). Especulativo, rígido com
   // alvo s/h (spec F2b §5.2, como o Box2D); no par com algum ponto macio, nenhum ponto quica no especulativo (senão o

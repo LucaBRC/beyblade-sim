@@ -11,8 +11,7 @@ export function folhasDoContato(base: string, t: ContatoDaPonta, add: AdicionarF
   add(`${base}.raio`, t.raio, 'raio');
   add(`${base}.atrito`, t.atrito, 'atrito');
   add(`${base}.raioGiro`, t.raioGiro, 'raioGiro');
-  if (t.atritoInterno) add(`${base}.atritoInterno`, t.atritoInterno, 'atritoInterno');
-  if (t.raioInterno) add(`${base}.raioInterno`, t.raioInterno, 'raioInterno');
+  if (t.estabilidadeLivre) add(`${base}.estabilidadeLivre`, t.estabilidadeLivre, 'estabilidadeLivre'); // claude---(tirar-ponta-solta)
   if (t.troca) {
     add(`${base}.troca.abaixoDe`, t.troca.abaixoDe, 'abaixoDe', 'rad/s');
     folhasDoContato(`${base}.troca.ponta`, t.troca.ponta, add);

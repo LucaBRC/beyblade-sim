@@ -93,4 +93,4 @@ export const CENAS: readonly Cena[] = [
   choque('choque-borracha', 'choque forte com borracha (L-Drago × Pegasus)', BM, 3),
   niveis, parede,
 ];
-export { DT as DT_DEMO, em, cada5ms, suave, RODA, MM };
+export { em, cada5ms, suave, RODA, MM };

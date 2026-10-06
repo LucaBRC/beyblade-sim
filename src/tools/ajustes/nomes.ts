@@ -8,8 +8,8 @@ import { SEM_DESCRICAO, TEXTOS } from '../painel-arcade/textos.ts';
 export type NomesDoJogo = (tipo: 'bey' | 'ponta' | 'lab' | 'peca', id: string) => string | undefined;
 
 const SEGMENTOS: Readonly<Record<string, string>> = {
-  alturaDaRoda: 'altura da roda', modos: 'modo', ub: 'UB', frameLivre: 'frame livre', raioGiro: 'raio de giro',
-  atritoInterno: 'atrito do eixo', raioInterno: 'raio do eixo', fundo4d: 'fundo 4D', contornoAcimaDe: 'contorno acima de',
+  alturaDaRoda: 'altura da roda', modos: 'modo', ub: 'UB', frameLivre: 'frame livre', raioGiro: 'raio de giro', estabilidadeLivre: 'bônus de estabilidade (design)',
+  fundo4d: 'fundo 4D', contornoAcimaDe: 'contorno acima de',
   abaixoDe: 'abaixo de', variantes: 'variante', s2d: 'S²D', s: 'S', massaReferencia: 'massa de referência',
   raioBorracha: 'raio da borracha', vReferencia: 'velocidade de referência', E: 'módulo de Young (E)', nu: 'Poisson (ν)',
   restituicao: 'restituição', flancoDentro: 'flanco de dentro', flancoFora: 'flanco de fora', margemFora: 'margem de fora',
@@ -25,8 +25,7 @@ const DESCRICOES: Readonly<Record<string, string>> = {
   atrito: 'Coeficiente de atrito do contato (sem unidade). Mais alto: agarra mais, anda mais e gasta mais giro.',
   raio: 'Raio onde a peça toca: na ponta, a largura do contato com o chão. Mais larga anda mais e gasta mais giro.',
   raioGiro: 'Botão de jogo (fonte design) que mora na ponta: o braço do atrito que come o giro. Menor = a ponta gasta menos giro. É física: muda os replays e a física pura não o desliga.',
-  atritoInterno: 'Atrito do eixo livre da ponta (a ES gira solta dentro do corpo).',
-  raioInterno: 'Raio do eixo livre da ponta.',
+  estabilidadeLivre: 'Só de design, não é física: bônus de estabilidade (E) do v3 da antiga ponta solta (ES, EDS, EWD, BD).',
   massa: 'Massa medida da peça (publicada). Medida única: fica só para leitura.',
   altura: 'Altura medida ou, na crista e na parede, a altura do ressalto.',
   alturaDaRoda: 'Altura da roda acima do chão: decide quem bate por cima e quem bate por baixo.',

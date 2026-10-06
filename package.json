@@ -59,6 +59,7 @@
     "diag:triangulo": "node src/tools/diag/triangulo/medir.ts",
     "diag:teto-primeiro": "node src/tools/diag/teto-primeiro/medir.ts",
     "diag:arcade-batalha": "node src/tools/diag/arcade-batalha/medir.ts",
+    "diag:g4-defesa": "node src/tools/diag/g4-defesa/medir.ts",
     "diag:confrontos": "node src/tools/diag/confrontos/confrontos.ts",
     "diag:batalha-ativa": "node src/tools/diag/batalha-ativa-medida.ts"
   },
