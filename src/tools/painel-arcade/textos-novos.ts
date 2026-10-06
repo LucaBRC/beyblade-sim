@@ -74,6 +74,8 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
     descricao: 'Liga os 13 efeitos do jogo do 3DS por cima do look de impacto: faíscas nos choques, onda de choque no forte e no ring out, vento do giro, rastro da corrida e aura em rajada. 0 = como antes; 1 = ligado, a partir da próxima rodada.' },
   'arcade.ds3.sons': { nome: 'Sons do 3DS', // claude---(leva-efeitos-sons)
     descricao: 'Troca os sons da batalha pelos do jogo do 3DS (batidas, parede, lançamento, parou, ring out, torcida). 0 = os sons de hoje; 1 = os do 3DS, a partir da próxima rodada. Precisa de npm run sfx para gerar os arquivos.' },
+  'arcade.selecao.paleta': { nome: 'Cores da seleção no layout C', // claude---(selecao-c)
+    descricao: 'As cores da tela de seleção nova: 1 = neon ciano (a de hoje); 2 = brasa; 3 = galáxia. Só vale com a Seleção no layout C ligada.' },
   'controles.cpu.nivel': { nome: 'Nível da CPU',
     descricao: '0 = a CPU de hoje; 1 = fácil; 2 = média; 3 = difícil (erra menos, reage mais rápido e escolhe a força do lançamento melhor). Só vale com a CPU usando golpes ligada.' },
 };

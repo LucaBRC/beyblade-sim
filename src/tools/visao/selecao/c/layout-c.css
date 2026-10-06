@@ -1,0 +1,77 @@
+/* claude---(selecao-c) layout C: topo, painéis 1P e 2P (bey inteiro em 3D) e o medalhão do estádio. Cores só por var(--sel-*) (tokens-c.css). */
+.sel-c .sc-topo { position:absolute; left:0; top:0; width:1600px; height:56px; display:flex; align-items:center; justify-content:center; }
+.sel-c .sc-topo h1 { margin:0; font:700 34px/1 Impact,Bahnschrift,sans-serif; letter-spacing:4px; font-style:italic; color:transparent;
+  background:linear-gradient(180deg,var(--sel-titulo-a) 0%,var(--sel-titulo-b) 55%,var(--sel-titulo-c) 100%); -webkit-background-clip:text; background-clip:text;
+  filter:drop-shadow(0 3px 0 var(--sel-titulo-sombra)); }
+.sel-c .sc-topo .sub { position:absolute; left:28px; top:20px; font:600 13px Bahnschrift; letter-spacing:3px; color:var(--sel-mudo); }
+.sel-c .sc-topo .teclas { position:absolute; right:28px; top:10px; font:600 11.5px Bahnschrift; color:var(--sel-mudo); text-align:right; line-height:1.55; }
+/* painéis */
+.sel-c .sc-jog { position:absolute; top:60px; width:560px; height:282px; padding:14px 18px; display:flex; gap:16px; overflow:hidden; }
+.sel-c .sc-j1 { left:0; border-right:3px solid var(--sel-1p); clip-path:polygon(0 0,100% 0,100% 95%,92% 100%,0 100%);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--sel-1p) 35%,transparent),color-mix(in srgb,var(--sel-1p) 6%,transparent) 55%,var(--sel-sombra-painel)); }
+.sel-c .sc-j2 { right:0; flex-direction:row-reverse; border-left:3px solid var(--sel-2p); clip-path:polygon(0 0,100% 0,100% 100%,8% 100%,0 95%);
+  background:linear-gradient(200deg,color-mix(in srgb,var(--sel-2p) 35%,transparent),color-mix(in srgb,var(--sel-2p) 6%,transparent) 55%,var(--sel-sombra-painel)); }
+.sel-c .sc-rt { width:176px; flex:none; display:flex; flex-direction:column; align-items:center; }
+/* o bey inteiro, sem máscara nem recorte: o canvas é quadrado e o Giro3D enquadra pela esfera do modelo */
+.sel-c .sc-foto { position:relative; width:176px; height:176px; }
+.sel-c .sc-foto canvas, .sel-c .sc-foto img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.sel-c .sc-jog.sem3d canvas, .sel-c .sc-jog:not(.sem3d) .sc-sem3d { display:none; }
+.sel-c .sc-massa { width:100%; display:flex; flex-direction:column; align-items:center; font-family:Bahnschrift; }
+.sel-c .sc-massa b { font-size:30px; } .sel-c .sc-massa b small { font-size:14px; color:var(--sel-mudo); }
+.sel-c .sc-massa i { font-style:normal; font-size:10.5px; color:var(--sel-mudo); text-align:center; line-height:1.25; }
+.sel-c .sc-tx { flex:1; min-width:0; }
+.sel-c .sc-tag { font:800 22px/1 Impact,Bahnschrift; font-style:italic; letter-spacing:2px; }
+.sel-c .sc-j1 .sc-tag { color:var(--sel-1p); } .sel-c .sc-j2 .sc-tag { color:var(--sel-2p); text-align:right; }
+.sel-c .sc-tag small { font:600 12px Bahnschrift; letter-spacing:2px; color:var(--sel-mudo); font-style:normal; margin:0 8px; }
+.sel-c .sc-nome { font:700 28px/1.05 Bahnschrift; letter-spacing:.5px; margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sel-c .sc-nome span { font-size:16px; color:var(--sel-mudo); font-weight:600; letter-spacing:2px; margin-left:8px; }
+.sel-c .sc-j2 .sc-nome, .sel-c .sc-j2 .chips { text-align:right; justify-content:flex-end; }
+.sel-c .sc-tx .chips { margin:4px 0; }
+/* ATK / DEF / STA numa linha cada: rótulo, trilho, número e − + (o htmlAtributos da tela de antes, só re-encaixado) */
+.sel-c .sc-tx .atributos { display:block; margin:0; }
+.sel-c .sc-tx .atr { display:grid; grid-template-columns:34px 1fr 42px auto; gap:8px; align-items:center; height:22px; row-gap:0; }
+.sel-c .sc-tx .atr > * { grid-row:1; }
+.sel-c .sc-tx .atr span { grid-column:1; font:700 11px Bahnschrift; letter-spacing:1.5px; color:var(--sel-mudo); }
+.sel-c .sc-tx .atr .trilho { grid-column:2; height:7px; background:rgba(255,255,255,.08); }
+.sel-c .sc-tx .atr b { grid-column:3; font:700 15px Bahnschrift; letter-spacing:0; }
+.sel-c .sc-tx .atr .ajuste { grid-column:4; margin:0; gap:3px; }
+.sel-c .sc-tx .atr .ajuste button { font-size:13px; width:22px; min-width:0; height:20px; padding:0; }
+.sel-c .sc-tx .atr .ajuste .padrao { width:auto; padding:0 4px; margin-left:0; }
+.sel-c .sc-pc { display:grid; grid-template-columns:1fr 1fr; gap:1px 14px; margin-top:6px; font:12px Bahnschrift; color:var(--sel-texto-3); }
+.sel-c .sc-pc div { display:flex; gap:6px; padding:2px 0; border-bottom:1px solid rgba(255,255,255,.07); white-space:nowrap; overflow:hidden; }
+.sel-c .sc-pc span:first-child { color:var(--sel-mudo); font-size:10px; letter-spacing:1.2px; width:44px; flex:none; padding-top:1px; text-transform:uppercase; }
+.sel-c .sc-pc span:last-child { overflow:hidden; text-overflow:ellipsis; }
+.sel-c .sc-modos { display:flex; gap:4px; margin-top:6px; }
+.sel-c .sc-modos div { flex:1; font:600 11.5px Bahnschrift; padding:5px 2px; text-align:center; border-radius:3px; cursor:pointer;
+  background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); }
+.sel-c .sc-j1 .sc-modos div.on { background:var(--sel-1p); color:var(--sel-sobre-1p); border-color:var(--sel-texto);
+  box-shadow:0 0 10px color-mix(in srgb,var(--sel-1p) 70%,transparent); }
+.sel-c .sc-j2 .sc-modos div.on { background:var(--sel-2p); color:var(--sel-sobre-2p); border-color:var(--sel-texto);
+  box-shadow:0 0 10px color-mix(in srgb,var(--sel-2p) 70%,transparent); }
+/* medalhão do estádio, entre o 1P e o 2P */
+.sel-c .sc-med { position:absolute; left:574px; top:60px; width:452px; height:282px; display:flex; flex-direction:column; align-items:center; padding-top:10px;
+  background:radial-gradient(ellipse 200px 120px at 50% 52%,color-mix(in srgb,var(--sel-destaque) 12%,transparent),transparent 70%); }
+.sel-c .sc-med .vs { position:absolute; left:50%; top:6px; transform:translateX(-50%); font:900 80px/1 Impact; font-style:italic; letter-spacing:4px;
+  color:color-mix(in srgb,var(--sel-texto) 7%,transparent); }
+.sel-c .sc-med .rot { font:700 12px Bahnschrift; letter-spacing:3px; color:var(--sel-mudo); position:relative; }
+.sel-c .sc-med .arena-c { display:flex; align-items:center; gap:16px; margin-top:10px; position:relative; }
+.sel-c .sc-med .arena-r .sc-arena { width:230px; height:138px; }
+.sel-c .sc-med .seta { width:44px; height:44px; border-radius:50%; border:2px solid var(--sel-borda-busca); background:rgba(255,255,255,.05); display:flex;
+  align-items:center; justify-content:center; font-size:18px; color:var(--sel-texto-2); cursor:pointer; }
+.sel-c .sc-med .seta:hover { border-color:var(--sel-destaque); }
+.sel-c .sc-med .nm { font:700 30px Bahnschrift; margin-top:8px; position:relative; color:var(--sel-texto); }
+.sel-c .sc-med .sb { font:600 12px Bahnschrift; letter-spacing:2px; color:var(--sel-destaque); position:relative; }
+.sel-c .sc-med .ver { margin-top:9px; position:relative; font:700 13px Bahnschrift; letter-spacing:2px; color:var(--sel-destaque); padding:7px 20px; cursor:pointer;
+  border:1px solid var(--sel-destaque); border-radius:20px; background:color-mix(in srgb,var(--sel-destaque) 8%,transparent); }
+/* o ícone de estádio (medalhão, lista e prévia): redondo, hexágono ou octógono; --c vem da categoria (cat-*) */
+.sel-c .sc-arena { display:block; width:64px; height:38px; border-radius:50%; flex:none; --c:var(--sel-cat-outros);
+  background:radial-gradient(ellipse,var(--sel-arena-a) 0 30%,var(--sel-arena-b) 31% 60%,var(--c) 61% 66%,transparent 67%); }
+.sel-c .sc-arena.hex, .sel-c .sc-arena.oct { border-radius:0;
+  background:radial-gradient(ellipse,var(--sel-arena-miolo) 0 22%,var(--sel-arena-hex) 23% 82%,var(--c) 83%); }
+.sel-c .sc-arena.hex { clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%); }
+.sel-c .sc-arena.oct { clip-path:polygon(30% 2%,70% 2%,98% 30%,98% 70%,70% 98%,30% 98%,2% 70%,2% 30%); }
+.sel-c .sc-arena.big:not(.hex):not(.oct) { background:radial-gradient(ellipse,var(--sel-arena-miolo) 0 22%,var(--sel-arena-c) 23% 52%,var(--sel-1p) 53% 57%,
+  var(--sel-arena-c) 58% 64%,var(--c) 65% 70%,transparent 71%); }
+.sel-c .cat-todos { --c:var(--sel-cat-todos); } .sel-c .cat-oficial { --c:var(--sel-cat-oficial); } .sel-c .cat-dump { --c:var(--sel-cat-dump); }
+.sel-c .cat-ds { --c:var(--sel-cat-ds); } .sel-c .cat-acervo { --c:var(--sel-cat-acervo); } .sel-c .cat-lab { --c:var(--sel-cat-lab); }
+.sel-c .cat-outros { --c:var(--sel-cat-outros); }

@@ -13,23 +13,22 @@ import { PainelGolpes } from './golpes-em-teste.ts'; // claude---(golpes-no-jogo
 import type { GolpesLigados } from '../controles/controlador.ts';
 import type { AcaoAtributo, Atributo } from './selecao/ajuste.ts'; // claude---(painel-j)
 import { Historico } from './selecao/historico.ts';
-import { TelaSelecao } from './selecao/tela.ts';
+import { criarTelaSelecao, paletaDaSelecao } from './selecao/criar-tela.ts'; // claude---(selecao-c)
+import type { TelaDeSelecao } from './selecao/criar-tela.ts';
 import { Transicao } from './selecao/transicao.ts';
 import { PonteOficina } from './oficina/ponte.ts'; // claude---(oficina-tela)
 import type { LigacaoInterface } from './interface-batalha-tipos.ts'; // claude---(a1-colunas)
 
 export type { LigacaoInterface };
-
 // claude---(batalha-serie-relogio)
 const FIM: Readonly<Record<string, string>> = { 'ring-out': 'ring out', 'sleep-out': 'sleep out', empate: 'empate', tempo: 'relógio' };
-
 export class InterfaceBatalha {
   private readonly l: LigacaoInterface;
   private readonly busca: URLSearchParams;
   private readonly hud: HudNovo;
   private readonly transicao = new Transicao();
   private readonly historico = new Historico();
-  private tela: TelaSelecao | null = null;
+  private tela: TelaDeSelecao | null = null; // claude---(selecao-c)
   private rodada: Rodada | null = null;
   private registrada: Rodada | null = null;
   private parDaRodada = '';
@@ -75,7 +74,7 @@ export class InterfaceBatalha {
   get bloqueia(): boolean { return (this.tela?.aberta ?? false) || this.transicao.ativa || this.oficina.aberta; } // claude---(oficina-tela) a Oficina também
   /** claude---(oficina-tela) a Oficina vale: o toggle (F1/J) ou ?oficina=1 explícito (como o ?cpu=) */
   private oficinaLigada(): boolean { return this.busca.has('oficina') || (this.l.oficinaLigada?.() ?? false); }
-
+  private selecaoC(): number { return paletaDaSelecao((k) => this.l.valorDe?.(k), this.busca); } // claude---(selecao-c) 0 = a seleção de antes
   /** Depois da primeira rodada: abre a seleção se a URL não trouxe o par (nunca no replay). */
   iniciar(): void {
     if (this.l.replay()) return;
@@ -129,18 +128,19 @@ export class InterfaceBatalha {
   private abrir(comparar = false): void {
     // claude---(oficina-tela) os combos salvos antes da 1ª seleção
     if (this.oficinaLigada() && !this.oficina.preparada) { void this.oficina.preparar().then(() => this.abrir(comparar)); return; }
-    const chave = `${this.oficinaLigada()}|${this.oficina.versao}|${JSON.stringify(this.l.dados.tuning)}` /* claude---(atributos-v3) */;
+    const chave = `${this.oficinaLigada()}|${this.selecaoC()}|${this.oficina.versao}|${JSON.stringify(this.l.dados.tuning)}` /* claude---(atributos-v3) */;
     if (chave !== this.chaveTela) { this.tela?.raiz.remove(); this.tela = null; this.chaveTela = chave; } // claude---(oficina-tela)
     this.tela ??= this.criarTela();
     document.body.append(this.tela.raiz);
     this.tela.abrir(this.par(), this.l.estadioAtual(), comparar); // lê `indices`: a janela J pode ter trocado o par
   }
 
-  private criarTela(): TelaSelecao {
+  private criarTela(): TelaDeSelecao {
     const estadios = ['bb10'];
     const labs = idsDosEstadios(this.l.dados); // claude---(integra-assets) laboratórios e estádios do acervo
     for (let e = proximoEstadio('bb10', labs); e !== 'bb10'; e = proximoEstadio(e, labs)) estadios.push(e);
-    return new TelaSelecao({ dados: this.l.dados, ids: this.oficina.idsDaSelecao(), estadios, // claude---(oficina-tela) os combos só com a Oficina ligada
+    // claude---(oficina-tela) os combos só com a Oficina ligada
+    return criarTelaSelecao(this.selecaoC(), { dados: this.l.dados, ids: this.oficina.idsDaSelecao(), estadios,
       ...(this.oficinaLigada() ? { abrirOficina: () => this.abrirOficina() } : {}), modos: this.l.modos, historico: this.historico,
       // claude---(painel-j)
       ...(

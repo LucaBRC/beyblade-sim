@@ -39,7 +39,8 @@ export function retratoGerado(f: Ficha): string {
 }
 
 /** claude---(oficina-tela) as fotos já tiradas valem para a próxima seleção (ela se refaz quando os combos mudam): sem refotografar os 46 */
-const FOTOS = new Map<string, string>();
+// claude---(selecao-c) uma por `folga` (o layout C enquadra com mais margem que a seleção de antes)
+const CACHES = new Map<number, Map<string, string>>();
 
 export class Retratos {
   private readonly urls = new Map<string, string>();
@@ -49,10 +50,14 @@ export class Retratos {
   aoMudar: (id: string) => void = () => {};
 
   private readonly fichas: ReadonlyMap<string, Ficha>;
-  constructor(fichas: ReadonlyMap<string, Ficha>) {
+  private readonly fotos: Map<string, string>; // claude---(selecao-c)
+  private readonly folga: number | undefined; // claude---(selecao-c) undefined = o enquadramento de sempre (fotos-beys.ts)
+  constructor(fichas: ReadonlyMap<string, Ficha>, folga?: number) {
     this.fichas = fichas;
+    this.folga = folga;
+    this.fotos = CACHES.get(folga ?? 0) ?? new Map(); CACHES.set(folga ?? 0, this.fotos); // claude---(selecao-c)
     // claude---(oficina-tela) FOTOS
-    for (const [id, f] of fichas) { const foto = FOTOS.get(id); this.urls.set(id, foto ?? retratoGerado(f)); if (foto) this.comFoto.add(id); }
+    for (const [id, f] of fichas) { const foto = this.fotos.get(id); this.urls.set(id, foto ?? retratoGerado(f)); if (foto) this.comFoto.add(id); }
   }
 
   url(id: string): string { return this.urls.get(id) ?? ''; }
@@ -63,12 +68,12 @@ export class Retratos {
     if (this.pedido) return;
     this.pedido = true;
     // claude---(oficina-tela) o combo sai das peças (Modelos.montarCombo); claude---(consertos-pequenos) a ordem vem de filaDeRetratos
-    void fotografarBeys(filaDeRetratos(this.fichas.keys(), FOTOS), (id, url) => {
+    void fotografarBeys(filaDeRetratos(this.fichas.keys(), this.fotos), (id, url) => {
       if (!url) return;
-      if (!id.startsWith('combo-')) FOTOS.set(id, url); // combo salvo de novo troca as peças: sem guardar
+      if (!id.startsWith('combo-')) this.fotos.set(id, url); // combo salvo de novo troca as peças: sem guardar
       this.urls.set(id, url);
       this.comFoto.add(id);
       this.aoMudar(id);
-    }, 256).catch((e: unknown) => console.warn('fotos da seleção:', e));
+    }, 256, this.folga).catch((e: unknown) => console.warn('fotos da seleção:', e));
   }
 }

@@ -1,0 +1,46 @@
+/* claude---(selecao-c) layout C: rodapé (revanche, última partida, OFICINA e JOGAR), janela dos estádios e a comparação Tab sobre a grade. */
+.sel-c .comp { left:24px; top:394px; width:1552px; height:408px; }
+.sel-c .sc-rod { position:absolute; left:0; top:816px; width:1600px; height:84px; padding:0 28px; display:flex; align-items:center; gap:16px; z-index:40;
+  background:linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,.2)); border-top:1px solid var(--sel-rodape-borda); }
+.sel-c .sc-rod .botoes { display:flex; flex-direction:column; gap:6px; width:340px; }
+.sel-c .sc-rod .linha { display:flex; gap:6px; }
+.sel-c .sc-rod .bt { flex:1; font:600 12.5px "Segoe UI"; padding:6px 10px; border:1px solid var(--sel-borda); border-radius:4px; background:rgba(255,255,255,.03);
+  text-align:center; color:var(--sel-texto-2); white-space:nowrap; cursor:pointer; }
+.sel-c .sc-rod .bt:hover { border-color:var(--sel-borda-busca); } .sel-c .sc-rod .bt.off { opacity:.35; cursor:default; }
+.sel-c .sc-rod .ultima { font:600 11.5px Bahnschrift; color:var(--sel-mudo); letter-spacing:.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sel-c .sc-rod .ultima b { color:var(--sel-texto-2); font-weight:600; }
+.sel-c .sc-rod .esp { flex:1; }
+.sel-c .sc-rod .oficina { width:240px; padding:10px 20px; font:800 22px/1 Bahnschrift; letter-spacing:2px; color:var(--sel-destaque); text-align:center; cursor:pointer;
+  white-space:nowrap; border:2px solid var(--sel-destaque); border-radius:5px; background:color-mix(in srgb,var(--sel-destaque) 10%,transparent);
+  box-shadow:0 0 16px color-mix(in srgb,var(--sel-destaque) 25%,transparent); }
+.sel-c .sc-rod .oficina small { display:block; font:600 11px Bahnschrift; letter-spacing:1.5px; color:var(--sel-destaque); margin-top:3px; }
+.sel-c .sc-rod .oficina.off { opacity:.4; cursor:default; box-shadow:none; }
+.sel-c .sc-rod .jogar { width:340px; padding:10px 24px; font:800 38px/1 Impact,Bahnschrift; font-style:italic; letter-spacing:3px; color:var(--sel-destaque-texto);
+  text-align:center; cursor:pointer; transform:skewX(-14deg); background:linear-gradient(180deg,var(--sel-destaque-claro),var(--sel-destaque-fim));
+  box-shadow:0 0 0 3px var(--sel-escuro),0 0 0 5px var(--sel-destaque),0 0 30px color-mix(in srgb,var(--sel-destaque) 55%,transparent); }
+.sel-c .sc-rod .jogar small { display:block; font:600 11px Bahnschrift; letter-spacing:1.5px; font-style:normal; margin-top:3px; color:var(--sel-destaque-sub); }
+/* janela "ver os N estádios" */
+.sel-c .sc-janela { display:none; }
+.sel-c .sc-janela.on { display:block; }
+.sel-c .sc-janela .veu { position:absolute; left:0; top:0; width:1600px; height:816px; background:var(--sel-veu); z-index:45; }
+.sel-c .sc-janela .pop { position:absolute; left:330px; top:150px; width:940px; height:560px; z-index:50; display:grid; grid-template-columns:190px 1fr 300px; overflow:hidden;
+  border:2px solid var(--sel-destaque); border-radius:8px; background:linear-gradient(180deg,var(--sel-popup-topo),var(--sel-fundo-topo));
+  box-shadow:0 0 60px var(--sel-arena-sombra); }
+.sel-c .pop .cl { padding:16px 12px; border-right:1px solid var(--sel-painel-borda); background:var(--sel-sombra-painel); }
+.sel-c .pop .cl h3 { margin:0 0 10px; font:700 12px Bahnschrift; letter-spacing:3px; color:var(--sel-texto-3); }
+.sel-c .pop .cl div.c { display:flex; justify-content:space-between; padding:9px 10px; margin-bottom:4px; border-radius:4px; cursor:pointer; text-transform:uppercase;
+  font:700 13px Bahnschrift; letter-spacing:1px; color:var(--sel-texto-3); border-left:4px solid var(--c); }
+.sel-c .pop .cl div.c.on { background:var(--sel-texto); color:var(--sel-escuro); } .sel-c .pop .cl div.c small { font:600 12px Bahnschrift; opacity:.7; }
+.sel-c .pop .lista { padding:12px; overflow-y:scroll; scrollbar-width:thin; scrollbar-color:var(--sel-borda-busca) rgba(255,255,255,.06); }
+.sel-c .pop .li { display:flex; align-items:center; gap:12px; height:48px; padding:0 12px; margin-bottom:4px; border-radius:5px; cursor:pointer;
+  background:var(--sel-painel); border:2px solid var(--sel-painel-borda); font:700 15px Bahnschrift; color:var(--sel-texto-3); }
+.sel-c .pop .li .sc-arena { width:50px; height:30px; }
+.sel-c .pop .li small { margin-left:auto; font:700 10.5px Bahnschrift; letter-spacing:1.5px; text-transform:uppercase; color:var(--c); }
+.sel-c .pop .li.on { border-color:var(--sel-destaque); color:var(--sel-texto); box-shadow:0 0 14px color-mix(in srgb,var(--sel-destaque) 40%,transparent); }
+.sel-c .pop .det { padding:20px; border-left:1px solid var(--sel-painel-borda); background:var(--sel-sombra-painel); text-align:center; display:flex; flex-direction:column;
+  align-items:center; }
+.sel-c .pop .det .sc-arena { width:230px; height:138px; margin:20px 0 14px; }
+.sel-c .pop .det b { font:700 26px Bahnschrift; }
+.sel-c .pop .det p { font:13px/1.5 Bahnschrift; color:var(--sel-mudo); margin:8px 0 14px; }
+.sel-c .pop .det .usar { font:800 18px Impact; font-style:italic; letter-spacing:2px; padding:10px 26px; transform:skewX(-10deg); cursor:pointer;
+  background:var(--sel-destaque); color:var(--sel-destaque-texto); }
