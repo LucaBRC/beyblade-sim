@@ -17,6 +17,7 @@ import type { Replay } from '../replay.ts';
 import { CADA_CONTATO, avancar } from './batalha.ts';
 import type { Choque, Contexto, Rodada } from './batalha.ts';
 import { malhaEstadio } from './cena.ts';
+import { coresDoEstadio } from './cores-estadio.ts'; // claude---(estadios-cor)
 import type { EstadioVisao } from './estadio-visao.ts';
 import { malhaParede, malhaPiso } from './lab/malha-lab.ts';
 import { MAX_TICKS_POR_QUADRO } from './vfx/ciclo.ts';
@@ -150,6 +151,9 @@ export function estadioDoReplay(s: SessaoReplay): EstadioVisao {
   if (r.lab) {
     const chao = ctx.chao as ChaoLab, parede = malhaParede(chao);
     malhas = [malhaPiso(chao, ctx.arena.raioFora + 0.03), ...(parede ? [parede] : [])];
-  } else malhas = [malhaEstadio(compilarEstadio(r.estadio, dadosDoReplay(r, s.dados)))]; // claude---(soleira-ajuste)
+  } else { // claude---(soleira-ajuste) claude---(estadios-cor) a paleta de cada estádio, como na visão ao vivo
+    const g = compilarEstadio(r.estadio, dadosDoReplay(r, s.dados));
+    malhas = [malhaEstadio(g, 2, false, coresDoEstadio(r.estadio, g))];
+  }
   return { ctx, malhas, raio: ctx.arena.raioFora, rotulo: `replay ${s.nome}` };
 }

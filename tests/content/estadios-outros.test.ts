@@ -114,7 +114,7 @@ describe('estádios do DS, do Thingiverse e do Tinkercad', () => {
       }
       expect(p.fonte.length).toBeGreaterThan(20);
     }
-    expect(Object.keys(PALETAS_ESTADIO).sort()).toEqual([...IDS].sort());
+    for (const id of IDS) expect(Object.keys(PALETAS_ESTADIO), id).toContain(id); // claude---(estadios-cor) agora todos têm; ver estadios-cor.test.ts
   });
 
   it('a visão pinta a malha por zona (centro no piso, topo da parede na cor do topo) e o degradê por altura segue valendo sem paleta', () => {
@@ -127,7 +127,7 @@ describe('estádios do DS, do Thingiverse e do Tinkercad', () => {
     let topo = 0;
     for (let k = 0; k < cor.count; k++) if (Math.abs(cor.getX(k) - rgb(PALETAS_ESTADIO['ds-ice']!.topo).r) < 1e-6) topo++;
     expect(topo).toBeGreaterThan(20); // o topo dos 3 arcos de parede
-    expect(coresDoEstadio('bb10', compilarEstadio('bb10', dados))).toBeUndefined();
+    expect(coresDoEstadio('sem-paleta', compilarEstadio('bb10', dados))).toBeUndefined(); // claude---(estadios-cor) o bb10 agora tem paleta
     const antes = malhaEstadio(compilarEstadio('bb10', dados), 2).geometry.getAttribute('color');
     expect(antes.getX(0)).toBeCloseTo(0.25, 6); // piso do degradê: t = 0
   });
