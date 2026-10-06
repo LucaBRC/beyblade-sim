@@ -114,6 +114,7 @@ export class MotorSfx {
     this.ganhoMestre.gain.setTargetAtTime(efetivo, agora, 0.05);
   }
 
+  tem(nome: string): boolean { return !!this.manifesto?.[nome]; } // claude---(leva-efeitos-sons) o conjunto do 3DS só entra se o manifesto o trouxe
   tocar(nome: string, params: { volume: number; taxa: number }): void {
     if (!this.contexto || !this.ganhoMestre || this.vozesAtivas.size >= MAX_VOZES) return;
     const buffer = this.decodificados.get(nome);

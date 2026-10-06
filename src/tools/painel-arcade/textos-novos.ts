@@ -57,6 +57,10 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
     descricao: 'A força do puxão do jogador, de 0,6 (fraco: giro e saída menores) a 1,2 (forte). 1 = o lançamento de hoje. A CPU não usa este ajuste: ela escolhe pelo tipo do bey e pelo nível. Só vale com a Força do lançamento ligada.' },
   'arcade.partida.folgaGiro': { nome: 'Diferença mínima para ganhar no relógio',
     descricao: 'No fim do relógio, vence a maior barra de giro só se passar da outra por esta fração do giro do começo (0,03 = 3 pontos de 100). Abaixo disso é empate e a rodada se repete. Só vale com o Relógio da rodada ligado.' },
+  'arcade.ds3.efeitos': { nome: 'Efeitos do 3DS', // claude---(leva-efeitos-sons)
+    descricao: 'Liga os 13 efeitos do jogo do 3DS por cima do look de impacto: faíscas nos choques, onda de choque no forte e no ring out, vento do giro, rastro da corrida e aura em rajada. 0 = como antes; 1 = ligado, a partir da próxima rodada.' },
+  'arcade.ds3.sons': { nome: 'Sons do 3DS', // claude---(leva-efeitos-sons)
+    descricao: 'Troca os sons da batalha pelos do jogo do 3DS (batidas, parede, lançamento, parou, ring out, torcida). 0 = os sons de hoje; 1 = os do 3DS, a partir da próxima rodada. Precisa de npm run sfx para gerar os arquivos.' },
   'controles.cpu.nivel': { nome: 'Nível da CPU',
     descricao: '0 = a CPU de hoje; 1 = fácil; 2 = média; 3 = difícil (erra menos, reage mais rápido e escolhe a força do lançamento melhor). Só vale com a CPU usando golpes ligada.' },
 };

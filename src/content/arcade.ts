@@ -54,6 +54,8 @@ export interface Arcade {
   readonly triangulo?: { readonly ligado: Faixa; readonly ganho: Faixa; readonly vReferencia: Faixa; readonly pressao?: Faixa; readonly janela?: Faixa; readonly desgaste?: Faixa }; // claude---(triangulo-tipos-2) pressão (ganho), janela (s) e desgaste (fração do dano), 0 = desligado
   /** claude---(oficina-tela) a Oficina de combos na seleção: toggle 0/1 (só a tela lê; nada da física) */
   readonly oficina?: { readonly ligado: Faixa };
+  /** claude---(leva-efeitos-sons) os efeitos e os sons do 3DS: toggles 0/1 (só a tela e o som leem; nada da física) */
+  readonly ds3?: { readonly efeitos: Faixa; readonly sons: Faixa };
   /** claude---(batalha-serie-relogio) a partida ao vivo: série (toggle 0/1), tempo da rodada (s; 0 = sem relógio) e folga do desempate (fração da barra de giro) */
   readonly partida?: { readonly serie: Faixa; readonly relogioS: Faixa; readonly folgaGiro: Faixa };
   /** atributos ATK/DEF/STA das peças (src/content/atributos-arcade.ts) */
@@ -85,6 +87,7 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   equilibrio: z.strictObject({ recuo: esquemaFaixa, inclinacao: esquemaFaixa, elastico: esquemaFaixa, tetoElastico: esquemaFaixa }).optional(), // claude---(balanceamento-v3)
   triangulo: z.strictObject({ ligado: esquemaFaixa, ganho: esquemaFaixa, vReferencia: esquemaFaixa, pressao: esquemaFaixa.optional(), janela: esquemaFaixa.optional(), desgaste: esquemaFaixa.optional() }).optional(), // claude---(triangulo-tipos) claude---(triangulo-tipos-2)
   oficina: z.strictObject({ ligado: esquemaFaixa }).optional(), // claude---(oficina-tela)
+  ds3: z.strictObject({ efeitos: esquemaFaixa, sons: esquemaFaixa }).optional(), // claude---(leva-efeitos-sons)
   partida: z.strictObject({ serie: esquemaFaixa, relogioS: esquemaFaixa, folgaGiro: esquemaFaixa }).optional(), // claude---(batalha-serie-relogio)
   atributos: z.strictObject(Object.fromEntries(CAMPOS_ATRIBUTOS.map((k) => [k, esquemaValor])) as Record<(typeof CAMPOS_ATRIBUTOS)[number], typeof esquemaValor>).optional(),
 });

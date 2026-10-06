@@ -1,0 +1,41 @@
+# gerado por bcres2obj.py
+newmtl lambert10
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+d 1
+illum 1
+map_Kd hibana03.png
+
+newmtl lambert6
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+d 1
+illum 1
+map_Kd bay_sonic01.png
+
+newmtl lambert7
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+d 1
+illum 1
+map_Kd sonic.png
+
+newmtl lambert8
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+d 1
+illum 1
+map_Kd sonic.png
+
+newmtl lambert9
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+d 1
+illum 1
+map_Kd sonic.png
+

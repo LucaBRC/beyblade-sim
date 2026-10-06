@@ -8,6 +8,8 @@ import { Fita } from './fita.ts';
 import type { MotorDirecoes } from './motor.ts';
 import { CamadaSprites } from './sprites.ts';
 import { CamadaQuarks } from '../quarks/camada-quarks.ts'; // claude---(vfx-quarks)
+import { CamadaDs3 } from '../ds3/camada.ts'; // claude---(leva-efeitos-sons)
+import { opcoes3ds } from '../../opcoes-3ds.ts';
 
 export class TelaDirecoes {
   readonly luz: CamadaSprites;
@@ -15,6 +17,7 @@ export class TelaDirecoes {
   readonly frente: CamadaSprites;
   readonly fitas: Fita[];
   readonly quarks: CamadaQuarks; // claude---(vfx-quarks)
+  readonly ds3: CamadaDs3; // claude---(leva-efeitos-sons) os efeitos do 3DS
   private readonly motor: MotorDirecoes;
   /** a fita vazia não desenha (drawRange 0): um triângulo transparente por material da fita, só para o aquecimento */
   private readonly extras: THREE.Mesh[];
@@ -26,6 +29,7 @@ export class TelaDirecoes {
     this.frente = new CamadaSprites(motor.frente, false, true);
     this.fitas = cores.map((c) => new Fita(c));
     this.quarks = new CamadaQuarks(cena); // claude---(vfx-quarks)
+    this.ds3 = new CamadaDs3(cena); // claude---(leva-efeitos-sons)
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3));
     g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(12), 4));
@@ -34,12 +38,13 @@ export class TelaDirecoes {
     this.esconder();
   }
 
-  limpar(): void { for (const f of this.fitas) f.limpar(); this.quarks.limpar(); } // claude---(vfx-quarks)
+  limpar(): void { for (const f of this.fitas) f.limpar(); this.quarks.limpar(); this.ds3.limpar(); } // claude---(vfx-quarks) claude---(leva-efeitos-sons)
 
   /** Sem direção ativa: nada desenha (as malhas ficam na cena para o aquecimento). */
   esconder(): void {
     for (const m of [this.luz.malha, this.materia.malha, this.frente.malha, ...this.fitas.map((f) => f.malha), ...this.extras]) m.visible = false;
     this.quarks.ativar(false); // claude---(vfx-quarks)
+    this.ds3.ativar(false); // claude---(leva-efeitos-sons)
   }
 
   /** Um ponto novo no caminho de cada bey (chamar a cada passo do render; `escrever` também chama). */
@@ -63,6 +68,7 @@ export class TelaDirecoes {
     const ativoQ = d.sigla === 'Q';
     this.quarks.ativar(ativoQ);
     if (ativoQ && dtVisual > 0) this.quarks.passo(dtVisual);
+    const ativo3 = d.sigla === 'D' && opcoes3ds.efeitos; this.ds3.ativar(ativo3); if (ativo3) this.ds3.quadro(dtVisual, camera, this.motor.poses); // claude---(leva-efeitos-sons) por cima do look de impacto
     for (const x of this.extras) x.visible = false;
     this.fitas.forEach((f, lado) => {
       if (d.sigla === 'M' && this.motor.metal.fim) { f.limpar(); return; } // claude---(vfx-astra)
@@ -80,6 +86,6 @@ export class TelaDirecoes {
   /** Para o aquecimento (aquecer.ts): cada malha com algo para desenhar, inclusive os dois materiais da fita. */
   preparar(): THREE.Mesh[] {
     this.luz.preparar(); this.materia.preparar(); this.frente.preparar();
-    return [this.luz.malha, this.materia.malha, this.frente.malha, ...this.extras];
+    return [this.luz.malha, this.materia.malha, this.frente.malha, ...this.extras, ...this.ds3.preparar()]; // claude---(leva-efeitos-sons)
   }
 }

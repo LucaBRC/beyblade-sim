@@ -20,7 +20,7 @@ import type { ModoVisual } from './modelos-batalha.ts';
 import { Ciclo } from './vfx/ciclo.ts'; // claude---(vfx)
 import { limiaresDe } from './vfx/niveis.ts';
 import { fonteDaUrl } from './vfx/rastro-fonte.ts'; // claude---(rastro-visao)
-import { Sfx } from './sfx/sfx.ts'; // claude---(sfx-gemini) N mudo · - e = volume; sons em public/sfx (npm run sfx); começa no 1º clique ou tecla
+import { lerOpcoes3ds } from './opcoes-3ds.ts'; import { Sfx } from './sfx/sfx.ts'; // claude---(leva-efeitos-sons) as opções dos efeitos e dos sons do 3DS // claude---(sfx-gemini) N mudo · - e = volume; sons em public/sfx (npm run sfx); começa no 1º clique ou tecla
 import { Vfx } from './vfx/vfx.ts';
 import { Painel } from './painel.ts'; // claude---(painel)
 import { dadosComSalvos } from '../painel/cliente-salvar.ts'; // claude---(salvar-exe)
@@ -119,7 +119,7 @@ function lancar(repetir = false): void {
   beys = visuais.map((v) => v.raiz);
   cena.add(...beys);
   depuracao.limpar(); // claude---(debug-c)
-  ciclo.reiniciar(); // claude---(vfx)
+  ciclo.reiniciar(); lerOpcoes3ds((k) => painel.valorDe(k), busca); // claude---(vfx) claude---(leva-efeitos-sons) efeitos e sons do 3DS: valem a partir desta rodada
   vfx.novaRodada(rodada, ctx);
   sfx.novaRodada(rodada); // claude---(sfx-gemini)
   canal.avisar(); // claude---(janela-arcade) par, semente e valores para a janela

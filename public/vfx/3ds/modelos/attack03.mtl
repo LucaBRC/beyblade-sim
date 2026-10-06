@@ -1,0 +1,25 @@
+# gerado por bcres2obj.py
+newmtl lambert10
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+d 1
+illum 1
+map_Kd hibana01.png
+
+newmtl lambert6
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+d 1
+illum 1
+map_Kd hibana04.png
+
+newmtl lambert9
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+d 1
+illum 1
+map_Kd hibana03.png
+
