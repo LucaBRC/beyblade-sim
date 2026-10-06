@@ -83,3 +83,7 @@ o mecanismo: a = sinais mistos no mesmo corpo, b = transferência entre giros op
   `roda-altura.ts` e `roda-choque.ts` (15), `ponta-es.ts` (16), `rf-centro.ts` e `saida-rf.ts` (1, 11, 18), `choque-coice.ts` (5), `borracha-giro.ts` (2, `--macio`),
   `recupera.ts` (12, `--plano --rg K --mu K`), `fim-de-vida.ts` (7), `duelo-duracao.ts` (22, 23; `--mm-atrito`, `--sem-atrito-bey-bey`). Cada cabeçalho tem o uso.
 - <!-- claude---(tigela-lisa) --> `tigela-lisa/medir.ts <saida.json> [sementes=5] [estadios=bb10,bb10-liso]` e `resumo.ts <saida.json>`: BB-10 × BB-10 tigela lisa, 4 pares × sementes, física pura e Arcade (duração, fins, saídas, salto da normal sob o bey na tigela fora da crista); `npm run diag:tigela-lisa`. Medida leve (80 duelos em ~20 s); resultado em `docs/agentes/nuvem/tigela-lisa-resultado.md`.
+
+<!-- claude---(g4-defesa) -->
+## g4-defesa/ (trilha `g4-defesa`)
+Por que a defesa vence a stamina na tela? `npm run medir -- --teto-min 10 diag:g4-defesa -- --variantes base,e3,... --pares L1 --sementes 10 --teto 20 --saida x.json`, depois `node src/tools/diag/g4-defesa/resumo.ts x.json`. `rodada.ts` e a `novaRodada` com um gancho (troca de spec em memoria; o piloto confere o hash), `variantes.ts` tem as variantes (cada uma troca UMA coisa), `config.ts` imprime a configuracao efetiva. Custo: ~0,4 s de CPU por segundo simulado (uma rodada de 75 s = 30 s de CPU). Resultado e conclusao: `docs/medidas/g4-defesa.txt`.
