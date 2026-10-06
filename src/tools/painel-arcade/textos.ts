@@ -78,6 +78,9 @@ export const DICAS_BOTOES = {
   relancar: 'mesmos beys, semente nova',
   repetir: 'a mesma partida de novo, para comparar valores',
   salvar: 'grava tudo o que você mexeu aqui (golpes e CPU inclusive) e vira o padrão do jogo; no app fica em D:/beyblade/app/dados, no dev em data/tuning/. Com o Realista custom ativo, grava só nele (não muda o padrão do jogo)', // claude---(realista-custom)
+  // claude---(configs-livres)
+  salvarPerfil: 'guarda os valores de agora no perfil ativo (o preset da tecla B); no app fica em D:/beyblade/app/dados, no navegador no localStorage. Ao voltar a este preset, eles voltam. Não muda o padrão do jogo',
+  padraoPerfil: 'apaga o que foi salvo no perfil ativo e volta aos valores de fábrica dele (pede confirmação); não muda o padrão do jogo',
   restaurarCustom: 'apaga o que você salvou no Realista custom e volta aos valores do Realista (pede confirmação)', // claude---(realista-custom)
   'realista-custom': 'o Realista com o que você salvar: começa idêntico a ele; mexa nos sliders e aperte Salvar para guardar só aqui (o Arcade, o Realista e o padrão do jogo não mudam). Restaurar padrão apaga o salvo', // claude---(realista-custom) // claude---(salvar-j)
   // claude---(preset-realista) o seletor de 3 presets (tecla B na batalha alterna Arcade ↔ Realista)

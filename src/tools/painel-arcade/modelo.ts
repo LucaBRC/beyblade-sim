@@ -4,6 +4,7 @@
 import type { Parametro } from '../../content/parametros.ts';
 import { TIPOS_BEY } from '../../content/tipos.ts';
 import type { TipoBey } from '../../content/tipos.ts';
+import { siDaTela } from '../painel/faixa-ui.ts'; // claude---(configs-livres)
 import { controleDe } from '../painel/modelo.ts';
 import { TEXTOS, curtaDe, textoDe } from './textos.ts';
 import { CHAVES_DE_CONTROLES_EM_TESTE } from './em-teste.ts'; // claude---(batalha-ativa)
@@ -40,6 +41,8 @@ export interface Slider {
   fator: number;
   /** faixa em unidade humana e as pontas em SI (a ponta do slider vira a ponta exata da faixa) */
   min: number; max: number; minSi: number; maxSi: number;
+  /** claude---(configs-livres) o que o slider alcança (mais largo que a faixa medida; igual a ela nos interruptores e seletores): painel/faixa-ui.ts */
+  uiMin: number; uiMax: number;
   passo: number;
   /** casas decimais na tela */
   casas: number;
@@ -61,14 +64,14 @@ export function botoesArcade(parametros: readonly Parametro[]): Slider[] {
     // os interruptores (seção Em teste); o resto é do tuning dos golpes
     if (p.chave.startsWith('controles.') && !ehInterruptorDeGolpe(p.chave) && !CONTROLES_NUMERICOS.has(p.chave)) continue;
     const c = controleDe(p);
-    if (!c.faixa) continue;
+    if (!c.faixa || c.faixa.max <= c.faixa.min) continue; // claude---(configs-livres) o valor único do arcade só abre no F1
     const adimensional = c.unidade === '';
     // adimensional: 2 casas na tela, então passo de 0,01 (ou menos, se a faixa for estreita)
     const passo = adimensional ? Math.min(0.01, (c.faixa.max - c.faixa.min) / 10) : c.faixa.passo;
     const { nome, descricao } = textoDe(p.chave);
     lista.push({
       chave: p.chave, nome, descricao, curta: curtaDe(p.chave), unidade: c.unidade, fator: c.fator,
-      min: c.faixa.min, max: c.faixa.max, minSi: c.faixa.minSi, maxSi: c.faixa.maxSi,
+      min: c.faixa.min, max: c.faixa.max, minSi: c.faixa.minSi, maxSi: c.faixa.maxSi, uiMin: c.faixa.uiMin, uiMax: c.faixa.uiMax,
       // claude---(painel-b) claude---(janela-arcade) no máximo 1 casa com unidade (75,0 N)
       passo, casas: adimensional ? 2 : Math.min(1, Math.max(0, Math.round(-Math.log10(passo)))), valorSi: p.valor, salva: !naoSalva(p.chave),
       fonte: p.fonte ? (p.fonte.nota ? `${p.fonte.ref}: ${p.fonte.nota}` : p.fonte.ref) : '',
@@ -77,10 +80,8 @@ export function botoesArcade(parametros: readonly Parametro[]): Slider[] {
   return lista.sort((a, b) => pos(a.chave) - pos(b.chave) || (a.chave < b.chave ? -1 : 1));
 }
 
-/** Valor do slider (humano) → SI, como o painel F1: nas pontas, a ponta exata da faixa (a conta poderia sair 1 ulp fora). */
-export function siDe(s: Slider, humano: number): number {
-  return humano <= s.min ? s.minSi : humano >= s.max ? s.maxSi : humano / s.fator;
-}
+/** Valor do slider ou do campo (humano) → SI, como o painel F1 (painel/faixa-ui.ts: as pontas exatas e o piso em 0). */
+export const siDe = (s: Slider, humano: number): number => siDaTela(s, humano);
 
 /** SI → texto da tela, com vírgula decimal e a unidade (`75,0 N`, `0,60`, `5000 rpm`). */
 export function formatar(s: Slider, si: number): string {

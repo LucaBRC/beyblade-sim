@@ -34,13 +34,16 @@ export default {
   'arcade.atributos.formulaTipo': 0, // claude---(atributos-tipo) toggle: 0 = fórmula de hoje, 1 = base do tipo + tanh (desligado até o dono aprovar)
   'arcade.atributos.modelo': 1, // claude---(atributos-v3) claude---(padroes-dono) ligado: notas 0–10 (o dono pediu a escala até 10, 04-10-2026)
   'arcade.atributos.coice': 0, // claude---(coice-v3) toggle: 0 = o empurrão do v3 é só físico; k > 0 = o ATK empurra mais e a DEF segura
+  'arcade.atributos.coiceBase': 1, // claude---(coice-base) toggle: 1 = desligado (o coice de hoje); g > 1 = ganho base do choque, 1 vez por impacto
+  'arcade.atributos.coiceRearme': 6, // passos: claude---(coice-base) sem impulso por tantos passos, o par rearma o coice base
+  'arcade.atributos.coiceVmin': 0.3, // m/s: claude---(coice-base) aproximação mínima dos centros (antes do solver) para o coice base disparar
   'arcade.atributos.notaK': 0.1, // claude---(atributos-v3) multiplicador por ponto acima/abaixo de 5
   'arcade.partida.serie': 0, // claude---(batalha-serie-relogio) toggle: 0 = uma rodada e R recomeça (padrão até ele aprovar), 1 = série ao vivo
   'arcade.partida.relogioS': 0, // s: claude---(batalha-serie-relogio) 0 = sem relógio (padrão até ele aprovar); 25 = rodada de no máximo 25 s
   'arcade.partida.folgaGiro': 0.03, // claude---(batalha-serie-relogio) 3 pontos da barra de giro para o relógio dar vitória; abaixo, empate
   'arcade.lancador3d.ligado': 0, 'arcade.cenario.escolha': 0, // claude---(leva-lancador-cenario) toggles de tela: 0 = desligados (padrão até ele aprovar);
   // cenário 1 a 7 = bg1 a bg6 e o bg da demo
-  'arcade.oficina.ligado': 0, // claude---(oficina-tela) toggle: 0 = desligada (padrão até ele aprovar), 1 = a Oficina na seleção (tecla O)
+  'arcade.oficina.ligado': 1, // claude---(configs-livres) toggle: 1 = a Oficina na seleção (tecla O), ligada por padrão (dono, 06-10-2026); 0 desliga
   'arcade.ds3.efeitos': 0, 'arcade.ds3.sons': 0, // claude---(leva-efeitos-sons) toggles: 0 = desligados (padrão até ele aprovar), 1 = os efeitos / os sons do
   // 3DS
   'arcade.lancador.ligado': 0, // claude---(lancamento-forca) toggle: 0 = desligado (padrão até ele aprovar), 1 = a força de cada lado escala o giro e a

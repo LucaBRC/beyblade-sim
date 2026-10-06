@@ -2,6 +2,7 @@
 // Os números das regras arcade que entram no hash do replay (saiu de arcade.ts pelo limite de 200 linhas).
 import type { RegrasArcade } from './arcade.ts';
 import { perdaPassiva } from './arcade-perda.ts';
+import { COICE_REARME, COICE_VMIN } from './arcade-coice.ts'; // claude---(coice-base)
 
 /** Os números das regras que entram no hash; vazio sem regras (os hashes da física pura não mudam). */
 export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcade-feel) firmeza, tracaoPonta
@@ -13,6 +14,7 @@ export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcad
       (x) => x === null
     ) && r.corpos === null && r.amortecimento === null && r.imaCentro === null && !r.soPrimeiroChoque && !r.conservarEnergia && !r.tetoDevolucao
       && !r.statusModelo && !r.giroParede && !r.handicapMassa && !r.atributosV3 && !r.equilibrio && !r.triangulo && !r.coiceAtributos && !r.buscaPorCorpo
+      && (r.coiceBase ?? 1) <= 1 // claude---(coice-base)
   ) return [];
   const base = [...n.map((x) => x ?? -1), ...(r.corpos ?? []).flatMap((a) => [a.atk, a.def, a.sta])]; // claude---(arcade-regras) atributos por corpo
   // claude---(firmeza-eixo) o amortecimento só entra quando ligado (marcado com −2 antes do valor): os hashes de antes não mudam
@@ -41,5 +43,7 @@ export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcad
   const comCoice = r.coiceAtributos ? [...comPressao, -16, r.coiceAtributos] : comPressao;
   // claude---(busca-familia) marcado com −17; ausente, o hash é o de antes
   const comBusca = r.buscaPorCorpo ? [...comCoice, -17, ...r.buscaPorCorpo] : comCoice;
-  return r.tetoDevolucao ? [...comBusca, -18, 1] : comBusca; // claude---(teto-devolucao) marcado com −18; desligado, o hash é o de antes
+  const comTeto = r.tetoDevolucao ? [...comBusca, -18, 1] : comBusca; // claude---(teto-devolucao) marcado com −18; desligado, o hash é o de antes
+  // claude---(coice-base) marcado com −21 (g, rearme, vmin), só com g > 1; desligado, o hash é o de antes (o estado dos pares é o −22, em arcade-golpes.ts)
+  return (r.coiceBase ?? 1) > 1 ? [...comTeto, -21, r.coiceBase as number, r.coiceRearme ?? COICE_REARME, r.coiceVmin ?? COICE_VMIN] : comTeto;
 };
