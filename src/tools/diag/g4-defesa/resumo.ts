@@ -49,9 +49,9 @@ function bloco(ds: readonly DueloG4[], id: string, base: readonly DueloG4[]): st
   const v = VARIANTES.find((x) => x.id === id);
   const kS = ds.filter((d) => venceu(d) === 'S').length, kD = ds.filter((d) => venceu(d) === 'D').length;
   const out = [`\n#### ${v?.texto ?? id}`, `- duelos ${ds.length}; vitória da STAMINA ${textoTaxa(kS, ds.length)}; da defesa ${textoTaxa(kD, ds.length)}; sem vencedor ${ds.length - kS - kD}`];
-  if (id !== 'base' && base.length) {
+  if (id !== 'base' && id !== 'e3' && base.length) {
     const kb = base.filter((d) => venceu(d) === 'S').length;
-    out.push(`- contra a base (${textoTaxa(kb, base.length)}): ${sobrepoe(kS, ds.length, kb, base.length) ? 'IC sobrepõem (sem efeito demonstrado)' : 'IC NÃO sobrepõem (efeito)'}`);
+    out.push(`- contra a referência (base; e3 para as e3*) (${textoTaxa(kb, base.length)}): ${sobrepoe(kS, ds.length, kb, base.length) ? 'IC sobrepõem (sem efeito demonstrado)' : 'IC NÃO sobrepõem (efeito)'}`);
   }
   out.push(`- fins: ${tabelaDeFins(ds)}`);
   const dur = ds.map((d) => d.duracao);
@@ -88,6 +88,6 @@ const ordem = VARIANTES.map((v) => v.id).filter((id) => todos.some((d) => d.vari
 const grupos: [string, (d: DueloG4) => boolean][] = [['TODOS OS PARES JUNTOS', () => true], ...(conjuntos.length > 1 ? conjuntos.map((c): [string, (d: DueloG4) => boolean] => [c, (d) => `${d.defesa} × ${d.stamina}` === c]) : [])];
 for (const [nome, f] of grupos) {
   console.log(`\n### ${nome}`);
-  const base = porVariante(todos, 'base', f);
-  for (const id of ordem) for (const l of bloco(porVariante(todos, id, f), id, base)) console.log(l);
+  const ref = (id: string): DueloG4[] => porVariante(todos, id.startsWith('e3') ? 'e3' : 'base', f);
+  for (const id of ordem) for (const l of bloco(porVariante(todos, id, f), id, ref(id))) console.log(l);
 }

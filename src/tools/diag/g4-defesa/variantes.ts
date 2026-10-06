@@ -22,6 +22,8 @@ export interface Variante {
   readonly recebe?: { readonly papel: Papel; readonly coisa: 'massa' | 'ponta' };
 }
 
+const E3 = { 'arcade.atracao.familia': 0, 'controles.investida.ligado': 1 };
+
 export const VARIANTES: readonly Variante[] = [
   { id: 'base', texto: 'base: o exe novo', tuning: {} },
   { id: 'fisica', texto: 'física pura (ARCADE_NEUTRO: sem a camada arcade), mesmas pontas e choque', tuning: {}, opcoes: { fisica: true } },
@@ -34,6 +36,10 @@ export const VARIANTES: readonly Variante[] = [
   { id: 'e1', texto: 'e1. sem atração por família (arcade.atracao.familia 0)', tuning: { 'arcade.atracao.familia': 0 } },
   { id: 'e2', texto: 'e2. a CPU joga a Investida (controles.investida.ligado 1)', tuning: { 'controles.investida.ligado': 1 }, opcoes: { investida: true } },
   { id: 'e3', texto: 'e3. sem atração por família e com a Investida', tuning: { 'arcade.atracao.familia': 0, 'controles.investida.ligado': 1 }, opcoes: { investida: true } },
+  // o regime em que a rodada se decide (sem atração por família e com a Investida): a base não decide nada até 75 s, aqui metade acaba em ~20 s
+  { id: 'e3a', texto: 'e3a. e3 com o eixo firme desligado (amortecimento 0)', tuning: { ...E3, 'arcade.estabilidade.amortecimento': 0 }, opcoes: { investida: true } },
+  { id: 'e3d1', texto: 'e3d1. e3 com a defesa usando a ponta da stamina', tuning: E3, opcoes: { investida: true }, recebe: { papel: 'D', coisa: 'ponta' } },
+  { id: 'e3d2', texto: 'e3d2. e3 com a stamina usando a ponta da defesa', tuning: E3, opcoes: { investida: true }, recebe: { papel: 'S', coisa: 'ponta' } },
 ];
 
 const escalar = (s: BeySpec, massa: number): BeySpec => ({ ...s, massa, I1: (s.I1 * massa) / s.massa, I3: (s.I3 * massa) / s.massa });
