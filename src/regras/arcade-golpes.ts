@@ -12,6 +12,7 @@ import type { Vec3 } from '../core/vec3.ts';
 import type { ComandoGolpe, NomeGolpe } from '../sim/comandos.ts';
 import type { Corpo } from '../sim/corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
+import { numerosCoice } from './arcade-coice.ts'; // claude---(coice-base)
 
 export const NOMES_GOLPE: readonly NomeGolpe[] = ['investida', 'bloqueio', 'desvio'];
 
@@ -29,10 +30,15 @@ export interface EstadoGolpes {
   usou: boolean;
   /** velocidades logo antes do solver, enquanto há janela (para o coice e a parcela de agressor); fora do hash */
   readonly antes: (Vec3 | null)[];
+  /** claude---(coice-base) por par (i·n + j): 0 = armado; k > 0 = desarmado há k − 1 passos sem impulso (arcade-coice.ts); só mexe com `coiceBase` > 1 */
+  readonly bloqueio: number[];
 }
 
 export const novoEstadoGolpes = (n: number): EstadoGolpes => (
-  { janelas: new Array<JanelaGolpe | null>(n).fill(null), usou: false, antes: new Array<Vec3 | null>(n).fill(null) }
+  {
+    janelas: new Array<JanelaGolpe | null>(n).fill(null), usou: false, antes: new Array<Vec3 | null>(n).fill(null),
+    bloqueio: new Array<number>(n * n).fill(0) // claude---(coice-base)
+  }
 );
 
 /** Os fatores de um corpo num tick; tudo 1 (e devolve 0) sem janela. */
@@ -122,14 +128,15 @@ export function parcelaAgressor(g: EstadoGolpes, corpos: readonly Corpo[], i: nu
 
 /** O que entra no hash: vazio até o 1º golpe; depois, por corpo, a janela (golpe, início, fim, tocou, ataque, defesa) ou −1. */
 export function numerosGolpes(g: EstadoGolpes): number[] {
-  if (!g.usou) return [];
+  if (!g.usou) return numerosCoice(g.bloqueio); // claude---(coice-base) vazio com todos os pares armados (a coiceBase desligada)
   // claude---(golpes-patch) o teto só entra quando ≠ 1 (marcado com −5): os hashes de antes não mudam
-  return g.janelas.flatMap(
+  const janelas = g.janelas.flatMap(
     (j) => j ? [
       NOMES_GOLPE.indexOf(j.golpe), j.inicio, j.fim, j.tocou ? 1 : 0, j.ataque, j.defesa, ...(j.teto !== undefined && j.teto !== 1 ? [-5, j.teto] : []),
       ...camposDoGolpe(j)
     ] : [-1]
   );
+  return [...janelas, ...numerosCoice(g.bloqueio)]; // claude---(coice-base) −22 e o estado dos pares, só depois do 1º disparo
 }
 
 /** claude---(hash-golpes) os 7 campos que ficavam fora do hash (coice, atrito, giroPonta, devolve, perfeitoTicks, perfeitoMult, ateContato):

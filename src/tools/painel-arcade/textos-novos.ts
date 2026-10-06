@@ -32,6 +32,12 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
     descricao: 'Quanto cada ponto de nota pesa: efeito = 1 + (nota − 5) × este número. Com 0,1: nota 0 vale 0,5; nota 5 vale 1; nota 10 vale 1,5. 0 = as notas não mudam nada. Só vale com o Atributos v3 ligado.' },
   'arcade.atributos.coice': { nome: 'Empurrão por ATK e DEF', // claude---(coice-v3)
     descricao: 'Com o Atributos v3 ligado: o ataque joga o outro mais longe no choque e a defesa segura o bey no lugar. 0 = desligado, 1 = normal, 2 = o dobro. Só vale com o Atributos v3 ligado.' },
+  'arcade.atributos.coiceBase': { nome: 'Coice base do choque', // claude---(coice-base)
+    descricao: 'Ganho de todo choque entre beys: o empurrão do 1º instante do choque é multiplicado por este número (ATK e DEF ainda somam por cima). Vale uma vez por impacto, não a cada passo. 1 = desligado, como hoje; 2 = o dobro; 5 = o máximo. Só vale com o Atributos v3 ligado.' },
+  'arcade.atributos.coiceRearme': { nome: 'Tempo para o coice rearmar', // claude---(coice-base)
+    descricao: 'Quantos passos (a 2 mil por segundo) o par precisa ficar sem se tocar para o coice base valer de novo. Maior: encostar e soltar rápido não repete o empurrão. Só vale com o Coice base ligado.' },
+  'arcade.atributos.coiceVmin': { nome: 'Velocidade mínima do coice', // claude---(coice-base)
+    descricao: 'Em m/s: o coice base só dispara se os beys se aproximavam pelo menos nesta velocidade. Menor: até o roçar empurra; maior: só a batida de frente. Só vale com o Coice base ligado.' },
   'arcade.status.modelo': { nome: 'Modelo dos status',
     descricao: '0 = como hoje. 1 = conserto mínimo: o dano extra usa uma razão só, ATK ÷ DEF, sem contar duas vezes. 2 = parcela do impulso: o dano divide o impulso entre os dois (2·ATK ÷ (ATK+DEF)), STA vira os segundos de vida e SPD vem da ponta. Não vale com o Atributos v3 ligado (ele já usa o 2).' },
   'arcade.status.handicapMassa': { nome: 'Handicap de massa',
