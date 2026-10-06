@@ -7,8 +7,8 @@
 import { carregarDadosNode } from '../../node/carregar-dados.ts';
 import { criarContexto, novaRodada, avancar } from '../../visao/batalha.ts';
 import { DT } from '../../../sim/mundo.ts';
-import { SEM_ARCADE } from '../../../sim/arcade.ts';
-import type { RegrasArcade } from '../../../sim/arcade.ts';
+import { SEM_ARCADE } from '../../../regras/arcade.ts';
+import type { RegrasArcade } from '../../../regras/arcade.ts';
 import type { Corpo } from '../../../sim/corpo.ts';
 
 const arg = (n: string, p: string): string => { const i = process.argv.indexOf(n); return i < 0 ? p : (process.argv[i + 1] as string); };

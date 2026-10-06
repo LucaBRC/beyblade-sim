@@ -20,8 +20,11 @@ export const REGRAS: Regra[] = [
     porque: 'matemática pura, sem dependência nenhuma' },
   { bloco: 'sim', pasta: 'src/sim/', pode: ['src/core/', 'src/sim/'], pacotes: [],
     porque: 'a física roda no Node e no navegador e só conhece o BeySpec' },
-  { bloco: 'content', pasta: 'src/content/', pode: ['src/core/', 'src/content/', 'src/sim/bey-spec.ts', 'src/sim/materiais.ts', 'src/sim/arena.ts', 'src/sim/arcade.ts'], pacotes: ['zod'], // claude---(arcade-choque) RegrasArcade
+  { bloco: 'content', pasta: 'src/content/', pode: ['src/core/', 'src/content/', 'src/sim/bey-spec.ts', 'src/sim/materiais.ts', 'src/sim/arena.ts', 'src/regras/arcade.ts'], pacotes: ['zod'], // claude---(arcade-choque) RegrasArcade claude---(a2-ganchos) o contrato das regras arcade mora em regras/
     porque: 'transforma dados em BeySpec, materiais, arena e regras arcade; do sim só conhece os contratos' },
+  // claude---(a2-ganchos) as regras de jogo (arcade, crista que segura) moram fora do sim e entram pelos ganchos dele (src/sim/ganchos.ts)
+  { bloco: 'regras', pasta: 'src/regras/', pode: ['src/core/', 'src/regras/', 'src/sim/corpo.ts', 'src/sim/impulsos.ts', 'src/sim/arena.ts', 'src/sim/comandos.ts', 'src/sim/ganchos.ts', 'src/sim/mundo.ts'], pacotes: [],
+    porque: 'regra de jogo: o sim a chama pelos ganchos e não a conhece; ela usa o corpo, o contato (impulsos), a arena, os comandos, os ganchos e o mundo (para registrar); só + − × ÷ e sqrt (determinismo)' },
   { bloco: 'tools', pasta: 'src/tools/', pode: ['src/'], pacotes: ['node:'],
     porque: 'ferramentas usam todos os blocos; nenhum bloco usa as ferramentas' },
   { bloco: 'visao', pasta: 'src/tools/visao/', pode: ['src/'], pacotes: ['three', 'tweakpane', 'three.quarks'], // claude---(painel) claude---(vfx-quarks)

@@ -3,18 +3,18 @@
 import { describe, it, expect } from 'vitest';
 import { v } from '../../src/core/vec3.ts';
 import { criarChaoPlano } from '../../src/sim/chao.ts';
-import { criarMundo, enfileirar, passo, hashMundo } from '../../src/sim/mundo.ts';
-import type { Mundo } from '../../src/sim/mundo.ts';
-import type { RegrasArcade } from '../../src/sim/arcade.ts';
-import { limitarChoque } from '../../src/sim/arcade-contatos.ts';
-import { regrasArcade } from '../../src/sim/arcade.ts';
+import { enfileirar, passo, hashMundo } from '../../src/sim/mundo.ts';
+import { criarMundoDeJogo, type MundoDeJogo } from '../../src/regras/mundo.ts'; // claude---(a2-ganchos)
+import type { RegrasArcade } from '../../src/regras/arcade.ts';
+import { limitarChoque } from '../../src/regras/arcade-contatos.ts';
+import { regrasArcade } from '../../src/regras/arcade.ts';
 import type { ContatoImpulso } from '../../src/sim/impulsos.ts';
 import { lancamentoParado, specTeste } from './apoio.ts';
 
 const F = 5; // N: baixo de propósito, para o teto morder já a 1×
 /** dois beys que se encostam a `vel` m/s cada um (a chave do par 0×1 é 1); devolve o mundo e o Δv do bey 0 no passo do choque */
-function choque(vel: number, arcade: Partial<RegrasArcade>, feito = false): { m: Mundo; dv: number } {
-  const m = criarMundo({ chao: criarChaoPlano(), beys: [specTeste(), specTeste()], semente: 1, arcade });
+function choque(vel: number, arcade: Partial<RegrasArcade>, feito = false): { m: MundoDeJogo; dv: number } {
+  const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [specTeste(), specTeste()], semente: 1, arcade });
   for (const i of [0, 1]) enfileirar(m, { tick: 0, tipo: 'lancar', corpo: i, params: { ...lancamentoParado(300), x: i * 0.0439, z: 0 } });
   passo(m);
   m.corpos[0]!.v = v(vel, 0, 0); m.corpos[1]!.v = v(-vel, 0, 0);
@@ -64,7 +64,7 @@ describe('teto só no 1º choque', () => {
   });
 
   it('hash: desligado é o de antes (sem o campo, com false); ligado muda', () => {
-    const h = (arcade: Partial<RegrasArcade>) => hashMundo(criarMundo({ chao: criarChaoPlano(), beys: [specTeste()], semente: 1, arcade }));
+    const h = (arcade: Partial<RegrasArcade>) => hashMundo(criarMundoDeJogo({ chao: criarChaoPlano(), beys: [specTeste()], semente: 1, arcade }));
     expect(h({ forcaChoque: 40, soPrimeiroChoque: false })).toBe(h({ forcaChoque: 40 }));
     expect(h({ forcaChoque: 40, soPrimeiroChoque: true })).not.toBe(h({ forcaChoque: 40 }));
     expect(h({ soPrimeiroChoque: true })).not.toBe(h({}));

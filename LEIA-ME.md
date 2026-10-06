@@ -21,7 +21,7 @@ o que pode importar, os botões, como estender e as exceções de determinismo.
 Seta = "importa". Nenhuma seta volta: o sim não sabe que o content existe, e ninguém importa `tools`.
 
 ```
-tools ──► content ──► sim ──► core
+tools ──► content ──► regras ──► sim ──► core   <!-- claude---(a2-ganchos) -->
             ▲
 data ───────┘ (só autoria)          pipeline ──► formatos-gerados   (grava data/*.gerado.ts)
 ```
@@ -29,15 +29,16 @@ data ───────┘ (só autoria)          pipeline ──► formatos
 | Bloco | Pasta | Faz | Pode importar |
 |---|---|---|---|
 | core | `src/core/` | vetor, quatérnio, PRNG, hash, assento e pilha das peças, trigonometria própria (`trig/`) | nada |
-| sim | `src/sim/` | física a 2 kHz; só conhece o `BeySpec` e os contratos (materiais, arena, comandos) | core |
-| content | `src/content/` | valida `data/` e compila para `BeySpec`, materiais, arena e chão; lista os parâmetros (catálogo) | core, os contratos do sim (`bey-spec.ts`, `materiais.ts`, `arena.ts` e `arcade.ts`: tipos de atributos e regras arcade que o `compilar-arcade` e os `atributos-*` produzem), zod |
+| sim | `src/sim/` | física a 2 kHz; só conhece o `BeySpec` e os contratos (materiais, arena, comandos); declara os **ganchos** onde as regras de jogo entram (`ganchos.ts`) <!-- claude---(a2-ganchos) --> | core |
+| content | `src/content/` | valida `data/` e compila para `BeySpec`, materiais, arena e chão; lista os parâmetros (catálogo) | core, os contratos do sim (`bey-spec.ts`, `materiais.ts`, `arena.ts`) e `regras/arcade.ts` (<!-- claude---(a2-ganchos) --> tipos de atributos e regras arcade que o `compilar-arcade` e os `atributos-*` produzem), zod |
 | data | `data/` | peças, beys, estádios, física, regras, botões de jogo e tuning, com fonte | `content/autoria.ts`, `content/formatos-gerados.ts` |
 | pipeline | `pipeline/` | malhas do acervo → `data/*.gerado.ts` | core, `content/formatos-gerados.ts`, node |
 | tools | `src/tools/` | bancada, replays, visão, painel F1, catálogo, diagnósticos, página de determinismo, infra de agentes | tudo em `src/` (visão e determinismo rodam no navegador: sem node; a página de determinismo lê `tests/replays/*.json` por `import.meta.glob`) |
 | game | `src/game/` | pontua os fatos do sim (placar) | core, `sim/comandos.ts`, `sim/bey-spec.ts` |
+| regras | `src/regras/` | as regras de jogo (camada arcade, crista que segura) que o sim chama pelos ganchos dele; `criarMundoDeJogo` monta a partida com elas <!-- claude---(a2-ganchos) --> | core, `sim/corpo.ts`, `sim/impulsos.ts`, `sim/arena.ts`, `sim/comandos.ts`, `sim/ganchos.ts`, `sim/mundo.ts` |
 
 Os **contratos** entre blocos são arquivos pequenos: `src/sim/bey-spec.ts` (o que o sim aceita, com o contorno da roda),
-`src/content/formatos-gerados.ts` (o que o pipeline grava), `src/sim/comandos.ts` (o que entra e sai do mundo),
+`src/content/formatos-gerados.ts` (o que o pipeline grava), `src/sim/comandos.ts` (o que entra e sai do mundo), `src/sim/ganchos.ts` (onde as regras de jogo entram),
 `src/sim/materiais.ts` (atrito e restituição por par de materiais) e `src/sim/arena.ts` (fora do estádio e saídas).
 Mudar um contrato é mudar a arquitetura: faça num commit próprio e rode `npm test`.
 
@@ -67,7 +68,7 @@ Mudar um contrato é mudar a arquitetura: faça num commit próprio e rode `npm 
 | ponta de forma que já existe (`flat`, `borracha`, `bola`, `afiada`) | `data/parts/tips/` | 1 arquivo |
 | ponta de forma nova | `src/sim/tips/` | modelo + 1 linha em `tips/index.ts` + `FormaPonta` em `sim/bey-spec.ts` (contrato) + enum `forma` em `content/esquemas.ts` + teste |
 | estádio novo | `data/estadios/` | grade: arquivo + mapa de altura gerado (hoje `pipeline:estadio` só gera o do BB-10); laboratório: `lab-<id>.ts` paramétrico |
-| golpe manual (Investida, Bloqueio, Desvio), barra ou CPU | `data/controles.ts` (números, com `data/tuning/controles.ts`); golpe novo: `src/game/golpes.ts` + `NomeGolpe` em `sim/comandos.ts` + a janela em `sim/arcade-golpes.ts` <!-- claude---(controles-manuais) --> | 1 linha; golpe novo: o game e o contrato do comando |
+| golpe manual (Investida, Bloqueio, Desvio), barra ou CPU | `data/controles.ts` (números, com `data/tuning/controles.ts`); golpe novo: `src/game/golpes.ts` + `NomeGolpe` em `sim/comandos.ts` + a janela em `regras/arcade-golpes.ts` <!-- claude---(controles-manuais) --> | 1 linha; golpe novo: o game e o contrato do comando |
 | regra de pontuação | `data/regras.ts`; regra nova em `src/game/` | números: 1 linha; regra nova: `Regras` + `resultadoDaRodada` |
 | calibrar em lote | `npm run medir -- calibrar` | grava `data/tuning/calibracao.ts` |
 | contato novo (bey × bey, parede) | `src/sim/` | 1 arquivo + a coleta em `contatos-passo.ts` <!-- claude---(plano-fisica-v1) --> |

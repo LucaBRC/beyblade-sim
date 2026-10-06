@@ -1,9 +1,10 @@
 // claude---(arcade-feel)
 import { describe, it, expect } from 'vitest';
 import { criarChaoPlano } from '../../src/sim/chao.ts';
-import { criarMundo, passo, hashMundo, inclinacao } from '../../src/sim/mundo.ts';
-import { regrasArcade, SEM_ARCADE, type RegrasArcade } from '../../src/sim/arcade.ts';
-import { tracionarPonta } from '../../src/sim/arcade-contatos.ts';
+import { passo, hashMundo, inclinacao } from '../../src/sim/mundo.ts';
+import { criarMundoDeJogo } from '../../src/regras/mundo.ts'; // claude---(a2-ganchos)
+import { regrasArcade, SEM_ARCADE, type RegrasArcade } from '../../src/regras/arcade.ts';
+import { tracionarPonta } from '../../src/regras/arcade-contatos.ts';
 import { contatoDaPonta } from '../../src/sim/contato-chao.ts';
 import { preparar } from '../../src/sim/preparar.ts';
 import { criarCorpo, inercia } from '../../src/sim/corpo.ts';
@@ -18,7 +19,7 @@ describe('tração da ponta: contrato e hash', () => {
   });
 
   it('o hash: com tração é outro; sem, o da física pura', () => {
-    const mundo = (arcade?: Partial<RegrasArcade>) => criarMundo({ chao: criarChaoPlano(), beys: [specTeste()], semente: 1, ...(arcade ? { arcade } : {}) });
+    const mundo = (arcade?: Partial<RegrasArcade>) => criarMundoDeJogo({ chao: criarChaoPlano(), beys: [specTeste()], semente: 1, ...(arcade ? { arcade } : {}) });
     expect(hashMundo(mundo({ tracaoPonta: 1.5 }))).not.toBe(hashMundo(mundo()));
     expect(hashMundo(mundo({ tracaoPonta: null }))).toBe(hashMundo(mundo()));
   });
@@ -45,7 +46,7 @@ describe('tração da ponta num deslize', () => {
   // tração multiplica. Por isso a tração freia o deslize; ela não acelera o bey em pé (medida no relatório da trilha).
   it('a ponta agarra mais: com 1,5, o deslize lateral cai mais rápido', () => {
     const vh = (tracaoPonta: number) => {
-      const m = criarMundo({ chao: criarChaoPlano(), beys: [specTeste({ ponta: { forma: 'flat', raio: 0.002 } })], semente: 1, arcade: { tracaoPonta } });
+      const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [specTeste({ ponta: { forma: 'flat', raio: 0.002 } })], semente: 1, arcade: { tracaoPonta } });
       const c = m.corpos[0]!;
       c.p = v(0, c.spec.l, 0);
       c.v = v(0.3, 0, 0);

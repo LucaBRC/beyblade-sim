@@ -8,7 +8,8 @@ import { compilarBey } from '../../../content/compilar-bey.ts';
 import { criarContexto } from '../../visao/batalha.ts';
 import { lancamento, perturbar } from '../../bancada/lancamentos.ts';
 import { criarPrng } from '../../../core/prng.ts';
-import { criarMundo, enfileirar, passo, DT, GRAVIDADE } from '../../../sim/mundo.ts';
+import { enfileirar, passo, DT, GRAVIDADE } from '../../../sim/mundo.ts';
+import { criarMundoDeJogo } from '../../../regras/mundo.ts'; // claude---(a2-ganchos)
 import { energiaCinetica, giro } from '../../../sim/corpo.ts';
 import type { Corpo } from '../../../sim/corpo.ts';
 import { v, add } from '../../../core/vec3.ts';
@@ -29,7 +30,7 @@ for (const id of ['fang-leone-130w2d', 'evil-befall-uw145ewd']) {
     const ctx = criarContexto(dados, 'bb10');
     for (const semente of [543457, ...Array.from({ length: N }, (_, i) => i + 1)]) {
       const spec = compilarBey(id, dados);
-      const mundo = criarMundo({ chao: ctx.chao, beys: [spec], semente, materiais: ctx.materiais, arena: ctx.arena });
+      const mundo = criarMundoDeJogo({ chao: ctx.chao, beys: [spec], semente, materiais: ctx.materiais, arena: ctx.arena });
       enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: 0, params: perturbar(lancamento(spec, 0, 'normal', ctx.omegaLancador), criarPrng(semente)) });
       const c = mundo.corpos[0]!;
       let no = true, e0 = 0, pico = 0, tPico = 0, linha = '';

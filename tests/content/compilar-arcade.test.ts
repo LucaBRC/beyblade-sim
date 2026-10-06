@@ -6,7 +6,7 @@ import { ARCADE_NEUTRO, comArcade, compilarArcade } from '../../src/content/comp
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { modulosMinimos } from './fixtures.ts';
-import { SEM_ARCADE } from '../../src/sim/arcade.ts'; // claude---(arcade-regras) os campos novos do modo Arcade, null
+import { SEM_ARCADE } from '../../src/regras/arcade.ts'; // claude---(arcade-regras) os campos novos do modo Arcade, null
 
 const d = fonte('design', 'teste');
 const lancador = { rpmMax: faixa(400, 600, d), forcaMin: faixa(0.3, 0.9, d), forcaMax: faixa(0.8, 1.2, d) };

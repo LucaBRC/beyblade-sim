@@ -9,26 +9,26 @@ contorno × chão (e × parede, no laboratório) e bey × bey resolvidos juntos 
 
 - Importa só `src/core/`. Nunca `three`, `content`, `tools` nem `data/`.
 - Só conhece os contratos: `bey-spec.ts` (o bey, com o contorno da roda), `materiais.ts` (atrito e restituição por par),
-  `arena.ts` (fora do estádio e saídas), `arcade.ts` (regras de jogo; claude---(arcade-choque)), `comandos.ts` (o que entra e o que sai) e a interface `Chao` de `chao.ts`.
+  `arena.ts` (fora do estádio e saídas), `comandos.ts` (o que entra e o que sai), `ganchos.ts` (onde as regras de jogo entram; claude---(a2-ganchos)) e a interface `Chao` de `chao.ts`.
 - Entrada só pela fila de comandos; saída só por fatos e pelo estado lido (`Mundo`). Quem pontua é o `src/game/`.
 - O sim não tem dado próprio: todo número físico chega pronto (SI, sem faixa nem fonte) pelo `content`.
 
 ## Um tick (`passo` em `mundo.ts`)
 
-1. Comandos do tick, na ordem da fila (`lancar`; `impulso`).
-2. Gravidade em todos os corpos ativos.
+1. Comandos do tick, na ordem da fila (`lancar`; `impulso`; `golpe` pelo gancho).
+2. Gravidade em todos os corpos ativos e o gancho `antesDoSolver` (claude---(a2-ganchos)).
 3. `coletarContatos` (`contatos-passo.ts`): por corpo, a ponta, o contorno no chão e (lab) o contorno na parede;
    depois bey × bey, par a par.
-4. Solver: `resolverContatos` (um ponto por par) ou `resolverManifold` (vários pontos, `warm-start.ts`), sobre `impulsos.ts`.
-5. Fatos `choque` (1º tick de cada contato bey × bey) e, se ligado, `contato`.
+4. Gancho do solver (`ganchoDoSolver`) e solver: `resolverContatos` (um ponto por par) ou `resolverManifold` (vários pontos, `warm-start.ts`), sobre `impulsos.ts`.
+5. Fatos `choque` (1º tick de cada contato bey × bey), o gancho `depoisDoSolver` e, se ligado, `contato`.
 6. Por corpo: arrasto do ar → posição → rotação livre (`fluxo-livre.ts`) → saiu da arena? → parou (sem giro ou tombou)? (`fim-corpo.ts`; claude---(pos-rodada))
-7. Correção de posição (`corrigirPosicoes`) e `tick++`.
+7. Gancho `depoisDosCorpos`, correção de posição (`corrigirPosicoes`) e `tick++`.
 
 ## Mapa dos arquivos
 
 | Assunto | Arquivos |
 |---|---|
-| mundo, comandos, fatos | `mundo.ts`, `comandos-passo.ts`, `arcade-golpes.ts`, `fim-corpo.ts`, `lancar.ts`, `arcade.ts`, `arcade-contatos.ts`, `arcade-estabilidade.ts`, `arcade-jogo.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
+| mundo, comandos, fatos | `mundo.ts`, `ganchos.ts`, `comandos-passo.ts`, `fim-corpo.ts`, `lancar.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
 | chão e estádio | `mesa.ts` (mesa em volta e pós-rodada; claude---(pos-rodada)), `chao.ts` (plano), `chao-grade.ts` (mapa de altura do BB-10), `chao-lab.ts` + `perfil-lab.ts` + `parede-lab.ts` (laboratório analítico), `arena.ts` |
 | contatos | `contato-chao.ts` (ponta, contorno), `ponta-ativa.ts` (troca pelo giro), `contato-roda-chao.ts`, `contato-parede.ts`, `contato-beys.ts`, `contorno.ts`, `normal-contato.ts`, `tips/` |
 | manifold (vários pontos) | `manifold.ts` (config e escolha), `manifold-beys.ts`, `manifold-roda.ts`, `warm-start.ts`, `bloco.ts` |
@@ -53,7 +53,7 @@ está em [`docs/parametros.md`](../../docs/parametros.md) (gerado por `npm run c
 | `Chao` (grade ou laboratório) | `data/estadios/` | altura e normal |
 | `omega` do `LaunchParams` | `data/arcade.ts` (lançador) | giro do lançamento |
 
-**2. Opções do mundo (`OpcoesMundo`).** `contato` (parcial de `ConfigContato`, abaixo), `fatosContato`, `arcade` e `posRodada`.
+**2. Opções do mundo (`OpcoesMundo`).** `contato` (parcial de `ConfigContato`, abaixo), `fatosContato`, `ganchos` e `posRodada`.
 
 <!-- claude---(pos-rodada) -->
 `posRodada` (`{ mesa: Mesa }`, contrato em `arena.ts`, o que faz em `mesa.ts`): padrão ausente = a física de sempre (quem sai
@@ -70,23 +70,24 @@ congela, nada entra no passo nem no hash). Só a batalha liga, e só no BB-10 (o
 - **Hash:** os números da mesa e cada corpo fora com o tick da saída (`numerosPosRodada`).
 - Limite: a borda do tampo é um degrau no campo de altura; um bey caído logo abaixo dela veria o tampo como penetração.
 
-<!-- claude---(arcade-choque) -->
-`arcade` (parcial de `RegrasArcade`, `arcade.ts`): regras de jogo que o sim aplica. Padrão `SEM_ARCADE` = a física pura;
-só a batalha liga (o content compila de `data/arcade.ts` em `compilar-arcade.ts`). A bancada, a calibração, a
-fidelidade e os replays rodam sem. Com regras, os números entram no `hashMundo`.
+<!-- claude---(a2-ganchos) -->
+**Regras de jogo (arcade, crista que segura).** O sim não as conhece: declara os **ganchos** de `ganchos.ts` e quem monta a partida os registra
+(`criarMundo({ ganchos })`; a montagem com as regras é `criarMundoDeJogo`, em `src/regras/mundo.ts`). Os botões de `RegrasArcade` e o que cada um faz
+estão em `src/regras/LEIA-ME.md`. Sem ganchos (`SEM_GANCHOS`), a física pura: nada é chamado e nada entra no hash.
 
-| Campo de `RegrasArcade` | Padrão | O que faz |
+| Gancho (`Ganchos`) | Onde o sim chama | Para quê (hoje) |
 |---|---|---|
-| `forcaChoque` | `null` | N: o impulso normal do par bey × bey num passo fica ≤ F·dt (dividido igual pelos pontos, campo `tetoNormal` do contato, aplicado na passada normal). Atrito, Δv e ΔL saem do mesmo jn; o choque dura ~J/F e o ponto sai do flanco do dente |
-| `soPrimeiroChoque` | ausente (`false`) | <!-- claude---(teto-primeiro-choque) --> toggle: o teto de `forcaChoque` vale só no 1º choque de cada par (até a chave sair de `emContato`; `EstadoArcade.choqueFeito`, `fecharPrimeiroChoque`); depois o empurrão segue a velocidade real. Hash: marcadores −6 (regra) e −7 (pares feitos) |
-| `firmeza` | `null` | <!-- claude---(arcade-feel) --> 1/s: depois do passo, o L de cada bey ativo gira para a vertical (s·|L|·ŷ, s = sinal de L·ŷ) à taxa f·min(1, \|giro\|/300 rad/s), com \|L\| fixo (`arcade-estabilidade.ts`) |
-| `tracaoPonta` | `null` | <!-- claude---(arcade-feel) --> multiplica o F̂ de Contensou do contato da ponta (campo `tracao` do contato, `tracionarPonta` em `arcade-contatos.ts`, lido no `preparar`): só o limite da translação; o atrito de giro (a·M̂) fica |
-| `hp` | `null` | <!-- claude---(arcade-regras) --> divide a perda passiva (ar + ponta) de todos; com `corpos`, a de cada um é 1/(hp·STA) (`perdaPassiva`): a ponta no gancho de giro (`arcade-contatos.ts`), o ar no `spec.ar.c` (o content, `comArcade(spec, a, corpo)`) |
-| `danoEscala`, `danoTeto`, `danoRampa` | `null` | rad/s por N·s, fração do giro de lançamento, s: no tick com jn > 0 no par bey × bey, cada lado perde Δω = escala·jn·ATK do outro/DEF próprio·smoothstep((t − 1º choque)/rampa), até o teto por sequência de choque, como custo de giro (L·(1 − Δω/\|giro\|)); `arcade-jogo.ts`. Estado (1º choque, giro de lançamento, dano da sequência) em `Mundo.estadoArcade`, no hash só com o dano ligado |
-| `atracao` | `null` | N: força horizontal que puxa cada bey para o outro, com a gravidade; cai a zero abaixo de 5 cm entre centros; ignora quem saiu (`arcade-jogo.ts`) |
-| `corpos` | `null` | ATK, DEF e STA por corpo (do content: `atributos-arcade.ts` + o ajuste do dono, `ajuste-atributos.ts`). Com eles, a fração da batida (`giroPancada`) fica por corpo: min(1, giroPancada·ATK do outro/DEF próprio) |
+| `validarComando` | `enfileirar` | recusa o `golpe` malformado (sem o gancho, o sim recusa todo `golpe`) |
+| `aplicarComando` | começo do tick, no lugar do `golpe` | abre a janela do golpe |
+| `antesDoSolver` | depois da gravidade | atração, ímã do centro, crista que segura, janelas dos golpes, retratos do v e do L |
+| `ponta` | `coletarContatos`, contato da ponta (depois da madeira) | tração da ponta |
+| `parBeys` | `coletarContatos`, cada par bey × bey | teto de força do choque (`tetoPar`) |
+| `ganchoDoSolver` | depois da coleta, antes do solver | `livres` (o impulso sem teto do fato `choque`) e a devolução do giro (`depois`) |
+| `depoisDoSolver` | depois dos fatos de choque (e de `emContato = agora`) | fecha o 1º choque e aplica o dano extra |
+| `depoisDosCorpos` | depois de integrar, antes da correção de posição | firmeza do eixo |
+| `numerosDoEstado`, `numerosDoCenario` | `hashMundo` (antes e depois do pós-rodada) | os números das regras e o estado delas; a crista |
 
-O replay com `arcade` (`src/tools/replay.ts`, `Replay.arcade`) leva tudo isso resolvido; ausente, a física pura (os replays de antes, mesmos hashes).
+A ordem dentro de cada gancho é a de quem registra e faz parte do contrato (os replays e `tests/sim/trava-ganchos.test.ts` a travam).
 
 
 | Campo de `ConfigContato` | Padrão | O que faz |
@@ -124,7 +125,7 @@ Comandos: `lancar` e `impulso` (o especial: `{ tick, tipo: 'impulso', corpo, imp
 custoGiro: 0–1 }` faz Δv = J/m e L ← L·(1 − custoGiro), no começo do tick, na ordem da fila; fora de [0, 1] ou
 não finito, `enfileirar` recusa; corpo não lançado ou já parado: ignora). Código em `comando-impulso.ts`.
 <!-- claude---(controles-manuais) -->
-Comando `golpe` (os golpes manuais do modo Arcade: Investida, Bloqueio, Desvio; `arcade-golpes.ts`, quem pede é o `game`, `src/game/controles.ts`):
+Comando `golpe` (os golpes manuais do modo Arcade: Investida, Bloqueio, Desvio; `src/regras/arcade-golpes.ts`, quem pede é o `game`, `src/game/controles.ts`):
 `{ tick, tipo: 'golpe', corpo, golpe, duracao (ticks), ataque, defesa, coice, atrito, giroPonta, devolve, perfeitoTicks, perfeitoMult, ateContato }`.
 Abre uma **janela por corpo** (uma por vez; um golpe novo substitui) com multiplicadores que o comando já traz resolvidos (o replay não depende de
 `data/controles.ts`). O empurrão (Δv) e o custo de giro do golpe vão num `impulso` do mesmo tick. `enfileirar` recusa golpe fora do modo Arcade

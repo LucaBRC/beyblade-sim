@@ -15,7 +15,7 @@
 //     (torque da ponta = μ·m·g·raioGiro)
 // mediana e escala de cada bruto: congeladas do catálogo de 46 beys (atributos-ancoras.ts; script `npm run arcade:ancoras`).
 import type { BeySpec } from '../sim/bey-spec.ts';
-import type { AtributosArcade } from '../sim/arcade.ts';
+import type { AtributosArcade } from '../regras/arcade.ts';
 import type { TipoBey } from './tipos.ts';
 import type { Dados } from './carregar.ts';
 import { resolver } from './carregar.ts';

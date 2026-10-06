@@ -4,7 +4,7 @@
 import { len } from '../../../core/vec3.ts';
 import { atan2 } from '../../../core/trig/index.ts';
 import { compilarArcade, ARCADE_NEUTRO } from '../../../content/compilar-arcade.ts';
-import { perdaPassiva } from '../../../sim/arcade.ts';
+import { perdaPassiva } from '../../../regras/arcade.ts';
 import { giro } from '../../../sim/corpo.ts';
 import { DT, inclinacao } from '../../../sim/mundo.ts';
 import { avancar, criarContexto, novaRodada, type Contexto } from '../../visao/batalha.ts';

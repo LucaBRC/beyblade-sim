@@ -3,7 +3,7 @@
 // energia e a CPU do lado sem jogador. Só a batalha no modo Arcade usa (src/tools/controles/); o Realista e a física pura não têm golpes.
 // Ponto de partida = os números do beyblade-arena (acervo/planos/inspiracao-arena-duracao-jogo.md §3, constants.ts MOVES) em SI:
 // 1 unidade do arena ≈ 0,217 m (a parede dele tem raio 1,0; o BB-10 tem 0,18 m de raio de parede), 900 rad/s de giro de lançamento.
-// O HP do simulador é o giro: "dano" é perda de giro (src/sim/arcade-jogo.ts). Os valores de partida moram em data/tuning/controles.ts.
+// O HP do simulador é o giro: "dano" é perda de giro (src/regras/arcade-jogo.ts). Os valores de partida moram em data/tuning/controles.ts.
 // O triângulo Investida > Desvio > Bloqueio > Investida sai dos multiplicadores (ataque, defesa, devolve), sem tabela de quem ganha.
 import { faixa, fonte } from '../src/content/autoria.ts';
 

@@ -3,9 +3,9 @@
 // Sem regras, nada muda (os mesmos objetos, nenhuma conta). Por quê: vault claude/beyblade/fisica/primeiro-choque.
 import { add, cross, dot, scale } from '../core/vec3.ts';
 import type { Vec3 } from '../core/vec3.ts';
-import type { Corpo } from './corpo.ts';
-import { eixo } from './corpo.ts';
-import type { ContatoImpulso, GanchosLaco } from './impulsos.ts';
+import type { Corpo } from '../sim/corpo.ts';
+import { eixo } from '../sim/corpo.ts';
+import type { ContatoImpulso, GanchosLaco } from '../sim/impulsos.ts';
 import { perdaPassiva, type RegrasArcade } from './arcade.ts'; // claude---(arcade-regras) perdaPassiva
 import { energiaTotal, limitarDevolucao, limitarGiro } from './arcade-conservar.ts'; // claude---(ganho-giro) claude---(teto-devolucao)
 import { fatoresDe, NEUTRO, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)

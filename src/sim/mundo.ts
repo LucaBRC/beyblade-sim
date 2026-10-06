@@ -35,13 +35,8 @@ import { validarImpulso } from './comando-impulso.ts';
 import { aplicarComando } from './comandos-passo.ts'; // claude---(controles-manuais)
 import { fatosDeContato, validarFatosContato } from './fatos-contato.ts';
 import type { FatosContato } from './fatos-contato.ts';
-// claude---(arcade-choque) regras arcade (só a batalha liga) e o lançamento fora do mundo
-import { numerosArcade, regrasArcade, type RegrasArcade } from './arcade.ts';
-import { firmarEixos } from './arcade-estabilidade.ts'; // claude---(arcade-feel)
-import { aplicarDano, atrair, fotografar, ganchosDeGiro, fecharPrimeiroChoque, imaDoCentro, novoEstadoArcade, numerosEstadoArcade, type EstadoArcade } from './arcade-jogo.ts'; // claude---(arcade-regras)
-import { prepararGolpes, validarGolpe } from './arcade-golpes.ts'; // claude---(controles-manuais)
 import { extraObservado, type ObservadorGiro } from './observador-giro.ts'; // claude---(diag-fins)
-import { numerosCrista, segurarNaCrista } from './crista-segura.ts'; // claude---(calibrar-pontas) claude---(hash-mesa-fila)
+import { SEM_GANCHOS, type Ganchos } from './ganchos.ts'; // claude---(a2-ganchos) as regras de jogo entram por aqui (src/regras/)
 import { comandosDoTick, entrarNaFila } from './fila-comandos.ts'; // claude---(hash-mesa-fila)
 export const DT = 1 / 2000;
 export const GRAVIDADE = 9.81;
@@ -71,8 +66,7 @@ export interface Mundo {
   readonly diagnostico: DiagnosticoBloco;
   readonly fatosContato?: FatosContato; // claude---(fatos-contato) ausente: sem o fato 'contato'
   readonly dt: number; // claude---(passo-configuravel) s por tick
-  readonly arcade: RegrasArcade; // claude---(arcade-choque) SEM_ARCADE = a física pura; com regras, entra no hash
-  readonly estadoArcade: EstadoArcade; // claude---(arcade-regras) 1º choque, giro de lançamento, dano da sequência (arcade-jogo.ts)
+  ganchos: Ganchos; // claude---(a2-ganchos) as regras de jogo (ganchos.ts); {} = a física pura. Preenchido em criarMundo por opcoes.ganchos
   readonly posRodada: PosRodada | null; // claude---(pos-rodada) null = quem sai congela; com ela, a mesa e quem saiu (fora) entram no hash
   readonly fora: Map<number, number>; // claude---(pos-rodada) corpo → tick da saída
   observador?: ObservadorGiro; // claude---(diag-fins) só lê (observador-giro.ts); nulo por padrão, fora do hash
@@ -89,28 +83,33 @@ export interface OpcoesMundo {
   readonly contato?: Partial<ConfigContato>;
   readonly fatosContato?: FatosContato; // claude---(fatos-contato) só saída: não muda o estado nem o hash; desligado por padrão
   readonly dt?: number; // claude---(passo-configuravel) s; padrão DT (2 kHz)
-  readonly arcade?: Partial<RegrasArcade>; // claude---(arcade-choque) padrão: sem regras
+  /** claude---(a2-ganchos) quem monta a partida registra as regras de jogo: recebe o mundo já criado e devolve os ganchos (src/regras/mundo.ts); padrão: sem regras */
+  readonly ganchos?: (m: Mundo) => Ganchos;
+  readonly arcade?: never; // claude---(a2-ganchos) trava de tipo: as regras arcade entram por criarMundoDeJogo (src/regras/mundo.ts); sem ela, um `arcade` num spread seria ignorado em silêncio
   readonly posRodada?: PosRodada; // claude---(pos-rodada) padrão: sem (só a batalha liga, mesa.ts)
 }
 
 export function criarMundo(opcoes: OpcoesMundo): Mundo {
   validarFatosContato(opcoes.fatosContato); // claude---(fatos-contato)
   const dt = opcoes.dt ?? DT; if (!(dt > 0 && dt <= 1 / 500)) throw new Error(`dt ${dt}: tem de estar em (0, 1/500] s`); // claude---(passo-configuravel)
-  return {
+  const m: Mundo = {
     tick: 0, dt, corpos: opcoes.beys.map(criarCorpo), fila: [], prng: criarPrng(opcoes.semente),
     chao: opcoes.posRodada ? chaoComMesa(opcoes.chao, opcoes.posRodada.mesa) : opcoes.chao, posRodada: opcoes.posRodada ?? null, fora: new Map(), // claude---(pos-rodada)
     materiais: opcoes.materiais ?? tabelaUniforme({ atrito: 0, restituicao: 0 }), arena: opcoes.arena ?? null,
-    emContato: new Set(), contato: configContato(opcoes.contato), arcade: regrasArcade(opcoes.arcade), estadoArcade: novoEstadoArcade(opcoes.beys.length), // claude---(arcade-choque) claude---(arcade-regras)
+    emContato: new Set(), contato: configContato(opcoes.contato), ganchos: SEM_GANCHOS, // claude---(a2-ganchos)
     cacheContatos: new Map(), ultimoPasso: null, diagnostico: novoDiagnostico(), // claude---(manifold)
     ...(opcoes.fatosContato ? { fatosContato: opcoes.fatosContato } : {}), // claude---(fatos-contato)
   };
+  if (opcoes.ganchos) m.ganchos = opcoes.ganchos(m); // claude---(a2-ganchos)
+  return m;
 }
 
 export function enfileirar(m: Mundo, c: Comando): void {
   if (c.tick < m.tick) throw new Error(`comando para o tick ${c.tick}, mas o mundo já está no ${m.tick}`);
   if (!m.corpos[c.corpo]) throw new Error(`comando para o corpo ${c.corpo}, que não existe`);
   if (c.tipo === 'impulso') validarImpulso(c); // claude---(fatos-contato)
-  if (c.tipo === 'golpe') validarGolpe(c, m.arcade); // claude---(controles-manuais)
+  if (m.ganchos.validarComando) m.ganchos.validarComando(c); // claude---(a2-ganchos)
+  else if (c.tipo === 'golpe') throw new Error('golpe fora do modo Arcade (as regras não têm dano)'); // claude---(controles-manuais) sem regras registradas, o golpe não tem onde valer
   entrarNaFila(m.fila, c); // claude---(hash-mesa-fila)
 }
 
@@ -124,17 +123,17 @@ export function passo(m: Mundo): Fato[] {
   for (const cmd of comandosDoTick(m.fila, m.tick)) aplicarComando(m, cmd, fatos); // claude---(controles-manuais) comandos-passo.ts (impulso, golpe, lancar) claude---(hash-mesa-fila) índice por tick
   const ativos = m.corpos.filter((c) => c.ativo);
   for (const c of ativos) c.v = v(c.v.x, c.v.y - GRAVIDADE * m.dt, c.v.z);
-  atrair(m.corpos, m.arcade, m.fora, m.dt); imaDoCentro(m.corpos, m.arcade, m.arena, m.fora, m.dt); segurarNaCrista(m.corpos, m.arena?.cristaSegura, m.fora, m.dt); // claude---(arcade-regras) sem atração, nada; claude---(ima-centro) sem ímã, nada; claude---(calibrar-pontas) sem a crista que segura, nada
-  prepararGolpes(m.estadoArcade.golpes, m.corpos, m.tick); fotografar(m.arcade, m.corpos, m.estadoArcade.instantaneo); // claude---(controles-manuais) sem golpe, nada claude---(balanceamento-v3) o v e o L de antes do solver (sem o equilíbrio, nada)
+  m.ganchos.antesDoSolver?.(); // claude---(a2-ganchos) forças de jogo, crista, janelas dos golpes e retratos do v e do L (src/regras/); sem regras, nada
   // contatos de todos os corpos: a ponta primeiro (com um corpo só, a ordem do 1A)
   // claude---(manifold) coleta em contatos-passo.ts; com warm start, os grupos começam do impulso guardado
   // claude---(fatos-contato) rótulos no índice dos contatos, só no tick em que o fato sai
   const emitir = m.fatosContato !== undefined && m.tick % m.fatosContato.cada === 0;
   const coleta = coletarContatos(m, ativos, m.dt, emitir); m.observador?.pre(m, coleta); // claude---(diag-fins)
   const { contatos, indicePonta } = coleta;
-  // claude---(arcade-choque) só com as regras: o impulso pedido sem teto (VFX) e a devolução do giro (ponta, pancada)
-  const livres = m.arcade.forcaChoque === null ? undefined : ([] as number[]);
-  const extra = extraObservado(m.observador, m.corpos, { ...(livres ? { livres } : {}), ...ganchosDeGiro(m.arcade, m.corpos, m.estadoArcade.golpes, m.tick) }); // claude---(diag-fins) claude---(arcade-regras) m.corpos: a perda da ponta por corpo claude---(controles-manuais) golpes
+  // claude---(a2-ganchos) só com as regras: o impulso pedido sem teto (VFX) e a devolução do giro (ponta, pancada), pelo gancho do solver
+  const gs = m.ganchos.ganchoDoSolver?.();
+  const livres = gs?.livres ? ([] as number[]) : undefined;
+  const extra = extraObservado(m.observador, m.corpos, { ...(livres ? { livres } : {}), ...(gs?.depois ? { depois: gs.depois } : {}) }); // claude---(diag-fins)
   let impulsos: number[], aquecimento: readonly (Aquecimento | null)[] = [];
   if (m.contato.manifold || m.contato.warmStart) ({ impulsos, cache: m.cacheContatos, aquecimento } = resolverManifold(contatos, coleta.grupos, m.cacheContatos, m.contato, m.dt, m.diagnostico, extra));
   else impulsos = resolverContatos(contatos, m.dt, extra);
@@ -152,8 +151,8 @@ export function passo(m: Mundo): Fato[] {
     agora.add(p.chave);
     if (!m.emContato.has(p.chave)) fatos.push({ tick: m.tick, tipo: 'choque', a: p.i, b: p.j, impulso: jn, ...(livres ? { impulsoLivre: livre } : {}), materiais: p.materiais[dominante - p.inicio]! });
   }
-  fecharPrimeiroChoque(m.estadoArcade, m.arcade, m.emContato, agora); m.emContato = agora; // claude---(teto-primeiro-choque) sem o toggle, nada
-  aplicarDano(m.corpos, m.arcade, m.estadoArcade, coleta.pares, impulsos, m.tick, m.dt); m.observador?.etapa('dano', m); // claude---(diag-fins) // claude---(arcade-regras) sem dano, nada
+  const antes = m.emContato; m.emContato = agora; // claude---(a2-ganchos)
+  m.ganchos.depoisDoSolver?.({ antes, agora, pares: coleta.pares, impulsos }); m.observador?.etapa('dano', m); // claude---(a2-ganchos) fecha o 1º choque e aplica o dano (arcade); claude---(diag-fins)
   // claude---(fatos-contato) o único ponto de extração: depois do solver, antes de integrar (um fato por ponto ativo)
   if (emitir) fatos.push(...fatosDeContato(m.tick, contatos, impulsos, coleta.rotulos, m.corpos, m.dt));
 
@@ -168,7 +167,7 @@ export function passo(m: Mundo): Fato[] {
     c.q = fluxoLivre(c.q, c.L, c.spec.I1, c.spec.I3, m.dt);
     fimDoCorpo(cenaFim, c, i, coleta.tocaRoda, fatos); // claude---(pos-rodada) fim-corpo.ts
   });
-  firmarEixos(m.corpos, m.arcade, m.dt); m.observador?.etapa('fim', m); // claude---(diag-fins) // claude---(arcade-feel) sem firmeza, nada
+  m.ganchos.depoisDosCorpos?.(); m.observador?.etapa('fim', m); // claude---(a2-ganchos) a firmeza do eixo (arcade); claude---(diag-fins)
   corrigirPosicoes(coleta.corrigir);
   m.tick++;
   return fatos;
@@ -184,8 +183,9 @@ export function hashMundo(m: Mundo): string {
   numeros.push(...[...m.emContato].sort((x, y) => x - y));
   if (m.contato.warmStart) numeros.push(...numerosDoCache(m.cacheContatos)); // claude---(manifold) estado entre ticks
   if (m.dt !== DT) numeros.push(m.dt); // claude---(passo-configuravel) os replays a 2 kHz não mudam
-  numeros.push(...numerosArcade(m.arcade), ...numerosEstadoArcade(m.arcade, m.estadoArcade)); // claude---(arcade-choque) vazio sem regras; claude---(arcade-regras) o estado do dano
-  numeros.push(...numerosPosRodada(m.posRodada, m.fora), ...numerosCrista(m.arena?.cristaSegura)); // claude---(pos-rodada) vazio sem a opção claude---(hash-mesa-fila) idem a crista
+  if (m.ganchos.numerosDoEstado) numeros.push(...m.ganchos.numerosDoEstado()); // claude---(a2-ganchos) as regras e o estado delas; vazio sem regras
+  numeros.push(...numerosPosRodada(m.posRodada, m.fora)); // claude---(pos-rodada) vazio sem a opção
+  if (m.ganchos.numerosDoCenario) numeros.push(...m.ganchos.numerosDoCenario()); // claude---(a2-ganchos) a crista (hash-mesa-fila); vazio sem a opção
   return hashNumeros(numeros);
 }
 

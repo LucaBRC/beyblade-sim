@@ -27,7 +27,7 @@ export default {
   },
   // claude---(arcade-choque) só a batalha aplica estes dois (src/content/compilar-arcade.ts); a bancada, a calibração, a fidelidade e os replays rodam a física pura. Valor de partida em data/tuning/arcade.ts (o painel F1 salva lá).
   choque: {
-    // Força normal máxima do par bey × bey, N: os pontos do par dividem F·dt por passo (src/sim/arcade.ts). Sem ela, o 1º choque é instantâneo e joga longe: 67% dos duelos
+    // Força normal máxima do par bey × bey, N: os pontos do par dividem F·dt por passo (src/regras/arcade.ts). Sem ela, o 1º choque é instantâneo e joga longe: 67% dos duelos
     // acabam em ring out até 1,5 s depois dele. 50 N → 13%; 75 N → 20%; 100 N → 36%; 125 N → 46% (03-10-2026, 135 duelos). Menor = mais macio; abaixo de 40 N os beys se atravessam.
     forca: faixa(40, 125, fonte('design', 'arcade: a porrada do 1º choque (pedido dele em 03-10-2026)', 'medida: 50 N → 13% de ring out no 1º choque; 75 N → 20%; 100 N → 36%; sem teto → 67%')),
     // claude---(teto-primeiro-choque) TOGGLE em teste: 0 = desligado, o teto vale em todo choque (achata a dependência da velocidade no
@@ -46,14 +46,14 @@ export default {
     // nem o giro que um bey rouba do outro (só devolve perda).
     pancada: faixa(0, 1, fonte('design', 'arcade: as batidas drenam menos giro (pedido dele em 03-10-2026)', 'só devolve giro ao longo do eixo; empurrão e recuo ficam físicos')),
     // claude---(ganho-giro) TOGGLE (04-10-2026), desligado: 1 = a devolução da batida só até a energia do par voltar à de antes do solver
-    // (src/sim/arcade-conservar.ts; sem ele, em giros opostos, até +0,03 J por choque). claude---(teto-devolucao) teto: TOGGLE, desligado.
+    // (src/regras/arcade-conservar.ts; sem ele, em giros opostos, até +0,03 J por choque). claude---(teto-devolucao) teto: TOGGLE, desligado.
     // claude---(perda-de-giro) TOGGLE em teste (04-10-2026), desligado: 1 = o contato roda × tigela (o talude do BB-10) devolve (1 − giro.ponta) do giro que tirou,
-    // como a ponta e a batida; a parede era o único contato sem desconto (src/sim/arcade-contatos.ts, giroParede).
+    // como a ponta e a batida; a parede era o único contato sem desconto (src/regras/arcade-contatos.ts, giroParede).
     parede: faixa(0, 1, fonte('design', 'arcade: a raspada da roda no talude drena menos giro (0 = desligado, como antes)', 'toggle: desligado, o jogo é o de antes (mesmos hashes)')),
     conservar: faixa(0, 1, fonte('design', 'arcade: a devolução do giro da batida não cria energia (0 = desligado, como antes)', 'toggle: desligado, o jogo é o de antes (mesmos hashes)')),
     teto: faixa(0, 1, fonte('design', 'arcade: nenhuma devolução (ponta, parede, batida) deixa o giro de um bey subir no passo (0 = desligado, como antes)', 'Storm Pegasus v2 × Rock Leone, semente 14 com os ajustes do dono: |L| +3,4% em 2 s parado no centro; ligado, cai')),
   },
-  // claude---(arcade-feel) só a batalha aplica (src/sim/arcade-estabilidade.ts); valor de partida em data/tuning/arcade.ts
+  // claude---(arcade-feel) só a batalha aplica (src/regras/arcade-estabilidade.ts); valor de partida em data/tuning/arcade.ts
   estabilidade: {
     // Quanto o bey se endireita sozinho, 1/s: o eixo volta para a vertical e o balanço (precessão) some. Na física pura, os 10° do lançamento ficam a batalha inteira (p50 5–7° aos 10 s).
     // 10 beys sozinhos, p50 da inclinação aos 1 s / 2 s: sem, 9° / 7°; com 0,5, 6° / 3°; com 1, 3° / 1°; com 1,5, 2° / 0,5°. Age inteira acima de 300 rad/s e some com o giro: no fim o bey tomba como antes.
@@ -83,7 +83,7 @@ export default {
     // o que a firmeza e a tração não fazem. O replay roda sempre em 1; a câmera lenta (L) multiplica por cima.
     velocidade: faixa(1, 1.5, fonte('design', 'arcade: o jogo mais rápido (pedido dele em 03-10-2026: anda devagar pela arena)', 'tempo de sim por tempo real; não muda a física nem o replay')),
   },
-  // claude---(arcade-regras) o modo Arcade (docs/superpowers/specs/2026-10-03-modo-arcade-design.md): HP = o giro real, dano assimétrico, stamina e atração. Só a batalha aplica (src/sim/arcade-jogo.ts, compilar-arcade.ts); valores em data/tuning/arcade.ts.
+  // claude---(arcade-regras) o modo Arcade (docs/superpowers/specs/2026-10-03-modo-arcade-design.md): HP = o giro real, dano assimétrico, stamina e atração. Só a batalha aplica (src/regras/arcade-jogo.ts, compilar-arcade.ts); valores em data/tuning/arcade.ts.
   vida: {
     // "Mais HP": divide a perda passiva (ar + ponta) de todos os beys, por cima de giro.ar e giro.ponta. Não mexe no dano.
     hp: faixa(1, 3, fonte('design', 'arcade: mais HP para os beys (pedido dele em 03-10-2026)', 'HP = o giro real (ω); a barra é ω ÷ ω do lançamento')),
@@ -106,7 +106,7 @@ export default {
   },
   // claude---(ima-centro) "ímã do centro" (queixa do dono em 04-10-2026: "L drago destroy vs fusion hades 973229 (BB-10). o L drago
   // sempre está girando com tudo pra fora do stadium. e aquilo lá do imã não está funcionando direito"). Só a batalha aplica
-  // (src/sim/arcade-ima.ts); DESLIGADO por padrão (regra dele, 04-10-2026: função nova só vira padrão depois que ele aprovar).
+  // (src/regras/arcade-ima.ts); DESLIGADO por padrão (regra dele, 04-10-2026: função nova só vira padrão depois que ele aprovar).
   // a = aceleracao · s² · (1 + v_t/vReferencia), s = (r/R − inicio)/(1 − inicio) em [0, 1], R = raio de fora do estádio.
   imaCentro: {
     ligado: faixa(0, 1, fonte('design', 'arcade: liga o ímã do centro (0 = desligado, 1 = ligado); só vira padrão depois que ele aprovar', 'toggle: desligado, o jogo é o de antes (mesmos hashes)')),
@@ -118,13 +118,13 @@ export default {
     // m/s: velocidade tangencial que dobra a força (o que segura o bey correndo na borda sem frear quem está no meio).
     vReferencia: faixa(0.3, 3, fonte('design', 'arcade: a força cresce com a velocidade em volta do centro', 'o L-Drago corre a 1,4–1,9 m/s na borda')),
   },
-  // claude---(arcade-status) TOGGLE em teste (04-10-2026), desligado: o modelo dos status ATK/DEF/STA/SPD (src/sim/arcade-status.ts). 0 = hoje; 1 = razão ATK/DEF contada uma vez (dano e recuo), STA só pelo ajuste do dono; 2 = parcela do impulso 2·ATK/(ATK+DEF), STA = a vida em s, ATK sem o termo da ponta. Em 1 e 2 o SPD (da ponta) liga a marcha. 3 e 4 existem só no documento.
+  // claude---(arcade-status) TOGGLE em teste (04-10-2026), desligado: o modelo dos status ATK/DEF/STA/SPD (src/regras/arcade-status.ts). 0 = hoje; 1 = razão ATK/DEF contada uma vez (dano e recuo), STA só pelo ajuste do dono; 2 = parcela do impulso 2·ATK/(ATK+DEF), STA = a vida em s, ATK sem o termo da ponta. Em 1 e 2 o SPD (da ponta) liga a marcha. 3 e 4 existem só no documento.
   status: {
     modelo: faixa(0, 2, fonte('design', 'toggle em teste (04-10-2026): 0 = hoje; 1 e 2 = os protótipos dos status', 'medida: docs/agentes/nuvem/arcade-status-resultado.md')),
-    // claude---(balanceamento-diag) TOGGLE em teste, desligado (0): handicap de massa no dano, f = 1 + β·(m_i − m_j)/(m_i + m_j) (src/sim/arcade-handicap.ts)
+    // claude---(balanceamento-diag) TOGGLE em teste, desligado (0): handicap de massa no dano, f = 1 + β·(m_i − m_j)/(m_i + m_j) (src/regras/arcade-handicap.ts)
     handicapMassa: faixa(0, 4, fonte('design', 'toggle em teste (04-10-2026): 0 = hoje; β > 0 faz o bey leve tomar menos dano de giro e o pesado mais', 'medida: docs/agentes/nuvem/balanceamento-diag-resultado.md')),
   },
-  // claude---(balanceamento-v3) TOGGLE em teste, desligado (0): equilibrio de massa no choque (src/sim/arcade-equilibrio.ts); o leve toma menos recuo e menos inclinação, o pesado mais (por massa e |L|, sem nome de bey)
+  // claude---(balanceamento-v3) TOGGLE em teste, desligado (0): equilibrio de massa no choque (src/regras/arcade-equilibrio.ts); o leve toma menos recuo e menos inclinação, o pesado mais (por massa e |L|, sem nome de bey)
   equilibrio: { recuo: faixa(0, 4, fonte('design', 'toggle em teste (04-10-2026): β do Δv horizontal do choque, f = 1 + β·(m_i − m_j)/(m_i + m_j); 0 = hoje', 'medida: docs/agentes/nuvem/balanceamento-v3-resultado.md')),
     inclinacao: faixa(0, 4, fonte('design', 'toggle em teste (04-10-2026): β do ΔL horizontal do choque, g = 1 + β·(|L_i| − |L_j|)/(|L_i| + |L_j|); 0 = hoje', 'medida: docs/agentes/nuvem/balanceamento-v3-resultado.md')),
     elastico: faixa(0, 50, fonte('design', 'toggle em teste (04-10-2026): κ (1/s) do teto de vantagem: quem passa do teto de giro sobre o outro perde giro; 0 = hoje', 'medida: docs/agentes/nuvem/balanceamento-v3-resultado.md')), tetoElastico: faixa(0, 1, fonte('design', 'fração acima do giro médio dos outros a partir da qual o elástico age', 'medida: docs/agentes/nuvem/balanceamento-v3-resultado.md')) },

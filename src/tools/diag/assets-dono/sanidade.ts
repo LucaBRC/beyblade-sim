@@ -2,7 +2,8 @@
 // Sanidade de bey novo dos assets do dono (não é alvo): duração e fins da batalha arcade (o caminho da visão) do bey contra
 // Storm Pegasus e Flame Libra, 10 sementes cada, com o bey nos dois lados. Medida pesada: pela fila.
 //   npm run medir -- diag:sanidade-assets-dono -- <bey> [<bey>...]   (ou: node src/tools/diag/assets-dono/sanidade.ts <bey>...)
-import { DT, criarMundo, enfileirar } from '../../../sim/mundo.ts';
+import { DT, enfileirar } from '../../../sim/mundo.ts';
+import { criarMundoDeJogo } from '../../../regras/mundo.ts'; // claude---(a2-ganchos)
 import { criarContexto, avancar, CADA_CONTATO, type Contexto, type Rodada } from '../../visao/batalha.ts';
 import { compilarBey } from '../../../content/compilar-bey.ts';
 import { comArcade, compilarArcade, type ArcadeDaBatalha } from '../../../content/compilar-arcade.ts';
@@ -20,7 +21,7 @@ const base = compilarArcade(dados);
 
 function rodada(c: Contexto, ids: [string, string], semente: number, arcade: ArcadeDaBatalha): Rodada {
   const specs = ids.map((id, lado) => comArcade(compilarBey(id, c.dados), arcade, lado)) as [BeySpec, BeySpec];
-  const mundo = criarMundo({ chao: c.chao, beys: specs, semente, materiais: c.materiais, arena: c.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras, ...(c.mesa ? { posRodada: { mesa: c.mesa } } : {}) });
+  const mundo = criarMundoDeJogo({ chao: c.chao, beys: specs, semente, materiais: c.materiais, arena: c.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras, ...(c.mesa ? { posRodada: { mesa: c.mesa } } : {}) });
   const prng = criarPrng(semente);
   specs.forEach((spec, lado) => enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', c.omegaLancador), prng) }));
   return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade };

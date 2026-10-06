@@ -4,10 +4,10 @@
 import { describe, it, expect } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
-import { regrasArcade, type AtributosCorpo } from '../../src/sim/arcade.ts';
-import { aplicarDano, novoEstadoArcade } from '../../src/sim/arcade-jogo.ts';
-import { iniciarGolpe } from '../../src/sim/arcade-golpes.ts';
-import { coiceStatus } from '../../src/sim/arcade-status.ts';
+import { regrasArcade, type AtributosCorpo } from '../../src/regras/arcade.ts';
+import { aplicarDano, novoEstadoArcade } from '../../src/regras/arcade-jogo.ts';
+import { iniciarGolpe } from '../../src/regras/arcade-golpes.ts';
+import { coiceStatus } from '../../src/regras/arcade-status.ts';
 import { giro } from '../../src/sim/corpo.ts';
 import { criarChaoPlano } from '../../src/sim/chao.ts';
 import { criarMundo, enfileirar, passo, DT } from '../../src/sim/mundo.ts';

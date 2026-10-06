@@ -10,9 +10,9 @@
 // Para θ pequeno, θ cai como e^(−a/dt · t). Só + − × ÷ e sqrt (regra 7).
 import { cross, dot, len, scale, v } from '../core/vec3.ts';
 import { mul, normalize } from '../core/quat.ts'; // claude---(firmeza-eixo)
-import { eixo } from './corpo.ts'; // claude---(firmeza-eixo)
-import type { Corpo } from './corpo.ts';
-import { giro } from './corpo.ts';
+import { eixo } from '../sim/corpo.ts'; // claude---(firmeza-eixo)
+import type { Corpo } from '../sim/corpo.ts';
+import { giro } from '../sim/corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
 
 /** rad/s: a firmeza age inteira acima disso e cai em linha reta até zero abaixo. O lançamento dá ~510 rad/s e o giro

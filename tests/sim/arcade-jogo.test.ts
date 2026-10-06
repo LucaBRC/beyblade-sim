@@ -4,10 +4,11 @@ import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarArcade, ARCADE_NEUTRO } from '../../src/content/compilar-arcade.ts';
 import { arcadeDaRodada } from '../../src/content/atributos-rodada.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
-import { numerosArcade, regrasArcade, SEM_ARCADE, perdaPassiva } from '../../src/sim/arcade.ts';
-import { fatorRampa, PERTO } from '../../src/sim/arcade-jogo.ts';
+import { numerosArcade, regrasArcade, SEM_ARCADE, perdaPassiva } from '../../src/regras/arcade.ts';
+import { fatorRampa, PERTO } from '../../src/regras/arcade-jogo.ts';
 import { criarChaoPlano } from '../../src/sim/chao.ts';
-import { criarMundo, enfileirar, hashMundo, passo, DT } from '../../src/sim/mundo.ts';
+import { enfileirar, hashMundo, passo, DT } from '../../src/sim/mundo.ts';
+import { criarMundoDeJogo } from '../../src/regras/mundo.ts'; // claude---(a2-ganchos)
 import { choqueControlado } from './arcade-dano-cena.ts';
 
 // claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo 0
@@ -44,7 +45,7 @@ describe('modo Arcade: contrato (arcade.ts)', () => {
 describe('modo Arcade: atração', () => {
   const noAr = (F: number | null) => {
     const spec = compilarBey(P, dados);
-    const m = criarMundo({ chao: criarChaoPlano(), beys: [spec, spec], semente: 1, arcade: { atracao: F } });
+    const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [spec, spec], semente: 1, arcade: { atracao: F } });
     const lanc = { z: 0, inclinacao: 0, direcao: 0, velocidade: 0, omega: 500, alturaQueda: 0.05, fase: 0 };
     enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { ...lanc, x: -0.1 } });
     enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 1, params: { ...lanc, x: 0.1 } });
@@ -64,7 +65,7 @@ describe('modo Arcade: atração', () => {
 describe('modo Arcade: dano assimétrico no choque', () => {
   it('neutro: as regras novas em null são a física de antes, bit a bit', () => {
     const hash = (a: typeof ARCADE_NEUTRO) => {
-      const m = criarMundo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados), compilarBey(L, dados)], semente: 1, arcade: a.regras });
+      const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados), compilarBey(L, dados)], semente: 1, arcade: a.regras });
       for (const [i, x] of [[0, -0.04], [1, 0.025]] as const) enfileirar(m, { tick: 0, tipo: 'lancar', corpo: i, params: { x, z: 0, inclinacao: 0, direcao: 0, velocidade: i ? 0 : 1, omega: 500, alturaQueda: 0, fase: 0 } });
       for (let t = 0; t < 400; t++) passo(m);
       return hashMundo(m);

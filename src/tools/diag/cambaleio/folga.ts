@@ -10,10 +10,11 @@ import { criarContexto } from '../../visao/batalha.ts';
 import { lancamento, perturbar } from '../../bancada/lancamentos.ts';
 import { sen } from '../../../core/trig/index.ts';
 import { criarPrng } from '../../../core/prng.ts';
-import { criarMundo, enfileirar, passo, DT } from '../../../sim/mundo.ts';
+import { enfileirar, passo, DT } from '../../../sim/mundo.ts';
+import { criarMundoDeJogo } from '../../../regras/mundo.ts'; // claude---(a2-ganchos)
 import { eixo, giro } from '../../../sim/corpo.ts';
-import { SEM_ARCADE } from '../../../sim/arcade.ts';
-import type { RegrasArcade } from '../../../sim/arcade.ts';
+import { SEM_ARCADE } from '../../../regras/arcade.ts';
+import type { RegrasArcade } from '../../../regras/arcade.ts';
 import type { BeySpec } from '../../../sim/bey-spec.ts';
 import { percentil } from '../percentis.ts';
 
@@ -44,7 +45,7 @@ for (const id of BEYS) {
         const spec = compilarBey(b, dados);
         return regras ? comArcade(spec, { ...base, regras }, lado) : spec;
       }) as [BeySpec, BeySpec];
-      const m = criarMundo({ chao: ctx.chao, beys: specs, semente: s * 7919, materiais: ctx.materiais, arena: ctx.arena, arcade: regras ?? SEM_ARCADE });
+      const m = criarMundoDeJogo({ chao: ctx.chao, beys: specs, semente: s * 7919, materiais: ctx.materiais, arena: ctx.arena, arcade: regras ?? SEM_ARCADE });
       const prng = criarPrng(s * 7919);
       specs.forEach((spec, lado) => enfileirar(m, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }));
       for (let t = 0; t < T / DT; t++) {

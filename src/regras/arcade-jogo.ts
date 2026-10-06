@@ -12,8 +12,8 @@
 //   (giroPancada); o extra vem por cima.
 // Estado entre ticks (entra no hash com o dano ligado): o tick do 1º choque, o giro de lançamento e o dano da sequência.
 import { scale, v } from '../core/vec3.ts';
-import type { Corpo } from './corpo.ts';
-import { giro } from './corpo.ts';
+import type { Corpo } from '../sim/corpo.ts';
+import { giro } from '../sim/corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
 import { fatorMassa } from './arcade-handicap.ts'; // claude---(balanceamento-diag)
 import { elastico, equilibrar, novoInstantaneo, type InstantaneoEquilibrio } from './arcade-equilibrio.ts'; // claude---(balanceamento-v3)

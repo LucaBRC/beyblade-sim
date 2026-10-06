@@ -3,7 +3,8 @@
 import { ARCADE_NEUTRO } from '../../../content/compilar-arcade.ts';
 import { criarPrng } from '../../../core/prng.ts';
 import { giro } from '../../../sim/corpo.ts';
-import { criarMundo, enfileirar, passo, inclinacao, DT } from '../../../sim/mundo.ts';
+import { enfileirar, passo, inclinacao, DT } from '../../../sim/mundo.ts';
+import { criarMundoDeJogo } from '../../../regras/mundo.ts'; // claude---(a2-ganchos)
 import type { BeySpec } from '../../../sim/bey-spec.ts';
 import { lancamento, perturbar } from '../../bancada/lancamentos.ts';
 import { novaRodada, type Contexto } from '../../visao/batalha.ts';
@@ -17,7 +18,7 @@ export function rodarCanais(ctx: Contexto, id: string, semente: number, arcade: 
   // novaRodada monta spec e regras como a batalha ao vivo (física pura: ARCADE_NEUTRO); o solo reusa o lado 0 e a mesma semente de lançamento
   const r = novaRodada(ctx, id, 'storm-pegasus-105rf', semente, arcade ? undefined : ARCADE_NEUTRO);
   const spec = metal ? semBorracha(r.specs[0]) : r.specs[0];
-  const mundo = criarMundo({ chao: ctx.chao, beys: [spec], semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: 1 }, arcade: r.mundo.arcade });
+  const mundo = criarMundoDeJogo({ chao: ctx.chao, beys: [spec], semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: 1 }, arcade: r.mundo.arcade });
   enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: 0, params: perturbar(lancamento(spec, 0, 'normal', ctx.omegaLancador), criarPrng(semente)) });
   const col = new ColetorCanais(1, DT, r.mundo.arcade.giroPonta);
   mundo.observador = col;

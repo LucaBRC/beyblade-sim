@@ -1,7 +1,7 @@
 // claude---(atributos-v3)
 // Índice de design das peças; calculado uma vez na compilação, nunca no passo físico.
 import type { BeySpec, PontaSpec } from '../sim/bey-spec.ts';
-import type { AtributosArcade } from '../sim/arcade.ts';
+import type { AtributosArcade } from '../regras/arcade.ts';
 import type { TipoBey } from './tipos.ts';
 // claude---(tirar-ponta-solta) o termo da ponta solta (livre) saiu de apoio()
 import { sen } from '../core/trig/index.ts';

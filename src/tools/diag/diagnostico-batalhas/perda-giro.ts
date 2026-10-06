@@ -13,7 +13,8 @@ const { criarBancada } = await import('../../bancada/duelo.ts');
 const { criarPrng } = await import('../../../core/prng.ts');
 const { cross, dot, sub, scale } = await import('../../../core/vec3.ts');
 const { eixo, giro } = await import('../../../sim/corpo.ts');
-const { criarMundo, enfileirar, inclinacao, passo, DT } = await import('../../../sim/mundo.ts');
+const { enfileirar, inclinacao, passo, DT } = await import('../../../sim/mundo.ts');
+const { criarMundoDeJogo } = await import('../../../regras/mundo.ts'); // claude---(a2-ganchos)
 const { lancamento, perturbar } = await import('../../bancada/lancamentos.ts');
 const { ajuste } = await import('./variantes.ts');
 const { BEYS_PADRAO } = await import('./beys.ts');
@@ -28,7 +29,7 @@ const q = (xs: number[], p: number): number => [...xs].sort((a, b) => a - b)[Mat
 const fica: number[] = [], incl: number[] = [], vAntes: number[] = [], vDepois: number[] = [], parteNormal: number[] = [];
 for (let a = 0; a < beys.length; a++) for (let b = a + 1; b < beys.length; b++) for (const s of sementes) {
   const specs = [aj.spec(banc.spec(beys[a]!)), aj.spec(banc.spec(beys[b]!))];
-  const m = criarMundo({ chao: banc.chao, beys: specs, semente: s, materiais: banc.materiais, arena: banc.arena, arcade: aj.regras, fatosContato: { cada: 1 } });
+  const m = criarMundoDeJogo({ chao: banc.chao, beys: specs, semente: s, materiais: banc.materiais, arena: banc.arena, arcade: aj.regras, fatosContato: { cada: 1 } });
   const prng = criarPrng(s);
   [0, 1].forEach((l) => {
     const p = perturbar(lancamento(specs[l]!, l as 0 | 1, 'normal', banc.omegaLancador), prng);
