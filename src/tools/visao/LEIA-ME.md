@@ -223,3 +223,17 @@ a ligação com a tela está em `serie-visao.ts` (HUD e aviso leem dali). O rel�
 continua e o hash não muda. Com a série ligada: **R** depois do resultado = próxima rodada, depois do fim da série = revanche, no meio da rodada = anula a
 rodada sem pontuar; trocar o par, o estádio ou o preset recomeça a série. Pontos por fim: `data/regras.ts` (ring-out e sleep-out) e 1 para o relógio.
 Medida e o que conferir na tela: `docs/agentes/nuvem/batalha-serie-relogio-resultado.md`.
+
+## Lançador 3D e cenário do 3DS (`arcade.lancador3d.ligado` e `arcade.cenario.escolha`, desligados por padrão) <!-- claude---(lancador-cenario) -->
+
+Duas opções de **só desenho** na seção **Em teste → Visual da batalha** da janela J (valem em qualquer preset; nada de física, nada no hash, o replay não as lê):
+- **Lançador 3D** (0/1, vale na próxima rodada): enquanto a rodada está no tick 0 (a contagem 3-2-1 da seleção, a barra de força ou o R), um lançador azul e
+  branco por lado segura o bey no ponto de lançamento, virado para a mira (o `lancar` do tick 0 na fila). No primeiro tick o ripper é puxado para trás e o
+  lançador sobe, recua e some (0,5 s de tela). Os beys, nesse tick 0, são desenhados no ponto (antes ficavam na origem). Código: `lancador-3d/` (`pose.ts` e
+  `animacao.ts` puros, `lancador-visual.ts` em Three), ligado em `cena-extra.ts`. O glb é `public/modelos/lancador.glb`.
+- **Cenário** (0 = nenhum; 1 a 7 = bg1 a bg6 e o bg da demo; vale na hora): chão, parede panorâmica e céu do 3DS em volta do estádio e da mesa, a parede a 8 raios do
+  estádio, material sem luz dos dois lados (`cenario/`: `lista.ts`, `cenario-visual.ts`). Fora de `estadio.malhas` (a tecla E não o apaga).
+
+Ligar na hora, para ver: janela J (**J**) → Em teste → Visual da batalha. Os glb não são versionados: `npm run pipeline:cena` (Blender sem janela) os faz no acervo e
+`npm run pipeline:modelos` os instala em `public/modelos/` (`pipeline/modelos-cena.ts`). Sem o glb a opção não faz nada (aviso no console). Testes:
+`tests/tools/lancador-cenario-opcoes.test.ts`, `lancador-3d-pose.test.ts`, `tests/pipeline/cena-glb.test.ts`.
