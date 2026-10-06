@@ -19,11 +19,11 @@ const elenco = [...dados.beys.keys()].map((id) => ({ id, ...atributosEfetivos(li
 const nota = (id: string) => elenco.find((x) => x.id === id)!;
 
 describe('v3: notas das peças', () => {
-  it('as cinco sanidades nos 46 beys, sem nenhum atributo saturado', () => {
-    expect(elenco).toHaveLength(46);
+  it('as cinco sanidades nos 54 beys, sem nenhum atributo saturado', () => { // claude---(leva-v2-a) +8 beys v2
+    expect(elenco).toHaveLength(54); // claude---(leva-v2-a)
     expect(nota(P).atk).toBeGreaterThan(nota(L).atk);
     expect(nota(L).def).toBeGreaterThan(nota(P).def);
-    expect([...elenco].sort((a, b) => b.sta - a.sta).slice(0, 2).map((x) => x.id)).toEqual(['phantom-orion-b-d', 'hades-kerbecs-bd145ds']);
+    expect([...elenco].sort((a, b) => b.sta - a.sta).slice(0, 2).map((x) => x.id.replace(/-v2$/, ''))).toEqual(['phantom-orion-b-d', 'hades-kerbecs-bd145ds']); // claude---(leva-v2-a) o Hades v2 empata com o v1 (mesmas peças e hR)
     expect(nota('grand-cetus-wd145rs').def).toBeGreaterThan(elenco.reduce((s, x) => s + x.def, 0) / elenco.length);
     expect(elenco.filter((x) => x.atk > 8 && x.def > 8 && x.sta > 8)).toHaveLength(0);
     for (const x of elenco) for (const at of ['atk', 'def', 'sta'] as const) {

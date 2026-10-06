@@ -7,6 +7,17 @@ import { describe, it, expect } from 'vitest';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { compilarEstadio } from '../../src/content/compilar-estadio.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+// claude---(leva-v2-a) os 8 beys v2 do STL do dono da leva 8a
+const V2A = [
+  'galaxy-pegasus-w105r2f-v2',
+  'gravity-destroyer-ad145wd-v2',
+  'hades-kerbecs-bd145ds-v2',
+  'meteo-l-drago-lw105lf-v2',
+  'ray-unicorno-d125cs-v2',
+  'storm-aquario-100hf-s-v2',
+  'storm-capricorn-m145q-v2',
+  'vulcan-horuseus-145d-v2',
+];
 
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const prontas = existsSync(join(raiz, 'data', 'geometria', 'mw-storm.gerado.ts'));
@@ -39,7 +50,8 @@ describe('dados reais do slice', () => {
       'mw-vulcan', 'mw-wing', 'tr-100', 'tr-105', 'tr-125', 'tr-130', 'tr-135', 'tr-145', 'tr-230', 'tr-85', 'tr-90', 'tr-ad145',
       'tr-bd145', 'tr-c145', 'tr-d125', 'tr-df145', 'tr-ed145', 'tr-h145', 'tr-lw105', 'tr-m145', 'tr-r145', 'tr-t125', 'tr-th170',
       'tr-uw145', 'tr-v145', 'tr-w105', 'tr-wa130', 'tr-wd145',
-    ]);
+      'cw-aquario-v2', 'mw-storm-aquario-v2', 'tr-100-aquario-v2', // claude---(leva-v2-a)
+    ].sort());
     expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id).sort()).toEqual(['cw-l-drago-destroy', 'cw-l-drago-ii', 'mw-fusion', 'tr-r145']); // claude---(integra-stl) claude---(integra-assets) Fusion Hades: borracha do STL
   });
 
@@ -56,8 +68,8 @@ describe('dados reais do slice', () => {
       'rock-aries-ed145b', 'rock-leone-145wb', 'rock-scorpio-t125jb', 'rock-zurafa-r145wb', 'scythe-kronos-t125eds',
       'sol-blaze-v145as', 'spiral-lyre-ed145mf', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
       'storm-pegasus-105rf-v2', 'thermal-lacerta-wa130hf', 'twisted-tempo-145wd', 'variares-d-d', 'vulcan-horuseus-145d',
-      'wing-pegasis-90wf',
-    ]);
+      'wing-pegasis-90wf', ...V2A, // claude---(leva-v2-a)
+    ].sort());
 
     const linhas = ['bey | m g | I3 kg·m² | I1 kg·m² | l mm | raio mm | base mm'];
     const casos = [...dados.beys.values()].map((bey) => {

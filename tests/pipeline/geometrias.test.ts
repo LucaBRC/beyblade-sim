@@ -13,7 +13,12 @@ import { MASSA_G as MASSA_BASE } from './massas.ts'; // claude---(integra-assets
 import { MASSA_ASSETS, PISO_DENSIDADE_ASSETS, TETO_DENSIDADE_ASSETS, TOLERANCIA_CENTRO_ASSETS } from './massas-assets.ts'; // claude---(integra-assets)
 
 /** Massa real de cada peça, g (tests/pipeline/massas.ts, as dos assets do dono em massas-assets.ts). */ // claude---(integra-assets)
-const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS };
+// claude---(leva-v2-a) Storm Aquario v2: a massa e a fonte são as das peças da v1 (Fandom, wikitext; Beywiki confere)
+const MASSA_V2A: Record<string, number> = {
+  'fo-pegasus-galaxy-v2': 1.0, 'fo-l-drago-meteo-v2': 1.0, 'fo-unicorno-v2': 1.0, 'fo-horuseus-v2': 1.11, 'fo-destroyer-v2': 1.0, 'fo-kerbecs-v2': 1.0, 'fo-capricorn-v2': 1.0, // as faces v2 que copiam o dump
+  'fo-aquario-v2': 1.0, 'cw-aquario-v2': 3.3, 'mw-storm-aquario-v2': 30.4, 'tr-100-aquario-v2': 1.0, 'bo-hf-s-v2': 0.9,
+};
+const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_V2A }; // claude---(leva-v2-a)
 
 /**
  * claude---(sistema-4d) Exceções ao teto de densidade (7,5 no metal, 1,6 no plástico), só destas peças (regra 9 do

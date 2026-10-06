@@ -89,9 +89,9 @@ const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id) || f.fundo4d === tr
 
 describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
   it('há 119 peças com contorno: 43 rodas de metal, 45 clear wheels, 26 tracks, 5 fundos 4D', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-    expect(RODAS).toHaveLength(119); // claude---(modos-assets) +6 rodas na pose do 2º modo
-    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(43);
-    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(45);
+    expect(RODAS).toHaveLength(122); // claude---(modos-assets) +6 rodas na pose do 2º modo; claude---(leva-v2-a) +3 do Storm Aquario v2 (roda, clear wheel e track)
+    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(44); // claude---(leva-v2-a)
+    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(46); // claude---(leva-v2-a)
     expect(RODAS.filter((f) => f.fundo4d).map((f) => f.id)).toEqual(['bo-f-d', 'bo-x-d', 'bo-f-s', 'bo-bd', 'bo-dd']); // claude---(integra-assets)
   });
 

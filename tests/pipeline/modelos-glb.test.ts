@@ -10,6 +10,17 @@ import { limites } from '../../pipeline/malha.ts'; // claude---(beys-lote-b)
 import { manifestoDoBey, idsDosBeys } from '../../pipeline/manifesto-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { pilhaDoBey } from '../../src/content/pilha-bey.ts'; // claude---(pilha-assento)
+// claude---(leva-v2-a) os 8 beys v2 do STL do dono da leva 8a
+const V2A = [
+  'galaxy-pegasus-w105r2f-v2',
+  'gravity-destroyer-ad145wd-v2',
+  'hades-kerbecs-bd145ds-v2',
+  'meteo-l-drago-lw105lf-v2',
+  'ray-unicorno-d125cs-v2',
+  'storm-aquario-100hf-s-v2',
+  'storm-capricorn-m145q-v2',
+  'vulcan-horuseus-145d-v2',
+];
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const temAcervo = existsSync(ACERVO);
@@ -41,8 +52,8 @@ describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
       'rock-aries-ed145b', 'rock-leone-145wb', 'rock-scorpio-t125jb', 'rock-zurafa-r145wb', 'scythe-kronos-t125eds',
       'sol-blaze-v145as', 'spiral-lyre-ed145mf', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
       'storm-pegasus-105rf-v2', 'thermal-lacerta-wa130hf', 'twisted-tempo-145wd', 'variares-d-d', 'vulcan-horuseus-145d',
-      'wing-pegasis-90wf',
-    ]);
+      'wing-pegasis-90wf', ...V2A, // claude---(leva-v2-a)
+    ].sort());
     for (const id of ids) {
       const bey = dados.beys.get(id)!;
       const g = (tipo: 'tips' | 'tracks' | 'metalWheels' | 'clearWheels' | 'faces', pid: string) => {

@@ -19,10 +19,10 @@ beforeAll(async () => {
 });
 
 describe('oficina: os beys de fábrica remontados pelas peças', () => {
-  it('são 46 e as peças de cada um são únicas (o combo achava o bey certo)', () => {
-    expect(dados.beys.size).toBe(46);
+  it('são 54 e as peças de cada um são únicas (o combo achava o bey certo)', () => { // claude---(leva-v2-a) +8 beys v2: cada um com uma face ou peça própria
+    expect(dados.beys.size).toBe(54);
     const chaves = new Set([...dados.beys.values()].map((b) => JSON.stringify(b.pecas)));
-    expect(chaves.size).toBe(46);
+    expect(chaves.size).toBe(54);
   });
 
   it('spec e atributos idênticos, bit a bit, em todo modo de todo bey', () => {
@@ -57,12 +57,12 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
     }
   });
 
-  it('o hR estimado pela folga ponta × track erra, nos 41 beys com track, uma mediana < 0,6 mm e no máximo 3,5 mm', () => {
+  it('o hR estimado pela folga ponta × track erra, nos 49 beys com track, uma mediana < 0,6 mm e no máximo 3,5 mm', () => { // claude---(leva-v2-a) 41 + 8
     const erros = [...dados.beys.values()].filter((b) => b.pecas.track !== undefined)
       .map((b) => Math.abs(hRPelaFolga(dados, b.pecas) - compilarBey(b.id, dados).roda.alturaBase) * 1000).sort((a, b) => a - b);
-    expect(erros.length).toBe(41);
-    expect(erros[20]!).toBeLessThan(0.6);
-    expect(erros[40]!).toBeLessThan(3.5);
+    expect(erros.length).toBe(49); // claude---(leva-v2-a)
+    expect(erros[24]!).toBeLessThan(0.6);
+    expect(erros[48]!).toBeLessThan(3.5);
   });
 
   it('as rodas 4D de fábrica são as das 5 pontas de fundo 4D', () => {
