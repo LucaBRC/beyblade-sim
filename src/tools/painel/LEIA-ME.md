@@ -46,7 +46,7 @@ chave, a fonte e a faixa no tooltip) e só leitura para medida única e número 
   `dadosComSalvos`; testes, replays e `npm run calibrar` seguem estritos (valor fora da faixa lança).
 - **Salvar de dev** (`data/tuning/`) continua recusando valor fora da faixa medida (os testes de dados reais o barrariam). No app, o JSON de ajustes aceita e
   `mesclarSalvos` o aplica se couber na faixa editável e a rodada compilar (senão o app abre com os dados de fábrica).
-- **Salvar no perfil / Padrão do perfil** (F1 e J): o perfil é o preset da tecla B; guarda no localStorage (no app, em `D:eybladepp\dados`), um por
+- **Salvar no perfil / Padrão do perfil** (F1 e J): o perfil é o preset da tecla B; guarda no localStorage (no app, em `D:\beyblade\app\dados`), um por
   preset (`beyblade.perfil.<preset>`; o Realista custom segue em `beyblade.preset-realista-custom`). A conta está em `visao/perfil-canal.ts`.
 
 ## Arquivos
