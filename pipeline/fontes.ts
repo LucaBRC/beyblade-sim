@@ -34,8 +34,8 @@ export interface Fonte {
 }
 
 const parte = (id: string, pasta: string): Fonte => ({ id, origem: `dump-3ds/obj/parts/${pasta}/${pasta}.obj` });
-
-const FD_LARGURA_MM = 27.78, FD_ALTURA_MM = 21.18; // claude---(sistema-4d) F:D, Beywiki (Big_Bang_Pegasis_F:D): largura 27,78 mm, altura 21,18 mm
+// claude---(sistema-4d) F:D pela Beywiki (Big_Bang_Pegasis_F:D): "Full Width 27.78 mm", "Full Height 21.18 mm"
+const FD_LARGURA_MM = 27.78, FD_ALTURA_MM = 21.18;
 
 /**
  * A malha imprimível (STL do Thingiverse) já vem com Y para cima e a face de contato embaixo:
