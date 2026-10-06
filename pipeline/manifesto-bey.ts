@@ -61,7 +61,7 @@ function medidaDoBey(texto: string, id: string, campo = 'alturaDaRoda', opcional
  * Blender aplica à malha crua, para o glb ter o tamanho da física (27,78 mm, não os 37,8 do X:D). A escala sai da razão
  * das caixas (preparada ÷ crua), a mesma em x e z (`escalarPara`); o y vai em `v`. Sem `preparar`, nada.
  */
-function escalaDaPeca(f: Fonte): { escala?: { h: number; v: number } } {
+export function escalaDaPeca(f: Fonte): { escala?: { h: number; v: number } } { // claude---(oficina-visual) exportada: o gerador de peças soltas usa
   if (!f.preparar || f.origem.endsWith('.stl')) return {};
   const a = limites(carregarTriangulos(f)), b = limites(carregarTriangulos({ id: f.id, origem: f.origem }));
   return { escala: { h: (a.max[0] - a.min[0]) / (b.max[0] - b.min[0]), v: (a.max[1] - a.min[1]) / (b.max[1] - b.min[1]) } };

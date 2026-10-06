@@ -1,0 +1,37 @@
+// claude---(oficina-visual)
+// O bey "nativo" de uma peça: o do combo oficial de onde ela vem. Serve a quem precisa de UM bey de referência para a peça
+// (a malha doadora da Oficina, a paleta de cor do pipeline), sem depender da ordem dos ids: o "primeiro por id" muda quando
+// entra um bey novo de id menor. Peça de um bey só: esse bey. Peça compartilhada: a escolha está na tabela abaixo (dado), e o
+// teste tests/pipeline/pecas-glb.test.ts barra peça compartilhada que não esteja nela.
+// Escolha de arte, não física: o bey original da peça (a numeração BB da Beywiki, de cabeça: onde a ordem não é clara, o mais
+// conhecido). Mudar uma linha só muda de qual bey a peça herda cor e malha.
+
+export type EncaixeDaPeca = 'face' | 'clearWheel' | 'metalWheel' | 'track' | 'tip';
+
+/** `encaixe:id da peça` → id do bey de fábrica nativo (só as peças usadas por mais de um bey). */
+export const NATIVAS: Readonly<Record<string, string>> = {
+  'face:leone': 'rock-leone-145wb', 'clearWheel:leone': 'rock-leone-145wb',
+  'face:pegasus-iii': 'big-bang-pegasis-f-d', 'clearWheel:pegasus-iii': 'big-bang-pegasis-f-d',
+  'face:pegasus': 'storm-pegasus-105rf',
+  'metalWheel:dark': 'dark-wolf-df145fs', 'metalWheel:flame': 'flame-sagittario-c145s',
+  'metalWheel:rock': 'rock-leone-145wb', 'metalWheel:storm': 'storm-pegasus-105rf',
+  'track:100': 'lightning-l-drago-100hf', 'track:105': 'storm-pegasus-105rf', 'track:145': 'rock-leone-145wb',
+  'track:230': 'flame-byxis-230wd', 'track:85': 'mercury-anubis-85xf', 'track:90': 'wing-pegasis-90wf',
+  'track:ad145': 'gravity-destroyer-ad145wd', 'track:d125': 'ray-unicorno-d125cs', 'track:ed145': 'rock-aries-ed145b',
+  'track:sw145': 'nightmare-rex-sw145sd', 'track:t125': 'flame-libra-t125es',
+  'tip:b': 'rock-aries-ed145b', 'tip:d': 'vulcan-horuseus-145d', 'tip:hf': 'lightning-l-drago-100hf',
+  'tip:sd': 'dark-bull-h145sd', 'tip:wb': 'rock-leone-145wb', 'tip:wd': 'earth-eagle-145wd',
+  'tip:wf': 'wing-pegasis-90wf', 'tip:xf': 'mercury-anubis-85xf',
+};
+
+/**
+ * O bey nativo da peça entre os `usuarios` (ids dos beys de fábrica que a usam; combo salvo não conta), ou undefined se
+ * ninguém a usa. Sem entrada na tabela (peça compartilhada nova), cai no menor id: determinístico, mas é o que o teste barra.
+ */
+export function beyNativo(encaixe: EncaixeDaPeca, id: string, usuarios: readonly string[]): string | undefined {
+  const fabrica = usuarios.filter((b) => !b.startsWith('combo-'));
+  if (fabrica.length <= 1) return fabrica[0];
+  const escolhido = NATIVAS[`${encaixe}:${id}`];
+  if (escolhido !== undefined && fabrica.includes(escolhido)) return escolhido;
+  return [...fabrica].sort()[0];
+}

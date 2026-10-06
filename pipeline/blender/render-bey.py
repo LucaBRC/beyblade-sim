@@ -18,6 +18,20 @@ def log(*a):
     print("[modelos]", *a, flush=True)
 
 
+# claude---(oficina-visual) a conferência lavava os adesivos escuros (o laranja 247,113,33 saía creme, o preto cinza): o brilho especular das
+# superfícies não metálicas (o adesivo da face é plástico liso) e o softbox de topo, que o espelha, somavam branco. Só o render de conferência: o glb não muda.
+ESPECULAR = float(os.environ.get("RENDER_ESPECULAR", "0.08"))  # Specular IOR Level (padrão do Blender 0,5)
+LUZ_TOPO = float(os.environ.get("RENDER_TOPO", "0.5"))  # energia do softbox de topo (era 3)
+
+
+def suavizar_especular():
+    """Baixa o especular dos materiais dielétricos opacos (os metais e o policarbonato translúcido ficam como estão)."""
+    for m in bpy.data.materials:
+        n = m.node_tree.nodes.get("Principled BSDF") if m.use_nodes else None
+        if n and n.inputs["Metallic"].default_value < 0.5 and n.inputs["Transmission Weight"].default_value < 0.1:
+            n.inputs["Specular IOR Level"].default_value = ESPECULAR
+
+
 def material_fundo(cor, rug):
     m = bpy.data.materials.new("fundo")
     m.use_nodes = True
@@ -44,6 +58,7 @@ def main():
     escala = int(extra[1]) if len(extra) > 1 else 100  # % da resolução, só para provas rápidas
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=glb)
+    suavizar_especular()  # claude---(oficina-visual)
     sc = bpy.context.scene
     gpu.init()
     log("GPU:", gpu.platform.renderer_get(), gpu.platform.backend_type_get())
@@ -62,7 +77,7 @@ def main():
     softbox("principal", (-0.30, -0.25, 0.30), centro, 0.28, 0.20, 6)
     softbox("preenchimento", (0.32, -0.20, 0.14), centro, 0.30, 0.16, 2.5)
     softbox("contraluz", (0.05, 0.32, 0.20), centro, 0.30, 0.10, 5)
-    softbox("topo", (0.0, 0.0, 0.34), centro, 0.18, 0.18, 3)
+    softbox("topo", (0.0, 0.0, 0.34), centro, 0.18, 0.18, LUZ_TOPO)  # claude---(oficina-visual) era 3
 
     cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     bpy.context.collection.objects.link(cam)
