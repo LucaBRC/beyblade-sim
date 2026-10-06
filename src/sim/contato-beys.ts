@@ -114,6 +114,7 @@ export function contatoEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais,
       atrito: atritoComFrame(par.atrito, a, mats[0], b, mats[1]), // claude---(sistema-4d) frame livre (frame-livre.ts); sem ele, par.atrito
       ...(par.escoamento === undefined ? {} : { escoamento: par.escoamento }), // claude---(restituicao-velocidade)
       ...(par.macio ? { macio: par.macio } : {}), // claude---(f2b-ligar) par macio (borracha × ABS ou zamak)
+      ...(a.spec.semQuiqueEspeculativo || b.spec.semQuiqueEspeculativo ? { semQuique: true } : {}), // claude---(choque-especulativo)
     },
     materiais: mats,
   };

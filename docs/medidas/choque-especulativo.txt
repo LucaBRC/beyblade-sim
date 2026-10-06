@@ -1,0 +1,13 @@
+8a8f503* storm-pegasus-105rf × rock-leone-145wb, BB-10, 12 sementes; perda de giro 20 ms depois do 1º choque (mediana)
+
+Hz | variante | perda atacante | perda alvo | Δv alvo (m/s) | ring-out em 3 s | n
+2000 | quique especulativo (hoje) | 28.7% | 26.1% | 2.37 | 10/11 | 11
+2000 | sem quique especulativo | 19.3% | 18.4% | 1.39 | 7/11 | 11
+4000 | quique especulativo (hoje) | 34.4% | 32.7% | 2.63 | 11/12 | 12
+4000 | sem quique especulativo | 17.4% | 17.8% | 1.44 | 3/12 | 12
+8000 | quique especulativo (hoje) | 41.1% | 37.0% | 2.40 | 11/11 | 11
+8000 | sem quique especulativo | 14.4% | 11.8% | 1.27 | 2/11 | 11
+16000 | quique especulativo (hoje) | 14.0% | 15.7% | 1.97 | 6/11 | 11
+16000 | sem quique especulativo | 8.6% | 8.1% | 1.06 | 2/11 | 11
+
+solo storm-pegasus-105rf 20 s: desligada 40000 d18b83ac · ligada 40000 d18b83ac → IGUAL
