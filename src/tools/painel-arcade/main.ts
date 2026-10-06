@@ -18,6 +18,7 @@ import { agruparPorTipo, botoesArcade } from './modelo.ts';
 import * as P from './protocolo.ts';
 import type { Mensagem, PresetBatalha } from './protocolo.ts';
 import { DICAS_BOTOES } from './textos.ts';
+import { linhaJanelaNova } from './nova/toggle-ui.ts'; // claude---(janela-j)
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const dados = carregarDadosNavegador();
@@ -45,6 +46,7 @@ const mandar = (ms: Mensagem[]): void => {
 };
 document.addEventListener('pointerup', () => { estado.arrastando = false; });
 const emTeste = new EmTeste($('em-teste'), estado, mandar); // claude---(painel-b)
+linhaJanelaNova($('em-teste')); // claude---(janela-j) a linha "J nova" do Em teste liga o toggle visao.janelaJ.nova
 const cartoesSensacao = new CartoesSensacao($('sensacoes'), (s) => mandar(estado.aplicarSensacao(s)));
 const ajuste = new AjusteFino($('ajuste'), estado, mandar);
 const avancado = new Avancado($('avancado'), estado, mandar);

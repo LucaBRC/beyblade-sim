@@ -1,0 +1,51 @@
+<!doctype html>
+<!-- claude---(janela-j) a J nova (toggle visao.janelaJ.nova): painel ao vivo com intenções, gráficos por ajuste e a aba Dev (o F1 inteiro) -->
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>J · Beyblade</title>
+    <link rel="stylesheet" href="../painel.css" />
+    <link rel="stylesheet" href="./nova.css" />
+  </head>
+  <body class="nova">
+    <div class="cena">
+      <p id="conexao" class="conexao">procurando a batalha…</p>
+      <section class="seu" id="seu"></section>
+      <p id="status" class="status">os valores valem a partir da próxima rodada · Relançar aplica</p>
+    </div>
+    <div class="fly" id="fly"></div>
+    <aside class="painel" id="painel">
+      <div class="cab">
+        <div class="logo">J</div>
+        <button class="perfil" id="perfil-btn" type="button" title="trocar de perfil (preset da batalha, tecla B)">
+          <i></i><b id="perfil-nome">Arcade</b><small id="perfil-sub"></small><span class="seta">▾</span>
+        </button>
+        <button class="ib" id="relancar" type="button" title="Relançar: os mesmos beys, semente nova (aplica os valores)">↻</button>
+        <button class="ib" id="repetir" type="button" title="Repetir a semente: a mesma rodada com os valores novos">⟲</button>
+      </div>
+      <div class="menu" id="menu"></div>
+      <label class="busca" id="busca">
+        <input id="q" placeholder="O que você quer mudar? ring-out, lutas longas, ímã..." autocomplete="off" />
+        <kbd>/</kbd>
+      </label>
+      <div class="acoes-j">
+        <button class="btn prim" id="salvar-perfil" type="button">Salvar no perfil</button>
+        <button class="btn" id="padrao-perfil" type="button">Padrão</button>
+        <button class="btn" id="salvar" type="button">Salvar (disco)</button>
+        <span class="cont" id="cont"></span>
+      </div>
+      <nav class="abas" id="abas"></nav>
+      <div class="corpo" id="corpo">
+        <div class="aba" id="aba-intencoes"><div data-ao-buscar><p class="sec-tit">Comece de uma sensação</p><div id="sensacoes"></div></div><p class="sec-tit">O que você quer mudar?</p><div id="intencoes"></div></div>
+        <div class="aba" id="aba-fino"></div>
+        <div class="aba" id="aba-extras"></div>
+        <div class="aba" id="aba-teste"></div>
+        <div class="aba" id="aba-beys"><p class="legenda">clique: <b class="v">vermelho</b> · botão direito: <b class="a">azul</b> · a batalha relança com o par</p><div id="beys"></div></div>
+        <div class="aba" id="aba-dev"></div>
+      </div>
+    </aside>
+    <div id="dica"></div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

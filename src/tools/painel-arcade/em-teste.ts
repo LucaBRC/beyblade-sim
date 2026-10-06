@@ -43,6 +43,10 @@ export interface ItemTeste {
   readonly soNumero?: true;
   /** chaves numéricas que ficam sob a linha (texto próprio em textos.ts) */
   readonly numeros?: readonly string[];
+  /** claude---(janela-j) o valor que significa "desligado" quando não é 0 (o coice base: 1 = desligado); sem ele valem `ligar` e o 0 */
+  readonly desligadoEm?: number;
+  /** claude---(janela-j) um dos `numeros` com escolha nomeada em vez de slider (a paleta da seleção C: 1 Neon ciano, 2 Brasa, 3 Galáxia) */
+  readonly escolhas?: Readonly<Record<string, readonly OpcaoTeste[]>>;
 }
 
 export const EM_TESTE: readonly ItemTeste[] = [
@@ -77,6 +81,11 @@ export const EM_TESTE: readonly ItemTeste[] = [
     frase: 'Na seleção, a tecla O (ou o botão Oficina) monta um bey com peças de beys diferentes. O combo salvo aparece na seleção com a marca OFICINA.' },
   // claude---(selecao-c)
   { id: 'selecao-c', grupo: 'partida', nome: 'Seleção no layout C', chave: 'arcade.selecao.layoutC', ligar: 1, numeros: ['arcade.selecao.paleta'],
+    // claude---(janela-j) o dono quer as 3 paletas escolhíveis pelo nome (o valor continua 1 a 3 no catálogo)
+    escolhas: { 'arcade.selecao.paleta': [
+      { valor: 1, nome: 'Neon ciano', frase: 'ciano neon' }, { valor: 2, nome: 'Brasa', frase: 'tons quentes' },
+      { valor: 3, nome: 'Galáxia', frase: 'tons de espaço' },
+    ] },
     frase: 'A tela de seleção com 1P e 2P em cima (o bey inteiro, em 3D, girando), o estádio no medalhão e a grade larga com filtros e busca por nome.' },
   { id: 'efeitos-3ds', grupo: 'ds3', nome: 'Efeitos do 3DS', chave: 'arcade.ds3.efeitos', ligar: 1, // claude---(leva-efeitos-sons)
     frase: 'Os 13 efeitos do jogo do 3DS por cima do look de impacto: faíscas nos choques, onda de choque no forte e no ring out, vento do giro, rastro da corrida e aura em rajada. Só enfeita: a física é a mesma. Desligado, o visual é o de antes.' },
@@ -122,6 +131,11 @@ export const EM_TESTE: readonly ItemTeste[] = [
     frase: 'Cada peça tem uma nota de 0 a 10 e o ajuste por bey também é em nota. Dano moderado, perda de giro parada normalizada e SPD neutro. Vale no lugar dos atributos pelo tipo, do piso e do teto e do modelo dos status.' },
   { id: 'coice-atributos', grupo: 'atributos', nome: 'Empurrão por ATK e DEF', chave: 'arcade.atributos.coice', ligar: 1, soNumero: true, // claude---(coice-v3)
     frase: 'O bey de ataque joga o outro mais longe no choque e o de defesa fica mais firme. 0 = desligado, 1 = normal, 2 = o dobro.' },
+  // claude---(janela-j) o pedido do dono para o ring-out: o coice base do choque como número (1 = desligado), com a velocidade mínima e o rearme ao lado
+  { id: 'coice-base', grupo: 'atributos', nome: 'Coice base do choque', chave: 'arcade.atributos.coiceBase', ligar: 2, soNumero: true, desligadoEm: 1,
+    numeros: ['arcade.atributos.coiceVmin', 'arcade.atributos.coiceRearme'],
+    frase: 'Todo choque entre beys empurra mais: o 1º instante do choque é multiplicado por este número. Mais alto = mais ring-out. '
+      + '1 = desligado, como hoje; a faixa medida vai de 1 a 5 e o slider deixa passar disso. Só vale com o Atributos v3 ligado.' },
   { id: 'formula-tipo', grupo: 'atributos', nome: 'Atributos pelo tipo', chave: 'arcade.atributos.formulaTipo', ligar: 1,
     frase: 'ATK, DEF e STA partem do tipo oficial do bey (ataque, defesa, stamina ou equilíbrio) e as peças variam em volta dele, em vez da fórmula de hoje.' },
   { id: 'status-modelo', grupo: 'atributos', nome: 'Modelo dos status (como ATK e DEF dão dano)', chave: 'arcade.status.modelo', ligar: 1,
@@ -156,7 +170,9 @@ export const EM_TESTE: readonly ItemTeste[] = [
 ];
 
 /** Ligado quando passa do limiar: 0,5 nos interruptores 0/1 (como o jogo os lê), qualquer valor acima de zero nos graduados. */
-export const ligadoEm = (i: ItemTeste, valor: number | undefined): boolean => (valor ?? 0) >= (i.ligar === 1 ? 0.5 : 1e-9);
+export const ligadoEm = (i: ItemTeste, valor: number | undefined): boolean => (
+  i.desligadoEm !== undefined ? Math.abs((valor ?? i.desligadoEm) - i.desligadoEm) > 1e-9 : (valor ?? 0) >= (i.ligar === 1 ? 0.5 : 1e-9)
+);
 
 /** O valor que o interruptor põe ao ligar. */
 export const valorLigado = (i: ItemTeste, tuning: number | undefined): number => (i.doTuning && tuning !== undefined && tuning > 0 ? tuning : i.ligar);

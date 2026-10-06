@@ -8,6 +8,7 @@ import { el } from './dom.ts';
 import { EM_TESTE, GRUPOS_TESTE, anuladaPeloV3, ligadoEm } from './em-teste.ts';
 import type { ItemTeste } from './em-teste.ts';
 import type { EstadoJanela } from './estado-janela.ts';
+import { EscolhaNomeada } from './em-teste-escolha.ts';
 import { LinhaSlider } from './linha-slider.ts';
 import { pedirEstado } from './protocolo.ts';
 import type { Mensagem } from './protocolo.ts';
@@ -15,8 +16,11 @@ import { curtaDe, textoDe } from './textos.ts';
 
 interface Linha {
   i: ItemTeste; raiz: HTMLElement; chave: HTMLInputElement | null; botoes: Map<number, HTMLButtonElement>; estado: HTMLElement; aviso: HTMLElement;
-  numeros: LinhaSlider[]
+  numeros: Atualizavel[]
 }
+
+/** o que a linha do Em teste redesenha: um slider (LinhaSlider) ou uma escolha com nome (EscolhaNomeada) */
+interface Atualizavel { readonly raiz: HTMLElement; atualizar(e: EstadoJanela): void }
 
 export class EmTeste {
   private readonly linhas: Linha[] = [];
@@ -40,7 +44,8 @@ export class EmTeste {
     if (i.soNumero) { // sem interruptor: só o slider, com o nome e a frase da novidade
       const n = new LinhaSlider(e.sliders.find((x) => x.chave === i.chave)!, e, enviar, i.nome, i.frase, i.frase);
       bloco.append(n.raiz);
-      this.linhas.push({ i, raiz: bloco, chave: null, botoes: new Map(), estado: el('span', ''), aviso: el('span', ''), numeros: [n] });
+      const aoLado = this.numeros(i, e, enviar, tem, bloco); // claude---(janela-j) os números de uma novidade só-número (o coice base)
+      this.linhas.push({ i, raiz: bloco, chave: null, botoes: new Map(), estado: el('span', ''), aviso: el('span', ''), numeros: [n, ...aoLado] });
       return bloco;
     }
     const linha = comDica(el(i.opcoes ? 'div' : 'label', 'teste'), i.frase, `${i.nome} · ${i.chave}`);
@@ -70,17 +75,25 @@ export class EmTeste {
       texto.append(grupo, el('p', 'muda', i.opcoes.map((o) => `${o.valor} = ${o.nome.toLowerCase()}: ${o.frase}.`).join(' ')));
     }
     bloco.append(linha);
-    const numeros: LinhaSlider[] = [];
-    for (const k of i.numeros ?? []) {
-      if (!tem(k)) continue;
-      const n = new LinhaSlider(e.sliders.find((x) => x.chave === k)!, e, enviar, textoDe(k).nome, curtaDe(k), textoDe(k).descricao);
-      n.raiz.classList.add('teste-numero');
-      numeros.push(n);
-      bloco.append(n.raiz);
-    }
+    const numeros = this.numeros(i, e, enviar, tem, bloco);
     const l: Linha = { i, raiz: linha, chave, botoes, estado, aviso, numeros };
     this.linhas.push(l);
     return bloco;
+  }
+
+  /** claude---(janela-j) os números que ficam sob a linha (texto próprio em textos.ts); só os que o catálogo tem. */
+  private numeros(i: ItemTeste, e: EstadoJanela, enviar: (m: Mensagem[]) => void, tem: (k: string) => boolean, bloco: HTMLElement): Atualizavel[] {
+    const lista: Atualizavel[] = [];
+    for (const k of i.numeros ?? []) {
+      if (!tem(k)) continue;
+      const escolha = i.escolhas?.[k], t = textoDe(k);
+      const n = escolha ? new EscolhaNomeada(k, escolha, e, enviar, t.nome, curtaDe(k), t.descricao)
+        : new LinhaSlider(e.sliders.find((x) => x.chave === k)!, e, enviar, t.nome, curtaDe(k), t.descricao);
+      n.raiz.classList.add('teste-numero');
+      lista.push(n);
+      bloco.append(n.raiz);
+    }
+    return lista;
   }
 
   atualizar(e: EstadoJanela): void {
