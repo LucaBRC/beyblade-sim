@@ -1,0 +1,346 @@
+{
+  "beys": [
+    "earth-eagle-145wd"
+  ],
+  "estadio": "bb10",
+  "semente": 1,
+  "ticks": 79290,
+  "comandos": [
+    {
+      "tick": 0,
+      "tipo": "lancar",
+      "corpo": 0,
+      "params": {
+        "x": 0.12,
+        "z": 0,
+        "inclinacao": 0.17453292519943295,
+        "direcao": 1.5707963267948966,
+        "velocidade": 0.3,
+        "omega": 89.5353906273091,
+        "alturaQueda": 0.01
+      }
+    }
+  ],
+  "hashes": [
+    {
+      "tick": 1000,
+      "hash": "32649a2a"
+    },
+    {
+      "tick": 2000,
+      "hash": "de6b7a97"
+    },
+    {
+      "tick": 3000,
+      "hash": "9d476c5c"
+    },
+    {
+      "tick": 4000,
+      "hash": "ee9b0836"
+    },
+    {
+      "tick": 5000,
+      "hash": "de54e4f9"
+    },
+    {
+      "tick": 6000,
+      "hash": "3e0ef67c"
+    },
+    {
+      "tick": 7000,
+      "hash": "d5b07a0d"
+    },
+    {
+      "tick": 8000,
+      "hash": "005af133"
+    },
+    {
+      "tick": 9000,
+      "hash": "1a587595"
+    },
+    {
+      "tick": 10000,
+      "hash": "0af828de"
+    },
+    {
+      "tick": 11000,
+      "hash": "f919bb9b"
+    },
+    {
+      "tick": 12000,
+      "hash": "b37e39f8"
+    },
+    {
+      "tick": 13000,
+      "hash": "b6aea608"
+    },
+    {
+      "tick": 14000,
+      "hash": "6da403ba"
+    },
+    {
+      "tick": 15000,
+      "hash": "deb25f11"
+    },
+    {
+      "tick": 16000,
+      "hash": "ae6ced14"
+    },
+    {
+      "tick": 17000,
+      "hash": "e9d275cf"
+    },
+    {
+      "tick": 18000,
+      "hash": "14f41d76"
+    },
+    {
+      "tick": 19000,
+      "hash": "0525ffde"
+    },
+    {
+      "tick": 20000,
+      "hash": "3bb82069"
+    },
+    {
+      "tick": 21000,
+      "hash": "b133bc4a"
+    },
+    {
+      "tick": 22000,
+      "hash": "a9ca1d58"
+    },
+    {
+      "tick": 23000,
+      "hash": "c52b6a2c"
+    },
+    {
+      "tick": 24000,
+      "hash": "cc674f34"
+    },
+    {
+      "tick": 25000,
+      "hash": "b9301c2d"
+    },
+    {
+      "tick": 26000,
+      "hash": "47788f33"
+    },
+    {
+      "tick": 27000,
+      "hash": "18f548d8"
+    },
+    {
+      "tick": 28000,
+      "hash": "45004974"
+    },
+    {
+      "tick": 29000,
+      "hash": "4e38abba"
+    },
+    {
+      "tick": 30000,
+      "hash": "51fea778"
+    },
+    {
+      "tick": 31000,
+      "hash": "5e411a6f"
+    },
+    {
+      "tick": 32000,
+      "hash": "dfe5f3fd"
+    },
+    {
+      "tick": 33000,
+      "hash": "627c88e9"
+    },
+    {
+      "tick": 34000,
+      "hash": "49bccb0f"
+    },
+    {
+      "tick": 35000,
+      "hash": "f6d9224e"
+    },
+    {
+      "tick": 36000,
+      "hash": "3d513ff1"
+    },
+    {
+      "tick": 37000,
+      "hash": "9e78f83a"
+    },
+    {
+      "tick": 38000,
+      "hash": "8d5c48b9"
+    },
+    {
+      "tick": 39000,
+      "hash": "221e4c95"
+    },
+    {
+      "tick": 40000,
+      "hash": "7b8428c5"
+    },
+    {
+      "tick": 41000,
+      "hash": "da59e7d3"
+    },
+    {
+      "tick": 42000,
+      "hash": "f728e169"
+    },
+    {
+      "tick": 43000,
+      "hash": "ef519bfa"
+    },
+    {
+      "tick": 44000,
+      "hash": "730a6156"
+    },
+    {
+      "tick": 45000,
+      "hash": "c2857047"
+    },
+    {
+      "tick": 46000,
+      "hash": "9f78849a"
+    },
+    {
+      "tick": 47000,
+      "hash": "6cfcf94b"
+    },
+    {
+      "tick": 48000,
+      "hash": "48aa43df"
+    },
+    {
+      "tick": 49000,
+      "hash": "dd67a60c"
+    },
+    {
+      "tick": 50000,
+      "hash": "9cf07e7a"
+    },
+    {
+      "tick": 51000,
+      "hash": "0db58c2d"
+    },
+    {
+      "tick": 52000,
+      "hash": "e50e28ff"
+    },
+    {
+      "tick": 53000,
+      "hash": "a985b9db"
+    },
+    {
+      "tick": 54000,
+      "hash": "fa7e3348"
+    },
+    {
+      "tick": 55000,
+      "hash": "ffe0f3e3"
+    },
+    {
+      "tick": 56000,
+      "hash": "708160ee"
+    },
+    {
+      "tick": 57000,
+      "hash": "e5c25c00"
+    },
+    {
+      "tick": 58000,
+      "hash": "bf4cb41a"
+    },
+    {
+      "tick": 59000,
+      "hash": "5e772b4f"
+    },
+    {
+      "tick": 60000,
+      "hash": "438b41b8"
+    },
+    {
+      "tick": 61000,
+      "hash": "9231bd0c"
+    },
+    {
+      "tick": 62000,
+      "hash": "1cfa38f4"
+    },
+    {
+      "tick": 63000,
+      "hash": "ad94032e"
+    },
+    {
+      "tick": 64000,
+      "hash": "11fed6ce"
+    },
+    {
+      "tick": 65000,
+      "hash": "21e01022"
+    },
+    {
+      "tick": 66000,
+      "hash": "5e0ca32d"
+    },
+    {
+      "tick": 67000,
+      "hash": "11a50f84"
+    },
+    {
+      "tick": 68000,
+      "hash": "dc079709"
+    },
+    {
+      "tick": 69000,
+      "hash": "e290b0c5"
+    },
+    {
+      "tick": 70000,
+      "hash": "e8dc1f75"
+    },
+    {
+      "tick": 71000,
+      "hash": "1ccf26c1"
+    },
+    {
+      "tick": 72000,
+      "hash": "cf0d70a1"
+    },
+    {
+      "tick": 73000,
+      "hash": "4de35bf3"
+    },
+    {
+      "tick": 74000,
+      "hash": "cb5b582c"
+    },
+    {
+      "tick": 75000,
+      "hash": "50d4b1d9"
+    },
+    {
+      "tick": 76000,
+      "hash": "099dc3fb"
+    },
+    {
+      "tick": 77000,
+      "hash": "f8f7db5e"
+    },
+    {
+      "tick": 78000,
+      "hash": "a16d9295"
+    },
+    {
+      "tick": 79000,
+      "hash": "6f45a534"
+    },
+    {
+      "tick": 79290,
+      "hash": "8283efca"
+    }
+  ]
+}

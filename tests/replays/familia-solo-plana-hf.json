@@ -1,0 +1,162 @@
+{
+  "beys": [
+    "thermal-lacerta-wa130hf"
+  ],
+  "estadio": "bb10",
+  "semente": 1,
+  "ticks": 33451,
+  "comandos": [
+    {
+      "tick": 0,
+      "tipo": "lancar",
+      "corpo": 0,
+      "params": {
+        "x": 0.12,
+        "z": 0,
+        "inclinacao": 0.17453292519943295,
+        "direcao": 1.5707963267948966,
+        "velocidade": 0.3,
+        "omega": 149.22565104551518,
+        "alturaQueda": 0.01
+      }
+    }
+  ],
+  "hashes": [
+    {
+      "tick": 1000,
+      "hash": "a266d9d4"
+    },
+    {
+      "tick": 2000,
+      "hash": "1ba8d7df"
+    },
+    {
+      "tick": 3000,
+      "hash": "df033b80"
+    },
+    {
+      "tick": 4000,
+      "hash": "d60fa610"
+    },
+    {
+      "tick": 5000,
+      "hash": "445c9890"
+    },
+    {
+      "tick": 6000,
+      "hash": "e872d7b7"
+    },
+    {
+      "tick": 7000,
+      "hash": "8f2c1b35"
+    },
+    {
+      "tick": 8000,
+      "hash": "a4b4844d"
+    },
+    {
+      "tick": 9000,
+      "hash": "aafdc1c8"
+    },
+    {
+      "tick": 10000,
+      "hash": "e12f11d0"
+    },
+    {
+      "tick": 11000,
+      "hash": "42c8a8b1"
+    },
+    {
+      "tick": 12000,
+      "hash": "d13750ff"
+    },
+    {
+      "tick": 13000,
+      "hash": "10389915"
+    },
+    {
+      "tick": 14000,
+      "hash": "631de893"
+    },
+    {
+      "tick": 15000,
+      "hash": "454d8076"
+    },
+    {
+      "tick": 16000,
+      "hash": "a32fcfd8"
+    },
+    {
+      "tick": 17000,
+      "hash": "45bd5fe9"
+    },
+    {
+      "tick": 18000,
+      "hash": "4f95936c"
+    },
+    {
+      "tick": 19000,
+      "hash": "f188ac9e"
+    },
+    {
+      "tick": 20000,
+      "hash": "b8580773"
+    },
+    {
+      "tick": 21000,
+      "hash": "5efea58e"
+    },
+    {
+      "tick": 22000,
+      "hash": "7d7e1024"
+    },
+    {
+      "tick": 23000,
+      "hash": "bd1b5089"
+    },
+    {
+      "tick": 24000,
+      "hash": "cafc49b9"
+    },
+    {
+      "tick": 25000,
+      "hash": "7f66f58c"
+    },
+    {
+      "tick": 26000,
+      "hash": "5ecb57ea"
+    },
+    {
+      "tick": 27000,
+      "hash": "e6744e52"
+    },
+    {
+      "tick": 28000,
+      "hash": "9828f21d"
+    },
+    {
+      "tick": 29000,
+      "hash": "163691f0"
+    },
+    {
+      "tick": 30000,
+      "hash": "5da2a24d"
+    },
+    {
+      "tick": 31000,
+      "hash": "3eba9858"
+    },
+    {
+      "tick": 32000,
+      "hash": "db74ff3f"
+    },
+    {
+      "tick": 33000,
+      "hash": "310b2fac"
+    },
+    {
+      "tick": 33451,
+      "hash": "4d996d54"
+    }
+  ]
+}

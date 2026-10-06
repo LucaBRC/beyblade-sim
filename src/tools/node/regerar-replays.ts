@@ -15,6 +15,7 @@ import { criarBancada, comandosDeLancamento } from '../bancada/duelo.ts';
 import { criarBancadaLab } from '../bancada/lab.ts'; // claude---(arena-lab)
 import { compilarArcade } from '../../content/compilar-arcade.ts'; // claude---(arcade-regras)
 import { arcadeDaRodada } from '../../content/atributos-rodada.ts';
+import { referenciasFamilia } from '../replays-familia.ts'; // claude---(replays-familia)
 
 const RAIZ = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', '..');
 
@@ -68,6 +69,7 @@ const REFERENCIAS: Record<string, Omit<Replay, 'hashes'>> = {
   'duelo-pegasus-ldrago': duelo('storm-pegasus-105rf', 'meteo-l-drago-lw105lf', dados),
   'lab-duelo-pegasus-ldrago': dueloLab('storm-pegasus-105rf', 'meteo-l-drago-lw105lf', dados), // claude---(arena-lab)
   'arcade-pegasus-libra': dueloArcade('storm-pegasus-105rf', 'flame-libra-t125es', dados), // claude---(arcade-regras)
+  ...referenciasFamilia(dados), // claude---(replays-familia) uma ponta de cada família até parar, a rodada da tela e o dt de 4 kHz
 };
 
 for (const [nome, entrada] of Object.entries(REFERENCIAS)) {
