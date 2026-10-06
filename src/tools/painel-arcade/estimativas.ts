@@ -21,12 +21,13 @@ export function tabela(pontos: readonly (readonly [number, number])[], x: number
   return pn[1];
 }
 
+// claude---(janela-j) as três tabelas abaixo são exportadas para os gráficos da J nova
 // data/arcade.ts, choque.forca: ring out até 1,5 s depois do 1º choque (135 duelos, 03-10-2026)
-const RINGOUT_POR_FORCA: readonly (readonly [number, number])[] = [[50, 13], [75, 20], [100, 36], [125, 46]];
+export const RINGOUT_POR_FORCA: readonly (readonly [number, number])[] = [[50, 13], [75, 20], [100, 36], [125, 46]];
 // data/arcade.ts, estabilidade.amortecimento: ângulo eixo × giro p50 (Storm 105RF e Galaxy W105R2F)
-const CAMBALEIO_POR_AMORTECIMENTO: readonly (readonly [number, number])[] = [[0, 3.6], [30, 0.25], [100, 0.1], [300, 0.05]];
+export const CAMBALEIO_POR_AMORTECIMENTO: readonly (readonly [number, number])[] = [[0, 3.6], [30, 0.25], [100, 0.1], [300, 0.05]];
 // data/tuning/arcade.ts, estabilidade.firmeza: inclinação p50 sem firmeza e com 3 (L-Drago Destroy e Meteo, 4 pares)
-const INCLINACAO_POR_FIRMEZA: readonly (readonly [number, number])[] = [[0, 6.6], [3, 4.5]];
+export const INCLINACAO_POR_FIRMEZA: readonly (readonly [number, number])[] = [[0, 6.6], [3, 4.5]];
 
 const BASE_S = 15; // rodada p50 14–16 s no padrão do Arcade (data/tuning/arcade.ts, escalaDano)
 const DANO_PADRAO = 500;
