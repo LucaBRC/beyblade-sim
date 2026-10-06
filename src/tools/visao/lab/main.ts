@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { carregarDadosNavegador } from '../../../content/dados-navegador.ts';
-import { resolver } from '../../../content/carregar.ts';
+import { giroDoLancador } from '../../../content/compilar-lancador.ts';
 import { compilarEstadioLab } from '../../../content/compilar-lab.ts';
 import { compilarMateriais } from '../../../content/compilar-materiais.ts';
 import { criarChaoLab } from '../../../sim/chao-lab.ts';
@@ -27,7 +27,7 @@ if (dados.erros.length > 0) console.warn('dados com erro:\n' + dados.erros.join(
 const base = dados.laboratorios.get('lab-padrao');
 if (!base) throw new Error('data/estadios/lab-padrao.ts não carregou: ' + dados.erros.join('; '));
 const materiais = compilarMateriais(dados);
-const omegaLancador = dados.fisica ? resolver(dados.fisica.lancadorRpm, 'fisica.lancadorRpm', dados.tuning) : 500;
+const omegaLancador = giroDoLancador(dados) /* claude---(fonte-unica) */;
 const ids = [busca.get('a') ?? 'storm-pegasus-105rf', busca.get('b') ?? 'meteo-l-drago-lw105lf'] as const;
 
 const hud = document.getElementById('hud') as HTMLDivElement;

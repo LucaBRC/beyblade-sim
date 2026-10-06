@@ -4,7 +4,7 @@
 
 import * as THREE from 'three';
 import type { Dados } from '../../content/carregar.ts';
-import { resolver } from '../../content/carregar.ts';
+import { giroDoLancador } from '../../content/compilar-lancador.ts';
 import { compilarEstadio } from '../../content/compilar-estadio.ts';
 import { compilarEstadioLab } from '../../content/compilar-lab.ts';
 import { compilarMateriais } from '../../content/compilar-materiais.ts';
@@ -45,7 +45,7 @@ export function montarEstadio(modo: ModoEstadio, dados: Dados, v: ValoresLab): E
   const chao = criarChaoLab(lab.parametros);
   const ctx: Contexto = {
     dados, chao, materiais: compilarMateriais(dados), arena: lab.arena, estadio: modo, lab, // claude---(replay-tela)
-    omegaLancador: dados.fisica ? resolver(dados.fisica.lancadorRpm, 'fisica.lancadorRpm', dados.tuning) : 500,
+    omegaLancador: giroDoLancador(dados) /* claude---(fonte-unica) */,
   };
   const parede = malhaParede(chao);
   // claude---(arenas-codex) Altura da parede-base; blocos são segmentos adicionais mais altos.

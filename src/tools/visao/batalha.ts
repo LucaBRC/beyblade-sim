@@ -3,7 +3,7 @@
 // Não desenha nada; a visão só lê `rodada`.
 
 import type { Dados } from '../../content/carregar.ts';
-import { resolver } from '../../content/carregar.ts';
+import { giroDoLancador } from '../../content/compilar-lancador.ts';
 import { compilarArena } from '../../content/compilar-arena.ts';
 import { compilarBey } from '../../content/compilar-bey.ts';
 import { compilarArcade, comArcade } from '../../content/compilar-arcade.ts'; // claude---(arcade-choque)
@@ -92,7 +92,7 @@ export function criarContexto(dados: Dados, estadio = 'bb10'): Contexto {
     chao: criarChaoGrade(compilarEstadio(estadio, dados)),
     materiais: compilarMateriais(dados),
     arena: compilarArena(estadio, dados, { cristaSegura: true }), // claude---(hash-mesa-fila) a crista que segura é regra de jogo: só a batalha a liga
-    omegaLancador: dados.fisica ? resolver(dados.fisica.lancadorRpm, 'fisica.lancadorRpm', dados.tuning) : 500,
+    omegaLancador: giroDoLancador(dados) /* claude---(fonte-unica) */,
     mesa: compilarMesa(estadio, dados), // claude---(pos-rodada)
     estadio, // claude---(replay-tela)
   };

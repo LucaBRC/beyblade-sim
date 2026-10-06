@@ -9,7 +9,7 @@ import type { Dados } from '../../content/carregar.ts';
 import { compilarEstadioLab } from '../../content/compilar-lab.ts';
 import type { LaboratorioCompilado } from '../../content/compilar-lab.ts';
 import type { EstadioLab } from '../../content/tipos-lab.ts';
-import { resolver } from '../../content/carregar.ts';
+import { giroDoLancador } from '../../content/compilar-lancador.ts';
 import { compilarBey } from '../../content/compilar-bey.ts';
 import { compilarMateriais } from '../../content/compilar-materiais.ts';
 import type { BeySpec } from '../../sim/bey-spec.ts';
@@ -34,7 +34,7 @@ export function criarBancadaLab(dados: Dados, estadio: string | EstadioLab = 'la
   const cache = new Map<string, BeySpec>();
   return {
     chao: criarChaoLab(lab.parametros), materiais: compilarMateriais(dados), arena: lab.arena, regras: dados.regras, lab,
-    omegaLancador: resolver(dados.fisica.lancadorRpm, 'fisica.lancadorRpm', dados.tuning),
+    omegaLancador: giroDoLancador(dados) /* claude---(fonte-unica) */,
     spec(id) {
       let s = cache.get(id);
       if (!s) cache.set(id, (s = compilarBey(id, dados)));
