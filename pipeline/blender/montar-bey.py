@@ -12,6 +12,7 @@ import bpy
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import emblema  # noqa: E402  claude---(cores-3)
 import materiais  # noqa: E402
 import paleta  # noqa: E402  claude---(cores-reais)
 
@@ -116,6 +117,8 @@ def montar_peca(peca, variante, bey):
     simplificar(obj)
     if "borracha_ate_mm" in extra:
         borracha_embaixo(obj, extra, variante)
+    if "emblema" in extra:  # claude---(cores-3) face STL sem textura: o adesivo do emblema sobre o topo
+        emblema.por(obj, extra["emblema"])
     bpy.ops.object.shade_smooth_by_angle(angle=math.radians(35))
     obj.name = obj.data.name = peca["id"]
     if peca.get("assar"):  # claude---(oficina-visual) glb de peça solta: o dyM vai nos vértices, o nó fica em 0 (quadro da geometria)

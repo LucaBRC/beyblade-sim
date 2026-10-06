@@ -43,6 +43,15 @@ export const NATIVAS: Readonly<Record<string, string>> = {
   'metalWheel:meteo': 'meteo-l-drago-lw105lf', 'metalWheel:vulcan': 'vulcan-horuseus-145d', 'track:bd145': 'hades-kerbecs-bd145ds',
   'track:lw105': 'meteo-l-drago-lw105lf', 'track:m145': 'storm-capricorn-m145q', 'track:w105': 'galaxy-pegasus-w105r2f', 'tip:cs': 'ray-unicorno-d125cs',
   'tip:ds': 'hades-kerbecs-bd145ds', 'tip:lf': 'meteo-l-drago-lw105lf', 'tip:q': 'storm-capricorn-m145q', 'tip:r2f': 'galaxy-pegasus-w105r2f',
+  // claude---(combos-extras) peças que os 21 beys da leva combos-extras tornaram compartilhadas: o nativo é o bey que já as usava sozinho (a malha, a cor e o
+  // track guardado da ponta não mudam para quem já via a peça na Oficina)
+  'clearWheel:pegasus': 'storm-pegasus-105rf', 'face:libra': 'flame-libra-t125es', 'clearWheel:libra': 'flame-libra-t125es',
+  'face:serpent': 'poison-serpent-sw145sd', 'clearWheel:serpent': 'poison-serpent-sw145sd',
+  'face:aquario': 'storm-aquario-100hf-s', 'clearWheel:aquario': 'storm-aquario-100hf-s', 'face:aries': 'rock-aries-ed145b', 'clearWheel:aries': 'rock-aries-ed145b',
+  'face:wolf': 'dark-wolf-df145fs', 'clearWheel:wolf': 'dark-wolf-df145fs', 'face:bull': 'dark-bull-h145sd', 'clearWheel:bull': 'dark-bull-h145sd',
+  'face:capricorn': 'storm-capricorn-m145q', 'face:unicorno': 'ray-unicorno-d125cs', 'face:cetus': 'grand-cetus-wd145rs', 'clearWheel:cetus': 'grand-cetus-wd145rs',
+  'metalWheel:grand': 'grand-cetus-wd145rs', 'track:h145': 'dark-bull-h145sd', 'track:wa130': 'thermal-lacerta-wa130hf', 'track:wd145': 'grand-cetus-wd145rs',
+  'tip:rf': 'storm-pegasus-105rf', 'tip:f': 'cyclone-herculeo-105f', 'tip:es': 'flame-libra-t125es', 'tip:jb': 'rock-scorpio-t125jb', 'tip:rs': 'grand-cetus-wd145rs',
 };
 
 /**
