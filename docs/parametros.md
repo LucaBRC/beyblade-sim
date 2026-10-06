@@ -325,7 +325,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.ms.raio` | 0.00075 | m | 0.75 mm [0.5–1] | [0.0005, 0.001] | estimativa: dump BO_MS: ápice e 1º anel em r 0,52, y 0,14; cone de ~45° depois (Beywiki: Tip Angle 45°) | `data/parts/tips/ms.ts` | sim |
 | `tips.ms.raioGiro` | 0.0000249769 | m | 0.0249769 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/ms.ts` | sim, com tuning |
 | `tips.pf-thingiverse.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/pf-thingiverse.ts` | sim, sem uso (chave morta) |
-| `tips.pf-thingiverse.massa` | 0.0006 | kg | 0.6 g | — | fandom: https://beyblade.fandom.com/wiki/Performance_Tip_-_PF | `data/parts/tips/pf-thingiverse.ts` | não |
+| `tips.pf-thingiverse.massa` | 0.00064 | kg | 0.64 g | — | stl: volume da malha 612 mm³ × 1,05 g/cm³ (ABS) | `data/parts/tips/pf-thingiverse.ts` | não |
 | `tips.pf-thingiverse.raio` | 0.00035 | m | 0.35 mm [0.25–0.45] | [0.00025, 0.00045] | stl: luanste PF.stl (Thingiverse 7138790) | `data/parts/tips/pf-thingiverse.ts` | sim, sem uso (chave morta) |
 | `tips.pf-thingiverse.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/pf-thingiverse.ts` | sim, sem uso (chave morta) |
 | `tips.q.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/q.ts` | sim |

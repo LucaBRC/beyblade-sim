@@ -4,9 +4,9 @@ import { faixa, faixaMm, fonte, g, tip } from '../../../src/content/autoria.ts';
 export default tip({
   id: 'pf-thingiverse',
   nome: 'Performance Tip PF (Point Flat), do Thingiverse',
-  // aproximação: a peça foi cancelada (Guardian Garudas SD160PF) e a Fandom não publica o peso. 0,6 g é o das pontas da mesma família (Flat Spike 0,6 g e Flat Ball 0,6 g, o
-  // "similar concept" da Fandom); pelo volume da malha (612 mm³ × 1,05 g/cm³ de ABS) daria 0,64 g: a diferença de 0,04 g o jogo não enxerga
-  massa: g(0.6, fonte('fandom', 'https://beyblade.fandom.com/wiki/Performance_Tip_-_PF', 'sem peso publicado; aproximação: 0,6 g, o das pontas FS e FB; volume 612 mm³ dá 0,64 g')),
+  // aproximação: a peça foi cancelada (Guardian Garudas SD160PF) e a Fandom não publica o peso. Massa pelo volume da malha (612 mm³) × 1,05 g/cm³ (ABS) = 0,64 g;
+  // as pontas da mesma família (Flat Spike e Flat Ball) têm 0,6 g na Fandom, então o valor é plausível
+  massa: g(0.64, fonte('stl', 'volume da malha 612 mm³ × 1,05 g/cm³ (ABS)', 'aproximação: sem peso publicado (peça cancelada); as pontas FS e FB da mesma família têm 0,6 g na Fandom')),
   geometria: 'bo-pf-thingiverse',
   // Fandom: "a pointed spike that protrudes slightly from its flat shape", como a FS. Afiada, como a FS do dono: de pé o bey gira no ápice; o anel plano (r ~2,8 mm, a ~0,8 mm
   // acima do ápice) só toca com o bey inclinado e o sim não tem forma combinada. luanste (PF.stl): esfera pelo ápice e pelos vértices do fundo (y de 0,05 a 0,6 mm, 3600

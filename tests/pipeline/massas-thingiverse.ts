@@ -2,7 +2,7 @@
 // peça e leva `aproximação:` (regra 9 de docs/agentes/LEIA-ME.md). Peça solta: nenhum bey de fábrica a usa (vai para a Oficina).
 export const MASSA_THINGIVERSE: Record<string, number> = {
   'tr-160': 2.1, 'tr-sr200': 3.3,
-  'bo-bsf': 1.2, 'bo-bwd': 1.0, 'bo-gf': 0.8, 'bo-sb': 0.6, 'bo-wsf': 0.7, 'bo-lrf': 0.8, 'bo-cf-thingiverse': 2.5, 'bo-pf-thingiverse': 0.6,
+  'bo-bsf': 1.2, 'bo-bwd': 1.0, 'bo-gf': 0.8, 'bo-sb': 0.6, 'bo-wsf': 0.7, 'bo-lrf': 0.8, 'bo-cf-thingiverse': 2.5, 'bo-pf-thingiverse': 0.64,
   'mw-clay': 6.0, 'mw-cyber': 29.46, 'mw-khaosx': 36.5, 'mw-mad': 6.0,
   'cw-gemios': 2.3, 'cw-pisces': 2.7,
 };
