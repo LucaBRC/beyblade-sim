@@ -13,9 +13,10 @@ import { MASSA_G as MASSA_BASE } from './massas.ts'; // claude---(integra-assets
 import { MASSA_LEVA_DUMP_COMBOS, TETO_DENSIDADE_LEVA_DUMP_COMBOS } from './massas-leva-dump-combos.ts'; // claude---(leva-dump-combos)
 import { MASSA_ASSETS, PISO_DENSIDADE_ASSETS, TETO_DENSIDADE_ASSETS, TOLERANCIA_CENTRO_ASSETS } from './massas-assets.ts'; // claude---(integra-assets)
 import { MASSA_LEVA_REX_SERPENT, TOLERANCIA_CENTRO_LEVA_REX_SERPENT } from './massas-leva-rex-serpent.ts'; // claude---(leva-rex-serpent)
+import { MASSA_DUMP_SOLTAS } from './massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 
 /** Massa real de cada peça, g (tests/pipeline/massas.ts, as dos assets do dono em massas-assets.ts). */ // claude---(integra-assets)
-const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_LEVA_DUMP_COMBOS, ...MASSA_LEVA_REX_SERPENT }; // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent)
+const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_LEVA_DUMP_COMBOS, ...MASSA_LEVA_REX_SERPENT, ...MASSA_DUMP_SOLTAS }; // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent)
 
 /**
  * claude---(sistema-4d) Exceções ao teto de densidade (7,5 no metal, 1,6 no plástico), só destas peças (regra 9 do
@@ -91,7 +92,7 @@ const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  it('a lista cobre as 221 peças com massa conhecida', () => { // claude---(juntar-6) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a) claude---(modos-assets)
+  it('a lista cobre as 238 peças com massa conhecida', () => { // claude---(juntar-6) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a) claude---(modos-assets)
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 

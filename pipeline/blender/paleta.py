@@ -10,6 +10,7 @@
 #   transl: força o policarbonato translúcido (clear wheel colorida do brinquedo)
 #   fundo: (cor de, cor para) troca o fundo do adesivo da face (claude---(leva-dump-combos))
 #   borracha_ate_mm, cor_borracha: faces abaixo dessa altura (quadro da peça) viram borracha dessa cor (ponta RF)
+#   mapa: {material do MTL: PNG} troca a textura de um material (claude---(leva-dump-soltas): o MTL errado da FO_Gil)
 
 AZUL_PEGASUS = (0.05, 0.30, 0.85)  # anel translúcido da foto de produto
 AZUL_ROYAL = (0.06, 0.18, 0.62)    # corpo da face e da ponta RF na foto
@@ -80,6 +81,32 @@ PALETA = {
         "fo-byxis": {"cor": (0.78, 0.12, 0.72), "transl": True},
         "tr-230": {"cor": (0.55, 0.04, 0.50)},
         "bo-wd": {"cor": (0.12, 0.12, 0.14)},
+    },
+    # claude---(leva-dump-soltas) os 6 beys do dump (versão Takara, BB-116/BB-91/BB-51). Fotos de produto da Fandom (beyblade.fandom.com, páginas dos beys):
+    # 0010.jpg (Divine Crown), Randomboostervol8divine2.jpg (Divine Fox), 0014.jpg e 0013.jpg (Forbidden Eonis ED145FB vermelho e 130D verde), RayGil.jpg, Rockorso.jpg.
+    # O dump traz a face com o emblema (FO_x0A/B/C) e as 3 recolorações; aqui só a letra que bate com a foto. Ponta e track de baixo não aparecem nas fotos: ficam na A do dump.
+    "divine-crown-tr145d": {  # 0010.jpg: face amarela com a coroa preta e o olho vermelho (A), anel translúcido amarelo-limão (B), roda cinza-prata, TR145 vermelho translúcido (A)
+        "cw-crown": {"textura": "B"},
+    },
+    "divine-fox-90w2d": {  # Randomboostervol8divine2.jpg: face roxo-escuro com a raposa branca e vermelha (A), anel incolor (B, prata translúcido), track 90 azul-claro, roda cinza com listras roxas
+        "cw-fox": {"textura": "B"},
+        "tr-90": {"cor": (0.55, 0.80, 0.95)},  # a A do dump é roxa; a foto mostra o aro azul-claro em volta da face
+    },
+    "forbidden-ionis-ed145fb": {  # 0014.jpg (vermelho): face magenta-escuro com o touro roxo (A), anel vermelho translúcido (C), ED145 azul-marinho translúcido (Fandom: Takara)
+        "cw-ionis": {"textura": "C"},
+        "tr-ed145": {"cor": (0.16, 0.18, 0.55)},  # as 3 recolorações do dump são amarela, branca e cinza; a foto e a Fandom dizem azul-marinho claro
+    },
+    "forbidden-ionis-130d": {  # 0013.jpg (verde): a mesma face (A), anel verde translúcido (B)
+        "cw-ionis": {"textura": "B"},
+    },
+    "ray-gil-100rsf": {  # RayGil.jpg: face azul-marinho com o esqueleto em azul-água (B), anel roxo-azulado translúcido com manchas azuis (A), roda cinza-chumbo com adesivos verdes
+        # o MTL da FO_Gil liga os dois materiais (0C e 1C) à FO_Gil0A.png: o corpo da face sairia como um 2º adesivo translúcido; o corpo é a FO_Gil1B.png
+        "fo-gil": {"textura": "B", "mapa": {"FO_Gil1C_Mat": "FO_Gil1B.png"}},
+        "mw-ray": {"cor": (0.40, 0.42, 0.46), "rug": 0.35},  # a A do dump (156,178,189) sai clara demais; a foto mostra metal escuro
+    },
+    "rock-orso-d125b": {  # Rockorso.jpg: face preta com o urso laranja (A), anel âmbar-escuro translúcido (B), roda Rock cromada
+        "cw-orso": {"textura": "B"},
+        "fo-orso": {"cor": (0.03, 0.05, 0.04)},  # o corpo da face é preto na foto; a 1A do dump é verde-petróleo escuro (24,60,57)
     },
     # Meteo: ele confirmou o branco opaco e as cores do jogo (A). Libra: sem fonte para T125/ES, fica a A.
 }

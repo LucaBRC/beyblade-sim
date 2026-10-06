@@ -10,6 +10,7 @@ import { limites } from '../../pipeline/malha.ts'; // claude---(beys-lote-b)
 import { manifestoDoBey, idsDosBeys } from '../../pipeline/manifesto-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { pilhaDoBey } from '../../src/content/pilha-bey.ts'; // claude---(pilha-assento)
+import { BEYS_DUMP_SOLTAS } from './massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const temAcervo = existsSync(ACERVO);
@@ -28,10 +29,10 @@ describe('scripts dos modelos', () => {
 
 describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
   // claude---(pilha-assento) a altura esperada é a da pilha do content (pilhaDoBey), a mesma que compilarBey usa
-  it('as 5 peças (4 no fundo 4D), na ordem e na altura de compilar-bey.ts, para os 51 beys', async () => { // claude---(juntar-6) claude---(leva-dump-combos) // claude---(integra-modelos) claude---(integra-stl) 24 // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
+  it('as 5 peças (4 no fundo 4D), na ordem e na altura de compilar-bey.ts, para os 57 beys', async () => { // claude---(juntar-6) claude---(leva-dump-combos) // claude---(integra-modelos) claude---(integra-stl) 24 // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
     const dados = await carregarDadosNode();
     const ids = idsDosBeys();
-    expect([...ids].sort()).toEqual([
+    expect([...ids].sort()).toEqual([...BEYS_DUMP_SOLTAS, // claude---(leva-dump-soltas)
       'bakushin-susanow-90wf', 'beat-lynx-th170wd', 'big-bang-pegasis-f-d', 'blitz-striker-100rsf', 'burn-fireblaze-135ms', 'counter-leone-d125b', 'dark-bull-h145sd',
       'dark-wolf-df145fs', 'death-quetzalcoatl-125rdf', 'diablo-nemesis-x-d', 'duo-uranus-230wd', 'earth-eagle-145wd',
       'evil-befall-uw145ewd', 'fang-leone-130w2d', 'flame-byxis-230wd', 'flame-libra-t125es', 'flame-sagittario-c145s',

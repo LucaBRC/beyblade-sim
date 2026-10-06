@@ -6,6 +6,7 @@ import { existsSync } from 'node:fs';
 import { contornoDe } from '../../pipeline/contorno.ts';
 import { ACERVO, FONTES, carregarTriangulos } from '../../pipeline/fontes.ts';
 import { limites } from '../../pipeline/malha.ts'; // claude---(beys-novos)
+import { CONTORNOS_DUMP_SOLTAS } from './massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 
 const mm = 0.001;
 
@@ -88,10 +89,10 @@ const temAcervo = existsSync(ACERVO);
 const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id) || f.fundo4d === true); // claude---(sistema-4d) e o fundo 4D
 
 describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
-  it('há 137 peças com contorno: 50 rodas de metal, 53 clear wheels, 29 tracks, 5 fundos 4D', () => { // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-    expect(RODAS).toHaveLength(137); // claude---(juntar-6) 130 do dump-combos + 7 da leva-rex-serpent // claude---(modos-assets) +6 rodas na pose do 2º modo
-    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(50); // claude---(juntar-6)
-    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(53); // claude---(juntar-6)
+  it('há 147 peças com contorno: 53 rodas de metal, 59 clear wheels, 30 tracks, 5 fundos 4D', () => { // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
+    expect(RODAS).toHaveLength(137 + CONTORNOS_DUMP_SOLTAS.length); // claude---(juntar-6) 137 (dump-combos + rex-serpent) + 10 da leva-dump-soltas (3 rodas, 6 clear wheels, 1 track) // claude---(modos-assets) +6 rodas na pose do 2º modo
+    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(50 + CONTORNOS_DUMP_SOLTAS.filter((id) => id.startsWith('mw-')).length); // claude---(juntar-6)
+    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(53 + CONTORNOS_DUMP_SOLTAS.filter((id) => id.startsWith('cw-')).length); // claude---(juntar-6)
     expect(RODAS.filter((f) => f.fundo4d).map((f) => f.id)).toEqual(['bo-f-d', 'bo-x-d', 'bo-f-s', 'bo-bd', 'bo-dd']); // claude---(integra-assets)
   });
 
@@ -126,7 +127,7 @@ describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
   it('L-Drago II: a borracha (malha 1A) é a superfície de fora em 60–85% da volta; fora ela, só o R145 tem borracha', () => {
     const f = RODAS.find((x) => x.id === 'cw-l-drago-ii')!;
     expect(f.malhaBorracha).toBe('mesh0_CW_L_Drago2_1A_Mat');
-    expect(RODAS.filter((x) => x.malhaBorracha !== undefined).map((x) => x.id)).toEqual(['cw-l-drago-ii', 'tr-r145']);
+    expect(RODAS.filter((x) => x.malhaBorracha !== undefined).map((x) => x.id)).toEqual(['cw-l-drago-ii', 'tr-r145', 'cw-destructor-dump']); // claude---(leva-dump-soltas) o 4D Core do dump
     const todo = contornoDe(emMetros(carregarTriangulos(f)), { n: 128, alturaFaixa: 1 * mm });
     const extensao = [todo[0]!.y0, todo.at(-1)!.y1] as const;
     const borracha = contornoDe(emMetros(carregarTriangulos(f, f.malhaBorracha)), { n: 128, alturaFaixa: 1 * mm, extensao });

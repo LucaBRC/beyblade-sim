@@ -21,7 +21,10 @@ describe('oficina: peças por encaixe', () => {
 
   // claude---(oficina-soltas) toda peça de data/ monta ao menos um combo válido com peças do jogo (o bey de fábrica dela ou outro), ou está
   // aqui com o motivo: peça que só encaixa com o próprio core/bey (ex.: roda 4D de cubo fechado sem o bey que a mede)
-  const EXCECOES: Readonly<Record<string, string>> = {};
+  const EXCECOES: Readonly<Record<string, string>> = { // claude---(juntar-6) claude---(leva-dump-soltas)
+    'clearWheel:destructor-dump': "L-Drago Destructor do dump: giro esquerdo e 4D, 'não mistura' (PECAS_DO_L_DRAGO_DUMP), e nenhum bey de fábrica a usa",
+    'metalWheel:l-drago-destructor-dump': "L-Drago Destructor do dump: giro esquerdo e 4D, 'não mistura' (PECAS_DO_L_DRAGO_DUMP), e nenhum bey de fábrica a usa",
+  };
   it('toda peça monta pelo menos um combo válido com peças do jogo, ou está na lista de exceções com motivo', () => {
     const bases = [...dados.beys.values()].map((b) => ({ pecas: { ...b.pecas } }));
     const sem: string[] = [];

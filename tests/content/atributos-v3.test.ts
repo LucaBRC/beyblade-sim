@@ -1,6 +1,7 @@
 // claude---(atributos-v3)
 import { describe, expect, it } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { BEYS_DUMP_SOLTAS } from '../pipeline/massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 import { atributosEfetivos, arcadeDaRodada } from '../../src/content/atributos-rodada.ts';
 import { brutos, compilarParamsAtributos } from '../../src/content/atributos-arcade.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
@@ -19,8 +20,8 @@ const elenco = [...dados.beys.keys()].map((id) => ({ id, ...atributosEfetivos(li
 const nota = (id: string) => elenco.find((x) => x.id === id)!;
 
 describe('v3: notas das peças', () => {
-  it('as cinco sanidades nos 51 beys, sem nenhum atributo saturado', () => {
-    expect(elenco).toHaveLength(51); // claude---(juntar-6) 46 + 3 do dump-combos (49) + Nightmare Rex e Poison Serpent
+  it('as cinco sanidades nos 57 beys, sem nenhum atributo saturado', () => {
+    expect(elenco).toHaveLength(51 + BEYS_DUMP_SOLTAS.length); // claude---(juntar-6) 51 (46 + dump-combos + Rex/Serpent) + 6 da leva-dump-soltas
     expect(nota(P).atk).toBeGreaterThan(nota(L).atk);
     expect(nota(L).def).toBeGreaterThan(nota(P).def);
     expect([...elenco].sort((a, b) => b.sta - a.sta).slice(0, 2).map((x) => x.id)).toEqual(['phantom-orion-b-d', 'hades-kerbecs-bd145ds']);

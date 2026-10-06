@@ -7,6 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { compilarEstadio } from '../../src/content/compilar-estadio.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { BEYS_DUMP_SOLTAS, CONTORNOS_DUMP_SOLTAS } from '../pipeline/massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const prontas = existsSync(join(raiz, 'data', 'geometria', 'mw-storm.gerado.ts'));
@@ -22,10 +23,10 @@ const L_MIN_MM: Record<string, number> = { 'lightning-l-drago-100hf': 13, 'omega
 const L_MAX_MM: Record<string, number> = { 'flame-byxis-230wd': 28, 'flash-sagittario-230wd': 28, 'duo-uranus-230wd': 28 };
 
 describe('dados reais do slice', () => {
-  it('os 137 contornos gerados carregam; só a L-Drago II, o R145, o core do L-Drago Destroy e a roda Fusion têm borracha', async () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(modos-assets) claude---(juntar-6)
+  it('os 147 contornos gerados carregam; só a L-Drago II, o R145, o core do L-Drago Destroy, o do Destructor do dump e a roda Fusion têm borracha', async () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(modos-assets) claude---(juntar-6)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros.filter((e) => e.startsWith('data/contornos/'))).toEqual([]);
-    expect([...dados.contornos.keys()].sort()).toEqual([
+    expect([...dados.contornos.keys()].sort()).toEqual([...CONTORNOS_DUMP_SOLTAS, // claude---(leva-dump-soltas)
       'bo-bd', 'bo-dd', 'bo-f-d', 'bo-f-s', 'bo-x-d', 'cw-anubius', 'cw-aquario', 'cw-aries', 'cw-befall', 'cw-blaze', 'cw-bull',
       'cw-byxis', 'cw-capricorn', 'cw-cetus', 'cw-cygnus', 'cw-destroyer', 'cw-dragonis', 'cw-eagle', 'cw-fireblaze',
       'cw-gasher', 'cw-hades', 'cw-herculeo', 'cw-horuseus', 'cw-jupiter', 'cw-kerbecs', 'cw-kronos', 'cw-l-drago-destroy',
@@ -42,14 +43,14 @@ describe('dados reais do slice', () => {
       'tr-145', 'tr-230', 'tr-85', 'tr-90', 'tr-ad145', 'tr-bd145', 'tr-c145', 'tr-d125', 'tr-df145', 'tr-ed145', 'tr-h145',
       'tr-lw105', 'tr-m145', 'tr-r145', 'tr-s130', 'tr-sw145', 'tr-t125', 'tr-th170', 'tr-uw145', 'tr-v145', 'tr-w105',
       'tr-w145', 'tr-wa130', 'tr-wd145',
-    ].sort()); // claude---(juntar-6) union das contornos de dump-combos e leva-rex-serpent (137 com os 5 fundos 4D)
-    expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id).sort()).toEqual(['cw-l-drago-destroy', 'cw-l-drago-ii', 'mw-fusion', 'tr-r145']); // claude---(integra-stl) claude---(integra-assets) Fusion Hades: borracha do STL
+    ].sort()); // claude---(juntar-6) uniao: dump-combos e rex-serpent (137) + CONTORNOS_DUMP_SOLTAS (10) = 147 com os 5 fundos 4D
+    expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id).sort()).toEqual(['cw-destructor-dump', 'cw-l-drago-destroy', 'cw-l-drago-ii', 'mw-fusion', 'tr-r145']); // claude---(integra-stl) claude---(integra-assets) Fusion Hades: borracha do STL
   });
 
-  it.skipIf(!prontas)('carrega sem erros e os 51 beys compilam dentro das faixas físicas', async () => { // claude---(leva-dump-combos) claude---(juntar-6) claude---(assets-l1a) claude---(assets-l1b) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
+  it.skipIf(!prontas)('carrega sem erros e os 57 beys compilam dentro das faixas físicas', async () => { // claude---(leva-dump-combos) claude---(juntar-6) claude---(assets-l1a) claude---(assets-l1b) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros).toEqual([]);
-    expect([...dados.beys.keys()].sort()).toEqual([
+    expect([...dados.beys.keys()].sort()).toEqual([...BEYS_DUMP_SOLTAS, // claude---(leva-dump-soltas)
       'bakushin-susanow-90wf', 'beat-lynx-th170wd', 'big-bang-pegasis-f-d', 'blitz-striker-100rsf', 'burn-fireblaze-135ms', 'counter-leone-d125b', 'dark-bull-h145sd',
       'dark-wolf-df145fs', 'death-quetzalcoatl-125rdf', 'diablo-nemesis-x-d', 'duo-uranus-230wd', 'earth-eagle-145wd',
       'evil-befall-uw145ewd', 'fang-leone-130w2d', 'flame-byxis-230wd', 'flame-libra-t125es', 'flame-sagittario-c145s',

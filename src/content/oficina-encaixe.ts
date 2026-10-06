@@ -40,6 +40,12 @@ export const BEYS_BLOQUEADOS: readonly string[] = [
   'gravity-destroyer-ad145wd', 'l-drago-destroy-f-s', 'lightning-l-drago-100hf', 'meteo-l-drago-lw105lf', 'big-bang-pegasis-f-d', 'diablo-nemesis-x-d',
 ];
 
+/**
+ * claude---(leva-dump-soltas) as peças do dump do L-Drago Destructor (giro esquerdo, 4D): peça solta, sem bey de fábrica que as use, então a regra 3 (por bey)
+ * não as alcança. Entram aqui para o L-Drago continuar sem misturar, e o giro esquerdo não ir parar num combo de giro direito.
+ */
+export const PECAS_DO_L_DRAGO_DUMP: Partial<Record<keyof PecasDoCombo, readonly string[]>> = { clearWheel: ['destructor-dump'], metalWheel: ['l-drago-destructor-dump'] };
+
 /** claude---(oficina-regras) os beys de fábrica que usam a peça `id` no encaixe `campo` */
 const usam = (dados: Pick<Dados, 'beys'>, campo: keyof PecasDoCombo, id: string): Bey[] => [...dados.beys.values()].filter((b) => b.pecas[campo] === id);
 
@@ -49,6 +55,7 @@ function errosDasRegras(dados: Pick<Dados, 'beys' | 'metalWheels'>, pecas: Pecas
   const erros: string[] = [], sentidos = new Set<string>();
   for (const campo of Object.keys(pecas) as (keyof PecasDoCombo)[]) {
     const id = pecas[campo]; if (id === undefined) continue;
+    if (PECAS_DO_L_DRAGO_DUMP[campo]?.includes(id)) erros.push(`${NOME_DO_CAMPO[campo] ?? campo}: a peça '${id}' é do L-Drago Destructor, que não mistura com outras peças (versão do dump 3DS, giro esquerdo, sem bey pronto)`); // claude---(leva-dump-soltas)
     const donos = usam(dados, campo, id);
     if (donos.length === 0) { // claude---(oficina-soltas) roda solta: o `giro` do dado (padrão direita); as outras peças soltas não têm sentido
       if (campo === 'metalWheel') sentidos.add(dados.metalWheels.get(id)?.giro ?? 'direita');
