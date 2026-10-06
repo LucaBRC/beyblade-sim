@@ -63,7 +63,7 @@ function bloco(ds: readonly DueloG4[], id: string, base: readonly DueloG4[]): st
   out.push(`- duelos em que a barra de giro cai a 50% (mediana do instante): ${t50('S')} · ${t50('D')}`);
   const barraFim = (t: 'S' | 'D'): number => media(ds.map((d) => (d.barra[d.barra.length - 1] ?? [NaN, NaN])[t === 'S' ? ladoS(d) : 1 - ladoS(d)] as number));
   const curva = (t: 'S' | 'D'): string => [5, 10, 20, 30, 45, 60, 75].map((s) => {
-    const v = ds.filter((d) => d.barra.length >= s / PASSO_S - 1).map((d) => (d.barra[s / PASSO_S - 1] as readonly [number, number])[t === 'S' ? ladoS(d) : 1 - ladoS(d)] as number);
+    const v = ds.filter((d) => d.barra.length >= s / PASSO_S).map((d) => (d.barra[s / PASSO_S - 1] as readonly [number, number])[t === 'S' ? ladoS(d) : 1 - ladoS(d)] as number);
     return v.length === ds.length ? `${s}s ${media(v).toFixed(2)}` : '';
   }).filter((x) => x).join(' · ');
   out.push(`- barra média ao longo do tempo (só onde todos os duelos chegaram): stamina ${curva('S')}`, `  defesa ${curva('D')}`);
