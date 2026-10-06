@@ -20,7 +20,9 @@ export function planaridade(v: readonly Vert[], rMax: number, yBanda = 0.5): Pla
     yMax = Math.max(yMax, p.y);
   }
   const n = b.length;
-  const det = (m: number[][]) => m[0]![0]! * (m[1]![1]! * m[2]![2]! - m[1]![2]! * m[2]![1]!) - m[0]![1]! * (m[1]![0]! * m[2]![2]! - m[1]![2]! * m[2]![0]!) + m[0]![2]! * (m[1]![0]! * m[2]![1]! - m[1]![1]! * m[2]![0]!);
+  const det = (m: number[][]) => m[0]![0]! * (
+    m[1]![1]! * m[2]![2]! - m[1]![2]! * m[2]![1]!
+  ) - m[0]![1]! * (m[1]![0]! * m[2]![2]! - m[1]![2]! * m[2]![0]!) + m[0]![2]! * (m[1]![0]! * m[2]![1]! - m[1]![1]! * m[2]![0]!);
   const A = [[n, sx, sz], [sx, sxx, sxz], [sz, sxz, szz]];
   const d = det(A);
   if (Math.abs(d) < 1e-12) return null;

@@ -38,16 +38,45 @@ for (const f of FONTES_ASSETS) {
   const sd = d?.suportes.find((x) => x.tol === 0.05)?.s.media;
   const res = !q.resolvida ? `não resolvida (r_q < ${n(q.limiteSup, 2)})` : q.concordam ? `r_q = ${n(ja.circulo!.R)}` : 'não circular';
   console.log(`\n## ${f.id}: ${f.rotulo} [${f.nota}] (${r.nVertices} vértices)`);
-  console.log(`- r externo ${n(r.rExt, 3)} mm · a_face média (tol 0,01 / 0,05): ${n(s(0.01).media, 3)} / ${n(s(0.05).media, 3)} (min–max 0,05: ${n(s(0.05).min)}–${n(s(0.05).max)}; ${s(0.05).n} vértices no plano)`);
-  console.log(`- face (r < ${n(r.rExt - 0.4)}, y ≤ 0,5): ${pl ? `${pl.n} vértices, resíduo do plano ${n(pl.rms, 3)} mm, inclinação ${n(pl.inclinacao)}°, desnível até ${n(pl.yMax, 3)} mm` : 'poucos vértices'}`);
+  console.log(
+    `- r externo ${n(r.rExt, 3)} mm · a_face média (tol 0,01 / 0,05): ${
+      n(s(0.01).media, 3)
+    } / ${n(s(0.05).media, 3)} (min–max 0,05: ${n(s(0.05).min)}–${n(s(0.05).max)}; ${s(0.05).n} vértices no plano)`
+  );
+  console.log(
+    `- face (r < ${n(r.rExt - 0.4)}, y ≤ 0,5): ${
+      pl ? `${pl.n} vértices, resíduo do plano ${n(pl.rms, 3)} mm, inclinação ${n(pl.inclinacao)}°, desnível até ${n(pl.yMax, 3)} mm` : 'poucos vértices'
+    }`
+  );
   console.log(`- quina: ${res}; maior aresta na janela ${n(ja.maxAresta, 3)} mm; aresta do flanco ${n(q.flanco, 3)} mm`);
-  console.log(`- θ* (k = ${n(t.k, 3)}, l = ${n(t.l)} mm${f.doSpec ? '' : '; inércia emprestada'}): r externo ${n(t.comRExt)}°; a_face(0,01) ${n(t.comAFace[1]!.graus)}°; a_face(0,05) ${n(t.comAFace[3]!.graus)}°; autoconsistente ${n(t.auto?.graus)}°; ponta.raio do spec ${f.doSpec ? `${n(spec.raio * 1e3, 3)} mm → ${n(t.comRaioSpec)}°` : '—'}`);
+  console.log(
+    `- θ* (k = ${n(t.k, 3)}, l = ${n(t.l)} mm${
+      f.doSpec ? '' : '; inércia emprestada'
+    }): r externo ${n(t.comRExt)}°; a_face(0,01) ${
+      n(t.comAFace[1]!.graus)
+    }°; a_face(0,05) ${n(t.comAFace[3]!.graus)}°; autoconsistente ${n(t.auto?.graus)}°; ponta.raio do spec ${
+      f.doSpec ? `${n(spec.raio * 1e3, 3)} mm → ${n(t.comRaioSpec)}°` : '—'
+    }`
+  );
   if (d) console.log(`- dump (${f.dump}): r externo ${n(d.rExt, 3)}; a_face(0,05) ${n(sd, 3)}`);
-  linhas.push(`| ${f.id}${f.doSpec ? '' : ' (comparação)'} | ${n(r.rExt, 3)} | ${n(s(0.01).media)} | ${n(s(0.05).media)} | ${pl ? n(pl.rms, 3) : '—'} | ${res} | ${n(ja.maxAresta, 3)} | ${n(t.comRExt)} / ${n(t.comAFace[1]!.graus)} / ${n(t.comAFace[3]!.graus)} / ${n(t.auto?.graus)} | ${d ? `${n(d.rExt, 3)} / ${n(sd, 3)}` : '—'} |`);
+  linhas.push(
+    `| ${f.id}${
+      f.doSpec ? '' : ' (comparação)'
+    } | ${n(r.rExt, 3)} | ${n(s(0.01).media)} | ${n(s(0.05).media)} | ${
+      pl ? n(pl.rms, 3) : '—'
+    } | ${res} | ${n(ja.maxAresta, 3)} | ${n(t.comRExt)} / ${n(t.comAFace[1]!.graus)} / ${n(t.comAFace[3]!.graus)} / ${n(t.auto?.graus)} | ${
+      d ? `${n(d.rExt, 3)} / ${n(sd, 3)}` : '—'
+    } |`
+  );
   todos[f.id] = { ...r, planaridade: pl, dump: f.dump };
   writeFileSync(join(SAIDA, `${f.id}.svg`), desenharSvg({
     titulo: `${f.rotulo}: perfil do fundo e quina (modelo de fã)`,
-    linhas: [`a_face média (tol 0,01 / 0,05): ${n(s(0.01).media)} / ${n(s(0.05).media)} mm · r externo ${n(r.rExt)} mm · ${f.doSpec ? `ponta.raio ${n(spec.raio * 1e3, 3)} mm` : 'fora do spec'}`, res + (pl ? ` · plano da face: resíduo ${n(pl.rms, 3)} mm` : '')],
+    linhas: [
+      `a_face média (tol 0,01 / 0,05): ${n(s(0.01).media)} / ${n(s(0.05).media)} mm · r externo ${n(r.rExt)} mm · ${
+        f.doSpec ? `ponta.raio ${n(spec.raio * 1e3, 3)} mm` : 'fora do spec'
+      }`,
+      res + (pl ? ` · plano da face: resíduo ${n(pl.rms, 3)} mm` : '')
+    ],
     nuvem: r.nuvem, perfil: r.perfil, quina: q, aFace: r.suportes.map(({ tol, s: sp }) => ({ tol, a: sp.media })), raioSpec: f.doSpec ? spec.raio * 1e3 : 0,
   }));
 }

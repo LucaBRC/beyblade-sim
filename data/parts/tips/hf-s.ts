@@ -4,7 +4,13 @@ import { faixa, faixaMm, fonte, g, mm, tip } from '../../../src/content/autoria.
 export default tip({
   id: 'hf-s',
   nome: 'Performance Tip HF/S (Hole Flat/Sharp)',
-  massa: g(0.9, fonte('fandom', 'Performance Tip - Hole Flat/Spike: https://beyblade.fandom.com/wiki/Performance_Tip_-_Hole_Flat/Spike', 'Beywiki também dá 0,9 g (Wind_Aquario_100HF/S)')),
+  massa: g(
+    0.9,
+    fonte(
+      'fandom', 'Performance Tip - Hole Flat/Spike: https://beyblade.fandom.com/wiki/Performance_Tip_-_Hole_Flat/Spike',
+      'Beywiki também dá 0,9 g (Wind_Aquario_100HF/S)'
+    )
+  ),
   // Modo HF (malha BO_HF_S_HF), o de ataque: o bey é de ataque, a Fandom dá ataque 4 no HF e 1 no S, e a Beywiki diz
   // que não há razão para usar o modo S. O modo S (BO_HF_S_S: a afiada 1,03 mm abaixo da face) fica de fora: a troca
   // de modo é entre batalhas e o sim não tem grau de liberdade interno.

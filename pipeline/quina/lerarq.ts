@@ -46,8 +46,12 @@ function ler3mf(b: Buffer): Float64Array {
   const tris: number[] = [];
   for (const { xml } of modelos3mf(b)) {
     for (const obj of xml.matchAll(/<object\b[^>]*>([\s\S]*?)<\/object>/g)) {
-      const v = [...obj[1]!.matchAll(/<vertex\b[^>]*?\bx="([^"]+)"[^>]*?\by="([^"]+)"[^>]*?\bz="([^"]+)"/g)].map((m) => [Number(m[1]), Number(m[2]), Number(m[3])] as const);
-      for (const t of obj[1]!.matchAll(/<triangle\b[^>]*?\bv1="(\d+)"[^>]*?\bv2="(\d+)"[^>]*?\bv3="(\d+)"/g)) for (let k = 1; k <= 3; k++) tris.push(...v[Number(t[k])]!);
+      const v = [
+        ...obj[1]!.matchAll(/<vertex\b[^>]*?\bx="([^"]+)"[^>]*?\by="([^"]+)"[^>]*?\bz="([^"]+)"/g)
+      ].map((m) => [Number(m[1]), Number(m[2]), Number(m[3])] as const);
+      for (
+        const t of obj[1]!.matchAll(/<triangle\b[^>]*?\bv1="(\d+)"[^>]*?\bv2="(\d+)"[^>]*?\bv3="(\d+)"/g)
+      ) for (let k = 1; k <= 3; k++) tris.push(...v[Number(t[k])]!);
     }
   }
   return Float64Array.from(tris);

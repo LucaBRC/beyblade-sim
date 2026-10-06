@@ -20,5 +20,9 @@ export default ${JSON.stringify(dados, null, 2)} satisfies AlturasGeradas;
   );
   const sem = bruta.filter((v) => v === 0).length;
   const topo = alturas.reduce((m, v) => Math.max(m, v), 0);
-  console.log(`${e.id}: n=${dados.n}, ${dados.malhas.length} malhas, topo ${topo.toFixed(1)} mm, sem cobertura ${sem} de ${dados.n ** 2}, base64 ${(dados.base64.length / 1024).toFixed(0)} KiB`);
+  console.log(
+    `${e.id}: n=${dados.n}, ${dados.malhas.length} malhas, topo ${topo.toFixed(1)} mm, sem cobertura ${sem} de ${dados.n ** 2}, base64 ${
+      (dados.base64.length / 1024).toFixed(0)
+    } KiB`
+  );
 }

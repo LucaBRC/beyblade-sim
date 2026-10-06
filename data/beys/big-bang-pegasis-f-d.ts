@@ -1,5 +1,6 @@
 // claude---(sistema-4d)
-// tipo oficial: Attack (https://beyblade.fandom.com/wiki/Cosmic_Pegasus_F:D; Beywiki também: http://wiki.worldbeyblade.org/index.php?title=Big_Bang_Pegasis_F:D)
+// tipo oficial: Attack (https://beyblade.fandom.com/wiki/Cosmic_Pegasus_F:D; Beywiki também:
+// http://wiki.worldbeyblade.org/index.php?title=Big_Bang_Pegasis_F:D)
 import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';
 
 export default bey({

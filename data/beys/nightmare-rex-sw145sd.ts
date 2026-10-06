@@ -7,7 +7,10 @@ export default bey({
   nome: 'Nightmare Rex SW145SD',
   sentido: 'direita',
   tipo: 'equilibrio',
-  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Nightmare_Rex_SW145SD', 'Type=Balance (infobox; a página nota que o BeybladeBattles.com o classifica como Defesa, mas a embalagem diz Balance)'),
+  fonteTipo: fonte(
+    'fandom', 'https://beyblade.fandom.com/wiki/Nightmare_Rex_SW145SD',
+    'Type=Balance (infobox; a página nota que o BeybladeBattles.com o classifica como Defesa, mas a embalagem diz Balance)'
+  ),
   pecas: { face: 'rex', clearWheel: 'rex', metalWheel: 'nightmare', track: 'sw145', tip: 'sd' },
   // sem STL do bey montado: o hR que põe a ponta SD dentro do track SW145 tanto quanto nos beys com STL (a conta do tests/content/pilha-bey.test.ts)
   alturaDaRoda: faixaMm(14.90, 15.44, fonte('estimativa', 'encaixe ponta × track dos beys com STL',

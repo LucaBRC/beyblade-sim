@@ -1,6 +1,7 @@
 // claude---(integra-assets)
 // Nós do glb pronto (acervo/modelagem) que a física trata como uma peça só, ou como outra peça que o pai: a ponta RDF do Death Quetzalcoatl vem em dois
-// nós raiz (plástico e borracha), e a roda do Variares em frame, detalhes e PC Frame debaixo de um nó (a física tem o frame na roda e o PC Frame na clear wheel).
+// nós raiz (plástico e borracha), e a roda do Variares em frame, detalhes e PC Frame debaixo de um nó (a física tem o frame na roda e o PC Frame na clear
+// wheel).
 import { faixaY } from './glb.ts';
 import type { Gltf } from './glb.ts';
 

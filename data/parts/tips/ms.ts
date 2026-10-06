@@ -4,7 +4,12 @@ import { faixa, faixaMm, fonte, g, tip } from '../../../src/content/autoria.ts';
 export default tip({
   id: 'ms',
   nome: 'Performance Tip MS (Metal Sharp / Metal Spike)',
-  massa: g(1.3, fonte('fandom', 'Performance Tip - Metal Spike: https://beyblade.fandom.com/wiki/Performance_Tip_-_Metal_Spike', 'Beywiki também dá 1,30 g (Burn_Phoenix_135MS)')),
+  massa: g(
+    1.3,
+    fonte(
+      'fandom', 'Performance Tip - Metal Spike: https://beyblade.fandom.com/wiki/Performance_Tip_-_Metal_Spike', 'Beywiki também dá 1,30 g (Burn_Phoenix_135MS)'
+    )
+  ),
   // aço + plástico: a ponta de aço é a malha MS1 do dump (teste de densidade da peça mista em tests/pipeline/geometrias.test.ts)
   geometria: 'bo-ms',
   forma: 'afiada',

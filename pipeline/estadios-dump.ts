@@ -60,7 +60,9 @@ export function triangulosDaFonte(f: FonteDump): { nomes: string[]; triangulos: 
   return { nomes: escolhidas.map((m) => m.nome), triangulos: escolhidas.map((m) => m.triangulos) };
 }
 
-export function gerarAlturasDump(e: EstadioDump, fontes: readonly FonteDump[] = e.fontes): { dados: AlturasGeradas; bruta: Float64Array; alturas: Float64Array } {
+export function gerarAlturasDump(e: EstadioDump, fontes: readonly FonteDump[] = e.fontes): {
+  dados: AlturasGeradas; bruta: Float64Array; alturas: Float64Array
+} {
   const grade = { n: 2 * e.raio + 1, passo: 1, origem: -e.raio };
   const partes = fontes.map(triangulosDaFonte);
   const bruta = rasterizarAlturas(partes.flatMap((p) => p.triangulos), grade);

@@ -65,6 +65,10 @@ if (process.argv[1]?.endsWith('orientar-thingiverse.ts')) {
     // peça de várias malhas: cada região de contato num STL à parte (o material de cada uma), no mesmo quadro
     p.partes?.forEach((nome, k) => writeFileSync(join(dirname(destino), `${p.id}-${nome}.stl`), escreverStl(partes[k]!, `${p.id}-${nome}`)));
     const dim = [0, 1, 2].map((k) => (c.max[k]! - c.min[k]!).toFixed(3));
-    console.log(`${p.id.padEnd(18)} tri ${String(tri.length / 9).padStart(6)}  caixa ${dim.join(' x ')} mm  volume ${m.volume.toFixed(1)} mm3  raioMax ${m.raioMax.toFixed(3)}  yMin ${m.yMin.toFixed(4)}`);
+    console.log(
+      `${p.id.padEnd(18)} tri ${
+        String(tri.length / 9).padStart(6)
+      }  caixa ${dim.join(' x ')} mm  volume ${m.volume.toFixed(1)} mm3  raioMax ${m.raioMax.toFixed(3)}  yMin ${m.yMin.toFixed(4)}`
+    );
   }
 }

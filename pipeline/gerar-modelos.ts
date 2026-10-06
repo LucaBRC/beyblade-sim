@@ -1,5 +1,6 @@
 // claude---(modelos-glb)
-// npm run pipeline:modelos [-- --bey <id>] [--pecas [<arquivo>]] [--sem-pecas] [--variante a|b|c] [--saida <pasta>] [--png <arquivo>] [--vista az,el] [--amostras N] [--escala %]
+// npm run pipeline:modelos [-- --bey <id>] [--pecas [<arquivo>]] [--sem-pecas] [--variante a|b|c] [--saida <pasta>] [--png <arquivo>] [--vista az,el]
+// [--amostras N] [--escala %]
 // OBJ do dump (mm) -> public/modelos/<bey>.glb (m, Y para cima, um nó por peça), pelo Blender SEM janela
 // (-b --factory-startup). Nunca abra o Blender com interface: ele rouba o mouse do dono.
 // Com --png (um bey só), renderiza o glb gerado (Eevee, GPU) e grava o PNG. Os glb não são versionados.
@@ -31,7 +32,8 @@ function blender(script: string, args: string[]): void {
   const saida = `${r.stdout ?? ''}${r.stderr ?? ''}`;
   const uteis = saida.split('\n').filter((l) => l.startsWith('[modelos]')).join('\n');
   if (uteis) console.log(uteis);
-  if (r.status !== 0 || saida.includes('Traceback (most recent call last)')) throw new Error( // claude---(modelos-novos) o Blender sai 0 mesmo com erro de script
+  // claude---(modelos-novos) o Blender sai 0 mesmo com erro de script
+  if (r.status !== 0 || saida.includes('Traceback (most recent call last)')) throw new Error(
     `blender ${script} saiu com ${r.status ?? r.signal}:\n${saida.slice(-1500)}`);
 }
 
@@ -42,13 +44,15 @@ const amostras = arg('amostras', '48')!;
 const escala = arg('escala', '100')!; // % da resolução, para provas rápidas
 const vista = (arg('vista') ?? '').split(',').filter((x) => x !== ''); // claude---(modelos-novos) --vista az,el (graus); padrão 30,30
 const escolhido = arg('bey');
-const soPecas = process.argv.includes('--pecas'); // claude---(oficina-visual) --pecas [<arquivo>]: só os glb de peça (public/modelos/pecas); sem --bey e sem --sem-pecas, os beys e depois as peças
+// claude---(oficina-visual) --pecas [<arquivo>]: só os glb de peça (public/modelos/pecas); sem --bey e sem --sem-pecas, os beys e depois as peças
+const soPecas = process.argv.includes('--pecas');
 const beys = soPecas ? [] : escolhido ? [escolhido] : idsDosBeys();
 if (png && beys.length !== 1) throw new Error('--png só com --bey <id>');
 if (!['a', 'b', 'c'].includes(variante)) throw new Error(`variante '${variante}' não existe (a, b ou c)`);
 
 mkdirSync(saida, { recursive: true });
-if (!escolhido) console.log(`cena (lançador e cenários): ${instalarCena(saida).join(', ') || 'nenhum no acervo (npm run pipeline:cena)'}`); // claude---(leva-lancador-cenario)
+// claude---(leva-lancador-cenario)
+if (!escolhido) console.log(`cena (lançador e cenários): ${instalarCena(saida).join(', ') || 'nenhum no acervo (npm run pipeline:cena)'}`);
 const tmp = mkdtempSync(join(tmpdir(), 'modelos-'));
 for (const id of beys) {
   const manifesto = join(tmp, `${id}.json`);

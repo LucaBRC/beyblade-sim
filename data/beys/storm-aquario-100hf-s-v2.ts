@@ -1,5 +1,7 @@
-// claude---(leva-v2-a) storm-aquario-100hf-s-v2: o Storm Aquario pelo STL do dono (Storm Aquario .stl, Osatoikpoo, acervo/modelagem/storm-aquario-100hf-s-v2), a única v2 com a
-// geometria realmente diferente do dump (5 de 5 corpos sem par): as 5 peças são novas (-v2), com a massa e a fonte das da v1. A ponta está no modo S do HF/S (o do STL).
+// claude---(leva-v2-a) storm-aquario-100hf-s-v2: o Storm Aquario pelo STL do dono (Storm Aquario .stl, Osatoikpoo, acervo/modelagem/storm-aquario-100hf-s-v2),
+// a única v2 com a
+// geometria realmente diferente do dump (5 de 5 corpos sem par): as 5 peças são novas (-v2), com a massa e a fonte das da v1. A ponta está no modo S do HF/S (o
+// do STL).
 // tipo oficial: ataque (http://wiki.worldbeyblade.org/index.php?title=Wind_Aquario_100HF/S): a página é a do combo da
 // Takara, Wind Aquario, com a Light Wheel Wind; este é o combo Hasbro, com a roda Storm (Fandom, Storm_Aquario_100HF/S: Attack)
 import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';

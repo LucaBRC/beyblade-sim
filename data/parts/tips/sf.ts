@@ -4,7 +4,13 @@ import { faixa, faixaMm, fonte, g, tip } from '../../../src/content/autoria.ts';
 export default tip({
   id: 'sf',
   nome: 'Performance Tip SF (Semi-Flat)',
-  massa: g(0.6, fonte('fandom', 'Performance Tip - Semi-Flat: https://beyblade.fandom.com/wiki/Performance_Tip_-_Semi-Flat', 'Beywiki também dá 0,6 g (Dark_Cancer_CH120SF), largura 15,48 mm, altura 8,96 mm e flat de 1,94 mm de diâmetro')),
+  massa: g(
+    0.6,
+    fonte(
+      'fandom', 'Performance Tip - Semi-Flat: https://beyblade.fandom.com/wiki/Performance_Tip_-_Semi-Flat',
+      'Beywiki também dá 0,6 g (Dark_Cancer_CH120SF), largura 15,48 mm, altura 8,96 mm e flat de 1,94 mm de diâmetro'
+    )
+  ),
   geometria: 'bo-sf',
   forma: 'flat',
   // a mesma face plana que a F:D usa (data/parts/tips/f-d.ts, da BO_SF); Beywiki: "a sharp tip with a flattened end", flat de 1,94 mm de diâmetro (r 0,97)

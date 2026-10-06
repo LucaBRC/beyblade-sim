@@ -4,7 +4,8 @@ import { CONTATO_BB10 } from './bb10.ts';
 
 // Estádio bb_2 do dump do 3DS (Beyblade: Evolution, "Metal Fight Beyblade 4D×ZeroG Ultimate Tournament"): o hexágono do bb_1 (BB-10) com a tigela
 // côncava e lisa, sem o disco plano: centro a 1,07 mm e lábio a 46,4 mm (profundidade 45,3 mm, contra 35,0 mm do bb_1). Mesmas 3 paredes de 96,4 mm e
-// 3 saídas de 66° (34°, 146°, 270°). Ø da tigela 329,9 mm (medido no mapa), base hexagonal de 446 mm entre vértices. Sem crista nem bacia (o mapa do dump não tem).
+// 3 saídas de 66° (34°, 146°, 270°). Ø da tigela 329,9 mm (medido no mapa), base hexagonal de 446 mm entre vértices. Sem crista nem bacia (o mapa do dump não
+// tem).
 // Nome real não achado: a Beywiki só diz "Normal Stadium" para o jogo (o bb_1); os outros não têm nome em fonte aberta.
 export default estadio({
   id: 'dump-bb2',

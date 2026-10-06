@@ -1,5 +1,6 @@
 // claude---(leva-dump-soltas)
-// Ray Gil 100RSF (Takara: BB-91 Booster, Metal Masters), das peças do dump do 3DS. Massas da Fandom (wikitext pela API do MediaWiki, 06-10-2026): face 1,0 + Energy Ring 2,7 + Ray 29,4 + 100 1,0 + RSF 0,8 = 34,9 g
+// Ray Gil 100RSF (Takara: BB-91 Booster, Metal Masters), das peças do dump do 3DS. Massas da Fandom (wikitext pela API do MediaWiki, 06-10-2026): face 1,0 +
+// Energy Ring 2,7 + Ray 29,4 + 100 1,0 + RSF 0,8 = 34,9 g
 import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';
 
 export default bey({

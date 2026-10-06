@@ -21,14 +21,28 @@ export default tip({
   atrito,
   raioGiro: faixaMm(0.02, 0.5, fonte('design', 'arcade: a ponta gasta menos giro', 'estimativa real: 0.1–0.5 mm')),
   fundo4d: {
-    contornoAcimaDe: mm(4.0, fonte('stl', 'bo-f-s-estado-s--plastico.stl', 'o nariz vai a r 3,64 mm até y 4 (a S e o anel embaixo); de 4 a 5 mm r 4,87–5,26, e o corpo largo começa em y 5 (r 7,9)')),
+    contornoAcimaDe: mm(
+      4.0,
+      fonte(
+        'stl', 'bo-f-s-estado-s--plastico.stl',
+        'o nariz vai a r 3,64 mm até y 4 (a S e o anel embaixo); de 4 a 5 mm r 4,87–5,26, e o corpo largo começa em y 5 (r 7,9)'
+      )
+    ),
   },
   troca: {
-    abaixoDe: faixaRpm(800, 1200, fonte('design', 'sem número publicado; decisão do dono (03-10-2026, noite): a S só sai lá pelos 1000 rpm, 2500 era cedo demais e deixava o L-Drago Destroy fraco', // claude---(debug-c)
+    // claude---(debug-c)
+    abaixoDe: faixaRpm(800, 1200, fonte('design',
+      'sem número publicado; decisão do dono (03-10-2026, noite): a S só sai lá pelos 1000 rpm, 2500 era cedo demais e deixava o L-Drago Destroy fraco',
       'Fandom: "As spin rotation decreases, the Spike tip ejects"; o lançador dá 4000–5500 rpm')),
     ponta: {
       forma: 'afiada',
-      raio: faixaMm(0.5, 1.0, fonte('estimativa', 'a S do F:S: cone de meio-ângulo ~64° até r 1,52 mm a 0,75 mm de altura; o ápice é um vértice e a malha não resolve o raio', 'a faixa da S (data/parts/tips/s.ts)')),
+      raio: faixaMm(
+        0.5, 1.0,
+        fonte(
+          'estimativa', 'a S do F:S: cone de meio-ângulo ~64° até r 1,52 mm a 0,75 mm de altura; o ápice é um vértice e a malha não resolve o raio',
+          'a faixa da S (data/parts/tips/s.ts)'
+        )
+      ),
       atrito,
       raioGiro: faixaMm(0.01, 0.3, fonte('design', 'arcade: a ponta gasta menos giro', 'estimativa real: 0.05–0.3 mm')),
     },

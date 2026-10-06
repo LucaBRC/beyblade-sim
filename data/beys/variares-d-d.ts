@@ -1,4 +1,5 @@
-// claude---(integra-assets) Variares D:D (Takara BB-114; 4D System, dual-spin), do STL do dono (acervo/modelagem/variares-d-d). Fundo 4D (sem track); sem Energy Ring: o PC Frame vai no lugar da clear wheel.
+// claude---(integra-assets) Variares D:D (Takara BB-114; 4D System, dual-spin), do STL do dono (acervo/modelagem/variares-d-d). Fundo 4D (sem track); sem
+// Energy Ring: o PC Frame vai no lugar da clear wheel.
 // Massas da Fandom (04-10-2026): face 1,0 + roda 43,6 (frame 39,7 + PC Frame 3,9, divididos pelo volume: aproximação) + D:D 5,5 = 50,1 g
 import { bey, faixaMm, fonte, mm } from '../../src/content/autoria.ts';
 

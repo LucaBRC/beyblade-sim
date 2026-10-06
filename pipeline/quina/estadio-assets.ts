@@ -52,7 +52,9 @@ export function centroDoAnel(tri: Float64Array, zMin: number, zMax: number): [nu
   return [sx / n, sy / n];
 }
 
-export interface Resumo { arcos: [number, number][]; alturaParede: number; alturaPiso: number; raioFora: number; degrau: { r: number; dy: number }; y0: number; irregular: number }
+export interface Resumo {
+  arcos: [number, number][]; alturaParede: number; alturaPiso: number; raioFora: number; degrau: { r: number; dy: number }; y0: number; irregular: number
+}
 
 /**
  * Paredes (arcos acima do ponto médio entre a parede e o piso no anel `rAnel`), raio de fora, y(0), irregularidade do anel
@@ -73,17 +75,38 @@ export function resumir(a: Float64Array, rAnel: number): Resumo {
   const inc = (prof(140) - prof(60)) / 80;
   let degrau = { r: 0, dy: -Infinity };
   for (let r = 62; r <= 143; r += 0.5) { const dy = prof(r + 2) - prof(r - 2) - 4 * inc; if (dy > degrau.dy) degrau = { r, dy }; }
-  return { arcos, alturaParede: Math.max(...v), alturaPiso: Math.min(...v), raioFora, degrau, y0: prof(0), irregular: Math.sqrt(m100.reduce((p, q) => p + (q - mu) ** 2, 0) / m100.length) };
+  return {
+    arcos, alturaParede: Math.max(...v), alturaPiso: Math.min(...v), raioFora, degrau, y0: prof(0),
+    irregular: Math.sqrt(m100.reduce((p, q) => p + (q - mu) ** 2, 0) / m100.length)
+  };
 }
 
 export function svgPerfis(series: readonly { nome: string; cor: string; ys: readonly number[] }[], rs: readonly number[]): string {
   const W = 900, H = 460, x0 = 60, y0 = 30, w = 810, h = 380;
   const ymax = Math.max(...series.flatMap((s) => s.ys)) * 1.05, rmax = rs[rs.length - 1]!;
   const X = (r: number) => (x0 + (r / rmax) * w).toFixed(1), Y = (y: number) => (y0 + h - (y / ymax) * h).toFixed(1);
-  const eixos = [0, 20, 40, 60, 80].map((y) => `<line x1="${x0}" x2="${x0 + w}" y1="${Y(y)}" y2="${Y(y)}" stroke="#ddd"/><text x="${x0 - 6}" y="${Number(Y(y)) + 4}" font-size="11" text-anchor="end">${y}</text>`)
-    .concat([0, 50, 100, 150].map((r) => `<line x1="${X(r)}" x2="${X(r)}" y1="${y0}" y2="${y0 + h}" stroke="#eee"/><text x="${X(r)}" y="${y0 + h + 16}" font-size="11" text-anchor="middle">${r}</text>`));
-  const linhas = series.map((s, i) => `<polyline fill="none" stroke="${s.cor}" stroke-width="2" points="${rs.map((r, k) => `${X(r)},${Y(s.ys[k]!)}`).join(' ')}"/><text x="${x0 + 10}" y="${y0 + 16 + 16 * i}" font-size="13" fill="${s.cor}">${s.nome}</text>`);
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" font-family="sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>${eixos.join('')}${linhas.join('')}<text x="${x0 + w / 2}" y="${H - 8}" font-size="12" text-anchor="middle">r (mm) · y acima do plano de apoio (mm), mediana nos azimutes</text></svg>\n`;
+  const eixos = [0, 20, 40, 60, 80].map(
+    (y) => `<line x1="${x0}" x2="${x0 + w}" y1="${Y(y)}" y2="${Y(y)}" stroke="#ddd"/><text x="${x0 - 6}" y="${
+      Number(Y(y)) + 4
+    }" font-size="11" text-anchor="end">${y}</text>`
+  )
+    .concat(
+      [0, 50, 100, 150].map(
+        (r) => `<line x1="${X(r)}" x2="${X(r)}" y1="${y0}" y2="${y0 + h}" stroke="#eee"/><text x="${X(r)}" y="${
+          y0 + h + 16
+        }" font-size="11" text-anchor="middle">${r}</text>`
+      )
+    );
+  const linhas = series.map(
+    (s, i) => `<polyline fill="none" stroke="${s.cor}" stroke-width="2" points="${
+      rs.map((r, k) => `${X(r)},${Y(s.ys[k]!)}`).join(' ')
+    }"/><text x="${x0 + 10}" y="${y0 + 16 + 16 * i}" font-size="13" fill="${s.cor}">${s.nome}</text>`
+  );
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" font-family="sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>${
+    eixos.join('')
+  }${
+    linhas.join('')
+  }<text x="${x0 + w / 2}" y="${H - 8}" font-size="12" text-anchor="middle">r (mm) · y acima do plano de apoio (mm), mediana nos azimutes</text></svg>\n`;
 }
 
 if (process.argv[1]?.endsWith('estadio-assets.ts')) {
@@ -93,22 +116,38 @@ if (process.argv[1]?.endsWith('estadio-assets.ts')) {
   const nosso = gerarAlturasBb10();
   const card = 'zips/Cardavid3234/beyblade-stadium-3d-model/BeybladeStadium.3mf', ws = 'zips/ikpoo/beyblade-stadium-ikpoo/WS.stl';
   const tc = carregar(card), tw = carregar(ws);
-  const escolher = (t: Float64Array, c: [number, number][]) => c.reduce((m, x) => (resumir(mapaDoArquivo(t, x), 100).irregular < resumir(mapaDoArquivo(t, m), 100).irregular ? x : m));
-  const caixa = (t: Float64Array): [number, number] => { const mn = [Infinity, Infinity], mx = [-Infinity, -Infinity]; for (let i = 0; i < t.length; i += 3) for (let k = 0; k < 2; k++) { mn[k] = Math.min(mn[k]!, t[i + k]!); mx[k] = Math.max(mx[k]!, t[i + k]!); } return [(mn[0]! + mx[0]!) / 2, (mn[1]! + mx[1]!) / 2]; };
+  const escolher = (t: Float64Array, c: [number, number][]) => c.reduce(
+    (m, x) => (resumir(mapaDoArquivo(t, x), 100).irregular < resumir(mapaDoArquivo(t, m), 100).irregular ? x : m)
+  );
+  const caixa = (t: Float64Array): [number, number] => {
+    const mn = [Infinity, Infinity], mx = [-Infinity, -Infinity];
+    for (let i = 0; i < t.length; i += 3) for (let k = 0; k < 2; k++) {
+      mn[k] = Math.min(mn[k]!, t[i + k]!); mx[k] = Math.max(mx[k]!, t[i + k]!);
+    } return [(mn[0]! + mx[0]!) / 2, (mn[1]! + mx[1]!) / 2];
+  };
   const cc = escolher(tc, [caixa(tc), centroDoAnel(tc, 15, 25)]), cw = escolher(tw, [caixa(tw), centroDoAnel(tw, 28, 32)]); // centro com a tigela mais redonda
   console.log(`centros: Cardavid ${cc.map((x) => x.toFixed(2))}, ikpoo WS ${cw.map((x) => x.toFixed(2))}`);
-  const mapas: Mapa[] = [{ nome: 'nosso bb10 (dump, bruto)', alt: nosso.bruta }, { nome: 'Cardavid3234', alt: mapaDoArquivo(tc, cc) }, { nome: 'ikpoo WS', alt: mapaDoArquivo(tw, cw) }];
+  const mapas: Mapa[] = [
+    { nome: 'nosso bb10 (dump, bruto)', alt: nosso.bruta }, { nome: 'Cardavid3234', alt: mapaDoArquivo(tc, cc) },
+    { nome: 'ikpoo WS', alt: mapaDoArquivo(tw, cw) }
+  ];
   const rs = Array.from({ length: 91 }, (_, k) => 2 * k);
   const cores = ['#000', '#d62728', '#1f77b4'];
   const series = mapas.map((m, k) => ({ nome: m.nome, cor: cores[k]!, ys: perfil(m.alt, rs) }));
   console.log('| r | ' + mapas.map((m) => `${m.nome}: y (y − y(0))`).join(' | ') + ' |\n|---|' + '---|'.repeat(mapas.length));
-  rs.filter((r) => r % 10 === 0 || (r >= 100 && r <= 170)).forEach((r) => { const k = r / 2; console.log(`| ${r} | ` + series.map((s) => `${s.ys[k]!.toFixed(2)} (${(s.ys[k]! - s.ys[0]!).toFixed(2)})`).join(' | ') + ' |'); });
+  rs.filter((r) => r % 10 === 0 || (r >= 100 && r <= 170)).forEach(
+    (r) => { const k = r / 2; console.log(`| ${r} | ` + series.map((s) => `${s.ys[k]!.toFixed(2)} (${(s.ys[k]! - s.ys[0]!).toFixed(2)})`).join(' | ') + ' |'); }
+  );
   const rAn = [170, 170, 160];
   mapas.forEach((m, k) => {
     const r = resumir(m.alt, rAn[k]!);
     console.log(`
 ${m.nome} (anel de ${rAn[k]} mm): paredes ${r.arcos.length}: ${r.arcos.map(([a, b]) => `${a}°–${b}° (${b - a}°)`).join(", ")}; altura parede/piso ${r.alturaParede.toFixed(1)} / ${r.alturaPiso.toFixed(1)}; raio de fora ${r.raioFora.toFixed(1)}; degrau radial ${r.degrau.dy.toFixed(2)} mm em r = ${r.degrau.r}; y(0) = ${r.y0.toFixed(2)}; irregularidade no anel de 100 mm ${r.irregular.toFixed(3)} mm`);
   });
-  mapas.forEach((m, k) => writeFileSync(join(saida, `mapa-${['nosso-bb10', 'cardavid', 'ikpoo-ws'][k]}.png`), pngAltura(m.alt, GRADE.n, 0, m.alt.reduce((p, q) => Math.max(p, q), 0))));
+  mapas.forEach(
+    (m, k) => writeFileSync(
+      join(saida, `mapa-${['nosso-bb10', 'cardavid', 'ikpoo-ws'][k]}.png`), pngAltura(m.alt, GRADE.n, 0, m.alt.reduce((p, q) => Math.max(p, q), 0))
+    )
+  );
   writeFileSync(join(saida, 'perfis-estadio.svg'), svgPerfis(series.map((s) => ({ ...s, ys: s.ys })), rs));
 }

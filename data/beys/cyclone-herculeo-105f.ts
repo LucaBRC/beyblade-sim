@@ -1,5 +1,7 @@
-// claude---(juntar-6) Cyclone Herculeo 105F (Hasbro BB-94): as peças do Herculeo (leva-rex-serpent) com o track 105 e a ponta F (leva-dump-soltas). Sem STL do bey montado.
-// Massas da Fandom (as das peças em data/parts): face 1,0 (regra do dono) + Energy Ring Herculeo 2,8 + Fusion Wheel Cyclone 32,6 + Spin Track 105 1,1 + F 0,6 = 38,1 g
+// claude---(juntar-6) Cyclone Herculeo 105F (Hasbro BB-94): as peças do Herculeo (leva-rex-serpent) com o track 105 e a ponta F (leva-dump-soltas). Sem STL do
+// bey montado.
+// Massas da Fandom (as das peças em data/parts): face 1,0 (regra do dono) + Energy Ring Herculeo 2,8 + Fusion Wheel Cyclone 32,6 + Spin Track 105 1,1 + F 0,6 =
+// 38,1 g
 import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';
 
 export default bey({

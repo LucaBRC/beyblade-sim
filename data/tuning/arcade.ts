@@ -2,7 +2,8 @@
 // Valores de partida dos botões arcade da batalha (data/arcade.ts). Ele escolhe jogando: o painel F1 (?painel=1) salva aqui.
 // Em SI; precisam estar dentro das faixas de data/arcade.ts. Sem estas chaves, o meio da faixa.
 export default {
-  'arcade.choque.forca': 45, // N: claude---(arcade-regras) era 75 (20% de ring out no 1º choque); com o dano e a atração do modo Arcade, 45 N dá 5/64 = 8% (4 pares × 16 sementes, alvo ≤ 10%; 75 N dava 7/48)
+  'arcade.choque.forca': 45, // N: claude---(arcade-regras) era 75 (20% de ring out no 1º choque); com o dano e a atração do modo Arcade, 45 N dá 5/64 = 8% (4
+  // pares × 16 sementes, alvo ≤ 10%; 75 N dava 7/48)
   'arcade.choque.soPrimeiro': 0, // claude---(teto-primeiro-choque) toggle: 0 = o teto vale em todo choque (padrão), 1 = só no 1º choque de cada par
   'arcade.giro.ar': 0.6, // o ar gasta 60% do que a física calibrada gasta
   'arcade.giro.ponta': 0.6, // a ponta gasta 60% do giro que gastaria no chão
@@ -10,7 +11,8 @@ export default {
   'arcade.giro.teto': 0, // claude---(teto-devolucao) toggle: 0 = desligado (como antes), 1 = a devolução nunca faz o giro subir
   'arcade.giro.parede': 0, // claude---(perda-de-giro) toggle: 0 = desligado (como antes), 1 = a roda no talude devolve o mesmo desconto da ponta
   'arcade.giro.pancada': 0.6, // de cada perda de giro numa batida, 60% fica e 40% volta
-  'arcade.estabilidade.firmeza': 3, // 1/s: claude---(firmeza-cone) só puxa o excesso acima do cone da ponta (θ* + 3°): não estaciona. Medido (L-Drago Destroy e Meteo, 4 pares): inclinação p50 6,6° → 4,5°, velocidade média 0,29 → 0,27–0,33 m/s
+  'arcade.estabilidade.firmeza': 3, // 1/s: claude---(firmeza-cone) só puxa o excesso acima do cone da ponta (θ* + 3°): não estaciona. Medido (L-Drago Destroy e
+  // Meteo, 4 pares): inclinação p50 6,6° → 4,5°, velocidade média 0,29 → 0,27–0,33 m/s
   'arcade.estabilidade.amortecimento': 100, // 1/s: claude---(firmeza-eixo) ângulo eixo × L p50 3,2° → 0,1° (Storm), 4,1° → 0,1° (Galaxy)
   'arcade.estabilidade.folga': 0, // graus: claude---(cambaleio-folga) toggle em teste, desligado (1 = só tira o cambaleio acima de 1°)
   'arcade.ponta.tracao': 1, // claude---(arcade-feel) a física: mais tração não acelerou nenhum bey na medida e custa giro
@@ -25,7 +27,8 @@ export default {
   'arcade.status.modelo': 0, // claude---(arcade-status) toggle: 0 = hoje (padrão), 1 = razão única, 2 = parcela do impulso
   'arcade.equilibrio.recuo': 0, // claude---(balanceamento-v3) toggle: β do recuo por massa no choque (0 = hoje, padrão)
   'arcade.equilibrio.elastico': 0, // claude---(balanceamento-v3) toggle: κ (1/s) do teto de vantagem de giro (0 = hoje, padrão)
-  'arcade.equilibrio.tetoElastico': 0.1, // claude---(balanceamento-v3) o teto: fração acima do giro médio dos outros a partir da qual o elástico age (só vale com κ > 0)
+  'arcade.equilibrio.tetoElastico': 0.1, // claude---(balanceamento-v3) o teto: fração acima do giro médio dos outros a partir da qual o elástico age (só vale
+  // com κ > 0)
   'arcade.equilibrio.inclinacao': 0, // claude---(balanceamento-v3) toggle: β da inclinação por |L| no choque (0 = hoje, padrão)
   'arcade.status.handicapMassa': 0, // claude---(balanceamento-diag) toggle: β do handicap de massa no dano (0 = hoje, padrão)
   'arcade.atributos.formulaTipo': 0, // claude---(atributos-tipo) toggle: 0 = fórmula de hoje, 1 = base do tipo + tanh (desligado até o dono aprovar)
@@ -35,19 +38,24 @@ export default {
   'arcade.partida.serie': 0, // claude---(batalha-serie-relogio) toggle: 0 = uma rodada e R recomeça (padrão até ele aprovar), 1 = série ao vivo
   'arcade.partida.relogioS': 0, // s: claude---(batalha-serie-relogio) 0 = sem relógio (padrão até ele aprovar); 25 = rodada de no máximo 25 s
   'arcade.partida.folgaGiro': 0.03, // claude---(batalha-serie-relogio) 3 pontos da barra de giro para o relógio dar vitória; abaixo, empate
-  'arcade.lancador3d.ligado': 0, 'arcade.cenario.escolha': 0, // claude---(leva-lancador-cenario) toggles de tela: 0 = desligados (padrão até ele aprovar); cenário 1 a 7 = bg1 a bg6 e o bg da demo
+  'arcade.lancador3d.ligado': 0, 'arcade.cenario.escolha': 0, // claude---(leva-lancador-cenario) toggles de tela: 0 = desligados (padrão até ele aprovar);
+  // cenário 1 a 7 = bg1 a bg6 e o bg da demo
   'arcade.oficina.ligado': 0, // claude---(oficina-tela) toggle: 0 = desligada (padrão até ele aprovar), 1 = a Oficina na seleção (tecla O)
-  'arcade.ds3.efeitos': 0, 'arcade.ds3.sons': 0, // claude---(leva-efeitos-sons) toggles: 0 = desligados (padrão até ele aprovar), 1 = os efeitos / os sons do 3DS
-  'arcade.lancador.ligado': 0, // claude---(lancamento-forca) toggle: 0 = desligado (padrão até ele aprovar), 1 = a força de cada lado escala o giro e a velocidade do lançamento
+  'arcade.ds3.efeitos': 0, 'arcade.ds3.sons': 0, // claude---(leva-efeitos-sons) toggles: 0 = desligados (padrão até ele aprovar), 1 = os efeitos / os sons do
+  // 3DS
+  'arcade.lancador.ligado': 0, // claude---(lancamento-forca) toggle: 0 = desligado (padrão até ele aprovar), 1 = a força de cada lado escala o giro e a
+  // velocidade do lançamento
   'arcade.lancador.forcaJogador': 1, // claude---(lancamento-forca) fração do giro máximo do jogador (1 = como antes; presa entre forcaMin e forcaMax)
   'arcade.imaCentro.ligado': 0, // claude---(ima-centro) toggle: 0 = desligado (padrão até ele aprovar), 1 = ligado
   'arcade.imaCentro.aceleracao': 4, // m/s²: claude---(ima-centro) calibrado: ring outs < 5 s de 31% para 6% (Storm × Leone, 16 sementes) sem zerar
   'arcade.imaCentro.inicio': 0.6, // fração do raio de fora do estádio (BB-10: 111 mm)
   'arcade.imaCentro.vReferencia': 0.3, // m/s: o L-Drago orbita a 0,9–1,9 m/s, então o fator (1 + v_t/v_ref) vale ~4–7 nele e ~1 no bey parado
-  'arcade.triangulo.ligado': 0, // claude---(triangulo-tipos) toggle: 0 = desligado (padrão até o dono aprovar), 1 = o dano cresce com a velocidade de aproximação
+  'arcade.triangulo.ligado': 0, // claude---(triangulo-tipos) toggle: 0 = desligado (padrão até o dono aprovar), 1 = o dano cresce com a velocidade de
+  // aproximação
   'arcade.triangulo.ganho': 1, // claude---(triangulo-tipos)
   'arcade.triangulo.vReferencia': 0.5, // m/s: claude---(triangulo-tipos)
-  'arcade.triangulo.pressao': 0, 'arcade.triangulo.janela': 1.5, 'arcade.triangulo.desgaste': 0, // claude---(triangulo-tipos-2) pressão (ganho por choque recente; s da janela) e desgaste do contato lento: 0 = desligadas
+  'arcade.triangulo.pressao': 0, 'arcade.triangulo.janela': 1.5, 'arcade.triangulo.desgaste': 0, // claude---(triangulo-tipos-2) pressão (ganho por choque
+  // recente; s da janela) e desgaste do contato lento: 0 = desligadas
   'arcade.atributos.pisoAtributo': 0.6,
   'arcade.atributos.tetoAtributo': 1.6,
   'arcade.atributos.empurraoTipo': 0.2,

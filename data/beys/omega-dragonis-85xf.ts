@@ -16,7 +16,8 @@ export default bey({
     'o cubo da roda é fechado: o assento por varredura erraria; a posição vem da montagem')),
   alturaDaRoda: faixaMm(8.520, 8.760, fonte('stl', 'montagem do STL do dono (acervo/modelagem/omega-dragonis-85xf/ficha.json, hR_mm)',
     'menor fundo da roda a r ≥ 16 mm a 8,64 mm do fundo da ponta (altura total 22,147 mm); a faixa é ±0,12')),
-  // claude---(modos-assets) Assault e Barrage (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Omega): o frame girado sobre o core, cobrindo as escamas.
+  // claude---(modos-assets) Assault e Barrage (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Omega): o frame girado sobre o core, cobrindo as
+  // escamas.
   // aproximação: o giro de 60° é estimativa da ficha (simetria 3, tabs a 61° dos pinos)
   modos: [
     { id: 'assault', nome: 'Assault' },

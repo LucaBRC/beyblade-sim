@@ -24,9 +24,13 @@ export const BOLSOS_ARENA = {
   // degrau na boca do bolso, somado à rampa; sanidade Pegasus × L-Drago (20 sementes): 0 mm → 7/20 < 2 s na física,
   // 3 mm → arcade p50 13,5 s, 5 mm → 4/20 e p50 24,7 s (física), 15,9 s (arcade). Declive máximo da face no mapa: 1,26
   // com 5 mm, 1,47 com 6, 1,90 com 8; o teto √3 (normal da ponta a 60° da vertical, como a crista do bb10) fica perto de 7
-  soleira: faixaMm(4, 6, fonte('design', 'trilha estadio-arena: src/tools/diag/arena-sanidade.ts', 'soleira de 5 mm: ritmo perto do bb10 (física p50 27 s, 4/20 < 2 s)')),
+  soleira: faixaMm(
+    4, 6, fonte('design', 'trilha estadio-arena: src/tools/diag/arena-sanidade.ts', 'soleira de 5 mm: ritmo perto do bb10 (física p50 27 s, 4/20 < 2 s)')
+  ),
   // meia-largura do bolso, rad: abaixo de ~0,11 (= asen(23/217), o raio do bey) o corpo não passa; 0,15 deixa ~0,04 de janela
-  meiaLargura: faixa(0.13, 0.17, fonte('design', 'trilha estadio-arena: src/tools/diag/arena-sanidade.ts', 'POCKET_HALF_WIDTH 0,26 (constants.ts:33-39) estreitado para 0,15')),
+  meiaLargura: faixa(
+    0.13, 0.17, fonte('design', 'trilha estadio-arena: src/tools/diag/arena-sanidade.ts', 'POCKET_HALF_WIDTH 0,26 (constants.ts:33-39) estreitado para 0,15')
+  ),
 };
 
 export default estadio({
@@ -41,7 +45,13 @@ export default estadio({
   // claude---(soleira-ajuste) soleira dos bolsos ajustável sem regerar o mapa: a compilação soma (valor − 5) × o perfil de 1 mm
   // (src/content/soleira.ts). Padrão 5 mm em data/tuning/estadio.ts (o meio da faixa seria 3,5). Teto 7: o declive máximo da
   // face no mapa vai a 1,47 com 6 mm e 1,90 com 8 (docs/agentes/estadio-arena-ligacao.md); acima de ~7 passa do √3
-  soleira: faixaMm(0, 6, fonte('design', 'trilha soleira-ajuste: pedido do dono (04-10-2026), subir ou descer a soleira', '0 = sem soleira (7/20 < 2 s na física); teto 6 mm: declive medido 1,47 (limite √3 = 1,73); 7 mm não foi medido')),
+  soleira: faixaMm(
+    0, 6,
+    fonte(
+      'design', 'trilha soleira-ajuste: pedido do dono (04-10-2026), subir ou descer a soleira',
+      '0 = sem soleira (7/20 < 2 s na física); teto 6 mm: declive medido 1,47 (limite √3 = 1,73); 7 mm não foi medido'
+    )
+  ),
   margemFora: faixaMm(2.8, 10, arena('src/sim/constants.ts:19', 'EXIT_RADIUS 1,04: centro do bey além da borda + margem')),
   // o mesmo plástico do BB-10 (lab-padrao.ts exporta as mesmas faixas de bb10.ts)
   contato: plastico,

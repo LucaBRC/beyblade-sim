@@ -4,7 +4,13 @@ import { faixa, faixaMm, fonte, g, mm, tip } from '../../../src/content/autoria.
 export default tip({
   id: 'f',
   nome: 'Performance Tip F (Flat)',
-  massa: g(0.6, fonte('fandom', 'Performance Tip - Flat: https://beyblade.fandom.com/wiki/Performance_Tip_-_Flat', 'Weight=0.6 grams (infobox, wikitext pela API do MediaWiki, 06-10-2026); plástico, sem borracha')),
+  massa: g(
+    0.6,
+    fonte(
+      'fandom', 'Performance Tip - Flat: https://beyblade.fandom.com/wiki/Performance_Tip_-_Flat',
+      'Weight=0.6 grams (infobox, wikitext pela API do MediaWiki, 06-10-2026); plástico, sem borracha'
+    )
+  ),
   geometria: 'bo-f',
   forma: 'flat',
   // a_face: a face plana é o disco de r 1,70 mm em y 0,01 (de revolução, 24 vértices); o chanfro sobe 0,3 mm até r 2,00

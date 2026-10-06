@@ -54,7 +54,11 @@ if (!Number.isInteger(workers) || workers < 0) throw new Error('--workers invál
 const pasta = join(fileURLToPath(new URL('.', import.meta.url)), '..', 'data', 'geometria');
 mkdirSync(pasta, { recursive: true });
 // claude---(massa-aberta) tabela com método, abertura, fração incerta e tempo
-console.log(`${workers === 0 ? 'serial' : `${workers} workers`}\nid              | método     | vol cm³ | yMin..yMax mm | raioMax mm | centro x,z mm | abertura | incerta | s`);
+console.log(
+  `${
+    workers === 0 ? 'serial' : `${workers} workers`
+  }\nid              | método     | vol cm³ | yMin..yMax mm | raioMax mm | centro x,z mm | abertura | incerta | s`
+);
 // claude---(massa-aberta)
 // claude---(sistema-4d) --so id1,id2 mede só essas peças (as outras ficam como estão; a medida toda leva ~7 min)
 const so = process.argv.indexOf('--so');

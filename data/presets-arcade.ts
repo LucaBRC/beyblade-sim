@@ -9,7 +9,9 @@ export default {
   realista: {
     nome: 'Realista',
     // pedido dele em 03-10-2026: "daquele jeito estava bem realista"; é o arcade de antes do merge arcade-regras
-    fonte: fonte('design', 'git show f80447b:data/tuning/arcade.ts', 'o arcade antes do modo Arcade (pedido dele em 03-10-2026: "daquele jeito estava bem realista")'),
+    fonte: fonte(
+      'design', 'git show f80447b:data/tuning/arcade.ts', 'o arcade antes do modo Arcade (pedido dele em 03-10-2026: "daquele jeito estava bem realista")'
+    ),
     tuning: {
       'arcade.choque.forca': 75, // N
       'arcade.giro.ar': 0.6,
@@ -21,6 +23,7 @@ export default {
       'arcade.jogo.velocidade': 1, // claude---(padroes-dono) 1× também no Realista
     },
     // o modo Arcade (hp, dano, atração, atributos) não existia em f80447b (git show f80447b:data/arcade.ts)
-    sem: ['vida', 'dano', 'atracao', 'imaCentro', 'status', 'atributos'], // claude---(ima-centro) imaCentro claude---(arcade-status) status: o Realista não tem o modelo dos status
+    // claude---(ima-centro) imaCentro claude---(arcade-status) status: o Realista não tem o modelo dos status
+    sem: ['vida', 'dano', 'atracao', 'imaCentro', 'status', 'atributos'],
   },
 };

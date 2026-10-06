@@ -7,7 +7,10 @@ export default bey({
   nome: 'Lightning L-Drago 100HF',
   sentido: 'esquerda',
   tipo: 'ataque',
-  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Lightning_L-Drago_100HF', 'Type=Attack, SpinDirection=Left-Spin (infobox, wikitext pela API do MediaWiki, 04-10-2026)'),
+  fonteTipo: fonte(
+    'fandom', 'https://beyblade.fandom.com/wiki/Lightning_L-Drago_100HF',
+    'Type=Attack, SpinDirection=Left-Spin (infobox, wikitext pela API do MediaWiki, 04-10-2026)'
+  ),
   pecas: { face: 'l-drago-i', clearWheel: 'l-drago-i', metalWheel: 'lightning', track: '100', tip: 'hf' },
   alturaDaRoda: faixaMm(10.730, 10.970, fonte('stl', 'montagem do STL do dono (acervo/modelagem/lightning-l-drago-100hf/medidas-montagem.json)',
     'menor fundo da roda a r ≥ 16 mm a 10,85 mm do fundo da ponta; a faixa é ±0,12')),

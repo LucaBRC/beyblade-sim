@@ -4,7 +4,13 @@ import { faixa, faixaMm, fonte, g, tip } from '../../../src/content/autoria.ts';
 export default tip({
   id: 'sd',
   nome: 'Performance Tip SD (Semi-Defense)',
-  massa: g(0.6, fonte('fandom', 'Performance Tip - Semi-Defense: https://beyblade.fandom.com/wiki/Performance_Tip_-_Semi-Defense', 'Beywiki dá 0,5 g (Dark_Bull_H145SD); usado o do Fandom')),
+  massa: g(
+    0.6,
+    fonte(
+      'fandom', 'Performance Tip - Semi-Defense: https://beyblade.fandom.com/wiki/Performance_Tip_-_Semi-Defense',
+      'Beywiki dá 0,5 g (Dark_Bull_H145SD); usado o do Fandom'
+    )
+  ),
   geometria: 'bo-sd',
   forma: 'bola',
   // raio de curvatura: a malha só tem o ápice e a borda da ponta

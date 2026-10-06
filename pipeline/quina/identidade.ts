@@ -41,7 +41,9 @@ export function distancias(a: readonly (readonly [number, number])[], b: readonl
   return a.map((p) => {
     const i = Math.round(p[0] / alcance), j = Math.round(p[1] / alcance);
     let m = alcance;
-    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) for (const q of g.get(`${i + di},${j + dj}`) ?? []) m = Math.min(m, Math.hypot(p[0] - q[0], p[1] - q[1]));
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) for (
+      const q of g.get(`${i + di},${j + dj}`) ?? []
+    ) m = Math.min(m, Math.hypot(p[0] - q[0], p[1] - q[1]));
     return m;
   });
 }

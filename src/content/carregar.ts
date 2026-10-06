@@ -1,16 +1,15 @@
 // claude---(content-carregar)
 // Valida os módulos de data/ (já importados) e monta o conjunto de dados. Não toca em disco.
-import type { z } from 'zod';
 import type { AlturasGeradas, ContornoGerado, Geometria } from './formatos-gerados.ts';
 import type { Valor } from './autoria.ts';
-import * as esq from './esquemas.ts';
-import { esquemaArcade, esquemaPresetsArcade, type Arcade, type PresetArcade } from './arcade.ts'; // claude---(catalogo) claude---(preset-realista) presets
-import { esquemaControles, type Controles } from './controles.ts'; // claude---(controles-manuais)
+import type { z } from 'zod';
+import type * as esq from './esquemas.ts';
+import type { Arcade, PresetArcade } from './arcade.ts'; // claude---(catalogo) claude---(preset-realista) presets
+import type { Controles } from './controles.ts'; // claude---(controles-manuais)
+import { PARCIAL_DE_DADO, ROTAS } from './rotas-dados.ts'; // claude---(a1-colunas)
 import type { Bey, ClearWheel, Estadio, Face, Fisica, MetalWheel, Regras, Tip, Track } from './tipos.ts';
 import type { EstadioLab } from './tipos-lab.ts'; // claude---(arena-lab)
-import { esquemaEstadioLab } from './esquema-lab.ts';
 import { errosDoBey } from './referencias-bey.ts'; // claude---(sistema-4d)
-import { esquemaPerfil, esquemaPerfilAtivo } from './perfis.ts'; // claude---(ajustes)
 
 export interface Dados {
   tips: Map<string, Tip>;
@@ -50,30 +49,6 @@ interface Achados {
 }
 type ChaveMapa = keyof Achados;
 
-// Ordem importa: `.alturas.gerado.ts` precisa vir antes de `<id>.ts` em estadios/.
-const ROTAS: { re: RegExp; destino: ChaveMapa | 'fisica' | 'regras' | 'tuning' | 'vfx' | 'arcade' | 'controles' | 'presets' | 'perfil' | 'perfilAtivo'; esquema: z.ZodType }[] = [ // claude---(catalogo) claude---(ajustes)
-  { re: /^data\/parts\/faces\/([^/.]+)\.ts$/, destino: 'faces', esquema: esq.esquemaFace },
-  { re: /^data\/parts\/clear-wheels\/([^/.]+)\.ts$/, destino: 'clearWheels', esquema: esq.esquemaClearWheel },
-  { re: /^data\/parts\/metal-wheels\/([^/.]+)\.ts$/, destino: 'metalWheels', esquema: esq.esquemaMetalWheel },
-  { re: /^data\/parts\/tracks\/([^/.]+)\.ts$/, destino: 'tracks', esquema: esq.esquemaTrack },
-  { re: /^data\/parts\/tips\/([^/.]+)\.ts$/, destino: 'tips', esquema: esq.esquemaTip },
-  { re: /^data\/beys\/([^/.]+)\.ts$/, destino: 'beys', esquema: esq.esquemaBey },
-  { re: /^data\/geometria\/([^/.]+)\.gerado\.ts$/, destino: 'geometrias', esquema: esq.esquemaGeometria },
-  { re: /^data\/contornos\/([^/.]+)\.gerado\.ts$/, destino: 'contornos', esquema: esq.esquemaContorno },
-  { re: /^data\/estadios\/([^/.]+)\.alturas\.gerado\.ts$/, destino: 'alturas', esquema: esq.esquemaAlturas },
-  { re: /^data\/estadios\/(lab-[^/.]+)\.ts$/, destino: 'laboratorios', esquema: esquemaEstadioLab }, // claude---(arena-lab) antes da rota geral
-  { re: /^data\/estadios\/([^/.]+)\.ts$/, destino: 'estadios', esquema: esq.esquemaEstadio },
-  { re: /^data\/fisica\.ts$/, destino: 'fisica', esquema: esq.esquemaFisica },
-  { re: /^data\/regras\.ts$/, destino: 'regras', esquema: esq.esquemaRegras }, // claude---(content-1b)
-  { re: /^data\/tuning\/[^/]+\.ts$/, destino: 'tuning', esquema: esq.esquemaTuning },
-  { re: /^data\/tuning\/perfis\/_ativo\.ts$/, destino: 'perfilAtivo', esquema: esquemaPerfilAtivo }, // claude---(ajustes)
-  { re: /^data\/tuning\/perfis\/([a-z0-9][a-z0-9-]*)\.ts$/, destino: 'perfil', esquema: esquemaPerfil },
-  { re: /^data\/vfx\/impactos\.ts$/, destino: 'vfx', esquema: esq.esquemaVfxImpactos }, // claude---(vfx)
-  { re: /^data\/arcade\.ts$/, destino: 'arcade', esquema: esquemaArcade }, // claude---(catalogo)
-  { re: /^data\/controles\.ts$/, destino: 'controles', esquema: esquemaControles }, // claude---(controles-manuais)
-  { re: /^data\/presets-arcade\.ts$/, destino: 'presets', esquema: esquemaPresetsArcade }, // claude---(preset-realista)
-];
-
 const formatar = (arquivo: string, campo: string, mensagem: string) => `${arquivo} → ${campo}: ${mensagem}`;
 
 function normalizar(caminho: string): string {
@@ -104,10 +79,12 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
   let fisica: Fisica | null = null, regras: Regras | null = null; // claude---(content-1b)
   let vfx: esq.VfxImpactos | null = null, perfilAtivo: string | null = null; // claude---(vfx)
   let arcade: Arcade | null = null, controles: Controles | null = null; // claude---(catalogo) claude---(controles-manuais)
-  const tuning: Record<string, number> = {}, perfis = new Map<string, Record<string, number>>(), presetsArcade = new Map<string, PresetArcade>(); // claude---(ajustes) claude---(preset-realista)
+  // claude---(ajustes) claude---(preset-realista)
+  const tuning: Record<string, number> = {}, perfis = new Map<string, Record<string, number>>(), presetsArcade = new Map<string, PresetArcade>();
 
   for (const chave of Object.keys(modulos).sort()) {
     const arquivo = normalizar(chave);
+    if (PARCIAL_DE_DADO.test(arquivo)) continue; // claude---(a1-colunas) pedaço de um dado (_nome.ts), importado por ele
     let id = '';
     const rota = ROTAS.find((r) => {
       const achou = r.re.exec(arquivo);
@@ -132,7 +109,8 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
     if (rota.destino === 'vfx') { vfx = r.data as esq.VfxImpactos; continue; } // claude---(vfx)
     if (rota.destino === 'arcade') { arcade = r.data as Arcade; continue; } // claude---(catalogo)
     if (rota.destino === 'controles') { controles = r.data as Controles; continue; } // claude---(controles-manuais)
-    if (rota.destino === 'presets') { for (const [k, p] of Object.entries(r.data as Record<string, PresetArcade>)) presetsArcade.set(k, p); continue; } // claude---(preset-realista)
+    // claude---(preset-realista)
+    if (rota.destino === 'presets') { for (const [k, p] of Object.entries(r.data as Record<string, PresetArcade>)) presetsArcade.set(k, p); continue; }
     const valor = r.data as { id: string };
     if (valor.id !== id) {
       erros.push(formatar(arquivo, 'id', `id '${valor.id}' diferente do nome do arquivo '${id}'`));
@@ -147,7 +125,8 @@ export function validarModulos(modulos: Record<string, unknown>): Dados {
     clearWheels: valores(achados.clearWheels), faces: valores(achados.faces), beys: valores(achados.beys),
     geometrias: valores(achados.geometrias), contornos: valores(achados.contornos), estadios: valores(achados.estadios), alturas: valores(achados.alturas),
     laboratorios: valores(achados.laboratorios), // claude---(arena-lab)
-    fisica, regras, vfx, arcade, controles, tuning, perfis, perfilAtivo, presetsArcade, erros, // claude---(vfx) claude---(catalogo) claude---(ajustes) claude---(preset-realista)
+    // claude---(vfx) claude---(catalogo) claude---(ajustes) claude---(preset-realista)
+    fisica, regras, vfx, arcade, controles, tuning, perfis, perfilAtivo, presetsArcade, erros,
   };
 }
 

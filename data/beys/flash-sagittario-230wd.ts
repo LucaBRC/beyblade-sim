@@ -7,18 +7,25 @@ export default bey({
   nome: 'Flash Sagittario 230WD',
   sentido: 'direita',
   tipo: 'stamina',
-  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Flash_Sagittario_230WD', 'Type=Stamina, SpinDirection=Right-Spin (infobox, wikitext pela API do MediaWiki, 04-10-2026)'),
+  fonteTipo: fonte(
+    'fandom', 'https://beyblade.fandom.com/wiki/Flash_Sagittario_230WD',
+    'Type=Stamina, SpinDirection=Right-Spin (infobox, wikitext pela API do MediaWiki, 04-10-2026)'
+  ),
   pecas: { face: 'sagittario-ii', clearWheel: 'sagittario-ii', metalWheel: 'flash', track: '230', tip: 'wd' },
   // claude---(integra-assets) peças assentadas pela montagem do STL (cubo da roda fechado)
-  trackSobARoda: mm(19.11, fonte('stl', 'montagem do STL do dono (acervo/modelagem/flash-sagittario-230wd), fundo da roda menos fundo da peça na pose de fábrica',
+  trackSobARoda: mm(19.11, fonte('stl',
+    'montagem do STL do dono (acervo/modelagem/flash-sagittario-230wd), fundo da roda menos fundo da peça na pose de fábrica',
     'o cubo da roda é fechado: o assento por varredura erraria; a posição vem da montagem')),
-  clearWheelSobARoda: mm(-2.58, fonte('stl', 'montagem do STL do dono (acervo/modelagem/flash-sagittario-230wd), fundo da roda menos fundo da peça na pose de fábrica',
+  clearWheelSobARoda: mm(-2.58, fonte('stl',
+    'montagem do STL do dono (acervo/modelagem/flash-sagittario-230wd), fundo da roda menos fundo da peça na pose de fábrica',
     'o cubo da roda é fechado: o assento por varredura erraria; a posição vem da montagem')),
-  faceSobARoda: mm(1.407, fonte('stl', 'montagem do STL do dono (acervo/modelagem/flash-sagittario-230wd), fundo da roda menos fundo da peça na pose de fábrica',
+  faceSobARoda: mm(1.407, fonte('stl',
+    'montagem do STL do dono (acervo/modelagem/flash-sagittario-230wd), fundo da roda menos fundo da peça na pose de fábrica',
     'o cubo da roda é fechado: o assento por varredura erraria; a posição vem da montagem')),
   alturaDaRoda: faixaMm(24.541, 24.781, fonte('stl', 'montagem do STL do dono (acervo/modelagem/flash-sagittario-230wd/medidas-montagem.json)',
     'fundo do core (r ≥ 16 mm) a 24,661 mm do fundo da ponta; o frame começa em 27,66; a faixa é ±0,12')),
-  // claude---(modos-assets) Stamina e Ataque (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Flash): o frame girado 90° sobre o core, alinhado a ele (contorno alongado)
+  // claude---(modos-assets) Stamina e Ataque (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Flash): o frame girado 90° sobre o core, alinhado a ele
+  // (contorno alongado)
   modos: [
     { id: 'stamina', nome: 'Stamina' },
     { id: 'ataque', nome: 'Ataque', geometriaDaRoda: 'mw-flash-ataque' },

@@ -14,7 +14,9 @@ import { RAIZ_ASSETS } from './inventario.ts';
 import { lerMalhaDoAcervo } from './lerarq.ts';
 
 const DUMP = join(ACERVO, 'dump-3ds/obj/parts');
-export const assinaturaDump = (b: Corpo): string => `${b.nTri}|${[0, 1, 2].map((k) => (Math.round((b.max[k]! - b.min[k]!) / 0.1) / 10).toFixed(1)).sort().join('x')}`;
+export const assinaturaDump = (b: Corpo): string => `${b.nTri}|${
+  [0, 1, 2].map((k) => (Math.round((b.max[k]! - b.min[k]!) / 0.1) / 10).toFixed(1)).sort().join('x')
+}`;
 
 export interface ParDump { readonly parte: string; readonly corpo: Corpo }
 
@@ -91,10 +93,14 @@ export function tabelaDoArquivo(rel: string, cx: Contexto): string[] {
     if (geom) cand = [geom];
     if (!cand.length) return `${ini} sem par no dump | — | — | — |`;
     // vários componentes do dump podem ter a mesma assinatura (TR_130 e TR_135, FO_*): vale o de maior fração de vértices iguais
-    const melhor = cand.map((par) => ({ par, id: compararYR(b.triangulos, par.corpo.triangulos, 0.01, 1, 2, 1) })).sort((x, y) => y.id.fracao - x.id.fracao)[0]!;
+    const melhor = cand.map(
+      (par) => ({ par, id: compararYR(b.triangulos, par.corpo.triangulos, 0.01, 1, 2, 1) })
+    ).sort((x, y) => y.id.fracao - x.id.fracao)[0]!;
     const d = altRaio(melhor.par.corpo, 1);
     const alias = cand.length > 1 ? ` (+${cand.length - 1} iguais)` : geom ? ' (geom.)' : '';
-    return `${ini} ${melhor.par.parte}${alias} | ${f(d.h)} / ${f(d.r)} | ${f(a.h - d.h, 3)} / ${f(a.r - d.r, 3)} | ${(100 * melhor.id.fracao).toFixed(0)} % (pior ${f(melhor.id.max, 3)}) |`;
+    return `${ini} ${melhor.par.parte}${alias} | ${f(d.h)} / ${f(d.r)} | ${f(a.h - d.h, 3)} / ${f(a.r - d.r, 3)} | ${
+      (100 * melhor.id.fracao).toFixed(0)
+    } % (pior ${f(melhor.id.max, 3)}) |`;
   });
 }
 
@@ -130,16 +136,26 @@ export function combo(rel: string, cx: Contexto): Combo {
 if (process.argv[1]?.endsWith('confiavel.ts') && process.argv.includes('--combos')) {
   const cx = contexto();
   const { arquivosDeMalha, tipoDe } = await import('./inventario.ts');
-  console.log('| arquivo | roda de metal | roda clara | track | ponta | corpos sem par no dump | genéricos | só pela geometria |\n|---|---|---|---|---|---|---|---|');
+  console.log(
+    '| arquivo | roda de metal | roda clara | track | ponta | corpos sem par no dump | genéricos | só pela geometria |\n|---|---|---|---|---|---|---|---|'
+  );
   const soma = { semPar: 0, genericos: 0, geom: 0, total: 0 };
   for (const p of arquivosDeMalha(RAIZ_ASSETS)) {
     const rel = p.slice(RAIZ_ASSETS.length + 1).split('\\').join('/');
     if (tipoDe(rel) !== 'bey montado' || /3mf$/.test(rel)) continue;
     const c = combo(rel, cx);
     for (const k of Object.keys(soma) as (keyof typeof soma)[]) soma[k] += c[k];
-    console.log(`| ${rel.replace(/^.*\//, '')} | ${c.pecas.MW ?? '—'} | ${c.pecas.CW ?? '—'} | ${c.pecas.TR ?? '—'} | ${c.pecas.BO ?? '—'} | ${c.semPar} de ${c.total} | ${c.genericos} | ${c.geom} |`);
+    console.log(
+      `| ${
+        rel.replace(/^.*\//, '')
+      } | ${c.pecas.MW ?? '—'} | ${c.pecas.CW ?? '—'} | ${c.pecas.TR ?? '—'} | ${c.pecas.BO ?? '—'} | ${c.semPar} de ${c.total} | ${c.genericos} | ${c.geom} |`
+    );
   }
-  console.log(`\nTotais: ${soma.total} corpos; sem par pela assinatura ${soma.semPar + soma.geom}; sem par depois da segunda passada ${soma.semPar} (${soma.geom} casaram pela geometria); genéricos (não votam) ${soma.genericos}.`);
+  console.log(
+    `\nTotais: ${soma.total} corpos; sem par pela assinatura ${
+      soma.semPar + soma.geom
+    }; sem par depois da segunda passada ${soma.semPar} (${soma.geom} casaram pela geometria); genéricos (não votam) ${soma.genericos}.`
+  );
 } else if (process.argv[1]?.endsWith('confiavel.ts')) {
   const arqs = process.argv.slice(2).length ? process.argv.slice(2) : ['Storm Pegasus.stl', 'zips/ikpoo/meteor-l-drago/Meteor L Drago.stl', 'Rock Leone.stl'];
   const cx = contexto();

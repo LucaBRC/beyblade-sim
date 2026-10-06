@@ -1,6 +1,8 @@
 // claude---(integra-assets)
-// Peças novas de Death Quetzalcoatl 125RDF, Omega Dragonis 85XF, Mercury Anubis 85XF e Wing Pegasis 90WF (acervo/modelagem/<bey>/ficha.json). Fonte: o STL de física
-// (mm, Y para cima, eixo em x = z = 0, fundo em y = 0), ou o dump onde a ficha diz que ele existe (Wing). O track 85 e a ponta XF são o mesmo corpo no Omega e no Mercury.
+// Peças novas de Death Quetzalcoatl 125RDF, Omega Dragonis 85XF, Mercury Anubis 85XF e Wing Pegasis 90WF (acervo/modelagem/<bey>/ficha.json). Fonte: o STL de
+// física
+// (mm, Y para cima, eixo em x = z = 0, fundo em y = 0), ou o dump onde a ficha diz que ele existe (Wing). O track 85 e a ponta XF são o mesmo corpo no Omega e
+// no Mercury.
 import type { Fonte } from './fontes.ts';
 
 const stl = (id: string, bey: string, arquivo: string): Fonte => ({ id, origem: `modelagem/fisica/${bey}/${arquivo}.stl` });

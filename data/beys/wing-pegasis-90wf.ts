@@ -1,4 +1,5 @@
-// claude---(integra-assets) Wing Pegasis 90WF (Takara BB-121; Hasbro: Wing Pegasus 90WF; 4D System), do STL do dono (acervo/modelagem/wing-pegasis-90wf). Roda, track e ponta são as malhas do dump; Energy Ring e face, as do Big Bang Pegasis.
+// claude---(integra-assets) Wing Pegasis 90WF (Takara BB-121; Hasbro: Wing Pegasus 90WF; 4D System), do STL do dono (acervo/modelagem/wing-pegasis-90wf). Roda,
+// track e ponta são as malhas do dump; Energy Ring e face, as do Big Bang Pegasis.
 // Massas da ficha (Fandom e WBO, 04-10-2026): face 1,0 + Energy Ring Pegasis III 3,2 + Wing 45,1 + 90 0,9 + WF 0,6 = 50,8 g
 import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';
 

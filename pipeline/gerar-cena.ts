@@ -4,7 +4,8 @@
 //   - lancador: os STL do Thingiverse 6092199 → `modelagem/lancador/lancador.glb` (blender/montar-lancador.py);
 //   - cenários: bg1 a bg6 e o bg da demo do 3DS → OBJ com as texturas (dump-3ds/_scripts/bcres2obj.py, em `dump-3ds/obj/cenario/`) →
 //     `modelagem/cenarios/<id>.glb` (blender/montar-cenario.py, raio da parede = 1 m).
-// No fim copia os glb para public/modelos (não versionado), sem passar pelos 46 beys do `pipeline:modelos`; `--so instalar` só copia. Os glb não são versionados.
+// No fim copia os glb para public/modelos (não versionado), sem passar pelos 46 beys do `pipeline:modelos`; `--so instalar` só copia. Os glb não são
+// versionados.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
@@ -21,7 +22,9 @@ const so = process.argv.includes('--so') ? process.argv[process.argv.indexOf('--
 function executar(exe: string, args: string[]): string {
   const r = spawnSync(exe, args, { encoding: 'utf8', timeout: TETO_MS, maxBuffer: 64 * 1024 * 1024, windowsHide: true });
   const saida = `${r.stdout ?? ''}${r.stderr ?? ''}`;
-  if (r.status !== 0 || saida.includes('Traceback (most recent call last)')) throw new Error(`${exe} ${args.join(' ')} saiu com ${r.status ?? r.signal}:\n${saida.slice(-1500)}`);
+  if (r.status !== 0 || saida.includes('Traceback (most recent call last)')) throw new Error(
+    `${exe} ${args.join(' ')} saiu com ${r.status ?? r.signal}:\n${saida.slice(-1500)}`
+  );
   return saida;
 }
 

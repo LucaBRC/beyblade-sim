@@ -4,7 +4,13 @@ import { faixa, faixaMm, fonte, g, tip } from '../../../src/content/autoria.ts';
 export default tip({
   id: 'd',
   nome: 'Performance Tip D (Defense)',
-  massa: g(0.7, fonte('fandom', 'Performance Tip - Defense: https://beyblade.fandom.com/wiki/Performance_Tip_-_Defense', 'Beywiki dá 0,68 g (Vulcan_Horuseus_145D); usado o do Fandom')),
+  massa: g(
+    0.7,
+    fonte(
+      'fandom', 'Performance Tip - Defense: https://beyblade.fandom.com/wiki/Performance_Tip_-_Defense',
+      'Beywiki dá 0,68 g (Vulcan_Horuseus_145D); usado o do Fandom'
+    )
+  ),
   geometria: 'bo-d',
   forma: 'bola',
   // raio de curvatura: a malha só tem o ápice e a borda da ponta (como a SD)

@@ -20,10 +20,14 @@ export function arquivosDeMalha(dir: string): string[] {
 }
 
 /** Assinatura de um corpo: triângulos + dimensões ordenadas (0,05 mm). Corpos iguais entre arquivos têm a mesma. */
-export const assinatura = (b: Corpo): string => `${b.nTri}|${[0, 1, 2].map((k) => (Math.round((b.max[k]! - b.min[k]!) / 0.05) * 0.05).toFixed(2)).sort().join('x')}`;
+export const assinatura = (b: Corpo): string => `${b.nTri}|${
+  [0, 1, 2].map((k) => (Math.round((b.max[k]! - b.min[k]!) / 0.05) * 0.05).toFixed(2)).sort().join('x')
+}`;
 
 export const tipoDe = (rel: string): string =>
-  /stadium|wall|quarter|clip|^ws\.|\\ws\.|\/ws\./i.test(rel) ? 'estádio' : /parts|lyre-1\.stl|duo uranus parts/i.test(rel) ? 'partes (deitadas na mesa)' : 'bey montado';
+  /stadium|wall|quarter|clip|^ws\.|\\ws\.|\/ws\./i.test(
+    rel
+  ) ? 'estádio' : /parts|lyre-1\.stl|duo uranus parts/i.test(rel) ? 'partes (deitadas na mesa)' : 'bey montado';
 
 export const autorDe = (rel: string): string => (/^zips[\\/]/.test(rel) ? rel.split(/[\\/]/)[1]! : 'solto (sem pasta/autor)');
 
@@ -41,15 +45,27 @@ export function inventario(): string {
     const ax = dim.indexOf(Math.min(...dim));
     const unidade = /\.3mf$/i.test(p) ? /unit="(\w+)"/.exec(modelos3mf(readFileSync(p))[0]?.xml.slice(0, 600) ?? '')?.[1] ?? '?' : 'mm (supostas)';
     for (const b of c) if (b.nTri > 20) (grupos.get(assinatura(b)) ?? grupos.set(assinatura(b), new Set()).get(assinatura(b))!).add(rel);
-    linhas.push(`| ${rel.replace(/\\/g, '/')} | ${autorDe(rel)} | ${tipoDe(rel)} | ${tri.length / 9} | ${c.length} | ${dim.map(f1).join(' × ')} | ${'xyz'[ax]} | ${unidade} |`);
+    linhas.push(
+      `| ${
+        rel.replace(/\\/g, '/')
+      } | ${autorDe(rel)} | ${tipoDe(rel)} | ${tri.length / 9} | ${c.length} | ${dim.map(f1).join(' × ')} | ${'xyz'[ax]} | ${unidade} |`
+    );
   }
   const rep = [...grupos].filter(([, s]) => s.size >= 2).sort((a, b) => b[1].size - a[1].size);
   const comuns = new Set(rep.filter(([, s]) => s.size >= 3).map(([k]) => k));
-  const ger = rep.slice(0, 25).map(([k, s]) => `| ${k.replace('|', ' tri, ')} | ${s.size} | ${[...s].slice(0, 4).map((x) => x.replace(/^.*[\\/]/, '')).join('; ')}${s.size > 4 ? '; …' : ''} |`);
-  const mont = [...porArquivo].filter(([r]) => tipoDe(r) === 'bey montado').map(([r, c]) => `| ${r.replace(/^.*[\\/]/, '')} | ${c.filter((b) => b.nTri > 20).length} | ${c.filter((b) => b.nTri > 20 && comuns.has(assinatura(b))).length} |`);
+  const ger = rep.slice(0, 25).map(
+    ([k, s]) => `| ${k.replace('|', ' tri, ')} | ${s.size} | ${[...s].slice(0, 4).map((x) => x.replace(/^.*[\\/]/, '')).join('; ')}${s.size > 4 ? '; …' : ''} |`
+  );
+  const mont = [...porArquivo].filter(([r]) => tipoDe(r) === 'bey montado').map(
+    ([r, c]) => `| ${r.replace(/^.*[\\/]/, '')} | ${c.filter((b) => b.nTri > 20).length} | ${
+      c.filter((b) => b.nTri > 20 && comuns.has(assinatura(b))).length
+    } |`
+  );
   return [
-    '| arquivo | autor (pasta) | tipo | triângulos | corpos desconexos | caixa (mm) | eixo (menor lado) | unidade |', '|---|---|---|---|---|---|---|---|', ...linhas,
-    '', '## Corpos idênticos entre arquivos (≥ 2 arquivos; corpos com > 20 triângulos)', '| corpo (triângulos, dimensões) | arquivos | exemplos |', '|---|---|---|', ...ger,
+    '| arquivo | autor (pasta) | tipo | triângulos | corpos desconexos | caixa (mm) | eixo (menor lado) | unidade |', '|---|---|---|---|---|---|---|---|',
+    ...linhas,
+    '', '## Corpos idênticos entre arquivos (≥ 2 arquivos; corpos com > 20 triângulos)', '| corpo (triângulos, dimensões) | arquivos | exemplos |',
+    '|---|---|---|', ...ger,
     '', '## Corpos genéricos (em ≥ 3 arquivos) por bey montado', '| arquivo | corpos > 20 tri | dos quais genéricos |', '|---|---|---|', ...mont,
   ].join('\n');
 }

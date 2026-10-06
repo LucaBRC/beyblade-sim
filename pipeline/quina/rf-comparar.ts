@@ -21,7 +21,9 @@ function linha(nome: string, tri: Float64Array, eixo: Eixo): string {
     const b = v.filter((p) => p.r >= (i ? ANEIS[i - 1]! : 0) && p.r < a && p.y <= 1);
     return b.length ? `${n(Math.min(...b.map((p) => p.y)), 2)}–${n(Math.max(...b.map((p) => p.y)), 2)} (${b.length})` : '—';
   });
-  return `| ${nome} | ${n(r.rExt, 3)} | ${n(sup(0.01))} / ${n(sup(0.05))} | ${pl ? `${n(pl.rms, 3)} / ${n(pl.yMax, 2)} (${pl.n})` : '—'} | ${n(r.quina.janelas[0]!.maxAresta, 3)} | ${relevo.join(' · ')} |`;
+  return `| ${nome} | ${n(r.rExt, 3)} | ${n(sup(0.01))} / ${n(sup(0.05))} | ${
+    pl ? `${n(pl.rms, 3)} / ${n(pl.yMax, 2)} (${pl.n})` : '—'
+  } | ${n(r.quina.janelas[0]!.maxAresta, 3)} | ${relevo.join(' · ')} |`;
 }
 
 const rf = FONTES_ASSETS.find((f) => f.id === 'rf-asset')!;

@@ -1,5 +1,7 @@
-// claude---(leva-v2-a) storm-capricorn-m145q-v2: o mesmo bey da v1 pelo STL do dono (Storm capricorn.stl, acervo/modelagem/storm-capricorn-m145q-v2): entra como bey à parte, a v1 fica.
-// Os corpos do STL são cópias das malhas do dump (acervo/modelagem/storm-capricorn-m145q-v2/identificacao.json): a física reaproveita as peças da v1; só o visual muda.
+// claude---(leva-v2-a) storm-capricorn-m145q-v2: o mesmo bey da v1 pelo STL do dono (Storm capricorn.stl, acervo/modelagem/storm-capricorn-m145q-v2): entra
+// como bey à parte, a v1 fica.
+// Os corpos do STL são cópias das malhas do dump (acervo/modelagem/storm-capricorn-m145q-v2/identificacao.json): a física reaproveita as peças da v1; só o
+// visual muda.
 // claude---(beys-lote-a)
 // tipo oficial: ataque (http://wiki.worldbeyblade.org/index.php?title=Storm_Capricorne_M145Q, "beyblade type = Attack")
 import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';

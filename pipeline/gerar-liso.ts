@@ -21,4 +21,8 @@ import type { AlturasGeradas } from '../../src/content/formatos-gerados.ts';
 export default ${JSON.stringify(dados, null, 2)} satisfies AlturasGeradas;
 `,
 );
-console.log(`perfil: ra ${perfil.ra} mm, ${perfil.nos.length - 1} segmentos; z(162,06) = ${avaliarPerfil(perfil, 162.06).z.toFixed(3)} mm | base64: ${(dados.base64.length / 1024).toFixed(0)} KiB`);
+console.log(
+  `perfil: ra ${perfil.ra} mm, ${perfil.nos.length - 1} segmentos; z(162,06) = ${
+    avaliarPerfil(perfil, 162.06).z.toFixed(3)
+  } mm | base64: ${(dados.base64.length / 1024).toFixed(0)} KiB`
+);

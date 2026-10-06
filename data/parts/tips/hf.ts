@@ -4,7 +4,13 @@ import { faixa, faixaMm, fonte, g, mm, tip } from '../../../src/content/autoria.
 export default tip({
   id: 'hf',
   nome: 'Performance Tip HF (Hole Flat)',
-  massa: g(0.6, fonte('fandom', 'Performance Tip - Hole Flat: https://beyblade.fandom.com/wiki/Performance_Tip_-_Hole_Flat', 'Beywiki dá 0,5 g (Thermal_Lacerta_WA130HF); usado o do Fandom')),
+  massa: g(
+    0.6,
+    fonte(
+      'fandom', 'Performance Tip - Hole Flat: https://beyblade.fandom.com/wiki/Performance_Tip_-_Hole_Flat',
+      'Beywiki dá 0,5 g (Thermal_Lacerta_WA130HF); usado o do Fandom'
+    )
+  ),
   geometria: 'bo-hf',
   forma: 'flat',
   // a_face (fim da face plana), como na LF. O furo do centro (r 1,20) fica de fora: o modelo é um disco cheio.

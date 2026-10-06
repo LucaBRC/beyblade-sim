@@ -5,7 +5,8 @@ import { CONTATO_BB10 } from './bb10.ts';
 // Estádio bb_3 do dump do 3DS: o bb_2 com uma gaiola (textura `kanaami01`, "rede de metal") em r 173,5 mm (y 49–94 mm) e dois anéis de moldura (r 172–176 mm,
 // y 48–52 e 92–96 mm): fecha o anel inteiro, então não há saída (0 medidas; o ring-out só passa por cima da parede de 96,4 mm). A gaiola entra como sólida
 // (a malha é um cilindro fechado; o que a rede deixa passar não se lê no mapa) e com o mesmo contato plástico do estádio: o contrato do estádio tem um
-// contato só, e a rede de metal é uma faixa fina logo em cima da parede. Ø da tigela 329,9 mm, profundidade 45,3 mm. A malha oculta (mesh6, cilindro de colisão) fica fora.
+// contato só, e a rede de metal é uma faixa fina logo em cima da parede. Ø da tigela 329,9 mm, profundidade 45,3 mm. A malha oculta (mesh6, cilindro de
+// colisão) fica fora.
 // Nome real não achado (ver dump-bb2).
 export default estadio({
   id: 'dump-bb3',

@@ -24,7 +24,8 @@ export default {
   'controles.investida.puxada': 0.55,
   'controles.investida.teleguiada': 0, // claude---(investida-guiada) toggle em teste: desligado até o dono aprovar
   'controles.investida.guiaCadaS': 0.01, // s
-  'controles.investida.guiaAceleracao': 2, // m/s²; claude---(investida-guiada) medida 311b298 (diag/investida-guiada.ts, 60 sementes, BB-10): com o Desvio aberto acerta 49→75% (4 m/s²: 94%, 8: 100%)
+  'controles.investida.guiaAceleracao': 2, // m/s²; claude---(investida-guiada) medida 311b298 (diag/investida-guiada.ts, 60 sementes, BB-10): com o Desvio
+  // aberto acerta 49→75% (4 m/s²: 94%, 8: 100%)
   // claude---(batalha-ativa) toggles em teste, todos desligados (o jogo de hoje); os números são o ponto de partida do doc arcade-ativo-resultado.md
   'controles.investida.duasFases': 0,
   'controles.investida.travaS': 0.08, // s: o último pedaço da preparação, com a mira travada

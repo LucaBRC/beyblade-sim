@@ -1,5 +1,6 @@
 // claude---(leva-dump-soltas)
-// Divine Fox 90W²D (Takara: BB-116 Random Booster Vol. 8 Jade Jupiter), das peças do dump do 3DS. Massas da Fandom (wikitext pela API do MediaWiki, 06-10-2026): face 1,0 + Energy Ring 3,1 + Divine 30,5 + 90 0,9 + W²D 0,8 = 36,3 g
+// Divine Fox 90W²D (Takara: BB-116 Random Booster Vol. 8 Jade Jupiter), das peças do dump do 3DS. Massas da Fandom (wikitext pela API do MediaWiki,
+// 06-10-2026): face 1,0 + Energy Ring 3,1 + Divine 30,5 + 90 0,9 + W²D 0,8 = 36,3 g
 import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';
 
 export default bey({

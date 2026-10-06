@@ -1,5 +1,7 @@
-// claude---(leva-v2-a) gravity-destroyer-ad145wd-v2: o mesmo bey da v1 pelo STL do dono (Gravity Destroyer.stl (Osatoikpoo), acervo/modelagem/gravity-destroyer-ad145wd-v2): entra como bey à parte, a v1 fica.
-// Os corpos do STL são cópias das malhas do dump (acervo/modelagem/gravity-destroyer-ad145wd-v2/identificacao.json): a física reaproveita as peças da v1; só o visual muda.
+// claude---(leva-v2-a) gravity-destroyer-ad145wd-v2: o mesmo bey da v1 pelo STL do dono (Gravity Destroyer.stl (Osatoikpoo),
+// acervo/modelagem/gravity-destroyer-ad145wd-v2): entra como bey à parte, a v1 fica.
+// Os corpos do STL são cópias das malhas do dump (acervo/modelagem/gravity-destroyer-ad145wd-v2/identificacao.json): a física reaproveita as peças da v1; só o
+// visual muda.
 // claude---(beys-lote-b)
 // tipo oficial: defesa (http://wiki.worldbeyblade.org/index.php?title=Gravity_Perseus_AD145WD)
 import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';

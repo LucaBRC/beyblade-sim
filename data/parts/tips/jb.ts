@@ -4,7 +4,13 @@ import { faixa, faixaMm, fonte, g, tip } from '../../../src/content/autoria.ts';
 export default tip({
   id: 'jb',
   nome: 'Performance Tip JB (Jog Ball)',
-  massa: g(0.6, fonte('fandom', 'Performance Tip - Jog Ball: https://beyblade.fandom.com/wiki/Performance_Tip_-_Jog_Ball', 'Beywiki dá 0,7 g (Rock_Escolpio_T125JB); usado o do Fandom')),
+  massa: g(
+    0.6,
+    fonte(
+      'fandom', 'Performance Tip - Jog Ball: https://beyblade.fandom.com/wiki/Performance_Tip_-_Jog_Ball',
+      'Beywiki dá 0,7 g (Rock_Escolpio_T125JB); usado o do Fandom'
+    )
+  ),
   geometria: 'bo-jb',
   forma: 'bola',
   // raio de curvatura: a malha é uma bola lisa do tamanho da WB; os espinhos pequenos da peça real (Beywiki) só estão no

@@ -55,7 +55,11 @@ export function corpos(tri: Float64Array, casas = 3): Corpo[] {
         if (v > max[c]!) max[c] = v;
       }
       const a = 9 * i;
-      vol += (o[a]! * (o[a + 4]! * o[a + 8]! - o[a + 5]! * o[a + 7]!) - o[a + 1]! * (o[a + 3]! * o[a + 8]! - o[a + 5]! * o[a + 6]!) + o[a + 2]! * (o[a + 3]! * o[a + 7]! - o[a + 4]! * o[a + 6]!)) / 6;
+      vol += (
+        o[a]! * (
+          o[a + 4]! * o[a + 8]! - o[a + 5]! * o[a + 7]!
+        ) - o[a + 1]! * (o[a + 3]! * o[a + 8]! - o[a + 5]! * o[a + 6]!) + o[a + 2]! * (o[a + 3]! * o[a + 7]! - o[a + 4]! * o[a + 6]!)
+      ) / 6;
     });
     saida.push({ nTri: ts.length, min, max, volume: vol, triangulos: o });
   }

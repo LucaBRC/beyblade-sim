@@ -1,4 +1,5 @@
-// claude---(integra-assets) Twisted Tempo 145WD (Takara: Basalt Horogium 145WD, BB-104; Hybrid Wheel System), do STL do dono (acervo/modelagem/twisted-tempo-145wd).
+// claude---(integra-assets) Twisted Tempo 145WD (Takara: Basalt Horogium 145WD, BB-104; Hybrid Wheel System), do STL do dono
+// (acervo/modelagem/twisted-tempo-145wd).
 // Massas da Fandom (04-10-2026): face 1,0 + Energy Ring Tempo 2,7 + Twisted 47,6 + 145 1,4 + WD 0,8 = 53,5 g
 import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';
 

@@ -7,7 +7,10 @@ export default bey({
   nome: 'Fang Leone 130W2D',
   sentido: 'direita',
   tipo: 'defesa',
-  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Fang_Leone_130W2D', 'Type=Defense, SpinDirection=Right-Spin (infobox, wikitext pela API do MediaWiki, 04-10-2026)'),
+  fonteTipo: fonte(
+    'fandom', 'https://beyblade.fandom.com/wiki/Fang_Leone_130W2D',
+    'Type=Defense, SpinDirection=Right-Spin (infobox, wikitext pela API do MediaWiki, 04-10-2026)'
+  ),
   pecas: { face: 'leone-ii', clearWheel: 'leone-ii', metalWheel: 'fang', track: '130', tip: 'w2d' },
   // aproximação: o assento do jogo põe o track 0,29 mm acima da posição do STL do dono (5,590 contra 5,301 mm), a Energy Ring 0,15 acima (17,073
   // contra 16,920) e a face 0,14 (13,087 contra 12,951); a roda e a ponta batem. Arredondado para o assento: o track tem 1,3 g e a ring 3,0 g, e

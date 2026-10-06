@@ -32,7 +32,10 @@ export const PECAS_THINGIVERSE: readonly PecaThingiverse[] = [
   { id: 'bo-gf', origem: [`${PARTES}/GF_Hasbro.stl`], modo: 'inv', material: 'plastico' },
   { id: 'bo-sb', origem: [`${PARTES}/SB.stl`], modo: 'inv', material: 'plastico' },
   { id: 'bo-wsf', origem: [`${PARTES}/WSF.stl`], modo: 'inv', material: 'plastico' },
-  { id: 'bo-lrf', origem: [`${PARTES}/R2F__LRF_Tip_Hasbro.stl`, `${PARTES}/LRF_Rubber.stl`], modo: 'inv', material: 'plastico-e-borracha', partes: ['corpo--plastico', 'borracha--borracha'] },
+  {
+    id: 'bo-lrf', origem: [`${PARTES}/R2F__LRF_Tip_Hasbro.stl`, `${PARTES}/LRF_Rubber.stl`], modo: 'inv', material: 'plastico-e-borracha',
+    partes: ['corpo--plastico', 'borracha--borracha']
+  },
   { id: 'bo-cf-thingiverse', origem: [`${PARTES}/CF.stl`], modo: 'inv', material: 'plastico' },
   { id: 'bo-pf-thingiverse', origem: [`${PARTES}/PF.stl`], modo: 'inv', material: 'plastico' },
   { id: 'mw-clay', origem: [`${RODAS}/clay.stl`], modo: 'reto', material: 'plastico' },
