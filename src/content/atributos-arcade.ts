@@ -82,7 +82,10 @@ export function compilarParamsAtributos(dados: Dados): ParamsAtributos | null {
     staBase: v.staBase, staTopo: v.staTopo, pesoSmash: v.pesoSmash, pesoRedonda: v.pesoRedonda, pesoForma: v.pesoForma, pesoBorracha: v.pesoBorracha,
     formulaTipo, amplitude: v.amplitude, base,
     ancora: { atk: { mediana: v.medianaAtk, escala: v.escalaAtk }, def: { mediana: v.medianaDef, escala: v.escalaDef }, sta: { mediana: v.medianaSta, escala: v.escalaSta } },
-    vidaElenco: v.staRelativa >= 0.5 ? vidaDoElenco(dados) : null, // claude---(sta-relativa)
+    // claude---(sta-relativa) claude---(fonte-unica) A6: no modelo 0 a vida é SEMPRE relativa ao elenco de hoje (a âncora congelada, de 33 s, ficou
+    // fora do elenco com o ar 1: os 46 beys passavam do teto e o STA dava 1,600 para todos). O toggle `staRelativa` só decide no modelo 1 (v3, o
+    // padrão: lá a vida só entra no `pas`, e ligar mudaria o jogo). Afeta também, no modelo 0, a `formulaTipo` e o `pas` do statusModelo 1 e 2.
+    vidaElenco: v.staRelativa >= 0.5 || v.modelo < 0.5 ? vidaDoElenco(dados) : null,
     ...(v.modelo >= 0.5 ? { piso: 0, teto: 10, limiteMin: 0, limiteMax: 10 } : {}), // claude---(atributos-v3) UI e ajuste em notas
   };
 }
