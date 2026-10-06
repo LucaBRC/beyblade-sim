@@ -13,8 +13,10 @@ import { EsperaFim, REALCE, RESPIRO, fimEpicoNaUrl } from '../../src/tools/visao
 const dados = await carregarDadosNode(), ctx = criarContexto(dados);
 
 describe('fim épico', () => {
-  it('a opção só liga com ?fimEpico=1 ou ?epico=1', () => {
-    expect(fimEpicoNaUrl('')).toBe(false);
+  it('claude---(decisoes-dono) ligado por padrão; só ?fimEpico=0 desliga (e ?epico=1 liga mesmo assim)', () => {
+    expect(fimEpicoNaUrl('')).toBe(true);
+    expect(fimEpicoNaUrl('?fimEpico=0')).toBe(false);
+    expect(fimEpicoNaUrl('?fimEpico=0&epico=1')).toBe(true);
     expect(fimEpicoNaUrl('?fimEpico=1&semente=3')).toBe(true);
     expect(fimEpicoNaUrl('?epico=1')).toBe(true);
   });
