@@ -1,5 +1,5 @@
 // claude---(oficina-tela)
-// O toggle da Oficina (`arcade.oficina.ligado`): desligado por padrão, no catálogo e no Em teste da janela J, e o canal o leva
+// O toggle da Oficina (`arcade.oficina.ligado`): ligado por padrão (06-10-2026), no catálogo e no Em teste da janela J, e o canal o leva
 // ao F1 em qualquer preset (não é do arcade da rodada: a Física pura e o Realista não o travam nem o desviam).
 import { describe, expect, it } from 'vitest';
 import { oficinaLigada } from '../../src/content/oficina-ligada.ts';
@@ -14,11 +14,11 @@ const dados = await carregarDadosNode();
 const CHAVE = 'arcade.oficina.ligado';
 
 describe('toggle da Oficina', () => {
-  it('desligado no tuning de data/; ligado com 1; no catálogo (bloco arcade, usado) e no Em teste', () => {
-    expect(oficinaLigada(dados)).toBe(false);
-    expect(oficinaLigada({ ...dados, tuning: { ...dados.tuning, [CHAVE]: 1 } })).toBe(true);
+  it('ligado no tuning de data/; desligado com 0; no catálogo (bloco arcade, usado) e no Em teste', () => {
+    expect(oficinaLigada(dados)).toBe(true); // claude---(configs-livres)
+    expect(oficinaLigada({ ...dados, tuning: { ...dados.tuning, [CHAVE]: 0 } })).toBe(false);
     expect(oficinaLigada({ ...dados, arcade: null })).toBe(false);
-    expect(listarParametros(dados).find((p) => p.chave === CHAVE)).toMatchObject({ bloco: 'arcade', valor: 0, usada: true });
+    expect(listarParametros(dados).find((p) => p.chave === CHAVE)).toMatchObject({ bloco: 'arcade', valor: 1, usada: true });
     expect(EM_TESTE.find((i) => i.chave === CHAVE)?.ligar).toBe(1);
   });
 

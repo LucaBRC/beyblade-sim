@@ -40,7 +40,7 @@ export default {
   'arcade.partida.folgaGiro': 0.03, // claude---(batalha-serie-relogio) 3 pontos da barra de giro para o relógio dar vitória; abaixo, empate
   'arcade.lancador3d.ligado': 0, 'arcade.cenario.escolha': 0, // claude---(leva-lancador-cenario) toggles de tela: 0 = desligados (padrão até ele aprovar);
   // cenário 1 a 7 = bg1 a bg6 e o bg da demo
-  'arcade.oficina.ligado': 0, // claude---(oficina-tela) toggle: 0 = desligada (padrão até ele aprovar), 1 = a Oficina na seleção (tecla O)
+  'arcade.oficina.ligado': 1, // claude---(configs-livres) toggle: 1 = a Oficina na seleção (tecla O), ligada por padrão (dono, 06-10-2026); 0 desliga
   'arcade.ds3.efeitos': 0, 'arcade.ds3.sons': 0, // claude---(leva-efeitos-sons) toggles: 0 = desligados (padrão até ele aprovar), 1 = os efeitos / os sons do
   // 3DS
   'arcade.lancador.ligado': 0, // claude---(lancamento-forca) toggle: 0 = desligado (padrão até ele aprovar), 1 = a força de cada lado escala o giro e a
