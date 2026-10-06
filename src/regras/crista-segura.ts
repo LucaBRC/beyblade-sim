@@ -21,9 +21,9 @@
 //   preso do lado de fora (Diablo X:D, semente 4).
 // Só + − × ÷ e sqrt (regra 7). Sem estado entre ticks. Sem a opção (Arena sem `cristaSegura`), nada.
 import { v } from '../core/vec3.ts';
-import type { Corpo } from './corpo.ts';
-import type { CristaSegura } from './arena.ts'; // o contrato mora no arena.ts (o content conhece)
-export type { CristaSegura } from './arena.ts';
+import type { Corpo } from '../sim/corpo.ts';
+import type { CristaSegura } from '../sim/arena.ts'; // o contrato mora no arena.ts (o content conhece)
+export type { CristaSegura } from '../sim/arena.ts';
 
 /** claude---(hash-mesa-fila) Números do hash: vazio sem a crista (os hashes de hoje não mudam); com ela, o marcador −19 e os três números. */
 export const numerosCrista = (c: CristaSegura | undefined): number[] => (c ? [-19, c.raio, c.largura, c.vPassa] : []);

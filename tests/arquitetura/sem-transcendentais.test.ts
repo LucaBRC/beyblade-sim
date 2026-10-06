@@ -1,5 +1,5 @@
 // claude---(troca-trig)
-// Nenhuma transcendental do Math nem `**` com expoente não inteiro em src/sim, src/core e src/content: o V8 do Node e o do
+// Nenhuma transcendental do Math nem `**` com expoente não inteiro em src/sim, src/core, src/content e src/regras: o V8 do Node e o do
 // Chrome diferem em até 1 ulp nelas (plano v1, Tarefa 10). As próprias ficam em src/core/trig.
 import { describe, it, expect } from 'vitest';
 import ts from 'typescript';
@@ -8,7 +8,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
-const PASTAS = ['src/sim', 'src/core', 'src/content'];
+const PASTAS = ['src/sim', 'src/core', 'src/content', 'src/regras']; // claude---(a2-ganchos) as regras de jogo rodam no mesmo passo: o mesmo determinismo
 const PROIBIDAS = new Set(['sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'atan2', 'sinh', 'cosh', 'tanh', 'exp', 'expm1',
   'log', 'log1p', 'log2', 'log10', 'pow', 'cbrt', 'hypot']);
 const K = ts.SyntaxKind;

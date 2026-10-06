@@ -3,10 +3,11 @@ import { describe, it, expect } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarArcade } from '../../src/content/compilar-arcade.ts';
 import { arcadeDaRodada } from '../../src/content/atributos-rodada.ts';
-import { criarMundo, enfileirar } from '../../src/sim/mundo.ts';
+import { enfileirar } from '../../src/sim/mundo.ts';
+import { criarMundoDeJogo } from '../../src/regras/mundo.ts'; // claude---(a2-ganchos)
 import { criarChaoPlano } from '../../src/sim/chao.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
-import { numerosGolpes, novoEstadoGolpes, fatoresDe, NEUTRO } from '../../src/sim/arcade-golpes.ts';
+import { numerosGolpes, novoEstadoGolpes, fatoresDe, NEUTRO } from '../../src/regras/arcade-golpes.ts';
 import { cena, golpe } from './arcade-golpes-cena.ts';
 
 // claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo 0
@@ -20,9 +21,9 @@ const sem = cena(dados, P, L, arcade);
 
 describe('golpes: contrato', () => {
   it('só vale no modo Arcade e recusa número ruim', () => {
-    const m = criarMundo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 1 });
+    const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 1 });
     expect(() => enfileirar(m, golpe(0, 'bloqueio'))).toThrow('modo Arcade');
-    const a = criarMundo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 1, arcade: arcade.regras });
+    const a = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 1, arcade: arcade.regras });
     expect(() => enfileirar(a, golpe(0, 'bloqueio', { duracao: 0 }))).toThrow('duracao');
     expect(() => enfileirar(a, golpe(0, 'bloqueio', { defesa: 0 }))).toThrow('defesa');
     expect(() => enfileirar(a, golpe(0, 'investida', { devolve: -1 }))).toThrow('devolve');

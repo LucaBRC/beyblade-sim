@@ -9,11 +9,12 @@ import { compilarArena } from '../content/compilar-arena.ts';
 import { compilarMateriais } from '../content/compilar-materiais.ts';
 import { criarChaoGrade } from '../sim/chao-grade.ts';
 import type { Comando } from '../sim/comandos.ts';
-import { criarMundo, enfileirar, hashMundo, passo } from '../sim/mundo.ts';
+import { enfileirar, hashMundo, passo } from '../sim/mundo.ts';
+import { criarMundoDeJogo, type MundoDeJogo } from '../regras/mundo.ts'; // claude---(a2-ganchos) o mundo com as regras de jogo registradas
 import type { BeySpec } from '../sim/bey-spec.ts'; // claude---(replay-tela)
 import type { ConfigContato } from '../sim/manifold.ts'; // claude---(replay-tela)
 import type { Mesa } from '../sim/arena.ts'; // claude---(replay-tela)
-import type { Mundo, OpcoesMundo } from '../sim/mundo.ts'; // claude---(replay-visao) Mundo
+import type { OpcoesMundo } from '../sim/mundo.ts'; // claude---(replay-visao)
 import { criarChaoLab } from '../sim/chao-lab.ts'; // claude---(arena-lab)
 import type { LaboratorioCompilado } from '../content/compilar-lab.ts';
 import { comArcade, type ArcadeDaBatalha } from '../content/compilar-arcade.ts'; // claude---(arcade-regras)
@@ -76,10 +77,10 @@ function dadosDoLado(r: Omit<Replay, 'hashes'>, i: number, dados: Dados): Dados 
  * para `rodarReplay` (Node) e a visão (navegador). `fatosContato` é só saída (não muda o estado nem o hash). */
 export function montarMundoDoReplay(
   r: Omit<Replay, 'hashes'>, dados: Dados, contato?: OpcoesMundo['contato'], fatosContato?: OpcoesMundo['fatosContato'],
-): Mundo {
+): MundoDeJogo { // claude---(a2-ganchos)
   const base = r.tuning ? { ...dados, tuning: { ...r.tuning } } : dados; // claude---(replay-tela) o tuning da rodada gravada, não o de data/
   const d = dadosDoReplay(r, base); // claude---(soleira-ajuste) a soleira do replay, nunca a do tuning salvo
-  const mundo = criarMundo({
+  const mundo = criarMundoDeJogo({
     chao: r.lab ? criarChaoLab(r.lab.parametros) : criarChaoGrade(compilarEstadio(r.estadio, d)), // claude---(arena-lab)
     beys: r.specs ? [...r.specs] : r.beys.map((id, i) => { const s = compilarBey(id, dadosDoLado(r, i, d), r.modos?.[i] ?? undefined); return r.arcade ? comArcade(s, r.arcade, i) : s; }), // claude---(sistema-4d) o modo escolhido; claude---(arcade-regras) o ar do arcade claude---(oficina-tela) o combo
     semente: r.semente,

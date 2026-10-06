@@ -6,7 +6,8 @@ import { criarChaoPlano } from '../../src/sim/chao.ts';
 import type { Arena } from '../../src/sim/arena.ts';
 import type { Mesa } from '../../src/sim/mesa.ts';
 import { tabelaUniforme } from '../../src/sim/materiais.ts';
-import { criarMundo, enfileirar, passo, hashMundo } from '../../src/sim/mundo.ts';
+import { enfileirar, passo, hashMundo } from '../../src/sim/mundo.ts';
+import { criarMundoDeJogo } from '../../src/regras/mundo.ts'; // claude---(a2-ganchos)
 import { comandosDoTick } from '../../src/sim/fila-comandos.ts';
 import type { Comando } from '../../src/sim/comandos.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
@@ -19,7 +20,7 @@ const CONTATO = { metal: PAR, plastico: PAR, borracha: PAR };
 const arena = (crista?: { raio: number; largura: number; vPassa: number }): Arena => ({ raioFora: 0.5, saidas: [], contato: CONTATO, ...(crista ? { cristaSegura: crista } : {}) });
 const mesa = (segue: boolean): Mesa => ({ altura: -1, meiaLargura: 2, meiaProfundidade: 2, alturaChao: -2, raioEstadio: 1, contato: CONTATO, ...(segue ? { paradoSegue: true as const } : {}) });
 
-const hash = (a: Arena, m?: Mesa) => hashMundo(criarMundo({ chao: criarChaoPlano(), beys: [specTeste({})], semente: 1, materiais: tabelaUniforme(PAR), arena: a, ...(m ? { posRodada: { mesa: m } } : {}) }));
+const hash = (a: Arena, m?: Mesa) => hashMundo(criarMundoDeJogo({ chao: criarChaoPlano(), beys: [specTeste({})], semente: 1, materiais: tabelaUniforme(PAR), arena: a, ...(m ? { posRodada: { mesa: m } } : {}) }));
 
 describe('hash: crista que segura e parado que segue', () => {
   it('a crista ligada muda o hash; cada número dela conta; sem ela, o hash é o de antes', () => {
@@ -61,7 +62,7 @@ describe('fila de comandos', () => {
   });
 
   it('quem mexe na fila por fora (splice) é percebido', () => {
-    const m = criarMundo({ chao: criarChaoPlano(), beys: [specTeste({})], semente: 1 });
+    const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [specTeste({})], semente: 1 });
     enfileirar(m, lancar(2, 1)); enfileirar(m, lancar(2, 2));
     passo(m);
     m.fila.splice(0, 1);
@@ -70,7 +71,7 @@ describe('fila de comandos', () => {
   });
 
   it('com 100 mil comandos futuros o passo não varre a fila (antes: ~1,8 ms por tick)', () => {
-    const m = criarMundo({ chao: criarChaoPlano(), beys: [specTeste({})], semente: 1 });
+    const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [specTeste({})], semente: 1 });
     for (let i = 0; i < 100000; i++) enfileirar(m, lancar(1000000 + i, 1));
     passo(m);
     const t0 = performance.now();

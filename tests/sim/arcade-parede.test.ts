@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarArcade } from '../../src/content/compilar-arcade.ts';
-import { numerosArcade, regrasArcade } from '../../src/sim/arcade.ts';
+import { numerosArcade, regrasArcade } from '../../src/regras/arcade.ts';
 import { giro } from '../../src/sim/corpo.ts';
 import { avancar, criarContexto, novaRodada } from '../../src/tools/visao/batalha.ts';
 import { lancamento } from '../../src/tools/bancada/lancamentos.ts'; // claude---(cenarios-explicitos)

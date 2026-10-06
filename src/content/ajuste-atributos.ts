@@ -4,7 +4,7 @@
 // Por bey e por atributo: `{ mult: x }` multiplica o medido, `{ valor: x }` troca por x. Ausente = o medido.
 // O efetivo fica preso em [limiteMin, limiteMax] (data/arcade.ts, atributos.limiteMin/Max); o que sai vai no replay.
 import { z } from 'zod';
-import type { AtributosArcade } from '../sim/arcade.ts';
+import type { AtributosArcade } from '../regras/arcade.ts';
 
 export type AjusteUm = { readonly mult: number } | { readonly valor: number };
 export type AjusteBey = Partial<Record<keyof AtributosArcade, AjusteUm>>;

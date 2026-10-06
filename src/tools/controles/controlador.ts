@@ -6,21 +6,21 @@ import type { Dados } from '../../content/carregar.ts';
 import { compilarControles } from '../../content/compilar-controles.ts';
 import { Controles } from '../../game/controles.ts';
 import { golpeLigado, type CorpoFoto, type Foto, type ParamsControles } from '../../game/controles-tipos.ts';
-import type { RegrasArcade } from '../../sim/arcade.ts';
-import { golpeAtivo } from '../../sim/arcade-golpes.ts';
+import type { RegrasArcade } from '../../regras/arcade.ts';
+import { golpeAtivo } from '../../regras/arcade-golpes.ts';
 import type { Fato, NomeGolpe } from '../../sim/comandos.ts';
 import { giro } from '../../sim/corpo.ts';
 import { enfileirar } from '../../sim/mundo.ts';
-import type { Mundo } from '../../sim/mundo.ts';
+import type { MundoDeJogo } from '../../regras/mundo.ts'; // claude---(a2-ganchos)
 
 /** claude---(batalha-ativa) ATK e SPD do corpo `i` (arcade.corpos); sem eles (testes, Realista) a foto fica sem o campo e vale 1 */
-function atributosDoCorpo(m: Mundo, i: number): { atk?: number; spd?: number } {
+function atributosDoCorpo(m: MundoDeJogo, i: number): { atk?: number; spd?: number } {
   const a = m.arcade.corpos?.[i];
   return a ? { atk: a.atk, ...(a.spd !== undefined ? { spd: a.spd } : {}) } : {};
 }
 
 /** O que o game vê do mundo agora (só leitura). Quem saiu do estádio (pós-rodada) não joga mais. */
-export function fotoDoMundo(m: Mundo): Foto {
+export function fotoDoMundo(m: MundoDeJogo): Foto {
   const corpo = (i: number): CorpoFoto => {
     const c = m.corpos[i]!;
     return { ativo: c.ativo && !m.fora.has(i), x: c.p.x, z: c.p.z, vx: c.v.x, vz: c.v.z, giro: Math.abs(giro(c)), massa: c.spec.massa, golpe: golpeAtivo(m.estadoArcade.golpes, i, m.tick), ...atributosDoCorpo(m, i), ...(m.estadoArcade.lancamento[i]! > 0 ? { giroInicial: m.estadoArcade.lancamento[i]! } : {}) }; // claude---(batalha-ativa) ATK e SPD para o status por golpe
@@ -37,7 +37,7 @@ export class Controlador {
   }
 
   /** Antes de cada passo: pede ao game os comandos do tick do mundo e enfileira. */
-  antes(m: Mundo): void {
+  antes(m: MundoDeJogo): void {
     const comandos = this.controles.aoTick(fotoDoMundo(m), this.fatos);
     this.fatos = [];
     for (const c of comandos) enfileirar(m, c);

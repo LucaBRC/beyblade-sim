@@ -5,7 +5,7 @@
 // o desvio vem da física (massa e I3), que esta camada não pode mudar. Então o leve apanha menos e o pesado mais:
 //   f_i = 1 + β·(m_i − m_j)/(m_i + m_j), preso em [0,4; 1,6]; o dano que o bey i toma é multiplicado por f_i (f_i + f_j = 2).
 // Só + − × ÷ (regra 7). Massas iguais: f = 1 (nada muda).
-import type { Corpo } from './corpo.ts';
+import type { Corpo } from '../sim/corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
 
 /** O fator do dano que o corpo i toma do corpo j. 1 com β = 0 ou ausente. */

@@ -6,7 +6,7 @@ import { compilarBey } from './compilar-bey.ts';
 import type { ArcadeDaBatalha } from './compilar-arcade.ts';
 import { atributosDoBey, compilarParamsAtributos } from './atributos-arcade.ts';
 import { mesclarAjuste, type AjusteAtributos } from './ajuste-atributos.ts';
-import type { AtributosArcade } from '../sim/arcade.ts';
+import type { AtributosArcade } from '../regras/arcade.ts';
 import { atributosDoModelo } from './atributos-status.ts'; // claude---(arcade-status)
 import { pesosDeBusca } from './busca-familia.ts'; // claude---(busca-familia)
 

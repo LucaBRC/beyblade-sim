@@ -7,7 +7,7 @@
 // - desgaste (fração de danoEscala): contato lento/raso (aproximação relativa ao longo da linha dos centros < vRef) tira giro de CADA lado:
 //   desgaste · danoEscala · jn · rampa · DEF própria · (1 − min(1, aproximação/vRef)). Quem empurra sem acertar (DEF alta, contato longo)
 //   paga; quem bate de frente (aproximação ≥ vRef) não paga nada. Sem estado.
-import type { Corpo } from './corpo.ts';
+import type { Corpo } from '../sim/corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
 import type { EstadoGolpes } from './arcade-golpes.ts';
 

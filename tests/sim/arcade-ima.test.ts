@@ -1,13 +1,14 @@
-// claude---(ima-centro) o ímã do centro (src/sim/arcade-ima.ts): a força aponta para o centro, é zero no meio e cresce na borda
+// claude---(ima-centro) o ímã do centro (src/regras/arcade-ima.ts): a força aponta para o centro, é zero no meio e cresce na borda
 import { describe, it, expect } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarArcade } from '../../src/content/compilar-arcade.ts';
 import { compilarArena } from '../../src/content/compilar-arena.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
-import { numerosArcade, regrasArcade, SEM_ARCADE, type ImaCentro } from '../../src/sim/arcade.ts';
-import { aceleracaoDoIma } from '../../src/sim/arcade-ima.ts';
+import { numerosArcade, regrasArcade, SEM_ARCADE, type ImaCentro } from '../../src/regras/arcade.ts';
+import { aceleracaoDoIma } from '../../src/regras/arcade-ima.ts';
 import { criarChaoPlano } from '../../src/sim/chao.ts';
-import { criarMundo, enfileirar, hashMundo, passo, DT } from '../../src/sim/mundo.ts';
+import { enfileirar, hashMundo, passo, DT } from '../../src/sim/mundo.ts';
+import { criarMundoDeJogo } from '../../src/regras/mundo.ts'; // claude---(a2-ganchos)
 
 // claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo 0
 const padrao = await carregarDadosNode();
@@ -54,7 +55,7 @@ describe('ímã do centro: a forma', () => {
 describe('ímã do centro: no passo do sim', () => {
   const lanc = { z: 0, inclinacao: 0, direcao: 0, velocidade: 0, omega: 500, alturaQueda: 0.05, fase: 0 };
   const um = (x: number, z: number, vel: number, com: boolean, direcao = 0) => {
-    const m = criarMundo({ chao: criarChaoPlano(), beys: [spec], semente: 1, arena, arcade: com ? { imaCentro: ima } : {} });
+    const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [spec], semente: 1, arena, arcade: com ? { imaCentro: ima } : {} });
     enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { ...lanc, x, z, velocidade: vel, direcao } });
     passo(m);
     return m.corpos[0]!.v;
@@ -77,7 +78,7 @@ describe('ímã do centro: no passo do sim', () => {
   });
   it('determinismo: o mesmo mundo dá o mesmo hash; ímã ligado e desligado dão hashes diferentes', () => {
     const rodar = (com: boolean) => {
-      const m = criarMundo({ chao: criarChaoPlano(), beys: [spec], semente: 3, arena, arcade: { forcaChoque: 45, ...(com ? { imaCentro: ima } : {}) } });
+      const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [spec], semente: 3, arena, arcade: { forcaChoque: 45, ...(com ? { imaCentro: ima } : {}) } });
       enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { ...lanc, x: 0.7 * R, velocidade: 1.2, direcao: 1.2, alturaQueda: 0 } });
       for (let t = 0; t < 600; t++) passo(m);
       return hashMundo(m);

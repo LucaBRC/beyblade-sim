@@ -15,10 +15,11 @@ import type { BeySpec } from '../../../sim/bey-spec.ts';
 import { criarContexto } from '../../visao/batalha.ts';
 import { lancamento, perturbar } from '../../bancada/lancamentos.ts';
 import { criarPrng } from '../../../core/prng.ts';
-import { criarMundo, enfileirar, passo, DT } from '../../../sim/mundo.ts';
+import { enfileirar, passo, DT } from '../../../sim/mundo.ts';
+import { criarMundoDeJogo } from '../../../regras/mundo.ts'; // claude---(a2-ganchos)
 import { eixo, giro } from '../../../sim/corpo.ts';
 import type { Corpo } from '../../../sim/corpo.ts';
-import type { RegrasArcade } from '../../../sim/arcade.ts';
+import type { RegrasArcade } from '../../../regras/arcade.ts';
 import { percentil } from '../percentis.ts';
 import { comFila } from '../saida/fila-diag.ts';
 
@@ -73,7 +74,7 @@ await comFila(`arcade-feel inclinacao ${args.join(' ')}`, async () => {
   function rodar(lista: string[], modo: string, semente: number, porBey: Map<string, Amostra[][]>, janelas: number[][]): Amostra[][] {
     const arc = modo === 'arcade';
     const specs = lista.map((id) => (arc ? comArcade(specDe(id), base) : specDe(id)));
-    const m = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, ...(arc ? { arcade: regrasArcade } : {}) });
+    const m = criarMundoDeJogo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, ...(arc ? { arcade: regrasArcade } : {}) });
     const prng = criarPrng(semente);
     specs.forEach((spec, lado) => {
       const p = perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng);

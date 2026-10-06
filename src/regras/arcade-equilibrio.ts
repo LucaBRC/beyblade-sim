@@ -12,8 +12,8 @@
 // O L e a velocidade de antes do solver são fotografados no tick (fora do hash). Só + − × ÷ (regra 7).
 import { scale, v } from '../core/vec3.ts';
 import type { Vec3 } from '../core/vec3.ts';
-import type { Corpo } from './corpo.ts';
-import { giro } from './corpo.ts';
+import type { Corpo } from '../sim/corpo.ts';
+import { giro } from '../sim/corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
 import type { ParComImpulso } from './arcade-jogo.ts';
 

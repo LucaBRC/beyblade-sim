@@ -10,7 +10,8 @@
 import { DT } from '../../../sim/mundo.ts';
 import { giro } from '../../../sim/corpo.ts';
 import { criarContexto, avancar, CADA_CONTATO, type Contexto, type Rodada } from '../../visao/batalha.ts';
-import { criarMundo, enfileirar } from '../../../sim/mundo.ts';
+import { enfileirar } from '../../../sim/mundo.ts';
+import { criarMundoDeJogo } from '../../../regras/mundo.ts'; // claude---(a2-ganchos)
 import { compilarBey } from '../../../content/compilar-bey.ts';
 import { comArcade, type ArcadeDaBatalha } from '../../../content/compilar-arcade.ts';
 import { arcadeDaRodada } from '../../../content/atributos-rodada.ts';
@@ -45,7 +46,7 @@ const base = compilarArcade(ANTES ? semNovos : dados);
 /** novaRodada (batalha.ts) com o índice do lado no comArcade. */
 function rodada(c: Contexto, semente: number, arcade: ArcadeDaBatalha): Rodada {
   const specs = [a, b].map((id, lado) => comArcade(compilarBey(id, c.dados), arcade, lado)) as [BeySpec, BeySpec];
-  const mundo = criarMundo({ chao: c.chao, beys: specs, semente, materiais: c.materiais, arena: c.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras, ...(c.mesa ? { posRodada: { mesa: c.mesa } } : {}) });
+  const mundo = criarMundoDeJogo({ chao: c.chao, beys: specs, semente, materiais: c.materiais, arena: c.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras, ...(c.mesa ? { posRodada: { mesa: c.mesa } } : {}) });
   const prng = criarPrng(semente);
   specs.forEach((spec, lado) => enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', c.omegaLancador), prng) }));
   return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade };

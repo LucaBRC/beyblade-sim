@@ -3,9 +3,10 @@
 // os dois em pé a 500 rad/s), mas com comandos enfileirados à mão e o resultado em números (perda de giro de cada lado na 1ª
 // sequência de choque, o Δv do alvo e o hash do mundo).
 import { criarChaoPlano } from '../../src/sim/chao.ts';
-import { criarMundo, enfileirar, hashMundo, passo } from '../../src/sim/mundo.ts';
+import { enfileirar, hashMundo, passo } from '../../src/sim/mundo.ts';
+import { criarMundoDeJogo } from '../../src/regras/mundo.ts'; // claude---(a2-ganchos)
 import { giro } from '../../src/sim/corpo.ts';
-import type { RegrasArcade } from '../../src/sim/arcade.ts';
+import type { RegrasArcade } from '../../src/regras/arcade.ts';
 import type { Comando, ComandoGolpe } from '../../src/sim/comandos.ts';
 import type { Dados } from '../../src/content/carregar.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
@@ -22,7 +23,7 @@ export interface Cena { readonly atacante: number; readonly alvo: number; readon
 /** `ticksAlem`: ticks depois do fim da sequência de choque, para medir o que vem depois. */
 export function cena(dados: Dados, a: string, b: string, arcade: ArcadeDaBatalha, comandos: readonly Comando[] = [], ticksAlem = 0): Cena {
   const specs = [a, b].map((id, i) => comArcade(compilarBey(id, dados), arcade, i));
-  const m = criarMundo({ chao: criarChaoPlano(), beys: specs, semente: 1, materiais: compilarMateriais(dados), arcade: arcade.regras as Partial<RegrasArcade> });
+  const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: specs, semente: 1, materiais: compilarMateriais(dados), arcade: arcade.regras as Partial<RegrasArcade> });
   const base = { z: 0, inclinacao: 0, omega: 500, alturaQueda: 0, fase: 0 };
   enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { ...base, x: -0.04, direcao: 0, velocidade: 1 } });
   enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 1, params: { ...base, x: 0.025, direcao: 0, velocidade: 0 } });

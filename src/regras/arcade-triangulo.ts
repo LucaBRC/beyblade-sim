@@ -4,7 +4,7 @@
 // velocidade, antes do solver, ao longo da linha dos centros): F = 1 + ganho · min(2, vAproximação / vRef). Quem corre (ponta plana,
 // ATK alto) bate com mais força em quem está parado ou anda pouco; a DEF do alvo continua dividindo o dano (arcade-jogo.ts), então a
 // defesa segura a aproximação e o stamina leve apanha. Só + − × ÷ e sqrt (regra 7).
-import type { Corpo } from './corpo.ts';
+import type { Corpo } from '../sim/corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
 import type { EstadoGolpes } from './arcade-golpes.ts';
 

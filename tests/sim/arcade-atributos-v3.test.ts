@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarArcade } from '../../src/content/compilar-arcade.ts';
 import { arcadeDaRodada } from '../../src/content/atributos-rodada.ts';
-import { numerosArcade, perdaPassiva, regrasArcade } from '../../src/sim/arcade.ts';
-import { coiceStatus, modeloStatus, razaoDano } from '../../src/sim/arcade-status.ts';
+import { numerosArcade, perdaPassiva, regrasArcade } from '../../src/regras/arcade.ts';
+import { coiceStatus, modeloStatus, razaoDano } from '../../src/regras/arcade-status.ts';
 import { rodarReplay, type Replay } from '../../src/tools/replay.ts';
 import { choqueControlado } from './arcade-dano-cena.ts';
 

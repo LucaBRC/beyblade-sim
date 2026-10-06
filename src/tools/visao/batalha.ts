@@ -32,8 +32,9 @@ import type { Chao } from '../../sim/chao.ts';
 import type { Fato } from '../../sim/comandos.ts';
 import { contatoEntreBeys } from '../../sim/contato-beys.ts';
 import type { TabelaMateriais } from '../../sim/materiais.ts';
-import { criarMundo, enfileirar, passo, DT } from '../../sim/mundo.ts';
-import type { Mundo } from '../../sim/mundo.ts';
+import { enfileirar, passo, DT } from '../../sim/mundo.ts';
+import { criarMundoDeJogo } from '../../regras/mundo.ts'; // claude---(a2-ganchos)
+import type { MundoDeJogo } from '../../regras/mundo.ts'; // claude---(a2-ganchos)
 import { comandosDeLancamento, forcasDaRodada } from './forca-rodada.ts'; // claude---(lancamento-forca)
 import { criarPrng } from '../../core/prng.ts';
 import { criarControlador } from '../controles/controlador.ts'; // claude---(controles-manuais)
@@ -54,7 +55,7 @@ export interface Contexto {
 }
 
 export interface Rodada {
-  readonly mundo: Mundo;
+  readonly mundo: MundoDeJogo;
   /** claude---(batalha-semente) a semente da rodada. Só ela NÃO repete a partida: o preset, o painel F, os sliders, a CPU e os golpes também
    * entram (claude---(replay-tela) por isso a rodada leva a `gravacao`, e `replayDaRodada` junta o replay que repete a partida de verdade) */
   readonly semente: number;
@@ -117,7 +118,7 @@ export function novaRodada(
   // todos em 1 e o dano assimétrico só valia no replay e nos testes. Só no modo Arcade (com dano); o Realista não tem.
   if (arcade.regras.danoEscala !== null && arcade.regras.corpos === null) arcade = arcadeDaRodada(ctx.dados, arcade, [vermelho, azul], modos, ajuste); // claude---(painel-j)
   const specs: [BeySpec, BeySpec] = [comArcade(compilarBey(vermelho, ctx.dados, modos[0]), arcade, 0), comArcade(compilarBey(azul, ctx.dados, modos[1]), arcade, 1)]; // claude---(firmeza-eixo) o ar de cada lado com o STA dele
-  const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras, ...(ctx.mesa ? { posRodada: { mesa: ctx.mesa } } : {}) }); // claude---(vfx) claude---(pos-rodada)
+  const mundo = criarMundoDeJogo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras, ...(ctx.mesa ? { posRodada: { mesa: ctx.mesa } } : {}) }); // claude---(vfx) claude---(pos-rodada)
   const prng = criarPrng(semente);
   // claude---(lancamento-forca) a força de cada lado (`arcade.lancador`, toggle em teste: ausente = [1, 1], os comandos de antes; a física pura e o Realista não têm)
   for (const c of comandosDeLancamento(specs, ctx.omegaLancador, forcasDaRodada(ctx.dados, arcade.lancador, [vermelho, azul], semente, cpu), prng)) enfileirar(mundo, c);

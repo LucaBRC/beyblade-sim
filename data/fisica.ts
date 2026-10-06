@@ -49,7 +49,7 @@ export default fisica({
   choqueQuiqueGeometrico: faixa(0, 1, fonte('design', 'o especulativo bey × bey quica pela aproximação dos centros, não pela velocidade do ponto girando', 'conserto do F1 da revisão total; decisão do dono')),
   choqueNormalPorForca: faixa(0, 1, fonte('design', 'normal limitada pela força da pancada: toque leve quase radial, golpe forte com o flanco (smash)', 'pedido do dono, 05-10-2026; decisão do dono')),
   choqueVelocidadeForte: faixa(0.2, 2, fonte('design', 'aproximação dos centros (m/s) a partir da qual vale a normal do flanco inteira', 'pancadas medidas: leves < 0,1 m/s, médias 0,1–0,6, fortes 0,6–1,3')),
-  // claude---(calibrar-pontas) toggle (sem tuning fica desligado): "crista que segura" (src/sim/crista-segura.ts). Os beys baixos
+  // claude---(calibrar-pontas) toggle (sem tuning fica desligado): "crista que segura" (src/regras/crista-segura.ts). Os beys baixos
   // (track 85, x-d) cruzam a Tornado Ridge andando (0,1–0,3 m/s, na ponta ou na roda), rodam por fora raspando a roda e tombam
   // ou saem sozinhos; a saída por golpe cruza no ar a 0,5–3 m/s. Com ela, quem chega abaixo de vPassa para antes do pico
   cristaSegura: faixa(0, 1, fonte('design', 'a Tornado Ridge real prende a ponta (pedido do dono, 05-10-2026)', 'regra de jogo; decisão do dono')),

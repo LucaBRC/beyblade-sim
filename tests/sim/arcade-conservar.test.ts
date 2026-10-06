@@ -1,7 +1,7 @@
 // claude---(ganho-giro) a energia mecânica nunca sobe num choque (toggle arcade.giro.conservar)
 import { describe, it, expect } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
-import { numerosArcade, regrasArcade } from '../../src/sim/arcade.ts';
+import { numerosArcade, regrasArcade } from '../../src/regras/arcade.ts';
 import { subidaNoChoque } from './arcade-conservar-cena.ts';
 
 const dados = await carregarDadosNode();

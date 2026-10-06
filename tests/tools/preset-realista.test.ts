@@ -8,7 +8,7 @@ import { describe, it, expect } from 'vitest';
 import { GRUPOS_OPCIONAIS } from '../../src/content/arcade.ts';
 import { ARCADE_NEUTRO } from '../../src/content/compilar-arcade.ts';
 import { arcadeDoPreset } from '../../src/content/presets-arcade.ts';
-import { numerosArcade } from '../../src/sim/arcade.ts';
+import { numerosArcade } from '../../src/regras/arcade.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import * as P from '../../src/tools/painel-arcade/protocolo.ts';
 import type { Mensagem } from '../../src/tools/painel-arcade/protocolo.ts';

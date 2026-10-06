@@ -4,7 +4,7 @@
 // A normal limitada ao radial (física) não é variante daqui: é o gancho de carregamento (gancho-normal.ts, DIAG_PHI).
 import type { Dados } from '../../../content/carregar.ts';
 import { compilarArcade, comArcade } from '../../../content/compilar-arcade.ts';
-import type { RegrasArcade } from '../../../sim/arcade.ts';
+import type { RegrasArcade } from '../../../regras/arcade.ts';
 import type { BeySpec } from '../../../sim/bey-spec.ts';
 import type { Chao, AmostraChao } from '../../../sim/chao.ts';
 import type { LaunchParams } from '../../../sim/comandos.ts';
