@@ -6,6 +6,8 @@ import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 
 const dados = await carregarDadosNode();
 const galaxy = { pecas: { ...dados.beys.get('galaxy-pegasus-w105r2f')!.pecas } };
+/** claude---(leva-rex-serpent) peças que entram só pela Oficina, sem bey de fábrica (o combo oficial usa uma ponta que o jogo não tem): sem bey de origem */
+const SEM_BEY_DE_ORIGEM = new Set(['herculeo', 'cyclone']);
 
 describe('oficina: peças por encaixe', () => {
   it('toda peça de data/ aparece no encaixe dela, com o bey de origem; as do próprio bey encaixam', () => {
@@ -14,7 +16,7 @@ describe('oficina: peças por encaixe', () => {
       const lista = pecasDisponiveis(dados, galaxy, encaixe);
       expect(lista.map((p) => p.id).sort()).toEqual([...mapa.keys()].sort());
       expect(lista.find((p) => p.id === galaxy.pecas[encaixe])?.bloqueio).toBeNull();
-      for (const p of lista) expect(p.origem?.pecas[encaixe], p.id).toBe(p.id);
+      for (const p of lista) { if (SEM_BEY_DE_ORIGEM.has(p.id) && p.origem === undefined) continue; expect(p.origem?.pecas[encaixe], p.id).toBe(p.id); } // claude---(leva-rex-serpent)
     }
     expect(performance.now() - t0).toBeLessThan(5000); // a grade inteira sem compilar (a tela refaz a cada troca)
   });

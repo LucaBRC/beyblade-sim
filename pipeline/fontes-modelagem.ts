@@ -9,6 +9,7 @@ import { FONTES_M1 } from './fontes-m1.ts'; // claude---(integra-assets)
 import { FONTES_M2 } from './fontes-m2.ts'; // claude---(integra-assets)
 import { FONTES_M3 } from './fontes-m3.ts'; // claude---(integra-assets)
 import { FONTES_M4 } from './fontes-m4.ts'; // claude---(integra-assets)
+import { FONTES_LEVA_REX_SERPENT } from './fontes-leva-rex-serpent.ts'; // claude---(leva-rex-serpent)
 
 const modelagem = (id: string, pasta: string, arquivo = id): Fonte => ({ id, origem: `modelagem/fisica/${pasta}/${arquivo}.stl` });
 
@@ -45,4 +46,5 @@ export const FONTES_MODELAGEM: readonly Fonte[] = [
   ...FONTES_M2, // claude---(integra-assets) Beat Lynx, Twisted Tempo, Blitz Striker e Proto Nemesis
   ...FONTES_M3, // claude---(integra-assets) Phantom Orion, Variares, Duo Uranus e Fusion Hades
   ...FONTES_M4, // claude---(integra-assets) Death Quetzalcoatl, Omega Dragonis, Mercury Anubis e Wing Pegasis
+  ...FONTES_LEVA_REX_SERPENT, // claude---(leva-rex-serpent) Nightmare Rex, Cyclone Herculeo e Poison Serpent
 ];

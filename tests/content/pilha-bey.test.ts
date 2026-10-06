@@ -36,7 +36,7 @@ const HR_DA_MONTAGEM: Record<string, number> = { 'diablo-nemesis-x-d': -1.89, 'l
 
 describe('pilha por assento: beys reais', () => {
   it('as 193 geometrias têm perfil gerado', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-    expect(dados.geometrias.size).toBe(193); // claude---(modos-assets) +6 rodas na pose do 2º modo
+    expect(dados.geometrias.size).toBe(193 + 11); // claude---(modos-assets) +6 rodas na pose do 2º modo; claude---(leva-rex-serpent) +11 (Rex, Herculeo, Serpent)
     for (const g of dados.geometrias.values()) expect(g.perfil, g.id).toBeDefined();
   });
 

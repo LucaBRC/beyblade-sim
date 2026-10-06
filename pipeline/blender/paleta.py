@@ -83,6 +83,9 @@ PALETA = {
     # Meteo: ele confirmou o branco opaco e as cores do jogo (A). Libra: sem fonte para T125/ES, fica a A.
 }
 
+from paleta_leva_rex_serpent import PALETA_LEVA_REX_SERPENT  # claude---(leva-rex-serpent)
+PALETA.update(PALETA_LEVA_REX_SERPENT)  # claude---(leva-rex-serpent)
+
 
 def da_peca(bey, peca):
     return PALETA.get(bey, {}).get(peca, {})
