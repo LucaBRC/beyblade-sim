@@ -118,5 +118,3 @@ export function fecharLoop(x: Sinal, xf: number): Sinal {
   return y;
 }
 
-/** Pico absoluto. */
-export const picoAbs = (x: Sinal) => x.reduce((m, v) => Math.max(m, Math.abs(v)), 0);

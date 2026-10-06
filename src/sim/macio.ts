@@ -64,9 +64,6 @@ export interface Elastico {
 export const moduloEfetivo = (a: Elastico, b: Elastico): number =>
   1 / ((1 - a.nu * a.nu) / a.E + (1 - b.nu * b.nu) / b.E);
 
-/** Raio efetivo 1/R = 1/R₁ + 1/R₂; sem o segundo, plano. */
-export const raioEfetivo = (r1: number, r2?: number): number => (r2 === undefined ? r1 : (r1 * r2) / (r1 + r2));
-
 /** Rigidez secante de Hertz em δ: F(δ) = k·δ = (4/3)·E*·√R·δ^(3/2). N/m. */
 export const rigidezHertz = (Ee: number, R: number, delta: number): number => (4 / 3) * Ee * Math.sqrt(R * delta);
 

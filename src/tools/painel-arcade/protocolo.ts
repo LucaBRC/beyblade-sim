@@ -36,8 +36,6 @@ export type Mensagem =
   /** batalha → janela: o que salvou ou o erro, uma linha por chave */
   | { tipo: 'salvou'; texto: string };
 
-export type TipoMensagem = Mensagem['tipo'];
-
 export const pedirEstado = (): Mensagem => ({ tipo: 'pedir-estado' });
 export const mudar = (chave: string, valor: number): Mensagem => ({ tipo: 'mudar', chave, valor });
 export const relancar = (): Mensagem => ({ tipo: 'relancar' });
