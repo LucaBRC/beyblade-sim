@@ -45,6 +45,18 @@ describe('oficina: peças por encaixe', () => {
     expect(origemDaPeca(dados, 'metalWheel', 'l-drago-destroy')?.id).toBe('l-drago-destroy-f-s');
   });
 
+  it('a origem da peça compartilhada é o nativo de peca-nativa.ts, não o primeiro por id; o rótulo e o trocarPeca batem com a malha', () => { // claude---(juntar-6)
+    // a Ionis é do Forbidden Ionis ED145FB e do 130D: o primeiro por id é o 130D, o nativo (a malha mostrada) é o ED145FB
+    expect(origemDaPeca(dados, 'face', 'ionis')?.id).toBe('forbidden-ionis-ed145fb');
+    expect(origemDaPeca(dados, 'metalWheel', 'ray')?.id).toBe('ray-unicorno-d125cs');
+    // a W2D é do Divine Fox (track 90, primeiro por id) e do Fang Leone (nativo, track 130): sem track guardado, a ponta devolve o do nativo
+    expect(origemDaPeca(dados, 'tip', 'w2d')?.id).toBe('fang-leone-130w2d');
+    const sem = { pecas: { face: 'pegasus', clearWheel: 'pegasus', metalWheel: 'storm', tip: 'rf' } } as const;
+    expect(trocarPeca(dados, sem, 'tip', 'w2d').pecas.track).toBe('130');
+    // peça de um bey só: esse bey
+    expect(origemDaPeca(dados, 'metalWheel', 'l-drago-destroy')?.id).toBe('l-drago-destroy-f-s');
+  });
+
   it('Hybrid com clear wheel comum: monta, com aviso (a peça não fica cinza)', () => {
     const merc = pecasDisponiveis(dados, galaxy, 'metalWheel').find((p) => p.id === 'mercury')!;
     expect(merc.bloqueio).toBeNull();
