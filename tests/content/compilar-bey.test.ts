@@ -54,24 +54,22 @@ describe('compilarBey', () => {
     expect(s.ponta.raioGiro).toBeCloseTo(0.0003, 12);
     // claude---(ponta-johnson) k = (4/3)·E*·a³, E* do par plástico × plástico da fixture (E 3 GPa, ν 0,4)
     expect(s.ponta.rigidezInclinacao).toBeCloseTo((4 / 3) * (3e9 / (2 * (1 - 0.16))) * 0.003 ** 3, 9);
-    expect(s.ponta.solta).toBe(false);
     // claude---(ar-geometrico) c = 1,935·ρ·√ν·r⁴·arFormato, r = 23 mm, arFormato = √8 (média geométrica de [1, 8]); detalhes em arrasto-ar.test.ts
     expect(s.ar.c).toBeCloseTo(1.935 * 1.204 * Math.sqrt(1.516e-5) * 0.023 ** 4 * Math.sqrt(8), 18);
     expect(s.restituicao).toBeCloseTo(0.25, 12);
     expect(s.sentido).toBe(1);
   });
 
-  it('bey esquerdo e ponta solta', () => {
+  it('bey esquerdo', () => {
     const m = modulosMinimos();
     const b = (m['/data/beys/b1.ts'] as { default: object }).default;
     const t = (m['/data/parts/tips/lf.ts'] as { default: object }).default;
     const d = carregar({
       '/data/beys/b1.ts': { default: { ...b, sentido: 'esquerda' } },
-      '/data/parts/tips/lf.ts': { default: { ...t, solta: true } },
+      '/data/parts/tips/lf.ts': { default: { ...t } },
     });
     const s = compilarBey('b1', d);
     expect(s.sentido).toBe(-1);
-    expect(s.ponta.solta).toBe(true);
   });
 
   it('tuning da altura da roda desloca o empilhamento (faixa) e a roda', () => {
@@ -95,45 +93,5 @@ describe('compilarBey', () => {
     const d = carregar();
     d.fisica = null;
     expect(() => compilarBey('b1', d)).toThrow('data/fisica.ts');
-  });
-});
-
-// claude---(content-1b)
-describe('compilarBey: ponta solta (ES)', () => {
-  const comTipSolto = (extra: Record<string, unknown> = {}): Dados => {
-    const m = modulosMinimos();
-    const t = (m['/data/parts/tips/lf.ts'] as { default: object }).default;
-    const f = { tipo: 'estimativa', ref: 'teste' };
-    return carregar({
-      '/data/parts/tips/lf.ts': {
-        default: {
-          ...t, solta: true,
-          atritoInterno: { min: 0.05, max: 0.3, fonte: f }, raioInterno: { min: 0.0005, max: 0.0015, fonte: f },
-          ...extra,
-        },
-      },
-    });
-  };
-
-  it('passa atritoInterno e raioInterno resolvidos (ponto médio da faixa)', () => {
-    const s = compilarBey('b1', comTipSolto());
-    expect(s.ponta.solta).toBe(true);
-    expect(s.ponta.atritoInterno).toBeCloseTo(0.175, 12);
-    expect(s.ponta.raioInterno).toBeCloseTo(0.001, 12);
-  });
-
-  it('o tuning tips.<id>.atritoInterno e raioInterno vale', () => {
-    const d = comTipSolto();
-    d.tuning['tips.lf.atritoInterno'] = 0.1;
-    d.tuning['tips.lf.raioInterno'] = 0.0008;
-    const s = compilarBey('b1', d);
-    expect(s.ponta.atritoInterno).toBe(0.1);
-    expect(s.ponta.raioInterno).toBe(0.0008);
-  });
-
-  it('ponta presa (solta = false) fica com 0 nos dois, mesmo que o dado traga valores', () => {
-    const s = compilarBey('b1', comTipSolto({ solta: false }));
-    expect(s.ponta.atritoInterno).toBe(0);
-    expect(s.ponta.raioInterno).toBe(0);
   });
 });

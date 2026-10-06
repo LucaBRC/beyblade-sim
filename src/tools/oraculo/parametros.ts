@@ -75,7 +75,7 @@ export function specDoOraculo(corpo: CorpoDoOraculo, ponta: Partial<PontaSpec> &
     ar: { c: 0 }, // claude---(oraculo-mujoco) sem ar (formato do ar geométrico)
     restituicao: 0,
     ponta: {
-      raioGiro: 0, solta: false, atritoInterno: 0, raioInterno: 0,
+      raioGiro: 0, // claude---(tirar-ponta-solta)
       rigidezInclinacao: rigidezEquivalente(ponta.raio, corpo.massa, (2 * Math.PI) / 180), // claude---(ponta-johnson) os 2° de antes
       ...ponta,
     },

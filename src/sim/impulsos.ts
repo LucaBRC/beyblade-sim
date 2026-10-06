@@ -57,8 +57,8 @@ export interface ContatoImpulso {
   /** claude---(correcao-chao) teto da correção de Baumgarte deste contato (m/s); sem ele, CORRECAO_MAXIMA */
   readonly correcaoMaxima?: number;
   // claude---(contensou)
-  /** ponta: raio do contato (m), pressão e teto do raio de giro (ponta solta). Liga o atrito de Contensou */
-  readonly contensou?: { readonly raio: number; readonly pressao: Pressao; readonly tetoGiro: number };
+  /** ponta: raio do contato (m) e pressão. Liga o atrito de Contensou */ // claude---(tirar-ponta-solta) sem teto de giro
+  readonly contensou?: { readonly raio: number; readonly pressao: Pressao };
   // claude---(f2b-ligar)
   /** par macio (borracha × ABS ou zamak): mola-amortecedor na normal (soft step); sem = rígido, como antes */
   readonly macio?: DescricaoMacia;

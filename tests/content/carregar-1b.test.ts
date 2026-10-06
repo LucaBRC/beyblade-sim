@@ -65,12 +65,11 @@ describe('validarModulos: dados do 1B', () => {
     expect(d.erros.some((e) => e.startsWith('data/estadios/e1.ts → margemFora: '))).toBe(true);
   });
 
-  it('ponta solta aceita atritoInterno e raioInterno (faixas) e recusa valor sem fonte', () => {
+  // claude---(tirar-ponta-solta) o esquema é estrito: os campos da ponta solta (retirada em 06-10-2026) não passam mais
+  it('ponta recusa solta, atritoInterno e raioInterno (mecanismo retirado)', () => {
     const f = fonte('estimativa', 'x');
-    const ok = comTip({ solta: true, atritoInterno: faixa(0.05, 0.3, f), raioInterno: faixa(0.0005, 0.0015, f) });
-    expect(ok.erros).toEqual([]);
-    expect(ok.tips.get('lf')?.atritoInterno).toBeDefined();
-    const ruim = comTip({ atritoInterno: { min: 0.05, max: 0.3 } });
-    expect(errosDe(ruim, 'data/parts/tips/lf.ts')[0]).toMatch(/atritoInterno\.fonte: /);
+    expect(comTip({ solta: true }).erros.length).toBeGreaterThan(0);
+    expect(comTip({ atritoInterno: faixa(0.05, 0.3, f) }).erros.length).toBeGreaterThan(0);
+    expect(comTip({ raioInterno: faixa(0.0005, 0.0015, f) }).erros.length).toBeGreaterThan(0);
   });
 });

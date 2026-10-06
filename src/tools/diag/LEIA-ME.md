@@ -80,6 +80,6 @@ roda a rodada da batalha arcade (`novaRodada`) e, por sequência de contato bey 
 solver puro, devolução do giro da batida, devolução da ponta e dano extra (`--varrer N` conta, em N sementes, os choques em que a energia subiu e
 o mecanismo: a = sinais mistos no mesmo corpo, b = transferência entre giros opostos, c = os dois só perdem giro). Só lê (ObservadorGiro). Leve.
 - <!-- claude---(fidelidade-decisoes) --> `fidelidade-decisoes/`: causas dos comportamentos de fidelidade que falham (resultado em `docs/agentes/nuvem/fidelidade-decisoes-resultado.md`), tudo em memória e com carimbo.
-  `roda-altura.ts` e `roda-choque.ts` (15), `ponta-es.ts` (16), `rf-centro.ts` e `saida-rf.ts` (1, 11, 18), `choque-coice.ts` (5), `borracha-giro.ts` (2, `--macio`),
+  `roda-altura.ts` e `roda-choque.ts` (15), `rf-centro.ts` e `saida-rf.ts` (1, 11, 18), `choque-coice.ts` (5), `borracha-giro.ts` (2, `--macio`),
   `recupera.ts` (12, `--plano --rg K --mu K`), `fim-de-vida.ts` (7), `duelo-duracao.ts` (22, 23; `--mm-atrito`, `--sem-atrito-bey-bey`). Cada cabeçalho tem o uso.
 - <!-- claude---(tigela-lisa) --> `tigela-lisa/medir.ts <saida.json> [sementes=5] [estadios=bb10,bb10-liso]` e `resumo.ts <saida.json>`: BB-10 × BB-10 tigela lisa, 4 pares × sementes, física pura e Arcade (duração, fins, saídas, salto da normal sob o bey na tigela fora da crista); `npm run diag:tigela-lisa`. Medida leve (80 duelos em ~20 s); resultado em `docs/agentes/nuvem/tigela-lisa-resultado.md`.

@@ -3,6 +3,7 @@
 import type { BeySpec, PontaSpec } from '../sim/bey-spec.ts';
 import type { AtributosArcade } from '../sim/arcade.ts';
 import type { TipoBey } from './tipos.ts';
+// claude---(tirar-ponta-solta) o termo da ponta solta (livre) saiu de apoio()
 import { sen } from '../core/trig/index.ts';
 
 export interface DescritoresV3 { readonly J: number; readonly H: number; readonly T: number; readonly A: number; readonly D: number; readonly E: number }
@@ -12,7 +13,7 @@ function apoio(p: PontaSpec): Apoio {
   const r = p.raio * 1000, e = r * sen(10 * Math.PI / 180);
   const g = p.atrito * p.atrito / (p.atrito * p.atrito + 0.25);
   const q = p.atrito * p.raioGiro * 1000;
-  const livre = p.solta ? 0.60 / (1 + (p.atritoInterno / 0.08) ** 2) : 0;
+  const livre = p.estabilidadeLivre ?? 0; // claude---(tirar-ponta-solta) o mesmo bônus de antes, agora dado de design
   const perda = 0.20 * q / (q + 0.05);
   switch (p.forma) {
     case 'flat': return { A: 0.55 + 0.35 * r / (r + 1), D: 0.35 + 0.9 * g / (r + 1), E: 0.25 - perda + livre };

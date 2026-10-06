@@ -29,7 +29,7 @@ export default {
 |---|---|---|
 | `crista-bb10.ts` | à mão | altura e flancos da Tornado Ridge do BB-10 (`estadios.bb10.crista.*`), com a fonte de cada um no comentário |
 | `arcade.ts` | à mão ou pelo painel F1 | <!-- claude---(arcade-choque) --> os dois botões da batalha: `arcade.choque.forca` (N) e `arcade.giro.ar` |
-| `calibracao.ts` | `npm run calibrar -- --ar 1 --avaliacoes 8` (calibrar-pontas, opção B, 05-10-2026, perda 3,603) | <!-- claude---(calibrar-pontas) --> o ar (`fisica.arFormato` = 1, o piso), o atrito do contorno, os μ e o atritoInterno da Fase E (regravados como estavam) e o raioGiro das 35 pontas, pela faixa da família de cada ponta (`src/tools/calibrar/alvos-pontas.ts`). Resultado: `docs/agentes/nuvem/calibrar-pontas-3-resultado.md`.
+| `calibracao.ts` | `npm run calibrar -- --ar 1 --avaliacoes 8` (calibrar-pontas, opção B, 05-10-2026, perda 3,603) | <!-- claude---(calibrar-pontas) --> o ar (`fisica.arFormato` = 1, o piso), o atrito do contorno, os μ da Fase E (regravados como estavam; o atritoInterno saiu com a ponta solta em 06-10-2026, claude---(tirar-ponta-solta)) e o raioGiro das 35 pontas, pela faixa da família de cada ponta (`src/tools/calibrar/alvos-pontas.ts`). Resultado: `docs/agentes/nuvem/calibrar-pontas-3-resultado.md`.
 
 ## Como mudar um valor
 

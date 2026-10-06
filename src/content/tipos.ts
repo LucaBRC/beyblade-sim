@@ -24,10 +24,8 @@ export interface ContatoDaPonta {
   readonly raio: Valor;
   readonly atrito: Valor;
   readonly raioGiro: Valor;
-  readonly solta?: boolean;
-  // claude---(content-1b) ponta solta (ES): eixo interno; ausentes valem 0
-  readonly atritoInterno?: Valor;
-  readonly raioInterno?: Valor;
+  /** claude---(tirar-ponta-solta) só de design (não é física): bônus de E do v3 da antiga ponta solta; ausente = 0 */
+  readonly estabilidadeLivre?: Valor;
   /** claude---(sistema-4d) troca pelo giro (F:D): abaixo de `abaixoDe` (rad/s, |giro|) o contato é o de `ponta` */
   readonly troca?: { readonly abaixoDe: Valor; readonly ponta: ContatoDaPonta };
 }
