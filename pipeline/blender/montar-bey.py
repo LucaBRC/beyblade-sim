@@ -97,7 +97,7 @@ def montar_peca(peca, variante, bey):
                                           peca.get("malhaBorracha"), extra)
         o.data.materials.clear()
         o.data.materials.append(mat)
-        if peca["categoria"] == "clearWheel" and "_S" in nome_mtl:
+        if peca["categoria"] == "clearWheel" and materiais.eh_estampa(nome_mtl):  # claude---(leva-cores)
             empurrar(o, 0.2 * MM)
     bpy.ops.object.select_all(action="DESELECT")
     for o in objetos:

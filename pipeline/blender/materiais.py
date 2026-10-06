@@ -3,6 +3,7 @@
 # Cor de cada malha: o pixel do PNG que o MTL liga (as texturas de cor sólida do dump são 8x8).
 import colorsys
 import os
+import re
 import struct
 import zlib
 
@@ -160,6 +161,11 @@ def criar(nome, categoria, rgb, variante, borracha=False, metal_tinta=False, est
     return m
 
 
+def eh_estampa(nome_mtl):
+    """claude---(leva-cores) material da estampa da clear wheel (CW_<nome>_S_Mat, CW_L_Drago2_S0_Mat), não o corpo (CW_StrikerA_Mat)."""
+    return re.search(r"_S\d?_Mat", nome_mtl) is not None
+
+
 def material_da_malha(obj_dir, mtl, nome_mtl, nome_malha, categoria, variante, borracha_malha, extra=None):
     """Escolhe e cria o material de uma malha do OBJ pelo MTL e pelo nome. `extra`: a entrada de paleta.py."""
     extra = extra or {}
@@ -173,10 +179,12 @@ def material_da_malha(obj_dir, mtl, nome_mtl, nome_malha, categoria, variante, b
     if arq and os.path.exists(os.path.join(obj_dir, arq)):
         cor, larg, _ = pixel_png(os.path.join(obj_dir, arq))
         if larg > 8 and not extra.get("solida"):  # claude---(modelos-novos) solida: textura 16x16 de uma cor só (MW_Gravity)
-            return decalque(f"{nome_mtl}-decal", os.path.join(obj_dir, arq), extra.get("fundo"), extra.get("recolor"))  # claude---(leva-dump-combos) claude---(leva-evolution-ds) claude---(juntar-6)
-    estampa = categoria == "clearWheel" and ("_S" in nome_mtl)
+            # claude---(leva-cores) png: emblema recolorido (pipeline/cores/recolorir.py), mesma UV do desenho do dump
+            return decalque(f"{nome_mtl}-decal", extra.get("png", os.path.join(obj_dir, arq)), extra.get("fundo"), extra.get("recolor"))  # claude---(leva-dump-combos) claude---(leva-evolution-ds) claude---(juntar-6)
+    estampa = categoria == "clearWheel" and eh_estampa(nome_mtl)  # claude---(leva-cores) o "_S" também está em CW_Striker, CW_Sagittario, CW_Scorpio...
     borracha = nome_malha == borracha_malha
-    if "cor" in extra and not (estampa or borracha):  # claude---(cores-reais) cor do brinquedo real
+    detalhe = categoria == "roda" and eh_estampa(nome_mtl)  # claude---(leva-cores) detalhe pintado da roda (os olhos vermelhos do Gravity): fica com a cor do dump
+    if "cor" in extra and not (estampa or borracha or detalhe):  # claude---(cores-reais) cor do brinquedo real
         cor = list(extra["cor"]) + [1.0]
     s = (max(cor[:3]) - min(cor[:3])) / max(max(cor[:3]), 1e-6)  # saturação: zinco é cinza
     return criar(nome_mtl, categoria, cor, variante, borracha=borracha,
