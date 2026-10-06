@@ -3,6 +3,7 @@
 //   npm run replays:regerar
 // Mostra o que mudou para ele confirmar antes do commit.
 
+import { spawnSync } from 'node:child_process'; // claude---(juntar-8)
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -84,3 +85,7 @@ for (const [nome, entrada] of Object.entries(REFERENCIAS)) {
   }
   writeFileSync(arquivo, JSON.stringify({ ...entrada, hashes }, null, 2) + '\n');
 }
+
+// claude---(juntar-8) a trava dos ganchos (tests/sim/trava-ganchos) regrava no mesmo comando (conferente Opus da A2)
+const trava = spawnSync('npx', ['vitest', 'run', 'tests/sim/trava-ganchos.test.ts'], { cwd: RAIZ, stdio: 'inherit', shell: true, env: { ...process.env, TRAVA_GERAR: '1' } });
+console.log(trava.status === 0 ? 'trava-ganchos: regravada' : 'trava-ganchos: FALHOU ao regravar');
