@@ -27,7 +27,7 @@ export interface OpcoesCombo {
   readonly tipo?: TipoBey;
   readonly modo?: string;
   readonly ajuste?: AjusteAtributos;
-  /** avisos de sistema (4D, Hybrid) viram erro */
+  /** avisos de sistema (4D) viram erro. claude---(oficina-sem-hybrid) o Hybrid não avisa mais */
   readonly sistemaEstrito?: boolean;
 }
 

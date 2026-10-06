@@ -16,6 +16,8 @@ const NOME_DO_CAMPO: Record<string, string> = {
 /**
  * Rodas Hybrid Wheel System: as dos beys que a Beywiki/Fandom marcam assim (comentário de cada arquivo de `data/beys/`).
  * Neles a clear wheel e a roda de metal são um conjunto (a clear wheel de cada um está em `CLEAR_HYBRID`).
+ * claude---(oficina-sem-hybrid) A Oficina NÃO avisa mais do par Hybrid (pedido do dono em 06-10-2026: "pode tirar o aviso do hybrid, depois eu decido
+ * quais encaixam e quais não encaixam"). As duas listas ficam, sem uso, para essa decisão do dono sobre quais encaixam.
  */
 export const RODAS_HYBRID: readonly string[] = ['mercury', 'proto', 'twisted', 'evil', 'grand'];
 export const CLEAR_HYBRID: readonly string[] = ['anubius', 'nemesis-x', 'tempo', 'befall', 'cetus'];
@@ -122,11 +124,6 @@ export function validarEncaixe(dados: Dados, pecas: PecasDoCombo, modos: Bey['mo
     }' é 4D (só existe com fundo 4D) e a ponta '${pecas.tip}' é comum: o cubo do core 4D foi feito para o fundo 4D, e essa montagem não foi medida`
   );
   if (!roda4D && quatroD) aviso(`o fundo 4D '${pecas.tip}' entra no core de uma roda 4D, e '${pecas.metalWheel}' é roda comum: essa montagem não foi medida`);
-  const hibridaRoda = RODAS_HYBRID.includes(pecas.metalWheel), hibridaClear = CLEAR_HYBRID.includes(pecas.clearWheel);
-  if (hibridaRoda !== hibridaClear) {
-    aviso(hibridaRoda
-      ? `roda '${pecas.metalWheel}' é Hybrid Wheel System e a clear wheel '${pecas.clearWheel}' não é (no sistema Hybrid o par é um conjunto)`
-      : `clear wheel '${pecas.clearWheel}' é Hybrid Wheel System e a roda '${pecas.metalWheel}' não é (no sistema Hybrid o par é um conjunto)`);
-  }
+  // claude---(oficina-sem-hybrid) o aviso do par Hybrid (roda × clear wheel) saiu: ver RODAS_HYBRID/CLEAR_HYBRID acima
   return { erros, avisos };
 }

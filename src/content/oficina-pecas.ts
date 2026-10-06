@@ -27,7 +27,7 @@ export interface PecaDisponivel {
   readonly origem: Bey | undefined;
   /** null = encaixa; senão o motivo curto (o cartão) e o completo (o hover) */
   readonly bloqueio: { readonly curto: string; readonly completo: string } | null;
-  /** aviso de sistema (4D, Hybrid): monta, mas a montagem não foi medida */
+  /** aviso de sistema (4D): monta, mas a montagem não foi medida. claude---(oficina-sem-hybrid) o Hybrid não avisa mais */
   readonly aviso: string | null;
 }
 
