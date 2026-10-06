@@ -27,6 +27,10 @@ export default fisica({
   // claude---(calibrar-pontas) toggle (sem tuning fica desligado; só junto com choqueNormalLimitada): o teto vale para o toque leve, e a
   // normal do flanco volta aos poucos com a aproximação, inteira de choqueVelocidadeForte para cima (normal-contato.ts, misturarPorForca).
   // Medida de 05-10: hoje um toque leve tira ~19% do giro de cada bey, mais que um golpe médio (7%)
+  // claude---(calibrar-pontas) toggle (sem tuning fica desligado): o contato especulativo bey × bey só quica já se os CENTROS fecham
+  // a folga no tick (preparar.ts, aproximacaoDaFolga); hoje decide pela velocidade do ponto material girando (ω×r ~7 m/s no flanco),
+  // e o choque saía com os beys a 2–3 mm, com a perda dependendo do dt (revisão total, F1)
+  choqueQuiqueGeometrico: faixa(0, 1, fonte('design', 'o especulativo bey × bey quica pela aproximação dos centros, não pela velocidade do ponto girando', 'conserto do F1 da revisão total; decisão do dono')),
   choqueNormalPorForca: faixa(0, 1, fonte('design', 'normal limitada pela força da pancada: toque leve quase radial, golpe forte com o flanco (smash)', 'pedido do dono, 05-10-2026; decisão do dono')),
   choqueVelocidadeForte: faixa(0.2, 2, fonte('design', 'aproximação dos centros (m/s) a partir da qual vale a normal do flanco inteira', 'pancadas medidas: leves < 0,1 m/s, médias 0,1–0,6, fortes 0,6–1,3')),
   // claude---(calibrar-pontas) toggle (sem tuning fica desligado): "crista que segura" (src/sim/crista-segura.ts). Os beys baixos

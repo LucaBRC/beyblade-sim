@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **763** parâmetros (beys 429, materiais 30, estadio 117, fisica 13, regras 3, vfx 9, arcade 162).
+Total: **764** parâmetros (beys 429, materiais 30, estadio 117, fisica 14, regras 3, vfx 9, arcade 162).
 
 ## Beys e peças
 
@@ -613,6 +613,7 @@ Coeficientes globais (`data/fisica.ts`).
 | `fisica.arFormato` | 1 | – | — | [1, 8] | design: multiplicador de formato sobre o disco liso (limite inferior) | `data/fisica.ts` | sim, com tuning |
 | `fisica.choqueNormalLimitada` | 0.5 | 0/1 | — | [0, 1] | design: limite do ângulo da normal do choque bey × bey (normal-contato.ts) | `data/fisica.ts` | sim |
 | `fisica.choqueNormalPorForca` | 0.5 | 0/1 | — | [0, 1] | design: normal limitada pela força da pancada: toque leve quase radial, golpe forte com o flanco (smash) | `data/fisica.ts` | sim |
+| `fisica.choqueQuiqueGeometrico` | 0.5 | 0/1 | — | [0, 1] | design: o especulativo bey × bey quica pela aproximação dos centros, não pela velocidade do ponto girando | `data/fisica.ts` | sim |
 | `fisica.choqueTangenteMax` | 0.25 | – | — | [0, 0.5] | design: tan do ângulo máximo normal × radial no choque | `data/fisica.ts` | sim |
 | `fisica.choqueVelocidadeForte` | 1.1 | m/s | — | [0.2, 2] | design: aproximação dos centros (m/s) a partir da qual vale a normal do flanco inteira | `data/fisica.ts` | sim |
 | `fisica.contatoBolaExato` | 1 | 0/1 | — | [0, 1] | design: contato exato esfera × relevo da ponta bola (tips/bola.ts) | `data/fisica.ts` | sim, com tuning |
@@ -821,7 +822,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (299).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (300).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -944,6 +945,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `fisica.arFormato` | 1 | – | — | [1, 8] | design: multiplicador de formato sobre o disco liso (limite inferior) | `data/fisica.ts` | sim, com tuning |
 | `fisica.choqueNormalLimitada` | 0.5 | 0/1 | — | [0, 1] | design: limite do ângulo da normal do choque bey × bey (normal-contato.ts) | `data/fisica.ts` | sim |
 | `fisica.choqueNormalPorForca` | 0.5 | 0/1 | — | [0, 1] | design: normal limitada pela força da pancada: toque leve quase radial, golpe forte com o flanco (smash) | `data/fisica.ts` | sim |
+| `fisica.choqueQuiqueGeometrico` | 0.5 | 0/1 | — | [0, 1] | design: o especulativo bey × bey quica pela aproximação dos centros, não pela velocidade do ponto girando | `data/fisica.ts` | sim |
 | `fisica.choqueTangenteMax` | 0.25 | – | — | [0, 0.5] | design: tan do ângulo máximo normal × radial no choque | `data/fisica.ts` | sim |
 | `fisica.choqueVelocidadeForte` | 1.1 | m/s | — | [0.2, 2] | design: aproximação dos centros (m/s) a partir da qual vale a normal do flanco inteira | `data/fisica.ts` | sim |
 | `fisica.contatoBolaExato` | 1 | 0/1 | — | [0, 1] | design: contato exato esfera × relevo da ponta bola (tips/bola.ts) | `data/fisica.ts` | sim, com tuning |

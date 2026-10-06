@@ -144,6 +144,7 @@ export interface Fisica {
   readonly choqueTangenteMax?: Valor;
   /** claude---(calibrar-pontas) toggle 0/1 (só junto com a limitada): o teto vale para o toque leve; a normal do flanco volta até choqueVelocidadeForte (m/s) */
   readonly choqueNormalPorForca?: Valor;
+  readonly choqueQuiqueGeometrico?: Valor; // claude---(calibrar-pontas) toggle 0/1: o especulativo bey × bey quica pela aproximação dos centros (preparar.ts)
   readonly choqueVelocidadeForte?: Valor;
   /** claude---(calibrar-pontas) toggle 0/1: a crista freia quem sai andando (crista-segura.ts); e a velocidade para passar, m/s */
   readonly cristaSegura?: Valor;

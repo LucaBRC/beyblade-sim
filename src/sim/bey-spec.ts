@@ -80,6 +80,8 @@ export interface BeySpec {
   readonly choqueTangenteMax?: number;
   /** claude---(calibrar-pontas) só com fisica.choqueNormalPorForca: aproximação (m/s) a partir da qual vale a normal do flanco inteira */
   readonly choqueVelocidadeForte?: number;
+  /** claude---(calibrar-pontas) só com fisica.choqueQuiqueGeometrico: o especulativo bey × bey quica pela aproximação dos centros (preparar.ts) */
+  readonly quiqueGeometrico?: true;
   /** restituição ponta × estádio */
   readonly restituicao: number;
   /**
