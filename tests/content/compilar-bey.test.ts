@@ -88,6 +88,16 @@ describe('compilarBey', () => {
     expect(() => compilarBey('b1', d)).toThrow('fora da faixa');
   });
 
+  // claude---(material-peca) o material da clear wheel (dado em memória) chega ao contorno pelo compilarBey
+  it('clear wheel com material metal: o contorno acima da roda vira metal; sem o campo, plástico', () => {
+    const topo = (d: Dados) => compilarBey('b1', d).contorno.at(-1)!; // só a clear wheel (raio 21 mm) chega ao topo
+    expect(topo(carregar()).materiais.every((m) => m === 'plastico')).toBe(true);
+    const cw = (modulosMinimos()['/data/parts/clear-wheels/cw1.ts'] as { default: object }).default;
+    const d = carregar({ '/data/parts/clear-wheels/cw1.ts': { default: { ...cw, material: 'metal' } } });
+    expect(topo(d).raios[0]).toBeCloseTo(0.021, 12);
+    expect(topo(d).materiais.every((m) => m === 'metal')).toBe(true);
+  });
+
   it('erros claros: bey inexistente e física ausente', () => {
     expect(() => compilarBey('nao-existe', carregar())).toThrow("bey 'nao-existe'");
     const d = carregar();

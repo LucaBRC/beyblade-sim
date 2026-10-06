@@ -43,7 +43,7 @@ export function contornoDe(tri: Float64Array, opcoes: OpcoesContorno): Faixa[] {
   const { n, alturaFaixa } = opcoes;
   const passo = opcoes.passo ?? alturaFaixa / 20;
   const [yMin, yMax] = opcoes.extensao ?? extensaoY(tri);
-  // claude---(material-peca) tolerância de 1/100000 de faixa (10 nm para 1 mm; 1 µm cortaria as lascas de 50 nm que cw-libra e cw-horuseus já têm): o float32 do STL põe 16 mm em 16,0000019 e 1e-9 gerava uma 17ª faixa de nanômetros
+  // claude---(material-peca) tolerância de 1/100000 de faixa (10 nm para 1 mm; 1 µm cortaria as lascas de 500 nm que cw-libra e cw-horuseus já têm): o float32 do STL põe 16 mm em 16,0000019 e 1e-9 gerava uma 17ª faixa de nanômetros
   const nFaixas = Math.max(1, Math.ceil((yMax - yMin) / alturaFaixa - 1e-5));
   // quadrado do maior raio por (faixa, setor); sem objeto por ponto
   const r2 = new Float64Array(nFaixas * n);

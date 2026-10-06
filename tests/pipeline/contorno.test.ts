@@ -112,7 +112,7 @@ describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
       expect(Math.abs(maior - g.raioMax)).toBeLessThan(0.05 * mm);
       expect(faixas[0]!.y0).toBeCloseTo(g.yMin, 9);
       expect(faixas.at(-1)!.y1).toBeCloseTo(g.yMax, 9);
-      expect(faixas.length).toBe(Math.ceil((g.yMax - g.yMin) / mm - 1e-9));
+      expect(faixas.length).toBe(Math.ceil((g.yMax - g.yMin) / mm - 1e-5));
     });
   }
 
