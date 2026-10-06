@@ -123,7 +123,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `earth-virgo-t125es.alturaDaRoda` | 0.015105 | m | 15.105 mm [14.81–15.4] | [0.01481, 0.0154] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/earth-virgo-t125es.ts` | sim |
 | `earth-wolf-105wd.alturaDaRoda` | 0.011255 | m | 11.255 mm [10.96–11.55] | [0.01096, 0.01155] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/earth-wolf-105wd.ts` | sim |
 | `evil-befall-uw145ewd.alturaDaRoda` | 0.014358 | m | 14.358 mm [14.238–14.478] | [0.014238, 0.014478] | stl: montagem do STL do dono (acervo/modelagem/evil-befall-uw145ewd/montagem.json) | `data/beys/evil-befall-uw145ewd.ts` | sim |
-| `evil-kerbecs-230xf.alturaDaRoda` | 0.022441 | m | 22.441 mm [22.146–22.736] | [0.022146, 0.022736] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/evil-kerbecs-230xf.ts` | sim |
+| `evil-kerbecs-230xf.alturaDaRoda` | 0.022441 | m | 22.441 mm [20.041–24.841] | [0.020041, 0.024841] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/evil-kerbecs-230xf.ts` | sim |
 | `faces.anubius.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Mercury_Anubis_85XF | `data/parts/faces/anubius.ts` | não |
 | `faces.aquario-v2.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Aquario: https://beyblade.fandom.com/wiki/Face_Bolt_-_Aquario | `data/parts/faces/aquario-v2.ts` | não |
 | `faces.aquario.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Aquario: https://beyblade.fandom.com/wiki/Face_Bolt_-_Aquario | `data/parts/faces/aquario.ts` | não |

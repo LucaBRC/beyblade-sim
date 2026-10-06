@@ -1,5 +1,5 @@
-// claude---(metal-d) Poison Pegasus ED145JB (Hasbro BB-112, Poison Fury Showdown 2-Pack (Metal Masters, 2011); Hybrid Wheel System). Sem STL do bey
-// montado. Combo oficial que fecha só com peças que o jogo já tinha (um dos 8 que a trilha metal-b deixou de fora).
+// claude---(metal-d) Poison Pegasus ED145JB (código BB-112 na Fandom, Face-Off 2-Pack Poison Fury Showdown (Metal Masters, 2011); Hybrid Wheel
+// System). Sem STL do bey montado. Combo oficial que fecha só com peças que o jogo já tinha (um dos 8 que a trilha metal-b deixou de fora).
 // Massas (as das peças em data/parts): face 1,00 + Energy Ring Pegasus I 2,90 + Fusion Wheel Poison 29,80 + Spin Track ED145 3,60 + Performance Tip
 // JB 0,60 = 37,90 g
 import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';

@@ -8,7 +8,5 @@ export const IDS_METAL_D: readonly string[] = [
   'poison-unicorno-130hf', 'poison-virgo-ed145es',
 ];
 
-// Os 5 Poison: a roda Poison tem o cubo fechado (a montagem do STL do Poison Serpent trava a clear wheel, ver `montarBey` em
-// src/content/oficina-combo.ts), então a Oficina recusa qualquer combo dela com outra peça ("Poison não mistura") e esses 5 beys ficam fora das
-// provas de ida e volta pela Oficina (tests/content/oficina-combo.test.ts).
+// Os 5 Poison da trilha: o Oficina os monta (tests/content/metal-d-poison.test.ts); a roda Poison só trava o par medido do Poison Serpent.
 export const POISON_D: readonly string[] = IDS_METAL_D.filter((id) => id.startsWith('poison-'));

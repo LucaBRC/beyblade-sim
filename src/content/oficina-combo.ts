@@ -44,6 +44,8 @@ const FOLGA_INCERTEZA_MM = 1.0;
 
 const mesmas = (a: PecasDoCombo, b: PecasDoCombo): boolean =>
   a.face === b.face && a.clearWheel === b.clearWheel && a.metalWheel === b.metalWheel && a.track === b.track && a.tip === b.tip;
+/** claude---(metal-d) rodas HWS comuns cujo `*SobARoda` mede só o par do bey de fábrica (Poison: face e anel do Serpent), não o cubo fechado */
+const RODAS_DE_PAR_MEDIDO: readonly string[] = ['poison'];
 const mesmoFundo = (a: PecasDoCombo, b: PecasDoCombo): boolean => a.tip === b.tip && a.track === b.track;
 
 /** aproximação: hR sem montagem medida (m). Na conta do tests/content/pilha-bey.test.ts: a roda sobe até a folga ponta × track valer
@@ -86,7 +88,12 @@ export function montarBey(dados: Dados, p: PecasDoCombo, o: OpcoesCombo = {}): {
   const doFundo = fab.find((b) => mesmoFundo(b.pecas, p)) ?? daRoda.find((b) => mesmoFundo(b.pecas, p));
   // roda de cubo fechado (*SobARoda): a posição da peça vem da montagem do STL, então a peça daquele encaixe não troca
   const modelo = igual ?? doFundo ?? fab[0] ?? daRoda[0];
-  const fixo = daRoda.find(montagemFixa);
+  // claude---(metal-d) a roda Poison não é de cubo fechado: o `*SobARoda` do Poison Serpent é a montagem medida do par dele (face e anel Serpent),
+  // então a trava só vale quando o combo pede esse par; com qualquer outro anel ou face a roda vai pelo assento, como o `compilarBey` dos 5
+  // Poison de fábrica da metal-d
+  const fixo0 = daRoda.find(montagemFixa);
+  const soOPar = fixo0 !== undefined && RODAS_DE_PAR_MEDIDO.includes(p.metalWheel);
+  const fixo = soOPar && (p.clearWheel !== fixo0.pecas.clearWheel || p.face !== fixo0.pecas.face) ? undefined : fixo0;
   const travas: [keyof PecasDoCombo, unknown][] = fixo ? [
     ['clearWheel', fixo.clearWheelSobARoda], ['track', fixo.trackSobARoda], ['face', fixo.faceSobARoda],
   ] : [];

@@ -14,7 +14,7 @@ import { BEYS_DUMP_SOLTAS } from '../pipeline/massas-dump-soltas.ts'; // claude-
 import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 import { IDS_COMBOS_EXTRAS } from '../ids-combos-extras.ts'; // claude---(combos-extras)
 import { IDS_METAL_C } from '../ids-metal-c.ts'; // claude---(metal-c)
-import { IDS_METAL_D, POISON_D } from '../ids-metal-d.ts'; // claude---(metal-d)
+import { IDS_METAL_D } from '../ids-metal-d.ts'; // claude---(metal-d)
 import { IDS_METAL_B } from '../ids-metal-b.ts'; // claude---(metal-b)
 import { IDS_METAL_A } from '../ids-metal-a.ts'; // claude---(metal-a)
 
@@ -33,7 +33,6 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
   // o combo delas é o da v1 e a spec sairia com o id e o nome da v1, não com os da v2.
   const v2 = (b: { id: string }) => IDS_V2B.includes(b.id);
   const semV2 = () => [...dados.beys.values()].filter((b) => !v2(b));
-  const naOficina = () => semV2().filter((b) => !POISON_D.includes(b.id)); // claude---(metal-d) Poison: cubo fechado, ver ids-metal-d.ts
   it('são 67 combos de peças distintos (+ as 7 v2 da leva 8b, que repetem os da v1; as 8 v2 da leva 8a têm face ou peça própria)', () => {
     // claude---(juntar-6) 59 + 7 v2 (leva 8b) + 8 v2 (leva 8a); claude---(combos-extras) +21 combos de peças já existentes
     // claude---(metal-a) claude---(metal-b) claude---(metal-c) claude---(metal-d) +16, +13, +22 e +8 combos oficiais de peças já existentes
@@ -59,7 +58,7 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
 
   it('spec e atributos idênticos, bit a bit, em todo modo de todo bey', () => {
     let casos = 0;
-    for (const bey of naOficina()) {
+    for (const bey of semV2()) {
       for (const modo of bey.modos?.map((m) => m.id) ?? [undefined]) {
         const r = montarCombo(dados, bey.pecas, modo === undefined ? {} : { modo });
         expect(r.ok, `${bey.id} ${modo}: ${r.ok ? '' : r.erros.join('; ')}`).toBe(true);
@@ -75,7 +74,7 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
   });
 
   it('com outro id e sem ser o bey de fábrica, o hR e os modos vêm do doador e a spec só muda no id e no nome', () => {
-    for (const bey of naOficina()) { // claude---(leva-v2-b)
+    for (const bey of semV2()) { // claude---(leva-v2-b)
       const r = montarCombo(dados, bey.pecas, { id: 'outro', nome: 'Outro' });
       expect(r.ok, bey.id).toBe(true);
       if (!r.ok) continue;
