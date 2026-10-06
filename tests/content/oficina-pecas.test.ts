@@ -89,6 +89,12 @@ describe('oficina: bey bloqueado v2 igual ao v1', () => { // claude---(juntar-6)
       expect(conferir(dados, { ...v2.pecas, tip: galaxy.pecas.tip }).erro, `${v2.id} + ponta do Galaxy`).not.toBeNull();
     }
   });
+
+  it('combo salvo igual a um bloqueado não destrava a peça dele (claude---(oficina-brecha), conferente Opus)', () => {
+    const gd = dados.beys.get('gravity-destroyer-ad145wd')!;
+    const comCombo = { ...dados, beys: new Map([...dados.beys, ['combo-meu-gravity', { ...gd, id: 'combo-meu-gravity' }]]) };
+    expect(conferir(comCombo, { ...galaxy.pecas, metalWheel: 'gravity' }).erro).toMatch(/que não mistura/);
+  });
 });
 
 describe('oficina: troca de peça', () => {

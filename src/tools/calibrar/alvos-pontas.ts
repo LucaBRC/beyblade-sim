@@ -25,21 +25,21 @@ export const PONTAS: Readonly<Record<string, { familia: Familia; bey: string }>>
   r2f: { familia: 'flatBorracha', bey: 'galaxy-pegasus-w105r2f' },
   rsf: { familia: 'flatBorracha', bey: 'blitz-striker-100rsf' },
   rdf: { familia: 'flatBorracha', bey: 'death-quetzalcoatl-125rdf' },
-  rs: { familia: 'afiadaBorracha', bey: 'grand-cetus-wd145rs' },
+  rs: { familia: 'afiadaBorracha', bey: 'grand-cetus-t125rs' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
   cs: { familia: 'afiadaBorracha', bey: 'ray-unicorno-d125cs' },
   lf: { familia: 'flatPlastico', bey: 'meteo-l-drago-lw105lf' },
-  hf: { familia: 'flatPlastico', bey: 'lightning-l-drago-100hf' },
+  hf: { familia: 'flatPlastico', bey: 'flame-capricorne-t125hf' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
   'hf-s': { familia: 'flatPlastico', bey: 'storm-aquario-100hf-s' },
   mf: { familia: 'flatPlastico', bey: 'spiral-lyre-ed145mf' },
   wf: { familia: 'flatPlastico', bey: 'bakushin-susanow-90wf' }, // claude---(juntar-6) o primeiro em ordem alfabetica mudou
   xf: { familia: 'flatPlastico', bey: 'hell-beelzeb-125xf' }, // claude---(juntar-6) o primeiro em ordem alfabetica mudou
-  q: { familia: 'flatPlastico', bey: 'storm-capricorn-m145q' },
+  q: { familia: 'flatPlastico', bey: 'storm-aquario-m145q' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
   'f-s': { familia: 'flatPlastico', bey: 'l-drago-destroy-f-s' },
   'f-d': { familia: 'flatPlastico', bey: 'big-bang-pegasis-f-d' },
   'x-d': { familia: 'flatPlastico', bey: 'diablo-nemesis-x-d' },
   // claude---(juntar-6) pontas das levas com bey; as soltas (sem bey) nao se medem sozinhas e ficam fora da calibracao
   cf: { familia: 'flatPlastico', bey: 'samurai-ifrit-w145cf' },
-  f: { familia: 'flatPlastico', bey: 'cyclone-herculeo-105f' },
+  f: { familia: 'flatPlastico', bey: 'cyber-pegasus-105f' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
   fb: { familia: 'bola', bey: 'forbidden-ionis-ed145fb' },
   'hf-s-v2': { familia: 'stamina', bey: 'storm-aquario-100hf-s-v2' },
   wb: { familia: 'bola', bey: 'rock-leone-145wb' },
@@ -49,7 +49,7 @@ export const PONTAS: Readonly<Record<string, { familia: Familia; bey: string }>>
   dd: { familia: 'bola', bey: 'variares-d-d' },
   sd: { familia: 'bola', bey: 'dark-bull-h145sd' },
   b: { familia: 'bola', bey: 'counter-leone-d125b' }, // claude---(juntar-6) idem
-  jb: { familia: 'bola', bey: 'rock-scorpio-t125jb' },
+  jb: { familia: 'bola', bey: 'burn-unicorno-sw145jb' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
   es: { familia: 'stamina', bey: 'flame-libra-t125es' },
   s: { familia: 'stamina', bey: 'flame-sagittario-c145s' },
   eds: { familia: 'stamina', bey: 'scythe-kronos-t125eds' },

@@ -24,6 +24,7 @@ export const CLEAR_HYBRID: readonly string[] = ['anubius', 'nemesis-x', 'tempo',
 export function rodasDe4D(dados: Pick<Dados, 'beys' | 'tips'>): Set<string> {
   const com4D = new Set<string>(), comum = new Set<string>();
   for (const b of dados.beys.values()) {
+    if (b.id.startsWith('combo-')) continue; // claude---(oficina-brecha) combo salvo não é bey de fábrica (conferente Opus)
     (dados.tips.get(b.pecas.tip)?.fundo4d ? com4D : comum).add(b.pecas.metalWheel);
   }
   for (const r of comum) com4D.delete(r);
@@ -49,7 +50,7 @@ export const BEYS_BLOQUEADOS: readonly string[] = [
 export const PECAS_DO_L_DRAGO_DUMP: Partial<Record<keyof PecasDoCombo, readonly string[]>> = { clearWheel: ['destructor-dump'], metalWheel: ['l-drago-destructor-dump'] };
 
 /** claude---(oficina-regras) os beys de fábrica que usam a peça `id` no encaixe `campo` */
-const usam = (dados: Pick<Dados, 'beys'>, campo: keyof PecasDoCombo, id: string): Bey[] => [...dados.beys.values()].filter((b) => b.pecas[campo] === id).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); // claude---(juntar-6) por id: a v1 antes da v2
+const usam = (dados: Pick<Dados, 'beys'>, campo: keyof PecasDoCombo, id: string): Bey[] => [...dados.beys.values()].filter((b) => !b.id.startsWith('combo-') && b.pecas[campo] === id).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)); // claude---(juntar-6) por id: a v1 antes da v2; claude---(oficina-brecha) sem combo salvo, que tiraria a trava do bloqueado
 
 /** claude---(oficina-regras) regras 2 e 3 do dono: peça só de bey bloqueado exige o bey inteiro; peça só de giro esquerdo não mistura com
  *  peça só de giro direito. Peça usada também por um bey livre (um track ou uma ponta comuns) é livre. */

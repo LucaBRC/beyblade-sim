@@ -140,6 +140,15 @@ from paleta_leva_dump_combos import PALETA as _PALETA_LEVA_DUMP_COMBOS  # noqa: 
 PALETA.update(_PALETA_LEVA_DUMP_COMBOS)
 
 
+from paleta_combos_extras import PALETA as _PALETA_COMBOS_EXTRAS, RODAS_PRATA  # noqa: E402  claude---(combos-extras) Cyber Pegasus 105F (roda Cyber sem textura) claude---(cores-3) RODAS_PRATA
+PALETA.update(_PALETA_COMBOS_EXTRAS)
+# claude---(cores-2) ajustes por bey e por peça, SOBRE o que as levas acima já puseram (o Counter Leone guarda mw-counter e cw-leone lá)
+from paleta_cores_2 import AJUSTES as _AJUSTES_CORES_2  # noqa: E402
+for _bey, _pecas in _AJUSTES_CORES_2.items():
+    for _peca, _extra in _pecas.items():
+        PALETA.setdefault(_bey, {}).setdefault(_peca, {}).update(_extra)
+
+
 # claude---(oficina-visual) cor por PEÇA, para a peça sem bey de fábrica e sem textura (ver paleta_pecas.py)
 from paleta_pecas import PALETA_PECAS  # noqa: E402
 
@@ -148,9 +157,11 @@ def da_peca(bey, peca):
     """A entrada da peça na paleta do bey. claude---(oficina-visual) `bey` None = peça solta (nenhum bey de fábrica a usa): PALETA_PECAS, depois
     a primeira entrada dela em qualquer chave de PALETA (as levas guardam as soltas sob a chave de um combo que o jogo não tem), senão vazio."""
     if bey is not None:
-        return PALETA.get(bey, {}).get(peca, {})
+        return PALETA.get(bey, {}).get(peca) or RODAS_PRATA.get(peca, {})  # claude---(cores-3) roda de metal de fábrica sem entrada no bey: prata (paleta_combos_extras.py)
     if peca in PALETA_PECAS:
         return PALETA_PECAS[peca]
+    if peca in RODAS_PRATA:  # claude---(cores-3)
+        return RODAS_PRATA[peca]
     return next((entradas[peca] for entradas in PALETA.values() if peca in entradas), {})
 
 
