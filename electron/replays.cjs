@@ -13,8 +13,12 @@ function salvarReplay(pasta, texto) {
   let pedido;
   try { pedido = JSON.parse(texto); } catch { return { status: 400, corpo: { ok: false, erro: 'corpo não é JSON válido' } }; }
   const r = pedido?.replay;
-  if (typeof pedido?.nome !== 'string' || !NOME.test(pedido.nome) || pedido.nome.includes('..')) return { status: 422, corpo: { ok: false, erro: 'nome de arquivo inválido' } };
-  if (!r || !Array.isArray(r.beys) || !Array.isArray(r.comandos) || !Array.isArray(r.hashes) || typeof r.ticks !== 'number') return { status: 422, corpo: { ok: false, erro: 'não tem o formato de replay' } };
+  if (
+    typeof pedido?.nome !== 'string' || !NOME.test(pedido.nome) || pedido.nome.includes('..')
+  ) return { status: 422, corpo: { ok: false, erro: 'nome de arquivo inválido' } };
+  if (
+    !r || !Array.isArray(r.beys) || !Array.isArray(r.comandos) || !Array.isArray(r.hashes) || typeof r.ticks !== 'number'
+  ) return { status: 422, corpo: { ok: false, erro: 'não tem o formato de replay' } };
   mkdirSync(pasta, { recursive: true });
   const arquivo = join(pasta, pedido.nome), temporario = `${arquivo}.tmp`;
   writeFileSync(temporario, JSON.stringify(r) + '\n', 'utf8'); // grava e renomeia: uma queda no meio não deixa o arquivo pela metade
