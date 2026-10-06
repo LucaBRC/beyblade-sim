@@ -50,7 +50,7 @@ export const CONJUNTO_3DS: readonly EntradaSom[] = [
   // o Especial não tem fato nem sinal limpo no render (é uma Investida com um flag): carga e tiro ficam no manifesto, sem gatilho
   { nome: 'especial_carga', arquivo: 'bey_spirit_charge' },
   { nome: 'especial_tiro', arquivo: 'bey_spirit_shoot' },
-  // interface (teclas Espaço, R e V)
+  // interface (teclas Espaço, S e V; o R relança e o pararTudo cortaria o som)
   { nome: 'ui_pausa', arquivo: 'sy_pause' },
   { nome: 'ui_confirma', arquivo: 'sy_decide2' },
   { nome: 'ui_cursor', arquivo: 'sy_cursor' },

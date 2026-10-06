@@ -25,10 +25,19 @@ export function disparosDo3ds(d: Disparo, origem: Origem): Disparo[] {
   return lista;
 }
 
-/** UI do 3DS nas teclas Espaço (pausa), R (relançar) e V (troca de look); vazio nas outras. */
+/**
+ * O que tocar de verdade: o conjunto do 3DS se o som principal existe no manifesto; senão (manifesto velho, sem `npm run sfx` de novo)
+ * o disparo padrão, para a batalha não ficar muda. Os extras só tocam se existirem.
+ */
+export function comFallback(d: Disparo, origem: Origem, tem: (nome: string) => boolean): Disparo[] {
+  const lista = disparosDo3ds(d, origem);
+  return tem(lista[0]!.nome) ? lista.filter((x) => tem(x.nome)) : [d];
+}
+
+/** UI do 3DS nas teclas Espaço (pausa), S (seleção) e V (troca de look); vazio nas outras. O R não: ele relança a rodada e o `pararTudo` cortaria o som. */
 export function uiDaTecla(code: string): Disparo[] {
   if (code === 'Space') return [so('ui_pausa', 0.7)];
-  if (code === 'KeyR') return [so('ui_confirma', 0.7)];
+  if (code === 'KeyS') return [so('ui_confirma', 0.7)];
   if (code === 'KeyV') return [so('ui_cursor', 0.6)];
   return [];
 }

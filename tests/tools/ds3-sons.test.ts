@@ -13,7 +13,7 @@ import * as P from '../../src/tools/painel-arcade/protocolo.ts';
 import { CanalArcade } from '../../src/tools/visao/canal-arcade.ts';
 import type { PainelDoCanal } from '../../src/tools/visao/canal-arcade.ts';
 import { SEQUENCIA_CONTAGEM, SFX_BORRACHA, SFX_CHOQUE } from '../../src/tools/visao/sfx/config.ts';
-import { disparosDo3ds, uiDaTecla } from '../../src/tools/visao/sfx/extras-3ds.ts';
+import { comFallback, disparosDo3ds, uiDaTecla } from '../../src/tools/visao/sfx/extras-3ds.ts';
 
 const dados = await carregarDadosNode();
 const temAcervo = existsSync(`${DIR_JOGO_3DS}\\indice.csv`);
@@ -72,10 +72,27 @@ describe('sons do 3DS: o roteamento', () => {
     for (const origem of ['choque', 'parede', 'fato'] as const) for (const n of nomesDoPadrao) { // os nomes que o mapa.ts pode produzir
       for (const x of disparosDo3ds(d(n), origem)) expect(x.nome.includes('giro'), x.nome).toBe(false);
     }
-    for (const c of ['Space', 'KeyR', 'KeyV', 'KeyQ']) for (const x of uiDaTecla(c)) expect(x.nome.includes('giro')).toBe(false);
+    for (const c of ['Space', 'KeyS', 'KeyV', 'KeyQ', 'KeyR']) for (const x of uiDaTecla(c)) expect(x.nome.includes('giro')).toBe(false);
     expect(CONJUNTO_3DS.some((e) => e.arquivo.startsWith('strm_'))).toBe(false);
     expect(nomes(uiDaTecla('Space'))).toEqual(['ds3_ui_pausa']);
     expect(uiDaTecla('KeyQ')).toEqual([]);
+  });
+});
+
+describe('sons do 3DS: manifesto velho', () => {
+  const d = { nome: 'choque_fortissimo_2', volume: 0.9, taxa: 1 };
+  it('sem as chaves ds3_ no manifesto (npm run sfx não rodou de novo), toca o conjunto padrão em vez de ficar mudo', () => {
+    expect(comFallback(d, 'choque', () => false)).toEqual([d]);
+    expect(comFallback(d, 'parede', () => false)).toEqual([d]);
+  });
+  it('com as chaves, toca o do 3DS e os extras que existem (os que faltam são pulados)', () => {
+    const todos = (n: string) => n.startsWith('ds3_');
+    expect(comFallback(d, 'choque', todos).map((x) => x.nome)).toEqual(['ds3_choque_fortissimo_2', 'ds3_especial_impacto']);
+    expect(comFallback(d, 'choque', (n) => n === 'ds3_choque_fortissimo_2').map((x) => x.nome)).toEqual(['ds3_choque_fortissimo_2']);
+  });
+  it('o R não tem som de UI (relança a rodada e o pararTudo cortaria); o S (seleção) tem', () => {
+    expect(uiDaTecla('KeyR')).toEqual([]);
+    expect(uiDaTecla('KeyS').map((x) => x.nome)).toEqual(['ds3_ui_confirma']);
   });
 });
 

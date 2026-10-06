@@ -11,7 +11,7 @@ import {
 } from './mapa.ts';
 import { atualizarParado, ESTADO_PARADO_INICIAL } from './parado.ts';
 import { COOLDOWN } from './config.ts';
-import { disparosDo3ds, uiDaTecla } from './extras-3ds.ts'; // claude---(leva-efeitos-sons)
+import { comFallback, uiDaTecla } from './extras-3ds.ts'; // claude---(leva-efeitos-sons)
 import type { Disparo } from './mapa.ts';
 import { opcoes3ds } from '../opcoes-3ds.ts';
 
@@ -43,7 +43,7 @@ export class Sfx {
   /** claude---(leva-efeitos-sons) com a opção "Sons do 3DS" ligada, o disparo vira o do conjunto do 3DS (extras-3ds.ts); desligada, é o de sempre */
   private tocar(d: Disparo, origem: 'choque' | 'parede' | 'fato'): void {
     if (!opcoes3ds.sons) { this.motor.tocar(d.nome, d); return; }
-    for (const x of disparosDo3ds(d, origem)) this.motor.tocar(x.nome, x);
+    for (const x of comFallback(d, origem, (n) => this.motor.tem(n))) this.motor.tocar(x.nome, x);
   }
 
   aoEvento(ev: Evento): void {
