@@ -36,6 +36,19 @@ chave, a fonte e a faixa no tooltip) e só leitura para medida única e número 
 - **Os números do estádio de laboratório (`estadios.lab-padrao.*`) só valem com o laboratório na tela** (tecla **E**, ou `?estadio=lab`): `montarEstadio` (`visao/estadio-visao.ts`) recompila o lab com o tuning em memória. No modo BB-10 mexer neles não muda nada. Os que os sliders do lab fixam (altura e inclinação da parede, aberturas, blocos, raio do piso, disco, raio da crista; veja `variante` em `visao/lab/painel.ts`) viram faixa de um valor só na variante: mexer neles no F1 faz a compilação falhar (`tuning '…' = x fora da faixa [v, v]`, medido com `parede.altura` = 42 mm contra 45 mm) e o painel descarta; use o slider do lab. Valem no F1 os demais (inclinação e concordância do piso, altura e largura da crista, entalhe, espessura da parede, contato). Faixa sem folga (min = max, como os ângulos fixos do lab) fica só leitura. <!-- claude---(leia-mes) -->
 - Medidas únicas, números crus (regras, VFX) e os `*.gerado.ts` ficam só leitura ou fora do painel.
 
+## Faixa do slider, campo numérico e perfil <!-- claude---(configs-livres) -->
+
+- **O slider alcança mais que a faixa medida** (`faixa-ui.ts`, só a interface; `faixa(...)` em `data/` e o carregador não mudam): de `min − 2·(max − min)`
+  até `max + 2·(max − min)`, sem passar de 0 quando a faixa medida não tem negativo (massa, atrito, tempo, raio...). Interruptor e seletor (0/1, 0/1/2, 0 a 7,
+  família, CPU) ficam na faixa do dado. No bloco `arcade`, o valor único (min = max, as bases e âncoras dos atributos) abre em volta do valor.
+- **Campo numérico ao lado do slider** (F1 e J): aceita qualquer valor digitado, até fora do slider; o piso em 0 vale. Fora da faixa medida a linha avisa
+  ("fora da faixa medida") e o jogo usa o valor. Isso exige o modo livre do resolver (`permitirForaDaFaixa`, `content/carregar.ts`): a batalha o liga em
+  `dadosComSalvos`; testes, replays e `npm run calibrar` seguem estritos (valor fora da faixa lança).
+- **Salvar de dev** (`data/tuning/`) continua recusando valor fora da faixa medida (os testes de dados reais o barrariam). No app, o JSON de ajustes aceita e
+  `mesclarSalvos` o aplica se couber na faixa editável e a rodada compilar (senão o app abre com os dados de fábrica).
+- **Salvar no perfil / Padrão do perfil** (F1 e J): o perfil é o preset da tecla B; guarda no localStorage (no app, em `D:eybladepp\dados`), um por
+  preset (`beyblade.perfil.<preset>`; o Realista custom segue em `beyblade.preset-realista-custom`). A conta está em `visao/perfil-canal.ts`.
+
 ## Arquivos
 
 | Arquivo | O quê |
@@ -47,6 +60,7 @@ chave, a fonte e a faixa no tooltip) e só leitura para medida única e número 
 | `rota-salvar.ts` | manipulador HTTP e códigos (403, 405, 415, 400, 422, 500, 200) |
 | `perfis.ts`, `rota-perfil.ts` | <!-- claude---(ajustes) --> perfis da janela F2: `POST /__painel/perfil` (`gravar` ou `ativar`, mesmos códigos, corpo até 64 KB) grava `data/tuning/perfis/<nome>.ts` e `_ativo.ts` (ver `../ajustes/LEIA-ME.md`) |
 | `ajustes-salvos.ts`, `cliente-salvar.ts`, `importar-ajustes.ts` | <!-- claude---(salvar-exe) --> app desktop: mescla os salvos (puro), o lado navegador do Salvar e o `npm run ajustes:importar` (ver `electron/LEIA-ME.md`) |
+| `faixa-ui.ts` | <!-- claude---(configs-livres) --> a faixa editável, o piso em 0 e a conversão tela → SI (puro) |
 | `plugin-vite.ts` | pendura as duas rotas no Vite, segura o HMR, regera o catálogo |
 | `../visao/painel.ts` | a interface Tweakpane (navegador) |
 

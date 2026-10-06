@@ -25,7 +25,9 @@ export function salvarTuning(raiz: string, catalogo: readonly Parametro[], chave
   if (!p) return recusa(`chave '${chave}' não existe no catálogo`);
   if (!p.faixa || !p.calibravel) return recusa(`'${chave}' é medida única ou número cru: só leitura, não recebe tuning`);
   if (typeof valor !== 'number' || !Number.isFinite(valor)) return recusa(`valor de '${chave}' não é um número finito`);
-  if (valor < p.faixa.min || valor > p.faixa.max) return recusa(`valor ${valor} fora da faixa de '${chave}' [${p.faixa.min}, ${p.faixa.max}] (SI)`);
+  if (valor < p.faixa.min || valor > p.faixa.max) return recusa(
+    `valor ${valor} fora da faixa de '${chave}' [${p.faixa.min}, ${p.faixa.max}] (SI); data/tuning só aceita a faixa medida (use Salvar no perfil)`
+  );
 
   // o arquivo que ganha é o último (em ordem) que tem a chave; o erro de um arquivo que a tem mas não deixa trocar para a busca
   let alvo: { arquivo: string; texto: string } | null = null;

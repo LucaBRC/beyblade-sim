@@ -12,6 +12,7 @@ import { listarParametros } from '../../content/parametros.ts';
 import { arcadeDoPreset } from '../../content/presets-arcade.ts'; // claude---(preset-realista)
 import { salvarCustom } from './custom-guardado.ts'; // claude---(realista-custom)
 import { PerfilDoPreset } from './perfil-canal.ts'; // claude---(configs-livres)
+import { limitarNaBatalha } from '../painel/faixa-ui.ts'; // claude---(configs-livres)
 import { guardaDoNavegador, gravarPreset, lerPreset } from './preset-guardado.ts';
 import type { Guarda } from './preset-guardado.ts';
 import { botoesArcade, ehInterruptorDeGolpe, naoSalva } from '../painel-arcade/modelo.ts';
@@ -94,8 +95,7 @@ export class CanalArcade {
   padraoPerfil = (): string => { const t = this.perfil.padrao(); this.avisar(); return t; }; // o perfil ativo volta ao padrão
   nomePerfil = (): string => ROTULOS_PRESET[this.ativo()];
 
-  // claude---(salvar-j) os golpes mexidos NA JANELA vivem fora do painel: entram nele para o Salvar (e o perfil) levá-los
-  private golpesAoPainel(): void {
+  private golpesAoPainel(): void { // claude---(salvar-j) os golpes mexidos NA JANELA entram no painel para o Salvar (e o perfil) levá-los
     this.golpes(); // descarta os da janela que o F mexeu depois
     for (const k of this.chaves) {
       const v = k.startsWith('controles.') && ehInterruptorDeGolpe(k) ? this.janela.mexido(k) : undefined;
@@ -124,7 +124,7 @@ export class CanalArcade {
     // claude---(consertos-pequenos) a chave numérica (guia) segue como valor // claude---(painel-b) os golpes não são do arcade
     if (chave.startsWith('controles.') && ehInterruptorDeGolpe(chave)) { this.mudarGolpe(chave, valor); return; }
     if (vaiAoF1(chave) || this.ativo() === 'arcade') { this.b.painel.mudar(chave, valor); return; } // claude---(oficina-tela) vaiAoF1
-    if (ehRealista(this.ativo()) && !this.desligados().includes(chave)) this.perfil.sobre[chave] = Math.min(s.maxSi, Math.max(s.minSi, valor));
+    if (ehRealista(this.ativo()) && !this.desligados().includes(chave)) this.perfil.sobre[chave] = limitarNaBatalha(s, valor);
   }
 
   /** claude---(painel-b) os golpes mexidos na janela (a conta está em golpes-janela.ts). */

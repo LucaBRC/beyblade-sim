@@ -8,4 +8,7 @@ export const ESTILO = `
 #painel-f1 .painel-ajuda { color: #b8c4d0; font-size: 11px; }
 #painel-f1 .painel-alterado .tp-lblv_l { color: #ffb04a; }
 #painel-f1 .painel-alterado .tp-lblv_l::after { content: ' *'; }
+#painel-f1 .painel-campo { width: 70px; margin-left: 4px; background: #2b2d36; color: #e8e8e8; border: 1px solid #444; font: inherit; }
+#painel-f1 .painel-fora .tp-lblv_l { color: #ff8a8a; }
+#painel-f1 .painel-fora .tp-lblv_l::after { content: ' fora da faixa medida'; }
 `;

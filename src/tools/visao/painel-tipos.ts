@@ -10,5 +10,5 @@ export interface Pasta_ {
   addFolder(p: { title: string; expanded: boolean }): Pasta_;
   addButton(p: { title: string }): { on(ev: 'click', f: () => void): unknown };
 }
-export interface Ligado { c: Controle; obj: { v: number }; ligacao: Ligacao }
+export interface Ligado { c: Controle; obj: { v: number }; ligacao: Ligacao; campo: HTMLInputElement | null }
 
