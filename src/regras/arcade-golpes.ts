@@ -9,8 +9,8 @@
 // - o Δv do impulso (estocada, fuga) e o custo de giro são do ComandoImpulso do mesmo tick (comando-impulso.ts).
 import { v } from '../core/vec3.ts';
 import type { Vec3 } from '../core/vec3.ts';
-import type { ComandoGolpe, NomeGolpe } from './comandos.ts';
-import type { Corpo } from './corpo.ts';
+import type { ComandoGolpe, NomeGolpe } from '../sim/comandos.ts';
+import type { Corpo } from '../sim/corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
 
 export const NOMES_GOLPE: readonly NomeGolpe[] = ['investida', 'bloqueio', 'desvio'];

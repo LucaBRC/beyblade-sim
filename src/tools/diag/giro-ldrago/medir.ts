@@ -8,9 +8,10 @@ import { carimbar, rotulo } from '../../carimbo/carimbo.ts';
 import { ARCADE_NEUTRO, compilarArcade } from '../../../content/compilar-arcade.ts';
 import { criarPrng } from '../../../core/prng.ts';
 import { giro } from '../../../sim/corpo.ts';
-import { regrasArcade } from '../../../sim/arcade.ts';
+import { regrasArcade } from '../../../regras/arcade.ts';
 import type { BeySpec } from '../../../sim/bey-spec.ts';
-import { criarMundo, enfileirar, passo, DT } from '../../../sim/mundo.ts';
+import { enfileirar, passo, DT } from '../../../sim/mundo.ts';
+import { criarMundoDeJogo } from '../../../regras/mundo.ts'; // claude---(a2-ganchos)
 import { lancamento, perturbar } from '../../bancada/lancamentos.ts';
 import { avancar, criarContexto, novaRodada, type Contexto, type Rodada } from '../../visao/batalha.ts';
 
@@ -40,7 +41,7 @@ function rodadaComSpec(c: Config, a: string, b: string, semente: number): Rodada
   const r = novaRodada(ctx, a, b, semente, arcadeDe(c));
   if (!c.aparado) return r;
   const specs: [BeySpec, BeySpec] = [aparar(r.specs[0]), r.specs[1]];
-  const mundo = criarMundo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, arcade: r.mundo.arcade });
+  const mundo = criarMundoDeJogo({ chao: ctx.chao, beys: specs, semente, materiais: ctx.materiais, arena: ctx.arena, arcade: r.mundo.arcade });
   const prng = criarPrng(semente);
   specs.forEach((spec, lado) => enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }));
   return { ...r, mundo, specs };
@@ -49,7 +50,7 @@ function rodadaComSpec(c: Config, a: string, b: string, semente: number): Rodada
 function solo(c: Config, semente: number, segundos: number): { ini: number; fim: number } {
   const r = novaRodada(ctx, LD, 'storm-pegasus-105rf', semente, arcadeDe(c));
   const spec = c.aparado ? aparar(r.specs[0]) : r.specs[0];
-  const m = criarMundo({ chao: ctx.chao, beys: [spec], semente, materiais: ctx.materiais, arena: ctx.arena, arcade: r.mundo.arcade });
+  const m = criarMundoDeJogo({ chao: ctx.chao, beys: [spec], semente, materiais: ctx.materiais, arena: ctx.arena, arcade: r.mundo.arcade });
   enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: perturbar(lancamento(spec, 0, 'normal', ctx.omegaLancador), criarPrng(semente)) });
   let ini = 0;
   while (m.tick < segundos / DT) {

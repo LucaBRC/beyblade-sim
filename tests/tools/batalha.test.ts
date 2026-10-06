@@ -7,9 +7,9 @@ import { criarContexto, novaRodada } from '../../src/tools/visao/batalha.ts';
 import type { Comando } from '../../src/sim/comandos.ts';
 import { ARCADE_NEUTRO, compilarArcade } from '../../src/content/compilar-arcade.ts'; // claude---(janela-arcade)
 import { compilarBey } from '../../src/content/compilar-bey.ts';
-import { SEM_ARCADE } from '../../src/sim/arcade.ts';
+import { SEM_ARCADE } from '../../src/regras/arcade.ts';
 import { arcadeDaRodada } from '../../src/content/atributos-rodada.ts'; // claude---(firmeza-eixo)
-import { perdaPassiva } from '../../src/sim/arcade.ts'; // claude---(firmeza-eixo)
+import { perdaPassiva } from '../../src/regras/arcade.ts'; // claude---(firmeza-eixo)
 
 const ctx = criarContexto(await carregarDadosNode());
 const P = 'storm-pegasus-105rf', L = 'meteo-l-drago-lw105lf';

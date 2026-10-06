@@ -46,7 +46,7 @@ export interface ComandoImpulso {
 
 // claude---(controles-manuais) o golpe manual do modo Arcade: abre uma janela por corpo com multiplicadores (os números já
 // resolvidos vão no comando, então o replay não depende de data/controles.ts). O empurrão e o custo de giro do golpe vão num
-// ComandoImpulso do mesmo tick. Onde a janela age: src/sim/arcade-golpes.ts.
+// ComandoImpulso do mesmo tick. Onde a janela age: src/regras/arcade-golpes.ts.
 export type NomeGolpe = 'investida' | 'bloqueio' | 'desvio';
 
 export interface ComandoGolpe {

@@ -1,15 +1,16 @@
 // claude---(calibrar-pontas)
 // Crista que segura (fisica.cristaSegura) e parado que segue (fisica.paradoSegue): as duas desligadas por padrão.
 import { describe, it, expect } from 'vitest';
-import { segurarNaCrista } from '../../src/sim/crista-segura.ts';
-import type { CristaSegura } from '../../src/sim/crista-segura.ts';
+import { segurarNaCrista } from '../../src/regras/crista-segura.ts';
+import type { CristaSegura } from '../../src/regras/crista-segura.ts';
 import { criarCorpo } from '../../src/sim/corpo.ts';
 import type { Corpo } from '../../src/sim/corpo.ts';
 import { criarChaoPlano } from '../../src/sim/chao.ts';
 import type { Arena } from '../../src/sim/arena.ts';
 import type { Mesa } from '../../src/sim/mesa.ts';
 import { tabelaUniforme } from '../../src/sim/materiais.ts';
-import { criarMundo, enfileirar, passo, DT } from '../../src/sim/mundo.ts';
+import { enfileirar, passo, DT } from '../../src/sim/mundo.ts';
+import { criarMundoDeJogo } from '../../src/regras/mundo.ts'; // claude---(a2-ganchos)
 import type { Fato } from '../../src/sim/comandos.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarArena } from '../../src/content/compilar-arena.ts';
@@ -122,7 +123,7 @@ describe('parado que segue (fisica.paradoSegue, só com a pós-rodada)', () => {
   const mesa = (segue: boolean): Mesa => ({ altura: -1, meiaLargura: 2, meiaProfundidade: 2, alturaChao: -2, raioEstadio: 1, contato: { metal: PAR, plastico: PAR, borracha: PAR }, ...(segue ? { paradoSegue: true as const } : {}) });
 
   function rodar(segue: boolean) {
-    const m = criarMundo({ chao: criarChaoPlano(), beys: [specTeste({})], semente: 1, materiais: tabelaUniforme(PAR), arena: ARENA, posRodada: { mesa: mesa(segue) } });
+    const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [specTeste({})], semente: 1, materiais: tabelaUniforme(PAR), arena: ARENA, posRodada: { mesa: mesa(segue) } });
     enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { ...lancamentoParado(5.5), velocidade: 0.4 } });
     const fatos: Fato[] = [];
     let xParada = NaN;

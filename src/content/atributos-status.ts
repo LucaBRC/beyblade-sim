@@ -1,6 +1,6 @@
 // claude---(arcade-status)
 // ATK, DEF, STA, SPD e o fator da perda passiva de um bey para os protótipos dos status (toggle `arcade.status.modelo`, 1 ou 2;
-// o sim está em src/sim/arcade-status.ts, o documento em docs/agentes/nuvem/arcade-status-resultado.md). Sem o toggle, nada daqui roda.
+// o sim está em src/regras/arcade-status.ts, o documento em docs/agentes/nuvem/arcade-status-resultado.md). Sem o toggle, nada daqui roda.
 // SPD (0,6–1,6) vem SÓ da ponta: o braço de contato e = raio do apoio (plana, borracha) ou raio·sen 10° (bola, afiada; 10° é a
 // inclinação do lançamento). Medida (46 beys sozinhos no BB-10, velocidade média de 1 a 6 s, 2 sementes): correlação e × v = 0,95
 // (afiada 0,04–0,11 m/s; bola 0,4–0,8 só com raio ≥ 8 mm; plana e borracha 0,45–1,2). Reta de e = 0 (0,6) a e = 2,9 mm (1,6).
@@ -9,7 +9,7 @@
 // Modelo 2: ATK sem o termo da ponta (que passou para o SPD): só os dentes da roda; o fator passivo faz a vida valer exatamente
 //   STA × a vida mediana: pas = (vida/vidaRef)/STA.
 import { sen } from '../core/trig/index.ts';
-import type { AtributosCorpo } from '../sim/arcade.ts';
+import type { AtributosCorpo } from '../regras/arcade.ts';
 import type { BeySpec } from '../sim/bey-spec.ts';
 import { compilarBey } from './compilar-bey.ts';
 import type { Dados } from './carregar.ts';

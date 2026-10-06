@@ -26,9 +26,7 @@ import type { RotuloContato } from './fatos-contato.ts';
 // claude---(arena-lab) parede analítica do estádio de laboratório (só existe num chão criado por chao-lab.ts)
 import { paredeDoChao } from './chao-lab.ts';
 import { contatosParede } from './contato-parede.ts';
-import { SEM_ARCADE, type RegrasArcade } from './arcade.ts';
-import { limitarChoque, tracionarPonta } from './arcade-contatos.ts'; // claude---(arcade-choque) claude---(arcade-feel)
-import { fatoresDe, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)
+import type { Ganchos } from './ganchos.ts'; // claude---(a2-ganchos)
 import { naMadeira, naMesa, type PosRodada } from './mesa.ts'; // claude---(pos-rodada)
 
 export interface ParDoPasso extends Grupo {
@@ -59,11 +57,8 @@ export interface CenaDoPasso {
   readonly materiais: TabelaMateriais;
   readonly arena: Arena | null;
   readonly contato: ConfigContato;
-  readonly arcade?: RegrasArcade; // claude---(arcade-choque) ausente = sem regras
+  readonly ganchos?: Ganchos; // claude---(a2-ganchos) as regras de jogo (ponta, parBeys); ausente = física pura
   readonly posRodada?: PosRodada | null; // claude---(pos-rodada) com a mesa, o par da madeira fora do estádio
-  /** claude---(controles-manuais) a janela dos golpes (o atrito da ponta) e o tick dela; ausente = sem golpes */
-  readonly estadoArcade?: { readonly golpes: EstadoGolpes; readonly choqueFeito?: readonly number[] }; // claude---(teto-primeiro-choque) choqueFeito
-  readonly tick?: number;
 }
 
 export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: number, emitir = false): ContatosDoPasso {
@@ -80,7 +75,7 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
     const k = contatoDaPonta(c, m.chao);
     const ponta = k && mesa && naMesa(mesa, k.ponto.x, k.ponto.z) ? naMadeira(k, mesa.contato[materialDaPonta(c)]) : k;
     if (ponta) {
-      indicePonta.set(c, contatos.push(tracionarPonta(ponta, m.arcade ?? SEM_ARCADE, m.estadoArcade?.golpes.usou ? fatoresDe(m.estadoArcade.golpes, m.corpos.indexOf(c), m.tick ?? 0).atrito : 1)) - 1); // claude---(arcade-feel) sem regra, o mesmo claude---(controles-manuais) o atrito do golpe
+      indicePonta.set(c, contatos.push(m.ganchos?.ponta ? m.ganchos.ponta(ponta, m.corpos.indexOf(c)) : ponta) - 1); // claude---(a2-ganchos) a tração da ponta (arcade) é um gancho
       if (emitir) rotulos[contatos.length - 1] = { par: 'ponta-chao', materiais: [materialDaPonta(c), 'plastico'] };
     }
     let rodas: ContatoRoda[];
@@ -124,9 +119,7 @@ export function coletarContatos(m: CenaDoPasso, ativos: readonly Corpo[], dt: nu
         if (emitir) rotulos[contatos.length - 1] = { par: 'bey-bey', materiais: p.materiais };
       }
       marcarParMacio(contatos, inicio); // claude---(f2b-ligar)
-      const g = m.estadoArcade?.golpes; // claude---(golpes-patch) a estocada da Investida passa do teto (o maior dos dois lados)
-      const tetoGolpe = g?.usou ? Math.max(fatoresDe(g, i, m.tick ?? 0).teto, fatoresDe(g, j, m.tick ?? 0).teto) : 1;
-      limitarChoque(contatos, inicio, m.arcade ?? SEM_ARCADE, dt, tetoGolpe, m.estadoArcade?.choqueFeito?.includes(i * n + j)); // claude---(arcade-choque) sem regras, não faz nada claude---(teto-primeiro-choque) o par já teve o 1º choque
+      m.ganchos?.parBeys?.(contatos, inicio, i, j, n); // claude---(a2-ganchos) o teto de força do par (arcade) é um gancho
       const par = { chave: i * n + j, i, j, inicio, fim: contatos.length, materiais: pontos.map((p) => p.materiais) };
       pares.push(par);
       grupos.push(par);

@@ -9,7 +9,7 @@
 //   A perda física da batida (giroPancada) deixa de depender de ATK/DEF nos dois modelos (arcade-contatos.ts): é a dupla contagem de hoje.
 // SPD (0,6–1,6, content/atributos-status.ts) age por `marchar`: v̇ = λ·(SPD − 1)·v na horizontal, com v ≤ V_TETO ao acelerar.
 import { v } from '../core/vec3.ts';
-import type { Corpo } from './corpo.ts';
+import type { Corpo } from '../sim/corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
 
 /** 1/s: a taxa de crescimento da velocidade horizontal por unidade de (SPD − 1); com SPD 1,6 a velocidade sobe 30% por segundo */

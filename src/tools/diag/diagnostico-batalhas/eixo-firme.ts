@@ -5,8 +5,8 @@
 import { carregarDadosNode } from '../../node/carregar-dados.ts';
 import { criarContexto, novaRodada, avancar } from '../../visao/batalha.ts';
 import { DT } from '../../../sim/mundo.ts';
-import { SEM_ARCADE } from '../../../sim/arcade.ts';
-import type { RegrasArcade } from '../../../sim/arcade.ts';
+import { SEM_ARCADE } from '../../../regras/arcade.ts';
+import type { RegrasArcade } from '../../../regras/arcade.ts';
 import { eixo } from '../../../sim/corpo.ts';
 import type { Corpo } from '../../../sim/corpo.ts';
 import { dot } from '../../../core/vec3.ts';

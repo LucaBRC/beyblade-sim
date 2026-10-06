@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { montarMundoDoReplay, rodarReplay, primeiraDivergencia, type Replay } from '../../src/tools/replay.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
-import { perdaPassiva } from '../../src/sim/arcade.ts';
+import { perdaPassiva } from '../../src/regras/arcade.ts';
 
 const dados = await carregarDadosNode();
 const ler = (nome: string): Replay => JSON.parse(readFileSync(fileURLToPath(new URL(`../replays/${nome}.json`, import.meta.url)), 'utf8')) as Replay;

@@ -9,8 +9,8 @@
 // - Só quem está ativo e dentro (`fora`: quem já saiu na pós-rodada não é puxado de volta). Sem arena ou sem `imaCentro`, nada.
 // Sem trigonometria (regra 7): só + − × ÷ e sqrt. Sem estado entre ticks, então nada entra no hash além dos números (arcade.ts).
 import { v } from '../core/vec3.ts';
-import type { Corpo } from './corpo.ts';
-import type { Arena } from './arena.ts';
+import type { Corpo } from '../sim/corpo.ts';
+import type { Arena } from '../sim/arena.ts';
 import type { RegrasArcade } from './arcade.ts';
 
 /** m/s²: a aceleração que o ímã dá a um corpo em (x, z) com a velocidade horizontal (vx, vz); 0 se não há ímã, arena ou força. */

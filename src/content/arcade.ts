@@ -18,7 +18,7 @@ export interface Arcade {
     readonly forcaJogador?: Faixa; // claude---(lancamento-forca)
   };
   // claude---(arcade-choque) só a batalha aplica (compilar-arcade.ts); ausente = a física pura
-  /** choque bey × bey: força normal máxima do par, N (src/sim/arcade.ts) */
+  /** choque bey × bey: força normal máxima do par, N (src/regras/arcade.ts) */
   readonly choque?: { readonly forca: Faixa; readonly soPrimeiro?: Faixa }; // claude---(teto-primeiro-choque) soPrimeiro;
   /** giro: multiplicador do arrasto do ar de cada bey, adimensional (1 = a física; menor = o giro dura mais) */
   readonly giro?: {
@@ -31,7 +31,7 @@ export interface Arcade {
     readonly teto?: Faixa; // claude---(teto-devolucao)
     readonly parede?: Faixa; // claude---(perda-de-giro)
   };
-  /** claude---(arcade-feel) estabilidade: taxa com que o L vai para a vertical no giro alto, 1/s (src/sim/arcade-estabilidade.ts) */
+  /** claude---(arcade-feel) estabilidade: taxa com que o L vai para a vertical no giro alto, 1/s (src/regras/arcade-estabilidade.ts) */
   readonly estabilidade?: { readonly firmeza: Faixa; readonly amortecimento?: Faixa; readonly folga?: Faixa }; // claude---(firmeza-eixo) amortecimento
   /** claude---(arcade-feel) ponta: multiplicador do atrito de translação da ponta no chão, adimensional */
   readonly ponta?: { readonly tracao: Faixa };

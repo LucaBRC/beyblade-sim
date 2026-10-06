@@ -7,7 +7,7 @@ para o catálogo (`docs/parametros.md`).
 
 ## Fronteira
 
-- Importa: `core`, `zod` e, do `sim`, só os contratos `bey-spec.ts`, `materiais.ts`, `arena.ts` e `arcade.ts` (tipos de atributos e regras arcade; `compilar-arcade.ts` também usa `perdaPassiva` e `SEM_ARCADE`). <!-- claude---(fronteiras-docs) --> Quem decide é `tests/arquitetura/fronteiras.ts`.
+- Importa: `core`, `zod` e, do `sim`, só os contratos `bey-spec.ts`, `materiais.ts`, `arena.ts` e, de `src/regras/`, o contrato `arcade.ts` (tipos de atributos e regras arcade; `compilar-arcade.ts` também usa `perdaPassiva` e `SEM_ARCADE`). <!-- claude---(fronteiras-docs) --> Quem decide é `tests/arquitetura/fronteiras.ts`.
 - `data/` só importa daqui `autoria.ts` e `formatos-gerados.ts`. O `pipeline/` só importa `formatos-gerados.ts`.
 - Nunca toca em disco: no Node os módulos de `data/` chegam por `src/tools/node/carregar-dados.ts`; no navegador, por
   `dados-navegador.ts` (`import.meta.glob`). Os dois chamam `validarModulos` (`carregar.ts`).

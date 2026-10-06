@@ -6,7 +6,7 @@
 import { EROSAO_CELULAS, erodir, folgaMinima } from '../core/assento.ts';
 import { fundoDaBorda } from '../core/pilha-do-bey.ts';
 import type { BeySpec } from '../sim/bey-spec.ts';
-import type { AtributosArcade } from '../sim/arcade.ts';
+import type { AtributosArcade } from '../regras/arcade.ts';
 import { fonte, num } from './autoria.ts';
 import type { Faixa, Valor } from './autoria.ts';
 import { atributosEfetivos } from './atributos-rodada.ts';

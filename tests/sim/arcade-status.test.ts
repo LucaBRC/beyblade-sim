@@ -6,10 +6,11 @@ import { arcadeDaRodada } from '../../src/content/atributos-rodada.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { compilarParamsAtributos, brutos } from '../../src/content/atributos-arcade.ts';
 import { bracoDeContato, spdDoBey } from '../../src/content/atributos-status.ts';
-import { numerosArcade, regrasArcade, perdaPassiva } from '../../src/sim/arcade.ts';
-import { coiceStatus, marchar, razaoDano, V_TETO } from '../../src/sim/arcade-status.ts';
+import { numerosArcade, regrasArcade, perdaPassiva } from '../../src/regras/arcade.ts';
+import { coiceStatus, marchar, razaoDano, V_TETO } from '../../src/regras/arcade-status.ts';
 import { criarChaoPlano } from '../../src/sim/chao.ts';
-import { criarMundo, enfileirar, hashMundo, passo, DT } from '../../src/sim/mundo.ts';
+import { enfileirar, hashMundo, passo, DT } from '../../src/sim/mundo.ts';
+import { criarMundoDeJogo } from '../../src/regras/mundo.ts'; // claude---(a2-ganchos)
 import { choqueControlado } from './arcade-dano-cena.ts';
 import { rodarReplay, type Replay } from '../../src/tools/replay.ts';
 
@@ -106,7 +107,7 @@ describe('status: SPD pela ponta e a marcha', () => {
   });
   const andando = (spd: number | undefined, vx: number) => {
     const spec = compilarBey(P, dados);
-    const m = criarMundo({ chao: criarChaoPlano(), beys: [spec], semente: 1, arcade: { statusModelo: 1, corpos: [{ atk: 1, def: 1, sta: 1, ...(spd ? { spd } : {}) }] } });
+    const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [spec], semente: 1, arcade: { statusModelo: 1, corpos: [{ atk: 1, def: 1, sta: 1, ...(spd ? { spd } : {}) }] } });
     enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0, direcao: 0, velocidade: vx, omega: 500, alturaQueda: 0.05, fase: 0 } });
     passo(m);
     return Math.hypot(m.corpos[0]!.v.x, m.corpos[0]!.v.z);
@@ -117,12 +118,12 @@ describe('status: SPD pela ponta e a marcha', () => {
     expect(andando(0.6, 0.5)).toBeLessThan(neutro);
     expect(andando(1, 0.5)).toBe(neutro);
     expect(andando(1.6, 0.5) / neutro).toBeCloseTo(1 + 0.5 * 0.6 * DT, 6);
-    const m = criarMundo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 1 });
+    const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 1 });
     expect(() => marchar(m.corpos, regrasArcade(), new Map(), DT)).not.toThrow();
     expect(V_TETO).toBe(1.5);
   });
   it('marchar direto (revisão, ternários): a trava em V_TETO é exata, acima dela não mexe, o freio para em zero', () => { // claude---(arcade-status)
-    const m = criarMundo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 1 });
+    const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 1 });
     enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0, direcao: 0, velocidade: 0, omega: 500, alturaQueda: 0.05, fase: 0 } });
     passo(m);
     const c = m.corpos[0]!, r = (spd: number) => regrasArcade({ statusModelo: 1, corpos: [{ atk: 1, def: 1, sta: 1, spd }] });
@@ -133,7 +134,7 @@ describe('status: SPD pela ponta e a marcha', () => {
     expect(vh(0.5, 0.6, 10).y).toBe(-0.1); // a vertical não muda
   });
   it('o hash do mundo com o modelo é determinístico', () => {
-    const rodar = () => { const m = criarMundo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 3, arcade: { statusModelo: 2, corpos: [{ atk: 1, def: 1, sta: 1, spd: 1.4, pas: 1 }] } }); enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0.1, direcao: 0, velocidade: 0.5, omega: 500, alturaQueda: 0.05, fase: 0 } }); for (let i = 0; i < 200; i++) passo(m); return hashMundo(m); };
+    const rodar = () => { const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 3, arcade: { statusModelo: 2, corpos: [{ atk: 1, def: 1, sta: 1, spd: 1.4, pas: 1 }] } }); enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0.1, direcao: 0, velocidade: 0.5, omega: 500, alturaQueda: 0.05, fase: 0 } }); for (let i = 0; i < 200; i++) passo(m); return hashMundo(m); };
     expect(rodar()).toBe(rodar());
   });
 });

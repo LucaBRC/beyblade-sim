@@ -10,7 +10,8 @@ import { avancar, criarContexto, novaRodada } from '../../visao/batalha.ts';
 import type { Contexto } from '../../visao/batalha.ts';
 import { lancamento, perturbar } from '../../bancada/lancamentos.ts';
 import { criarPrng } from '../../../core/prng.ts';
-import { criarMundo, enfileirar, passo, DT, GRAVIDADE } from '../../../sim/mundo.ts';
+import { enfileirar, passo, DT, GRAVIDADE } from '../../../sim/mundo.ts';
+import { criarMundoDeJogo } from '../../../regras/mundo.ts'; // claude---(a2-ganchos)
 import { energiaCinetica } from '../../../sim/corpo.ts';
 import type { Corpo } from '../../../sim/corpo.ts';
 import type { Mundo } from '../../../sim/mundo.ts';
@@ -66,7 +67,7 @@ export function correrDuelo(s: Cenario): Medida {
 export function correrSolo(s: Cenario): Medida {
   const ctx = contextoDe(s);
   const spec = compilarBey(s.a, s.dados);
-  const mundo: Mundo = criarMundo({ chao: ctx.chao, beys: [spec], semente: s.semente, materiais: ctx.materiais, arena: ctx.arena });
+  const mundo: Mundo = criarMundoDeJogo({ chao: ctx.chao, beys: [spec], semente: s.semente, materiais: ctx.materiais, arena: ctx.arena });
   enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: 0, params: perturbar(lancamento(spec, 0, 'normal', ctx.omegaLancador), criarPrng(s.semente)) });
   const c = mundo.corpos[0]!;
   trocarRaio(c, s.raio);

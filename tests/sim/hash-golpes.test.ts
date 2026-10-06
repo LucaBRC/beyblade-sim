@@ -1,6 +1,6 @@
 // claude---(hash-golpes) os 7 campos da janela de golpe que antes ficavam fora do hash (revisão total, D2)
 import { describe, expect, it } from 'vitest';
-import { iniciarGolpe, novoEstadoGolpes, numerosGolpes } from '../../src/sim/arcade-golpes.ts';
+import { iniciarGolpe, novoEstadoGolpes, numerosGolpes } from '../../src/regras/arcade-golpes.ts';
 import type { ComandoGolpe } from '../../src/sim/comandos.ts';
 
 const base: ComandoGolpe = { tick: 50, tipo: 'golpe', corpo: 0, golpe: 'bloqueio', duracao: 100, ataque: 1, defesa: 1, coice: 1, atrito: 1, giroPonta: 1, devolve: 0, perfeitoTicks: 0, perfeitoMult: 1, ateContato: false };

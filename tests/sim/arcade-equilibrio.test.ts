@@ -4,10 +4,11 @@ import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarArcade, comArcade } from '../../src/content/compilar-arcade.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { compilarMateriais } from '../../src/content/compilar-materiais.ts';
-import { numerosArcade, regrasArcade, type RegrasArcade } from '../../src/sim/arcade.ts';
-import { fatorEquilibrio } from '../../src/sim/arcade-equilibrio.ts';
+import { numerosArcade, regrasArcade, type RegrasArcade } from '../../src/regras/arcade.ts';
+import { fatorEquilibrio } from '../../src/regras/arcade-equilibrio.ts';
 import { criarChaoPlano } from '../../src/sim/chao.ts';
-import { criarMundo, enfileirar, passo, hashMundo } from '../../src/sim/mundo.ts';
+import { enfileirar, passo, hashMundo } from '../../src/sim/mundo.ts';
+import { criarMundoDeJogo } from '../../src/regras/mundo.ts'; // claude---(a2-ganchos)
 import { giro } from '../../src/sim/corpo.ts';
 
 const dados = await carregarDadosNode();
@@ -17,7 +18,7 @@ const comEq = (recuo: number, inclinacao: number, elastico = 0, teto = 0.1) => c
 /** o choque do atacante (corpo 0, a 1 m/s) no alvo parado, em chão plano; devolve |Δv| e a fração horizontal do L de cada um ao fim do 1º contato */
 function choque(arcade: ReturnType<typeof compilarArcade>, atacante: string, alvo: string) {
   const specs = [atacante, alvo].map((id, i) => comArcade(compilarBey(id, dados), arcade, i));
-  const m = criarMundo({ chao: criarChaoPlano(), beys: specs, semente: 1, materiais: compilarMateriais(dados), arcade: arcade.regras as Partial<RegrasArcade> });
+  const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: specs, semente: 1, materiais: compilarMateriais(dados), arcade: arcade.regras as Partial<RegrasArcade> });
   const base = { z: 0, inclinacao: 0, omega: 500, alturaQueda: 0, fase: 0 };
   enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { ...base, x: -0.04, direcao: 0, velocidade: 1 } });
   enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 1, params: { ...base, x: 0.025, direcao: 0, velocidade: 0 } });
@@ -74,7 +75,7 @@ describe('equilibrio de massa: no choque', () => {
   it('o elástico: quem passa do teto de giro perde giro; dentro do teto, nada; sem a regra, nada', () => {
     const roda = (arc: ReturnType<typeof compilarArcade>, w: [number, number]) => {
       const specs = [PESADO, LEVE].map((id, i) => comArcade(compilarBey(id, dados), arc, i));
-      const m = criarMundo({ chao: criarChaoPlano(), beys: specs, semente: 1, materiais: compilarMateriais(dados), arcade: arc.regras as Partial<RegrasArcade> });
+      const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: specs, semente: 1, materiais: compilarMateriais(dados), arcade: arc.regras as Partial<RegrasArcade> });
       w.forEach((omega, i) => enfileirar(m, { tick: 0, tipo: 'lancar', corpo: i, params: { z: 0, inclinacao: 0, omega, alturaQueda: 0, fase: 0, x: i ? 0.1 : -0.1, direcao: 0, velocidade: 0 } }));
       for (let t = 0; t < 200; t++) passo(m);
       return m.corpos.map((c) => Math.abs(giro(c)));

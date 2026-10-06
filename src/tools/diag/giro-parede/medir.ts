@@ -5,7 +5,7 @@
 import { carregarDadosNode } from '../../node/carregar-dados.ts';
 import { carimbar, rotulo } from '../../carimbo/carimbo.ts';
 import { compilarArcade } from '../../../content/compilar-arcade.ts';
-import { regrasArcade } from '../../../sim/arcade.ts';
+import { regrasArcade } from '../../../regras/arcade.ts';
 import { DT } from '../../../sim/mundo.ts';
 import { avancar, criarContexto, novaRodada } from '../../visao/batalha.ts';
 import { CONFRONTOS, REFERENCIA, TETO_S } from '../fins/tipos.ts';

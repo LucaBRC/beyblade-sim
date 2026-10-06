@@ -10,8 +10,8 @@
 // uma parábola: c0 + c1·λ + c2·λ², c2 ≥ 0. Acha-se o maior λ ∈ [0, 1] com E(λ) ≤ E_antes (só + − × ÷ e sqrt).
 import { add, dot, scale } from '../core/vec3.ts';
 import type { Vec3 } from '../core/vec3.ts';
-import type { Corpo } from './corpo.ts';
-import { inversaInercia } from './corpo.ts';
+import type { Corpo } from '../sim/corpo.ts';
+import { inversaInercia } from '../sim/corpo.ts';
 
 /** J: ½ m v² + ½ L·I⁻¹L com o L dado (translação do corpo + rotação) */
 export const energiaCom = (c: Corpo, L: Vec3): number => 0.5 * c.spec.massa * dot(c.v, c.v) + 0.5 * dot(L, inversaInercia(c, L));

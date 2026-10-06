@@ -1,9 +1,10 @@
 // claude---(arcade-feel)
 import { describe, it, expect } from 'vitest';
 import { criarChaoPlano } from '../../src/sim/chao.ts';
-import { criarMundo, enfileirar, passo, hashMundo, inclinacao } from '../../src/sim/mundo.ts';
-import { regrasArcade, type RegrasArcade } from '../../src/sim/arcade.ts';
-import { firmar, OMEGA_REF, senLimite } from '../../src/sim/arcade-estabilidade.ts'; // claude---(firmeza-cone)
+import { enfileirar, passo, hashMundo, inclinacao } from '../../src/sim/mundo.ts';
+import { criarMundoDeJogo } from '../../src/regras/mundo.ts'; // claude---(a2-ganchos)
+import { regrasArcade, type RegrasArcade } from '../../src/regras/arcade.ts';
+import { firmar, OMEGA_REF, senLimite } from '../../src/regras/arcade-estabilidade.ts'; // claude---(firmeza-cone)
 import { criarCorpo, inercia } from '../../src/sim/corpo.ts';
 import type { Corpo } from '../../src/sim/corpo.ts';
 import { fromAxisAngle, rotate } from '../../src/core/quat.ts';
@@ -33,7 +34,7 @@ describe('firmeza: contrato e hash', () => {
   });
 
   it('o hash: com firmeza é outro; sem, o da física pura', () => {
-    const mundo = (arcade?: Partial<RegrasArcade>) => criarMundo({ chao: criarChaoPlano(), beys: [specTeste()], semente: 1, ...(arcade ? { arcade } : {}) });
+    const mundo = (arcade?: Partial<RegrasArcade>) => criarMundoDeJogo({ chao: criarChaoPlano(), beys: [specTeste()], semente: 1, ...(arcade ? { arcade } : {}) });
     expect(hashMundo(mundo({ firmeza: 2 }))).not.toBe(hashMundo(mundo()));
     expect(hashMundo(mundo({ firmeza: null }))).toBe(hashMundo(mundo()));
   });
@@ -86,7 +87,7 @@ describe('firmeza no BB-10', () => {
     for (const id of ['storm-pegasus-105rf', 'meteo-l-drago-lw105lf']) {
       const spec = banc.spec(id);
       const solo = (arcade?: Partial<RegrasArcade>) => {
-        const m = criarMundo({ chao: banc.chao, beys: [spec], semente: 1, materiais: banc.materiais, arena: banc.arena, ...(arcade ? { arcade } : {}) });
+        const m = criarMundoDeJogo({ chao: banc.chao, beys: [spec], semente: 1, materiais: banc.materiais, arena: banc.arena, ...(arcade ? { arcade } : {}) });
         // claude---(cenarios-explicitos) lançamento explícito (estilo inclinado, 25°, sem a perturbação da semente): o cenário
         // "bey que cambaleia" não pode depender de onde a semente cai. Com a perturbação da semente 1, a calibração das pontas
         // (ar 1) deixava o L-Drago a 3,0° aos 1 s e a pré-condição de > 4° caía; aqui a física fica em 16–19° nas duas bases
@@ -103,7 +104,7 @@ describe('firmeza no BB-10', () => {
   it('sem firmeza, o passo é o da física pura bit a bit', () => {
     const spec = banc.spec('rock-leone-145wb');
     const hash = (arcade?: Partial<RegrasArcade>) => {
-      const m = criarMundo({ chao: banc.chao, beys: [spec], semente: 1, materiais: banc.materiais, arena: banc.arena, ...(arcade ? { arcade } : {}) });
+      const m = criarMundoDeJogo({ chao: banc.chao, beys: [spec], semente: 1, materiais: banc.materiais, arena: banc.arena, ...(arcade ? { arcade } : {}) });
       enfileirar(m, comandosDeLancamento(banc, [spec, spec], 1)[0]!);
       while (m.tick < 600) passo(m);
       return hashMundo(m);

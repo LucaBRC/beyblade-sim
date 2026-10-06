@@ -6,7 +6,8 @@ import { writeFileSync } from 'node:fs';
 import { compilarBey } from '../../../content/compilar-bey.ts';
 import { bracoDeContato } from '../../../content/atributos-status.ts';
 import { criarPrng } from '../../../core/prng.ts';
-import { criarMundo, enfileirar, passo, DT } from '../../../sim/mundo.ts';
+import { enfileirar, passo, DT } from '../../../sim/mundo.ts';
+import { criarMundoDeJogo } from '../../../regras/mundo.ts'; // claude---(a2-ganchos)
 import { carregarDadosNode } from '../../node/carregar-dados.ts';
 import { lancamento, perturbar } from '../../bancada/lancamentos.ts';
 import { criarContexto, novaRodada } from '../../visao/batalha.ts';
@@ -17,7 +18,7 @@ for (const id of ids) {
   let soma = 0, n = 0;
   for (const semente of [7919, 15838]) {
     const r = novaRodada(ctx, id, 'storm-pegasus-105rf', semente), spec = r.specs[0]; // o lado 0 com as regras do arcade, como a batalha
-    const m = criarMundo({ chao: ctx.chao, beys: [spec], semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: 1000 }, arcade: r.mundo.arcade });
+    const m = criarMundoDeJogo({ chao: ctx.chao, beys: [spec], semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: 1000 }, arcade: r.mundo.arcade });
     enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: perturbar(lancamento(spec, 0, 'normal', ctx.omegaLancador), criarPrng(semente)) });
     while (m.tick < 6 / DT) {
       passo(m);

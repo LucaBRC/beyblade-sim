@@ -1,7 +1,7 @@
 // claude---(firmeza-eixo) o amortecimento do arcade: o eixo vai para a direção do L, o L fica, a energia só cai
 import { describe, it, expect } from 'vitest';
-import { numerosArcade, regrasArcade } from '../../src/sim/arcade.ts';
-import { alinhar } from '../../src/sim/arcade-estabilidade.ts';
+import { numerosArcade, regrasArcade } from '../../src/regras/arcade.ts';
+import { alinhar } from '../../src/regras/arcade-estabilidade.ts';
 import { criarCorpo, eixo, energiaCinetica, giro } from '../../src/sim/corpo.ts';
 import type { Corpo } from '../../src/sim/corpo.ts';
 import { fromAxisAngle } from '../../src/core/quat.ts';

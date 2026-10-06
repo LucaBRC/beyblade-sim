@@ -10,9 +10,10 @@ import type { Variante } from '../variante.ts';
 import type { Bancada } from '../../bancada/duelo.ts';
 import { lancamento, perturbar } from '../../bancada/lancamentos.ts';
 import { criarPrng } from '../../../core/prng.ts';
-import { criarMundo, enfileirar, passo, DT } from '../../../sim/mundo.ts';
+import { enfileirar, passo, DT } from '../../../sim/mundo.ts';
+import { criarMundoDeJogo } from '../../../regras/mundo.ts'; // claude---(a2-ganchos)
 import type { BeySpec } from '../../../sim/bey-spec.ts';
-import type { RegrasArcade } from '../../../sim/arcade.ts';
+import type { RegrasArcade } from '../../../regras/arcade.ts';
 import { carimbar, rotulo } from '../../carimbo/carimbo.ts';
 
 const args = process.argv.slice(2);
@@ -51,7 +52,7 @@ for (const c of casos) {
   const banc = bancs[c.v], spec = c.mexe ? c.mexe(banc.spec(bey)) : banc.spec(bey);
   const linhas = Array.from({ length: nSem }, (_, i) => {
     const s = i + 1;
-    const m = criarMundo({ chao: banc.chao, beys: [spec], semente: s, materiais: banc.materiais, arena: banc.arena, ...(c.arcade ? { arcade: c.arcade } : {}) });
+    const m = criarMundoDeJogo({ chao: banc.chao, beys: [spec], semente: s, materiais: banc.materiais, arena: banc.arena, ...(c.arcade ? { arcade: c.arcade } : {}) });
     enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: perturbar(lancamento(spec, 0, 'normal', banc.omegaLancador), criarPrng(s)) });
     const r05: number[] = [], r110: number[] = [], r610: number[] = [];
     let fim = 'girando';

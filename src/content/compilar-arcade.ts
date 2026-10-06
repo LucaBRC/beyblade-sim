@@ -1,13 +1,13 @@
 // claude---(arcade-choque)
 // As regras arcade que só a batalha aplica (data/arcade.ts → SI). A bancada, a calibração, a fidelidade e os replays
 // não chamam isto: rodam a física pura (decisão de 03-10-2026; senão a calibração reajustaria o ar e desfaria o botão).
-// O sim valida as regras no criarMundo (src/sim/arcade.ts); aqui só os números.
+// O sim valida as regras no criarMundo (src/regras/arcade.ts); aqui só os números.
 import { resolver } from './carregar.ts';
 import { sen } from '../core/trig/index.ts';
 import type { Dados } from './carregar.ts';
 import type { BeySpec } from '../sim/bey-spec.ts';
 import { compilarForca, type ForcaDoLancamento } from './compilar-lancador.ts'; // claude---(lancamento-forca)
-import { perdaPassiva, SEM_ARCADE, type ImaCentro, type RegrasArcade } from '../sim/arcade.ts'; // claude---(arcade-regras) perdaPassiva, SEM_ARCADE
+import { perdaPassiva, SEM_ARCADE, type ImaCentro, type RegrasArcade } from '../regras/arcade.ts'; // claude---(arcade-regras) perdaPassiva, SEM_ARCADE
 export { ds3Ligado } from './ds3-ligado.ts'; // claude---(leva-efeitos-sons) os toggles dos efeitos e dos sons do 3DS (o catálogo os resolve por aqui)
 export { oficinaLigada } from './oficina-ligada.ts'; // claude---(oficina-tela) o toggle da Oficina mora em data/arcade.ts (o catálogo o resolve por aqui); a rodada não o lê
 export { partidaLigada, serieLigada, relogioDaPartida } from './partida-ligada.ts'; // claude---(batalha-serie-relogio) os toggles da série e do relógio (data/arcade.ts, grupo partida); a rodada não os lê
@@ -133,7 +133,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
 }
 
 /** O bey com o ar da camada arcade (o mesmo objeto se a escala é 1). claude---(arcade-regras) `corpo`: o índice no mundo, para
- * a perda passiva do modo Arcade (1/(hp·STA), perdaPassiva em sim/arcade.ts); sem hp nem atributos ela é 1 e o ar é o de antes. */
+ * a perda passiva do modo Arcade (1/(hp·STA), perdaPassiva em regras/arcade.ts); sem hp nem atributos ela é 1 e o ar é o de antes. */
 export const comArcade = (spec: BeySpec, a: ArcadeDaBatalha, corpo = 0): BeySpec => {
   const escala = a.escalaAr * perdaPassiva(a.regras, corpo);
   return escala === 1 ? spec : { ...spec, ar: { ...spec.ar, c: spec.ar.c * escala } };

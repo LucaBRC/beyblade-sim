@@ -59,7 +59,7 @@ export function compilarArena(id: string, dados: Dados, opcoes: { readonly crist
   return { raioFora: parede.externo + margem, saidas, contato, ...cristaSegura(id, dados, opcoes.cristaSegura === true) }; // claude---(calibrar-pontas) claude---(hash-mesa-fila)
 }
 
-// claude---(calibrar-pontas) a crista que segura (src/sim/crista-segura.ts): as chaves resolvem sempre (o catálogo vê o uso);
+// claude---(calibrar-pontas) a crista que segura (src/regras/crista-segura.ts): as chaves resolvem sempre (o catálogo vê o uso);
 // o campo só entra com o toggle ligado e num estádio com crista. Faixa que freia = a subida de dentro da crista
 function cristaSegura(id: string, dados: Dados, pedida: boolean): { cristaSegura?: CristaSegura } {
   const f = dados.fisica, c = dados.estadios.get(id)!.crista;

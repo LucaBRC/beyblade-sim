@@ -1,10 +1,11 @@
 // claude---(arcade-choque)
 import { describe, it, expect } from 'vitest';
 import { criarChaoPlano } from '../../src/sim/chao.ts';
-import { criarMundo, enfileirar, passo, hashMundo } from '../../src/sim/mundo.ts';
+import { enfileirar, passo, hashMundo } from '../../src/sim/mundo.ts';
+import { criarMundoDeJogo } from '../../src/regras/mundo.ts'; // claude---(a2-ganchos)
 import type { Mundo } from '../../src/sim/mundo.ts';
-import { regrasArcade, SEM_ARCADE, type RegrasArcade } from '../../src/sim/arcade.ts';
-import { limitarChoque } from '../../src/sim/arcade-contatos.ts';
+import { regrasArcade, SEM_ARCADE, type RegrasArcade } from '../../src/regras/arcade.ts';
+import { limitarChoque } from '../../src/regras/arcade-contatos.ts';
 import { eixo, giro } from '../../src/sim/corpo.ts';
 import type { ContatoImpulso } from '../../src/sim/impulsos.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
@@ -18,7 +19,7 @@ const dados = await carregarDadosNode();
 const banc = criarBancada(dados);
 const PAR = [banc.spec('storm-pegasus-105rf'), banc.spec('rock-leone-145wb')] as const;
 const duelo = (arcade?: Partial<RegrasArcade>): Mundo => {
-  const m = criarMundo({ chao: banc.chao, beys: PAR, semente: 1, materiais: banc.materiais, arena: banc.arena, ...(arcade ? { arcade } : {}) });
+  const m = criarMundoDeJogo({ chao: banc.chao, beys: PAR, semente: 1, materiais: banc.materiais, arena: banc.arena, ...(arcade ? { arcade } : {}) });
   for (const c of comandosDeLancamento(banc, PAR, 1)) enfileirar(m, c);
   return m;
 };
@@ -28,7 +29,7 @@ const duelo = (arcade?: Partial<RegrasArcade>): Mundo => {
 // contra o teto de 0,015 (F = 30 N), e com F = 20 N o Δv do 1º choque cai de 3,4 para 0,28 m/s
 const frontal = (lado: 0 | 1): LaunchParams => ({ ...lancamento(PAR[lado], lado, 'normal', banc.omegaLancador), x: lado === 0 ? 0.05 : -0.05, z: 0, direcao: lado === 0 ? Math.PI : 0, velocidade: 1 });
 const dueloFrontal = (arcade?: Partial<RegrasArcade>): Mundo => {
-  const m = criarMundo({ chao: banc.chao, beys: PAR, semente: 1, materiais: banc.materiais, arena: banc.arena, ...(arcade ? { arcade } : {}) });
+  const m = criarMundoDeJogo({ chao: banc.chao, beys: PAR, semente: 1, materiais: banc.materiais, arena: banc.arena, ...(arcade ? { arcade } : {}) });
   for (const lado of [0, 1] as const) enfileirar(m, { tick: 0, tipo: 'lancar', corpo: lado, params: frontal(lado) });
   return m;
 };
@@ -55,7 +56,7 @@ describe('regras arcade: contrato', () => {
   });
 
   it('o hash: sem regras é o de sempre; com qualquer regra, outro', () => {
-    const mundo = (arcade?: Partial<RegrasArcade>) => criarMundo({ chao: criarChaoPlano(), beys: [specTeste()], semente: 1, ...(arcade ? { arcade } : {}) });
+    const mundo = (arcade?: Partial<RegrasArcade>) => criarMundoDeJogo({ chao: criarChaoPlano(), beys: [specTeste()], semente: 1, ...(arcade ? { arcade } : {}) });
     expect(hashMundo(mundo({}))).toBe(hashMundo(mundo()));
     for (const r of [{ forcaChoque: 40 }, { giroPonta: 0.5 }, { giroPancada: 0.5 }]) expect(hashMundo(mundo(r))).not.toBe(hashMundo(mundo()));
   });
@@ -109,7 +110,7 @@ describe('giro', () => {
 
   it('ponta 0,5: sozinho, o bey gira mais depois de 2 s', () => {
     const solo = (arcade?: Partial<RegrasArcade>) => {
-      const m = criarMundo({ chao: banc.chao, beys: [PAR[0]], semente: 1, materiais: banc.materiais, arena: banc.arena, ...(arcade ? { arcade } : {}) });
+      const m = criarMundoDeJogo({ chao: banc.chao, beys: [PAR[0]], semente: 1, materiais: banc.materiais, arena: banc.arena, ...(arcade ? { arcade } : {}) });
       enfileirar(m, comandosDeLancamento(banc, PAR, 1)[0]!);
       while (m.tick < 4000) passo(m);
       return Math.abs(giro(m.corpos[0]!));

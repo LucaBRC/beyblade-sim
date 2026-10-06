@@ -3,8 +3,8 @@ import { describe, it, expect } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarArcade } from '../../src/content/compilar-arcade.ts';
 import { arcadeDaRodada } from '../../src/content/atributos-rodada.ts';
-import { numerosArcade, regrasArcade } from '../../src/sim/arcade.ts';
-import { fatorPressao, novoEstadoPressao, registrarChoque, esfriar } from '../../src/sim/arcade-pressao.ts';
+import { numerosArcade, regrasArcade } from '../../src/regras/arcade.ts';
+import { fatorPressao, novoEstadoPressao, registrarChoque, esfriar } from '../../src/regras/arcade-pressao.ts';
 import { choqueControlado } from './arcade-dano-cena.ts';
 
 const dados = await carregarDadosNode();

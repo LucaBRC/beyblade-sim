@@ -2,8 +2,8 @@
 import { describe, it, expect } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarArcade } from '../../src/content/compilar-arcade.ts';
-import { numerosArcade, regrasArcade } from '../../src/sim/arcade.ts';
-import { coiceStatus } from '../../src/sim/arcade-status.ts';
+import { numerosArcade, regrasArcade } from '../../src/regras/arcade.ts';
+import { coiceStatus } from '../../src/regras/arcade-status.ts';
 
 const dados = await carregarDadosNode();
 const com = (t: Record<string, number>) => compilarArcade({ ...dados, tuning: { ...dados.tuning, ...t } }).regras;
