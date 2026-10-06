@@ -1,7 +1,8 @@
 // claude---(fronteiras)
 // As fronteiras entre os blocos, como dado. Mudar uma regra = mudar esta tabela
 // (e o LEIA-ME.md da raiz), de propósito e num commit próprio.
-import ts from 'typescript';
+import { dependenciasDe, type Dependencia } from './fronteiras-ast.ts'; // claude---(fronteiras-docs)
+import { EXCECOES, type Excecao } from './fronteiras-excecoes.ts';
 
 export interface Regra {
   bloco: string;
@@ -27,7 +28,7 @@ export const REGRAS: Regra[] = [
     porque: 'roda no navegador: three sim, node: não; tweakpane (MIT) é o painel F1 de parâmetros; three.quarks (MIT) é o look "Partículas (quarks)" da tecla V' },
   // claude---(contratos-1b)
   { bloco: 'determinismo', pasta: 'src/tools/determinismo/', pode: ['src/'], pacotes: [],
-    porque: 'roda no navegador: sem node:; lê tests/replays/*.json por import.meta.glob (não é import)' },
+    porque: 'roda no navegador: sem node:; lê tests/replays/*.json por import.meta.glob (exceção listada em fronteiras-excecoes.ts)' },
   { bloco: 'game', pasta: 'src/game/', pode: ['src/core/', 'src/game/', 'src/sim/comandos.ts', 'src/sim/bey-spec.ts'], pacotes: [],
     porque: 'pontua os fatos do sim; não mexe na física nem lê dados direto' },
   { bloco: 'pipeline', pasta: 'pipeline/', pode: ['pipeline/', 'src/core/', 'src/content/formatos-gerados.ts'], pacotes: ['node:'],
@@ -69,12 +70,50 @@ function pacotePermitido(spec: string, pacotes: string[]): boolean {
   return pacotes.some((p) => (p.endsWith(':') ? spec.startsWith(p) : spec === p || spec.startsWith(p + '/')));
 }
 
-/** Imports e reexports reais do arquivo (o tokenizador do TS ignora strings e comentários). */
+/** Imports, reexports e import()/require() com caminho literal (o AST ignora strings e comentários). */
 export function importsDe(texto: string): string[] {
-  return ts.preProcessFile(texto, true, true).importedFiles.map((f) => f.fileName);
+  return dependenciasDe(texto)
+    .filter((d) => (d.forma === 'import' || d.forma === 'import-dinamico') && d.alvo !== null)
+    .map((d) => d.alvo as string);
 }
 
-export function violacoes(arquivos: Arquivo[]): string[] {
+/** Diretório estático de um glob (até o primeiro curinga); `/x` é relativo à raiz, como no Vite. */
+function alvoDoGlob(de: string, padrao: string): string | null {
+  const estatico = padrao.split(/[*?[{(!]/)[0] ?? '';
+  const dir = estatico.slice(0, estatico.lastIndexOf('/') + 1);
+  if (dir.startsWith('/')) return dir.slice(1);
+  return dir.startsWith('.') ? resolverRelativo(de, dir) : null;
+}
+
+const casa = (e: Excecao, arquivo: string, d: Dependencia): boolean =>
+  e.arquivo === arquivo && e.forma === d.forma && e.alvo === d.alvo;
+
+const VERBO: Record<Dependencia['forma'], string> = {
+  'import': 'importa', 'import-dinamico': 'importa (import/require dinâmico)',
+  'glob': 'lê por import.meta.glob', 'url': 'aponta com new URL', 'reference': 'referencia (/// <reference>)',
+};
+
+/** Checa uma dependência; devolve a mensagem de erro ou null. */
+function erroDe(a: Arquivo, regra: Regra, d: Dependencia, excecoes: Excecao[]): string | null {
+  if (excecoes.some((e) => casa(e, a.caminho, d))) return null;
+  const verbo = VERBO[d.forma];
+  if (d.alvo === null) {
+    return `${a.caminho} ${verbo} um caminho que não é literal: o verificador não resolve; use literal ou liste em tests/arquitetura/fronteiras-excecoes.ts com o motivo`;
+  }
+  const relativo = d.alvo.startsWith('.');
+  if (d.forma === 'glob' || relativo) {
+    const alvo = d.forma === 'glob' ? alvoDoGlob(a.caminho, d.alvo) : resolverRelativo(a.caminho, d.alvo);
+    if (alvo === null || !regra.pode.some((p) => alvo.startsWith(p) || (alvo + '/').startsWith(p))) {
+      return `${a.caminho} ${verbo} ${alvo ?? d.alvo}: ${regra.bloco} só pode importar ${regra.pode.join(', ')} (${regra.porque})`;
+    }
+    return null;
+  }
+  if (d.forma === 'url') return `${a.caminho} ${verbo} ${d.alvo}: só caminho relativo é resolvido (${regra.bloco})`;
+  return pacotePermitido(d.alvo, regra.pacotes) ? null
+    : `${a.caminho} ${verbo} o pacote '${d.alvo}': ${regra.bloco} só pode usar ${regra.pacotes.join(', ') || 'nenhum pacote'} (${regra.porque})`;
+}
+
+export function violacoes(arquivos: Arquivo[], excecoes: Excecao[] = EXCECOES): string[] {
   const erros: string[] = [];
   for (const a of arquivos) {
     const regra = regraDe(a.caminho);
@@ -86,16 +125,17 @@ export function violacoes(arquivos: Arquivo[]): string[] {
       const linhas = a.texto.split('\n').length;
       if (linhas > MAX_LINHAS) erros.push(`${a.caminho}: ${linhas} linhas (máximo ${MAX_LINHAS}); divida por responsabilidade`);
     }
-    for (const spec of importsDe(a.texto)) {
-      if (spec.startsWith('.')) {
-        const alvo = resolverRelativo(a.caminho, spec);
-        if (alvo === null || !regra.pode.some((p) => alvo.startsWith(p))) {
-          erros.push(`${a.caminho} importa ${alvo ?? spec}: ${regra.bloco} só pode importar ${regra.pode.join(', ')} (${regra.porque})`);
-        }
-      } else if (!pacotePermitido(spec, regra.pacotes)) {
-        erros.push(`${a.caminho} importa o pacote '${spec}': ${regra.bloco} só pode usar ${regra.pacotes.join(', ') || 'nenhum pacote'} (${regra.porque})`);
-      }
+    for (const d of dependenciasDe(a.texto)) {
+      const erro = erroDe(a, regra, d, excecoes);
+      if (erro) erros.push(erro);
     }
   }
   return erros;
+}
+
+/** Exceções que não casam com nenhuma dependência do código (sobra: tire da lista). */
+export function excecoesSemUso(arquivos: Arquivo[], excecoes: Excecao[] = EXCECOES): string[] {
+  return excecoes
+    .filter((e) => !arquivos.some((a) => a.caminho === e.arquivo && dependenciasDe(a.texto).some((d) => casa(e, a.caminho, d))))
+    .map((e) => `${e.arquivo} (${e.forma}, ${e.alvo ?? 'não literal'})`);
 }
