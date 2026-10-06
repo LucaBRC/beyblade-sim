@@ -54,6 +54,8 @@ export interface ContatoImpulso {
   readonly semQuique?: boolean;
   /** claude---(choque-geometrico) velocidade normal da folga pela geometria (m/s, < 0 fechando): no especulativo, alvo = profundidade/dt + (vn0 − vnGeo) */
   readonly vnGeo?: number;
+  /** claude---(correcao-chao) teto da correção de Baumgarte deste contato (m/s); sem ele, CORRECAO_MAXIMA */
+  readonly correcaoMaxima?: number;
   // claude---(contensou)
   /** ponta: raio do contato (m), pressão e teto do raio de giro (ponta solta). Liga o atrito de Contensou */
   readonly contensou?: { readonly raio: number; readonly pressao: Pressao; readonly tetoGiro: number };
