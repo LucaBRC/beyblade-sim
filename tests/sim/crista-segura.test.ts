@@ -108,7 +108,8 @@ describe('crista que segura (fisica.cristaSegura)', () => {
     const dados = await carregarDadosNode();
     expect(compilarArena('bb10', dados).cristaSegura).toBeUndefined();
     const ligada = { ...dados, tuning: { ...dados.tuning, 'fisica.cristaSegura': 1, 'fisica.cristaSeguraVelocidade': 0.6 } };
-    const c = compilarArena('bb10', ligada).cristaSegura!;
+    expect(compilarArena('bb10', ligada).cristaSegura).toBeUndefined(); // claude---(hash-mesa-fila) com o tuning ligado, sem pedir (bancada, calibração), nada
+    const c = compilarArena('bb10', ligada, { cristaSegura: true }).cristaSegura!;
     expect(c.raio).toBeCloseTo(0.125, 12);
     expect(c.largura).toBeCloseTo(dados.tuning['estadios.bb10.crista.flancoDentro']!, 12);
     expect(c.vPassa).toBe(0.6);

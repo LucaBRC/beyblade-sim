@@ -19,7 +19,8 @@ const AMOSTRAS_ANEL = 720;
  * do estádio sem raio fixo. `angulo` é o centro e `largura` a extensão, em rad; ângulo de +x para +z,
  * em [0, 2π). `raioFora` = face de fora da parede medida + a margem do dado (`margemFora`, com a escala).
  */
-export function compilarArena(id: string, dados: Dados): Arena {
+/** `opcoes.cristaSegura`: só a batalha pede (regra de jogo); bancada, calibração, fidelidade e replays compilam sem, mesmo com o tuning ligado. */ // claude---(hash-mesa-fila)
+export function compilarArena(id: string, dados: Dados, opcoes: { readonly cristaSegura?: boolean } = {}): Arena {
   const grade = compilarEstadio(id, dados);
   const estadio = dados.estadios.get(id)!; // compilarEstadio já garantiu
   const parede = medirParede(grade); // claude---(estadio-real)
@@ -55,17 +56,17 @@ export function compilarArena(id: string, dados: Dados): Arena {
   })) as Record<Material, ParContato>;
   // claude---(estadio-real) margem em mm reais, que cresce com a escala como o resto da grade
   const margem = resolver(estadio.margemFora, `estadios.${id}.margemFora`, dados.tuning) * estadio.escala.si;
-  return { raioFora: parede.externo + margem, saidas, contato, ...cristaSegura(id, dados) }; // claude---(calibrar-pontas)
+  return { raioFora: parede.externo + margem, saidas, contato, ...cristaSegura(id, dados, opcoes.cristaSegura === true) }; // claude---(calibrar-pontas) claude---(hash-mesa-fila)
 }
 
 // claude---(calibrar-pontas) a crista que segura (src/sim/crista-segura.ts): as chaves resolvem sempre (o catálogo vê o uso);
 // o campo só entra com o toggle ligado e num estádio com crista. Faixa que freia = a subida de dentro da crista
-function cristaSegura(id: string, dados: Dados): { cristaSegura?: CristaSegura } {
+function cristaSegura(id: string, dados: Dados, pedida: boolean): { cristaSegura?: CristaSegura } {
   const f = dados.fisica, c = dados.estadios.get(id)!.crista;
   if (!f?.cristaSegura || !f.cristaSeguraVelocidade) return {};
   const ligado = resolver(f.cristaSegura, 'fisica.cristaSegura', dados.tuning) > 0.5;
   const vPassa = resolver(f.cristaSeguraVelocidade, 'fisica.cristaSeguraVelocidade', dados.tuning);
-  if (!ligado || !c) return {};
+  if (!pedida || !ligado || !c) return {}; // claude---(hash-mesa-fila) as chaves resolvem sempre; o campo só entra pedido pela batalha
   const k = dados.estadios.get(id)!.escala.si;
   return { cristaSegura: { raio: c.raio.si * k, largura: resolver(c.flancoDentro, `estadios.${id}.crista.flancoDentro`, dados.tuning) * k, vPassa } };
 }

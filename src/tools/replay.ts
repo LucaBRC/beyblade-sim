@@ -53,6 +53,8 @@ export interface Replay {
   readonly tuning?: Readonly<Record<string, number>>;
   /** a mesa em volta do estádio (pós-rodada: `saiu` e o bey que continua ativo); ausente = sem mesa */
   readonly mesa?: Mesa;
+  /** claude---(hash-mesa-fila) a crista que segura (regra de jogo) estava ligada na batalha: o replay compila a Arena com ela; ausente = sem */
+  readonly cristaSegura?: true;
   /** a ConfigContato inteira do mundo; ausente = a do padrão */
   readonly contato?: ConfigContato;
   /** passo do mundo, s; ausente = DT (2 kHz) */
@@ -83,7 +85,7 @@ export function montarMundoDoReplay(
     semente: r.semente,
     // claude---(replay-1b) a física completa: pares de materiais e arena (saídas, raio de fora)
     materiais: compilarMateriais(base), // claude---(replay-tela)
-    arena: r.lab ? r.lab.arena : compilarArena(r.estadio, d), // claude---(soleira-ajuste)
+    arena: r.lab ? r.lab.arena : compilarArena(r.estadio, d, { cristaSegura: r.cristaSegura === true }), // claude---(soleira-ajuste) claude---(hash-mesa-fila)
     ...((contato ?? r.contato) ? { contato: (contato ?? r.contato)! } : {}), // claude---(manifold) claude---(replay-tela) o contato explícito ganha do gravado
     ...(r.dt !== undefined ? { dt: r.dt } : {}), ...(r.mesa ? { posRodada: { mesa: r.mesa } } : {}), // claude---(replay-tela)
     ...(r.arcade ? { arcade: r.arcade.regras } : {}), // claude---(arcade-regras) as regras entram no hashMundo (numerosArcade)

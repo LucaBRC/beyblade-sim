@@ -41,8 +41,8 @@ import { firmarEixos } from './arcade-estabilidade.ts'; // claude---(arcade-feel
 import { aplicarDano, atrair, fotografar, ganchosDeGiro, fecharPrimeiroChoque, imaDoCentro, novoEstadoArcade, numerosEstadoArcade, type EstadoArcade } from './arcade-jogo.ts'; // claude---(arcade-regras)
 import { prepararGolpes, validarGolpe } from './arcade-golpes.ts'; // claude---(controles-manuais)
 import { extraObservado, type ObservadorGiro } from './observador-giro.ts'; // claude---(diag-fins)
-import { segurarNaCrista } from './crista-segura.ts'; // claude---(calibrar-pontas)
-
+import { numerosCrista, segurarNaCrista } from './crista-segura.ts'; // claude---(calibrar-pontas) claude---(hash-mesa-fila)
+import { comandosDoTick, entrarNaFila } from './fila-comandos.ts'; // claude---(hash-mesa-fila)
 export const DT = 1 / 2000;
 export const GRAVIDADE = 9.81;
 /** abaixo disso (rad/s) o bey é dado como parado */
@@ -111,7 +111,7 @@ export function enfileirar(m: Mundo, c: Comando): void {
   if (!m.corpos[c.corpo]) throw new Error(`comando para o corpo ${c.corpo}, que não existe`);
   if (c.tipo === 'impulso') validarImpulso(c); // claude---(fatos-contato)
   if (c.tipo === 'golpe') validarGolpe(c, m.arcade); // claude---(controles-manuais)
-  m.fila.push(c);
+  entrarNaFila(m.fila, c); // claude---(hash-mesa-fila)
 }
 
 // claude---(sim-roda-chao) tombou = inclinado demais com o contorno no chão
@@ -121,7 +121,7 @@ export const INCLINACAO_TOMBO = (60 * Math.PI) / 180;
 /** Avança um tick e devolve os fatos dele. */
 export function passo(m: Mundo): Fato[] {
   const fatos: Fato[] = [];
-  for (const cmd of m.fila.filter((c) => c.tick === m.tick)) aplicarComando(m, cmd, fatos); // claude---(controles-manuais) comandos-passo.ts (impulso, golpe, lancar)
+  for (const cmd of comandosDoTick(m.fila, m.tick)) aplicarComando(m, cmd, fatos); // claude---(controles-manuais) comandos-passo.ts (impulso, golpe, lancar) claude---(hash-mesa-fila) índice por tick
   const ativos = m.corpos.filter((c) => c.ativo);
   for (const c of ativos) c.v = v(c.v.x, c.v.y - GRAVIDADE * m.dt, c.v.z);
   atrair(m.corpos, m.arcade, m.fora, m.dt); imaDoCentro(m.corpos, m.arcade, m.arena, m.fora, m.dt); segurarNaCrista(m.corpos, m.arena?.cristaSegura, m.fora, m.dt); // claude---(arcade-regras) sem atração, nada; claude---(ima-centro) sem ímã, nada; claude---(calibrar-pontas) sem a crista que segura, nada
@@ -185,7 +185,7 @@ export function hashMundo(m: Mundo): string {
   if (m.contato.warmStart) numeros.push(...numerosDoCache(m.cacheContatos)); // claude---(manifold) estado entre ticks
   if (m.dt !== DT) numeros.push(m.dt); // claude---(passo-configuravel) os replays a 2 kHz não mudam
   numeros.push(...numerosArcade(m.arcade), ...numerosEstadoArcade(m.arcade, m.estadoArcade)); // claude---(arcade-choque) vazio sem regras; claude---(arcade-regras) o estado do dano
-  numeros.push(...numerosPosRodada(m.posRodada, m.fora)); // claude---(pos-rodada) vazio sem a opção
+  numeros.push(...numerosPosRodada(m.posRodada, m.fora), ...numerosCrista(m.arena?.cristaSegura)); // claude---(pos-rodada) vazio sem a opção claude---(hash-mesa-fila) idem a crista
   return hashNumeros(numeros);
 }
 
