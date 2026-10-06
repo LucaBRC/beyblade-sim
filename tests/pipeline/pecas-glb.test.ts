@@ -94,7 +94,7 @@ describe.skipIf(!existsSync(PASTA) || !existsSync(join(RAIZ, 'public/modelos/roc
       expect(noPeca.translation?.[1] ?? 0, `${arquivo}: nó na origem`).toBe(0);
       const fundoPeca = faixaY(glbDe(arquivo).json, noPeca)[0];
       const pilha = pilhaDoBey(p.nativo!, dados)[NA_PILHA[p.encaixe]]!;
-      expect(fundoPeca + pilha, arquivo).toBeCloseTo(fundoNoBey(p.nativo!, p.geometria), 5); // 5 casas = 10 µm
+      expect(fundoPeca + pilha, arquivo).toBeCloseTo(fundoNoBey(p.nativo!, p.geometria), 5); // 5 casas: diferença < 5 µm
     }
   });
 });
