@@ -15,7 +15,8 @@ describe('calibração: alvos por ponta', async () => {
   });
 
   it('o bey de cada ponta é o de referência ou o primeiro em ordem alfabética', () => {
-    const referencia = new Set(['storm-pegasus-105rf', 'meteo-l-drago-lw105lf', 'rock-leone-145wb', 'flame-libra-t125es']);
+    // claude---(metal-d) storm-aquario-m145q: referência fixa da Q (o poison-scorpio-m145q, primeiro em ordem alfabética, tem hR ±1,0 mm)
+    const referencia = new Set(['storm-pegasus-105rf', 'meteo-l-drago-lw105lf', 'rock-leone-145wb', 'flame-libra-t125es', 'storm-aquario-m145q']);
     for (const [ponta, { bey }] of Object.entries(PONTAS)) {
       if (referencia.has(bey)) continue;
       const daPonta = [...dados.beys.keys()].filter((b) => dados.beys.get(b)!.pecas.tip === ponta).sort();

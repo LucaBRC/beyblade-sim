@@ -34,6 +34,7 @@ export const PONTAS: Readonly<Record<string, { familia: Familia; bey: string }>>
   sf: { familia: 'flatPlastico', bey: 'rock-aquario-125sf' }, // claude---(metal-c) a SF (Semi-Flat de plastico, forma flat) entrou no Rock Aquario 125SF
   wf: { familia: 'flatPlastico', bey: 'bakushin-susanow-90wf' }, // claude---(juntar-6) o primeiro em ordem alfabetica mudou
   xf: { familia: 'flatPlastico', bey: 'bakushin-beelzeb-t125xf' }, // claude---(metal-a) o primeiro em ordem alfabetica mudou
+  // claude---(metal-d) referência fixa: o poison-scorpio-m145q viria primeiro em ordem alfabética, mas tem hR ±1,0 mm (sem bey com STL que divida peça)
   q: { familia: 'flatPlastico', bey: 'storm-aquario-m145q' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
   'f-s': { familia: 'flatPlastico', bey: 'l-drago-destroy-f-s' },
   'f-d': { familia: 'flatPlastico', bey: 'big-bang-pegasis-f-d' },

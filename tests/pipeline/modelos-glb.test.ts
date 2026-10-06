@@ -14,6 +14,7 @@ import { BEYS_DUMP_SOLTAS } from './massas-dump-soltas.ts'; // claude---(leva-du
 import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 import { IDS_COMBOS_EXTRAS } from '../ids-combos-extras.ts'; // claude---(combos-extras)
 import { IDS_METAL_C } from '../ids-metal-c.ts'; // claude---(metal-c)
+import { IDS_METAL_D } from '../ids-metal-d.ts'; // claude---(metal-d)
 import { IDS_METAL_B } from '../ids-metal-b.ts'; // claude---(metal-b)
 import { IDS_METAL_A } from '../ids-metal-a.ts'; // claude---(metal-a)
 // claude---(leva-v2-a) os 8 beys v2 do STL do dono da leva 8a
@@ -66,7 +67,8 @@ describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
     // claude---(combos-extras) +22 combos; claude---(metal-c) +22 combos
     ].concat(
       ['nightmare-rex-sw145sd', 'poison-serpent-sw145sd', 'cyclone-herculeo-105f', 'hell-beelzeb-125xf'].concat(
-        IDS_V2B, V2A, IDS_COMBOS_EXTRAS, IDS_METAL_A, IDS_METAL_B, IDS_METAL_C // claude---(metal-a) claude---(metal-b) claude---(metal-c)
+        IDS_V2B, V2A, IDS_COMBOS_EXTRAS, IDS_METAL_A, IDS_METAL_B, IDS_METAL_C, IDS_METAL_D
+        // claude---(metal-a) claude---(metal-b) claude---(metal-c) claude---(metal-d)
       )
     ).sort());
     for (const id of ids) {

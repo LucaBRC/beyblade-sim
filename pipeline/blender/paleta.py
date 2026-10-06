@@ -147,6 +147,8 @@ PALETA.update(_PALETA_METAL_B)  # claude---(metal-b)
 
 from paleta_metal_c import PALETA as _PALETA_METAL_C  # noqa: E402  claude---(metal-c) 22 beys oficiais com peças que o jogo já tinha
 PALETA.update(_PALETA_METAL_C)
+from paleta_metal_d import PALETA as _PALETA_METAL_D  # noqa: E402  claude---(metal-d) 8 beys oficiais que a metal-b deixou de fora
+PALETA.update(_PALETA_METAL_D)
 # claude---(cores-2) ajustes por bey e por peça, SOBRE o que as levas acima já puseram (o Counter Leone guarda mw-counter e cw-leone lá)
 from paleta_cores_2 import AJUSTES as _AJUSTES_CORES_2  # noqa: E402
 for _bey, _pecas in _AJUSTES_CORES_2.items():

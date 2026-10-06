@@ -13,6 +13,7 @@ import { CONTORNOS_METAL_PECAS } from '../pipeline/massas-metal-pecas.ts'; // cl
 import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 import { IDS_COMBOS_EXTRAS } from '../ids-combos-extras.ts'; // claude---(combos-extras)
 import { IDS_METAL_C } from '../ids-metal-c.ts'; // claude---(metal-c)
+import { IDS_METAL_D } from '../ids-metal-d.ts'; // claude---(metal-d)
 import { IDS_METAL_B } from '../ids-metal-b.ts'; // claude---(metal-b)
 import { IDS_METAL_A } from '../ids-metal-a.ts'; // claude---(metal-a)
 // claude---(leva-v2-a) os 8 beys v2 do STL do dono da leva 8a
@@ -48,8 +49,10 @@ const mm = (x: number) => x * 1000;
 // beys de fábrica). O teto geral de 60 g (e o de I3 e I1) continua igual para todos os outros
 const TETO_MASSA_G: Record<string, number> = { 'twisted-befall-bd145rsf': 60.5 };
 const L_MIN_MM: Record<string, number> = { 'lightning-l-drago-100hf': 13, 'omega-dragonis-85xf': 13, 'bakushin-susanow-90wf': 13 };
-// claude---(leva-v2-b) a v2 repete as peças da v1 (track 230, mesmo l)
-const L_MAX_MM: Record<string, number> = { 'flame-byxis-230wd': 28, 'flash-sagittario-230wd': 28, 'duo-uranus-230wd': 28, 'flame-byxis-230wd-v2': 28 };
+// claude---(leva-v2-b) a v2 repete as peças da v1 (track 230, mesmo l); claude---(metal-d) o Evil Kerbecs 230XF também tem o track 230
+const L_MAX_MM: Record<string, number> = {
+  'flame-byxis-230wd': 28, 'flash-sagittario-230wd': 28, 'duo-uranus-230wd': 28, 'flame-byxis-230wd-v2': 28, 'evil-kerbecs-230xf': 28,
+};
 
 /** claude---(leva-evolution-ds) os 21 contornos das peças do Evolution (3DS), DS e mobile */
 const CONTORNOS_LEVA_EVOLUTION_DS = [
@@ -117,7 +120,7 @@ describe('dados reais do slice', () => {
     // +8 v2; claude---(combos-extras) +22 combos oficiais de peças que o jogo já tinha
     ].concat(
       ['nightmare-rex-sw145sd', 'poison-serpent-sw145sd', 'cyclone-herculeo-105f', 'hell-beelzeb-125xf'], IDS_V2B, V2A, IDS_COMBOS_EXTRAS,
-      IDS_METAL_A, IDS_METAL_B, IDS_METAL_C // claude---(metal-a) claude---(metal-b) claude---(metal-c)
+      IDS_METAL_A, IDS_METAL_B, IDS_METAL_C, IDS_METAL_D // claude---(metal-a) claude---(metal-b) claude---(metal-c) claude---(metal-d)
     ).sort());
 
     const linhas =['bey | m g | I3 kg·m² | I1 kg·m² | l mm | raio mm | base mm'];
