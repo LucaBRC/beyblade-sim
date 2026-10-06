@@ -11,7 +11,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import type { Dados } from '../../content/carregar.ts';
 import { carregarDadosNode } from '../node/carregar-dados.ts';
-import { ALVOS } from './alvos.ts';
+import { ALVOS, SEMENTES_CONFIRMACAO } from './alvos.ts'; // claude---(calibrador-centro)
 import { secaoAureaAsync } from './busca.ts';
 import { buscarNaFaixa } from './busca-faixa.ts'; // claude---(calibrar-pontas)
 import { chavesGravadas, criarMedidor } from './medicao.ts';
@@ -74,10 +74,13 @@ try {
     const alvoDe = (bey: string) => ALVOS.find((a) => a.bey === bey && a.medida === 'tempoSolo')!;
     await Promise.all(CHAVES.map(async (chave) => {
       const bey = beys.find((b) => move(chave, b))!, a = alvoDe(bey);
-      const r = await buscarNaFaixa(async (x) => (await medidor.medir(bey, { ...tuning, [chave]: x })).tempoSolo, faixaDa(dados, chave), a, tuning[chave]!, opc.avaliacoes);
+      // claude---(calibrador-centro) mira o centro da faixa e só aceita se outras 10 sementes (11–20) também caem nela; o IC95 da mediana sai no relatório
+      const amostra = (sementes?: readonly number[]) => async (x: number) => { const m = await medidor.medir(bey, { ...tuning, [chave]: x }, sementes); return { mediana: m.tempoSolo, valores: m.tempos }; };
+      const r = await buscarNaFaixa(amostra(), faixaDa(dados, chave), a, tuning[chave]!, opc.avaliacoes, undefined, amostra(SEMENTES_CONFIRMACAO));
       tuning[chave] = r.x;
       gravar(tuning, null);
-      escrever(`${chave} = ${r.x.toPrecision(4)} · ${bey} ${r.valor.toFixed(1)} s em [${a.min}, ${a.max}] · ${r.motivo} · ${r.pontos.map((p) => `${(p.x * 1000).toPrecision(3)} mm→${p.valor.toFixed(0)} s`).join(', ')}`);
+      const ic = r.ic ? `IC95 [${r.ic.baixo.toFixed(1)}, ${r.ic.alto.toFixed(1)}] s (${r.ic.n} sementes)` : 'sem IC';
+      escrever(`${chave} = ${r.x.toPrecision(4)} · ${bey} ${r.valor.toFixed(1)} s em [${a.min}, ${a.max}] · ${r.motivo} · 2ª amostra ${r.confirmacao === null ? '—' : `${r.confirmacao.toFixed(1)} s`} · ${ic} · ${r.pontos.map((p) => `${(p.x * 1000).toPrecision(3)} mm→${p.valor.toFixed(0)} s${p.rejeitado ? ' (rejeitado)' : ''}`).join(', ')}`);
     }));
   } else escrever(`início: perda ${(await total()).toFixed(3)}`);
   for (let volta = 1; opc.aurea && volta <= opc.voltas; volta++) {
