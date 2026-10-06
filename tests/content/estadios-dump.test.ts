@@ -88,3 +88,21 @@ describe('solo curto no centro dos estádios do dump', () => {
     }, 60_000);
   }
 });
+
+// A grade do bb10 cobre o raio de fora com 40 mm de folga; a do dump-bb4 só com 3,6 mm nos eixos (grade de ±300 mm, raio de fora 303,6 mm).
+// Um bey lançado para fora a 5 m/s (a partir de r = 120 mm) sai com o fato `saiu`, sem NaN, mesmo onde o chão acaba (FORA_DA_GRADE).
+describe('saída pelo vão ou por cima da parede nos estádios do dump', () => {
+  const CASOS: [string, number, number | null][] = [['dump-bb2', 34, null], ['dump-bb3', 34, null], ['dump-bb4', 0, 0], ['dump-bb4', 45, null], ['dump-bb4-sem-bolsos', 0, null], ['dump-bb5', 30, null], ['dump-bb6', 0, null]];
+  for (const [id, graus, saida] of CASOS) {
+    it(`${id} a ${graus}°: sai (${saida === null ? 'por cima da parede ou do lábio' : `pela saída ${saida}`}) em menos de 1 s, com tudo finito`, () => {
+      const a = (graus * Math.PI) / 180, banc = criarBancada(dados, id);
+      let finito = true;
+      const s = rodarSolo(banc, 'storm-pegasus-105rf', 1, { tetoSegundos: 8, perturbar: false,
+        params: { x: 0.12 * Math.cos(a), z: 0.12 * Math.sin(a), inclinacao: 0, direcao: a, velocidade: 5, omega: 400, alturaQueda: 0.01 },
+        aoPasso: (m) => { const p = m.corpos[0]!.p; if (![p.x, p.y, p.z].every(Number.isFinite)) finito = false; } });
+      expect(finito).toBe(true);
+      expect(s.fim).toMatchObject({ tipo: 'saiu', corpo: 0, saida });
+      expect(s.ticks * s.mundo.dt).toBeLessThan(1);
+    }, 60_000);
+  }
+});

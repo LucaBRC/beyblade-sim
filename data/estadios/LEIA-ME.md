@@ -83,5 +83,5 @@ Do `dump-3ds/obj/stadium` (bb_2 a bb_6), no mesmo caminho do BB-10: `pipeline/es
 Os 446, 481, 409 e 493 mm do censo são a caixa da base (hexágono, quadrado com bolsos, redondo, octógono), não o diâmetro de jogo:
 todas as tigelas têm Ø 330 mm, como a do bb_1. O mapa é 2,5D (maior y por célula): o bumper suspenso do bb_5 e os bolsos do bb_4 viram
 colunas cheias. O flipper do bb_5 entra fixo, na pose da malha (sob o chão: não muda o mapa). `demo1208/stadium.bcres` (convertido em
-`dump-3ds/obj/stadium/demo1208`) é duplicata: BB_1 a BB_3 = bb_1 a bb_3 (÷10), BB_4 = bb_4 4,8 mm mais baixo e sem 4 enfeites; não entrou.
+`dump-3ds/obj/stadium/demo1208`) é duplicata: BB_1 a BB_3 = bb_1 a bb_3 (÷10), BB_4 = bb_4 4,8 mm mais baixo (48 dos 96 vértices da borda de cada bolso, só 4,5 mm) e sem 4 enfeites; não entrou.
 Nome real: não achado em fonte aberta (a Beywiki só cita o "Normal Stadium" do jogo); os nomes são descritivos, com "(3DS bb_N)".
