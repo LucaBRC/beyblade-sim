@@ -37,7 +37,7 @@ describe.skipIf(!temAcervo)('plano dos glb de peça', () => {
   it('as peças sem bey de fábrica existem (a Oficina as mostra) e não têm nativo', () => {
     const soltas = planoDasPecas().filter((p) => p.nativo === undefined).map((p) => p.arquivo);
     expect(soltas.length).toBeGreaterThan(0);
-    for (const s of ['mw-clay', 'mw-cyber', 'tr-s130', 'bo-sf']) // claude---(juntar-6) o Herculeo e o Cyclone ganharam o bey 105F: saem das soltas
+    for (const s of ['mw-clay', 'tr-s130', 'bo-sf']) // claude---(juntar-6) o Herculeo e o Cyclone ganharam o bey 105F: saem das soltas; claude---(combos-extras) a Cyber ganhou o Cyber Pegasus 105F: sai das soltas
       expect(soltas, s).toContain(s);
   });
 });

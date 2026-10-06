@@ -18,7 +18,7 @@ export const PISO_THINGIVERSE: Record<string, number> = { 'mw-clay': 0.7, 'mw-ma
 export const PECAS_SEM_BEY_THINGIVERSE: Record<string, readonly string[]> = {
   track: ['160', 'sr200'],
   tip: ['bsf', 'bwd', 'gf', 'sb', 'wsf', 'lrf', 'cf-thingiverse', 'pf-thingiverse'],
-  metalWheel: ['clay', 'cyber', 'khaosx', 'mad'],
+  metalWheel: ['clay', 'khaosx', 'mad'], // claude---(combos-extras) a Cyber saiu: o Cyber Pegasus 105F a usa
   clearWheel: ['gemios', 'pisces'],
 };
 
