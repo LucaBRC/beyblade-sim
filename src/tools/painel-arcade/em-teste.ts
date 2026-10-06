@@ -16,6 +16,7 @@ export const GRUPOS_TESTE: readonly GrupoTeste[] = [
   { id: 'ima', titulo: 'Ímã do centro', sub: 'puxa quem corre colado na borda' },
   { id: 'atributos', titulo: 'Atributos e dano', sub: 'como ATK, DEF e STA mexem na batalha' },
   { id: 'estabilidade', titulo: 'Estabilidade do bey', sub: 'o cambaleio e a inclinação' },
+  { id: 'ds3', titulo: 'Efeitos e sons do 3DS', sub: 'o jogo do 3DS no jogo; valem na próxima rodada' }, // claude---(leva-efeitos-sons)
 ];
 
 export interface OpcaoTeste { readonly valor: number; readonly nome: string; readonly frase: string }
@@ -71,6 +72,11 @@ export const EM_TESTE: readonly ItemTeste[] = [
     aviso: 'só encerra a leitura da rodada: os beys seguem girando na tela' },
   { id: 'oficina', grupo: 'partida', nome: 'Oficina de combos (tecla O)', chave: 'arcade.oficina.ligado', ligar: 1, // claude---(oficina-tela)
     frase: 'Na seleção, a tecla O (ou o botão Oficina) monta um bey com peças de beys diferentes. O combo salvo aparece na seleção com a marca OFICINA.' },
+  { id: 'efeitos-3ds', grupo: 'ds3', nome: 'Efeitos do 3DS', chave: 'arcade.ds3.efeitos', ligar: 1, // claude---(leva-efeitos-sons)
+    frase: 'Os 13 efeitos do jogo do 3DS por cima do look de impacto: faíscas nos choques, onda de choque no forte e no ring out, vento do giro, rastro da corrida e aura em rajada. Só enfeita: a física é a mesma. Desligado, o visual é o de antes.' },
+  { id: 'sons-3ds', grupo: 'ds3', nome: 'Sons do 3DS', chave: 'arcade.ds3.sons', ligar: 1, // claude---(leva-efeitos-sons)
+    frase: 'Troca os sons da batalha pelos do jogo do 3DS: batidas por força, parede, lançamento, parou, ring out e torcida. O zumbido do giro e a música de vitória ficam de fora. Precisa de npm run sfx uma vez.',
+    aviso: 'a torcida no fim pode ser parte do que você cortou em 03-10 (música de vitória com torcida)' },
   { id: 'lancador-forca', grupo: 'lancamento', nome: 'Força do lançamento', chave: 'arcade.lancador.ligado', ligar: 1, numeros: ['arcade.lancador.forcaJogador'], // claude---(lancamento-forca)
     frase: 'A força do puxão muda o giro e a velocidade de saída de cada lado. O jogador usa o ajuste abaixo; a CPU escolhe pelo tipo do bey e pelo nível.' },
   { id: 'teto-primeiro-choque', grupo: 'giro', nome: 'Teto de força só no 1º choque', chave: 'arcade.choque.soPrimeiro', ligar: 1, // claude---(teto-primeiro-choque)

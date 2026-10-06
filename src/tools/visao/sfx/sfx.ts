@@ -11,6 +11,9 @@ import {
 } from './mapa.ts';
 import { atualizarParado, ESTADO_PARADO_INICIAL } from './parado.ts';
 import { COOLDOWN } from './config.ts';
+import { disparosDo3ds, uiDaTecla } from './extras-3ds.ts'; // claude---(leva-efeitos-sons)
+import type { Disparo } from './mapa.ts';
+import { opcoes3ds } from '../opcoes-3ds.ts';
 
 export class Sfx {
   private lim: LimiaresVfx;
@@ -30,10 +33,17 @@ export class Sfx {
     this.lim = lim;
     this.motor.instalarDesbloqueio(alvo);
     void this.motor.carregar();
+    alvo.addEventListener('keydown', (e) => { if (!e.repeat && opcoes3ds.sons) for (const d of uiDaTecla(e.code)) this.motor.tocar(d.nome, d); }); // claude---(leva-efeitos-sons) UI do 3DS: o keydown do main não entrega Espaço nem R aqui
     alvo.document.addEventListener('visibilitychange', () => {
       if (alvo.document.hidden) this.motor.suspender();
       else this.motor.retomar();
     });
+  }
+
+  /** claude---(leva-efeitos-sons) com a opção "Sons do 3DS" ligada, o disparo vira o do conjunto do 3DS (extras-3ds.ts); desligada, é o de sempre */
+  private tocar(d: Disparo, origem: 'choque' | 'parede' | 'fato'): void {
+    if (!opcoes3ds.sons) { this.motor.tocar(d.nome, d); return; }
+    for (const x of disparosDo3ds(d, origem)) this.motor.tocar(x.nome, x);
   }
 
   aoEvento(ev: Evento): void {
@@ -43,7 +53,7 @@ export class Sfx {
       if (podeTocar(this.ultimoChoque, agora, COOLDOWN.choque)) {
         const disparos = disparosDoChoque(ev.magnitude, ev.materiais, this.rodizioChoque);
         if (disparos.length > 0) { this.rodizioChoque++; this.ultimoChoque = agora; }
-        for (const d of disparos) this.motor.tocar(d.nome, d);
+        for (const d of disparos) this.tocar(d, 'choque');
       }
     } else if (ev.tipo === 'contato') {
       if (ev.par === 'roda-chao' && (ev.a === 0 || ev.a === 1)) {
@@ -53,7 +63,7 @@ export class Sfx {
           if (disparos.length > 0) {
             this.rodizioChoque++;
             this.ultimoParede[bey] = agora;
-            for (const d of disparos) this.motor.tocar(d.nome, d);
+            for (const d of disparos) this.tocar(d, 'parede');
           }
         }
       }
@@ -86,7 +96,7 @@ export class Sfx {
 
     for (const f of res.novos) {
       const disparos = disparosDoFato(f, !this.jaLancou);
-      for (const d of disparos) this.motor.tocar(d.nome, d);
+      for (const d of disparos) this.tocar(d, 'fato');
       if (f.tipo === 'lancou') this.jaLancou = true;
     }
   }

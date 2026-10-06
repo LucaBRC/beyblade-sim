@@ -1,0 +1,32 @@
+# gerado por bcres2obj.py
+newmtl DummyMaterial
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+d 1
+illum 1
+
+newmtl lambert10
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+d 1
+illum 1
+map_Kd uzu05.png
+
+newmtl lambert11
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+d 1
+illum 1
+map_Kd uzu04.png
+
+newmtl lambert7
+Ka 1 1 1
+Kd 1 1 1
+Ks 0 0 0
+d 1
+illum 1
+map_Kd uzu02.png
+

@@ -13,6 +13,7 @@ import type { LimiaresVfx } from '../niveis.ts';
 import type { NucleoVfx } from '../nucleo.ts';
 import type { Cor3 } from '../receitas.ts';
 import type { Direcao } from './direcao.ts';
+import { comEfeitos3ds } from './ds3.ts'; // claude---(leva-efeitos-sons)
 import { DIRECOES } from './index.ts';
 import { MotorDirecoes } from './motor.ts';
 import { TelaDirecoes } from './tela-direcoes.ts';
@@ -43,6 +44,9 @@ export class PonteDirecoes {
     this.tela = new TelaDirecoes(cena, this.motor, cores);
   }
 
+  private readonly envolvidas = new Map<Direcao, Direcao>(); // claude---(leva-efeitos-sons)
+  private com3ds(d: Direcao): Direcao { let e = this.envolvidas.get(d); if (!e) { e = comEfeitos3ds(d); this.envolvidas.set(d, e); } return e; }
+
   /** Índice de look da batalha → direção (os primeiros são os LOOKS antigos). */
   ativar(look: number): Direcao | null {
     const d = DIRECOES[look - LOOKS.length] ?? null;
@@ -54,7 +58,7 @@ export class PonteDirecoes {
     if (d !== this.motor.direcao && (d?.sigla === 'Q' || this.motor.direcao?.sigla === 'Q')) { // claude---(vfx-quarks)
       this.tela.limpar();
     }
-    this.motor.direcao = d;
+    this.motor.direcao = d?.sigla === 'D' ? this.com3ds(d) : d; // claude---(leva-efeitos-sons) a direção D ganha os efeitos do 3DS atrás da opção (direcoes/ds3.ts); desligada, só repassa
     this.nucleo.desvio = d ? (ev) => this.motor.evento(ev) : null;
     if (!d) this.tela.esconder();
     return d;

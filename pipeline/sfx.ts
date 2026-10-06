@@ -1,6 +1,7 @@
 // claude---(sfx-gemini)
 import fs from 'node:fs';
 import path from 'node:path';
+import { DIR_JOGO_3DS, gerarConjunto3ds } from './sfx-3ds.ts'; // claude---(leva-efeitos-sons)
 
 const DIR_ACERVO_SFX = 'D:\\beyblade\\acervo\\sons\\final-gemini';
 const DIR_PUBLIC_SFX = path.join(process.cwd(), 'public', 'sfx');
@@ -34,6 +35,7 @@ function principal() {
     };
   }
 
+  Object.assign(manifesto, gerarConjunto3ds(DIR_JOGO_3DS, DIR_PUBLIC_SFX)); // claude---(leva-efeitos-sons) o conjunto "sons do 3DS" (chaves ds3_*, opção desligada)
   fs.writeFileSync(
     path.join(DIR_PUBLIC_SFX, 'manifesto.json'),
     JSON.stringify(manifesto, null, 2)

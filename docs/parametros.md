@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **772** parâmetros (beys 429, materiais 30, estadio 117, fisica 19, regras 3, vfx 9, arcade 165).
+Total: **774** parâmetros (beys 429, materiais 30, estadio 117, fisica 19, regras 3, vfx 9, arcade 167).
 
 ## Beys e peças
 
@@ -710,6 +710,8 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.dano.escalaDano` | 500 | rad/s/(N·s) | — | [0, 6000] | design: arcade: o ataque tira mais giro do que leva (pedido dele em 03-10-2026: "o libra vai tomar mais") | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.rampa` | 1.25 | s | — | [0.5, 2] | design: arcade: o 1º choque não decide a rodada | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.tetoDano` | 0.2 | – | — | [0.1, 0.3] | design: arcade: ninguém morre numa batida só | `data/arcade.ts` | sim, com tuning |
+| `arcade.ds3.efeitos` | 0 | 0/1 | — | [0, 1] | design: tela: os 13 efeitos do 3DS (faíscas, onda de choque, vento, rastro, aura) por cima do look de impacto (0 = desligado, 1 = ligado); só vira padrão depois que ele aprovar | `data/arcade.ts` | sim, com tuning |
+| `arcade.ds3.sons` | 0 | 0/1 | — | [0, 1] | design: som: o conjunto de sons do 3DS no lugar dos do Gemini (0 = desligado, 1 = ligado); só vira padrão depois que ele aprovar | `data/arcade.ts` | sim, com tuning |
 | `arcade.equilibrio.elastico` | 0 | 1/s | — | [0, 50] | design: toggle em teste (04-10-2026): κ (1/s) do teto de vantagem: quem passa do teto de giro sobre o outro perde giro; 0 = hoje | `data/arcade.ts` | sim, com tuning |
 | `arcade.equilibrio.inclinacao` | 0 | – | — | [0, 4] | design: toggle em teste (04-10-2026): β do ΔL horizontal do choque, g = 1 + β·(\|L_i\| − \|L_j\|)/(\|L_i\| + \|L_j\|); 0 = hoje | `data/arcade.ts` | sim, com tuning |
 | `arcade.equilibrio.recuo` | 0 | – | — | [0, 4] | design: toggle em teste (04-10-2026): β do Δv horizontal do choque, f = 1 + β·(m_i − m_j)/(m_i + m_j); 0 = hoje | `data/arcade.ts` | sim, com tuning |
@@ -830,7 +832,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (308).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (310).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -1025,6 +1027,8 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.dano.escalaDano` | 500 | rad/s/(N·s) | — | [0, 6000] | design: arcade: o ataque tira mais giro do que leva (pedido dele em 03-10-2026: "o libra vai tomar mais") | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.rampa` | 1.25 | s | — | [0.5, 2] | design: arcade: o 1º choque não decide a rodada | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.tetoDano` | 0.2 | – | — | [0.1, 0.3] | design: arcade: ninguém morre numa batida só | `data/arcade.ts` | sim, com tuning |
+| `arcade.ds3.efeitos` | 0 | 0/1 | — | [0, 1] | design: tela: os 13 efeitos do 3DS (faíscas, onda de choque, vento, rastro, aura) por cima do look de impacto (0 = desligado, 1 = ligado); só vira padrão depois que ele aprovar | `data/arcade.ts` | sim, com tuning |
+| `arcade.ds3.sons` | 0 | 0/1 | — | [0, 1] | design: som: o conjunto de sons do 3DS no lugar dos do Gemini (0 = desligado, 1 = ligado); só vira padrão depois que ele aprovar | `data/arcade.ts` | sim, com tuning |
 | `arcade.equilibrio.elastico` | 0 | 1/s | — | [0, 50] | design: toggle em teste (04-10-2026): κ (1/s) do teto de vantagem: quem passa do teto de giro sobre o outro perde giro; 0 = hoje | `data/arcade.ts` | sim, com tuning |
 | `arcade.equilibrio.inclinacao` | 0 | – | — | [0, 4] | design: toggle em teste (04-10-2026): β do ΔL horizontal do choque, g = 1 + β·(\|L_i\| − \|L_j\|)/(\|L_i\| + \|L_j\|); 0 = hoje | `data/arcade.ts` | sim, com tuning |
 | `arcade.equilibrio.recuo` | 0 | – | — | [0, 4] | design: toggle em teste (04-10-2026): β do Δv horizontal do choque, f = 1 + β·(m_i − m_j)/(m_i + m_j); 0 = hoje | `data/arcade.ts` | sim, com tuning |

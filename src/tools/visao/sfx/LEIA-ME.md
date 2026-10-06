@@ -27,3 +27,5 @@ Ficaram de fora:
 - A primeira rodada abre antes de qualquer gesto de UI, então o primeiro lançamento e os choques logo no segundo zero não tocam.
 
 Cortados pelo dono em 03-10-2026 (claude---(sfx-corte)): o zumbido do giro (soava como zumbido, não como giro) e a música de vitória com torcida.
+<!-- claude---(leva-efeitos-sons) -->
+**Sons do 3DS (opção, desligada):** `npm run sfx` também copia os WAV de `acervo/sfx/jogo` para `public/sfx/3ds/` e põe no mesmo manifesto as chaves `ds3_*` (`pipeline/sfx-3ds.ts`: o mesmo nome lógico do conjunto padrão com prefixo, mais parede, lançador, torcida e UI). Com `arcade.ds3.sons` ligado (janela J > Em teste, ou `?sons3ds=1`), `extras-3ds.ts` troca cada disparo do `mapa.ts` para a chave `ds3_` e junta os extras: parede = `bey_hit_wall`, fortíssimo + `bey_spirit_hit`, lançamento + `bey_launcher`, ring out + `ev_cheer`, parou + `ev_crowd`; Espaço, R e V tocam `sy_*`. O zumbido do giro (`ds3_giro_*`) fica no manifesto, desligado, e a música não entra. Sem sinal limpo do Especial no render, `ds3_especial_carga` e `ds3_especial_tiro` ficam sem gatilho.
