@@ -1,18 +1,15 @@
 // claude---(fidelidade-slice)
 // Comportamentos solo do slice: 11 (assinatura de trajetória por ponta), 12 (recuperação do bamboleio) e
-// 16 (a ponta ES gira solta). Previsões fixadas antes da calibração: nunca alvo dela. Nunca alargar.
+// 16 (a ponta ES gira solta: it.todo, mecanismo retirado em 06-10-2026). Previsões fixadas antes da calibração: nunca alvo dela. Nunca alargar.
 // Cada teste mede tudo primeiro e só depois confere, para o relatório sair completo.
 import { describe, it, expect } from 'vitest';
 import { rodarSolo } from '../../src/tools/bancada/duelo.ts';
 import { perturbar } from '../../src/tools/bancada/lancamentos.ts';
 import { criarPrng } from '../../src/core/prng.ts';
-import type { BeySpec } from '../../src/sim/bey-spec.ts';
 import type { LaunchParams } from '../../src/sim/comandos.ts';
 import { eixo, giro } from '../../src/sim/corpo.ts';
 import { dot } from '../../src/core/vec3.ts';
 import { inclinacao, DT } from '../../src/sim/mundo.ts';
-import { MODELOS } from '../../src/sim/tips/index.ts';
-import { raioGiroEfetivo } from '../../src/sim/ponta-solta.ts';
 import { banc, PEGASUS, LDRAGO, LEONE, LIBRA, registrar, picos, mediana, sementes } from './apoio.ts';
 
 const grau = Math.PI / 180;
@@ -86,43 +83,9 @@ describe('fidelidade: slice, um bey só', () => {
     expect(es).toBeGreaterThanOrEqual(1.25 * wb);
   });
 
-  // Fonte (Beywiki/WBO): a ES tem uma ponta afiada que gira solta, sem rolamento. O modelo (ponta-solta.ts)
-  // não guarda o giro da ponta: o torque que chega ao corpo é o menor entre o do chão (μ·N·raioGiro) e o do
-  // eixo (μi·N·raioInterno). "A ponta gira com velocidade diferente do corpo" vira a fração dos ticks com a
-  // ponta no chão em que o eixo limita (raioGiroEfetivo < raioGiro do contato); na bola o raioGiro é
-  // constante, então essa fração só dá 0% ou 100%. A perda de giro é medida de 1 a 21 s (nunca o tempo até
-  // parar, que é o alvo do comportamento 4) contra a mesma Libra com a ponta presa. Limite: escorrega em
-  // algum tick e a presa perde ≥ 1,1× o que a solta perde (abaixo da convenção de 1,25× porque a fonte não
-  // dá tamanho; 10% é o mínimo para separar o efeito da divergência caótica entre duas corridas).
-  it('16. Libra: a ponta ES escorrega e a presa perde ≥ 1,1× o giro da solta de 1 a 21 s (sementes 1–3)', () => {
-    const solta = banc.spec(LIBRA);
-    const presa: BeySpec = { ...solta, id: `${solta.id}-presa`, ponta: { ...solta.ponta, solta: false } };
-    const medir = (spec: BeySpec, nome: string) => sementes(3).map((s) => {
-      let em1 = NaN, em21 = NaN, comPonta = 0, escorrega = 0;
-      const solo = rodarSolo(banc, spec, s, {
-        tetoSegundos: 21,
-        aoPasso: (m) => {
-          const c = m.corpos[0]!;
-          if (m.tick === Math.round(1 / DT)) em1 = Math.abs(giro(c));
-          if (m.tick === Math.round(21 / DT)) em21 = Math.abs(giro(c));
-          const k = c.ativo && c.contato ? MODELOS[spec.ponta.forma].contato(c, m.chao) : null;
-          if (!k) return;
-          comPonta++;
-          if (raioGiroEfetivo(spec.ponta, k.raioGiro) < k.raioGiro) escorrega++;
-        },
-      });
-      const perda = em1 - em21, fracao = comPonta ? escorrega / comPonta : 0;
-      registrar(16, `${nome} semente ${s}: ${em1.toFixed(0)} → ${em21.toFixed(0)} rad/s (perde ${perda.toFixed(0)}), ` +
-        `eixo limita em ${(100 * fracao).toFixed(0)}% de ${comPonta} ticks com a ponta no chão, ${fimDe(solo, 21)}`);
-      return { perda, fracao };
-    });
-    const p = solta.ponta;
-    registrar(16, `μ·raioGiro ${(p.atrito * p.raioGiro * 1000).toFixed(4)} mm × μi·raioInterno ${(p.atritoInterno * p.raioInterno * 1000).toFixed(4)} mm ` +
-      `(o eixo só limita se o segundo for menor)`);
-    const ms = medir(solta, 'solta'), mp = medir(presa, 'presa');
-    const razao = mediana(mp.map((x) => x.perda)) / mediana(ms.map((x) => x.perda));
-    registrar(16, `perda mediana: presa/solta ${razao.toFixed(3)}×`);
-    expect(Math.max(...ms.map((x) => x.fracao))).toBeGreaterThan(0);
-    expect(razao).toBeGreaterThanOrEqual(1.1);
-  });
+  // claude---(tirar-ponta-solta) 16 (a ponta ES gira solta): REGISTRO HONESTO, sem medida. O mecanismo da ponta solta
+  // (torque = min(μ·N·raioGiro, μi·N·raioInterno), src/sim/ponta-solta.ts) foi retirado por decisão do dono em 06-10-2026:
+  // a revisão total (M3) mostrou que o eixo nunca limitava (0% de 41 534 ticks; Libra solta × presa deu números idênticos
+  // até o último dígito), então o 16 só media o próprio min(). Voltar quando houver modelo medido do eixo da ponta.
+  it.todo('16. Libra: a ponta ES escorrega e a presa perde ≥ 1,1× o giro da solta de 1 a 21 s: mecanismo retirado por decisão do dono em 06-10-2026; voltar quando houver modelo medido');
 });
