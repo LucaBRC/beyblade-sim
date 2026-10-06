@@ -7,7 +7,7 @@
 import { carregarDadosNode } from '../node/carregar-dados.ts';
 import { compilarBey } from '../../content/compilar-bey.ts';
 import { compilarEstadio } from '../../content/compilar-estadio.ts';
-import { resolver } from '../../content/carregar.ts';
+import { giroDoLancador } from '../../content/compilar-lancador.ts';
 import { criarChaoGrade } from '../../sim/chao-grade.ts';
 import { giro } from '../../sim/corpo.ts';
 import { criarMundo, enfileirar, passo, inclinacao, fundoDaPonta, DT } from '../../sim/mundo.ts';
@@ -26,7 +26,7 @@ if (!id || id.startsWith('--') || !dados.beys.has(id)) {
 }
 
 const grau = Math.PI / 180;
-const omegaPadrao = dados.fisica ? resolver(dados.fisica.lancadorRpm, 'fisica.lancadorRpm', dados.tuning) : 576;
+const omegaPadrao = giroDoLancador(dados) /* claude---(fonte-unica) */;
 const spec = compilarBey(id, dados);
 const mundo = criarMundo({ chao: criarChaoGrade(compilarEstadio('bb10', dados)), beys: [spec], semente: opcao('semente', 1) });
 enfileirar(mundo, {
