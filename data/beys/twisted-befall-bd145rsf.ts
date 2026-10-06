@@ -12,9 +12,10 @@ export default bey({
   fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Twisted_Befall_BD145RSF',
     'Type=Defense, Face Bolt befall + Energy Ring befall + Fusion Wheel twisted + Spin Track BD145 + Performance Tip RSF (infobox da página do bey na Fandom, lida pela API do MediaWiki em 06-10-2026)'),
   pecas: { face: 'befall', clearWheel: 'befall', metalWheel: 'twisted', track: 'bd145', tip: 'rsf' },
-  // aproximação: sem STL do bey montado; hR com semente no Hades Kerbecs BD145DS (o mesmo track BD145, hR 16,41 do STL do dono, folga crua ponta ×
-  // track de −4,87 mm: o BD145 entra mais fundo que os −3,4 mm dos outros tracks; a conta de −3,4 dava hR 22,6 (Horogium) e 20,4 mm (Befall) e
-  // passava o teto de altura do centro de massa), recentrada pela folga
-  alturaDaRoda: faixaMm(18.66, 19.25, fonte('estimativa', 'encaixe ponta × track dos beys com STL',
-    'folga crua ponta × track (a conta do tests/content/pilha-bey.test.ts) de −4,87 mm no Hades Kerbecs BD145DS (hR 16,41 do STL), ± 0,3 mm: o hR que dá essa folga com as malhas deste bey (RSF × BD145)')),
+  // aproximação: sem STL do bey montado; hR com semente no Hades Kerbecs BD145DS (o mesmo track BD145; hR 16,41 estimado nele, régua − 1,48 mm do
+  // excesso da malha TR_BD145, ver hades-kerbecs-bd145ds.ts), folga crua ponta × track de −4,87 mm. O BD145 entra mais fundo que os −3,4 mm dos
+  // outros tracks porque a malha TR_BD145 do dump tem 15,98 mm contra 14,50 publicados (artefato da pose do dump): a conta de −3,4 mm
+  // superestimaria o hR em ~1,5 mm (22,6 no Horogium e 20,4 no Befall). Recentrada pela folga
+  alturaDaRoda: faixaMm(18.66, 19.25, fonte('estimativa', 'encaixe ponta × track, com o BD145 na altura publicada',
+    'folga crua ponta × track (a conta do tests/content/pilha-bey.test.ts) de −4,87 mm no Hades Kerbecs BD145DS (hR 16,41 estimado nele: régua − 1,48 mm da malha TR_BD145, não STL), ± 0,3 mm: o hR que dá essa folga com as malhas deste bey (RSF × BD145)')),
 });
