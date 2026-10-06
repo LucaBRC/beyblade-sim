@@ -9,7 +9,6 @@ export default {
   'tips.lf.atrito': 0.275,
   'tips.wb.atrito': 0.10745018268827286,
   'tips.es.atrito': 0.275,
-  'tips.es.atritoInterno': 0.175,
   'tips.rf.raioGiro': 0.00010000000000000009,
   'tips.rf-v2.raioGiro': 0.00026000000000000003,
   'tips.r2f.raioGiro': 0.00026000000000000003,

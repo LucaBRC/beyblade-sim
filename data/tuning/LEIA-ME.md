@@ -34,7 +34,7 @@ Todos entram em `Dados.tuning`, em ordem alfabética (o último vence). Conferid
 | `arcade.ts` | os botões da batalha `arcade.*` (choque, giro, dano, atração, ímã do centro, atributos, status...); o painel F1 salva aqui |
 | `bb10-liso.ts` | **calculado**: copia as chaves `estadios.bb10.*` (crista + calibração) para `estadios.bb10-liso.*` |
 | `bb10-sem-bacia.ts` | **calculado**: o mesmo, para `estadios.bb10-sem-bacia.*` |
-| `calibracao.ts` | **gerado** por `npm run medir -- calibrar`, não editar à mão: ar, atrito do contato do BB-10, μ e `atritoInterno`/`raioGiro` das pontas (`tips.*`) |
+| `calibracao.ts` | **gerado** por `npm run medir -- calibrar`, não editar à mão: ar, atrito do contato do BB-10, μ e `raioGiro` das pontas (`tips.*`; o `atritoInterno` saiu com a ponta solta em 06-10-2026) |
 | `choque.ts` | `fisica.choqueSemQuiqueEspeculativo` e `fisica.choqueFechamentoGeometrico` (0): toggles do choque, desligados |
 | `contato-bola.ts` | `fisica.contatoBolaExato` (1): contato exato esfera × relevo, ligado por decisão do dono |
 | `controles.ts` | os golpes manuais `controles.*` (barra, investida, bloqueio, desvio, especial, órbita, cpu); o painel F1 salva aqui |

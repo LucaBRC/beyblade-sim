@@ -31,9 +31,6 @@ export function specTeste(sobre: Partial<Omit<BeySpec, 'ponta'>> & { ponta?: Par
       atrito: 1,
       raioGiro: 0,
       rigidezInclinacao: (4 / 3) * E_PLASTICO * raio * raio * raio, // claude---(ponta-johnson)
-      solta: false,
-      atritoInterno: 0,
-      raioInterno: 0,
       ...ponta,
     },
   };

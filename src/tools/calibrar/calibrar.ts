@@ -23,7 +23,7 @@ import type { Saida, Tarefa } from './tarefa.ts';
 
 // claude---(calibrar-pontas) a busca anda só no raioGiro das pontas dos alvos: o tempo solo é gasto pelo
 // produto μ·raioGiro, e o μ tem fonte (literatura) enquanto o raioGiro é design. Toda chave que já está em
-// calibracao.ts e não entra na busca (ar, atrito do contorno, μ e atritoInterno da Fase E) é regravada como está.
+// calibracao.ts e não entra na busca (ar, atrito do contorno, μ da Fase E) é regravada como está.
 const opc = lerOpcoes(process.argv.slice(2));
 
 const dados = await carregarDadosNode();

@@ -13,9 +13,7 @@ export function esquemaContatoPonta(valor: z.ZodType<Valor>): z.ZodType<ContatoD
     raio: valor,
     atrito: valor,
     raioGiro: valor,
-    solta: z.boolean().optional(),
-    atritoInterno: valor.optional(), // claude---(content-1b)
-    raioInterno: valor.optional(),
+    estabilidadeLivre: valor.optional(), // claude---(tirar-ponta-solta)
     troca: z.strictObject({ abaixoDe: valor, ponta: contato }).optional(),
   }));
   return contato;
@@ -32,9 +30,7 @@ export function esquemaPonta<P extends z.ZodRawShape>(
     raio: valor,
     atrito: valor,
     raioGiro: valor,
-    solta: z.boolean().optional(),
-    atritoInterno: valor.optional(), // claude---(content-1b)
-    raioInterno: valor.optional(),
+    estabilidadeLivre: valor.optional(), // claude---(tirar-ponta-solta)
     troca: z.strictObject({ abaixoDe: valor, ponta: contato }).optional(),
     fundo4d: z.strictObject({ contornoAcimaDe: medidaPositiva('contornoAcimaDe') }).optional(),
     variantes: z.record(z.string().min(1), contato).optional(),

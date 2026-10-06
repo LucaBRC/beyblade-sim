@@ -23,7 +23,7 @@ const spec: BeySpec = {
   id: 'diag', nome: 'diag', sentido: 1, massa: 0.04, I1: 6e-6, I3: 1e-5, l: L,
   roda: { raio: R, alturaBase: Y }, contorno: contornoDeCilindros([{ raio: R, y0: Y, y1: 0.023, material: 'metal' }]),
   ar: { c: 0 }, restituicao: 0, // claude---(ponta-johnson) ponta afiada: rigidezInclinacao não se usa
-  ponta: { forma: 'afiada', raio: 0.0005, atrito: 0, raioGiro: 0, rigidezInclinacao: 0, solta: false, atritoInterno: 0, raioInterno: 0 },
+  ponta: { forma: 'afiada', raio: 0.0005, atrito: 0, raioGiro: 0, rigidezInclinacao: 0 },
 };
 
 /** Parede cônica num campo de altura: h = clamp((r − Rw)·tanβ, 0, H), normal exata de cada face. */

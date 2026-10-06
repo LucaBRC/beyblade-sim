@@ -17,18 +17,21 @@ describe('dados reais do 1B', () => {
     expect(dados.erros).toEqual([]);
   });
 
-  it('Flame Libra T125ES compila com ponta solta, atritoInterno e raioInterno', () => {
-    const s = compilarBey('flame-libra-t125es', dados);
-    expect(s.ponta.solta).toBe(true);
-    expect(s.ponta.atritoInterno).toBeCloseTo((0.05 + 0.3) / 2, 12);
-    expect(s.ponta.raioInterno).toBeCloseTo(0.001, 12); // meio de 0,5–1,5 mm
+  // claude---(tirar-ponta-solta) a ponta solta saiu (decisão do dono, 06-10-2026): a spec da ES não tem mais os campos do eixo
+  it('Flame Libra T125ES compila sem solta, atritoInterno e raioInterno', () => {
+    const p = compilarBey('flame-libra-t125es', dados).ponta as unknown as Record<string, unknown>;
+    expect(p.atrito).toBeGreaterThan(0);
+    for (const k of ['solta', 'atritoInterno', 'raioInterno']) expect(k in p).toBe(false);
   });
 
-  it('as outras pontas continuam presas', () => {
-    for (const id of ['storm-pegasus-105rf', 'meteo-l-drago-lw105lf', 'rock-leone-145wb']) {
-      const p = compilarBey(id, dados).ponta;
-      expect([p.solta, p.atritoInterno, p.raioInterno]).toEqual([false, 0, 0]);
-    }
+  // claude---(tirar-ponta-solta) o bônus de E do v3 virou dado de design: a mesma expressão de antes, bit a bit (ES: μi 0,175; EWD/BD: 0,055)
+  it('estabilidadeLivre das pontas que eram soltas = 0,60/(1+(μi/0,08)²) de antes; as outras não têm', () => {
+    const el = (id: string) => (compilarBey(id, dados).ponta as { estabilidadeLivre?: number }).estabilidadeLivre;
+    expect(el('flame-libra-t125es')).toBe(0.60 / (1 + (0.175 / 0.08) ** 2));
+    expect(el('evil-befall-uw145ewd')).toBe(0.60 / (1 + (0.055 / 0.08) ** 2));
+    expect(el('phantom-orion-b-d')).toBe(0.60 / (1 + (0.055 / 0.08) ** 2));
+    expect(el('scythe-kronos-t125eds')).toBe(0.60 / (1 + (0.175 / 0.08) ** 2));
+    expect(el('storm-pegasus-105rf')).toBeUndefined();
   });
 
   it('regras do WBO: 1 ponto por ring-out e por sleep-out, 3 para vencer', () => {
