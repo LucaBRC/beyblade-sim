@@ -23,11 +23,12 @@ export const NATIVAS: Readonly<Record<string, string>> = {
   'tip:b': 'counter-leone-d125b', 'tip:d': 'vulcan-horuseus-145d', 'tip:hf': 'lightning-l-drago-100hf',
   'tip:sd': 'dark-bull-h145sd', 'tip:wb': 'rock-leone-145wb', 'tip:wd': 'earth-eagle-145wd',
   'tip:wf': 'wing-pegasis-90wf', 'tip:xf': 'mercury-anubis-85xf',
-  // claude---(juntar-6) peças que as levas 1, 3 e 6 tornaram compartilhadas. Menor número BB do `fonteTipo`: Ray Unicorno 71 < Ray Gil 91 < Blitz Striker 117,
+  // claude---(juntar-6) peças que as levas 1, 3 e 6 tornaram compartilhadas. Menor número BB do `fonteTipo`: Ray Unicorno 71 < Ray Gil 91 (a RSF é exceção, abaixo),
   // Fang Leone 106 < Divine/Forbidden 116, Death Quetzalcoatl 119 < Hell Beelzeb 123; sem número distinto (os BB-116, ou o Kerbecs sem número): o mais conhecido
   'face:ionis': 'forbidden-ionis-ed145fb', 'clearWheel:ionis': 'forbidden-ionis-ed145fb', 'metalWheel:forbidden': 'forbidden-ionis-ed145fb',
   'metalWheel:divine': 'divine-crown-tr145d', 'metalWheel:hades': 'hades-kerbecs-bd145ds', 'metalWheel:ray': 'ray-unicorno-d125cs',
-  'track:125': 'death-quetzalcoatl-125rdf', 'track:130': 'fang-leone-130w2d', 'tip:rsf': 'ray-gil-100rsf', 'tip:w2d': 'fang-leone-130w2d',
+  // tip:rsf = Blitz Striker (117), não o Ray Gil (91): a RSF do Ray Gil é a mesma malha do STL do dono, sem textura do dump, e sairia sem cor; o glb pronto do Blitz a traz pintada
+  'track:125': 'death-quetzalcoatl-125rdf', 'track:130': 'fang-leone-130w2d', 'tip:rsf': 'blitz-striker-100rsf', 'tip:w2d': 'fang-leone-130w2d',
   // claude---(juntar-6) as 7 versões v2 da leva 8b repetem as peças da v1 (só o glb pintado muda): o nativo é a v1
   'face:byxis': 'flame-byxis-230wd', 'face:eagle': 'earth-eagle-145wd', 'face:fireblaze': 'burn-fireblaze-135ms', 'face:kronos': 'scythe-kronos-t125eds',
   'face:lyre': 'spiral-lyre-ed145mf', 'face:sagittario': 'flame-sagittario-c145s', 'clearWheel:byxis': 'flame-byxis-230wd', 'clearWheel:eagle': 'earth-eagle-145wd',
