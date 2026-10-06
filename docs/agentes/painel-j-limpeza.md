@@ -1,6 +1,10 @@
 <!-- claude---(painel-j-limpeza) -->
 # Limpeza da janela J (tecla J, `src/tools/painel-arcade/`)
 
+> **Defasado (06-10-2026).** Este é o inventário de 04-10-2026 da J **de hoje**. Desde então o Em teste cresceu (a fonte é `EM_TESTE` em `em-teste.ts`), há 4 perfis
+> (Arcade, Realista, Realista custom, Física pura), o Realista tem valores próprios e a aba Extras ganhou o coice base. A J redesenhada (intenções, gráficos, aba Dev)
+> está atrás do toggle `visao.janelaJ.nova`: ver "J nova" em `src/tools/painel-arcade/LEIA-ME.md`. A tabela "Antes" abaixo é histórica.
+
 Pedido do dono: "muita coisa ambígua, muita coisa que não precisava estar lá e coisa que precisava e não está"; depois, com o
 print da janela: "o que é Modelo? falta descrição nas coisas".
 

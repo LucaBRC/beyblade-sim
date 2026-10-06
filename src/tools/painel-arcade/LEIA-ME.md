@@ -61,6 +61,39 @@ arcade: o canal as guarda num mapa próprio (`golpes()`, que `main.ts` passa ao 
 vale o que foi mexido por último (a janela perde a vez se o F mudou depois dela). Valem na próxima rodada, são travadas fora do Arcade (`desligados`) e o Salvar não as grava (`naoSalva`, `modelo.ts`):
 virar padrão é decisão do dono (`data/tuning/controles.ts`). Novidade nova: uma linha em `EM_TESTE`. Teste: `tests/tools/painel-b.test.ts`.
 
+## J nova (claude---(janela-j)): toggle `visao.janelaJ.nova`
+
+A J redesenhada (mockups B + C de 06-10-2026) mora em `nova/`, atrás de um toggle **desligado por padrão**: desligado, a J de hoje (todos os arquivos acima) fica
+como estava. Só tela: o toggle não é parâmetro do catálogo (nada de física, nada no hash nem no replay), vive no `localStorage` (`visao.janelaJ.nova` = `1`/`0`,
+o mesmo guarda do preset da batalha) e `?janelaJ=1` / `?janelaJ=0` na URL vale e fica guardado.
+
+- **Ligar:** a linha "J nova (B + C + Dev)" no Em teste da J de hoje (grupo "Janela J"), ou `?janelaJ=1`. **Desligar:** "Voltar à J de hoje" no menu do perfil, ou `?janelaJ=0`.
+- **Portas:** `index.html` carrega `entrada.ts`, que vai à J nova se o toggle estiver ligado e senão importa o `main.ts` de hoje; `nova/main.ts` faz o contrário e só
+  carrega `nova/app.ts` com o toggle ligado. A tecla J da batalha (`visao/canal-arcade.ts`) abre `urlDaJanela()` a cada aperto, então o toggle vale na hora e a janela
+  (mesmo nome, `painel-arcade`) navega no lugar. Sem storage: desligado.
+- **O que tem:** painel fino ao vivo (C) com perfil, Relançar, Repetir, Salvar no perfil / Padrão / Salvar (disco); aba **Intenções** (B: 5 sensações e 8 cartões com
+  Menos / Hoje / Mais que mexem em várias chaves reais e mostram o de → para; quando Menos = Hoje o cartão só tem Hoje / Mais), **Fino** (os 7 controles, cada um com a miniatura
+  do gráfico e o cartão flutuante grande: as estimativas de `estimativas.ts`, marcadas como estimativa), **Extras** (os 12 de `GRUPOS_AVANCADO`; o coice base está no Em teste), **Em teste**
+  (o mesmo da J de hoje), **Beys** e **Dev** (o catálogo inteiro do F1: 7 pastas, busca, slider + campo numérico livre, ↺, Relançar, Salvar alterados, Descartar).
+  A caixa de busca é uma só (`/` foca): acha intenções, ajustes e itens em teste sem acento e com "ring out" = "ring-out"; na aba Dev filtra o catálogo. "Seu ajuste agora" lista só
+  o que mudou do padrão do preset, com reset por item.
+- **Canais:** as chaves da J (arcade, golpes, rpm) vão pelo canal `beyblade-arcade` (respeita o preset); o resto do catálogo, pelo `beyblade-ajustes` do F1/F2
+  (`nova/dev-canal.ts`, a batalha já atende). Um dono só do estado da J: o `EstadoJanela`. O F1 de hoje continua como era.
+- **Limite:** a J é outra janela (`window.open`), não um painel sobre a arena: atrás do painel só ficam a linha de conexão e "Seu ajuste agora".
+
+| Arquivo em `nova/` | O que faz |
+|---|---|
+| `toggle.ts`, `toggle-ui.ts`, `main.ts`, `app.ts` | o toggle (e `trocarJanela`), a linha do Em teste, a porta e a ligação de tudo |
+| `cabeca.ts`, `index.html`, `nova.css` | perfil, busca, ações, abas, conexão e status; a página e os estilos |
+| `intencoes.ts`, `intencoes-ui.ts` | as intenções (puro) e os cartões Menos / Hoje / Mais |
+| `busca.ts`, `busca-ui.ts`, `anotar-busca.ts` | a busca única (puro), o filtro e o destaque na tela, a marca nas linhas da J de hoje |
+| `graficos.ts`, `grafico-svg.ts`, `cartao-flutuante.ts` | o gráfico por ajuste (puro), o desenho em SVG e o cartão flutuante |
+| `aba-fino.ts`, `aba-extras.ts` | as abas Fino e Extras |
+| `seu-ajuste.ts`, `seu-ajuste-ui.ts` | "Seu ajuste agora" (puro) e a coluna |
+| `dev-modelo.ts`, `dev-acoes.ts`, `dev-canal.ts`, `dev-linha.ts`, `aba-dev.ts` | a aba Dev: as pastas do F1 (puro), o roteamento de cada chave, o canal do F1, a linha e a aba |
+
+Testes: `tests/tools/janela-j-*.test.ts` (toggle e portas, intenções, busca, gráficos, Seu ajuste, Dev). O repo não tem DOM no vitest: a tela se confere no navegador.
+
 O `three` não entra nesta pasta (o bloco `tools` não tem pacote de navegador). A foto mora em `src/tools/visao/fotos-beys.ts`.
 Testes: `tests/tools/painel-arcade.test.ts` (protocolo, sliders, textos, grupos), `tests/tools/canal-arcade.test.ts` (o lado da batalha) e
 `tests/tools/preset-realista.test.ts` (o preset contra o git `f80447b`, o canal, a guarda e o replay). <!-- claude---(preset-realista) -->
