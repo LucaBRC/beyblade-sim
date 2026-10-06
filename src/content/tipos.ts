@@ -139,6 +139,7 @@ export interface Fisica {
   /** claude---(wd-crista) toggle 0/1 (> 0,5 liga): contato exato da bola com o relevo; padrão desligado (tuning 0) */
   readonly contatoBolaExato?: Valor;
   readonly choqueSemQuiqueEspeculativo?: Valor;
+  readonly correcaoChaoMaxima?: Valor; // claude---(correcao-chao)
   readonly choqueFechamentoGeometrico?: Valor; // claude---(choque-geometrico) // claude---(choque-especulativo)
   readonly restituicao: Valor;
   // claude---(ponta-johnson) anguloTransicaoFlat aposentado: a ponta plana usa a elasticidade (rigidez-ponta.ts)

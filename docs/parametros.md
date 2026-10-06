@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **758** parâmetros (beys 429, materiais 30, estadio 117, fisica 8, regras 3, vfx 9, arcade 162).
+Total: **759** parâmetros (beys 429, materiais 30, estadio 117, fisica 9, regras 3, vfx 9, arcade 162).
 
 ## Beys e peças
 
@@ -614,6 +614,7 @@ Coeficientes globais (`data/fisica.ts`).
 | `fisica.choqueFechamentoGeometrico` | 0 | 0/1 | — | [0, 1] | design: a folga do choque bey × bey fecha pela geometria dos dois contornos girados, não pela velocidade de um ponto no ar | `data/fisica.ts` | sim, com tuning |
 | `fisica.choqueSemQuiqueEspeculativo` | 0 | 0/1 | — | [0, 1] | design: o choque bey × bey só quica quando os contornos se tocam (src/sim/preparar.ts) | `data/fisica.ts` | sim, com tuning |
 | `fisica.contatoBolaExato` | 1 | 0/1 | — | [0, 1] | design: contato exato esfera × relevo da ponta bola (tips/bola.ts) | `data/fisica.ts` | sim, com tuning |
+| `fisica.correcaoChaoMaxima` | 1 | m/s | — | [0.01, 1] | design: teto da correção de penetração da ponta e da roda × estádio (preparar.ts) | `data/fisica.ts` | sim, com tuning |
 | `fisica.mesa.largura` | 1.2 | m | 1200 mm [1000–1400] | [1, 1.4] | design: mesa em volta do estádio (decisão do dono, 03-10-2026) | `data/fisica.ts` | sim |
 | `fisica.mesa.profundidade` | 0.8 | m | 800 mm [600–1000] | [0.6, 1] | design: mesa em volta do estádio (decisão do dono, 03-10-2026) | `data/fisica.ts` | sim |
 | `fisica.mesa.queda` | 0.75 | m | 750 mm [700–800] | [0.7, 0.8] | design: altura de mesa comum | `data/fisica.ts` | sim |
@@ -816,7 +817,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (294).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (295).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -940,6 +941,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `fisica.choqueFechamentoGeometrico` | 0 | 0/1 | — | [0, 1] | design: a folga do choque bey × bey fecha pela geometria dos dois contornos girados, não pela velocidade de um ponto no ar | `data/fisica.ts` | sim, com tuning |
 | `fisica.choqueSemQuiqueEspeculativo` | 0 | 0/1 | — | [0, 1] | design: o choque bey × bey só quica quando os contornos se tocam (src/sim/preparar.ts) | `data/fisica.ts` | sim, com tuning |
 | `fisica.contatoBolaExato` | 1 | 0/1 | — | [0, 1] | design: contato exato esfera × relevo da ponta bola (tips/bola.ts) | `data/fisica.ts` | sim, com tuning |
+| `fisica.correcaoChaoMaxima` | 1 | m/s | — | [0.01, 1] | design: teto da correção de penetração da ponta e da roda × estádio (preparar.ts) | `data/fisica.ts` | sim, com tuning |
 | `fisica.mesa.largura` | 1.2 | m | 1200 mm [1000–1400] | [1, 1.4] | design: mesa em volta do estádio (decisão do dono, 03-10-2026) | `data/fisica.ts` | sim |
 | `fisica.mesa.profundidade` | 0.8 | m | 800 mm [600–1000] | [0.6, 1] | design: mesa em volta do estádio (decisão do dono, 03-10-2026) | `data/fisica.ts` | sim |
 | `fisica.mesa.queda` | 0.75 | m | 750 mm [700–800] | [0.7, 0.8] | design: altura de mesa comum | `data/fisica.ts` | sim |

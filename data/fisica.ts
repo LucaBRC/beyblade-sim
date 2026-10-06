@@ -24,6 +24,9 @@ export default fisica({
   // Revisão total F1: o atalho usava ω×r de um ponto no ar (~7 m/s) e disparava o choque a 2–3 mm, dependente de dt.
   // claude---(choque-geometrico) toggle (0/1; padrão 0 em data/tuning/choque.ts). 1 = o ponto bey × bey ainda separado só leva impulso se a folga
   // fechar de fato no tick, pela geometria girada dos dois beys (src/sim/fechamento-geo.ts); revisão total F1, passo 2
+  // claude---(correcao-chao) teto (m/s) da velocidade com que a ponta e a roda saem de dentro do chão ou da parede (Baumgarte); padrão 1 em
+  // data/tuning/correcao-chao.ts. Revisão total F2: com 1 m/s a correção cria energia e o bey decola na Tornado Ridge
+  correcaoChaoMaxima: faixa(0.01, 1, fonte('design', 'teto da correção de penetração da ponta e da roda × estádio (preparar.ts)', 'revisão total F2: o Baumgarte faz 75% da energia de translação no flanco da crista; proposta ≤ 0,05 m/s')),
   choqueFechamentoGeometrico: faixa(0, 1, fonte('design', 'a folga do choque bey × bey fecha pela geometria dos dois contornos girados, não pela velocidade de um ponto no ar', 'revisão total F1 passo 2; Em teste, decisão do dono')),
   choqueSemQuiqueEspeculativo: faixa(0, 1, fonte('design', 'o choque bey × bey só quica quando os contornos se tocam (src/sim/preparar.ts)', 'revisão total F1: perda de giro dependente do dt (55% em 1/2000, 22% convergido); Em teste, decisão do dono')),
   restituicao: faixa(0.1, 0.4, fonte('estimativa', 'plástico e borracha contra a tigela')),
