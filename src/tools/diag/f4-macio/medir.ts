@@ -5,6 +5,8 @@
 // perda de giro do atacante 20 ms depois do 1º choque (estado do tick anterior), Δv do alvo, a maior penetração dos pontos
 // macios bey × bey (mm: a mola age?), o maior aumento de energia (cinética + potencial) de um tick na janela e quantos ticks
 // da janela têm ponto macio penetrando.
+// Depois, a 2 kHz, o duelo inteiro até 3 s: em quantas sementes a mola age em algum momento, o total de ticks e a maior
+// penetração (bey × bey), o giro do atacante e do alvo aos 3 s e o ring-out.
 //   node src/tools/diag/f4-macio/medir.ts [--sementes 10] [--hz 2000,8000]
 import { carregarDadosNode } from '../../node/carregar-dados.ts';
 import { criarBancada, comandosDeLancamento } from '../../bancada/duelo.ts';
@@ -60,10 +62,34 @@ function duelo(dados: Dados, a: string, b: string, f: number, s: number) {
   return null;
 }
 
+/** o duelo inteiro até 3 s: a mola age quando? (todos os ticks, não só a janela do 1º choque) */
+function inteiro(dados: Dados, a: string, b: string, f: number, s: number) {
+  const banc = criarBancada(dados), specs = [banc.spec(a), banc.spec(b)] as const;
+  const m = criarMundo({ chao: banc.chao, beys: specs, semente: s, materiais: banc.materiais, arena: banc.arena, dt: 1 / f });
+  for (const c of comandosDeLancamento(banc, specs, s)) enfileirar(m, c);
+  let prof = 0, ticks = 0;
+  while (m.tick / f < 3 && m.corpos.every((c) => c.ativo)) {
+    passo(m);
+    let pen = 0;
+    for (const k of m.ultimoPasso?.coleta.contatos ?? []) if (k.b && k.macio && k.profundidade > pen) pen = k.profundidade;
+    if (pen > 0) ticks++;
+    prof = Math.max(prof, pen);
+  }
+  const [a1, b1] = m.corpos as [Corpo, Corpo];
+  return { prof: prof * 1000, ticks, ga: a1.ativo ? giro(a1) : 0, gb: b1.ativo ? giro(b1) : 0, saiu: !a1.ativo || !b1.ativo };
+}
+
 console.log(rotulo(carimbar()), `BB-10, fisica.choqueFechamentoGeometrico = 1, ${nSem} sementes; medianas, exceto penetração e subida (máximo das sementes)`);
 console.log('\npar | Hz | variante | perda atacante | perda alvo | Δv alvo (m/s) | penetração máx (mm) | ticks macio (mediana) | subida máx de energia (tick, relativa) | n');
 for (const [a, b, nome] of PARES) for (const f of hz) for (const [v, dados] of VARIANTES) {
   const r = Array.from({ length: nSem }, (_, i) => duelo(dados, a, b, f, i + 1)).filter((x) => x !== null);
   const mx = (g: (x: (typeof r)[number]) => number) => Math.max(...r.map(g));
   console.log(`${nome} | ${f} | ${v} | ${pct(mediana(r.map((x) => x.pa)))} | ${pct(mediana(r.map((x) => x.pb)))} | ${mediana(r.map((x) => x.dv)).toFixed(2)} | ${mx((x) => x.prof).toFixed(3)} | ${mediana(r.map((x) => x.ticksMacio))} | ${mx((x) => x.subida).toExponential(1)} | ${r.length}`);
+}
+
+console.log('\nduelo inteiro, 2000 Hz, até 3 s (todos os ticks)');
+console.log('par | variante | sementes com mola agindo | ticks com mola (soma) | penetração máx (mm) | giro atacante 3 s (mediana, rad/s) | giro alvo 3 s | ring-out');
+for (const [a, b, nome] of PARES) for (const [v, dados] of VARIANTES) {
+  const r = Array.from({ length: nSem }, (_, i) => inteiro(dados, a, b, 2000, i + 1));
+  console.log(`${nome} | ${v} | ${r.filter((x) => x.ticks > 0).length}/${r.length} | ${r.reduce((t, x) => t + x.ticks, 0)} | ${Math.max(...r.map((x) => x.prof)).toFixed(3)} | ${mediana(r.map((x) => x.ga)).toFixed(0)} | ${mediana(r.map((x) => x.gb)).toFixed(0)} | ${r.filter((x) => x.saiu).length}/${r.length}`);
 }
