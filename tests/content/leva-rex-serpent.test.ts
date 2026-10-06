@@ -58,14 +58,12 @@ describe('leva Rex / Herculeo / Serpent', () => {
     expect(dy.clearWheel - dy.roda).toBeCloseTo(6.616e-3, 6);
   });
 
-  it('Herculeo: face, anel e roda estão nos dados (massas da Fandom) e só o Cyclone Herculeo 105F as usa', () => {
+  it('Herculeo: face, anel e roda estão nos dados (massas da Fandom) e o Cyclone Herculeo 105F as usa', () => {
     expect(dados.faces.get('herculeo')!.massa.si * 1000).toBeCloseTo(1.0, 9);
     expect(dados.clearWheels.get('herculeo')!.massa.si * 1000).toBeCloseTo(2.8, 9);
     expect(dados.metalWheels.get('cyclone')!.massa.si * 1000).toBeCloseTo(32.6, 9);
-    // claude---(juntar-6) o combo é o Hasbro BB-94 (105F): nenhum outro bey usa as peças
-    for (const b of dados.beys.values()) {
-      const usa = [b.pecas.face, b.pecas.clearWheel, b.pecas.metalWheel].some((x) => x === 'herculeo' || x === 'cyclone');
-      expect(usa, b.id).toBe(b.id === 'cyclone-herculeo-105f');
-    }
+    // claude---(juntar-6) o combo é o Hasbro BB-94 (105F). claude---(metal-c) a exclusividade deixou de valer com as levas metal: o Cyclone Aquario, o
+    // Hell, o Spiral e o Vulcan Herculeo e o Tornado Horuseus usam essas peças de propósito; o que vale é o 105F usar as três
+    expect(dados.beys.get('cyclone-herculeo-105f')!.pecas).toMatchObject({ face: 'herculeo', clearWheel: 'herculeo', metalWheel: 'cyclone' });
   });
 });

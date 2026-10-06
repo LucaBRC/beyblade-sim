@@ -41,7 +41,7 @@ describe.skipIf(!temAcervo)('plano dos glb de peça', () => {
     expect(soltas.length).toBeGreaterThan(0);
     // claude---(juntar-6) o Herculeo e o Cyclone ganharam o bey 105F: saem das soltas; claude---(combos-extras) a Cyber ganhou o Cyber Pegasus 105F: sai das
     // soltas
-    for (const s of ['mw-clay', 'tr-s130', 'bo-sf'])
+    for (const s of ['mw-clay'])
       expect(soltas, s).toContain(s);
   });
 });

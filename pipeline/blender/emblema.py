@@ -12,8 +12,10 @@ MM = 0.001
 
 
 def por(obj, png):
-    """Acrescenta a primitiva do emblema no objeto `obj` (a face, em metros, já limpa e com a base em z = 0)."""
-    mat = materiais.decalque(f"{obj.name}-emblema", png)
+    """Acrescenta a primitiva do emblema no objeto `obj` (a face, em metros, já limpa e com a base em z = 0).
+    claude---(metal-c) `png` também pode ser {"png": caminho, "fundo": (de, para), "recolor": regras}, as chaves do decalque da paleta."""
+    opcoes = png if isinstance(png, dict) else {"png": png}
+    mat = materiais.decalque(f"{obj.name}-emblema", opcoes["png"], opcoes.get("fundo"), opcoes.get("recolor"))
     obj.data.materials.append(mat)
     k = len(obj.data.materials) - 1
     bm = bmesh.new()

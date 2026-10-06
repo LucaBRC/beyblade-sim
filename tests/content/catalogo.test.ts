@@ -64,10 +64,10 @@ describe('catálogo de parâmetros', () => {
     // leva-evolution-ds) não é resolvida por nenhuma compilação: só as faixas dela ficam sem uso
     const semBey = [...SEM_BEY.tip.map((id) => `tips.${id}.`), ...CHAVES_SEM_BEY_THINGIVERSE, 'tips.pf.', 'tips.yen-ds.']; // claude---(leva-evolution-ds)
     expect([...por.values()].filter((p) => p.calibravel && !p.usada && !semBey.some((pre) => p.chave.startsWith(pre))).map((p) => p.chave)).toEqual([]);
-    // claude---(juntar-6) a F entrou no Cyclone Herculeo 105F
+    // claude---(juntar-6) a F entrou no Cyclone Herculeo 105F; claude---(metal-c) a SF entrou no Rock Aquario 125SF
     expect(
       [...new Set([...por.values()].filter((p) => p.calibravel && !p.usada).map((p) => p.chave.split('.').slice(0, 2).join('.')))].sort()
-    ).toEqual(['tips.sf', 'tips.pf', 'tips.yen-ds', ...CHAVES_SEM_BEY_THINGIVERSE.map((c) => c.slice(0, -1))].sort());
+    ).toEqual(['tips.pf', 'tips.yen-ds', ...CHAVES_SEM_BEY_THINGIVERSE.map((c) => c.slice(0, -1))].sort());
   });
 
   it('completude: cada folha numérica de data/ está no catálogo (campo novo fora dele = falha)', async () => {

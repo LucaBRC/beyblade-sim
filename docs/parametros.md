@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **1140** parâmetros (beys 630, materiais 30, estadio 277, fisica 19, regras 3, vfx 9, arcade 172).
+Total: **1191** parâmetros (beys 681, materiais 30, estadio 277, fisica 19, regras 3, vfx 9, arcade 172).
 
 ## Beys e peças
 
@@ -13,16 +13,23 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
+| `bakushin-beelzeb-t125xf.alturaDaRoda` | 0.013025 | m | 13.025 mm [12.73–13.32] | [0.01273, 0.01332] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/bakushin-beelzeb-t125xf.ts` | sim |
+| `bakushin-susanow-105f.alturaDaRoda` | 0.010755 | m | 10.755 mm [10.46–11.05] | [0.01046, 0.01105] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/bakushin-susanow-105f.ts` | sim |
 | `bakushin-susanow-90wf.alturaDaRoda` | 0.009295 | m | 9.295 mm [9–9.59] | [0.009, 0.00959] | estimativa: encaixe ponta × track dos beys do dump | `data/beys/bakushin-susanow-90wf.ts` | sim |
 | `beat-lynx-th170wd.alturaDaRoda` | 0.019249 | m | 19.249 mm [19.129–19.369] | [0.019129, 0.019369] | stl: montagem do STL do dono (acervo/modelagem/beat-lynx-th170wd/ficha.json, hR_mm) | `data/beys/beat-lynx-th170wd.ts` | sim |
 | `beat-lynx-th170wd.clearWheelSobARoda` | -0.001704 | m | -1.704 mm | — | stl: montagem do STL do dono (acervo/modelagem/beat-lynx-th170wd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/beat-lynx-th170wd.ts` | não |
 | `beat-lynx-th170wd.faceSobARoda` | 0.002317 | m | 2.317 mm | — | stl: montagem do STL do dono (acervo/modelagem/beat-lynx-th170wd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/beat-lynx-th170wd.ts` | não |
 | `big-bang-pegasis-f-d.alturaDaRoda` | 0.01613 | m | 16.13 mm [16.01–16.25] | [0.01601, 0.01625] | estimativa: encaixe F:D × Cosmic pela pilha (src/core/pilha-do-bey.ts) | `data/beys/big-bang-pegasis-f-d.ts` | sim |
 | `blitz-striker-100rsf.alturaDaRoda` | 0.011016 | m | 11.016 mm [10.896–11.136] | [0.010896, 0.011136] | stl: montagem do STL do dono (acervo/modelagem/blitz-striker-100rsf/ficha.json, hR_mm) | `data/beys/blitz-striker-100rsf.ts` | sim |
+| `burn-escolpio-100rf.alturaDaRoda` | 0.013205 | m | 13.205 mm [12.91–13.5] | [0.01291, 0.0135] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-escolpio-100rf.ts` | sim |
 | `burn-fireblaze-135ms-v2.alturaDaRoda` | 0.016725 | m | 16.725 mm [16.43–17.02] | [0.01643, 0.01702] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-fireblaze-135ms-v2.ts` | sim |
 | `burn-fireblaze-135ms.alturaDaRoda` | 0.016725 | m | 16.725 mm [16.43–17.02] | [0.01643, 0.01702] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-fireblaze-135ms.ts` | sim |
+| `burn-phoenix-105f.alturaDaRoda` | 0.011705 | m | 11.705 mm [11.41–12] | [0.01141, 0.012] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-phoenix-105f.ts` | sim |
+| `burn-phoenix-90wf.alturaDaRoda` | 0.010225 | m | 10.225 mm [9.93–10.52] | [0.00993, 0.01052] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-phoenix-90wf.ts` | sim |
+| `burn-sagittario-105hf.alturaDaRoda` | 0.011575 | m | 11.575 mm [11.28–11.87] | [0.01128, 0.01187] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-sagittario-105hf.ts` | sim |
 | `burn-serpent-wa130es.alturaDaRoda` | 0.016235 | m | 16.235 mm [15.94–16.53] | [0.01594, 0.01653] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-serpent-wa130es.ts` | sim |
 | `burn-unicorno-sw145jb.alturaDaRoda` | 0.015365 | m | 15.365 mm [15.07–15.66] | [0.01507, 0.01566] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-unicorno-sw145jb.ts` | sim |
+| `burn-wolf-sw145wd.alturaDaRoda` | 0.015725 | m | 15.725 mm [15.43–16.02] | [0.01543, 0.01602] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-wolf-sw145wd.ts` | sim |
 | `clearWheels.anubius.massa` | 0.0029 | kg | 2.9 g | — | fandom: https://beyblade.fandom.com/wiki/Mercury_Anubis_85XF | `data/parts/clear-wheels/anubius.ts` | não |
 | `clearWheels.aquario-v2.massa` | 0.0033 | kg | 3.3 g | — | fandom: Energy Ring - Aquario: https://beyblade.fandom.com/wiki/Energy_Ring_-_Aquario | `data/parts/clear-wheels/aquario-v2.ts` | não |
 | `clearWheels.aquario.massa` | 0.0033 | kg | 3.3 g | — | fandom: Energy Ring - Aquario: https://beyblade.fandom.com/wiki/Energy_Ring_-_Aquario | `data/parts/clear-wheels/aquario.ts` | não |
@@ -90,10 +97,16 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `clearWheels.virgo.massa` | 0.0028 | kg | 2.8 g | — | fandom: Energy Ring Virgo: https://beyblade.fandom.com/wiki/Energy_Ring_-_Virgo | `data/parts/clear-wheels/virgo.ts` | não |
 | `clearWheels.wolf.massa` | 0.0031 | kg | 3.1 g | — | fandom: Energy Ring - Wolf: https://beyblade.fandom.com/wiki/Energy_Ring_-_Wolf | `data/parts/clear-wheels/wolf.ts` | não |
 | `clearWheels.zurafa.massa` | 0.0029 | kg | 2.9 g | — | fandom: Energy Ring - Zurafa: https://beyblade.fandom.com/wiki/Energy_Ring_-_Zurafa | `data/parts/clear-wheels/zurafa.ts` | não |
+| `counter-leone-145d.alturaDaRoda` | 0.014735 | m | 14.735 mm [14.44–15.03] | [0.01444, 0.01503] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/counter-leone-145d.ts` | sim |
 | `counter-leone-d125b.alturaDaRoda` | 0.012485 | m | 12.485 mm [12.19–12.78] | [0.01219, 0.01278] | estimativa: encaixe ponta × track dos beys do dump | `data/beys/counter-leone-d125b.ts` | sim |
+| `counter-scorpio-145d.alturaDaRoda` | 0.014735 | m | 14.735 mm [14.44–15.03] | [0.01444, 0.01503] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/counter-scorpio-145d.ts` | sim |
+| `cyber-aquario-105rf.alturaDaRoda` | 0.016845 | m | 16.845 mm [16.55–17.14] | [0.01655, 0.01714] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/cyber-aquario-105rf.ts` | sim |
+| `cyber-pegasus-100hf.alturaDaRoda` | 0.014195 | m | 14.195 mm [13.9–14.49] | [0.0139, 0.01449] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/cyber-pegasus-100hf.ts` | sim |
 | `cyber-pegasus-105f.alturaDaRoda` | 0.014835 | m | 14.835 mm [14.54–15.13] | [0.01454, 0.01513] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/cyber-pegasus-105f.ts` | sim |
+| `cyclone-aquario-90rf.alturaDaRoda` | 0.013165 | m | 13.165 mm [12.87–13.46] | [0.01287, 0.01346] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/cyclone-aquario-90rf.ts` | sim |
 | `cyclone-herculeo-105f.alturaDaRoda` | 0.012655 | m | 12.655 mm [12.36–12.95] | [0.01236, 0.01295] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/cyclone-herculeo-105f.ts` | sim |
 | `dark-bull-h145sd.alturaDaRoda` | 0.01475 | m | 14.75 mm [14.45–15.05] | [0.01445, 0.01505] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/dark-bull-h145sd.ts` | sim |
+| `dark-capricorne-105rf.alturaDaRoda` | 0.012705 | m | 12.705 mm [12.41–13] | [0.01241, 0.013] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/dark-capricorne-105rf.ts` | sim |
 | `dark-leone-c145b.alturaDaRoda` | 0.014765 | m | 14.765 mm [14.47–15.06] | [0.01447, 0.01506] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/dark-leone-c145b.ts` | sim |
 | `dark-sagittario-wd145sd.alturaDaRoda` | 0.014665 | m | 14.665 mm [14.37–14.96] | [0.01437, 0.01496] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/dark-sagittario-wd145sd.ts` | sim |
 | `dark-wolf-df145fs.alturaDaRoda` | 0.01471 | m | 14.71 mm [14.41–15.01] | [0.01441, 0.01501] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/dark-wolf-df145fs.ts` | sim |
@@ -104,8 +117,11 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `divine-crown-tr145d.alturaDaRoda` | 0.01433 | m | 14.33 mm [13.33–15.33] | [0.01333, 0.01533] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/divine-crown-tr145d.ts` | sim |
 | `divine-fox-90w2d.alturaDaRoda` | 0.009335 | m | 9.335 mm [8.4–10.27] | [0.0084, 0.01027] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/divine-fox-90w2d.ts` | sim |
 | `duo-uranus-230wd.alturaDaRoda` | 0.022335 | m | 22.335 mm [22.215–22.455] | [0.022215, 0.022455] | stl: montagem do STL do dono (acervo/modelagem/duo-uranus-230wd/ficha.json, hR_mm) | `data/beys/duo-uranus-230wd.ts` | sim |
+| `earth-cancer-df145es.alturaDaRoda` | 0.017215 | m | 17.215 mm [16.92–17.51] | [0.01692, 0.01751] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/earth-cancer-df145es.ts` | sim |
 | `earth-eagle-145wd-v2.alturaDaRoda` | 0.01519 | m | 15.19 mm [14.89–15.49] | [0.01489, 0.01549] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/earth-eagle-145wd-v2.ts` | sim |
 | `earth-eagle-145wd.alturaDaRoda` | 0.01519 | m | 15.19 mm [14.89–15.49] | [0.01489, 0.01549] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/earth-eagle-145wd.ts` | sim |
+| `earth-virgo-t125es.alturaDaRoda` | 0.015105 | m | 15.105 mm [14.81–15.4] | [0.01481, 0.0154] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/earth-virgo-t125es.ts` | sim |
+| `earth-wolf-105wd.alturaDaRoda` | 0.011255 | m | 11.255 mm [10.96–11.55] | [0.01096, 0.01155] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/earth-wolf-105wd.ts` | sim |
 | `evil-befall-uw145ewd.alturaDaRoda` | 0.014358 | m | 14.358 mm [14.238–14.478] | [0.014238, 0.014478] | stl: montagem do STL do dono (acervo/modelagem/evil-befall-uw145ewd/montagem.json) | `data/beys/evil-befall-uw145ewd.ts` | sim |
 | `faces.anubius.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Mercury_Anubis_85XF | `data/parts/faces/anubius.ts` | não |
 | `faces.aquario-v2.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Aquario: https://beyblade.fandom.com/wiki/Face_Bolt_-_Aquario | `data/parts/faces/aquario-v2.ts` | não |
@@ -177,14 +193,19 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `faces.wolf.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Wolf: https://beyblade.fandom.com/wiki/Face_Bolt_-_Wolf | `data/parts/faces/wolf.ts` | não |
 | `faces.zurafa.massa` | 0.001 | kg | 1 g | — | fandom: Face Bolt - Zurafa: https://beyblade.fandom.com/wiki/Face_Bolt_-_Zurafa | `data/parts/faces/zurafa.ts` | não |
 | `fang-leone-130w2d.alturaDaRoda` | 0.014007 | m | 14.007 mm [13.887–14.127] | [0.013887, 0.014127] | stl: montagem do STL do dono (acervo/modelagem/fang-leone-130w2d/montagem.json) | `data/beys/fang-leone-130w2d.ts` | sim |
+| `fang-leone-w105r2f.alturaDaRoda` | 0.013202 | m | 13.202 mm [12.907–13.497] | [0.012907, 0.013497] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/fang-leone-w105r2f.ts` | sim |
 | `flame-aquila-100es.alturaDaRoda` | 0.015545 | m | 15.545 mm [15.25–15.84] | [0.01525, 0.01584] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/flame-aquila-100es.ts` | sim |
+| `flame-aries-h145fs.alturaDaRoda` | 0.019813 | m | 19.813 mm [19.518–20.108] | [0.019518, 0.020108] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/flame-aries-h145fs.ts` | sim |
+| `flame-bull-100f.alturaDaRoda` | 0.012425 | m | 12.425 mm [12.13–12.72] | [0.01213, 0.01272] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/flame-bull-100f.ts` | sim |
 | `flame-bull-105wb.alturaDaRoda` | 0.014155 | m | 14.155 mm [13.86–14.45] | [0.01386, 0.01445] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/flame-bull-105wb.ts` | sim |
 | `flame-byxis-230wd-v2.alturaDaRoda` | 0.025452 | m | 25.452 mm [25.332–25.572] | [0.025332, 0.025572] | stl: montagem do STL do dono (acervo/modelagem/flame-byxis-230wd-v2/montagem.json) | `data/beys/flame-byxis-230wd-v2.ts` | sim |
 | `flame-byxis-230wd.alturaDaRoda` | 0.025452 | m | 25.452 mm [25.332–25.572] | [0.025332, 0.025572] | stl: montagem do STL do dono (acervo/modelagem/flame-byxis-230wd/montagem.json) | `data/beys/flame-byxis-230wd.ts` | sim |
+| `flame-cancer-d125rf.alturaDaRoda` | 0.01744 | m | 17.44 mm [17.145–17.735] | [0.017145, 0.017735] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/flame-cancer-d125rf.ts` | sim |
 | `flame-capricorne-t125hf.alturaDaRoda` | 0.015865 | m | 15.865 mm [15.57–16.16] | [0.01557, 0.01616] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/flame-capricorne-t125hf.ts` | sim |
 | `flame-libra-t125es.alturaDaRoda` | 0.018 | m | 18 mm | — | stl: Flame_Libra.STL | `data/beys/flame-libra-t125es.ts` | não |
 | `flame-sagittario-c145s-v2.alturaDaRoda` | 0.01813 | m | 18.13 mm [17.83–18.43] | [0.01783, 0.01843] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/flame-sagittario-c145s-v2.ts` | sim |
 | `flame-sagittario-c145s.alturaDaRoda` | 0.01813 | m | 18.13 mm [17.83–18.43] | [0.01783, 0.01843] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/flame-sagittario-c145s.ts` | sim |
+| `flame-serpent-sw145f.alturaDaRoda` | 0.017279 | m | 17.279 mm [16.984–17.574] | [0.016984, 0.017574] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/flame-serpent-sw145f.ts` | sim |
 | `flame-wolf-h145s.alturaDaRoda` | 0.018025 | m | 18.025 mm [17.73–18.32] | [0.01773, 0.01832] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/flame-wolf-h145s.ts` | sim |
 | `flash-sagittario-230wd.alturaDaRoda` | 0.024661 | m | 24.661 mm [24.541–24.781] | [0.024541, 0.024781] | stl: montagem do STL do dono (acervo/modelagem/flash-sagittario-230wd/medidas-montagem.json) | `data/beys/flash-sagittario-230wd.ts` | sim |
 | `flash-sagittario-230wd.clearWheelSobARoda` | -0.00258 | m | -2.58 mm | — | stl: montagem do STL do dono (acervo/modelagem/flash-sagittario-230wd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/flash-sagittario-230wd.ts` | não |
@@ -196,15 +217,22 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `fusion-hades-ad145swd.clearWheelSobARoda` | -0.003985 | m | -3.985 mm | — | stl: montagem do STL do dono (acervo/modelagem/fusion-hades-ad145swd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/fusion-hades-ad145swd.ts` | não |
 | `fusion-hades-ad145swd.faceSobARoda` | -0.000188 | m | -0.188 mm | — | stl: montagem do STL do dono (acervo/modelagem/fusion-hades-ad145swd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/fusion-hades-ad145swd.ts` | não |
 | `fusion-hades-ad145swd.trackSobARoda` | 0.009183 | m | 9.183 mm | — | stl: montagem do STL do dono (acervo/modelagem/fusion-hades-ad145swd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/fusion-hades-ad145swd.ts` | não |
+| `galaxy-cancer-d125hf.alturaDaRoda` | 0.011726 | m | 11.726 mm [11.431–12.021] | [0.011431, 0.012021] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/galaxy-cancer-d125hf.ts` | sim |
 | `galaxy-pegasus-w105r2f-v2.alturaDaRoda` | 0.013072 | m | 13.072 mm [12.952–13.192] | [0.012952, 0.013192] | stl: montagem do STL do dono (acervo/modelagem/galaxy-pegasus-w105r2f-v2/medidas-montagem.json) | `data/beys/galaxy-pegasus-w105r2f-v2.ts` | sim |
 | `galaxy-pegasus-w105r2f.alturaDaRoda` | 0.012515 | m | 12.515 mm [12.22–12.81] | [0.01222, 0.01281] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/galaxy-pegasus-w105r2f.ts` | sim |
+| `galaxy-sagittario-145cs.alturaDaRoda` | 0.01698 | m | 16.98 mm [16.685–17.275] | [0.016685, 0.017275] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/galaxy-sagittario-145cs.ts` | sim |
 | `grand-cetus-t125rs.alturaDaRoda` | 0.015675 | m | 15.675 mm [15.38–15.97] | [0.01538, 0.01597] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/grand-cetus-t125rs.ts` | sim |
 | `grand-cetus-wd145rs.alturaDaRoda` | 0.017954 | m | 17.954 mm [17.834–18.074] | [0.017834, 0.018074] | stl: montagem do STL do dono (acervo/modelagem/grand-cetus-wd145rs/montagem.json) | `data/beys/grand-cetus-wd145rs.ts` | sim |
 | `gravity-destroyer-ad145wd-v2.alturaDaRoda` | 0.013813 | m | 13.813 mm [13.693–13.933] | [0.013693, 0.013933] | stl: montagem do STL do dono (acervo/modelagem/gravity-destroyer-ad145wd-v2/medidas-montagem.json) | `data/beys/gravity-destroyer-ad145wd-v2.ts` | sim |
 | `gravity-destroyer-ad145wd.alturaDaRoda` | 0.013215 | m | 13.215 mm [12.92–13.51] | [0.01292, 0.01351] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/gravity-destroyer-ad145wd.ts` | sim |
+| `hades-gil-100r2f.alturaDaRoda` | 0.014615 | m | 14.615 mm [14.32–14.91] | [0.01432, 0.01491] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/hades-gil-100r2f.ts` | sim |
 | `hades-kerbecs-bd145ds-v2.alturaDaRoda` | 0.016415 | m | 16.415 mm [16.12–16.71] | [0.01612, 0.01671] | estimativa: encaixe ponta × track dos beys com STL, com o BD145 na altura publicada | `data/beys/hades-kerbecs-bd145ds-v2.ts` | sim |
 | `hades-kerbecs-bd145ds.alturaDaRoda` | 0.016415 | m | 16.415 mm [16.12–16.71] | [0.01612, 0.01671] | estimativa: encaixe ponta × track dos beys com STL, com o BD145 na altura publicada | `data/beys/hades-kerbecs-bd145ds.ts` | sim |
 | `hell-beelzeb-125xf.alturaDaRoda` | 0.01243 | m | 12.43 mm [11.93–12.93] | [0.01193, 0.01293] | estimativa: hR pela folga ponta × track corrigido pelos beys do dono que dividem o track 125 e a ponta XF | `data/beys/hell-beelzeb-125xf.ts` | sim |
+| `hell-crown-130fb.alturaDaRoda` | 0.015528 | m | 15.528 mm [15.233–15.823] | [0.015233, 0.015823] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/hell-crown-130fb.ts` | sim |
+| `hell-herculeo-100xf.alturaDaRoda` | 0.010896 | m | 10.896 mm [10.601–11.191] | [0.010601, 0.011191] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/hell-herculeo-100xf.ts` | sim |
+| `hell-horuseus-85rs.alturaDaRoda` | 0.012052 | m | 12.052 mm [11.757–12.347] | [0.011757, 0.012347] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/hell-horuseus-85rs.ts` | sim |
+| `hell-kerbecs-bd145ewd.alturaDaRoda` | 0.01644 | m | 16.44 mm [16.145–16.735] | [0.016145, 0.016735] | estimativa: encaixe ponta × track, com o BD145 na altura publicada | `data/beys/hell-kerbecs-bd145ewd.ts` | sim |
 | `kreis-cygnus-145wd.alturaDaRoda` | 0.016691 | m | 16.691 mm [16.571–16.811] | [0.016571, 0.016811] | stl: montagem do STL do dono (acervo/modelagem/kreis-cygnus-145wd/medidas-montagem.json) | `data/beys/kreis-cygnus-145wd.ts` | sim |
 | `kreis-cygnus-145wd.clearWheelSobARoda` | -0.003115 | m | -3.115 mm | — | stl: montagem do STL do dono (acervo/modelagem/kreis-cygnus-145wd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/kreis-cygnus-145wd.ts` | não |
 | `kreis-cygnus-145wd.faceSobARoda` | 0.000834 | m | 0.834 mm | — | stl: montagem do STL do dono (acervo/modelagem/kreis-cygnus-145wd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/kreis-cygnus-145wd.ts` | não |
@@ -283,6 +311,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `meteo-l-drago-lw105lf-v2.alturaDaRoda` | 0.011948 | m | 11.948 mm [11.828–12.068] | [0.011828, 0.012068] | stl: montagem do STL do dono (acervo/modelagem/meteo-l-drago-lw105lf-v2/medidas-montagem.json) | `data/beys/meteo-l-drago-lw105lf-v2.ts` | sim |
 | `meteo-l-drago-lw105lf.alturaDaRoda` | 0.015 | m | 15 mm [14.5–15.5] | [0.0145, 0.0155] | estimativa: sem STL; igual ao Storm | `data/beys/meteo-l-drago-lw105lf.ts` | sim |
 | `nightmare-rex-sw145sd.alturaDaRoda` | 0.01517 | m | 15.17 mm [14.9–15.44] | [0.0149, 0.01544] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/nightmare-rex-sw145sd.ts` | sim |
+| `nightmare-rex-uw145ewd.alturaDaRoda` | 0.015412 | m | 15.412 mm [15.117–15.707] | [0.015117, 0.015707] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/nightmare-rex-uw145ewd.ts` | sim |
 | `omega-dragonis-85xf.alturaDaRoda` | 0.00864 | m | 8.64 mm [8.52–8.76] | [0.00852, 0.00876] | stl: montagem do STL do dono (acervo/modelagem/omega-dragonis-85xf/ficha.json, hR_mm) | `data/beys/omega-dragonis-85xf.ts` | sim |
 | `omega-dragonis-85xf.faceSobARoda` | -0.000507 | m | -0.507 mm | — | stl: montagem do STL do dono (acervo/modelagem/omega-dragonis-85xf), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/omega-dragonis-85xf.ts` | não |
 | `omega-dragonis-85xf.trackSobARoda` | 0.002698 | m | 2.698 mm | — | stl: montagem do STL do dono (acervo/modelagem/omega-dragonis-85xf), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/omega-dragonis-85xf.ts` | não |
@@ -294,14 +323,20 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `proto-nemesis-ad145d.clearWheelSobARoda` | 0.004132 | m | 4.132 mm | — | stl: montagem do STL do dono (acervo/modelagem/proto-nemesis-ad145d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/proto-nemesis-ad145d.ts` | não |
 | `proto-nemesis-ad145d.faceSobARoda` | 0.003501 | m | 3.501 mm | — | stl: montagem do STL do dono (acervo/modelagem/proto-nemesis-ad145d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/proto-nemesis-ad145d.ts` | não |
 | `ray-gil-100rsf.alturaDaRoda` | 0.01126 | m | 11.26 mm [10.9–11.62] | [0.0109, 0.01162] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/ray-gil-100rsf.ts` | sim |
+| `ray-serpent-m145ms.alturaDaRoda` | 0.018255 | m | 18.255 mm [17.96–18.55] | [0.01796, 0.01855] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/ray-serpent-m145ms.ts` | sim |
 | `ray-unicorno-d125cs-v2.alturaDaRoda` | 0.016668 | m | 16.668 mm [16.548–16.788] | [0.016548, 0.016788] | stl: montagem do STL do dono (acervo/modelagem/ray-unicorno-d125cs-v2/medidas-montagem.json) | `data/beys/ray-unicorno-d125cs-v2.ts` | sim |
 | `ray-unicorno-d125cs.alturaDaRoda` | 0.01582 | m | 15.82 mm [15.52–16.12] | [0.01552, 0.01612] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/ray-unicorno-d125cs.ts` | sim |
+| `rock-aquario-125sf.alturaDaRoda` | 0.012755 | m | 12.755 mm [12.46–13.05] | [0.01246, 0.01305] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/rock-aquario-125sf.ts` | sim |
+| `rock-aries-145d.alturaDaRoda` | 0.014725 | m | 14.725 mm [14.43–15.02] | [0.01443, 0.01502] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/rock-aries-145d.ts` | sim |
 | `rock-aries-ed145b.alturaDaRoda` | 0.014615 | m | 14.615 mm [14.32–14.91] | [0.01432, 0.01491] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/rock-aries-ed145b.ts` | sim |
+| `rock-aries-ed145d.alturaDaRoda` | 0.014735 | m | 14.735 mm [14.44–15.03] | [0.01444, 0.01503] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/rock-aries-ed145d.ts` | sim |
 | `rock-bull-wd145hf.alturaDaRoda` | 0.014505 | m | 14.505 mm [14.21–14.8] | [0.01421, 0.0148] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/rock-bull-wd145hf.ts` | sim |
 | `rock-capricorne-t125d.alturaDaRoda` | 0.012645 | m | 12.645 mm [12.35–12.94] | [0.01235, 0.01294] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/rock-capricorne-t125d.ts` | sim |
+| `rock-gasher-df145wb.alturaDaRoda` | 0.014855 | m | 14.855 mm [14.56–15.15] | [0.01456, 0.01515] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/rock-gasher-df145wb.ts` | sim |
 | `rock-leone-145wb-v2.alturaDaRoda` | 0.01575 | m | 15.75 mm [14.5–17] | [0.0145, 0.017] | stl: Rock_Leone.STL | `data/beys/rock-leone-145wb-v2.ts` | sim |
 | `rock-leone-145wb.alturaDaRoda` | 0.01575 | m | 15.75 mm [14.5–17] | [0.0145, 0.017] | stl: Rock_Leone.STL | `data/beys/rock-leone-145wb.ts` | sim |
 | `rock-orso-d125b.alturaDaRoda` | 0.01233 | m | 12.33 mm [11.33–13.33] | [0.01133, 0.01333] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/rock-orso-d125b.ts` | sim |
+| `rock-orso-ed145d.alturaDaRoda` | 0.014735 | m | 14.735 mm [14.44–15.03] | [0.01444, 0.01503] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/rock-orso-ed145d.ts` | sim |
 | `rock-scorpio-t125jb.alturaDaRoda` | 0.012315 | m | 12.315 mm [12.02–12.61] | [0.01202, 0.01261] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/rock-scorpio-t125jb.ts` | sim |
 | `rock-wolf-h145b.alturaDaRoda` | 0.014685 | m | 14.685 mm [14.39–14.98] | [0.01439, 0.01498] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/rock-wolf-h145b.ts` | sim |
 | `rock-zurafa-r145wb.alturaDaRoda` | 0.014605 | m | 14.605 mm [14.31–14.9] | [0.01431, 0.0149] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/rock-zurafa-r145wb.ts` | sim |
@@ -309,8 +344,14 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `scythe-kronos-t125eds-v2.alturaDaRoda` | 0.013943 | m | 13.943 mm [13.823–14.063] | [0.013823, 0.014063] | stl: montagem do STL do dono (acervo/modelagem/scythe-kronos-t125eds-v2/montagem.json) | `data/beys/scythe-kronos-t125eds-v2.ts` | sim |
 | `scythe-kronos-t125eds.alturaDaRoda` | 0.013943 | m | 13.943 mm [13.823–14.063] | [0.013823, 0.014063] | stl: montagem do STL do dono (acervo/modelagem/scythe-kronos-t125eds/montagem.json) | `data/beys/scythe-kronos-t125eds.ts` | sim |
 | `sol-blaze-v145as.alturaDaRoda` | 0.016924 | m | 16.924 mm [16.804–17.044] | [0.016804, 0.017044] | estimativa: montagem do Blender (acervo/modelagem/sol-blaze/sol-blaze-v145as.glb) | `data/beys/sol-blaze-v145as.ts` | sim |
+| `sol-pegasis-v145r2f.alturaDaRoda` | 0.017895 | m | 17.895 mm [17.6–18.19] | [0.0176, 0.01819] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/sol-pegasis-v145r2f.ts` | sim |
+| `spiral-capricorn-90mf.alturaDaRoda` | 0.012805 | m | 12.805 mm [12.51–13.1] | [0.01251, 0.0131] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/spiral-capricorn-90mf.ts` | sim |
+| `spiral-fox-130d.alturaDaRoda` | 0.015125 | m | 15.125 mm [14.83–15.42] | [0.01483, 0.01542] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/spiral-fox-130d.ts` | sim |
+| `spiral-fox-tr145w2d.alturaDaRoda` | 0.016585 | m | 16.585 mm [16.29–16.88] | [0.01629, 0.01688] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/spiral-fox-tr145w2d.ts` | sim |
+| `spiral-herculeo-s130wd.alturaDaRoda` | 0.014905 | m | 14.905 mm [14.61–15.2] | [0.01461, 0.0152] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/spiral-herculeo-s130wd.ts` | sim |
 | `spiral-lyre-ed145mf-v2.alturaDaRoda` | 0.018294 | m | 18.294 mm [18.174–18.414] | [0.018174, 0.018414] | stl: montagem do STL do dono (acervo/modelagem/spiral-lyre-ed145mf-v2/montagem.json) | `data/beys/spiral-lyre-ed145mf-v2.ts` | sim |
 | `spiral-lyre-ed145mf.alturaDaRoda` | 0.018294 | m | 18.294 mm [18.174–18.414] | [0.018174, 0.018414] | stl: montagem do STL do dono (acervo/modelagem/spiral-lyre-ed145mf/montagem.json) | `data/beys/spiral-lyre-ed145mf.ts` | sim |
+| `spiral-tempo-s130mf.alturaDaRoda` | 0.016915 | m | 16.915 mm [16.62–17.21] | [0.01662, 0.01721] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/spiral-tempo-s130mf.ts` | sim |
 | `storm-aquario-100hf-s-v2.alturaDaRoda` | 0.015547 | m | 15.547 mm [15.427–15.667] | [0.015427, 0.015667] | stl: montagem do STL do dono (acervo/modelagem/storm-aquario-100hf-s-v2/medidas-montagem.json) | `data/beys/storm-aquario-100hf-s-v2.ts` | sim |
 | `storm-aquario-100hf-s.alturaDaRoda` | 0.015275 | m | 15.275 mm [14.98–15.57] | [0.01498, 0.01557] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-aquario-100hf-s.ts` | sim |
 | `storm-aquario-m145q.alturaDaRoda` | 0.016995 | m | 16.995 mm [16.7–17.29] | [0.0167, 0.01729] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-aquario-m145q.ts` | sim |
@@ -318,11 +359,16 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `storm-aries-125s.alturaDaRoda` | 0.014665 | m | 14.665 mm [14.37–14.96] | [0.01437, 0.01496] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-aries-125s.ts` | sim |
 | `storm-capricorn-m145q-v2.alturaDaRoda` | 0.017367 | m | 17.367 mm [17.247–17.487] | [0.017247, 0.017487] | stl: montagem do STL do dono (acervo/modelagem/storm-capricorn-m145q-v2/medidas-montagem.json) | `data/beys/storm-capricorn-m145q-v2.ts` | sim |
 | `storm-capricorn-m145q.alturaDaRoda` | 0.016995 | m | 16.995 mm [16.7–17.29] | [0.0167, 0.01729] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-capricorn-m145q.ts` | sim |
+| `storm-l-drago-wd145b.alturaDaRoda` | 0.016595 | m | 16.595 mm [16.3–16.89] | [0.0163, 0.01689] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-l-drago-wd145b.ts` | sim |
 | `storm-leone-100hf.alturaDaRoda` | 0.012055 | m | 12.055 mm [11.76–12.35] | [0.01176, 0.01235] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-leone-100hf.ts` | sim |
 | `storm-libra-145s.alturaDaRoda` | 0.016635 | m | 16.635 mm [16.34–16.93] | [0.01634, 0.01693] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-libra-145s.ts` | sim |
+| `storm-pegasis-100hf.alturaDaRoda` | 0.012055 | m | 12.055 mm [11.76–12.35] | [0.01176, 0.01235] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-pegasis-100hf.ts` | sim |
 | `storm-pegasis-100rf.alturaDaRoda` | 0.014205 | m | 14.205 mm [13.91–14.5] | [0.01391, 0.0145] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-pegasis-100rf.ts` | sim |
+| `storm-pegasis-105hf.alturaDaRoda` | 0.012565 | m | 12.565 mm [12.27–12.86] | [0.01227, 0.01286] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-pegasis-105hf.ts` | sim |
+| `storm-pegasis-c145wf.alturaDaRoda` | 0.016815 | m | 16.815 mm [16.52–17.11] | [0.01652, 0.01711] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-pegasis-c145wf.ts` | sim |
 | `storm-pegasus-105rf-v2.alturaDaRoda` | 0.014778 | m | 14.778 mm [14.658–14.898] | [0.014658, 0.014898] | stl: montagem do STL do dono (acervo/modelagem/storm-pegasus-105rf-v2/medidas-montagem.json) | `data/beys/storm-pegasus-105rf-v2.ts` | sim |
 | `storm-pegasus-105rf.alturaDaRoda` | 0.015 | m | 15 mm | — | stl: thingiverse 6543894 Storm_Pegasus.STL | `data/beys/storm-pegasus-105rf.ts` | não |
+| `storm-phoenix-130b.alturaDaRoda` | 0.015515 | m | 15.515 mm [15.22–15.81] | [0.01522, 0.01581] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-phoenix-130b.ts` | sim |
 | `storm-sagittario-145sd.alturaDaRoda` | 0.016645 | m | 16.645 mm [16.35–16.94] | [0.01635, 0.01694] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-sagittario-145sd.ts` | sim |
 | `storm-serpent-t125hf.alturaDaRoda` | 0.014385 | m | 14.385 mm [14.09–14.68] | [0.01409, 0.01468] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/storm-serpent-t125hf.ts` | sim |
 | `thermal-lacerta-wa130hf.alturaDaRoda` | 0.014095 | m | 14.095 mm [13.8–14.39] | [0.0138, 0.01439] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/thermal-lacerta-wa130hf.ts` | sim |
@@ -508,10 +554,10 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.sd.massa` | 0.0006 | kg | 0.6 g | — | fandom: Performance Tip - Semi-Defense: https://beyblade.fandom.com/wiki/Performance_Tip_-_Semi-Defense | `data/parts/tips/sd.ts` | não |
 | `tips.sd.raio` | 0.0065 | m | 6.5 mm [6.32–6.68] | [0.00632, 0.00668] | dump-3ds: BO_SD | `data/parts/tips/sd.ts` | sim |
 | `tips.sd.raioGiro` | 0.00017 | m | 0.17 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/sd.ts` | sim, com tuning |
-| `tips.sf.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/sf.ts` | sim, sem uso (chave morta) |
+| `tips.sf.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/sf.ts` | sim |
 | `tips.sf.massa` | 0.0006 | kg | 0.6 g | — | fandom: Performance Tip - Semi-Flat: https://beyblade.fandom.com/wiki/Performance_Tip_-_Semi-Flat | `data/parts/tips/sf.ts` | não |
-| `tips.sf.raio` | 0.001 | m | 1 mm [0.97–1.03] | [0.00097, 0.00103] | dump-3ds: BO_SF | `data/parts/tips/sf.ts` | sim, sem uso (chave morta) |
-| `tips.sf.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/sf.ts` | sim, sem uso (chave morta) |
+| `tips.sf.raio` | 0.001 | m | 1 mm [0.97–1.03] | [0.00097, 0.00103] | dump-3ds: BO_SF | `data/parts/tips/sf.ts` | sim |
+| `tips.sf.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/sf.ts` | sim |
 | `tips.swd.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/swd.ts` | sim |
 | `tips.swd.massa` | 0.0008 | kg | 0.8 g | — | fandom: https://beyblade.fandom.com/wiki/Performance_Tip_-_Sharp_Wide_Defense | `data/parts/tips/swd.ts` | não |
 | `tips.swd.raio` | 0.0023 | m | 2.3 mm [1.9–2.7] | [0.0019, 0.0027] | stl: STL do dono (acervo/modelagem/fisica/fusion-hades-ad145swd/bo-swd--plastico.stl) | `data/parts/tips/swd.ts` | sim |
@@ -566,6 +612,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.yen-ds.massa` | 0.00633 | kg | 6.33 g | — | medicao: volume da malha (pipeline:geometria) × plástico 1,1 g/cm³ (PC/ABS 1,05–1,2) | `data/parts/tips/yen-ds.ts` | não |
 | `tips.yen-ds.raio` | 0.0206 | m | 20.6 mm [20.2–21] | [0.0202, 0.021] | medicao: malha Yen do DS: raio 20,2 mm no fundo (y ≤ 0,15 mm) a 21,0 mm (borda) | `data/parts/tips/yen-ds.ts` | sim, sem uso (chave morta) |
 | `tips.yen-ds.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/yen-ds.ts` | sim, sem uso (chave morta) |
+| `tornado-horuseus-130rsf.alturaDaRoda` | 0.015555 | m | 15.555 mm [15.26–15.85] | [0.01526, 0.01585] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/tornado-horuseus-130rsf.ts` | sim |
 | `tracks.100-aquario-v2.altura` | 0.009994 | m | 9.994 mm | — | stl: STL do dono (acervo/modelagem/fisica/storm-aquario-100hf-s-v2/tr-100-aquario-v2--plastico.stl) | `data/parts/tracks/100-aquario-v2.ts` | não |
 | `tracks.100-aquario-v2.massa` | 0.001 | kg | 1 g | — | fandom: Spin Track - 100: https://beyblade.fandom.com/wiki/Spin_Track_-_100 | `data/parts/tracks/100-aquario-v2.ts` | não |
 | `tracks.100.altura` | 0.01 | m | 10 mm | — | dump-3ds: TR_100 | `data/parts/tracks/100.ts` | não |
@@ -636,10 +683,14 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tracks.wa130.massa` | 0.0023 | kg | 2.3 g | — | fandom: Spin Track - Wing Attack 130: https://beyblade.fandom.com/wiki/Spin_Track_-_Wing_Attack_130 | `data/parts/tracks/wa130.ts` | não |
 | `tracks.wd145.altura` | 0.0145 | m | 14.5 mm | — | beywiki: Grand_Ketos_T125/WD145RS: http://wiki.worldbeyblade.org/index.php?title=Grand_Ketos_T125/WD145RS | `data/parts/tracks/wd145.ts` | não |
 | `tracks.wd145.massa` | 0.0036 | kg | 3.6 g | — | fandom: Spin Track - Wide Defense 145: https://beyblade.fandom.com/wiki/Spin_Track_-_Wide_Defense_145 | `data/parts/tracks/wd145.ts` | não |
+| `twisted-befall-bd145rsf.alturaDaRoda` | 0.018955 | m | 18.955 mm [18.66–19.25] | [0.01866, 0.01925] | estimativa: encaixe ponta × track, com o BD145 na altura publicada | `data/beys/twisted-befall-bd145rsf.ts` | sim |
 | `twisted-tempo-145wd.alturaDaRoda` | 0.014605 | m | 14.605 mm [14.485–14.725] | [0.014485, 0.014725] | stl: montagem do STL do dono (acervo/modelagem/twisted-tempo-145wd/ficha.json, hR_mm) | `data/beys/twisted-tempo-145wd.ts` | sim |
 | `variares-d-d.alturaDaRoda` | 0.016572 | m | 16.572 mm [16.452–16.692] | [0.016452, 0.016692] | stl: montagem do STL do dono (acervo/modelagem/variares-d-d/ficha.json, hR_mm) | `data/beys/variares-d-d.ts` | sim |
 | `variares-d-d.clearWheelSobARoda` | 0.001 | m | 1 mm | — | stl: montagem do STL do dono (acervo/modelagem/variares-d-d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/variares-d-d.ts` | não |
 | `variares-d-d.faceSobARoda` | 0.001949 | m | 1.949 mm | — | stl: montagem do STL do dono (acervo/modelagem/variares-d-d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/variares-d-d.ts` | não |
+| `vulcan-cetus-r145ds.alturaDaRoda` | 0.015015 | m | 15.015 mm [14.72–15.31] | [0.01472, 0.01531] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/vulcan-cetus-r145ds.ts` | sim |
+| `vulcan-herculeo-130ds.alturaDaRoda` | 0.013935 | m | 13.935 mm [13.64–14.23] | [0.01364, 0.01423] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/vulcan-herculeo-130ds.ts` | sim |
+| `vulcan-horogium-bd145rs.alturaDaRoda` | 0.021075 | m | 21.075 mm [20.78–21.37] | [0.02078, 0.02137] | estimativa: encaixe ponta × track, com o BD145 na altura publicada | `data/beys/vulcan-horogium-bd145rs.ts` | sim |
 | `vulcan-horuseus-145d-v2.alturaDaRoda` | 0.015458 | m | 15.458 mm [15.338–15.578] | [0.015338, 0.015578] | stl: montagem do STL do dono (acervo/modelagem/vulcan-horuseus-145d-v2/medidas-montagem.json) | `data/beys/vulcan-horuseus-145d-v2.ts` | sim |
 | `vulcan-horuseus-145d.alturaDaRoda` | 0.015205 | m | 15.205 mm [14.91–15.5] | [0.01491, 0.0155] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/vulcan-horuseus-145d.ts` | sim |
 | `wing-pegasis-90wf.alturaDaRoda` | 0.010267 | m | 10.267 mm [10.147–10.387] | [0.010147, 0.010387] | stl: montagem do STL do dono (acervo/modelagem/wing-pegasis-90wf/ficha.json, hR_mm) | `data/beys/wing-pegasis-90wf.ts` | sim |
@@ -1253,7 +1304,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `tips.s.raioGiro` | 0.00001 | m | 0.01 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/s.ts` | sim, com tuning |
 | `tips.sb.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/sb.ts` | sim, sem uso (chave morta) |
 | `tips.sd.raioGiro` | 0.00017 | m | 0.17 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/sd.ts` | sim, com tuning |
-| `tips.sf.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/sf.ts` | sim, sem uso (chave morta) |
+| `tips.sf.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/sf.ts` | sim |
 | `tips.swd.raioGiro` | 0.0000516667 | m | 0.0516667 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/swd.ts` | sim, com tuning |
 | `tips.w2d.raioGiro` | 0.00017 | m | 0.17 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/w2d.ts` | sim, com tuning |
 | `tips.wb.raioGiro` | 0.000267362 | m | 0.267362 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/wb.ts` | sim, com tuning |

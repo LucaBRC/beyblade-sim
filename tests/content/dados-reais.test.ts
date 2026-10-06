@@ -11,6 +11,9 @@ import { BEYS_DUMP_SOLTAS, CONTORNOS_DUMP_SOLTAS } from '../pipeline/massas-dump
 import { CONTORNOS_THINGIVERSE } from '../pipeline/massas-thingiverse.ts'; // claude---(leva-thingiverse)
 import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 import { IDS_COMBOS_EXTRAS } from '../ids-combos-extras.ts'; // claude---(combos-extras)
+import { IDS_METAL_C } from '../ids-metal-c.ts'; // claude---(metal-c)
+import { IDS_METAL_B } from '../ids-metal-b.ts'; // claude---(metal-b)
+import { IDS_METAL_A } from '../ids-metal-a.ts'; // claude---(metal-a)
 // claude---(leva-v2-a) os 8 beys v2 do STL do dono da leva 8a
 const V2A = [
   'galaxy-pegasus-w105r2f-v2',
@@ -39,6 +42,10 @@ const mm = (x: number) => x * 1000;
  */
 // claude---(leva-dump-combos) Bakushin Susanow 90WF: track 90, hR 9,29 (folga ponta × track do dump), l 13,77 // claude---(integra-assets) Omega Dragonis 85XF:
 // track 85, hR 8,64, l 13,95
+// claude---(metal-c) aproximação: o Twisted Befall BD145RSF soma 60,3 g (Twisted 47,6 + BD145 8,0 + Befall 2,9 + face 1,0 + RSF 0,8, da Fandom); o teto de
+// sanidade é de 60 g. A massa não é arredondada: o sim usa os 60,3 g reais; só o teto de sanidade sobe para 60,5, só para este id (as 5 peças são as dos
+// beys de fábrica). O teto geral de 60 g (e o de I3 e I1) continua igual para todos os outros
+const TETO_MASSA_G: Record<string, number> = { 'twisted-befall-bd145rsf': 60.5 };
 const L_MIN_MM: Record<string, number> = { 'lightning-l-drago-100hf': 13, 'omega-dragonis-85xf': 13, 'bakushin-susanow-90wf': 13 };
 // claude---(leva-v2-b) a v2 repete as peças da v1 (track 230, mesmo l)
 const L_MAX_MM: Record<string, number> = { 'flame-byxis-230wd': 28, 'flash-sagittario-230wd': 28, 'duo-uranus-230wd': 28, 'flame-byxis-230wd-v2': 28 };
@@ -106,7 +113,10 @@ describe('dados reais do slice', () => {
       'wing-pegasis-90wf',
     // claude---(leva-rex-serpent) +2 beys; claude---(juntar-6) +Cyclone Herculeo 105F; claude---(leva-evolution-ds) +Hell Beelzeb 125XF; claude---(leva-v2-a)
     // +8 v2; claude---(combos-extras) +22 combos oficiais de peças que o jogo já tinha
-    ].concat(['nightmare-rex-sw145sd', 'poison-serpent-sw145sd', 'cyclone-herculeo-105f', 'hell-beelzeb-125xf'], IDS_V2B, V2A, IDS_COMBOS_EXTRAS).sort());
+    ].concat(
+      ['nightmare-rex-sw145sd', 'poison-serpent-sw145sd', 'cyclone-herculeo-105f', 'hell-beelzeb-125xf'], IDS_V2B, V2A, IDS_COMBOS_EXTRAS,
+      IDS_METAL_A, IDS_METAL_B, IDS_METAL_C // claude---(metal-a) claude---(metal-b) claude---(metal-c)
+    ).sort());
 
     const linhas =['bey | m g | I3 kg·m² | I1 kg·m² | l mm | raio mm | base mm'];
     const casos = [...dados.beys.values()].map((bey) => {
@@ -137,7 +147,7 @@ describe('dados reais do slice', () => {
       // Metal: o Hades Kerbecs BD145DS soma 52,8 g pela Fandom (Fusion Wheel - Hades 39,6; Spin Track - Boost Disk 145 8;
       // Energy Ring - Kerbecs 3,5; Face Bolt - Kerbecs 1; Performance Tip - Defense Spike 0,7) e dá I3 1,73e-5. Teto de
       // 60 g (era 41) e de I3 2,0e-5 (era 1,5e-5): ~14% de folga sobre o Hades; o I3 de um bey de 60 g com o raio dele seria 1,96e-5.
-      expect(spec.massa * 1000).toBeLessThan(quatroD ? 65 : 60);
+      expect(spec.massa * 1000).toBeLessThan(TETO_MASSA_G[spec.id] ?? (quatroD ? 65 : 60)); // claude---(metal-c)
       expect(spec.I3).toBeGreaterThan(6e-6);
       expect(spec.I3).toBeLessThan(quatroD ? 2.5e-5 : 2.0e-5);
       expect(spec.I1).toBeGreaterThan(3e-6);
