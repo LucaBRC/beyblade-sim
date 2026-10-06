@@ -38,7 +38,9 @@ export interface Tip extends PecaBase, ContatoDaPonta {
   readonly variantes?: Readonly<Record<string, ContatoDaPonta>>;
 }
 export interface Track extends PecaBase { readonly altura: Medida }
-export type MetalWheel = PecaBase;
+/** claude---(oficina-soltas) a roda pode declarar o sentido de giro quando nenhum bey de fábrica a usa (a Oficina tira do bey, se houver;
+ * sem bey nem `giro`, vale `direita`: o comum na saga Metal). Mesmo vocabulário de `Bey.sentido`. */
+export interface MetalWheel extends PecaBase { readonly giro?: 'direita' | 'esquerda' }
 export type ClearWheel = PecaBase;
 export type Face = PecaBase;
 

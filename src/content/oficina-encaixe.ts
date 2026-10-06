@@ -45,12 +45,15 @@ const usam = (dados: Pick<Dados, 'beys'>, campo: keyof PecasDoCombo, id: string)
 
 /** claude---(oficina-regras) regras 2 e 3 do dono: peça só de bey bloqueado exige o bey inteiro; peça só de giro esquerdo não mistura com
  *  peça só de giro direito. Peça usada também por um bey livre (um track ou uma ponta comuns) é livre. */
-function errosDasRegras(dados: Pick<Dados, 'beys'>, pecas: PecasDoCombo): string[] {
+function errosDasRegras(dados: Pick<Dados, 'beys' | 'metalWheels'>, pecas: PecasDoCombo): string[] {
   const erros: string[] = [], sentidos = new Set<string>();
   for (const campo of Object.keys(pecas) as (keyof PecasDoCombo)[]) {
     const id = pecas[campo]; if (id === undefined) continue;
     const donos = usam(dados, campo, id);
-    if (donos.length === 0) continue;
+    if (donos.length === 0) { // claude---(oficina-soltas) roda solta: o `giro` do dado (padrão direita); as outras peças soltas não têm sentido
+      if (campo === 'metalWheel') sentidos.add(dados.metalWheels.get(id)?.giro ?? 'direita');
+      continue;
+    }
     const bloq = donos.every((b) => BEYS_BLOQUEADOS.includes(b.id)) ? donos[0] : undefined;
     if (bloq && (Object.keys(pecas) as (keyof PecasDoCombo)[]).some((c) => pecas[c] !== bloq.pecas[c]) || bloq && Object.keys(bloq.pecas).length !== Object.keys(pecas).length) {
       erros.push(`${NOME_DO_CAMPO[campo] ?? campo}: a peça '${id}' é do ${bloq.nome}, que não mistura com outras peças (só o bey pronto)`);
