@@ -59,7 +59,8 @@ export function arquivosDoTuning(modulos: Readonly<Record<string, unknown>>): Ma
   const m = new Map<string, string>();
   for (const caminho of Object.keys(modulos).sort()) {
     const arq = caminho.replace(/\\/g, '/').replace(/^\/+/, '');
-    if (!/^data\/tuning\/[^/]+\.ts$/.test(arq)) continue;
+    // claude---(a1-colunas) _*.ts é pedaço, não dado
+    if (!/^data\/tuning\/[^/_][^/]*\.ts$/.test(arq)) continue;
     const mod = modulos[caminho] as { default?: unknown } | null;
     const d = mod?.default;
     if (typeof d === 'object' && d !== null) for (const k of Object.keys(d)) m.set(k, arq);

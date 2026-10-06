@@ -15,7 +15,8 @@ const recusa = (erro: string, sugerido?: string): RespostaSalvar => (sugerido ==
 
 /** Os arquivos de tuning em ordem alfabética (a ordem em que `validarModulos` os junta: o último ganha). */
 function arquivosDeTuning(raiz: string): string[] {
-  return readdirSync(join(raiz, 'data', 'tuning')).filter((f) => f.endsWith('.ts')).sort();
+  // claude---(a1-colunas) _*.ts é pedaço, não dado (PARCIAL_DE_DADO)
+  return readdirSync(join(raiz, 'data', 'tuning')).filter((f) => f.endsWith('.ts') && !f.startsWith('_')).sort();
 }
 
 export function salvarTuning(raiz: string, catalogo: readonly Parametro[], chave: unknown, valor: unknown): RespostaSalvar {
