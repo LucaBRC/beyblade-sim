@@ -86,4 +86,6 @@ export interface BeySpec {
   readonly escalaAtritoMetal?: number;
   /** claude---(choque-especulativo) fisica.choqueSemQuiqueEspeculativo: no choque bey × bey, o ponto ainda separado não quica (só fecha a folga). Ausente: o de hoje */
   readonly semQuiqueEspeculativo?: true;
+  /** claude---(choque-geometrico) fisica.choqueFechamentoGeometrico: o ponto bey × bey separado leva impulso só pelo que a folga fecha de fato (fechamento-geo.ts) */
+  readonly fechamentoGeometrico?: true;
 }

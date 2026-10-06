@@ -9,7 +9,7 @@
 //  - Contato especulativo até MARGEM de folga (o laço de impulsos só deixa fechar a folga).
 // Atrito e restituição vêm do par de materiais dos dois pontos.
 
-import { v, add, sub, scale, len } from '../core/vec3.ts';
+import { v, add, sub, scale, len, dot as dotN } from '../core/vec3.ts';
 import type { Vec3 } from '../core/vec3.ts';
 import { rotate, conj } from '../core/quat.ts';
 import { atan2, hypot, senCos } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria no laço
@@ -22,6 +22,7 @@ import type { ContatoImpulso } from './impulsos.ts';
 import type { TabelaMateriais } from './materiais.ts';
 import { parDe } from './materiais.ts';
 import { atritoComFrame } from './frame-livre.ts'; // claude---(sistema-4d)
+import { profundidadeGirada } from './fechamento-geo.ts'; // claude---(choque-geometrico)
 
 /** folga máxima de um contato especulativo, m (cobre ~6 m/s de aproximação a 2 kHz) */
 export const MARGEM = 0.003;
@@ -35,7 +36,7 @@ export interface ContatoBeys {
   readonly materiais: readonly [Material, Material];
 }
 
-interface Achado { varrida: number; profundidade: number; ponto: Vec3; normal: Vec3; mPen: Material; mAlvo: Material }
+interface Achado { varrida: number; profundidade: number; ponto: Vec3; normal: Vec3; mPen: Material; mAlvo: Material; geo: { f: FaixaContorno; theta: number; fa: FaixaContorno; radial: number } } // claude---(choque-geometrico) geo
 
 const tamanho = new WeakMap<Corpo['spec'], { raio: number; altura: number }>();
 // claude---(manifold) exportado
@@ -89,7 +90,7 @@ function maisFundo(P: Corpo, A: Corpo, dt: number): Achado | null {
       const radial = (n.x * q.x + n.z * q.z) / (rho || 1);
       melhor = {
         varrida, profundidade: (raioNoAngulo(fa, phi) - rho) * radial, ponto, normal: rotate(A.q, v(n.x, n.y, n.z)),
-        mPen: materialNoAngulo(f, theta), mAlvo: materialNoAngulo(fa, phi),
+        mPen: materialNoAngulo(f, theta), mAlvo: materialNoAngulo(fa, phi), geo: { f, theta, fa, radial },
       };
     }
   }
@@ -108,6 +109,9 @@ export function contatoEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais,
   const normal = usarA ? k.normal : scale(k.normal, -1);
   const mats: [Material, Material] = usarA ? [k.mPen, k.mAlvo] : [k.mAlvo, k.mPen];
   const par = parDe(materiais, mats[0], mats[1]);
+  const geo = a.spec.fechamentoGeometrico || b.spec.fechamentoGeometrico; // claude---(choque-geometrico)
+  const [P, A] = usarA ? [a, b] : [b, a];
+  const vnGeo = geo ? dotN(normal, sub(a.v, b.v)) - (profundidadeGirada(P, A, k.geo.f, k.geo.theta, k.geo.fa, k.geo.radial, dt) - k.profundidade) / dt : 0;
   return {
     contato: {
       a, b, ponto: k.ponto, normal, profundidade: k.profundidade, restituicao: par.restituicao, raioGiro: 0, correcaoNaPosicao: true,
@@ -115,6 +119,7 @@ export function contatoEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais,
       ...(par.escoamento === undefined ? {} : { escoamento: par.escoamento }), // claude---(restituicao-velocidade)
       ...(par.macio ? { macio: par.macio } : {}), // claude---(f2b-ligar) par macio (borracha × ABS ou zamak)
       ...(a.spec.semQuiqueEspeculativo || b.spec.semQuiqueEspeculativo ? { semQuique: true } : {}), // claude---(choque-especulativo)
+      ...(geo ? { vnGeo } : {}), // claude---(choque-geometrico)
     },
     materiais: mats,
   };

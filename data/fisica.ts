@@ -22,6 +22,9 @@ export default fisica({
   // claude---(choque-especulativo) toggle (0 desliga, 1 liga; limiar 0,5), padrão 0 em data/tuning/choque.ts. 1 = o par bey × bey não quica antes de
   // tocar: o ponto especulativo só fecha a folga (alvo = profundidade/dt); o quique de Newton fica para quando penetra (Box2D).
   // Revisão total F1: o atalho usava ω×r de um ponto no ar (~7 m/s) e disparava o choque a 2–3 mm, dependente de dt.
+  // claude---(choque-geometrico) toggle (0/1; padrão 0 em data/tuning/choque.ts). 1 = o ponto bey × bey ainda separado só leva impulso se a folga
+  // fechar de fato no tick, pela geometria girada dos dois beys (src/sim/fechamento-geo.ts); revisão total F1, passo 2
+  choqueFechamentoGeometrico: faixa(0, 1, fonte('design', 'a folga do choque bey × bey fecha pela geometria dos dois contornos girados, não pela velocidade de um ponto no ar', 'revisão total F1 passo 2; Em teste, decisão do dono')),
   choqueSemQuiqueEspeculativo: faixa(0, 1, fonte('design', 'o choque bey × bey só quica quando os contornos se tocam (src/sim/preparar.ts)', 'revisão total F1: perda de giro dependente do dt (55% em 1/2000, 22% convergido); Em teste, decisão do dono')),
   restituicao: faixa(0.1, 0.4, fonte('estimativa', 'plástico e borracha contra a tigela')),
   // claude---(ponta-johnson) anguloTransicaoFlat aposentado: a transição face → borda da ponta plana sai da elasticidade

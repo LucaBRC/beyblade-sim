@@ -19,7 +19,8 @@ const nSem = Number(op('sementes', '12')), hz = op('hz', '2000,4000,8000,16000')
 const A = op('a', 'storm-pegasus-105rf'), B = op('b', 'rock-leone-145wb');
 const CHAVE = 'fisica.choqueSemQuiqueEspeculativo';
 const base = await carregarDadosNode();
-const comOpcao = (v: number): Dados => ({ ...base, tuning: { ...base.tuning, [CHAVE]: v } });
+const GEO = 'fisica.choqueFechamentoGeometrico'; // claude---(choque-geometrico)
+const comOpcao = (v: number, g = 0): Dados => ({ ...base, tuning: { ...base.tuning, [CHAVE]: v, [GEO]: g } });
 const giro = (c: Corpo) => Math.abs(dot(c.L, eixo(c))) / c.spec.I3;
 const mediana = (x: number[]) => { const s = [...x].sort((p, q) => p - q); return s.length ? (s[(s.length - 1) >> 1]! + s[s.length >> 1]!) / 2 : NaN; };
 const pct = (x: number) => `${(100 * x).toFixed(1)}%`;
@@ -48,8 +49,9 @@ function duelo(dados: Dados, f: number, s: number) {
 
 console.log(rotulo(carimbar()), `${A} × ${B}, BB-10, ${nSem} sementes; perda de giro 20 ms depois do 1º choque (mediana)`);
 console.log('\nHz | variante | perda atacante | perda alvo | Δv alvo (m/s) | ring-out em 3 s | n');
-for (const f of hz) for (const [nome, v] of [['quique especulativo (hoje)', 0], ['sem quique especulativo', 1]] as const) {
-  const r = Array.from({ length: nSem }, (_, i) => duelo(comOpcao(v), f, i + 1)).filter((x) => x !== null);
+const VARIANTES = [['hoje', 0, 0], ['sem quique', 1, 0], ['geométrico', 0, 1], ['geométrico + sem quique', 1, 1]] as const; // claude---(choque-geometrico)
+for (const f of hz) for (const [nome, v, g] of VARIANTES) {
+  const r = Array.from({ length: nSem }, (_, i) => duelo(comOpcao(v, g), f, i + 1)).filter((x) => x !== null);
   console.log(`${f} | ${nome} | ${pct(mediana(r.map((x) => x.pa)))} | ${pct(mediana(r.map((x) => x.pb)))} | ${mediana(r.map((x) => x.dv)).toFixed(2)} | ${r.filter((x) => x.saiu).length}/${r.length} | ${r.length}`);
 }
 
@@ -58,5 +60,5 @@ const solo = (v: number) => {
   const r = rodarSolo(criarBancada(comOpcao(v)), A, 1, { tetoSegundos: 20 });
   return `${r.ticks} ${hashMundo(r.mundo)}`;
 };
-const [s0, s1] = [solo(0), solo(1)];
-console.log(`\nsolo ${A} 20 s: desligada ${s0} · ligada ${s1} → ${s0 === s1 ? 'IGUAL' : 'DIFERENTE'}`);
+const [s0, s1] = [solo(0), solo(1)]; const s2 = (() => { const r = rodarSolo(criarBancada(comOpcao(1, 1)), A, 1, { tetoSegundos: 20 }); return `${r.ticks} ${hashMundo(r.mundo)}`; })();
+console.log(`\nsolo ${A} 20 s: desligada ${s0} · ligada ${s1} · geométrico ${s2} → ${s0 === s1 && s0 === s2 ? 'IGUAL' : 'DIFERENTE'}`);
