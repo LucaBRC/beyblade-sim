@@ -12,6 +12,7 @@ import type { PecaDaPilha } from '../../src/content/pilha-bey.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { MASSA_DUMP_SOLTAS } from '../pipeline/massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
+import { MASSA_THINGIVERSE } from '../pipeline/massas-thingiverse.ts'; // claude---(leva-thingiverse)
 
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 let dados: Dados;
@@ -36,8 +37,8 @@ function folga(id: string, a: PecaDaPilha, b: PecaDaPilha, k: number): number {
 const HR_DA_MONTAGEM: Record<string, number> = { 'diablo-nemesis-x-d': -1.89, 'l-drago-destroy-f-s': -2.13, 'phantom-orion-b-d': 0.122, 'variares-d-d': -2.237 }; // claude---(integra-assets) Phantom: hR 17,039 (aproximação, ver o bey)
 
 describe('pilha por assento: beys reais', () => {
-  it('as 238 geometrias têm perfil gerado', () => { // claude---(juntar-6) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-    expect(dados.geometrias.size).toBe(221 + Object.keys(MASSA_DUMP_SOLTAS).length); // claude---(juntar-6) 221 (dump-combos + rex-serpent) + 17 peças da leva-dump-soltas
+  it('as 254 geometrias têm perfil gerado', () => { // claude---(juntar-6) claude---(leva-thingiverse) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
+    expect(dados.geometrias.size).toBe(221 + Object.keys(MASSA_DUMP_SOLTAS).length + Object.keys(MASSA_THINGIVERSE).length); // claude---(juntar-6) 221 (dump-combos + rex-serpent) + 17 da leva-dump-soltas + 16 da leva-thingiverse
     for (const g of dados.geometrias.values()) expect(g.perfil, g.id).toBeDefined();
   });
 

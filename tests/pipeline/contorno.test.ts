@@ -7,6 +7,7 @@ import { contornoDe } from '../../pipeline/contorno.ts';
 import { ACERVO, FONTES, carregarTriangulos } from '../../pipeline/fontes.ts';
 import { limites } from '../../pipeline/malha.ts'; // claude---(beys-novos)
 import { CONTORNOS_DUMP_SOLTAS } from './massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
+import { CONTORNOS_THINGIVERSE } from './massas-thingiverse.ts'; // claude---(leva-thingiverse)
 
 const mm = 0.001;
 
@@ -89,10 +90,10 @@ const temAcervo = existsSync(ACERVO);
 const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id) || f.fundo4d === true); // claude---(sistema-4d) e o fundo 4D
 
 describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
-  it('há 147 peças com contorno: 53 rodas de metal, 59 clear wheels, 30 tracks, 5 fundos 4D', () => { // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-    expect(RODAS).toHaveLength(137 + CONTORNOS_DUMP_SOLTAS.length); // claude---(juntar-6) 137 (dump-combos + rex-serpent) + 10 da leva-dump-soltas (3 rodas, 6 clear wheels, 1 track) // claude---(modos-assets) +6 rodas na pose do 2º modo
-    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(50 + CONTORNOS_DUMP_SOLTAS.filter((id) => id.startsWith('mw-')).length); // claude---(juntar-6)
-    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(53 + CONTORNOS_DUMP_SOLTAS.filter((id) => id.startsWith('cw-')).length); // claude---(juntar-6)
+  it('há 155 peças com contorno: 57 rodas de metal, 61 clear wheels, 32 tracks, 5 fundos 4D', () => { // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
+    expect(RODAS).toHaveLength(137 + CONTORNOS_DUMP_SOLTAS.length + CONTORNOS_THINGIVERSE.length); // claude---(juntar-6) 137 (dump-combos + rex-serpent) + 10 da leva-dump-soltas + 8 da leva-thingiverse // claude---(modos-assets) +6 rodas na pose do 2º modo
+    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(50 + [...CONTORNOS_DUMP_SOLTAS, ...CONTORNOS_THINGIVERSE].filter((id) => id.startsWith('mw-')).length); // claude---(juntar-6)
+    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(53 + [...CONTORNOS_DUMP_SOLTAS, ...CONTORNOS_THINGIVERSE].filter((id) => id.startsWith('cw-')).length); // claude---(juntar-6)
     expect(RODAS.filter((f) => f.fundo4d).map((f) => f.id)).toEqual(['bo-f-d', 'bo-x-d', 'bo-f-s', 'bo-bd', 'bo-dd']); // claude---(integra-assets)
   });
 

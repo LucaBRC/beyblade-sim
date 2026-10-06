@@ -12,6 +12,7 @@ import { FONTES_M4 } from './fontes-m4.ts'; // claude---(integra-assets)
 import { FONTES_LEVA_DUMP_COMBOS } from './fontes-leva-dump-combos.ts'; // claude---(leva-dump-combos)
 import { FONTES_LEVA_REX_SERPENT } from './fontes-leva-rex-serpent.ts'; // claude---(leva-rex-serpent)
 import { FONTES_DUMP_SOLTAS } from './fontes-dump-soltas.ts'; // claude---(leva-dump-soltas)
+import { FONTES_THINGIVERSE } from './fontes-thingiverse.ts'; // claude---(leva-thingiverse)
 
 const modelagem = (id: string, pasta: string, arquivo = id): Fonte => ({ id, origem: `modelagem/fisica/${pasta}/${arquivo}.stl` });
 
@@ -51,4 +52,5 @@ export const FONTES_MODELAGEM: readonly Fonte[] = [
   ...FONTES_LEVA_DUMP_COMBOS, // claude---(leva-dump-combos) Samurai Ifrit, Bakushin Susanow, Counter Leone, Jade Jupiter, Dark Gasher, Earth Virgo
   ...FONTES_LEVA_REX_SERPENT, // claude---(leva-rex-serpent) Nightmare Rex, Cyclone Herculeo e Poison Serpent
   ...FONTES_DUMP_SOLTAS, // claude---(leva-dump-soltas) Crown, Gil, Fox, Ionis, Orso, Divine, Forbidden, TR145, F, FB e as peças do dump do L-Drago Destructor
+  ...FONTES_THINGIVERSE, // claude---(leva-thingiverse) tracks 160 e SR200, 8 pontas, rodas Clay, Cyber, Khaos X e Mad, clear wheels Gemios e Pisces
 ];

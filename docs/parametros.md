@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **905** parâmetros (beys 500, materiais 30, estadio 177, fisica 19, regras 3, vfx 9, arcade 167).
+Total: **947** parâmetros (beys 542, materiais 30, estadio 177, fisica 19, regras 3, vfx 9, arcade 167).
 
 ## Beys e peças
 
@@ -38,6 +38,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `clearWheels.fireblaze.massa` | 0.0029 | kg | 2.9 g | — | fandom: Energy Ring - Fireblaze: https://beyblade.fandom.com/wiki/Energy_Ring_-_Fireblaze | `data/parts/clear-wheels/fireblaze.ts` | não |
 | `clearWheels.fox.massa` | 0.0031 | kg | 3.1 g | — | fandom: Energy Ring - Fox: https://beyblade.fandom.com/wiki/Energy_Ring_-_Fox | `data/parts/clear-wheels/fox.ts` | não |
 | `clearWheels.gasher.massa` | 0.0031 | kg | 3.1 g | — | fandom: Energy Ring Gasher: https://beyblade.fandom.com/wiki/Energy_Ring_-_Cancer | `data/parts/clear-wheels/gasher.ts` | não |
+| `clearWheels.gemios.massa` | 0.0023 | kg | 2.3 g | — | fandom: https://beyblade.fandom.com/wiki/Energy_Ring_-_Gemios | `data/parts/clear-wheels/gemios.ts` | não |
 | `clearWheels.gil.massa` | 0.0027 | kg | 2.7 g | — | fandom: Energy Ring - Gil: https://beyblade.fandom.com/wiki/Energy_Ring_-_Gil | `data/parts/clear-wheels/gil.ts` | não |
 | `clearWheels.hades.massa` | 0.0032 | kg | 3.2 g | — | fandom: https://beyblade.fandom.com/wiki/Energy_Ring_-_Hades | `data/parts/clear-wheels/hades.ts` | não |
 | `clearWheels.herculeo.massa` | 0.0028 | kg | 2.8 g | — | fandom: Energy Ring - Herculeo: https://beyblade.fandom.com/wiki/Energy_Ring_-_Herculeo | `data/parts/clear-wheels/herculeo.ts` | não |
@@ -63,6 +64,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `clearWheels.pegasus-ii.massa` | 0.0031 | kg | 3.1 g | — | fandom: Energy Ring - Pegasus II: https://beyblade.fandom.com/wiki/Energy_Ring_-_Pegasus_II | `data/parts/clear-wheels/pegasus-ii.ts` | não |
 | `clearWheels.pegasus-iii.massa` | 0.0032 | kg | 3.2 g | — | fandom: Energy Ring - Pegasus III: https://beyblade.fandom.com/wiki/Energy_Ring_-_Pegasus_III | `data/parts/clear-wheels/pegasus-iii.ts` | não |
 | `clearWheels.pegasus.massa` | 0.0029 | kg | 2.9 g | — | fandom: Energy Ring - Pegasus I: https://beyblade.fandom.com/wiki/Energy_Ring_-_Pegasus_I | `data/parts/clear-wheels/pegasus.ts` | não |
+| `clearWheels.pisces.massa` | 0.0027 | kg | 2.7 g | — | fandom: https://beyblade.fandom.com/wiki/Energy_Ring_-_Pisces | `data/parts/clear-wheels/pisces.ts` | não |
 | `clearWheels.quetzalcoatl.massa` | 0.0026 | kg | 2.6 g | — | fandom: https://beyblade.fandom.com/wiki/Death_Quetzalcoatl_125RDF | `data/parts/clear-wheels/quetzalcoatl.ts` | não |
 | `clearWheels.rex.massa` | 0.00273 | kg | 2.73 g | — | fandom: Energy Ring - Rex: https://beyblade.fandom.com/wiki/Energy_Ring_-_Rex | `data/parts/clear-wheels/rex.ts` | não |
 | `clearWheels.sagittario-ii.massa` | 0.0033 | kg | 3.3 g | — | fandom: https://beyblade.fandom.com/wiki/Energy_Ring_-_Sagittario_II | `data/parts/clear-wheels/sagittario-ii.ts` | não |
@@ -180,8 +182,10 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `metalWheels.beat.massa` | 0.0386 | kg | 38.6 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Beat | `data/parts/metal-wheels/beat.ts` | não |
 | `metalWheels.blitz.massa` | 0.0437 | kg | 43.7 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Blitz | `data/parts/metal-wheels/blitz.ts` | não |
 | `metalWheels.burn.massa` | 0.0315 | kg | 31.5 g | — | fandom: Fusion Wheel - Burn: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Burn | `data/parts/metal-wheels/burn.ts` | não |
+| `metalWheels.clay.massa` | 0.006 | kg | 6 g | — | beywiki: http://wiki.worldbeyblade.org/index.php?title=Light_Wheel | `data/parts/metal-wheels/clay.ts` | não |
 | `metalWheels.cosmic.massa` | 0.0418 | kg | 41.8 g | — | fandom: Fusion Wheel - Cosmic: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Cosmic | `data/parts/metal-wheels/cosmic.ts` | não |
 | `metalWheels.counter.massa` | 0.0292 | kg | 29.2 g | — | fandom: Fusion Wheel Counter: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Counter | `data/parts/metal-wheels/counter.ts` | não |
+| `metalWheels.cyber.massa` | 0.02946 | kg | 29.46 g | — | beywiki: http://wiki.worldbeyblade.org/index.php?title=Metal_Fight_Beyblade_-_Wheel_List | `data/parts/metal-wheels/cyber.ts` | não |
 | `metalWheels.cyclone.massa` | 0.0326 | kg | 32.6 g | — | fandom: Fusion Wheel - Cyclone: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Cyclone | `data/parts/metal-wheels/cyclone.ts` | não |
 | `metalWheels.dark.massa` | 0.0314 | kg | 31.4 g | — | fandom: Fusion Wheel - Dark: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Dark | `data/parts/metal-wheels/dark.ts` | não |
 | `metalWheels.death.massa` | 0.0436 | kg | 43.6 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Death | `data/parts/metal-wheels/death.ts` | não |
@@ -201,10 +205,12 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `metalWheels.hades.massa` | 0.0396 | kg | 39.6 g | — | fandom: Fusion Wheel - Hades: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Hades | `data/parts/metal-wheels/hades.ts` | não |
 | `metalWheels.ifrit.massa` | 0.0304 | kg | 30.4 g | — | fandom: Warrior Wheel Ifrit (Crystal Up Mode): https://beyblade.fandom.com/wiki/Warrior_Wheel_-_Ifrit | `data/parts/metal-wheels/ifrit.ts` | não |
 | `metalWheels.jade.massa` | 0.0392 | kg | 39.2 g | — | fandom: Fusion Wheel Jade: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Jade | `data/parts/metal-wheels/jade.ts` | não |
+| `metalWheels.khaosx.massa` | 0.0365 | kg | 36.5 g | — | stl: volume da malha (acervo/modelagem/fisica/thingiverse/mw-khaosx--metal.stl): 5,529 cm³ × 6,6 g/cm³ (zamak) | `data/parts/metal-wheels/khaosx.ts` | não |
 | `metalWheels.kreis.massa` | 0.0429 | kg | 42.9 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Kreis | `data/parts/metal-wheels/kreis.ts` | não |
 | `metalWheels.l-drago-destroy.massa` | 0.0379 | kg | 37.9 g | — | fandom: Fusion Wheel - L-Drago Destructor: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_L-Drago_Destructor | `data/parts/metal-wheels/l-drago-destroy.ts` | não |
 | `metalWheels.l-drago-destructor-dump.massa` | 0.0379 | kg | 37.9 g | — | fandom: Fusion Wheel - L-Drago Destructor: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_L-Drago_Destructor | `data/parts/metal-wheels/l-drago-destructor-dump.ts` | não |
 | `metalWheels.lightning.massa` | 0.03 | kg | 30 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Lightning | `data/parts/metal-wheels/lightning.ts` | não |
+| `metalWheels.mad.massa` | 0.006 | kg | 6 g | — | fandom: https://beyblade.fandom.com/wiki/Light_Wheel_-_Mad | `data/parts/metal-wheels/mad.ts` | não |
 | `metalWheels.mercury.massa` | 0.029 | kg | 29 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Mercury | `data/parts/metal-wheels/mercury.ts` | não |
 | `metalWheels.meteo.massa` | 0.0283 | kg | 28.3 g | — | fandom: Fusion Wheel - Meteo: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Meteo | `data/parts/metal-wheels/meteo.ts` | não |
 | `metalWheels.nightmare.massa` | 0.03281 | kg | 32.81 g | — | fandom: Fusion Wheel - Nightmare: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Nightmare | `data/parts/metal-wheels/nightmare.ts` | não |
@@ -265,6 +271,18 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.bd.massa` | 0.0035 | kg | 3.5 g | — | fandom: https://beyblade.fandom.com/wiki/Performance_Tip_-_Bearing_Drive | `data/parts/tips/bd.ts` | não |
 | `tips.bd.raio` | 0.00795 | m | 7.95 mm [3.4–12.5] | [0.0034, 0.0125] | stl: STL do dono (acervo/modelagem/fisica/phantom-orion-b-d/bo-bd-ponta--plastico.stl) | `data/parts/tips/bd.ts` | sim |
 | `tips.bd.raioGiro` | 0.0000863029 | m | 0.0863029 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/bd.ts` | sim, com tuning |
+| `tips.bsf.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/bsf.ts` | sim, sem uso (chave morta) |
+| `tips.bsf.massa` | 0.0012 | kg | 1.2 g | — | fandom: https://beyblade.fandom.com/wiki/Performance_Tip_-_Blade_Semi-Flat | `data/parts/tips/bsf.ts` | não |
+| `tips.bsf.raio` | 0.00126 | m | 1.26 mm [1.23–1.29] | [0.00123, 0.00129] | stl: luanste BSF.stl (Thingiverse 7138790) | `data/parts/tips/bsf.ts` | sim, sem uso (chave morta) |
+| `tips.bsf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/bsf.ts` | sim, sem uso (chave morta) |
+| `tips.bwd.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/bwd.ts` | sim, sem uso (chave morta) |
+| `tips.bwd.massa` | 0.001 | kg | 1 g | — | fandom: https://beyblade.fandom.com/wiki/Performance_Tip_-_Big_Wide_Defense | `data/parts/tips/bwd.ts` | não |
+| `tips.bwd.raio` | 0.00715 | m | 7.15 mm [5.7–8.6] | [0.0057, 0.0086] | stl: luanste BWD.stl (Thingiverse 7138790) | `data/parts/tips/bwd.ts` | sim, sem uso (chave morta) |
+| `tips.bwd.raioGiro` | 0.00051 | m | 0.51 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/bwd.ts` | sim, sem uso (chave morta) |
+| `tips.cf-thingiverse.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/cf-thingiverse.ts` | sim, sem uso (chave morta) |
+| `tips.cf-thingiverse.massa` | 0.0025 | kg | 2.5 g | — | fandom: https://beyblade.fandom.com/wiki/Performance_Tip_-_Circle_Flat | `data/parts/tips/cf-thingiverse.ts` | não |
+| `tips.cf-thingiverse.raio` | 0.002185 | m | 2.185 mm [2.17–2.2] | [0.00217, 0.0022] | stl: luanste CF.stl (Thingiverse 7138790) | `data/parts/tips/cf-thingiverse.ts` | sim, sem uso (chave morta) |
+| `tips.cf-thingiverse.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/cf-thingiverse.ts` | sim, sem uso (chave morta) |
 | `tips.cf.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/cf.ts` | sim |
 | `tips.cf.massa` | 0.0025 | kg | 2.5 g | — | fandom: Performance Tip - Circle Flat: https://beyblade.fandom.com/wiki/Performance_Tip_-_Circle_Flat | `data/parts/tips/cf.ts` | não |
 | `tips.cf.raio` | 0.002355 | m | 2.355 mm [2.17–2.54] | [0.00217, 0.00254] | dump-3ds: BO_CF | `data/parts/tips/cf.ts` | sim |
@@ -337,6 +355,10 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.fs.massa` | 0.0006 | kg | 0.6 g | — | fandom: Performance Tip - Flat Spike: https://beyblade.fandom.com/wiki/Performance_Tip_-_Flat_Spike | `data/parts/tips/fs.ts` | não |
 | `tips.fs.raio` | 0.00075 | m | 0.75 mm [0.5–1] | [0.0005, 0.001] | estimativa: dump BO_FS: ápice e 1º anel em r 0,79, y 0,33 (como na ES) | `data/parts/tips/fs.ts` | sim |
 | `tips.fs.raioGiro` | 0.0000245884 | m | 0.0245884 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/fs.ts` | sim, com tuning |
+| `tips.gf.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/gf.ts` | sim, sem uso (chave morta) |
+| `tips.gf.massa` | 0.0008 | kg | 0.8 g | — | fandom: https://beyblade.fandom.com/wiki/Performance_Tip_-_Giga_Flat | `data/parts/tips/gf.ts` | não |
+| `tips.gf.raio` | 0.004375 | m | 4.375 mm [4.26–4.49] | [0.00426, 0.00449] | stl: luanste GF_Hasbro.stl (Thingiverse 7138790) | `data/parts/tips/gf.ts` | sim, sem uso (chave morta) |
+| `tips.gf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/gf.ts` | sim, sem uso (chave morta) |
 | `tips.hf-s.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/hf-s.ts` | sim |
 | `tips.hf-s.massa` | 0.0009 | kg | 0.9 g | — | fandom: Performance Tip - Hole Flat/Spike: https://beyblade.fandom.com/wiki/Performance_Tip_-_Hole_Flat/Spike | `data/parts/tips/hf-s.ts` | não |
 | `tips.hf-s.raio` | 0.00219 | m | 2.19 mm | — | dump-3ds: BO_HF_S_HF | `data/parts/tips/hf-s.ts` | não |
@@ -353,6 +375,10 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.lf.massa` | 0.0007 | kg | 0.7 g | — | fandom: Performance Tip LF (Left Flat): https://beyblade.fandom.com/wiki/Performance_Tip_-_Left_Flat | `data/parts/tips/lf.ts` | não |
 | `tips.lf.raio` | 0.00266 | m | 2.66 mm | — | dump-3ds: BO_LF | `data/parts/tips/lf.ts` | não |
 | `tips.lf.raioGiro` | 0.0003 | m | 0.3 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/lf.ts` | sim, com tuning |
+| `tips.lrf.atrito` | 0.8 | – | — | [0.6, 1] | estimativa: borracha × plástico | `data/parts/tips/lrf.ts` | sim, sem uso (chave morta) |
+| `tips.lrf.massa` | 0.0008 | kg | 0.8 g | — | fandom: https://beyblade.fandom.com/wiki/Performance_Tip_-_Left_Rubber_Flat | `data/parts/tips/lrf.ts` | não |
+| `tips.lrf.raio` | 0.002315 | m | 2.315 mm [2.01–2.62] | [0.00201, 0.00262] | stl: luanste LRF_Rubber.stl + R2F__LRF_Tip_Hasbro.stl (Thingiverse 7138790) | `data/parts/tips/lrf.ts` | sim, sem uso (chave morta) |
+| `tips.lrf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/lrf.ts` | sim, sem uso (chave morta) |
 | `tips.mf.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/mf.ts` | sim |
 | `tips.mf.massa` | 0.0011 | kg | 1.1 g | — | fandom: Performance Tip - Metal Flat: https://beyblade.fandom.com/wiki/Performance_Tip_-_Metal_Flat | `data/parts/tips/mf.ts` | não |
 | `tips.mf.raio` | 0.00154 | m | 1.54 mm | — | dump-3ds: BO_MF | `data/parts/tips/mf.ts` | não |
@@ -361,6 +387,10 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.ms.massa` | 0.0013 | kg | 1.3 g | — | fandom: Performance Tip - Metal Spike: https://beyblade.fandom.com/wiki/Performance_Tip_-_Metal_Spike | `data/parts/tips/ms.ts` | não |
 | `tips.ms.raio` | 0.00075 | m | 0.75 mm [0.5–1] | [0.0005, 0.001] | estimativa: dump BO_MS: ápice e 1º anel em r 0,52, y 0,14; cone de ~45° depois (Beywiki: Tip Angle 45°) | `data/parts/tips/ms.ts` | sim |
 | `tips.ms.raioGiro` | 0.0000249769 | m | 0.0249769 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/ms.ts` | sim, com tuning |
+| `tips.pf-thingiverse.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/pf-thingiverse.ts` | sim, sem uso (chave morta) |
+| `tips.pf-thingiverse.massa` | 0.00064 | kg | 0.64 g | — | stl: volume da malha 612 mm³ × 1,05 g/cm³ (ABS) | `data/parts/tips/pf-thingiverse.ts` | não |
+| `tips.pf-thingiverse.raio` | 0.00035 | m | 0.35 mm [0.25–0.45] | [0.00025, 0.00045] | stl: luanste PF.stl (Thingiverse 7138790) | `data/parts/tips/pf-thingiverse.ts` | sim, sem uso (chave morta) |
+| `tips.pf-thingiverse.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/pf-thingiverse.ts` | sim, sem uso (chave morta) |
 | `tips.q.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/q.ts` | sim |
 | `tips.q.massa` | 0.0006 | kg | 0.6 g | — | fandom: Performance Tip - Quake (Metal Saga): https://beyblade.fandom.com/wiki/Performance_Tip_-_Quake_(Metal_Saga) | `data/parts/tips/q.ts` | não |
 | `tips.q.raio` | 0.00275 | m | 2.75 mm [2.5–3] | [0.0025, 0.003] | dump-3ds: BO_Q | `data/parts/tips/q.ts` | sim |
@@ -393,6 +423,10 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.s.massa` | 0.0006 | kg | 0.6 g | — | fandom: Performance Tip - Spike: https://beyblade.fandom.com/wiki/Performance_Tip_-_Spike | `data/parts/tips/s.ts` | não |
 | `tips.s.raio` | 0.00075 | m | 0.75 mm [0.5–1] | [0.0005, 0.001] | estimativa: dump BO_S: ápice e 1º anel em r 0,81, y 0,24 (como na ES) | `data/parts/tips/s.ts` | sim |
 | `tips.s.raioGiro` | 0.00001 | m | 0.01 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/s.ts` | sim, com tuning |
+| `tips.sb.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/sb.ts` | sim, sem uso (chave morta) |
+| `tips.sb.massa` | 0.0006 | kg | 0.6 g | — | fandom: https://beyblade.fandom.com/wiki/Performance_Tip_-_Spike_Ball | `data/parts/tips/sb.ts` | não |
+| `tips.sb.raio` | 0.00273 | m | 2.73 mm [2.35–3.11] | [0.00235, 0.00311] | stl: luanste SB.stl (Thingiverse 7138790) | `data/parts/tips/sb.ts` | sim, sem uso (chave morta) |
+| `tips.sb.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/sb.ts` | sim, sem uso (chave morta) |
 | `tips.sd.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/sd.ts` | sim |
 | `tips.sd.massa` | 0.0006 | kg | 0.6 g | — | fandom: Performance Tip - Semi-Defense: https://beyblade.fandom.com/wiki/Performance_Tip_-_Semi-Defense | `data/parts/tips/sd.ts` | não |
 | `tips.sd.raio` | 0.0065 | m | 6.5 mm [6.32–6.68] | [0.00632, 0.00668] | dump-3ds: BO_SD | `data/parts/tips/sd.ts` | sim |
@@ -421,6 +455,10 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.wf.massa` | 0.0006 | kg | 0.6 g | — | fandom: https://beyblade.fandom.com/wiki/Wing_Pegasus_90WF | `data/parts/tips/wf.ts` | não |
 | `tips.wf.raio` | 0.002395 | m | 2.395 mm [2.25–2.54] | [0.00225, 0.00254] | dump-3ds: BO_WF | `data/parts/tips/wf.ts` | sim |
 | `tips.wf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/wf.ts` | sim, com tuning |
+| `tips.wsf.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/wsf.ts` | sim, sem uso (chave morta) |
+| `tips.wsf.massa` | 0.0007 | kg | 0.7 g | — | fandom: https://beyblade.fandom.com/wiki/Performance_Tip_-_Wide_Semi-Flat | `data/parts/tips/wsf.ts` | não |
+| `tips.wsf.raio` | 0.00205 | m | 2.05 mm [2.03–2.07] | [0.00203, 0.00207] | stl: luanste WSF.stl (Thingiverse 7138790) | `data/parts/tips/wsf.ts` | sim, sem uso (chave morta) |
+| `tips.wsf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/wsf.ts` | sim, sem uso (chave morta) |
 | `tips.x-d.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/x-d.ts` | sim |
 | `tips.x-d.fundo4d.contornoAcimaDe` | 0.003 | m | 3 mm | — | dump-3ds: BO_X_D | `data/parts/tips/x-d.ts` | não |
 | `tips.x-d.massa` | 0.0072 | kg | 7.2 g | — | fandom: Performance Tip - X Drive: https://beyblade.fandom.com/wiki/Performance_Tip_-_X_Drive | `data/parts/tips/x-d.ts` | não |
@@ -459,6 +497,8 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tracks.135.massa` | 0.0014 | kg | 1.4 g | — | fandom: Spin Track - 135: https://beyblade.fandom.com/wiki/Spin_Track_-_135 | `data/parts/tracks/135.ts` | não |
 | `tracks.145.altura` | 0.0145 | m | 14.5 mm | — | dump-3ds: TR_145 | `data/parts/tracks/145.ts` | não |
 | `tracks.145.massa` | 0.0014 | kg | 1.4 g | — | fandom: Spin Track 145: https://beyblade.fandom.com/wiki/Spin_Track_-_145 | `data/parts/tracks/145.ts` | não |
+| `tracks.160.altura` | 0.016 | m | 16 mm | — | fandom: https://beyblade.fandom.com/wiki/Spin_Track_-_160 | `data/parts/tracks/160.ts` | não |
+| `tracks.160.massa` | 0.0021 | kg | 2.1 g | — | fandom: https://beyblade.fandom.com/wiki/Spin_Track_-_160 | `data/parts/tracks/160.ts` | não |
 | `tracks.230.altura` | 0.023 | m | 23 mm | — | fandom: Spin Track - 230: https://beyblade.fandom.com/wiki/Spin_Track_-_230 | `data/parts/tracks/230.ts` | não |
 | `tracks.230.massa` | 0.0041 | kg | 4.1 g | — | fandom: Spin Track - 230: https://beyblade.fandom.com/wiki/Spin_Track_-_230 | `data/parts/tracks/230.ts` | não |
 | `tracks.85.altura` | 0.0085 | m | 8.5 mm | — | fandom: http://wiki.worldbeyblade.org/index.php?title=Mercury_Anubis_85XF | `data/parts/tracks/85.ts` | não |
@@ -487,6 +527,8 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tracks.r145.massa` | 0.0047 | kg | 4.7 g | — | fandom: Spin Track - Rubber 145: https://beyblade.fandom.com/wiki/Spin_Track_-_Rubber_145 | `data/parts/tracks/r145.ts` | não |
 | `tracks.s130.altura` | 0.013 | m | 13 mm | — | beywiki: Jade_Jupiter_S130RB: http://wiki.worldbeyblade.org/index.php?title=Jade_Jupiter_S130RB | `data/parts/tracks/s130.ts` | não |
 | `tracks.s130.massa` | 0.0033 | kg | 3.3 g | — | fandom: Spin Track - Shield 130: https://beyblade.fandom.com/wiki/Spin_Track_-_Shield_130 | `data/parts/tracks/s130.ts` | não |
+| `tracks.sr200.altura` | 0.02 | m | 20 mm | — | fandom: https://beyblade.fandom.com/wiki/Spin_Track_-_Stamina_Ring_200 | `data/parts/tracks/sr200.ts` | não |
+| `tracks.sr200.massa` | 0.0033 | kg | 3.3 g | — | fandom: https://beyblade.fandom.com/wiki/Spin_Track_-_Stamina_Ring_200 | `data/parts/tracks/sr200.ts` | não |
 | `tracks.sw145.altura` | 0.0145 | m | 14.5 mm | — | dump-3ds: TR_SW145 | `data/parts/tracks/sw145.ts` | não |
 | `tracks.sw145.massa` | 0.0042 | kg | 4.2 g | — | fandom: Spin Track - Switch 145: https://beyblade.fandom.com/wiki/Spin_Track_-_Switch_145 | `data/parts/tracks/sw145.ts` | não |
 | `tracks.t125.altura` | 0.0125 | m | 12.5 mm | — | dump-3ds: TR_T125 | `data/parts/tracks/t125.ts` | não |
@@ -963,7 +1005,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (342).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (350).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -972,6 +1014,9 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `tips.b.raioGiro` | 0.00017 | m | 0.17 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/b.ts` | sim, com tuning |
 | `tips.bd.estabilidadeLivre` | 0.407427 | – | — | [0.407427, 0.407427] | design: atributos v3: bônus de estabilidade da antiga ponta solta | `data/parts/tips/bd.ts` | sim |
 | `tips.bd.raioGiro` | 0.0000863029 | m | 0.0863029 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/bd.ts` | sim, com tuning |
+| `tips.bsf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/bsf.ts` | sim, sem uso (chave morta) |
+| `tips.bwd.raioGiro` | 0.00051 | m | 0.51 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/bwd.ts` | sim, sem uso (chave morta) |
+| `tips.cf-thingiverse.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/cf-thingiverse.ts` | sim, sem uso (chave morta) |
 | `tips.cf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/cf.ts` | sim |
 | `tips.cs.raioGiro` | 0.0003 | m | 0.3 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/cs.ts` | sim, com tuning |
 | `tips.d.raioGiro` | 0.000111923 | m | 0.111923 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/d.ts` | sim, com tuning |
@@ -994,12 +1039,15 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `tips.f.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/f.ts` | sim |
 | `tips.fb.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/fb.ts` | sim |
 | `tips.fs.raioGiro` | 0.0000245884 | m | 0.0245884 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/fs.ts` | sim, com tuning |
+| `tips.gf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/gf.ts` | sim, sem uso (chave morta) |
 | `tips.hf-s.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/hf-s.ts` | sim, com tuning |
 | `tips.hf.raioGiro` | 0.0005 | m | 0.5 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/hf.ts` | sim, com tuning |
 | `tips.jb.raioGiro` | 0.00017 | m | 0.17 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/jb.ts` | sim, com tuning |
 | `tips.lf.raioGiro` | 0.0003 | m | 0.3 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/lf.ts` | sim, com tuning |
+| `tips.lrf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/lrf.ts` | sim, sem uso (chave morta) |
 | `tips.mf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/mf.ts` | sim, com tuning |
 | `tips.ms.raioGiro` | 0.0000249769 | m | 0.0249769 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/ms.ts` | sim, com tuning |
+| `tips.pf-thingiverse.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/pf-thingiverse.ts` | sim, sem uso (chave morta) |
 | `tips.q.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/q.ts` | sim, com tuning |
 | `tips.r2f.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/r2f.ts` | sim, com tuning |
 | `tips.rdf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/rdf.ts` | sim, com tuning |
@@ -1008,6 +1056,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `tips.rs.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/rs.ts` | sim, com tuning |
 | `tips.rsf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/rsf.ts` | sim, com tuning |
 | `tips.s.raioGiro` | 0.00001 | m | 0.01 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/s.ts` | sim, com tuning |
+| `tips.sb.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/sb.ts` | sim, sem uso (chave morta) |
 | `tips.sd.raioGiro` | 0.00017 | m | 0.17 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/sd.ts` | sim, com tuning |
 | `tips.sf.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/sf.ts` | sim, sem uso (chave morta) |
 | `tips.swd.raioGiro` | 0.0000516667 | m | 0.0516667 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/swd.ts` | sim, com tuning |
@@ -1015,6 +1064,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `tips.wb.raioGiro` | 0.000267362 | m | 0.267362 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/wb.ts` | sim, com tuning |
 | `tips.wd.raioGiro` | 0.00017 | m | 0.17 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/wd.ts` | sim, com tuning |
 | `tips.wf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/wf.ts` | sim, com tuning |
+| `tips.wsf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/wsf.ts` | sim, sem uso (chave morta) |
 | `tips.x-d.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/x-d.ts` | sim, com tuning |
 | `tips.x-d.variantes.s.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/x-d.ts` | sim |
 | `tips.x-d.variantes.s2d.raioGiro` | 0.00051 | m | 0.51 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/x-d.ts` | sim |
@@ -1315,4 +1365,4 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 - **Sem fonte** (3): `regras.pontosParaVencer`, `regras.pontosRingOut`, `regras.pontosSleepOut`.
 - **Escolha de jogo sem faixa** (11): `estadios.lab-padrao.parede.aberturas.numero`, `estadios.lab-padrao.parede.blocos.numero`, `vfx.deslizamentoMinimoMs`, `vfx.forcaEstadio.forte`, `vfx.forcaEstadio.fortissimo`, `vfx.forcaEstadio.leve`, `vfx.forcaEstadio.medio`, `vfx.impulsoBeyBey.forte`, `vfx.impulsoBeyBey.fortissimo`, `vfx.impulsoBeyBey.leve`, `vfx.impulsoBeyBey.medio`.
 - Medidas únicas (fonte real, sem faixa) não são lacuna: o valor é o medido.
-- Geradas pelo pipeline, fora desta lista: 238 geometrias, 147 contornos, 11 mapa(s) de altura.
+- Geradas pelo pipeline, fora desta lista: 254 geometrias, 155 contornos, 11 mapa(s) de altura.

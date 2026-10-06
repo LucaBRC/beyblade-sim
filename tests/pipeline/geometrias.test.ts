@@ -14,9 +14,10 @@ import { MASSA_LEVA_DUMP_COMBOS, TETO_DENSIDADE_LEVA_DUMP_COMBOS } from './massa
 import { MASSA_ASSETS, PISO_DENSIDADE_ASSETS, TETO_DENSIDADE_ASSETS, TOLERANCIA_CENTRO_ASSETS } from './massas-assets.ts'; // claude---(integra-assets)
 import { MASSA_LEVA_REX_SERPENT, TOLERANCIA_CENTRO_LEVA_REX_SERPENT } from './massas-leva-rex-serpent.ts'; // claude---(leva-rex-serpent)
 import { MASSA_DUMP_SOLTAS } from './massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
+import { MASSA_THINGIVERSE, PISO_THINGIVERSE } from './massas-thingiverse.ts'; // claude---(leva-thingiverse)
 
 /** Massa real de cada peça, g (tests/pipeline/massas.ts, as dos assets do dono em massas-assets.ts). */ // claude---(integra-assets)
-const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_LEVA_DUMP_COMBOS, ...MASSA_LEVA_REX_SERPENT, ...MASSA_DUMP_SOLTAS }; // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent)
+const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_LEVA_DUMP_COMBOS, ...MASSA_LEVA_REX_SERPENT, ...MASSA_DUMP_SOLTAS, ...MASSA_THINGIVERSE }; // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent)
 
 /**
  * claude---(sistema-4d) Exceções ao teto de densidade (7,5 no metal, 1,6 no plástico), só destas peças (regra 9 do
@@ -92,7 +93,7 @@ const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  it('a lista cobre as 238 peças com massa conhecida', () => { // claude---(juntar-6) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a) claude---(modos-assets)
+  it('a lista cobre as 254 peças com massa conhecida', () => { // claude---(juntar-6) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a) claude---(modos-assets)
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 
@@ -104,7 +105,7 @@ describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
         const aco = MALHAS_DE_ACO[f.id]?.reduce((v, obj) => v + geometriaDe(f, carregarTriangulos(f, obj)).volume * 1e6, 0) ?? 0;
         const rho = (MASSA_G[f.id]! - aco * RHO_ACO) / (g.volume * 1e6 - aco); // g/cm³
         const metal = f.id.startsWith('mw-');
-        expect(rho).toBeGreaterThanOrEqual(PISO_DENSIDADE_ASSETS[f.id] ?? (metal ? 4.5 : 0.7)); // claude---(integra-assets)
+        expect(rho).toBeGreaterThanOrEqual(PISO_DENSIDADE_ASSETS[f.id] ?? PISO_THINGIVERSE[f.id] ?? (metal ? 4.5 : 0.7)); // claude---(integra-assets) claude---(leva-thingiverse)
         expect(rho).toBeLessThanOrEqual(TETO_DENSIDADE[f.id] ?? (metal ? 7.5 : 1.6)); // claude---(sistema-4d)
       });
 
