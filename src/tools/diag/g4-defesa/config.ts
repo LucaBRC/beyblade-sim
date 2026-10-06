@@ -1,6 +1,7 @@
 // claude---(g4-defesa)
 // Imprime a configuração EFETIVA da base (o que entrou de verdade) e a ficha física dos 6 beys: serve de cabeçalho do relatório.
 //   node src/tools/diag/g4-defesa/config.ts
+import { arcadeDaRodada } from '../../../content/atributos-rodada.ts';
 import { compilarArcade } from '../../../content/compilar-arcade.ts';
 import { compilarBey } from '../../../content/compilar-bey.ts';
 import { carregarDadosNode } from '../../node/carregar-dados.ts';
@@ -19,3 +20,9 @@ for (const id of [...DEFESAS, ...STAMINAS]) {
 const a = compilarArcade(d);
 console.log(`\nregras do arcade da base: ${JSON.stringify(a.regras, (_k, v: unknown) => (typeof v === 'number' ? Number(v.toPrecision(4)) : v))}`);
 console.log(`buscaFamilia ${JSON.stringify(a.buscaFamilia)} · escalaAr ${a.escalaAr}`);
+
+// ATK, DEF e STA de cada bey na base (a nota da camada arcade; é o que `dano extra` e a perda passiva leem)
+const ids = [...DEFESAS, ...STAMINAS];
+const rodada = arcadeDaRodada(d, a, ids, []);
+console.log('\n| bey | ATK | DEF | STA |\n|---|---|---|---|');
+ids.forEach((id, i) => { const c = rodada.regras.corpos?.[i]; console.log(`| ${id} | ${c?.atk.toFixed(2)} | ${c?.def.toFixed(2)} | ${c?.sta.toFixed(2)} |`); });
