@@ -28,6 +28,15 @@ export interface ContatoDaPonta {
   readonly estabilidadeLivre?: Valor;
   /** claude---(sistema-4d) troca pelo giro (F:D): abaixo de `abaixoDe` (rad/s, |giro|) o contato é o de `ponta` */
   readonly troca?: { readonly abaixoDe: Valor; readonly ponta: ContatoDaPonta };
+  /**
+   * claude---(ray-striker) ponta composta (CS), só com o toggle fisica.pontaCsComposta ligado: o ápice passa a ter `atritoApice` e `raioGiroApice`
+   * (a S calibrada) e o anel de borracha (círculo de raio `anel.raio` a `anel.folga` acima do fundo) entra pela inclinação (sim/tips/composta.ts).
+   * Desligado, é ignorada
+   */
+  readonly composta?: {
+    readonly atritoApice: Valor; readonly raioGiroApice: Valor;
+    readonly anel: { readonly raio: Valor; readonly folga: Valor; readonly atrito: Valor; readonly raioGiro: Valor; readonly correcaoMaxima: Valor };
+  };
 }
 
 export interface Tip extends PecaBase, ContatoDaPonta {

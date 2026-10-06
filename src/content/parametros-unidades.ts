@@ -6,6 +6,8 @@ const UNIDADES: Record<string, string> = {
   // claude---(crista-ressalto) claude---(integra-assets)
   massa: 'kg', raio: 'm', raioGiro: 'm', estabilidadeLivre: '1', altura: 'm', flancoDentro: 'm', flancoFora: 'm', alturaDaRoda: 'm', clearWheelSobARoda: 'm',
   trackSobARoda: 'm', faceSobARoda: 'm', margemFora: 'm',
+  atritoApice: '1', raioGiroApice: 'm', anelRaio: 'm', anelFolga: 'm', anelAtrito: '1', anelRaioGiro: 'm', anelCorrecaoMaxima: 'm/s',
+  pontaCsComposta: '0/1', // claude---(ray-striker)
   atrito: '1', restituicao: '1', escoamento: 'm/s', arFormato: '1', contatoBolaExato: '0/1', choqueSemQuiqueEspeculativo: '0/1',
   choqueFechamentoGeometrico: '0/1', correcaoChaoMaxima: 'm/s', normalGradienteExato: '0/1', arSoNoEixo: '0/1', choqueNormalLimitada: '0/1',
   choqueTangenteMax: '1', choqueNormalPorForca: '0/1', choqueQuiqueGeometrico: '0/1', choqueVelocidadeForte: 'm/s', cristaSegura: '0/1',

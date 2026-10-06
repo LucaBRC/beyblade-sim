@@ -22,6 +22,10 @@ export interface ContatoPonta {
   /** raio do contato a, m */
   readonly raioContato: number;
   readonly pressao: Pressao;
+  /** claude---(ray-striker) atrito do contato quando difere do da ponta (o anel de borracha da composta); ausente = o `atrito` da ponta */
+  readonly atrito?: number;
+  /** claude---(ray-striker) teto da correção de penetração deste contato (m/s) quando difere do do bey (o anel da composta); ausente = o do bey */
+  readonly correcaoMaxima?: number;
 }
 
 export interface TipModel {

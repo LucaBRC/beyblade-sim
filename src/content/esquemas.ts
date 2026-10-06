@@ -100,6 +100,7 @@ const CHAVES_PAR: readonly ChavePar[] = [
 export const esquemaFisica: z.ZodType<Fisica> = z.strictObject({
   // claude---(f6-baixos) claude---(ar-geometrico) claude---(wd-crista) claude---(calibrar-pontas) claude---(f3-normal)
   arFormato: esquemaValor, contatoBolaExato: esquemaValor.optional(), choqueSemQuiqueEspeculativo: esquemaValor.optional(),
+  pontaCsComposta: esquemaValor.optional(), // claude---(ray-striker)
   choqueFechamentoGeometrico: esquemaValor.optional(), correcaoChaoMaxima: esquemaValor.optional(), normalGradienteExato: esquemaValor.optional(),
   arSoNoEixo: esquemaValor.optional(), choqueNormalLimitada: esquemaValor.optional(), choqueTangenteMax: esquemaValor.optional(),
   choqueNormalPorForca: esquemaValor.optional(), choqueQuiqueGeometrico: esquemaValor.optional(), choqueVelocidadeForte: esquemaValor.optional(),

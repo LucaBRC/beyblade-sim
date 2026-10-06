@@ -14,6 +14,14 @@ export default fisica({
       'o plano sob o centro dá penetração fantasma e normal de 45–57° no flanco da crista; Em teste, decisão do dono'
     )
   ),
+  // claude---(ray-striker) toggle (0 desliga, 1 liga; limiar 0,5), SEM arquivo de tuning: sem valor o meio da faixa (0,5) fica desligado
+  pontaCsComposta: faixa(
+    0, 1,
+    fonte(
+      'design', 'ponta composta da CS: ápice de plástico (μ e raioGiro da S) e anel de borracha que toca só inclinado (sim/tips/composta.ts)',
+      'a CS de hoje tem atrito de borracha no ápice; Em teste, decisão do dono. Ligar pede nova calibração da CS (nuvem)'
+    )
+  ),
   // claude---(choque-especulativo) toggle (0 desliga, 1 liga; limiar 0,5), padrão 0 em data/tuning/choque.ts. 1 = o par bey × bey não quica antes de
   // tocar: o ponto especulativo só fecha a folga (alvo = profundidade/dt); o quique de Newton fica para quando penetra (Box2D).
   // Revisão total F1: o atalho usava ω×r de um ponto no ar (~7 m/s) e disparava o choque a 2–3 mm, dependente de dt.

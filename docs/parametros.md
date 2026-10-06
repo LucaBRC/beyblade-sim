@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **1219** parâmetros (beys 707, materiais 30, estadio 277, fisica 19, regras 3, vfx 9, arcade 174).
+Total: **1227** parâmetros (beys 714, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 174).
 
 ## Beys e peças
 
@@ -415,6 +415,13 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.cf.raio` | 0.002355 | m | 2.355 mm [2.17–2.54] | [0.00217, 0.00254] | dump-3ds: BO_CF | `data/parts/tips/cf.ts` | sim |
 | `tips.cf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/cf.ts` | sim |
 | `tips.cs.atrito` | 0.8 | – | — | [0.6, 1] | estimativa: borracha × plástico | `data/parts/tips/cs.ts` | sim |
+| `tips.cs.composta.anel.atrito` | 0.8 | – | — | [0.6, 1] | estimativa: borracha × plástico | `data/parts/tips/cs.ts` | sim |
+| `tips.cs.composta.anel.correcaoMaxima` | 0.05 | m/s | — | [0.03, 0.07] | design: teto da correção de penetração do anel (m/s); o da física nova é 0,05 | `data/parts/tips/cs.ts` | sim |
+| `tips.cs.composta.anel.folga` | 0.0006 | m | 0.6 mm | — | beywiki: Bottom - Coat Sharp, via rascunhos/pesquisa-ponta-cs.md §1.4 | `data/parts/tips/cs.ts` | não |
+| `tips.cs.composta.anel.raio` | 0.00273 | m | 2.73 mm | — | beywiki: Bottom - Coat Sharp: http://wiki.worldbeyblade.org/index.php/Bottom_-_Coat_Sharp | `data/parts/tips/cs.ts` | não |
+| `tips.cs.composta.anel.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/cs.ts` | sim |
+| `tips.cs.composta.atritoApice` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/cs.ts` | sim |
+| `tips.cs.composta.raioGiroApice` | 0.00001 | m | 0.01 mm [0.005–0.015] | [0.000005, 0.000015] | design: o raioGiro da S calibrada (0,01 mm) | `data/parts/tips/cs.ts` | sim |
 | `tips.cs.massa` | 0.0008 | kg | 0.8 g | — | fandom: Performance Tip - Coating Spike: https://beyblade.fandom.com/wiki/Performance_Tip_-_Coating_Spike | `data/parts/tips/cs.ts` | não |
 | `tips.cs.raio` | 0.00075 | m | 0.75 mm [0.5–1] | [0.0005, 0.001] | estimativa: dump BO_CS: ápice de plástico (malha CS0a) e anel em r 1,50, y 0,35; a borracha (CS1a) é o anel de r 1,50 a 2,48 a 0,35 mm do ápice | `data/parts/tips/cs.ts` | sim |
 | `tips.cs.raioGiro` | 0.0003 | m | 0.3 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/cs.ts` | sim, com tuning |
@@ -1066,6 +1073,7 @@ Coeficientes globais (`data/fisica.ts`).
 | `fisica.mesa.queda` | 0.75 | m | 750 mm [700–800] | [0.7, 0.8] | design: altura de mesa comum | `data/fisica.ts` | sim |
 | `fisica.normalGradienteExato` | 0 | 0/1 | — | [0, 1] | design: normal do chão de grade = gradiente exato da altura bilinear (src/sim/chao-grade.ts) | `data/fisica.ts` | sim, com tuning |
 | `fisica.paradoSegue` | 0.5 | 0/1 | — | [0, 1] | design: o bey parado (sem giro ou tombado) segue simulado e desliza até assentar (pedido do dono, 05-10-2026) | `data/fisica.ts` | sim |
+| `fisica.pontaCsComposta` | 0.5 | 0/1 | — | [0, 1] | design: ponta composta da CS: ápice de plástico (μ e raioGiro da S) e anel de borracha que toca só inclinado (sim/tips/composta.ts) | `data/fisica.ts` | sim |
 | `fisica.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: plástico e borracha contra a tigela | `data/fisica.ts` | sim |
 
 ## Regras
@@ -1277,7 +1285,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (403).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (407).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -1291,6 +1299,9 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `tips.bwd.raioGiro` | 0.00051 | m | 0.51 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/bwd.ts` | sim, sem uso (chave morta) |
 | `tips.cf-thingiverse.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/cf-thingiverse.ts` | sim, sem uso (chave morta) |
 | `tips.cf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/cf.ts` | sim |
+| `tips.cs.composta.anel.correcaoMaxima` | 0.05 | m/s | — | [0.03, 0.07] | design: teto da correção de penetração do anel (m/s); o da física nova é 0,05 | `data/parts/tips/cs.ts` | sim |
+| `tips.cs.composta.anel.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/cs.ts` | sim |
+| `tips.cs.composta.raioGiroApice` | 0.00001 | m | 0.01 mm [0.005–0.015] | [0.000005, 0.000015] | design: o raioGiro da S calibrada (0,01 mm) | `data/parts/tips/cs.ts` | sim |
 | `tips.cs.raioGiro` | 0.0003 | m | 0.3 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/cs.ts` | sim, com tuning |
 | `tips.d.raioGiro` | 0.000111923 | m | 0.111923 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/d.ts` | sim, com tuning |
 | `tips.dd.raioGiro` | 0.00017 | m | 0.17 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/dd.ts` | sim, com tuning |
@@ -1501,6 +1512,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `fisica.mesa.queda` | 0.75 | m | 750 mm [700–800] | [0.7, 0.8] | design: altura de mesa comum | `data/fisica.ts` | sim |
 | `fisica.normalGradienteExato` | 0 | 0/1 | — | [0, 1] | design: normal do chão de grade = gradiente exato da altura bilinear (src/sim/chao-grade.ts) | `data/fisica.ts` | sim, com tuning |
 | `fisica.paradoSegue` | 0.5 | 0/1 | — | [0, 1] | design: o bey parado (sem giro ou tombado) segue simulado e desliza até assentar (pedido do dono, 05-10-2026) | `data/fisica.ts` | sim |
+| `fisica.pontaCsComposta` | 0.5 | 0/1 | — | [0, 1] | design: ponta composta da CS: ápice de plástico (μ e raioGiro da S) e anel de borracha que toca só inclinado (sim/tips/composta.ts) | `data/fisica.ts` | sim |
 | `vfx.deslizamentoMinimoMs` | 0.154 | m/s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `vfx.forcaEstadio.forte` | 1.561 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `vfx.forcaEstadio.fortissimo` | 16.92 | N | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |

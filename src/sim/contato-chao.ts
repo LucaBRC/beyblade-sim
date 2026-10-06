@@ -21,9 +21,11 @@ export function contatoDaPonta(c: Corpo, chao: Chao): ContatoImpulso | null {
   if (!k) return null;
   return {
     a: c, b: null, ponto: k.ponto, tocado: k.tocado, normal: k.normal, profundidade: k.profundidade, // claude---(crista-normal) tocado (só saída)
-    atrito: p.atrito, restituicao: c.spec.restituicao, raioGiro: k.raioGiro, // claude---(tirar-ponta-solta) sem teto do eixo: o torque é μ·N·raioGiro
+    atrito: k.atrito ?? p.atrito, restituicao: c.spec.restituicao, raioGiro: k.raioGiro, // claude---(ray-striker) k.atrito: o anel da composta
+    // claude---(tirar-ponta-solta) sem teto do eixo: o torque é μ·N·raioGiro
     contensou: { raio: k.raioContato, pressao: k.pressao }, // claude---(contensou)
-    ...(c.spec.correcaoChao !== undefined ? { correcaoMaxima: c.spec.correcaoChao } : {}), // claude---(correcao-chao)
+    // claude---(correcao-chao) claude---(ray-striker) k.correcaoMaxima: o anel da composta, com teto menor que o do bey
+    ...((k.correcaoMaxima ?? c.spec.correcaoChao) !== undefined ? { correcaoMaxima: (k.correcaoMaxima ?? c.spec.correcaoChao) as number } : {}),
   };
 }
 

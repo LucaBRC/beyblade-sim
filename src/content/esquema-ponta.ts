@@ -4,6 +4,12 @@ import { z } from 'zod';
 import type { Medida, Valor } from './autoria.ts';
 import type { ContatoDaPonta } from './tipos.ts';
 
+/** claude---(ray-striker) a ponta composta da CS (ver ContatoDaPonta.composta) */
+const esquemaComposta = (valor: z.ZodType<Valor>) => z.strictObject({
+  atritoApice: valor, raioGiroApice: valor,
+  anel: z.strictObject({ raio: valor, folga: valor, atrito: valor, raioGiro: valor, correcaoMaxima: valor }),
+});
+
 export const FORMAS_PONTA = ['flat', 'borracha', 'bola', 'afiada'] as const;
 
 /** Os campos do contato (sem a peça) e a troca, que é outro contato (recursivo: a troca pode trocar de novo). */
@@ -15,6 +21,7 @@ export function esquemaContatoPonta(valor: z.ZodType<Valor>): z.ZodType<ContatoD
     raioGiro: valor,
     estabilidadeLivre: valor.optional(), // claude---(tirar-ponta-solta)
     troca: z.strictObject({ abaixoDe: valor, ponta: contato }).optional(),
+    composta: esquemaComposta(valor).optional(), // claude---(ray-striker)
   }));
   return contato;
 }
@@ -32,6 +39,7 @@ export function esquemaPonta<P extends z.ZodRawShape>(
     raioGiro: valor,
     estabilidadeLivre: valor.optional(), // claude---(tirar-ponta-solta)
     troca: z.strictObject({ abaixoDe: valor, ponta: contato }).optional(),
+    composta: esquemaComposta(valor).optional(), // claude---(ray-striker)
     fundo4d: z.strictObject({ contornoAcimaDe: medidaPositiva('contornoAcimaDe') }).optional(),
     variantes: z.record(z.string().min(1), contato).optional(),
   });
