@@ -19,6 +19,8 @@ export interface OpcoesG4 {
   readonly fisica?: boolean;
   /** a CPU joga os dois lados com a Investida (como arcade-batalha/duelo.ts, comGolpes) */
   readonly investida?: boolean;
+  /** ATK e DEF de todos em 1 (a STA fica): contrafactual do que a nota de ataque e defesa faz no choque */
+  readonly chatos?: boolean;
   readonly transformar?: Transformar;
 }
 
@@ -26,6 +28,7 @@ export function rodadaG4(ctx: Contexto, ids: readonly [string, string], semente:
   const dados = ctx.dados;
   let arcade = op.fisica ? ARCADE_NEUTRO : compilarArcade(dados);
   if (arcade.regras.danoEscala !== null && arcade.regras.corpos === null) arcade = arcadeDaRodada(dados, arcade, ids, []);
+  if (op.chatos && arcade.regras.corpos) arcade = { ...arcade, regras: { ...arcade.regras, corpos: arcade.regras.corpos.map((c) => ({ ...c, atk: 1, def: 1 })) } };
   const spec = (lado: 0 | 1): BeySpec => {
     const s = compilarBey(ids[lado], dados);
     return comArcade(op.transformar ? op.transformar(s, lado, dados) : s, arcade, lado);
