@@ -16,16 +16,4 @@ export default tip({
     'a_face: a face plana é o anel de r 1,55 a 2,19 em y 0,03 (de revolução); o chanfro sobe até r 2,44 a 2,51 em y 0,61. Beywiki (Wind_Aquario_100HF/S): Tip Width 4,89 mm (r 2,445, com o chanfro)')),
   atrito: faixa(0.10, 0.45, fonte('literatura', 'POM × PA; ABS × aço')),
   raioGiro: faixaMm(0.02, 0.5, fonte('design', 'arcade: a ponta gasta menos giro', 'estimativa real: 0.1–0.5 mm')),
-  // claude---(leva-dump-soltas) Modo S (BO_HF_S_S, a afiada de fora): o modo padrão continua o HF. Só o contato muda, como nas variantes do D:D.
-  // aproximação: no modo S a afiada fica 1,06 mm abaixo da face (a malha BO_HF_S_S tem o ápice em y 0,006 e o anel da face em y 1,066; no modo HF o anel
-  // fica em y 0,04), e o bey ficaria 1,03 mm mais alto sobre a ponta; o jogo tem uma malha só, na pose do modo HF, então essa altura não muda (a diferença
-  // de 1 mm no hR não é enxergada pelo sim com o bey de pé, e o modo troca só a forma do contato)
-  variantes: {
-    s: {
-      forma: 'afiada',
-      raio: faixaMm(0.5, 1.0, fonte('estimativa', 'dump BO_HF_S_S: ápice em r 0 e 1º anel em r 1,47, y 0,586 (cone de 21,7° com a horizontal)', 'a esfera pelos dois dá 1,86 mm, mas a malha não resolve a ponta; a mesma faixa da S e da ES')),
-      atrito: faixa(0.10, 0.45, fonte('literatura', 'POM × PA; ABS × aço')),
-      raioGiro: faixaMm(0.01, 0.3, fonte('design', 'arcade: a ponta gasta menos giro', 'estimativa real: 0.05–0.3 mm')),
-    },
-  },
 });

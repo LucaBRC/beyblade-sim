@@ -1,6 +1,6 @@
 // claude---(leva-dump-soltas)
 // Leva do dump (Crown, Gil, Fox, Ionis, Orso, Divine, Forbidden, TR145, F, FB): os 6 beys fecham com as massas da Fandom, o L-Drago Destructor do
-// dump fica bloqueado na Oficina (sem bey de fábrica) e o modo S da HF/S existe sem mexer no modo padrão.
+// dump fica bloqueado na Oficina (sem bey de fábrica) (o modo S da HF/S ficou de fora).
 import { describe, expect, it } from 'vitest';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { conferir, motivoCurto, pecasDisponiveis } from '../../src/content/oficina-pecas.ts';
@@ -63,16 +63,5 @@ describe('leva dump-soltas: L-Drago Destructor do dump (giro esquerdo) segue blo
 
   it('o bey de fábrica do L-Drago (STL do dono) continua sendo o único dono do bloqueio: as peças dele não mudaram', () => {
     expect(dados.beys.get('l-drago-destroy-f-s')!.pecas).toEqual({ face: 'l-drago-iii', clearWheel: 'l-drago-destroy', metalWheel: 'l-drago-destroy', tip: 'f-s' });
-  });
-});
-
-describe('leva dump-soltas: modo S da HF/S (Storm Aquario)', () => {
-  it('o modo padrão é o HF, igual ao de antes (plana); o modo S só troca o contato para a afiada', () => {
-    const padrao = compilarBey('storm-aquario-100hf-s', dados);
-    expect(compilarBey('storm-aquario-100hf-s', dados, 'hf')).toEqual(padrao);
-    const s = compilarBey('storm-aquario-100hf-s', dados, 's');
-    expect(padrao.ponta.forma).toBe('flat');
-    expect(s.ponta.forma).toBe('afiada');
-    expect({ ...s, ponta: padrao.ponta }).toEqual(padrao); // massa, inércia, contorno e hR iguais
   });
 });
