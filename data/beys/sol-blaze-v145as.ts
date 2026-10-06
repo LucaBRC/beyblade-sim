@@ -7,7 +7,10 @@ export default bey({
   nome: 'Sol Blaze V145AS',
   sentido: 'direita',
   tipo: 'equilibrio',
-  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Sol_Blaze_V145AS', 'Type=Balance, SpinDirection=Right-Spin (infobox, wikitext pela API do MediaWiki, 03-10-2026)'),
+  fonteTipo: fonte(
+    'fandom', 'https://beyblade.fandom.com/wiki/Sol_Blaze_V145AS',
+    'Type=Balance, SpinDirection=Right-Spin (infobox, wikitext pela API do MediaWiki, 03-10-2026)'
+  ),
   pecas: { face: 'blaze', clearWheel: 'blaze', metalWheel: 'sol', track: 'v145', tip: 'as' },
   // o hR da montagem do Blender (as malhas foram feitas juntas: mw-sol a 16,924 mm, fundo da borda em 0); a faixa é ±0,12 mm.
   // Pelo método do Earth Eagle (folga crua ponta × track de −3,10 a −3,69 mm, a dos beys com STL) daria 15,50–16,09 mm, mas

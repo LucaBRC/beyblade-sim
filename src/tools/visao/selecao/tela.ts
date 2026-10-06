@@ -71,7 +71,8 @@ export class TelaSelecao {
     this.lados = [new PainelJogador(0), new PainelJogador(1)];
     this.lados.forEach((p, lado) => {
       p.aoModo = (i) => this.escolherModo(lado as 0 | 1, i);
-      p.aoAtributo = (chave, acao) => { l.ajustar?.(this.par[lado as 0 | 1], l.modos.para(this.par)[lado as 0 | 1], chave, acao); this.redesenhar(); }; // claude---(painel-j)
+      // claude---(painel-j)
+      p.aoAtributo = (chave, acao) => { l.ajustar?.(this.par[lado as 0 | 1], l.modos.para(this.par)[lado as 0 | 1], chave, acao); this.redesenhar(); };
     });
     this.comp = new Comparacao(this.fichas.values());
     this.rodape = new Rodape(l.estadios, {

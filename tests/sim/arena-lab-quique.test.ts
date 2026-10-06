@@ -55,14 +55,20 @@ describe('teste-referência 1: quique na parede vertical', () => {
   it.each([0.5, 1, 2])('sintético a %s m/s: volta com e(v)·v (±2%)', (v) => {
     const q = quicar(specCentrado(), v);
     const e = restituicaoEm(PAR, q.vIn);
-    console.log(`[quique sintético] v ${v}: entra ${q.vIn.toFixed(4)} sai ${q.vOut.toFixed(4)} m/s · razão ${(q.vOut / q.vIn).toFixed(4)} · e(v) ${e.toFixed(4)}`);
+    console.log(
+      `[quique sintético] v ${v}: entra ${q.vIn.toFixed(4)} sai ${q.vOut.toFixed(4)} m/s · razão ${(q.vOut / q.vIn).toFixed(4)} · e(v) ${e.toFixed(4)}`
+    );
     expect(Math.abs(q.vOut / q.vIn / e - 1)).toBeLessThan(0.02);
   });
 
   it.each([0.5, 1, 2])('Storm Pegasus a %s m/s: no ponto de contato, volta com e(v) (±2%); centro de massa à parte', (v) => {
     const q = quicar(compilarBey('storm-pegasus-105rf', dados), v);
     const e = restituicaoEm(PAR, q.vnIn);
-    console.log(`[quique Pegasus] v ${v}: ponto ${q.vnIn.toFixed(4)} → ${q.vnOut.toFixed(4)} (razão ${(q.vnOut / q.vnIn).toFixed(4)}, e(v) ${e.toFixed(4)}) · centro ${q.vIn.toFixed(4)} → ${q.vOut.toFixed(4)} (razão ${(q.vOut / q.vIn).toFixed(4)})`);
+    console.log(
+      `[quique Pegasus] v ${v}: ponto ${q.vnIn.toFixed(4)} → ${q.vnOut.toFixed(4)} (razão ${
+        (q.vnOut / q.vnIn).toFixed(4)
+      }, e(v) ${e.toFixed(4)}) · centro ${q.vIn.toFixed(4)} → ${q.vOut.toFixed(4)} (razão ${(q.vOut / q.vIn).toFixed(4)})`
+    );
     expect(Math.abs(q.vnOut / q.vnIn / e - 1)).toBeLessThan(0.02);
   });
 });

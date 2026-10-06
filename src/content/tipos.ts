@@ -1,8 +1,8 @@
 // claude---(content-tipos)
 // Tipos dos arquivos de dados: o que o autor escreve em data/. Valores em SI, com fonte.
 import type { FormaPonta, Material } from '../sim/bey-spec.ts';
-import type { ChavePar } from '../sim/materiais.ts'; // claude---(content-1b)
 import type { Faixa, Fonte, Medida, Valor } from './autoria.ts'; // claude---(estadio-real) claude---(janela-arcade) Fonte
+import type { ParMaterial } from './tipos-fisica.ts'; // claude---(a1-colunas)
 
 // claude---(janela-arcade) tipo oficial (Takara Tomy, pela Beywiki): agrupa os cartões da janela arcade; não é número
 export const TIPOS_BEY = ['ataque', 'defesa', 'stamina', 'equilibrio'] as const;
@@ -38,8 +38,12 @@ export interface Tip extends PecaBase, ContatoDaPonta {
   readonly variantes?: Readonly<Record<string, ContatoDaPonta>>;
 }
 export interface Track extends PecaBase { readonly altura: Medida }
-interface PecaComMaterial extends PecaBase { readonly material?: Material } // claude---(material-peca) o do contorno desta peça (ausente: o do encaixe: metal na roda de metal, plástico na clear wheel)
-/** claude---(oficina-soltas) `giro`: o sentido da roda quando nenhum bey de fábrica a usa (sem bey nem `giro`, vale `direita`). Mesmo vocabulário de `Bey.sentido`. */
+// claude---(material-peca) o do contorno desta peça (ausente: o do encaixe: metal na roda de metal, plástico na clear wheel)
+interface PecaComMaterial extends PecaBase { readonly material?: Material }
+/**
+ * claude---(oficina-soltas) `giro`: o sentido da roda quando nenhum bey de fábrica a usa (sem bey nem `giro`, vale `direita`). Mesmo vocabulário de
+ * `Bey.sentido`.
+ */
 export interface MetalWheel extends PecaComMaterial { readonly giro?: 'direita' | 'esquerda' } // claude---(juntar-6)
 export type ClearWheel = PecaComMaterial;
 export type Face = PecaBase;
@@ -119,7 +123,9 @@ export interface Estadio {
   readonly alturas: string;
   /** fator aplicado à grade (passo, origem e alturas), adimensional */
   readonly escala: Medida;
-  /** claude---(estadios-ajuste) fator só das alturas (multiplica depois da `escala`), adimensional, padrão 1: deixa a rampa mais íngreme sem mexer no diâmetro */
+  /**
+   * claude---(estadios-ajuste) fator só das alturas (multiplica depois da `escala`), adimensional, padrão 1: deixa a rampa mais íngreme sem mexer no diâmetro
+   */
   readonly escalaAltura?: Medida;
   // claude---(estadio-real) o raio de fora não é mais fixo: vem da parede medida no mapa de altura + esta margem
   /** distância além da face de fora da parede em que o centro do bey conta como fora, m (em mm reais; cresce com a escala) */
@@ -133,67 +139,5 @@ export interface Estadio {
   readonly contato: Readonly<Record<Material, ParMaterial>>;
 }
 
-export interface Fisica {
-  /** multiplicador do arrasto de disco liso (lâminas e borda), ≥ 1 */ // claude---(ar-geometrico)
-  readonly arFormato: Valor;
-  /** claude---(wd-crista) toggle 0/1 (> 0,5 liga): contato exato da bola com o relevo; padrão desligado (tuning 0) */
-  readonly contatoBolaExato?: Valor;
-  readonly choqueSemQuiqueEspeculativo?: Valor; readonly choqueFechamentoGeometrico?: Valor; readonly correcaoChaoMaxima?: Valor; readonly normalGradienteExato?: Valor; readonly arSoNoEixo?: Valor; // claude---(f6-baixos) claude---(choque-especulativo) claude---(choque-geometrico) claude---(correcao-chao) claude---(f3-normal)
-  /** claude---(calibrar-pontas) toggle 0/1 (> 0,5 liga): limita o ângulo da normal horizontal do choque bey × bey à radial; padrão desligado */
-  readonly choqueNormalLimitada?: Valor;
-  /** claude---(calibrar-pontas) com o toggle: tan do ângulo máximo entre a normal horizontal e a radial do alvo (0 = radial pura) */
-  readonly choqueTangenteMax?: Valor;
-  /** claude---(calibrar-pontas) toggle 0/1 (só junto com a limitada): o teto vale para o toque leve; a normal do flanco volta até choqueVelocidadeForte (m/s) */
-  readonly choqueNormalPorForca?: Valor;
-  readonly choqueQuiqueGeometrico?: Valor; // claude---(calibrar-pontas) toggle 0/1: o especulativo bey × bey quica pela aproximação dos centros (preparar.ts)
-  readonly choqueVelocidadeForte?: Valor;
-  /** claude---(calibrar-pontas) toggle 0/1: a crista freia quem sai andando (crista-segura.ts); e a velocidade para passar, m/s */
-  readonly cristaSegura?: Valor; readonly cristaSeguraVelocidade?: Valor;
-  /** claude---(calibrar-pontas) toggle 0/1: com a pós-rodada, quem para segue com colisão até assentar */
-  readonly paradoSegue?: Valor;
-  readonly restituicao: Valor;
-  // claude---(ponta-johnson) anguloTransicaoFlat aposentado: a ponta plana usa a elasticidade (rigidez-ponta.ts)
-  readonly lancadorRpm: Valor;
-  // claude---(content-1b) coeficientes por par de materiais (bey × bey e roda × estádio)
-  readonly materiais: Readonly<Record<ChavePar, ParMaterial>>;
-  // claude---(f2b-ligar) contato macio (borracha × ABS e × zamak): ausentes = todos os pares rígidos
-  /** módulo de Young (Pa) e Poisson de cada material. claude---(ponta-johnson) a ponta plana precisa dela (k da inclinação) */
-  readonly elasticidade?: Readonly<Record<Material, Elasticidade>>;
-  readonly contatoMacio?: ContatoMacio;
-  // claude---(pos-rodada) a mesa em volta do estádio (só a batalha usa): o par madeira × material e o tamanho
-  readonly madeira?: Readonly<Record<Material, ParMaterial>>;
-  readonly mesa?: { readonly largura: Valor; readonly profundidade: Valor; readonly queda: Valor };
-}
-
-// claude---(f2b-ligar)
-export interface Elasticidade {
-  readonly E: Valor;
-  readonly nu: Valor;
-}
-
-/** o choque de referência que dá a rigidez da mola do par macio (src/sim/macio-par.ts) */
-export interface ContatoMacio {
-  /** claude---(f2b-ligar) false = todos os pares rígidos (o padrão: a mola não age no choque, plano f2b-ligar) */
-  readonly ligado: boolean;
-  /** velocidade normal, m/s */
-  readonly vReferencia: Valor;
-  /** massa efetiva normal, kg */
-  readonly massaReferencia: Valor;
-  /** raio local da borracha, m */
-  readonly raioBorracha: Valor;
-}
-
-// claude---(content-1b)
-export interface ParMaterial {
-  readonly atrito: Valor;
-  readonly restituicao: Valor;
-  /** claude---(restituicao-velocidade) velocidade de escoamento (m/s); ausente = restituição constante */
-  readonly escoamento?: Valor;
-}
-
-/** data/regras.ts — pontuação da partida (spec §5). Mesmo formato do `Regras` do game. */
-export interface Regras {
-  readonly pontosRingOut: number;
-  readonly pontosSleepOut: number;
-  readonly pontosParaVencer: number;
-}
+// claude---(a1-colunas) o que saiu para tipos-fisica.ts continua exportado daqui
+export type { Fisica, Elasticidade, ContatoMacio, ParMaterial, Regras } from './tipos-fisica.ts';

@@ -134,7 +134,8 @@ export function rastrearTick(m: Mundo, arena: Arena): Tick {
     const noCorpo = rotate(conj(c.q), rA);
     const s = len(sub(n0, scale(u, dot(n0, u))));
     ponta = {
-      t: c.spec.ponta.forma === 'bola' || c.spec.ponta.forma === 'afiada' ? NaN : fracaoCentroPressao(c.spec.ponta, c.spec.massa, s), // claude---(ponta-johnson)
+      // claude---(ponta-johnson)
+      t: c.spec.ponta.forma === 'bola' || c.spec.ponta.forma === 'afiada' ? NaN : fracaoCentroPressao(c.spec.ponta, c.spec.massa, s),
       desloc: rt(offset), deslocMod: len(tang(offset)), bordaX: offset.x, bordaZ: offset.z,
       corpoRaio: Math.hypot(noCorpo.x, noCorpo.z), corpoAltura: noCorpo.y,
       desliz: rt(vsPre), deslizMod, deCm: rt(tang(vPre)),
@@ -156,7 +157,9 @@ export function rastrearTick(m: Mundo, arena: Arena): Tick {
     incVertical: Math.acos(Math.min(1, u.y)), inclChao: Math.acos(Math.min(1, n0.y)), incNormal: Math.acos(Math.min(1, dot(u, n0))),
     ladoEixo: rt(scale(lado, 1 / sl)), ponta, fundo: fundoDe(c, m),
     penReal: penetracaoReal(c, m, centroDisco), penModelo: kp ? kp.profundidade : 0,
-    roda: impR && roda ? { imp: impR, JtRT: rt(impR.Jt), JnT: rt(scale(kr!.normal, impR.jn)).t, material: roda.material, rPonto: Math.hypot(roda.ponto.x, roda.ponto.z) } : null,
+    roda: impR && roda ? {
+      imp: impR, JtRT: rt(impR.Jt), JnT: rt(scale(kr!.normal, impR.jn)).t, material: roda.material, rPonto: Math.hypot(roda.ponto.x, roda.ponto.z)
+    } : null,
     dGiro,
   };
   passo(m);

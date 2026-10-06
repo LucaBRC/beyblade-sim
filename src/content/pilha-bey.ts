@@ -20,20 +20,27 @@ const entradaDe = (g: Geometria): EntradaDaPilha => ({ yMinMm: g.yMin * 1000, ma
 
 /** Deslocamento em y (m) de cada peça, do quadro dela ao quadro do bey; hR = fundo da borda da roda (r ≥ 16 mm) acima do
  * fundo da ponta (m). Sem `track` nas geometrias (fundo 4D), sem `track` na saída. */
-export function pilhaDasGeometrias(hR: number, geos: EntradasDaPilha<Geometria>, clearWheelSobARoda?: number, fixos?: { track?: number; face?: number }): DeslocamentosDaPilha { // claude---(integra-stl) m claude---(integra-assets)
+// claude---(integra-stl) m claude---(integra-assets)
+export function pilhaDasGeometrias(
+  hR: number, geos: EntradasDaPilha<Geometria>, clearWheelSobARoda?: number, fixos?: { track?: number; face?: number }
+): DeslocamentosDaPilha {
   const entrada = {
     ponta: entradaDe(geos.ponta), roda: entradaDe(geos.roda), clearWheel: entradaDe(geos.clearWheel), face: entradaDe(geos.face),
     ...(geos.track ? { track: entradaDe(geos.track) } : {}),
   };
   const mm = pilhaPorAssento(hR * 1000, entrada, undefined, clearWheelSobARoda === undefined ? undefined : clearWheelSobARoda * 1000, // claude---(integra-stl)
-    { ...(fixos?.track !== undefined ? { track: fixos.track * 1000 } : {}), ...(fixos?.face !== undefined ? { face: fixos.face * 1000 } : {}) }); // claude---(integra-assets)
+    // claude---(integra-assets)
+    { ...(fixos?.track !== undefined ? { track: fixos.track * 1000 } : {}), ...(fixos?.face !== undefined ? { face: fixos.face * 1000 } : {}) });
   const dy: DeslocamentosDaPilha = { ponta: mm.ponta / 1000, roda: mm.roda / 1000, clearWheel: mm.clearWheel / 1000, face: mm.face / 1000 };
   if (mm.track !== undefined) dy.track = mm.track / 1000;
   return dy;
 }
 
 /** As geometrias das peças do bey (erro claro se faltar alguma) e o hR resolvido com o tuning. */
-export function geometriasDoBey(id: string, dados: Dados): { hR: number; geos: EntradasDaPilha<Geometria>; sob?: number; fixos?: { track?: number; face?: number } } { // claude---(integra-stl) sob claude---(integra-assets)
+// claude---(integra-stl) sob claude---(integra-assets)
+export function geometriasDoBey(id: string, dados: Dados): {
+  hR: number; geos: EntradasDaPilha<Geometria>; sob?: number; fixos?: { track?: number; face?: number }
+} {
   const bey = dados.beys.get(id);
   if (!bey) throw new Error(`bey '${id}' não existe (ou foi recusado; ver Dados.erros)`);
   const geo = (mapa: ReadonlyMap<string, { geometria: string }>, pid: string): Geometria => {

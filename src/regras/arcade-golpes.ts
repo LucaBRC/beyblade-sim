@@ -31,10 +31,16 @@ export interface EstadoGolpes {
   readonly antes: (Vec3 | null)[];
 }
 
-export const novoEstadoGolpes = (n: number): EstadoGolpes => ({ janelas: new Array<JanelaGolpe | null>(n).fill(null), usou: false, antes: new Array<Vec3 | null>(n).fill(null) });
+export const novoEstadoGolpes = (n: number): EstadoGolpes => (
+  { janelas: new Array<JanelaGolpe | null>(n).fill(null), usou: false, antes: new Array<Vec3 | null>(n).fill(null) }
+);
 
 /** Os fatores de um corpo num tick; tudo 1 (e devolve 0) sem janela. */
-export interface FatoresGolpe { readonly ataque: number; readonly defesa: number; readonly coice: number; readonly atrito: number; readonly giroPonta: number; readonly devolve: number; readonly teto: number } // claude---(golpes-patch) teto
+// claude---(golpes-patch) teto
+export interface FatoresGolpe {
+  readonly ataque: number; readonly defesa: number; readonly coice: number; readonly atrito: number; readonly giroPonta: number; readonly devolve: number;
+  readonly teto: number
+}
 export const NEUTRO: FatoresGolpe = { ataque: 1, defesa: 1, coice: 1, atrito: 1, giroPonta: 1, devolve: 0, teto: 1 };
 
 const finito = (x: number): boolean => Number.isFinite(x) && x > 0;
@@ -45,8 +51,13 @@ export function validarGolpe(c: ComandoGolpe, r: RegrasArcade): void {
   if (!NOMES_GOLPE.includes(c.golpe)) throw new Error(`golpe '${c.golpe}' desconhecido`);
   if (!Number.isInteger(c.duracao) || c.duracao < 1) throw new Error(`duracao ${c.duracao}: tem de ser um inteiro ≥ 1 (ticks)`);
   for (const k of ['ataque', 'defesa', 'coice', 'atrito', 'giroPonta'] as const) if (!finito(c[k])) throw new Error(`${k} ${c[k]}: tem de ser > 0 e finito`);
-  if (c.teto !== undefined && !(c.teto >= 1 && Number.isFinite(c.teto))) throw new Error(`teto ${c.teto}: tem de ser ≥ 1 e finito (ou ausente)`); // claude---(golpes-patch)
-  if (!(c.devolve >= 0 && Number.isFinite(c.devolve)) || !(c.perfeitoMult >= 1 && Number.isFinite(c.perfeitoMult)) || !(c.perfeitoTicks >= 0 && Number.isFinite(c.perfeitoTicks))) {
+  // claude---(golpes-patch)
+  if (c.teto !== undefined && !(c.teto >= 1 && Number.isFinite(c.teto))) throw new Error(`teto ${c.teto}: tem de ser ≥ 1 e finito (ou ausente)`);
+  if (
+    !(c.devolve >= 0 && Number.isFinite(c.devolve)) || !(c.perfeitoMult >= 1 && Number.isFinite(c.perfeitoMult)) || !(
+      c.perfeitoTicks >= 0 && Number.isFinite(c.perfeitoTicks)
+    )
+  ) {
     throw new Error('devolve ≥ 0, perfeitoMult ≥ 1 e perfeitoTicks ≥ 0, todos finitos');
   }
 }
@@ -55,7 +66,9 @@ export function validarGolpe(c: ComandoGolpe, r: RegrasArcade): void {
 export function iniciarGolpe(g: EstadoGolpes, c: ComandoGolpe, tick: number): void {
   g.janelas[c.corpo] = {
     golpe: c.golpe, ataque: c.ataque, defesa: c.defesa, coice: c.coice, atrito: c.atrito, giroPonta: c.giroPonta, devolve: c.devolve,
-    perfeitoTicks: c.perfeitoTicks, perfeitoMult: c.perfeitoMult, ateContato: c.ateContato, ...(c.teto !== undefined && c.teto !== 1 ? { teto: c.teto } : {}), inicio: tick, // claude---(golpes-patch)
+    // claude---(golpes-patch)
+    perfeitoTicks: c.perfeitoTicks, perfeitoMult: c.perfeitoMult, ateContato: c.ateContato, ...(c.teto !== undefined && c.teto !== 1 ? { teto: c.teto } : {}),
+    inicio: tick,
     fim: tick + c.duracao, tocou: false,
   };
   g.usou = true;
@@ -66,7 +79,8 @@ export function fatoresDe(g: EstadoGolpes, i: number, tick: number): FatoresGolp
   const j = g.janelas[i];
   if (!j || tick < j.inicio || tick >= j.fim) return NEUTRO;
   const perfeito = tick - j.inicio < j.perfeitoTicks ? j.perfeitoMult : 1;
-  return { ataque: j.ataque, defesa: j.defesa, coice: j.coice, atrito: j.atrito, giroPonta: j.giroPonta, devolve: j.devolve * perfeito, teto: j.teto ?? 1 }; // claude---(golpes-patch)
+  // claude---(golpes-patch)
+  return { ataque: j.ataque, defesa: j.defesa, coice: j.coice, atrito: j.atrito, giroPonta: j.giroPonta, devolve: j.devolve * perfeito, teto: j.teto ?? 1 };
 }
 
 /** O golpe com janela aberta no corpo i neste tick, ou null (para o game e o HUD). */
@@ -110,7 +124,12 @@ export function parcelaAgressor(g: EstadoGolpes, corpos: readonly Corpo[], i: nu
 export function numerosGolpes(g: EstadoGolpes): number[] {
   if (!g.usou) return [];
   // claude---(golpes-patch) o teto só entra quando ≠ 1 (marcado com −5): os hashes de antes não mudam
-  return g.janelas.flatMap((j) => j ? [NOMES_GOLPE.indexOf(j.golpe), j.inicio, j.fim, j.tocou ? 1 : 0, j.ataque, j.defesa, ...(j.teto !== undefined && j.teto !== 1 ? [-5, j.teto] : []), ...camposDoGolpe(j)] : [-1]);
+  return g.janelas.flatMap(
+    (j) => j ? [
+      NOMES_GOLPE.indexOf(j.golpe), j.inicio, j.fim, j.tocou ? 1 : 0, j.ataque, j.defesa, ...(j.teto !== undefined && j.teto !== 1 ? [-5, j.teto] : []),
+      ...camposDoGolpe(j)
+    ] : [-1]
+  );
 }
 
 /** claude---(hash-golpes) os 7 campos que ficavam fora do hash (coice, atrito, giroPonta, devolve, perfeitoTicks, perfeitoMult, ateContato):

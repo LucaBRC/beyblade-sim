@@ -61,7 +61,9 @@ describe('piso do BB-10 sem vinco (mapa compilado, sem crista)', async () => {
   it('ao longo do raio (97–155 mm, 8 ângulos): o liso fica nos limites de |Δn| e |Δ²n|', () => {
     const res = raios(liso);
     const d1 = Math.max(...res.map((r) => r[0])), d2 = Math.max(...res.map((r) => r[1]));
-    console.log(`liso, raio: |Δn| máx ${d1.toExponential(2)} (limite ${limite1.toExponential(2)}), |Δ²n| máx ${d2.toExponential(2)} (limite ${limite2.toExponential(2)})`);
+    console.log(
+      `liso, raio: |Δn| máx ${d1.toExponential(2)} (limite ${limite1.toExponential(2)}), |Δ²n| máx ${d2.toExponential(2)} (limite ${limite2.toExponential(2)})`
+    );
     expect(d1).toBeLessThanOrEqual(limite1);
     expect(d2).toBeLessThanOrEqual(limite2);
   });
@@ -93,7 +95,8 @@ describe('piso do BB-10 sem vinco (mapa compilado, sem crista)', async () => {
     const e = 1e-6, soma = (r: number) => avaliarPerfil(perfil, r).z + relevoBacia(r, bacia);
     const d = (r: number) => (soma(r + e) - soma(r - e)) / (2 * e);
     expect(Math.abs(soma(bacia.raio + e) - soma(bacia.raio - e))).toBeLessThan(1e-5); // C0
-    expect(Math.abs((soma(bacia.raio + 2 * e) - soma(bacia.raio + e)) / e - (soma(bacia.raio - e) - soma(bacia.raio - 2 * e)) / e)).toBeLessThan(1e-3); // C1: z' igual dos dois lados
+    // C1: z' igual dos dois lados
+    expect(Math.abs((soma(bacia.raio + 2 * e) - soma(bacia.raio + e)) / e - (soma(bacia.raio - e) - soma(bacia.raio - 2 * e)) / e)).toBeLessThan(1e-3);
     expect(Math.abs(d(perfil.ra + 1e-3) - d(perfil.ra - 1e-3))).toBeLessThan(1e-4); // o perfil é C2 com o disco; a bacia ali é suave
     // o salto de z'' da bacia em R (8·D/R²) entra no limite de |Δ²n| como Δ·J
     const J = (8 * bacia.profundidade) / (bacia.raio * bacia.raio);

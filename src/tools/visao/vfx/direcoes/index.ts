@@ -16,4 +16,5 @@ import type { Direcao } from './direcao.ts';
 import { METAL } from './metal.ts'; // claude---(vfx-astra)
 import { PARTICULAS_QUARKS } from './quarks.ts'; // claude---(vfx-quarks)
 
-export const DIRECOES: readonly Direcao[] = [D, ANIME, TRANSMISSAO, GRAFISMO, METAL, CORTE_METAL_FIGHT, FAISCA_POEIRA, PARTICULAS_QUARKS]; // claude---(vfx-quarks)
+// claude---(vfx-quarks)
+export const DIRECOES: readonly Direcao[] = [D, ANIME, TRANSMISSAO, GRAFISMO, METAL, CORTE_METAL_FIGHT, FAISCA_POEIRA, PARTICULAS_QUARKS];

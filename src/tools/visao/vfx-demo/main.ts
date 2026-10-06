@@ -72,7 +72,9 @@ function posar(t: number): void {
     b.raiz.visible = pd.ativo || pd.h > -0.5;
     b.raiz.position.set(pd.x, piso + pd.h + s.l, pd.z);
     b.raiz.rotation.set(0, (lado === 0 ? 1 : -1) * t * 45, 0);
-    Object.assign(p, { x: pd.x, y: piso + pd.h + s.l, z: pd.z, px: pd.x, py: piso + pd.h, pz: pd.z, vx: (pd.x - x0) / 0.001, vz: (pd.z - z0) / 0.001, ativo: pd.ativo });
+    Object.assign(
+      p, { x: pd.x, y: piso + pd.h + s.l, z: pd.z, px: pd.x, py: piso + pd.h, pz: pd.z, vx: (pd.x - x0) / 0.001, vz: (pd.z - z0) / 0.001, ativo: pd.ativo }
+    );
   });
 }
 

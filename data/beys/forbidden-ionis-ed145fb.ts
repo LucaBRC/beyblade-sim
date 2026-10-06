@@ -1,5 +1,6 @@
 // claude---(leva-dump-soltas)
-// Forbidden Ionis ED145FB (Takara: Forbidden Eonis, BB-116 Random Booster Vol. 8 Jade Jupiter; Hasbro B-135), das peças do dump do 3DS. Massas da Fandom (wikitext pela API do MediaWiki, 06-10-2026): face 1,0 + Energy Ring 2,8 + Forbidden 31,7 + ED145 3,6 + FB 0,6 = 39,7 g
+// Forbidden Ionis ED145FB (Takara: Forbidden Eonis, BB-116 Random Booster Vol. 8 Jade Jupiter; Hasbro B-135), das peças do dump do 3DS. Massas da Fandom
+// (wikitext pela API do MediaWiki, 06-10-2026): face 1,0 + Energy Ring 2,8 + Forbidden 31,7 + ED145 3,6 + FB 0,6 = 39,7 g
 import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';
 
 export default bey({
@@ -7,7 +8,10 @@ export default bey({
   nome: 'Forbidden Ionis ED145FB',
   sentido: 'direita',
   tipo: 'equilibrio',
-  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Forbidden_Ionis_ED145FB', 'Type=Balance, SpinDirection=Right-Spin (infobox; Takara: Forbidden Eonis, BB-116; a Hasbro B-135 chama Ionis)'),
+  fonteTipo: fonte(
+    'fandom', 'https://beyblade.fandom.com/wiki/Forbidden_Ionis_ED145FB',
+    'Type=Balance, SpinDirection=Right-Spin (infobox; Takara: Forbidden Eonis, BB-116; a Hasbro B-135 chama Ionis)'
+  ),
   pecas: { face: 'ionis', clearWheel: 'ionis', metalWheel: 'forbidden', track: 'ed145', tip: 'fb' },
   // sem STL do bey montado: o hR que põe a ponta dentro do track tanto quanto nos 3 beys com STL
   alturaDaRoda: faixaMm(16.30, 17.11, fonte('estimativa', 'encaixe ponta × track dos beys com STL',

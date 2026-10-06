@@ -9,8 +9,12 @@ import { Particulas, P, CAMPOS } from '../../src/tools/visao/vfx/direcoes/partic
 import { Pincel } from '../../src/tools/visao/vfx/direcoes/pincel.ts';
 import type { Lance } from '../../src/tools/visao/vfx/direcoes/direcao.ts';
 
-const lance = (s: Partial<Lance> = {}): Lance => ({ x: 0.05, y: 0.03, z: 0, nx: 1, ny: 0, nz: 0, lado: 0, cor: [1, 0, 0], outra: [0, 0, 1], classe: 'metal', vel: 1.2, vx: 0.8, vz: 0.6, piso: 0.01, ...s });
-const pincel = () => { const luz = new Particulas(4000), mat = new Particulas(2000), fte = new Particulas(500); return { p: new Pincel(luz, mat, fte), luz, mat, fte }; };
+const lance = (s: Partial<Lance> = {}): Lance => (
+  { x: 0.05, y: 0.03, z: 0, nx: 1, ny: 0, nz: 0, lado: 0, cor: [1, 0, 0], outra: [0, 0, 1], classe: 'metal', vel: 1.2, vx: 0.8, vz: 0.6, piso: 0.01, ...s }
+);
+const pincel = () => {
+  const luz = new Particulas(4000), mat = new Particulas(2000), fte = new Particulas(500); return { p: new Pincel(luz, mat, fte), luz, mat, fte };
+};
 const total = (x: ReturnType<typeof pincel>) => x.luz.n + x.mat.n + x.fte.n;
 
 describe('direção épica', () => {

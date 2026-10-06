@@ -43,7 +43,9 @@ describe('golpes na rodada ao vivo', () => {
     const a = jogar(11, 7000, [false, false], roteiro), b = jogar(11, 7000, [false, false], roteiro);
     expect(a.hashes).toEqual(b.hashes);
     expect(a.golpes).toEqual(b.golpes);
-    expect(a.golpes.filter((c) => c.tipo === 'golpe').map((c) => [c.tick, c.corpo, (c as { golpe: string }).golpe])).toEqual([[3000, 0, 'desvio'], [3200, 1, 'bloqueio']]);
+    expect(
+      a.golpes.filter((c) => c.tipo === 'golpe').map((c) => [c.tick, c.corpo, (c as { golpe: string }).golpe])
+    ).toEqual([[3000, 0, 'desvio'], [3200, 1, 'bloqueio']]);
   });
 
   it('o replay com golpes reproduz o hash da rodada ao vivo (a fila do mundo é o replay)', () => {

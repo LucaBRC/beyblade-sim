@@ -55,10 +55,14 @@ describe('choque bey × bey: normal limitada à radial (fisica.choqueNormalLimit
     const dados = await carregarDadosNode();
     const t = { 'fisica.choqueNormalPorForca': 1, 'fisica.choqueVelocidadeForte': 0.6 };
     expect(compilarBey('storm-pegasus-105rf', { ...dados, tuning: { ...dados.tuning, ...t } }).choqueVelocidadeForte).toBeUndefined();
-    const com = compilarBey('storm-pegasus-105rf', { ...dados, tuning: { ...dados.tuning, ...t, 'fisica.choqueNormalLimitada': 1, 'fisica.choqueTangenteMax': 0 } });
+    const com = compilarBey(
+      'storm-pegasus-105rf', { ...dados, tuning: { ...dados.tuning, ...t, 'fisica.choqueNormalLimitada': 1, 'fisica.choqueTangenteMax': 0 } }
+    );
     expect(com.choqueVelocidadeForte).toBe(0.6);
     expect(com.choqueTangenteMax).toBe(0);
-    const so = compilarBey('storm-pegasus-105rf', { ...dados, tuning: { ...dados.tuning, 'fisica.choqueNormalLimitada': 1, 'fisica.choqueTangenteMax': 0.18 } });
+    const so = compilarBey(
+      'storm-pegasus-105rf', { ...dados, tuning: { ...dados.tuning, 'fisica.choqueNormalLimitada': 1, 'fisica.choqueTangenteMax': 0.18 } }
+    );
     expect(so.choqueVelocidadeForte).toBeUndefined();
   });
 });

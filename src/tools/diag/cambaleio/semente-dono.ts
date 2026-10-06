@@ -26,7 +26,9 @@ for (const [nome, arcade] of CONFIGS) {
     if (r.mundo.tick % cada) continue;
     linhas.push(r.mundo.corpos.map((c) => {
       const e = eixo(c);
-      return `r ${(Math.hypot(c.p.x, c.p.z) * 1000).toFixed(0).padStart(3)} mm v ${Math.hypot(c.v.x, c.v.z).toFixed(2)} incl ${(Math.acos(Math.min(1, Math.abs(e.y))) * GRAU).toFixed(1).padStart(4)}° ω ${Math.abs(giro(c)).toFixed(0).padStart(3)}`;
+      return `r ${(Math.hypot(c.p.x, c.p.z) * 1000).toFixed(0).padStart(3)} mm v ${Math.hypot(c.v.x, c.v.z).toFixed(2)} incl ${
+        (Math.acos(Math.min(1, Math.abs(e.y))) * GRAU).toFixed(1).padStart(4)
+      }° ω ${Math.abs(giro(c)).toFixed(0).padStart(3)}`;
     }).join('  |  ') + `   t ${(r.mundo.tick * dt).toFixed(2)}`);
   }
   console.log(`\n=== ${nome}: fim ${JSON.stringify(r.resultado)} em ${(r.mundo.tick * dt).toFixed(2)} s`);

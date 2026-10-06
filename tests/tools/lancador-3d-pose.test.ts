@@ -14,7 +14,9 @@ import { FOLGA_TOPO, poseDoLancamento, topoDoBey } from '../../src/tools/visao/l
 const dados = await carregarDadosNode();
 const ctx = criarContexto(dados);
 const rodada = novaRodada(ctx, 'storm-pegasus-105rf', 'meteo-l-drago-lw105lf', 7);
-const cmd = (lado: 0 | 1) => { const c = rodada.mundo.fila.find((x) => x.tipo === 'lancar' && x.corpo === lado); if (c?.tipo !== 'lancar') throw new Error('sem lancar'); return c.params; };
+const cmd = (lado: 0 | 1) => {
+  const c = rodada.mundo.fila.find((x) => x.tipo === 'lancar' && x.corpo === lado); if (c?.tipo !== 'lancar') throw new Error('sem lancar'); return c.params;
+};
 
 describe('pose do lançamento: a mesma conta do sim', () => {
   for (const lado of [0, 1] as const) {
@@ -61,7 +63,8 @@ describe('pose do lançamento: a mesma conta do sim', () => {
 
 describe('topo do bey no quadro do corpo', () => {
   it('é o y mais alto das malhas visíveis, no quadro do grupo, mesmo com o grupo inclinado; 0 sem malha', () => {
-    const grupo = new THREE.Group(), modelo = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.04)), oculto = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.2, 0.01));
+    const grupo = new THREE.Group(), modelo = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.03, 0.04)),
+    oculto = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.2, 0.01));
     modelo.position.y = -0.01; // a caixa vai de −0,025 a 0,005
     oculto.visible = false;
     grupo.add(modelo, oculto);

@@ -48,7 +48,9 @@ export class Emissor {
   impacto(ev: Evento, nivel: Nivel, s: Sinais): void {
     const a = this.alvo, L = a.look, p = NIVEL[nivel]!, c = CLASSE[classeDe(ev.materiais)];
     const corBase: readonly [number, number, number] = [p.corFaisca[0] * c.corFaisca[0], p.corFaisca[1] * c.corFaisca[1], p.corFaisca[2] * c.corFaisca[2]];
-    faiscas(a, ev, contar(a, p.faiscas * c.faiscas * L.faiscas), p.velocidade * L.velocidade, p.vida * c.vidaFaisca, p.comprimento * c.compFaisca, false, corBase);
+    faiscas(
+      a, ev, contar(a, p.faiscas * c.faiscas * L.faiscas), p.velocidade * L.velocidade, p.vida * c.vidaFaisca, p.comprimento * c.compFaisca, false, corBase
+    );
     if (p.flash > 0) flash(a, ev, p.flash * c.flash * L.flash, 0.06 + 0.02 * nivel, 1);
     if (p.aneis > 0) aneis(a, ev, Math.max(1, Math.round(p.aneis * c.aneis)), p.anelRaio * (0.7 + 0.3 * L.anel), L.anel);
     fumacas(a, ev, contar(a, p.fumaca * c.fumaca * L.fumaca), p.fumacaTam, 0.55);
@@ -82,7 +84,9 @@ export class Emissor {
     fumacas(a, ev, n, 0.0015 + 0.0007 * nivel, borracha ? 0.28 : 0.75);
     if (ev.materiais[0] === 'metal' && nivel >= 2) {
       const p = NIVEL[nivel]!;
-      faiscas(a, ev, contar(a, p.faiscas * 0.15 * a.look.faiscas), p.velocidade * 0.6 * a.look.velocidade, p.vida * 0.6, p.comprimento * 0.7, false, p.corFaisca);
+      faiscas(
+        a, ev, contar(a, p.faiscas * 0.15 * a.look.faiscas), p.velocidade * 0.6 * a.look.velocidade, p.vida * 0.6, p.comprimento * 0.7, false, p.corFaisca
+      );
     }
     if (nivel >= 3) s.tremor = Math.max(s.tremor, 0.0004 * (nivel - 2) * a.look.tremor);
   }
@@ -95,7 +99,9 @@ export class Emissor {
    * Rastro de giro: faíscas coloridas tangentes à borda da roda, tantas por segundo quanto o giro (0..1) pedir.
    * `p` e `q`: pose do corpo; `lado`: cor do bey; `y`: altura da borda no quadro do corpo; `sentido`: ±1.
    */
-  rastro(lado: number, p: { x: number; y: number; z: number }, q: Parameters<typeof rotate>[0], raio: number, y: number, sentido: number, giro: number, dt: number): void {
+  rastro(
+    lado: number, p: { x: number; y: number; z: number }, q: Parameters<typeof rotate>[0], raio: number, y: number, sentido: number, giro: number, dt: number
+  ): void {
     const a = this.alvo, taxa = a.look.rastroGiro;
     if (taxa <= 0 || giro <= 0) return;
     this.restoRastro[lado] = (this.restoRastro[lado] ?? 0) + taxa * giro * dt;

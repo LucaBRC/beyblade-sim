@@ -30,7 +30,9 @@ export function causas(ticks: readonly Tick[], spec: BeySpec): string[] {
   // (i)
   const rampa = ticks.filter((k) => toca(k) && regiao(k) === 'rampa');
   const lado = (xs: readonly Tick[]) => `${xs.length} ticks, borda de fora ${f((100 * xs.filter((k) => k.ponta!.desloc.r > 0).length) / (xs.length || 1), 0)}%`;
-  linhas.push(`(i) rampa: θ < α local: ${lado(rampa.filter((k) => k.incVertical < k.inclChao))}; θ ≥ α: ${lado(rampa.filter((k) => k.incVertical >= k.inclChao))} ` +
+  linhas.push(`(i) rampa: θ < α local: ${lado(rampa.filter((k) => k.incVertical < k.inclChao))}; θ ≥ α: ${
+    lado(rampa.filter((k) => k.incVertical >= k.inclChao))
+  } ` +
     `(α médio ${f((soma(rampa.map((k) => k.inclChao)) / (rampa.length || 1)) * grau)}°)`);
   // (ii) máximos de r com relevo de 10 mm (zigue-zague com histerese)
   const r = ticks.map((k) => Math.hypot(k.p.x, k.p.z));
@@ -51,10 +53,17 @@ export function causas(ticks: readonly Tick[], spec: BeySpec): string[] {
     const virou = giro > 90;
     viram += virou ? 1 : 0; comChoque += choques > 0 ? 1 : 0; viramComChoque += virou && choques > 0 ? 1 : 0;
     const desliz = (xs: readonly Tick[]) => { const p = xs.filter(toca).map((k) => k.ponta!.deslizMod); return soma(p) / (p.length || 1); };
-    linhas.push(`  r máx ${f(r[i]! * 1000, 0)} mm aos ${f(ticks[i]!.tick * DT, 2)} s: borda ${f(antes.a * grau, 0)}° (R̄ ${f(antes.R, 2)}) → ${f(depois.a * grau, 0)}° (R̄ ${f(depois.R, 2)}), ` +
-      `vira ${f(giro, 0)}°; choques ±50 ms ${choques}; deslizamento ${f(desliz(ticks.slice(Math.max(0, i - janela), i)), 2)} → ${f(desliz(ticks.slice(i + 1, i + 1 + janela)), 2)} m/s`);
+    linhas.push(`  r máx ${f(r[i]! * 1000, 0)} mm aos ${
+      f(ticks[i]!.tick * DT, 2)
+    } s: borda ${f(antes.a * grau, 0)}° (R̄ ${f(antes.R, 2)}) → ${f(depois.a * grau, 0)}° (R̄ ${f(depois.R, 2)}), ` +
+      `vira ${f(giro, 0)}°; choques ±50 ms ${choques}; deslizamento ${
+        f(desliz(ticks.slice(Math.max(0, i - janela), i)), 2)
+      } → ${f(desliz(ticks.slice(i + 1, i + 1 + janela)), 2)} m/s`);
   }
-  linhas.splice(1, 0, `(ii) ${maximos.length} máximos de r: borda vira > 90° em ${viram}; com choque (N > 3·m·g) a ±50 ms em ${comChoque}; os dois juntos em ${viramComChoque}`);
+  linhas.splice(
+    1, 0,
+    `(ii) ${maximos.length} máximos de r: borda vira > 90° em ${viram}; com choque (N > 3·m·g) a ±50 ms em ${comChoque}; os dois juntos em ${viramComChoque}`
+  );
   // (iii)
   const sg = Math.sign(ticks[0]?.giro ?? 1);
   const partes = REGIOES.map((g) => {
@@ -67,11 +76,15 @@ export function causas(ticks: readonly Tick[], spec: BeySpec): string[] {
   const domina = fortes.filter((k) => baum(k) > quique(k)).length;
   linhas.push(`(iii) choques da ponta (N > 3·m·g): ${partes.join('; ')}. Alvo de Baumgarte > alvo de quique em ${domina} de ${fortes.length}; ` +
     `médias: Baumgarte ${f(soma(fortes.map(baum)) / (fortes.length || 1), 3)} m/s, quique ${f(soma(fortes.map(quique)) / (fortes.length || 1), 3)} m/s, ` +
-    `vn0 ${f(soma(fortes.map((k) => k.ponta!.vn0)) / (fortes.length || 1), 3)} m/s, penetração do modelo ${f((soma(fortes.map((k) => k.penModelo)) / (fortes.length || 1)) * 1000, 3)} mm`);
+    `vn0 ${f(soma(fortes.map((k) => k.ponta!.vn0)) / (fortes.length || 1), 3)} m/s, penetração do modelo ${
+      f((soma(fortes.map((k) => k.penModelo)) / (fortes.length || 1)) * 1000, 3)
+    } mm`);
   // (iv)
   const rodas = ticks.filter((k) => k.roda && k.roda.imp.jn > 0);
   const az = rodas.map((k) => f(Math.atan2(k.roda!.imp.ponto.z, k.roda!.imp.ponto.x) * grau, 0));
   linhas.push(`(iv) roda: ${rodas.length} ticks; azimutes do ponto (°): ${[...new Set(az)].slice(0, 20).join(' ')}; ` +
-    `ΔL_orb pela normal ${f(soma(rodas.map((k) => Math.hypot(k.p.x, k.p.z) * k.roda!.JnT)) * 1e6, 0)}, pelo atrito ${f(soma(rodas.map((k) => Math.hypot(k.p.x, k.p.z) * k.roda!.JtRT.t)) * 1e6, 0)} mg·m²/s`);
+    `ΔL_orb pela normal ${f(soma(rodas.map((k) => Math.hypot(k.p.x, k.p.z) * k.roda!.JnT)) * 1e6, 0)}, pelo atrito ${
+      f(soma(rodas.map((k) => Math.hypot(k.p.x, k.p.z) * k.roda!.JtRT.t)) * 1e6, 0)
+    } mg·m²/s`);
   return linhas;
 }

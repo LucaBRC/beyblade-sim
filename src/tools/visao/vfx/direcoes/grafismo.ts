@@ -60,7 +60,10 @@ export const GRAFISMO: Direcao = {
       alvo(p, piso, RAIO[n]! * 0.6, viva(l.cor), 0, 0.28);
       pino(p, piso, 0.03 + 0.012 * (n - 3), l.classe === 'borracha' ? CINZA : AMARELO, 0.45);
     }
-    if (l.classe !== 'borracha') p.leque(l, l, [0, 2, 4, 7, 11][n]!, { vel: 0.7, vida: 0.14, comp: 0.006, larg: 0.0009, abertura: 1, subida: 0.3, cor: BRANCO, a: 1, dureza: 1, arrasto: 6, curva: CURVA.cel }, p.materia);
+    if (l.classe !== 'borracha') p.leque(
+      l, l, [0, 2, 4, 7, 11][n]!,
+      { vel: 0.7, vida: 0.14, comp: 0.006, larg: 0.0009, abertura: 1, subida: 0.3, cor: BRANCO, a: 1, dureza: 1, arrasto: 6, curva: CURVA.cel }, p.materia
+    );
     return n >= 3 ? 0.0004 * (n - 2) : 0;
   },
 

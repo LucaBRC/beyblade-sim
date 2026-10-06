@@ -15,7 +15,9 @@ export interface Linha {
 }
 const zero = (): Record<Fim, number> => ({ 'ring-out': 0, 'sleep-out': 0, empate: 0, teto: 0, burst: 0, tempo: 0 }); // claude---(batalha-serie-relogio)
 
-const [fatia, fatias, sementes, escolhaPreset, escopo] = [Number(process.argv[2]), Number(process.argv[3]), Number(process.argv[4]), process.argv[5]!, process.argv[6]!];
+const [fatia, fatias, sementes, escolhaPreset, escopo] = [
+  Number(process.argv[2]), Number(process.argv[3]), Number(process.argv[4]), process.argv[5]!, process.argv[6]!
+];
 const dados = await carregarDadosNode();
 const ctx = contexto(dados);
 const presets = escolhaPreset === 'todos' ? PRESETS : [escolhaPreset as Preset];
@@ -24,7 +26,9 @@ const linhas: Linha[] = [];
 for (const preset of presets) {
   const arcade = arcadeDoPresetNome(dados, preset);
   for (const [a, b] of pares) {
-    const l: Linha = { preset, a, b, sementes, vitoriasA: 0, vitoriasB: 0, empates: 0, fins: zero(), duracaoMedia: 0, finsVitoriaA: zero(), finsVitoriaB: zero() };
+    const l: Linha = {
+      preset, a, b, sementes, vitoriasA: 0, vitoriasB: 0, empates: 0, fins: zero(), duracaoMedia: 0, finsVitoriaA: zero(), finsVitoriaB: zero()
+    };
     let soma = 0;
     for (let s = 1; s <= sementes; s++) {
       const trocar = s % 2 === 0; // lados alternados: o vermelho não ganha de graça

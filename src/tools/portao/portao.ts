@@ -34,10 +34,16 @@ const t0 = performance.now();
 const dados = await carregarDadosNode();
 const v = medirVazao(dados);
 const vazaoOk = v.ticksPorS >= PISO_TICKS_POR_S;
-if (!vazaoOk && !estrita) console.log(`  aviso: vazão abaixo do piso (${Math.round(v.ticksPorS)} ticks/s); com a máquina carregada isso é esperado. Para valer: npm run medir -- portao -- --vazao-estrita`);
+if (!vazaoOk && !estrita) console.log(
+  `  aviso: vazão abaixo do piso (${
+    Math.round(v.ticksPorS)
+  } ticks/s); com a máquina carregada isso é esperado. Para valer: npm run medir -- portao -- --vazao-estrita`
+);
 etapas.push({
   nome: 'vazao', ok: vazaoOk || !estrita,
-  detalhe: `${Math.round(v.ticksPorS)} ticks/s de CPU (${v.ticks} ticks, ${v.segundosCpu.toFixed(1)} s de CPU, ${v.segundosRelogio.toFixed(1)} s de relógio; piso ${PISO_TICKS_POR_S})`,
+  detalhe: `${Math.round(v.ticksPorS)} ticks/s de CPU (${v.ticks} ticks, ${v.segundosCpu.toFixed(1)} s de CPU, ${
+    v.segundosRelogio.toFixed(1)
+  } s de relógio; piso ${PISO_TICKS_POR_S})`,
   segundos: (performance.now() - t0) / 1000,
 });
 

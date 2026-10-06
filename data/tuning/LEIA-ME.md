@@ -21,6 +21,8 @@ export default {
 - **Vários arquivos:** `validarModulos` junta todos com `Object.assign`, **em ordem alfabética de caminho**. Chave repetida em dois
   arquivos: o último vence, **sem aviso**. Chave que não existe (erro de digitação) também passa sem aviso e não faz nada: confira no catálogo
   que a coluna "Calibrável" mostra "sim, com tuning" depois de salvar.
+- <!-- claude---(a1-colunas) --> **Formato da linha:** `'chave': valor, // comentário` (o Salvar do painel troca só o número e deixa o resto). O limite de 160 colunas vale
+  aqui também: comentário longo continua em linhas `//` logo abaixo, nunca acima da chave.
 - Mudou o tuning de propósito e o sim mudou: `npm run replays:regerar` e commite junto.
 
 ## Arquivos de hoje

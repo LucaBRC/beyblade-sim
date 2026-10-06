@@ -1,4 +1,5 @@
-// claude---(balanceamento-diag) o handicap de massa no dano do Arcade (toggle arcade.status.handicapMassa): desligado é o jogo de hoje, ligado dá menos dano ao leve
+// claude---(balanceamento-diag) o handicap de massa no dano do Arcade (toggle arcade.status.handicapMassa): desligado é o jogo de hoje, ligado dá menos dano ao
+// leve
 import { describe, it, expect } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarArcade } from '../../src/content/compilar-arcade.ts';
@@ -53,7 +54,9 @@ describe('handicap de massa: o fator', () => {
 describe('handicap de massa: no choque', () => {
   it('com β > 0 o leve (alvo) perde menos giro e o pesado (atacante) perde mais, em relação a β = 0', () => {
     // sem rampa nem teto: o dano do 1º choque inteiro (a rampa zera o dano no instante do 1º contato)
-    const rodada = (b: number) => { const a = arcadeDaRodada(dados, comBeta(b), [PESADO, LEVE]); return { ...a, regras: { ...a.regras, danoRampa: null, danoTeto: null } }; };
+    const rodada = (b: number) => {
+      const a = arcadeDaRodada(dados, comBeta(b), [PESADO, LEVE]); return { ...a, regras: { ...a.regras, danoRampa: null, danoTeto: null } };
+    };
     const sem = choqueControlado(dados, PESADO, LEVE, rodada(0)), com = choqueControlado(dados, PESADO, LEVE, rodada(3));
     expect(com.alvo).toBeLessThan(sem.alvo);
     expect(com.atacante).toBeGreaterThan(sem.atacante);

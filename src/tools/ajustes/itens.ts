@@ -19,7 +19,8 @@ export const TEXTO_SELO: Readonly<Record<Selo, string>> = {
 /** O valor da física pura das chaves arcade (o que `ARCADE_NEUTRO` faz); `sem-teto` = sem limite, fora da faixa. */
 export const PURO: Readonly<Record<string, number | 'sem-teto'>> = {
   'arcade.choque.forca': 'sem-teto', 'arcade.giro.ar': 1, 'arcade.giro.ponta': 1, 'arcade.giro.pancada': 1,
-  'arcade.estabilidade.firmeza': 0, 'arcade.estabilidade.amortecimento': 0, 'arcade.ponta.tracao': 1, // claude---(firmeza-eixo) amortecimento 'arcade.jogo.velocidade': 1,
+  // claude---(firmeza-eixo) amortecimento 'arcade.jogo.velocidade': 1,
+  'arcade.estabilidade.firmeza': 0, 'arcade.estabilidade.amortecimento': 0, 'arcade.ponta.tracao': 1,
 };
 
 export const ARQUIVO_CALIBRACAO = 'data/tuning/calibracao.ts';
@@ -58,7 +59,8 @@ export function arquivosDoTuning(modulos: Readonly<Record<string, unknown>>): Ma
   const m = new Map<string, string>();
   for (const caminho of Object.keys(modulos).sort()) {
     const arq = caminho.replace(/\\/g, '/').replace(/^\/+/, '');
-    if (!/^data\/tuning\/[^/]+\.ts$/.test(arq)) continue;
+    // claude---(a1-colunas) _*.ts é pedaço, não dado
+    if (!/^data\/tuning\/[^/_][^/]*\.ts$/.test(arq)) continue;
     const mod = modulos[caminho] as { default?: unknown } | null;
     const d = mod?.default;
     if (typeof d === 'object' && d !== null) for (const k of Object.keys(d)) m.set(k, arq);

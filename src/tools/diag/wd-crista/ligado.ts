@@ -31,10 +31,14 @@ const correr = (ligado: boolean) => {
 const off = correr(false), on = correr(true);
 const max = (xs: number[], i = 0, j = xs.length) => xs.slice(i, j).reduce((m, x) => Math.max(m, x), 0);
 // só janelas de 10 ticks sem choque bey × bey (o ganho que sobra vem do chão)
-const ganho = (o: { vel: number[]; bb: boolean[] }) => o.vel.reduce((m, x, i) => (i >= 10 && !o.bb.slice(i - 10, i + 1).some(Boolean) ? Math.max(m, x - o.vel[i - 10]!) : m), 0);
+const ganho = (o: { vel: number[]; bb: boolean[] }) => o.vel.reduce(
+  (m, x, i) => (i >= 10 && !o.bb.slice(i - 10, i + 1).some(Boolean) ? Math.max(m, x - o.vel[i - 10]!) : m), 0
+);
 const semBB = (o: { pen: number[]; bb: boolean[] }) => o.pen.map((p, i) => (o.bb[i] || i < 100 ? 0 : p));
 for (const [nome, o] of [['desligado', off], ['ligado', on]] as const) {
-  console.log(`${nome.padEnd(9)} ticks ${o.vel.length}, v máx ${f(max(o.vel))} m/s (janela ${f(max(o.vel, de, ateTick + 1))}), ganho máx em 10 ticks sem bey×bey ${f(ganho(o))} m/s, ` +
+  console.log(`${nome.padEnd(9)} ticks ${o.vel.length}, v máx ${f(max(o.vel))} m/s (janela ${
+    f(max(o.vel, de, ateTick + 1))
+  }), ganho máx em 10 ticks sem bey×bey ${f(ganho(o))} m/s, ` +
     `penetração máx (tick ≥ 100, sem bey×bey) ${f(max(semBB(o)) * 1000)} mm (janela ${f(max(o.pen, de, ateTick + 1) * 1000)}), ${f(o.ticksPorS, 0)} ticks/s`);
 }
 const n = Math.min(off.vel.length, on.vel.length);

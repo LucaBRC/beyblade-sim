@@ -17,7 +17,9 @@ import { senCosExato, atan2Exato, hypotExato, erroUlp } from './trig-referencia.
 await abrirMedida('trig-comparar');
 type G = (p: Prng) => number;
 const uni = (a: number, b: number): G => (p) => a + (b - a) * proximo(p);
-const logu = (a: number, b: number): G => (p) => { const v = Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * proximo(p)); return proximo(p) < 0.5 ? -v : v; };
+const logu = (a: number, b: number): G => (p) => {
+  const v = Math.exp(Math.log(a) + (Math.log(b) - Math.log(a)) * proximo(p)); return proximo(p) < 0.5 ? -v : v;
+};
 const borda = (k: number): G => (p) => (Math.floor((2 * k + 1) * proximo(p)) - k) * (Math.PI / 2) + logu(1e-15, 1e-3)(p);
 const f64 = new Float64Array(1), i64 = new BigInt64Array(f64.buffer);
 const ordem = (x: number) => { f64[0] = x; const b = i64[0]!; return b < 0n ? -(b & 0x7fffffffffffffffn) : b; };
@@ -71,8 +73,14 @@ function verdadeiro(nome: string, gs: G[], exato: (x: number[]) => bigint, cands
 }
 const S = (x: number[]) => senCosExato(x[0]!)[0], C = (x: number[]) => senCosExato(x[0]!)[1];
 const NV = 20_000;
-verdadeiro('sen [−π/2, π/2]', [uni(-Math.PI / 2, Math.PI / 2)], S, [['módulo', (x) => sen(x[0]!)], ['Math', (x) => Math.sin(x[0]!)], ['trig-poli', (x) => senPoli(x[0]!)]], NV, 601);
-verdadeiro('cos [−π/2, π/2]', [uni(-Math.PI / 2, Math.PI / 2)], C, [['módulo', (x) => cos(x[0]!)], ['Math', (x) => Math.cos(x[0]!)], ['trig-poli', (x) => cosPoli(x[0]!)]], NV, 602);
+verdadeiro(
+  'sen [−π/2, π/2]', [uni(-Math.PI / 2, Math.PI / 2)], S,
+  [['módulo', (x) => sen(x[0]!)], ['Math', (x) => Math.sin(x[0]!)], ['trig-poli', (x) => senPoli(x[0]!)]], NV, 601
+);
+verdadeiro(
+  'cos [−π/2, π/2]', [uni(-Math.PI / 2, Math.PI / 2)], C,
+  [['módulo', (x) => cos(x[0]!)], ['Math', (x) => Math.cos(x[0]!)], ['trig-poli', (x) => cosPoli(x[0]!)]], NV, 602
+);
 verdadeiro('sen |x| ≤ 6,3', [uni(-6.3, 6.3)], S, [['módulo', (x) => sen(x[0]!)], ['Math', (x) => Math.sin(x[0]!)]], NV, 603);
 verdadeiro('cos |x| ≤ 6,3', [uni(-6.3, 6.3)], C, [['módulo', (x) => cos(x[0]!)], ['Math', (x) => Math.cos(x[0]!)]], NV, 604);
 verdadeiro('sen bordas |k| ≤ 40', [borda(40)], S, [['módulo', (x) => sen(x[0]!)], ['Math', (x) => Math.sin(x[0]!)]], NV, 605);
@@ -82,8 +90,13 @@ const AE = (x: number[]) => atan2Exato(x[0]!, x[1]!);
 verdadeiro('atan2 |·| ≤ 3,2', [uni(-3.2, 3.2), uni(-3.2, 3.2)], AE, A2, NV, 607);
 verdadeiro('atan2 log [1e-20, 3,2]', [logu(1e-20, 3.2), logu(1e-20, 3.2)], AE, A2, NV, 608);
 const HE = (x: number[]) => hypotExato(...x);
-verdadeiro('hypot |·| ≤ 2250', [uni(-2250, 2250), uni(-2250, 2250)], HE, [['módulo', (x) => hypot(x[0]!, x[1]!)], ['Math', (x) => Math.hypot(x[0]!, x[1]!)]], NV, 609);
-verdadeiro('hypot3 |·| ≤ 205', [uni(-205, 205), uni(-205, 205), uni(-205, 205)], HE, [['módulo', (x) => hypot3(x[0]!, x[1]!, x[2]!)], ['Math', (x) => Math.hypot(x[0]!, x[1]!, x[2]!)]], NV, 610);
+verdadeiro(
+  'hypot |·| ≤ 2250', [uni(-2250, 2250), uni(-2250, 2250)], HE, [['módulo', (x) => hypot(x[0]!, x[1]!)], ['Math', (x) => Math.hypot(x[0]!, x[1]!)]], NV, 609
+);
+verdadeiro(
+  'hypot3 |·| ≤ 205', [uni(-205, 205), uni(-205, 205), uni(-205, 205)], HE,
+  [['módulo', (x) => hypot3(x[0]!, x[1]!, x[2]!)], ['Math', (x) => Math.hypot(x[0]!, x[1]!, x[2]!)]], NV, 610
+);
 
 console.log('\n3. Box2D b2ComputeCosSin (porte em double), |x| ≤ π, 1e5 amostras');
 function b2CosSin(r: number): [number, number] {
@@ -122,5 +135,9 @@ for (const n of [N, 6 * N]) {
     m[0] = Math.max(m[0]!, Math.abs(a.sen * a.sen + a.cos * a.cos - 1)); m[1] = Math.max(m[1]!, Math.abs(ms * ms + mc * mc - 1));
     m[2] = Math.max(m[2]!, Math.abs(exata(a.sen, a.cos))); m[3] = Math.max(m[3]!, Math.abs(exata(ms, mc)));
   }
-  console.log(`${n} amostras: ingênua módulo ${m[0]!.toExponential(3)}, Math ${m[1]!.toExponential(3)} · exata módulo ${m[2]!.toExponential(3)}, Math ${m[3]!.toExponential(3)}`);
+  console.log(
+    `${n} amostras: ingênua módulo ${
+      m[0]!.toExponential(3)
+    }, Math ${m[1]!.toExponential(3)} · exata módulo ${m[2]!.toExponential(3)}, Math ${m[3]!.toExponential(3)}`
+  );
 }

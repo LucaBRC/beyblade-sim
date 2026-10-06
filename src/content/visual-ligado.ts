@@ -1,5 +1,6 @@
 // claude---(leva-lancador-cenario)
-// Os dois toggles de tela do lançador 3D e do cenário (`arcade.lancador3d.ligado` e `arcade.cenario.escolha`, data/arcade.ts). Só a tela lê: sem o grupo em data/, desligados.
+// Os dois toggles de tela do lançador 3D e do cenário (`arcade.lancador3d.ligado` e `arcade.cenario.escolha`, data/arcade.ts). Só a tela lê: sem o grupo em
+// data/, desligados.
 // Lançador: 0/1, ligado a partir de 0,5 (como os outros toggles). Cenário: 0 = nenhum, 1 a 7 = o cenário (src/tools/visao/cenario/lista.ts).
 import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';

@@ -48,11 +48,17 @@ const dentro = (px: number, pz: number, t: Float64Array): boolean => {
  * Fração de cada anel [r0, r1) coberta por triângulos com os 3 vértices no plano (y ≤ tol). `tri` em mm, com o
  * mesmo centro e yMin de `verticesUnicos`. Amostra o anel em `naz` azimutes, no raio médio.
  */
-export function cobertura(tri: Float64Array, centro: { x: number; z: number }, yMin: number, tol: number, aneis: readonly (readonly [number, number])[], naz = 180): number[] {
+export function cobertura(
+  tri: Float64Array, centro: { x: number; z: number }, yMin: number, tol: number, aneis: readonly (readonly [number, number])[], naz = 180
+): number[] {
   const planos: Float64Array[] = [];
   for (let i = 0; i < tri.length; i += 9) {
     if (tri[i + 1]! - yMin > tol || tri[i + 4]! - yMin > tol || tri[i + 7]! - yMin > tol) continue;
-    planos.push(Float64Array.of(tri[i]! - centro.x, tri[i + 2]! - centro.z, tri[i + 3]! - centro.x, tri[i + 5]! - centro.z, tri[i + 6]! - centro.x, tri[i + 8]! - centro.z));
+    planos.push(
+      Float64Array.of(
+        tri[i]! - centro.x, tri[i + 2]! - centro.z, tri[i + 3]! - centro.x, tri[i + 5]! - centro.z, tri[i + 6]! - centro.x, tri[i + 8]! - centro.z
+      )
+    );
   }
   return aneis.map(([r0, r1]) => {
     const rm = (r0 + r1) / 2;

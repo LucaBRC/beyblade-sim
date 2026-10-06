@@ -17,19 +17,31 @@ export interface Controle {
 
 export const CONTROLES: readonly Controle[] = [
   { id: 'duracao', nome: 'Duração da batalha', chaves: ['arcade.giro.ar', 'arcade.vida.hp'],
-    posicoes: [{ nome: 'Curta', valores: [1, 1] }, { nome: 'Normal', valores: [0.6, 1] }, { nome: 'Longa', valores: [0.4, 1.5] }, { nome: 'Maratona', valores: [0.2, 3] }],
+    posicoes: [
+      { nome: 'Curta', valores: [1, 1] }, { nome: 'Normal', valores: [0.6, 1] }, { nome: 'Longa', valores: [0.4, 1.5] }, { nome: 'Maratona', valores: [0.2, 3] }
+    ],
     muda: 'Quanto tempo os beys ficam girando: o ar freia menos e a barra de vida (HP) rende mais. Mais longa = mais chance de a stamina ganhar.' },
   { id: 'forca', nome: 'Força das batidas', chaves: ['arcade.choque.forca'],
     posicoes: [{ nome: 'Macia', valores: [40] }, { nome: 'Normal', valores: [75] }, { nome: 'Forte', valores: [100] }, { nome: 'Brutal', valores: [125] }],
     muda: 'O teto da força do choque entre os dois beys. Mais forte: o 1º choque joga longe e há mais ring-out cedo; mais macia, as batidas só empurram.' },
   { id: 'dano', nome: 'Dano por batida', chaves: ['arcade.dano.escalaDano', 'arcade.dano.tetoDano'],
-    posicoes: [{ nome: 'Sem extra', valores: [0, 0.1] }, { nome: 'Leve', valores: [250, 0.15] }, { nome: 'Normal', valores: [500, 0.2] }, { nome: 'Pesado', valores: [1000, 0.25] }, { nome: 'Brutal', valores: [2000, 0.3] }],
-    muda: 'Quanto giro o ataque tira de quem apanha, além da perda física da batida. Mais dano: o ataque decide rápido e a defesa sofre; sem extra, só a física.' },
+    posicoes: [
+      { nome: 'Sem extra', valores: [0, 0.1] }, { nome: 'Leve', valores: [250, 0.15] }, { nome: 'Normal', valores: [500, 0.2] },
+      { nome: 'Pesado', valores: [1000, 0.25] }, { nome: 'Brutal', valores: [2000, 0.3] }
+    ],
+    muda:
+      'Quanto giro o ataque tira de quem apanha, além da perda física da batida. Mais dano: o ataque decide rápido e a defesa sofre; sem extra, só a física.' },
   { id: 'gasto', nome: 'Gasto de giro', chaves: ['arcade.giro.ponta', 'arcade.giro.pancada'],
-    posicoes: [{ nome: 'Mínimo', valores: [0.2, 0.2] }, { nome: 'Econômico', valores: [0.4, 0.4] }, { nome: 'Normal', valores: [0.6, 0.6] }, { nome: 'Real', valores: [1, 1] }],
+    posicoes: [
+      { nome: 'Mínimo', valores: [0.2, 0.2] }, { nome: 'Econômico', valores: [0.4, 0.4] }, { nome: 'Normal', valores: [0.6, 0.6] },
+      { nome: 'Real', valores: [1, 1] }
+    ],
     muda: 'Quanto giro a ponta no chão e as pancadas gastam. Menos gasto: as pontas de ataque (RF, R2F) e as batidas não matam o bey cedo.' },
   { id: 'ringout', nome: 'Facilidade de ring-out', chaves: ['arcade.estabilidade.firmeza', 'arcade.atracao.forca'],
-    posicoes: [{ nome: 'Muito fácil', valores: [0, 0.05] }, { nome: 'Fácil', valores: [1.5, 0.03] }, { nome: 'Normal', valores: [3, 0.02] }, { nome: 'Difícil', valores: [6, 0] }],
+    posicoes: [
+      { nome: 'Muito fácil', valores: [0, 0.05] }, { nome: 'Fácil', valores: [1.5, 0.03] }, { nome: 'Normal', valores: [3, 0.02] },
+      { nome: 'Difícil', valores: [6, 0] }
+    ],
     muda: 'Mais firmeza deixa o bey em pé e perto do centro (difícil sair); menos, ele balança e anda mais. A atração, quando existe, junta os dois.' },
   { id: 'cambaleio', nome: 'Cambaleio', chaves: ['arcade.estabilidade.amortecimento'],
     posicoes: [{ nome: 'Natural', valores: [0] }, { nome: 'Leve', valores: [30] }, { nome: 'Firme', valores: [100] }, { nome: 'Travado', valores: [300] }],

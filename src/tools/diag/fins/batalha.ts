@@ -44,7 +44,9 @@ export function rodarBatalha(ctx: Contexto, estadio: string, confronto: string, 
   const res = r.resultado;
   const parou = r.fatos.find((f) => f.tipo === 'parou'), saiu = r.fatos.find((f) => f.tipo === 'saiu');
   let causa: Causa = 'tempo-limite';
-  if (res) causa = res.finalizacao === 'ring-out' ? 'ring-out' : res.finalizacao === 'sleep-out' ? (parou?.tipo === 'parou' && parou.motivo === 'tombou' ? 'tombo' : 'sleep-out') : 'empate';
+  if (res) causa = res.finalizacao === 'ring-out' ? 'ring-out' : res.finalizacao === 'sleep-out' ? (
+    parou?.tipo === 'parou' && parou.motivo === 'tombou' ? 'tombo' : 'sleep-out'
+  ) : 'empate';
   const tempo = res ? res.tick * DT : r.mundo.tick * DT;
   const evs: EventoImpacto[] = col.eventos.fechados, ultimo = evs[evs.length - 1];
   const reg: Registro = {

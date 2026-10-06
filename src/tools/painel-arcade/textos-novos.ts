@@ -12,11 +12,14 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
   'arcade.dano.tetoDano': { nome: 'Limite do dano extra',
     descricao: 'O máximo de giro que uma sequência de batidas pode tirar, como fração do giro de lançamento: 0,2 = ninguém perde mais de 20% do giro numa batida só. Mais alto: um ataque pode quase matar de uma vez.' },
   'arcade.dano.rampa': { nome: 'Tempo até o dano extra valer',
-    descricao: 'Segundos, contados do 1º choque, para o dano extra subir de 0 a 100%. Mais curto: o 1º choque já machuca; mais longo: o 1º choque não decide a rodada.' },
+    descricao:
+      'Segundos, contados do 1º choque, para o dano extra subir de 0 a 100%. Mais curto: o 1º choque já machuca; mais longo: o 1º choque não decide a rodada.'
+    },
   'arcade.giro.conservar': { nome: 'Giro conservado na batida',
     descricao: 'Liga a regra que impede a batida de criar giro: quando um bey perde giro e o outro ganha (giros opostos, como L-Drago contra Pegasus), o ganho não passa do que o outro perdeu. 0 = como antes; 1 = ligado.' },
   'arcade.giro.teto': { nome: 'Giro nunca sobe sozinho',
-    descricao: 'Liga a regra que impede o desconto do Arcade (ponta, parede e batida) de fazer o giro subir: ele só repõe o que o bey perdeu. 0 = como antes; 1 = ligado.' },
+    descricao:
+      'Liga a regra que impede o desconto do Arcade (ponta, parede e batida) de fazer o giro subir: ele só repõe o que o bey perdeu. 0 = como antes; 1 = ligado.' },
   'arcade.atracao.forca': { nome: 'Atração entre os beys',
     descricao: 'Uma força fraca que puxa um bey para o outro, para eles se encontrarem em vez de girar longe. 0 = nenhuma; 0,02 N = como hoje; 0,1 N = puxão forte. Não age fora do Arcade.' },
   'arcade.atributos.pisoAtributo': { nome: 'Atributo mínimo (fórmula de hoje)',
@@ -36,7 +39,9 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
   'arcade.equilibrio.recuo': { nome: 'Recuo por massa', // claude---(balanceamento-v3)
     descricao: 'O choque joga o bey leve menos longe e o pesado mais, conforme a diferença de massa (até 60% a menos ou a mais). 0 = desligado; 2 = o valor medido; 4 = o máximo.' },
   'arcade.equilibrio.inclinacao': { nome: 'Inclinação por massa', // claude---(balanceamento-v3)
-    descricao: 'O choque inclina menos o bey leve e mais o pesado, pela diferença de giro acumulado (momento angular). 0 = desligado; 2 = o valor medido; 4 = o máximo.' },
+    descricao:
+      'O choque inclina menos o bey leve e mais o pesado, pela diferença de giro acumulado (momento angular). 0 = desligado; 2 = o valor medido; 4 = o máximo.'
+    },
   'arcade.equilibrio.elastico': { nome: 'Equilíbrio entre beys', // claude---(balanceamento-v3)
     descricao: 'Quem passa da vantagem tolerada de giro sobre o outro perde giro mais depressa, proporcional ao excesso. 0 = desligado; 20 = o valor medido; 50 = o máximo.' },
   'arcade.equilibrio.tetoElastico': { nome: 'Vantagem tolerada', // claude---(balanceamento-v3)
@@ -52,7 +57,9 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
   'arcade.triangulo.janela': { nome: 'Quanto tempo um choque conta na pressão', // claude---(triangulo-tipos-2)
     descricao: 'Em segundos: depois disso, o choque tomado deixa de somar dano. Maior: a pressão dura mais. Só vale com a Pressão ligada.' },
   'arcade.triangulo.desgaste': { nome: 'Desgaste de empurrar sem bater', // claude---(triangulo-tipos-2)
-    descricao: 'O contato devagar e colado tira giro dos dois, mais de quem tem DEF alta; chegar batendo de frente não custa nada. 0 = desligado; 0,3 = o valor medido.' },
+    descricao:
+      'O contato devagar e colado tira giro dos dois, mais de quem tem DEF alta; chegar batendo de frente não custa nada. 0 = desligado; 0,3 = o valor medido.'
+    },
   'arcade.lancador.forcaJogador': { nome: 'Força do lançamento do jogador',
     descricao: 'A força do puxão do jogador, de 0,6 (fraco: giro e saída menores) a 1,2 (forte). 1 = o lançamento de hoje. A CPU não usa este ajuste: ela escolhe pelo tipo do bey e pelo nível. Só vale com a Força do lançamento ligada.' },
   'arcade.partida.folgaGiro': { nome: 'Diferença mínima para ganhar no relógio',
@@ -68,8 +75,11 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
 /** A linha curta dos textos longos de textos.ts (o hover continua com o texto inteiro). */
 export const CURTAS: Readonly<Record<string, string>> = {
   'arcade.giro.ar': 'Quanto o ar freia o giro. 1 = o ar real; menos = o giro dura mais, sobretudo nos de stamina e defesa. Não mexe no movimento.',
-  'arcade.giro.ponta': 'Quanto do giro que o atrito da ponta tira de verdade. Menos = a ponta gasta menos: as de borracha e as largas (RF, R2F, LF, WD) duram muito mais.',
-  'arcade.giro.pancada': 'Quanto do giro que a batida tiraria o bey perde de verdade. Menos = as batidas drenam menos e mais rodadas acabam em ring-out. Não muda o empurrão.',
+  'arcade.giro.ponta':
+    'Quanto do giro que o atrito da ponta tira de verdade. Menos = a ponta gasta menos: as de borracha e as largas (RF, R2F, LF, WD) duram muito mais.',
+  'arcade.giro.pancada':
+    'Quanto do giro que a batida tiraria o bey perde de verdade. Menos = as batidas drenam menos e mais rodadas acabam em ring-out. Não muda o empurrão.',
   'arcade.ponta.tracao': 'Quanto a ponta agarra o chão para andar. 1 = a física. Mais tração não acelerou nenhum bey e gasta giro, por isso a faixa é curta.',
-  'fisica.lancadorRpm': 'O giro máximo do lançamento. Mais rpm: o bey dura mais e as batidas ficam mais fortes. Não é salvo pela janela: vale só até recarregar.',
+  'fisica.lancadorRpm':
+    'O giro máximo do lançamento. Mais rpm: o bey dura mais e as batidas ficam mais fortes. Não é salvo pela janela: vale só até recarregar.',
 };

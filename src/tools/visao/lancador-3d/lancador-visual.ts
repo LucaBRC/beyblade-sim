@@ -39,7 +39,8 @@ export class LancadorVisual {
   /** A cada quadro de tela (`dt` em s reais), depois das poses do VFX. `tickRender`: o tick que a tela mostra. */
   quadro(dt: number, r: Rodada, ctx: Contexto, beys: readonly THREE.Object3D[], tickRender: number, ligado: boolean): void {
     if (!ligado) { this.ocultar(); return; }
-    if (!this.pedido) { this.pedido = true; void this.modelos.carregar('lancador').then((m) => { this.modelo = m; }); } // só com a opção ligada: desligada, nem o glb é pedido
+    // só com a opção ligada: desligada, nem o glb é pedido
+    if (!this.pedido) { this.pedido = true; void this.modelos.carregar('lancador').then((m) => { this.modelo = m; }); }
     if (!this.modelo) return;
     this.garantir();
     if (r.mundo.tick === 0) {
@@ -47,7 +48,8 @@ export class LancadorVisual {
       this.poses = this.calcular(r, ctx, beys) ?? this.poses;
     } else if (this.fase === 'entrando') { this.fase = 'saindo'; this.t = 0; } else this.t += dt;
     if (!this.poses) { this.ocultar(); return; }
-    if (tickRender === 0) this.poses.forEach((p, lado) => { beys[lado]?.position.copy(p.corpo.p); beys[lado]?.quaternion.copy(p.corpo.q); }); // os beys no ponto, nas mãos do lançador
+    // os beys no ponto, nas mãos do lançador
+    if (tickRender === 0) this.poses.forEach((p, lado) => { beys[lado]?.position.copy(p.corpo.p); beys[lado]?.quaternion.copy(p.corpo.q); });
     const q = this.fase === 'entrando' ? entrada(this.t) : saida(this.t);
     this.lancadores.forEach((inst, lado) => this.pousar(inst, this.poses![lado]!, q));
   }

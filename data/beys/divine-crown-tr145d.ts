@@ -1,5 +1,6 @@
 // claude---(leva-dump-soltas)
-// Divine Crown TR145D (Takara: BB-116 Random Booster Vol. 8 Jade Jupiter; Hasbro: B-137), das peças do dump do 3DS. Massas da Fandom (wikitext pela API do MediaWiki, 06-10-2026): face 1,0 + Energy Ring 3,1 + Divine 30,5 + TR145 3,5 + D 0,7 = 38,8 g
+// Divine Crown TR145D (Takara: BB-116 Random Booster Vol. 8 Jade Jupiter; Hasbro: B-137), das peças do dump do 3DS. Massas da Fandom (wikitext pela API do
+// MediaWiki, 06-10-2026): face 1,0 + Energy Ring 3,1 + Divine 30,5 + TR145 3,5 + D 0,7 = 38,8 g
 import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';
 
 export default bey({

@@ -27,7 +27,9 @@ const duelo = (arcade?: Partial<RegrasArcade>): Mundo => {
 // beys lançados um contra o outro (a 5 cm do centro, 1 m/s, sem perturbação). Com a semente 1, a calibração das pontas (ar 1)
 // fazia o 1º choque sair abaixo do teto e os dois testes caíam. Medido (master e calibrar-pontas): o 1º choque pede 0,12 N·s
 // contra o teto de 0,015 (F = 30 N), e com F = 20 N o Δv do 1º choque cai de 3,4 para 0,28 m/s
-const frontal = (lado: 0 | 1): LaunchParams => ({ ...lancamento(PAR[lado], lado, 'normal', banc.omegaLancador), x: lado === 0 ? 0.05 : -0.05, z: 0, direcao: lado === 0 ? Math.PI : 0, velocidade: 1 });
+const frontal = (lado: 0 | 1): LaunchParams => (
+  { ...lancamento(PAR[lado], lado, 'normal', banc.omegaLancador), x: lado === 0 ? 0.05 : -0.05, z: 0, direcao: lado === 0 ? Math.PI : 0, velocidade: 1 }
+);
 const dueloFrontal = (arcade?: Partial<RegrasArcade>): Mundo => {
   const m = criarMundoDeJogo({ chao: banc.chao, beys: PAR, semente: 1, materiais: banc.materiais, arena: banc.arena, ...(arcade ? { arcade } : {}) });
   for (const lado of [0, 1] as const) enfileirar(m, { tick: 0, tipo: 'lancar', corpo: lado, params: frontal(lado) });
@@ -56,7 +58,9 @@ describe('regras arcade: contrato', () => {
   });
 
   it('o hash: sem regras é o de sempre; com qualquer regra, outro', () => {
-    const mundo = (arcade?: Partial<RegrasArcade>) => criarMundoDeJogo({ chao: criarChaoPlano(), beys: [specTeste()], semente: 1, ...(arcade ? { arcade } : {}) });
+    const mundo = (arcade?: Partial<RegrasArcade>) => criarMundoDeJogo(
+      { chao: criarChaoPlano(), beys: [specTeste()], semente: 1, ...(arcade ? { arcade } : {}) }
+    );
     expect(hashMundo(mundo({}))).toBe(hashMundo(mundo()));
     for (const r of [{ forcaChoque: 40 }, { giroPonta: 0.5 }, { giroPancada: 0.5 }]) expect(hashMundo(mundo(r))).not.toBe(hashMundo(mundo()));
   });

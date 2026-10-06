@@ -8,12 +8,24 @@ import { esquemaFaixa } from './esquemas.ts';
 /** Os campos de cada grupo (a chave do tuning é `controles.<grupo>.<campo>`). */
 export const CAMPOS_CONTROLES = {
   barra: ['inicial', 'enchePorSegundo', 'porBatida', 'vazia'], // claude---(batalha-ativa) vazia: toggle
-  investida: ['custo', 'duracao', 'impulso', 'custoGiro', 'ataque', 'defesa', 'previsao', 'puxada', 'ligado', 'preparacaoS', 'recuperacaoS', 'recuperacaoErroS', 'recuperacaoAtrito', 'recuperacaoDefesa', 'recuperacaoErroDefesa', 'tetoChoque', 'teleguiada', 'guiaCadaS', 'guiaAceleracao', 'duasFases', 'travaS', 'coneCos', 'toqueCusto', 'toqueSen', 'statusGolpe', 'statusK', 'statusPrepS'], // claude---(golpes-patch) tetoChoque claude---(investida-guiada) a guia claude---(batalha-ativa) duas fases e status por golpe
-  bloqueio: ['custo', 'duracao', 'custoGiro', 'ataque', 'defesa', 'coice', 'atrito', 'devolve', 'perfeitoS', 'perfeitoMult', 'ligado'], // claude---(gameplay-v2) ligado
-  desvio: ['custo', 'duracao', 'impulso', 'velocidadeMax', 'afastar', 'bordaFracao', 'puxadaCentro', 'ataque', 'defesa', 'coice', 'atrito', 'giroPonta', 'ligado'],
+  // claude---(golpes-patch) tetoChoque claude---(investida-guiada) a guia claude---(batalha-ativa) duas fases e status por golpe
+  investida: [
+    'custo', 'duracao', 'impulso', 'custoGiro', 'ataque', 'defesa', 'previsao', 'puxada', 'ligado', 'preparacaoS', 'recuperacaoS', 'recuperacaoErroS',
+    'recuperacaoAtrito', 'recuperacaoDefesa', 'recuperacaoErroDefesa', 'tetoChoque', 'teleguiada', 'guiaCadaS', 'guiaAceleracao', 'duasFases', 'travaS',
+    'coneCos', 'toqueCusto', 'toqueSen', 'statusGolpe', 'statusK', 'statusPrepS'
+  ],
+  // claude---(gameplay-v2) ligado
+  bloqueio: ['custo', 'duracao', 'custoGiro', 'ataque', 'defesa', 'coice', 'atrito', 'devolve', 'perfeitoS', 'perfeitoMult', 'ligado'],
+  desvio: [
+    'custo', 'duracao', 'impulso', 'velocidadeMax', 'afastar', 'bordaFracao', 'puxadaCentro', 'ataque', 'defesa', 'coice', 'atrito', 'giroPonta', 'ligado'
+  ],
   orbita: ['ligado', 'aceleracao', 'cadaS'], // claude---(batalha-ativa) Inclinar
   especial: ['ligado', 'giroMin', 'custoGiro', 'preparacaoS', 'tetoChoque', 'ataque'], // claude---(batalha-ativa) proposta D
-  cpu: ['cadencia', 'alcance', 'perdendo', 'pBloqueio', 'erroLeitura', 'cedeS', 'ligado', 'nivel', 'reacaoFacil', 'reacaoMedio', 'reacaoDificil', 'erroFacil', 'erroMedio', 'erroDificil', 'velRapida', 'velLenta'], // claude---(cpu-esperta)
+  // claude---(cpu-esperta)
+  cpu: [
+    'cadencia', 'alcance', 'perdendo', 'pBloqueio', 'erroLeitura', 'cedeS', 'ligado', 'nivel', 'reacaoFacil', 'reacaoMedio', 'reacaoDificil', 'erroFacil',
+    'erroMedio', 'erroDificil', 'velRapida', 'velLenta'
+  ],
 } as const;
 
 export type GrupoControles = keyof typeof CAMPOS_CONTROLES;

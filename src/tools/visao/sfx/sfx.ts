@@ -33,7 +33,8 @@ export class Sfx {
     this.lim = lim;
     this.motor.instalarDesbloqueio(alvo);
     void this.motor.carregar();
-    alvo.addEventListener('keydown', (e) => { if (!e.repeat && opcoes3ds.sons) for (const d of uiDaTecla(e.code)) this.motor.tocar(d.nome, d); }); // claude---(leva-efeitos-sons) UI do 3DS: o keydown do main não entrega Espaço nem R aqui
+    // claude---(leva-efeitos-sons) UI do 3DS: o keydown do main não entrega Espaço nem R aqui
+    alvo.addEventListener('keydown', (e) => { if (!e.repeat && opcoes3ds.sons) for (const d of uiDaTecla(e.code)) this.motor.tocar(d.nome, d); });
     alvo.document.addEventListener('visibilitychange', () => {
       if (alvo.document.hidden) this.motor.suspender();
       else this.motor.retomar();

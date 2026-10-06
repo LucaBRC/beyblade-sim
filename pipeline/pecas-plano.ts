@@ -58,7 +58,12 @@ export function planoDasPecas(raiz = RAIZ, prontos: ReadonlySet<string> = new Se
       const fonte = FONTES.find((x) => x.id === geometria);
       if (!fonte) throw new Error(`${t.prefixo}${id}: sem fonte '${geometria}' em pipeline/fontes.ts`);
       const nativo = beyNativo(t.encaixe, id, usuarios.get(`${t.encaixe}:${id}`) ?? []);
-      saida.push({ encaixe: t.encaixe, id, arquivo: `${t.prefixo}${id}`, geometria, categoria: t.categoria, nativo, via: nativo !== undefined && prontos.has(nativo) ? 'extrair' : 'blender', fonte });
+      saida.push(
+        {
+          encaixe: t.encaixe, id, arquivo: `${t.prefixo}${id}`, geometria, categoria: t.categoria, nativo,
+          via: nativo !== undefined && prontos.has(nativo) ? 'extrair' : 'blender', fonte
+        }
+      );
     }
   }
   return saida;

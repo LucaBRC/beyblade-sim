@@ -35,8 +35,16 @@ function burst(g: Golpe[], limiar: number, recupera: number): { lado: 0 | 1; t: 
   return null;
 }
 const sSoma = brutos.flatMap(({ g }) => g.map((x) => x.s[0] + x.s[1]));
-console.log(`${estadio}: ${todos.length} duelos, ${sSoma.length} golpes; pressão por golpe (Σ dos dois lados, N·s ÷ DEF × ATK) p50 ${q(sSoma, 0.5).toFixed(3)} p90 ${q(sSoma, 0.9).toFixed(3)} máx ${Math.max(...sSoma).toFixed(3)}`);
-console.log('\nlimiar · recupera/s → burst % dos duelos · t p50 do burst (s) · fim natural veio antes % · % dos bursts em que o estourado NÃO era o perdedor natural');
+console.log(
+  `${estadio}: ${todos.length} duelos, ${sSoma.length} golpes; pressão por golpe (Σ dos dois lados, N·s ÷ DEF × ATK) p50 ${
+    q(sSoma, 0.5).toFixed(3)
+  } p90 ${q(sSoma, 0.9).toFixed(3)} máx ${
+    Math.max(...sSoma).toFixed(3)
+  }`
+);
+console.log(
+  '\nlimiar · recupera/s → burst % dos duelos · t p50 do burst (s) · fim natural veio antes % · % dos bursts em que o estourado NÃO era o perdedor natural'
+);
 for (const limiar of [0.6, 0.9, 1.2, 1.6, 2.2]) for (const rec of [0, 0.1, 0.2]) {
   let n = 0, antes = 0, muda = 0; const ts: number[] = [];
   for (const { m, g } of brutos) {
@@ -46,7 +54,11 @@ for (const limiar of [0.6, 0.9, 1.2, 1.6, 2.2]) for (const rec of [0, 0.1, 0.2])
     n++; ts.push(b.t);
     const perdeu = (1 - b.lado); if (m.vencedor !== null && m.vencedor !== perdeu) muda++;
   }
-  console.log(`${limiar.toFixed(2)} · ${rec.toFixed(2)} → ${((100 * n) / todos.length).toFixed(0)}% · ${n ? q(ts, 0.5).toFixed(1) : '-'} · ${((100 * antes) / todos.length).toFixed(0)}% · ${n ? ((100 * muda) / n).toFixed(0) : '-'}%`);
+  console.log(
+    `${limiar.toFixed(2)} · ${rec.toFixed(2)} → ${((100 * n) / todos.length).toFixed(0)}% · ${n ? q(ts, 0.5).toFixed(1) : '-'} · ${
+      ((100 * antes) / todos.length).toFixed(0)
+    }% · ${n ? ((100 * muda) / n).toFixed(0) : '-'}%`
+  );
 }
 
 // por par, uma configuração: node burst.ts <json> <estadio> <limiar> <recupera>
@@ -60,5 +72,9 @@ if (lim && rec) {
     porPar.set(k, e);
   }
   console.log(`\npor par (limiar ${lim}, recupera ${rec}): burst / duelos, t p50, duração natural média`);
-  for (const [k, e] of porPar) console.log(`  ${k}: ${e.b}/${e.n} · ${e.ts.length ? q(e.ts, 0.5).toFixed(1) : '-'} s · ${(todos.filter((m) => [m.a, m.b].sort().join(' × ') === k).reduce((s, m) => s + m.duracao, 0) / e.n).toFixed(1)} s`);
+  for (const [k, e] of porPar) console.log(
+    `  ${k}: ${e.b}/${e.n} · ${e.ts.length ? q(e.ts, 0.5).toFixed(1) : '-'} s · ${
+      (todos.filter((m) => [m.a, m.b].sort().join(' × ') === k).reduce((s, m) => s + m.duracao, 0) / e.n).toFixed(1)
+    } s`
+  );
 }

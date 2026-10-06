@@ -33,7 +33,9 @@ export function porRegiao(ticks: readonly Tick[], massa: number): string[] {
       `[borda fora ${fora.length} ticks Δv_t ${f(dvt(fora), 2)} | dentro ${dentro.length} ticks Δv_t ${f(dvt(dentro), 2)}]; ` +
       `normal Δv_r ${f(soma(P.map((p) => p.JnRT.r)) / massa, 2)}, Δv_t ${f(soma(P.map((p) => p.JnRT.t)) / massa, 3)}; ` +
       `ΔL_orb atrito ${f(soma(toca.map((k) => r(k) * k.ponta!.JtRT.t)) * 1e6, 0)}, normal ${f(soma(toca.map((k) => r(k) * k.ponta!.JnRT.t)) * 1e6, 0)}; ` +
-      `penetração com contato: modelo máx ${f(Math.max(0, ...toca.map((k) => k.penModelo)) * 1000, 2)} mm, real máx ${f(Math.max(0, ...toca.map((k) => k.penReal)) * 1000, 2)} mm; ` +
+      `penetração com contato: modelo máx ${
+        f(Math.max(0, ...toca.map((k) => k.penModelo)) * 1000, 2)
+      } mm, real máx ${f(Math.max(0, ...toca.map((k) => k.penReal)) * 1000, 2)} mm; ` +
       `sem contato no modelo mas o disco dentro do chão > 0,1 mm: ${ks.filter((k) => !(k.ponta && k.ponta.imp.jn > 0) && k.penReal > 1e-4).length} ticks; ` +
       `incl. c/ normal média ${f((soma(ks.map((k) => k.incNormal)) / ks.length) * (180 / Math.PI), 1)}°`);
   }

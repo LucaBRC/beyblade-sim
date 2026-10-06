@@ -18,7 +18,9 @@ for (const id of ids) {
   let soma = 0, n = 0;
   for (const semente of [7919, 15838]) {
     const r = novaRodada(ctx, id, 'storm-pegasus-105rf', semente), spec = r.specs[0]; // o lado 0 com as regras do arcade, como a batalha
-    const m = criarMundoDeJogo({ chao: ctx.chao, beys: [spec], semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: 1000 }, arcade: r.mundo.arcade });
+    const m = criarMundoDeJogo(
+      { chao: ctx.chao, beys: [spec], semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: 1000 }, arcade: r.mundo.arcade }
+    );
     enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: perturbar(lancamento(spec, 0, 'normal', ctx.omegaLancador), criarPrng(semente)) });
     while (m.tick < 6 / DT) {
       passo(m);
@@ -31,6 +33,7 @@ for (const id of ids) {
 }
 const xs = ids.map((id) => bracoDeContato(compilarBey(id, dados))), ys = ids.map((id) => velocidade[id]!);
 const media = (a: number[]): number => a.reduce((s, x) => s + x, 0) / a.length, mx = media(xs), my = media(ys);
-const cov = xs.reduce((s, x, i) => s + (x - mx) * (ys[i]! - my), 0), vx = xs.reduce((s, x) => s + (x - mx) ** 2, 0), vy = ys.reduce((s, y) => s + (y - my) ** 2, 0);
+const cov = xs.reduce((s, x, i) => s + (x - mx) * (ys[i]! - my), 0), vx = xs.reduce((s, x) => s + (x - mx) ** 2, 0),
+vy = ys.reduce((s, y) => s + (y - my) ** 2, 0);
 console.log(`${ids.length} beys; correlação braço de contato × velocidade = ${(cov / Math.sqrt(vx * vy)).toFixed(2)}`);
 if (process.argv[2]) writeFileSync(process.argv[2], JSON.stringify(velocidade));

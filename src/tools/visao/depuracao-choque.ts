@@ -28,7 +28,9 @@ export function atacante(k: Pick<ChoqueDepuracao, 'normal' | 'va' | 'vb' | 'a' |
 function seta(origem: THREE.Vector3, dir: THREE.Vector3, comprimento: number, cor: number): THREE.ArrowHelper {
   const c = Math.max(0.004, comprimento);
   const s = new THREE.ArrowHelper(dir.clone().normalize(), origem, c, cor, Math.min(0.0025, c * 0.3), Math.min(0.0015, c * 0.2));
-  s.traverse((o) => { o.renderOrder = 11; const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) { m.depthTest = false; m.transparent = true; } });
+  s.traverse(
+    (o) => { o.renderOrder = 11; const m = (o as THREE.Mesh).material as THREE.Material | undefined; if (m) { m.depthTest = false; m.transparent = true; } }
+  );
   return s;
 }
 

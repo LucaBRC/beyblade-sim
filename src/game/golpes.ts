@@ -35,24 +35,30 @@ export function empurraoDoDesvio(me: CorpoFoto, riv: CorpoFoto, raioFora: number
 }
 
 /** Os comandos do golpe `golpe` do `lado` no tick da foto (o impulso e a janela). Vazio se faltar rival para mirar. */
-export function comandosDoGolpe(golpe: NomeGolpe, lado: Lado, foto: Foto, p: ParamsControles, mira?: V2): Comando[] { // claude---(controles-manuais) mira: a direção travada na preparação (Investida)
+// claude---(controles-manuais) mira: a direção travada na preparação (Investida)
+export function comandosDoGolpe(golpe: NomeGolpe, lado: Lado, foto: Foto, p: ParamsControles, mira?: V2): Comando[] {
   const me = foto.corpos[lado], riv = foto.corpos[lado === 0 ? 1 : 0];
   if (golpe !== 'bloqueio' && !riv.ativo && !(golpe === 'investida' && mira)) return [];
   const g = p[golpe], tick = foto.tick, ticks = (s: number): number => Math.max(1, Math.round(s / foto.dt));
   let dir: V2 = [0, 0], dv = 0;
-  if (golpe === 'investida') { dir = mira ?? direcaoInvestida(me, riv, p.investida); dv = p.investida.impulso * escalaDoImpulso(me, p.investida); } // claude---(batalha-ativa) status por golpe: ATK escala o impulso
+  // claude---(batalha-ativa) status por golpe: ATK escala o impulso
+  if (golpe === 'investida') { dir = mira ?? direcaoInvestida(me, riv, p.investida); dv = p.investida.impulso * escalaDoImpulso(me, p.investida); }
   if (golpe === 'desvio') ({ dir, dv } = empurraoDoDesvio(me, riv, foto.raioFora, p.desvio));
   const J = me.massa * dv;
-  const impulso: Comando = { tick, tipo: 'impulso', corpo: lado, impulso: v(dir[0] * J, 0, dir[1] * J), custoGiro: golpe === 'desvio' ? 0 : p[golpe].custoGiro };
+  const impulso: Comando = {
+    tick, tipo: 'impulso', corpo: lado, impulso: v(dir[0] * J, 0, dir[1] * J), custoGiro: golpe === 'desvio' ? 0 : p[golpe].custoGiro
+  };
   const b = p.bloqueio, d = p.desvio;
   const janela: Comando = {
     tick, tipo: 'golpe', corpo: lado, golpe, duracao: ticks(g.duracao), ataque: g.ataque, defesa: g.defesa,
     coice: golpe === 'bloqueio' ? b.coice : golpe === 'desvio' ? d.coice : 1,
     atrito: golpe === 'bloqueio' ? b.atrito : golpe === 'desvio' ? d.atrito : 1,
     giroPonta: golpe === 'desvio' ? d.giroPonta : 1,
-    devolve: golpe === 'bloqueio' ? b.devolve : 0, perfeitoTicks: golpe === 'bloqueio' ? ticks(b.perfeitoS) : 0, perfeitoMult: golpe === 'bloqueio' ? b.perfeitoMult : 1,
+    devolve: golpe === 'bloqueio' ? b.devolve : 0, perfeitoTicks: golpe === 'bloqueio' ? ticks(b.perfeitoS) : 0,
+    perfeitoMult: golpe === 'bloqueio' ? b.perfeitoMult : 1,
     ateContato: golpe === 'investida',
-    ...(golpe === 'investida' && p.investida.tetoChoque !== 1 ? { teto: p.investida.tetoChoque } : {}), // claude---(golpes-patch) a estocada passa do teto do choque
+    // claude---(golpes-patch) a estocada passa do teto do choque
+    ...(golpe === 'investida' && p.investida.tetoChoque !== 1 ? { teto: p.investida.tetoChoque } : {}),
   };
   return [janela, impulso];
 }

@@ -29,7 +29,8 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido.
 3. **Nunca afrouxe tolerância** de teste existente. Portão analítico (`tests/sim`: fluxo-livre, contato,
    giroscópio, colisão, arena) falhou: pare e reporte. Comportamento de fidelidade (`tests/fidelidade`)
    é previsão, nunca alvo: não ajuste dado nem física para ele passar.
-4. **Arquivos ≤ 200 linhas** (o teste de fronteiras barra) e as fronteiras entre blocos do `LEIA-ME.md`
+4. **Arquivos ≤ 200 linhas e linhas ≤ 160 colunas** (os testes de fronteiras e de colunas barram; regra e isenção em
+   `tests/arquitetura/colunas.ts`) e as fronteiras entre blocos do `LEIA-ME.md`
    da raiz. Marque todo trecho mexido com `// claude---(<assunto>)`. Identificadores em português.
 5. **TDD**, `npm test` verde antes de cada commit. Mensagem terminando em
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Sem push.

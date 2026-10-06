@@ -13,7 +13,10 @@ import { pedirEstado } from './protocolo.ts';
 import type { Mensagem } from './protocolo.ts';
 import { curtaDe, textoDe } from './textos.ts';
 
-interface Linha { i: ItemTeste; raiz: HTMLElement; chave: HTMLInputElement | null; botoes: Map<number, HTMLButtonElement>; estado: HTMLElement; aviso: HTMLElement; numeros: LinhaSlider[] }
+interface Linha {
+  i: ItemTeste; raiz: HTMLElement; chave: HTMLInputElement | null; botoes: Map<number, HTMLButtonElement>; estado: HTMLElement; aviso: HTMLElement;
+  numeros: LinhaSlider[]
+}
 
 export class EmTeste {
   private readonly linhas: Linha[] = [];

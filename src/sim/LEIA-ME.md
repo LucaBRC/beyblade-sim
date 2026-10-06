@@ -28,7 +28,7 @@ contorno × chão (e × parede, no laboratório) e bey × bey resolvidos juntos 
 
 | Assunto | Arquivos |
 |---|---|
-| mundo, comandos, fatos | `mundo.ts`, `ganchos.ts`, `comandos-passo.ts`, `fim-corpo.ts`, `lancar.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
+| mundo, comandos, fatos | `mundo.ts` (o hash e a inclinação estão em `mundo-leitura.ts`; `DT` em `passo-fixo.ts`, reexportado) <!-- claude---(a1-colunas) -->, `ganchos.ts`, `comandos-passo.ts`, `fim-corpo.ts`, `lancar.ts`, `comandos.ts`, `comando-impulso.ts`, `fatos-contato.ts`, `corpo.ts`, `fluxo-livre.ts` |
 | chão e estádio | `mesa.ts` (mesa em volta e pós-rodada; claude---(pos-rodada)), `chao.ts` (plano), `chao-grade.ts` (mapa de altura do BB-10), `chao-lab.ts` + `perfil-lab.ts` + `parede-lab.ts` (laboratório analítico), `arena.ts` |
 | contatos | `contato-chao.ts` (ponta, contorno), `ponta-ativa.ts` (troca pelo giro), `contato-roda-chao.ts`, `contato-parede.ts`, `contato-beys.ts`, `contorno.ts`, `normal-contato.ts`, `tips/` |
 | manifold (vários pontos) | `manifold.ts` (config e escolha), `manifold-beys.ts`, `manifold-roda.ts`, `warm-start.ts`, `bloco.ts` |

@@ -54,7 +54,9 @@ export function cadeiaPorCausa(regs: readonly Registro[]): CadeiaPorCausa[] {
 }
 
 export interface FinsDetalhe {
-  saidas: { n: number; velocidade: P3; velHoriz: P3; J: P3; desde: P3; raio: P3; porSaida: number; porCima: number; antes1s5DoChoque: number; semChoque: number };
+  saidas: {
+    n: number; velocidade: P3; velHoriz: P3; J: P3; desde: P3; raio: P3; porSaida: number; porCima: number; antes1s5DoChoque: number; semChoque: number
+  };
   paradas: { causa: Causa; n: number; inclinacaoGraus: P3; giro: P3; giroFracao: P3 }[];
 }
 
@@ -63,14 +65,17 @@ export function finsDetalhe(regs: readonly Registro[]): FinsDetalhe {
   const s = ro.map((r) => r.saida!);
   return {
     saidas: {
-      n: s.length, velocidade: p3(s.map((x) => x.velocidade)), velHoriz: p3(s.map((x) => x.velHoriz)), J: p3(s.map((x) => x.J)), desde: p3(s.map((x) => x.desde)),
+      n: s.length, velocidade: p3(s.map((x) => x.velocidade)), velHoriz: p3(s.map((x) => x.velHoriz)), J: p3(s.map((x) => x.J)),
+      desde: p3(s.map((x) => x.desde)),
       raio: p3(s.map((x) => x.raio)), porSaida: s.filter((x) => x.saidaIdx !== null).length, porCima: s.filter((x) => x.saidaIdx === null).length,
       antes1s5DoChoque: ro.filter((r) => r.primeiroChoque !== null && r.tempo - r.primeiroChoque <= 1.5).length,
       semChoque: ro.filter((r) => r.primeiroChoque === null).length,
     },
     paradas: (['sleep-out', 'tombo'] as const).map((causa) => {
       const ps = regs.filter((r) => r.causa === causa && r.parada).map((r) => r.parada!);
-      return { causa, n: ps.length, inclinacaoGraus: p3(ps.map((x) => x.inclinacaoGraus)), giro: p3(ps.map((x) => x.giro)), giroFracao: p3(ps.map((x) => x.giroFracao)) };
+      return {
+        causa, n: ps.length, inclinacaoGraus: p3(ps.map((x) => x.inclinacaoGraus)), giro: p3(ps.map((x) => x.giro)), giroFracao: p3(ps.map((x) => x.giroFracao))
+      };
     }),
   };
 }

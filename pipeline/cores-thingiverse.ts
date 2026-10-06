@@ -20,15 +20,33 @@ export const CORES: Record<string, CorDaPeca> = {
   'bo-gf': { partes: [{ cor: [0.20, 0.20, 0.22], acabamento: 'plastico' }], fonte: `${FANDOM}: Bottom_gf_img.jpg (cinza-escuro; o miolo é cinza mais claro)` },
   'bo-sb': { partes: [{ cor: [0.50, 0.16, 0.88], acabamento: 'plastico' }], fonte: `${FANDOM}: Bottom_sb_img1.jpg (violeta)` },
   'bo-wsf': { partes: [{ cor: [0.30, 0.62, 0.85], acabamento: 'plastico' }], fonte: `${FANDOM}: Bottom_wsf_img.jpg (azul-claro)` },
-  'bo-lrf': { partes: [{ cor: [0.20, 0.78, 0.90], acabamento: 'translucido' }, { cor: [0.82, 0.12, 0.40], acabamento: 'borracha' }], fonte: `${FANDOM}: Bottom_lrf_img.jpg (corpo ciano translúcido, borracha rosa-magenta)` },
+  'bo-lrf': {
+    partes: [{ cor: [0.20, 0.78, 0.90], acabamento: 'translucido' }, { cor: [0.82, 0.12, 0.40], acabamento: 'borracha' }],
+    fonte: `${FANDOM}: Bottom_lrf_img.jpg (corpo ciano translúcido, borracha rosa-magenta)`
+  },
   'bo-cf-thingiverse': { partes: [{ cor: [0.30, 0.20, 0.78], acabamento: 'plastico' }], fonte: `${FANDOM}: Bottom_cf_img.jpg (violeta-azulado)` },
-  'bo-pf-thingiverse': { partes: [{ cor: [0.55, 0.14, 0.10], acabamento: 'plastico' }], fonte: `${FANDOM}: Performance_Tip_-_PF.png (render do jogo, vermelho-escuro)` },
+  'bo-pf-thingiverse': {
+    partes: [{ cor: [0.55, 0.14, 0.10], acabamento: 'plastico' }], fonte: `${FANDOM}: Performance_Tip_-_PF.png (render do jogo, vermelho-escuro)`
+  },
   'mw-clay': { partes: [{ cor: [0.92, 0.92, 0.92], acabamento: 'plastico' }], fonte: `${FANDOM}: Clay.png e LightWheelClay.jpg (Light Wheel branca)` },
   'mw-mad': { partes: [{ cor: [0.92, 0.92, 0.92], acabamento: 'plastico' }], fonte: `${FANDOM}: Mad.png e LightWheelMad.jpg (Light Wheel branca)` },
-  'mw-cyber': { partes: [{ cor: [0.70, 0.03, 0.07], acabamento: 'metal' }], fonte: 'Beywiki (Metal_Fight_Beyblade_-_Wheel_List): "original release ... painted a crimson red"; a foto da Fandom (CYBER.png) é a versão cromada, sem tinta' },
-  'mw-khaosx': { partes: [{ cor: [0.66, 0.68, 0.72], acabamento: 'metal' }], fonte: 'sem foto nem página (a roda não existe na Fandom nem na Beywiki): zinco claro, o acabamento padrão das rodas do jogo (paleta.py, Cosmic)' },
-  'cw-gemios': { partes: [{ cor: [0.90, 0.75, 0.20], acabamento: 'translucido' }], fonte: `${FANDOM}: GEMIOS.jpg (amarelo-dourado translúcido; os detalhes vermelhos e azuis pintados não entram)` },
-  'cw-pisces': { partes: [{ cor: [0.14, 0.18, 0.28], acabamento: 'translucido' }], fonte: `${FANDOM}: PISCES.jpg (fumê azul-escuro translúcido; os dentes de tubarão prateados não entram)` },
+  'mw-cyber': {
+    partes: [{ cor: [0.70, 0.03, 0.07], acabamento: 'metal' }],
+    fonte:
+      'Beywiki (Metal_Fight_Beyblade_-_Wheel_List): "original release ... painted a crimson red"; a foto da Fandom (CYBER.png) é a versão cromada, sem tinta'
+  },
+  'mw-khaosx': {
+    partes: [{ cor: [0.66, 0.68, 0.72], acabamento: 'metal' }],
+    fonte: 'sem foto nem página (a roda não existe na Fandom nem na Beywiki): zinco claro, o acabamento padrão das rodas do jogo (paleta.py, Cosmic)'
+  },
+  'cw-gemios': {
+    partes: [{ cor: [0.90, 0.75, 0.20], acabamento: 'translucido' }],
+    fonte: `${FANDOM}: GEMIOS.jpg (amarelo-dourado translúcido; os detalhes vermelhos e azuis pintados não entram)`
+  },
+  'cw-pisces': {
+    partes: [{ cor: [0.14, 0.18, 0.28], acabamento: 'translucido' }],
+    fonte: `${FANDOM}: PISCES.jpg (fumê azul-escuro translúcido; os dentes de tubarão prateados não entram)`
+  },
 };
 
 /** O comando do Blender para uma peça: um STL por parte (as de várias malhas usam os STL `<id>-<parte>.stl`). */
@@ -44,7 +62,10 @@ if (process.argv[1]?.endsWith('cores-thingiverse.ts')) {
   const script = join(import.meta.dirname, 'blender/render-peca-stl.py');
   const ids = process.argv.slice(2).length > 0 ? process.argv.slice(2) : PECAS_THINGIVERSE.map((p) => p.id);
   for (const id of ids) {
-    const r = spawnSync(BLENDER, ['-b', '--factory-startup', '-t', '2', '-P', script, '--', `D:/beyblade/renders/levas-tudo/${id}`, JSON.stringify(partesDoRender(id)), '48'], { encoding: 'utf8', timeout: 300_000, windowsHide: true });
+    const r = spawnSync(
+      BLENDER, ['-b', '--factory-startup', '-t', '2', '-P', script, '--', `D:/beyblade/renders/levas-tudo/${id}`, JSON.stringify(partesDoRender(id)), '48'],
+      { encoding: 'utf8', timeout: 300_000, windowsHide: true }
+    );
     const ok = r.status === 0 && !`${r.stdout}${r.stderr}`.includes('Traceback');
     console.log(`${id}: ${ok ? 'ok' : `FALHOU\n${`${r.stdout}${r.stderr}`.slice(-800)}`}`);
   }

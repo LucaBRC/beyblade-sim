@@ -46,9 +46,18 @@ const base = compilarArcade(ANTES ? semNovos : dados);
 /** novaRodada (batalha.ts) com o índice do lado no comArcade. */
 function rodada(c: Contexto, semente: number, arcade: ArcadeDaBatalha): Rodada {
   const specs = [a, b].map((id, lado) => comArcade(compilarBey(id, c.dados), arcade, lado)) as [BeySpec, BeySpec];
-  const mundo = criarMundoDeJogo({ chao: c.chao, beys: specs, semente, materiais: c.materiais, arena: c.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras, ...(c.mesa ? { posRodada: { mesa: c.mesa } } : {}) });
+  const mundo = criarMundoDeJogo(
+    {
+      chao: c.chao, beys: specs, semente, materiais: c.materiais, arena: c.arena, fatosContato: { cada: CADA_CONTATO }, arcade: arcade.regras,
+      ...(c.mesa ? { posRodada: { mesa: c.mesa } } : {})
+    }
+  );
   const prng = criarPrng(semente);
-  specs.forEach((spec, lado) => enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', c.omegaLancador), prng) }));
+  specs.forEach(
+    (spec, lado) => enfileirar(
+      mundo, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', c.omegaLancador), prng) }
+    )
+  );
   return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade };
 }
 const duracoes: number[] = [], perdas: [number, number][] = [];
@@ -82,5 +91,13 @@ const razoes = fortes.map(([x, y]) => y / Math.max(x, 1e-9)).sort((x, y) => x - 
 console.log(`[medida] ${rotulo(carimbar())} ${ANTES ? '(antes do modo Arcade)' : '(modo Arcade)'}${iT >= 0 ? ` tuning ${args[iT + 1]}` : ''}`);
 console.log(`${nomePar}: ${a} × ${b}, ${SEMENTES} sementes, teto ${TETO} s, ${((performance.now() - t0) / 1000).toFixed(0)} s de máquina`);
 console.log(`duração (s): p10 ${p(10)} · p50 ${p(50)} · p90 ${p(90)}`);
-console.log(`fins: giro ${fins.giro} · saída ${fins.saida} · empate ${fins.empate} · teto ${fins.teto} · ring out ≤ 1,5 s do 1º choque ${saidaCedo}/${SEMENTES}`);
-console.log(`sequências de choque com perda > 5 rad/s: ${fortes.length}; perda somada ${a} ${soma[0]!.toFixed(0)} · ${b} ${soma[1]!.toFixed(0)} rad/s (razão ${(soma[1]! / Math.max(soma[0]!, 1e-9)).toFixed(2)}); razão por sequência p50 ${razoes.length ? percentil(razoes, 50).toFixed(2) : '—'}`);
+console.log(
+  `fins: giro ${fins.giro} · saída ${fins.saida} · empate ${fins.empate} · teto ${fins.teto} · ring out ≤ 1,5 s do 1º choque ${saidaCedo}/${SEMENTES}`
+);
+console.log(
+  `sequências de choque com perda > 5 rad/s: ${fortes.length}; perda somada ${a} ${soma[0]!.toFixed(0)} · ${b} ${soma[1]!.toFixed(0)} rad/s (razão ${
+    (soma[1]! / Math.max(soma[0]!, 1e-9)).toFixed(2)
+  }); razão por sequência p50 ${
+    razoes.length ? percentil(razoes, 50).toFixed(2) : '—'
+  }`
+);

@@ -1,6 +1,7 @@
 // claude---(content-fixtures-teste)
 // Conjunto mínimo válido em memória: cilindros analíticos no lugar das malhas reais.
-import { bey, clearWheel, estadio, face, faixa, faixaMm, fisica, fonte, g, metalWheel, mm, num, tip, track } from '../../src/content/autoria.ts'; // claude---(ponta-johnson) sem faixaGraus
+// claude---(ponta-johnson) sem faixaGraus
+import { bey, clearWheel, estadio, face, faixa, faixaMm, fisica, fonte, g, metalWheel, mm, num, tip, track } from '../../src/content/autoria.ts';
 import type { Geometria } from '../../src/content/formatos-gerados.ts';
 
 const F = fonte('medicao', 'teste');

@@ -14,12 +14,19 @@ import { avancar, criarContexto, novaRodada } from '../../visao/batalha.ts';
 import { forcasDaRodada } from '../../visao/forca-rodada.ts';
 
 export interface Config { readonly nome: string; readonly tuning: Record<string, number>; readonly cpu: boolean }
-export interface Duelo { readonly config: string; readonly a: string; readonly b: string; readonly semente: number; readonly fim: string; readonly vencedor: 0 | 1 | null; readonly duracao: number; readonly forcas: readonly [number, number] }
+export interface Duelo {
+  readonly config: string; readonly a: string; readonly b: string; readonly semente: number; readonly fim: string; readonly vencedor: 0 | 1 | null;
+  readonly duracao: number; readonly forcas: readonly [number, number]
+}
 
 const LIGADO = { 'arcade.lancador.ligado': 1 };
-const jog = (x: number): Config => ({ nome: `jogador ${x}`, tuning: { ...LIGADO, 'arcade.lancador.forcaJogador': x, ...(x > 1 ? { 'arcade.lancador.forcaMax': x } : {}) }, cpu: false });
+const jog = (x: number): Config => (
+  { nome: `jogador ${x}`, tuning: { ...LIGADO, 'arcade.lancador.forcaJogador': x, ...(x > 1 ? { 'arcade.lancador.forcaMax': x } : {}) }, cpu: false }
+);
 const cpu = (n: number): Config => ({ nome: `CPU nível ${n}`, tuning: { ...LIGADO, 'controles.cpu.nivel': n }, cpu: true });
-export const CONFIGS: readonly Config[] = [{ nome: 'desligado (padrão)', tuning: {}, cpu: false }, jog(0.6), jog(0.8), jog(1), jog(1.2), cpu(1), cpu(2), cpu(3)];
+export const CONFIGS: readonly Config[] = [
+  { nome: 'desligado (padrão)', tuning: {}, cpu: false }, jog(0.6), jog(0.8), jog(1), jog(1.2), cpu(1), cpu(2), cpu(3)
+];
 export const TETO_S = 75;
 /** os 10 pares de referência (a mesma lista de arcade-batalha/trabalhador.ts, que roda ao ser importado) */
 const PARES: readonly [string, string][] = [
@@ -42,14 +49,18 @@ if (process.argv[2] === 'filho') {
     while (!r.resultado && r.mundo.tick < TETO_S / DT) avancar(r, ctx);
     const forcas = forcasDaRodada(dados, compilarArcade(dados).lancador, [a, b], semente, c.cpu ? [true, true] : undefined); // as mesmas que a rodada usou
     const res = r.resultado;
-    saida.push({ config: c.nome, a, b, semente, fim: res ? res.finalizacao : 'teto', vencedor: res?.vencedor ?? null, duracao: res ? res.tick * DT : TETO_S, forcas });
+    saida.push(
+      { config: c.nome, a, b, semente, fim: res ? res.finalizacao : 'teto', vencedor: res?.vencedor ?? null, duracao: res ? res.tick * DT : TETO_S, forcas }
+    );
   }
   process.stdout.write(JSON.stringify(saida));
 } else {
   const [saida = 'lancamento-forca.json', sementes = '3'] = process.argv.slice(2);
   const filhos = availableParallelism();
   const roda = (k: number): Promise<Duelo[]> => new Promise((ok, erro) => {
-    const f = spawn(process.execPath, [new URL(import.meta.url).pathname, 'filho', String(k), String(filhos), sementes], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const f = spawn(
+      process.execPath, [new URL(import.meta.url).pathname, 'filho', String(k), String(filhos), sementes], { stdio: ['ignore', 'pipe', 'inherit'] }
+    );
     const p: Buffer[] = [];
     f.stdout.on('data', (x: Buffer) => p.push(x));
     f.on('close', (c) => (c === 0 ? ok(JSON.parse(Buffer.concat(p).toString()) as Duelo[]) : erro(new Error(`filho ${k}: ${c}`))));

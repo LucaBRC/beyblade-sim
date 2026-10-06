@@ -52,7 +52,14 @@ export const FAISCA_POEIRA: Direcao = {
   choque(p, l, n: Nivel) {
     if (l.classe === 'borracha') {
       p.nuvens(l, l, 4 + 4 * n, 0.006 + 0.002 * n, 0.1 + 0.04 * n, 0.5, PO_BORRACHA, 0.6);
-      p.leque(l, l, 2 * n, { vel: 0.7, vida: 0.4, comp: 0.0018, larg: 0.0014, abertura: 1.1, subida: 0.35, cor: PO_BORRACHA, a: 1, forma: FORMA.disco, grav: 9.8, quica: 0.25, dureza: 1 }, p.materia);
+      p.leque(
+        l, l, 2 * n,
+        {
+          vel: 0.7, vida: 0.4, comp: 0.0018, larg: 0.0014, abertura: 1.1, subida: 0.35, cor: PO_BORRACHA, a: 1, forma: FORMA.disco, grav: 9.8, quica: 0.25,
+          dureza: 1
+        },
+        p.materia
+      );
       return TREMOR[n]! * 0.7;
     }
 
@@ -66,8 +73,17 @@ export const FAISCA_POEIRA: Direcao = {
       faiscasBalisticas(p, l, QTD_FAISCAS[4]! * fatorMetal, 1.45, 0.38);
       p.nuvens(l, l, 10, 0.007, 0.14, 0.42, PO_PISO, 0.32);
       // Fase 2: detritos que voam e quicam, com riscos de velocidade na separação
-      p.leque(l, l, 10, { vel: 1.1, vida: 0.48, comp: 0.002, larg: 0.0015, abertura: 1.2, subida: 0.45, cor: DETRITO, a: 1, forma: FORMA.disco, grav: 9.8, quica: 0.3, dureza: 1 }, p.materia);
-      p.leque(l, l, 6, { vel: 1.8, vida: 0.12, comp: 0.016, larg: 0.0009, abertura: 0.4, subida: 0.1, cor: FAISCA_QUENTE, a: 0.9, grav: 0, curva: CURVA.estalo }, p.luz);
+      p.leque(
+        l, l, 10,
+        {
+          vel: 1.1, vida: 0.48, comp: 0.002, larg: 0.0015, abertura: 1.2, subida: 0.45, cor: DETRITO, a: 1, forma: FORMA.disco, grav: 9.8, quica: 0.3, dureza: 1
+        },
+        p.materia
+      );
+      p.leque(
+        l, l, 6, { vel: 1.8, vida: 0.12, comp: 0.016, larg: 0.0009, abertura: 0.4, subida: 0.1, cor: FAISCA_QUENTE, a: 0.9, grav: 0, curva: CURVA.estalo },
+        p.luz
+      );
       return TREMOR[4]!;
     }
 
@@ -140,7 +156,14 @@ export const FAISCA_POEIRA: Direcao = {
     // Ring Out: clarão no ponto da saída, poeira e detritos (commit 0580144)
     pontoQuente(p, l, 0.014, true);
     p.nuvens(l, l, 24, 0.0075, 0.18, 0.55, PO_PISO, 0.32);
-    p.leque(l, l, 14, { vel: 1.15, vida: 0.55, comp: 0.0022, larg: 0.0016, abertura: 0.95, subida: 0.55, cor: DETRITO, a: 1, forma: FORMA.disco, grav: 9.8, arrasto: 0.8, quica: 0.32, dureza: 1 }, p.materia);
+    p.leque(
+      l, l, 14,
+      {
+        vel: 1.15, vida: 0.55, comp: 0.0022, larg: 0.0016, abertura: 0.95, subida: 0.55, cor: DETRITO, a: 1, forma: FORMA.disco, grav: 9.8, arrasto: 0.8,
+        quica: 0.32, dureza: 1
+      },
+      p.materia
+    );
     if (l.classe === 'metal' || l.classe === 'misto') {
       faiscasBalisticas(p, l, 22, 1.3, 0.35);
     }

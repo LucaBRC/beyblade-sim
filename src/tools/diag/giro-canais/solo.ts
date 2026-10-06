@@ -10,15 +10,21 @@ import { lancamento, perturbar } from '../../bancada/lancamentos.ts';
 import { novaRodada, type Contexto } from '../../visao/batalha.ts';
 import { ColetorCanais, type PerdaPorCanal } from './canais.ts';
 
-export const semBorracha = (s: BeySpec): BeySpec => ({ ...s, contorno: s.contorno.map((f) => ({ ...f, materiais: f.materiais.map((m) => (m === 'borracha' ? 'metal' : m)) })) });
+export const semBorracha = (s: BeySpec): BeySpec => (
+  { ...s, contorno: s.contorno.map((f) => ({ ...f, materiais: f.materiais.map((m) => (m === 'borracha' ? 'metal' : m)) })) }
+);
 
-export interface Saida { inicial: number; final: number; canais: PerdaPorCanal; ticksRoda: Record<string, number>; ticks: number; inclMedia: number; fim: string }
+export interface Saida {
+  inicial: number; final: number; canais: PerdaPorCanal; ticksRoda: Record<string, number>; ticks: number; inclMedia: number; fim: string
+}
 
 export function rodarCanais(ctx: Contexto, id: string, semente: number, arcade: boolean, segundos: number, metal = false): Saida {
   // novaRodada monta spec e regras como a batalha ao vivo (física pura: ARCADE_NEUTRO); o solo reusa o lado 0 e a mesma semente de lançamento
   const r = novaRodada(ctx, id, 'storm-pegasus-105rf', semente, arcade ? undefined : ARCADE_NEUTRO);
   const spec = metal ? semBorracha(r.specs[0]) : r.specs[0];
-  const mundo = criarMundoDeJogo({ chao: ctx.chao, beys: [spec], semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: 1 }, arcade: r.mundo.arcade });
+  const mundo = criarMundoDeJogo(
+    { chao: ctx.chao, beys: [spec], semente, materiais: ctx.materiais, arena: ctx.arena, fatosContato: { cada: 1 }, arcade: r.mundo.arcade }
+  );
   enfileirar(mundo, { tick: 0, tipo: 'lancar', corpo: 0, params: perturbar(lancamento(spec, 0, 'normal', ctx.omegaLancador), criarPrng(semente)) });
   const col = new ColetorCanais(1, DT, r.mundo.arcade.giroPonta);
   mundo.observador = col;
@@ -30,6 +36,9 @@ export function rodarCanais(ctx: Contexto, id: string, semente: number, arcade: 
     if (f) { fim = f.tipo; break; }
   }
   const c = mundo.corpos[0]!;
-  return { inicial: col.inicial[0]!, final: Math.abs(giro(c)), canais: col.fechar(), ticksRoda: col.ticksRoda, ticks: col.ticks, inclMedia: (incl / mundo.tick) * (180 / Math.PI), fim };
+  return {
+    inicial: col.inicial[0]!, final: Math.abs(giro(c)), canais: col.fechar(), ticksRoda: col.ticksRoda, ticks: col.ticks,
+    inclMedia: (incl / mundo.tick) * (180 / Math.PI), fim
+  };
 }
 

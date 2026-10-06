@@ -24,7 +24,9 @@ export function malhaPiso(chao: ChaoLab, ate: number, aneis = 160, setores = 256
     for (let k = 0; k < setores; k++) {
       const a = (2 * Math.PI * k) / setores, x = r * Math.cos(a), z = r * Math.sin(a);
       pos.push(x, chao.altura(x, z), z);
-      const naCrista = r < pf.raioPiso && cristas.some((c) => Math.abs(r - c.raio) < c.largura / 2 + (c.perfil === 'degrau' ? Math.max(c.subida, c.descida) : 0));
+      const naCrista = r < pf.raioPiso && cristas.some(
+        (c) => Math.abs(r - c.raio) < c.largura / 2 + (c.perfil === 'degrau' ? Math.max(c.subida, c.descida) : 0)
+      );
       const c = naCrista && chao.altura(x, z) - alturaSemCrista(chao, r) > 0.0002 ? COR_CRISTA : r < pf.raioDisco ? COR_DISCO : COR_PISO;
       cor.push(c.r, c.g, c.b);
     }
@@ -89,7 +91,9 @@ export function malhaParede(chao: ChaoLab): THREE.Group | null {
   const g = new THREE.Group();
   const menor = Math.min(...w.segmentos.map((s) => s.altura));
   // a parede recua um pouco no depth: onde o bloco a cobre (mesma face de dentro), o bloco ganha sem cintilar
-  const parede = new THREE.MeshStandardMaterial({ color: 0x5b6472, roughness: 0.6, side: THREE.DoubleSide, flatShading: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 });
+  const parede = new THREE.MeshStandardMaterial(
+    { color: 0x5b6472, roughness: 0.6, side: THREE.DoubleSide, flatShading: true, polygonOffset: true, polygonOffsetFactor: 2, polygonOffsetUnits: 2 }
+  );
   const bloco = new THREE.MeshStandardMaterial({ color: 0x9aa3b0, roughness: 0.5, side: THREE.DoubleSide, flatShading: true });
   for (const s of w.segmentos) g.add(malhaSegmento(w, s, s.altura > menor ? bloco : parede));
   return g;

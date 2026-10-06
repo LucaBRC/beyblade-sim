@@ -66,8 +66,13 @@ function gravar(tuning: Tuning, perda: number | null): void {
 
 try {
   const tuning: Tuning = { ...dados.tuning };
-  for (const c of CHAVES) if (tuning[c] === undefined) { const f = faixaDa(dados, c); tuning[c] = (f.min + f.max) / 2; } // claude---(calibrar-pontas) o valor que o resolver dá sem tuning: o ponto de partida é o 'antes' real
-  if (opc.ar !== null) { const f = faixaDa(dados, 'fisica.arFormato'); if (opc.ar < f.min || opc.ar > f.max) throw new Error(`--ar fora da faixa [${f.min}, ${f.max}]`); tuning['fisica.arFormato'] = opc.ar; escrever(`ar fixado: fisica.arFormato = ${opc.ar}`); } // claude---(calibrar-pontas)
+  // claude---(calibrar-pontas) o valor que o resolver dá sem tuning: o ponto de partida é o 'antes' real
+  for (const c of CHAVES) if (tuning[c] === undefined) { const f = faixaDa(dados, c); tuning[c] = (f.min + f.max) / 2; }
+  // claude---(calibrar-pontas)
+  if (opc.ar !== null) {
+    const f = faixaDa(dados, 'fisica.arFormato'); if (opc.ar < f.min || opc.ar > f.max) throw new Error(`--ar fora da faixa [${f.min}, ${f.max}]`);
+    tuning['fisica.arFormato'] = opc.ar; escrever(`ar fixado: fisica.arFormato = ${opc.ar}`);
+  }
   const total = () => medidor.perdaDe(beys, tuning);
   if (!opc.aurea) {
     // claude---(calibrar-pontas) busca por faixa: cada ponta (uma chave, um bey) é independente, então todas correm juntas pelo pool
@@ -75,12 +80,20 @@ try {
     await Promise.all(CHAVES.map(async (chave) => {
       const bey = beys.find((b) => move(chave, b))!, a = alvoDe(bey);
       // claude---(calibrador-centro) mira o centro da faixa e só aceita se outras 10 sementes (11–20) também caem nela; o IC95 da mediana sai no relatório
-      const amostra = (sementes?: readonly number[]) => async (x: number) => { const m = await medidor.medir(bey, { ...tuning, [chave]: x }, sementes); return { mediana: m.tempoSolo, valores: m.tempos }; };
+      const amostra = (sementes?: readonly number[]) => async (x: number) => {
+        const m = await medidor.medir(bey, { ...tuning, [chave]: x }, sementes); return { mediana: m.tempoSolo, valores: m.tempos };
+      };
       const r = await buscarNaFaixa(amostra(), faixaDa(dados, chave), a, tuning[chave]!, opc.avaliacoes, undefined, amostra(SEMENTES_CONFIRMACAO));
       tuning[chave] = r.x;
       gravar(tuning, null);
       const ic = r.ic ? `IC95 [${r.ic.baixo.toFixed(1)}, ${r.ic.alto.toFixed(1)}] s (${r.ic.n} sementes)` : 'sem IC';
-      escrever(`${chave} = ${r.x.toPrecision(4)} · ${bey} ${r.valor.toFixed(1)} s em [${a.min}, ${a.max}] · ${r.motivo} · 2ª amostra ${r.confirmacao === null ? '—' : `${r.confirmacao.toFixed(1)} s`} · ${ic} · ${r.pontos.map((p) => `${(p.x * 1000).toPrecision(3)} mm→${p.valor.toFixed(0)} s${p.rejeitado ? ' (rejeitado)' : ''}`).join(', ')}`);
+      escrever(
+        `${chave} = ${r.x.toPrecision(4)} · ${bey} ${r.valor.toFixed(1)} s em [${a.min}, ${a.max}] · ${r.motivo} · 2ª amostra ${
+          r.confirmacao === null ? '—' : `${r.confirmacao.toFixed(1)} s`
+        } · ${ic} · ${
+          r.pontos.map((p) => `${(p.x * 1000).toPrecision(3)} mm→${p.valor.toFixed(0)} s${p.rejeitado ? ' (rejeitado)' : ''}`).join(', ')
+        }`
+      );
     }));
   } else escrever(`início: perda ${(await total()).toFixed(3)}`);
   for (let volta = 1; opc.aurea && volta <= opc.voltas; volta++) {

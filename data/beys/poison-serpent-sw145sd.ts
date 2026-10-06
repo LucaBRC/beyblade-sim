@@ -1,4 +1,5 @@
-// claude---(leva-rex-serpent) Poison Serpent SW145SD (Takara Tomy BB-69, Hasbro BB-69; Hybrid Wheel System): o modelo do Codex (acervo/modelagem/poison-serpent-sw145sd),
+// claude---(leva-rex-serpent) Poison Serpent SW145SD (Takara Tomy BB-69, Hasbro BB-69; Hybrid Wheel System): o modelo do Codex
+// (acervo/modelagem/poison-serpent-sw145sd),
 // reconstrução pelas fotos do dono. Face e anel são do modelo; a roda (MW_Poison), o track (TR_SW145, o mesmo do Rex) e a ponta (SD) são as do dump. A base de
 // três asas do Codex só tem 8 mm de malha contra os 14,5 mm do SW145 e deixaria o bey 2,4 mm mais baixo: fica só no visual (glb), por decisão do principal.
 // Massas da Fandom (06-10-2026): face 1,0 (regra do dono) + Energy Ring Serpent 2,9 + Fusion Wheel Poison 29,8 + Spin Track Switch 145 4,2 + SD 0,6 = 38,5 g

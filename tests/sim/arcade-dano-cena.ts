@@ -16,7 +16,9 @@ export interface PerdaChoque { readonly atacante: number; readonly alvo: number;
 
 export function choqueControlado(dados: Dados, atacante: string, alvo: string, arcade: ArcadeDaBatalha, velocidade = 1): PerdaChoque {
   const specs = [atacante, alvo].map((id, i) => comArcade(compilarBey(id, dados), arcade, i));
-  const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: specs, semente: 1, materiais: compilarMateriais(dados), arcade: arcade.regras as Partial<RegrasArcade> });
+  const m = criarMundoDeJogo(
+    { chao: criarChaoPlano(), beys: specs, semente: 1, materiais: compilarMateriais(dados), arcade: arcade.regras as Partial<RegrasArcade> }
+  );
   const base = { z: 0, inclinacao: 0, omega: 500, alturaQueda: 0, fase: 0 };
   enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { ...base, x: -0.04, direcao: 0, velocidade } });
   enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 1, params: { ...base, x: 0.025, direcao: 0, velocidade: 0 } });

@@ -18,7 +18,8 @@ export const MODELOS_PRONTOS: Readonly<Record<string, string>> = {
   'big-bang-pegasis-f-d': 'modelagem/polidos/big-bang-pegasis-f-d.glb',
   'sol-blaze-v145as': 'modelagem/sol-blaze/sol-blaze-v145as.glb',
   'l-drago-destroy-f-s': 'modelagem/l-drago-destroy/l-drago-destroy-f-s.glb', // claude---(integra-stl) o modo Ataque
-  'evil-befall-uw145ewd': 'modelagem/evil-befall-uw145ewd/evil-befall-uw145ewd.glb', // claude---(assets-l1a) peças separadas do STL do dono, pintadas pelas fotos
+  // claude---(assets-l1a) peças separadas do STL do dono, pintadas pelas fotos
+  'evil-befall-uw145ewd': 'modelagem/evil-befall-uw145ewd/evil-befall-uw145ewd.glb',
   'grand-cetus-wd145rs': 'modelagem/grand-cetus-wd145rs/grand-cetus-wd145rs.glb', // claude---(assets-l1a)
   'fang-leone-130w2d': 'modelagem/fang-leone-130w2d/fang-leone-130w2d.glb', // claude---(assets-l1a)
   // claude---(integra-assets) M1: glb pintados do acervo (acervo/modelagem/<bey>/<bey>.glb), a pose de fábrica de cada um
@@ -38,7 +39,8 @@ export const MODELOS_PRONTOS: Readonly<Record<string, string>> = {
   'omega-dragonis-85xf': 'modelagem/omega-dragonis-85xf/omega-dragonis-85xf.glb',
   'mercury-anubis-85xf': 'modelagem/mercury-anubis-85xf/mercury-anubis-85xf.glb',
   'wing-pegasis-90wf': 'modelagem/wing-pegasis-90wf/wing-pegasis-90wf.glb',
-  'poison-serpent-sw145sd': 'modelagem/poison-serpent-sw145sd/poison-serpent-sw145sd.glb', // claude---(leva-rex-serpent) o modelo do Codex, pintado pelas fotos do dono
+  // claude---(leva-rex-serpent) o modelo do Codex, pintado pelas fotos do dono
+  'poison-serpent-sw145sd': 'modelagem/poison-serpent-sw145sd/poison-serpent-sw145sd.glb',
   ...MODELOS_PRONTOS_V2B, // claude---(leva-v2-b)
   ...MODELOS_V2A, // claude---(leva-v2-a)
 };
@@ -85,7 +87,8 @@ export function glbNaPilha(bey: string): Buffer {
   for (const p of pecas) {
     const no = nos.get(p.id)!;
     if (no.rotation || no.scale) throw new Error(`${bey}: o nó '${p.id}' tem rotação ou escala`);
-    no.translation = [0, p.dyM - deslocadoMm(p.id) / 1000, 0]; // claude---(integra-assets) o glb pronto já tem o fundo da malha em 0: sem a translação do baseNoZero (ela é do OBJ cru)
+    // claude---(integra-assets) o glb pronto já tem o fundo da malha em 0: sem a translação do baseNoZero (ela é do OBJ cru)
+    no.translation = [0, p.dyM - deslocadoMm(p.id) / 1000, 0];
   }
   return gravarGlb(glb);
 }

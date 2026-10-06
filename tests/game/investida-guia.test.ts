@@ -16,7 +16,9 @@ const DT = 1 / 2000, M = 0.04;
 const PI = BASE.investida, N = Math.round(PI.guiaCadaS / DT), DVMAX = PI.guiaAceleracao * N * DT;
 const PREP = Math.round(PI.preparacaoS / DT), EST = Math.round(PI.duracao / DT), INICIO = 10 + PREP;
 
-const corpo = (x: number, z: number, mais: Partial<CorpoFoto> = {}): CorpoFoto => ({ ativo: true, x, z, vx: 0, vz: 0, giro: 400, massa: M, golpe: null, ...mais });
+const corpo = (x: number, z: number, mais: Partial<CorpoFoto> = {}): CorpoFoto => (
+  { ativo: true, x, z, vx: 0, vz: 0, giro: 400, massa: M, golpe: null, ...mais }
+);
 const foto = (a: CorpoFoto, b: CorpoFoto, tick: number): Foto => ({ tick, dt: DT, raioFora: 0.18, corpos: [a, b] });
 const impulsos = (cs: readonly Comando[]): ComandoImpulso[] => cs.filter((c): c is ComandoImpulso => c.tipo === 'impulso');
 const norma = (x: number, z: number): number => Math.sqrt(x * x + z * z);

@@ -39,7 +39,10 @@ export class Controles {
   private readonly toque: [boolean, boolean] = [false, false];
   private readonly seguro: [Sentido, Sentido] = [0, 0];
   private readonly especial: [boolean, boolean] = [false, false]; // o Especial pedido (tecla P)
-  private estado: EstadoControles = { barra: [0, 0], golpe: [null, null], fase: [null, null], mira: [null, null], investidaFim: null, ultimo: null, recusa: null }; // o 1º aoTick preenche
+  // o 1º aoTick preenche
+  private estado: EstadoControles = {
+    barra: [0, 0], golpe: [null, null], fase: [null, null], mira: [null, null], investidaFim: null, ultimo: null, recusa: null
+  };
 
   /** `cpu`: que lados a CPU joga (o 2P, por padrão: ela cede quando o humano aperta as teclas do lado dele). */
   constructor(p: ParamsControles, semente: number, cpu: readonly [boolean, boolean] = [false, true]) {
@@ -64,7 +67,9 @@ export class Controles {
   /** A rodada acabou: nenhum golpe em uso (o HUD não mostra o último para sempre). */
   encerrar(): void {
     this.inv[0] = this.inv[1] = null; this.seguro[0] = this.seguro[1] = 0; // claude---(batalha-ativa) solta o Inclinar
-    if (this.estado.golpe[0] !== null || this.estado.golpe[1] !== null) this.estado = { ...this.estado, golpe: [null, null], fase: [null, null], mira: [null, null] };
+    if (this.estado.golpe[0] !== null || this.estado.golpe[1] !== null) this.estado = {
+      ...this.estado, golpe: [null, null], fase: [null, null], mira: [null, null]
+    };
   }
 
   definirCpu(lado: Lado, ligada: boolean): void { this.cpu[lado] = ligada; }
@@ -76,7 +81,8 @@ export class Controles {
     const { p } = this;
     for (const l of LADOS) if (foto.corpos[l].ativo) this.barra[l] = Math.min(1, this.barra[l] + p.barra.enchePorSegundo * foto.dt);
     for (const f of fatos) if (f.tipo === 'choque' && (f.a === 0 || f.a === 1) && (f.b === 0 || f.b === 1)) this.batida(f.a, f.b, this.anterior ?? foto);
-    const cadencia = Math.max(1, Math.round((nivelDaCpu(p.cpu) > 0 ? cadenciaEsperta(p.cpu) : p.cpu.cadencia) / foto.dt)), saida: Comando[] = []; // claude---(cpu-esperta) a cadência é o tempo de reação do nível
+    // claude---(cpu-esperta) a cadência é o tempo de reação do nível
+    const cadencia = Math.max(1, Math.round((nivelDaCpu(p.cpu) > 0 ? cadenciaEsperta(p.cpu) : p.cpu.cadencia) / foto.dt)), saida: Comando[] = [];
     for (const l of LADOS) { // claude---(controles-manuais) as fases da Investida avançam antes dos pedidos do tick
       let e = this.inv[l];
       const humanoToca = this.toque[l]; this.toque[l] = false; // um pedido fora da Investida não fica guardado
@@ -84,7 +90,9 @@ export class Controles {
       // claude---(batalha-ativa) o toque: pedido do jogador ou da CPU, depois da reação
       if (humanoToca || (this.cpu[l] && foto.tick - this.humano[l] > p.cpu.cedeS / foto.dt && cpuToca(e, foto, cadencia))) {
         const t = tentarToque(e, l, foto, p.investida, this.barra[l]);
-        if ('motivo' in t) { if (humanoToca) this.estado = { ...this.estado, recusa: { lado: l, golpe: 'investida', tick: foto.tick, motivo: `toque: ${t.motivo}` } }; }
+        if ('motivo' in t) {
+          if (humanoToca) this.estado = { ...this.estado, recusa: { lado: l, golpe: 'investida', tick: foto.tick, motivo: `toque: ${t.motivo}` } };
+        }
         else { this.barra[l] -= t.custo; e = this.inv[l] = t.estado; saida.push(...t.comandos); }
       }
       const pe = e.especial ? paramsDoEspecial(p) : p; // claude---(batalha-ativa) o Especial roda o mesmo ciclo com os números dele
@@ -101,7 +109,11 @@ export class Controles {
     }
     for (const l of LADOS) { // claude---(batalha-ativa) o Especial: pedido do jogador ou política da CPU (sem sorteio); gasta giro, não barra
       const humanoEsp = this.especial[l]; this.especial[l] = false;
-      const cpuEsp = !humanoEsp && this.cpu[l] && foto.tick % cadencia === 0 && foto.tick - this.humano[l] > p.cpu.cedeS / foto.dt && this.inv[l] === null && cpuEspecial(l, foto, this.barra[l], p, this.inv[l === 0 ? 1 : 0]?.fase ?? null);
+      const cpuEsp = !humanoEsp && this.cpu[
+        l
+      ] && foto.tick % cadencia === 0 && foto.tick - this.humano[l] > p.cpu.cedeS / foto.dt && this.inv[l] === null && cpuEspecial(
+        l, foto, this.barra[l], p, this.inv[l === 0 ? 1 : 0]?.fase ?? null
+      );
       if (humanoEsp || cpuEsp) saida.push(...this.iniciarEspecial(l, foto, humanoEsp));
     }
     for (const l of LADOS) {
@@ -110,12 +122,19 @@ export class Controles {
       const humano = golpe !== null;
       if (humano) this.humano[l] = foto.tick;
       let ia: NomeGolpe | null = null;
-      if (foto.tick % cadencia === 0 && this.cpu[l]) ia = decidirCpu(l, foto, this.barra[l], p, this.prng, [this.inv[0]?.fase ?? null, this.inv[1]?.fase ?? null]); // o sorteio sai com ou sem humano; claude---(cpu-esperta) as fases
+      // o sorteio sai com ou sem humano; claude---(cpu-esperta) as fases
+      if (foto.tick % cadencia === 0 && this.cpu[l]) ia = decidirCpu(
+        l, foto, this.barra[l], p, this.prng, [this.inv[0]?.fase ?? null, this.inv[1]?.fase ?? null]
+      );
       if (!humano && ia !== null && foto.tick - this.humano[l] > p.cpu.cedeS / foto.dt) golpe = ia;
       if (golpe !== null) saida.push(...this.iniciar(l, golpe, foto, humano));
     }
-    const golpe = (l: Lado): NomeGolpe | null => foto.corpos[l].golpe ?? (this.inv[l] ? 'investida' : null); // claude---(controles-manuais) a preparação ainda não tem janela no sim
-    this.estado = { ...this.estado, barra: [this.barra[0], this.barra[1]], golpe: [golpe(0), golpe(1)], fase: [this.inv[0]?.fase ?? null, this.inv[1]?.fase ?? null], mira: [this.inv[0]?.mira ?? null, this.inv[1]?.mira ?? null] };
+    // claude---(controles-manuais) a preparação ainda não tem janela no sim
+    const golpe = (l: Lado): NomeGolpe | null => foto.corpos[l].golpe ?? (this.inv[l] ? 'investida' : null);
+    this.estado = {
+      ...this.estado, barra: [this.barra[0], this.barra[1]], golpe: [golpe(0), golpe(1)], fase: [this.inv[0]?.fase ?? null, this.inv[1]?.fase ?? null],
+      mira: [this.inv[0]?.mira ?? null, this.inv[1]?.mira ?? null]
+    };
     this.anterior = foto;
     return saida;
   }
@@ -133,8 +152,12 @@ export class Controles {
   /** claude---(batalha-ativa) O Especial: a Investida com os números dele; a barra só precisa estar cheia, não é gasta. */
   private iniciarEspecial(lado: Lado, foto: Foto, humano: boolean): Comando[] {
     const me = foto.corpos[lado], cheia = motivoSemEspecial(me, this.barra[lado], this.p);
-    const motivo = cheia ?? (!me.ativo ? 'bey fora de jogo' : me.golpe !== null || this.inv[lado] !== null ? 'golpe em curso' : !foto.corpos[outro(lado)].ativo ? 'sem rival' : null);
-    if (motivo !== null) { if (humano) this.estado = { ...this.estado, recusa: { lado, golpe: 'investida', tick: foto.tick, motivo: `Especial: ${motivo}` } }; return []; }
+    const motivo = cheia ?? (
+      !me.ativo ? 'bey fora de jogo' : me.golpe !== null || this.inv[lado] !== null ? 'golpe em curso' : !foto.corpos[outro(lado)].ativo ? 'sem rival' : null
+    );
+    if (motivo !== null) {
+      if (humano) this.estado = { ...this.estado, recusa: { lado, golpe: 'investida', tick: foto.tick, motivo: `Especial: ${motivo}` } }; return [];
+    }
     this.estado = { ...this.estado, ultimo: { lado, golpe: 'investida', tick: foto.tick } };
     this.inv[lado] = { ...prepararInvestida(lado, foto, paramsDoEspecial(this.p).investida), especial: true };
     return [];
@@ -142,14 +165,21 @@ export class Controles {
 
   private iniciar(lado: Lado, golpe: NomeGolpe, foto: Foto, humano: boolean): Comando[] {
     const me = foto.corpos[lado], custo = this.p[golpe].custo;
-    const motivo = !golpeLigado(this.p, golpe) ? 'golpe desligado' : !me.ativo ? 'bey fora de jogo' : me.golpe !== null || this.inv[lado] !== null ? 'golpe em curso' : this.barra[lado] < custo - 1e-9 ? 'sem energia' : !foto.corpos[outro(lado)].ativo && golpe !== 'bloqueio' ? 'sem rival' : null;
+    const motivo = !golpeLigado(
+      this.p, golpe
+    ) ? 'golpe desligado' : !me.ativo ? 'bey fora de jogo' : me.golpe !== null || this.inv[
+      lado
+    ] !== null ? 'golpe em curso' : this.barra[lado] < custo - 1e-9 ? 'sem energia' : !foto.corpos[
+      outro(lado)
+    ].ativo && golpe !== 'bloqueio' ? 'sem rival' : null;
     if (motivo !== null) {
       if (humano) this.estado = { ...this.estado, recusa: { lado, golpe, tick: foto.tick, motivo } };
       return [];
     }
     this.barra[lado] -= custo;
     this.estado = { ...this.estado, ultimo: { lado, golpe, tick: foto.tick } };
-    if (golpe === 'investida') { this.inv[lado] = prepararInvestida(lado, foto, this.p.investida); return []; } // claude---(controles-manuais) a preparação não manda nada ao sim
+    // claude---(controles-manuais) a preparação não manda nada ao sim
+    if (golpe === 'investida') { this.inv[lado] = prepararInvestida(lado, foto, this.p.investida); return []; }
     return comandosDoGolpe(golpe, lado, foto, this.p);
   }
 }

@@ -4,7 +4,13 @@ import { faixa, faixaMm, fonte, g, tip } from '../../../src/content/autoria.ts';
 export default tip({
   id: 'cf',
   nome: 'Performance Tip CF (Circle Flat)',
-  massa: g(2.5, fonte('fandom', 'Performance Tip - Circle Flat: https://beyblade.fandom.com/wiki/Performance_Tip_-_Circle_Flat', 'Beywiki também dá 2,5 g (Samurai_Ifraid_W145CF), largura total 33,80 mm e altura 8,86 mm; a malha BO_CF do dump tem 34,0 × 9,0 mm')),
+  massa: g(
+    2.5,
+    fonte(
+      'fandom', 'Performance Tip - Circle Flat: https://beyblade.fandom.com/wiki/Performance_Tip_-_Circle_Flat',
+      'Beywiki também dá 2,5 g (Samurai_Ifraid_W145CF), largura total 33,80 mm e altura 8,86 mm; a malha BO_CF do dump tem 34,0 × 9,0 mm'
+    )
+  ),
   geometria: 'bo-cf',
   forma: 'flat',
   // Fandom: "The size of the flat tip is the same as Wide Flat (WF)". Na BO_CF o disco plano do centro vai até r 2,17 mm (y ≤ 0,06); a WF tem 2,25 a 2,54.

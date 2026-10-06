@@ -59,7 +59,8 @@ describe('montagem das pastas a partir do catálogo', () => {
 
   it('exemplos conhecidos: crista em mm, giro do lançador em rpm, massa em g', () => {
     expect(por('estadios.bb10.crista.altura')).toMatchObject({ unidade: 'mm', rotulo: 'altura (mm)' });
-    expect(por('estadios.bb10.crista.altura').valorHumano).toBeCloseTo(catalogo.find((p) => p.chave === 'estadios.bb10.crista.altura')!.valor * 1000, 9); // o valor efetivo em mm, qualquer que seja o tuning
+    // o valor efetivo em mm, qualquer que seja o tuning
+    expect(por('estadios.bb10.crista.altura').valorHumano).toBeCloseTo(catalogo.find((p) => p.chave === 'estadios.bb10.crista.altura')!.valor * 1000, 9);
     expect(por('fisica.lancadorRpm')).toMatchObject({ unidade: 'rpm' });
     expect(por('fisica.lancadorRpm').faixa!.min).toBeCloseTo(4000, 6);
     expect(por('fisica.lancadorRpm').faixa!.max).toBeCloseTo(5500, 6);
@@ -92,7 +93,10 @@ describe('montagem das pastas a partir do catálogo', () => {
   });
 
   it('parâmetro sintético sem faixa vira só leitura (bloco desconhecido do teste não quebra)', () => {
-    const p: Parametro = { chave: 'x.y', aliases: [], bloco: 'fisica', valor: 3, unidade: 'm', faixa: null, fonte: null, arquivo: 'data/x.ts', calibravel: false, tuning: false, usada: false };
+    const p: Parametro = {
+      chave: 'x.y', aliases: [], bloco: 'fisica', valor: 3, unidade: 'm', faixa: null, fonte: null, arquivo: 'data/x.ts', calibravel: false, tuning: false,
+      usada: false
+    };
     expect(montarPastas([p])[0]!.grupos[0]!.controles[0]).toMatchObject({ somenteLeitura: true, unidade: 'mm', valorHumano: 3000 });
   });
 });

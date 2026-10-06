@@ -25,7 +25,9 @@ export function compararComSalvo(itens: readonly Item[], perfil: Readonly<Record
 }
 
 /** O que mandar à batalha para ela ficar no perfil `alvo`: o valor do perfil, ou o salvo nas chaves que ele não tem. */
-export function valoresParaCarregar(itens: readonly Item[], alvo: Readonly<Record<string, number>>, atual: (chave: string) => number | undefined): Record<string, number> {
+export function valoresParaCarregar(
+  itens: readonly Item[], alvo: Readonly<Record<string, number>>, atual: (chave: string) => number | undefined
+): Record<string, number> {
   const v: Record<string, number> = {};
   for (const i of itens) {
     if (!i.faixa) continue;
@@ -58,7 +60,9 @@ export function importar(texto: string, itens: readonly Item[]): Importado {
   for (const [k, v] of Object.entries(valores)) {
     const i = porChave.get(k);
     if (!i?.faixa) { ignoradas.push(k); continue; }
-    if (typeof v !== 'number' || !Number.isFinite(v) || v < i.faixa.minSi || v > i.faixa.maxSi) return { ok: false, erro: `'${k}' = ${String(v)} fora da faixa` };
+    if (
+      typeof v !== 'number' || !Number.isFinite(v) || v < i.faixa.minSi || v > i.faixa.maxSi
+    ) return { ok: false, erro: `'${k}' = ${String(v)} fora da faixa` };
     ok[k] = v;
   }
   return { ok: true, nome: nome as string, valores: ok, ignoradas };

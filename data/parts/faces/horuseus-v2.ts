@@ -1,4 +1,5 @@
-// claude---(leva-v2-a) a face do vulcan-horuseus-145d-v2: a mesma malha e a mesma massa da face da v1 ('horuseus'), com id próprio para o bey v2 ter um conjunto de peças único (a Oficina acha o bey de fábrica pelas peças)
+// claude---(leva-v2-a) a face do vulcan-horuseus-145d-v2: a mesma malha e a mesma massa da face da v1 ('horuseus'), com id próprio para o bey v2 ter um
+// conjunto de peças único (a Oficina acha o bey de fábrica pelas peças)
 // claude---(beys-lote-b)
 import { face, fonte, g } from '../../../src/content/autoria.ts';
 

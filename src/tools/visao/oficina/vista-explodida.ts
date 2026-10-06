@@ -98,7 +98,9 @@ export class VistaExplodida {
     let svg = '', html = '';
     for (const m of this.montadas) {
       const [x, y] = tela(new THREE.Vector3(-m.raio, m.y + m.altura / 2, 0));
-      svg += `<line x1="40" y1="${y.toFixed(1)}" x2="${(x - 6).toFixed(1)}" y2="${y.toFixed(1)}"/><circle cx="40" cy="${y.toFixed(1)}" r="3.5"/><circle cx="${(x - 6).toFixed(1)}" cy="${y.toFixed(1)}" r="3"/>`;
+      svg += `<line x1="40" y1="${y.toFixed(1)}" x2="${
+        (x - 6).toFixed(1)
+      }" y2="${y.toFixed(1)}"/><circle cx="40" cy="${y.toFixed(1)}" r="3.5"/><circle cx="${(x - 6).toFixed(1)}" cy="${y.toFixed(1)}" r="3"/>`;
       html += `<div class="of-rot" style="top:${(y - 30).toFixed(1)}px"><b>${ROTULO[m.encaixe]}</b><small>${nomes[m.encaixe] ?? ''}</small></div>`;
     }
     this.guias.innerHTML = svg;
@@ -109,7 +111,9 @@ export class VistaExplodida {
 /** A peça sem malha: um disco do tamanho típico do encaixe. */
 function disco(e: Encaixe): THREE.Object3D {
   const r = RAIO_DISCO[e], h = e === 'metalWheel' ? 0.006 : 0.004;
-  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r * (e === 'tip' ? 0.4 : 1), h, 48), new THREE.MeshStandardMaterial({ color: 0x5a6390, metalness: 0.6, roughness: 0.4 }));
+  const m = new THREE.Mesh(
+    new THREE.CylinderGeometry(r, r * (e === 'tip' ? 0.4 : 1), h, 48), new THREE.MeshStandardMaterial({ color: 0x5a6390, metalness: 0.6, roughness: 0.4 })
+  );
   m.position.y = h / 2;
   const g = new THREE.Group();
   g.add(m);

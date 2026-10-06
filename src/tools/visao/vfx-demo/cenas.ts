@@ -63,7 +63,9 @@ const niveis: Cena = {
   quadros: NIVEIS_T.flatMap((t) => [t + 0.012, t + 0.1]),
   pose(t, lado, o) { o.x = lado === 0 ? -RODA : RODA; o.z = 0; o.h = 0; o.ativo = true; void t; },
   eventos(t0, t1, emitir, y) {
-    NIVEIS_T.forEach((tc, i) => { if (em(tc, t0, t1)) emitir(evento('choque', tc, 0, y(0, 0) + 0.015, 0, [-1, 0, 0], 'bey-bey', MM, 0, 1), (i + 1) as Nivel); });
+    NIVEIS_T.forEach(
+      (tc, i) => { if (em(tc, t0, t1)) emitir(evento('choque', tc, 0, y(0, 0) + 0.015, 0, [-1, 0, 0], 'bey-bey', MM, 0, 1), (i + 1) as Nivel); }
+    );
   },
 };
 
@@ -84,7 +86,9 @@ const parede: Cena = {
       return [x, y(Math.cos(a) * RP, Math.sin(a) * RP) + 0.017, z, [-Math.cos(a), 0.2, -Math.sin(a)]];
     };
     if (em(0.3, t0, t1)) { const [x, yy, z, n] = pt(0.3); emitir(evento('contato', 0.3, x, yy, z, n, 'roda-chao', ['metal', 'plastico'], 0, -1, 1), 3); }
-    cada5ms(t0, t1, 0.31, 0.8, (t) => { const [x, yy, z, n] = pt(t); emitir(evento('contato', t, x, yy, z, n, 'roda-chao', ['metal', 'plastico'], 0, -1, 2.2), 1); });
+    cada5ms(
+      t0, t1, 0.31, 0.8, (t) => { const [x, yy, z, n] = pt(t); emitir(evento('contato', t, x, yy, z, n, 'roda-chao', ['metal', 'plastico'], 0, -1, 2.2), 1); }
+    );
   },
 };
 

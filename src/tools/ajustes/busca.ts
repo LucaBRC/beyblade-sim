@@ -46,7 +46,9 @@ export function itensDaAba(itens: readonly Item[], aba: IdAba, f: Filtros, alter
 }
 
 /** Seções da aba: por contexto (bey, ponta, estádio...), na ordem em que aparecem; no Catálogo cru, por bloco. */
-export function secoes(itens: readonly Item[], porBloco: (i: Item) => string | null = () => null, posicao: (titulo: string) => number = () => 0): { titulo: string; itens: Item[] }[] {
+export function secoes(
+  itens: readonly Item[], porBloco: (i: Item) => string | null = () => null, posicao: (titulo: string) => number = () => 0
+): { titulo: string; itens: Item[] }[] {
   const m = new Map<string, Item[]>();
   for (const i of itens) {
     const t = porBloco(i) ?? i.contexto;
@@ -57,7 +59,9 @@ export function secoes(itens: readonly Item[], porBloco: (i: Item) => string | n
   // as seções com algo para mexer vêm antes das só de leitura (medidas, números crus); dentro de cada lado, a ordem do catálogo
   const lista = [...m].map(([titulo, l]) => ({ titulo, itens: l, mexe: l.some((i) => i.faixa !== null) }));
   // `posicao`: a aba pode puxar uma seção para cima (na Beys e pontas, as pontas antes das alturas da roda)
-  const ordenada = [...lista.filter((s) => s.mexe), ...lista.filter((s) => !s.mexe)].map((s, n) => ({ ...s, n })).sort((x, y) => posicao(x.titulo) - posicao(y.titulo) || x.n - y.n);
+  const ordenada = [
+    ...lista.filter((s) => s.mexe), ...lista.filter((s) => !s.mexe)
+  ].map((s, n) => ({ ...s, n })).sort((x, y) => posicao(x.titulo) - posicao(y.titulo) || x.n - y.n);
   return ordenada.map(({ titulo, itens: l }) => ({ titulo, itens: l }));
 }
 

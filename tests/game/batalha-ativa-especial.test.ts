@@ -53,7 +53,12 @@ describe('D: Especial', () => {
   });
   it('os números do Especial só trocam a Investida (a recuperação e o resto ficam)', () => {
     const q = paramsDoEspecial(P);
-    expect(q.investida).toMatchObject({ preparacaoS: E.preparacaoS, ataque: E.ataque, tetoChoque: E.tetoChoque, custoGiro: E.custoGiro, recuperacaoErroS: P.investida.recuperacaoErroS, impulso: P.investida.impulso });
+    expect(q.investida).toMatchObject(
+      {
+        preparacaoS: E.preparacaoS, ataque: E.ataque, tetoChoque: E.tetoChoque, custoGiro: E.custoGiro, recuperacaoErroS: P.investida.recuperacaoErroS,
+        impulso: P.investida.impulso
+      }
+    );
   });
   it('a CPU: exposto (recuperando ou lento), perto e girando mais; senão não', () => {
     const f = (riv: Parameters<typeof corpo>[2], d = 0.05) => foto(corpo(0, 0, { giro: 450, giroInicial: 500 }), corpo(d, 0, { giro: 300, ...riv }));

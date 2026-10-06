@@ -18,7 +18,9 @@ describe('pressão e desgaste: desligados são o jogo de hoje', () => {
     expect(compilarArcade(dados).regras.triangulo).toBeUndefined();
     const base = com({ 'arcade.triangulo.ligado': 1 }).regras;
     expect(base.triangulo).toEqual({ ganho: dados.tuning['arcade.triangulo.ganho'], vRef: dados.tuning['arcade.triangulo.vReferencia'] });
-    expect(numerosArcade(regrasArcade({ triangulo: { ganho: 2, vRef: 0.5 } }))).toEqual(numerosArcade(regrasArcade({ triangulo: { ganho: 2, vRef: 0.5, pressao: 0, desgaste: 0 } })));
+    expect(numerosArcade(regrasArcade({ triangulo: { ganho: 2, vRef: 0.5 } }))).toEqual(
+      numerosArcade(regrasArcade({ triangulo: { ganho: 2, vRef: 0.5, pressao: 0, desgaste: 0 } }))
+    );
   });
   it('ligadas, entram no objeto e no hash com o marcador −15; sozinhas valem sem o ganho', () => {
     const r = com({ 'arcade.triangulo.pressao': 1, 'arcade.triangulo.desgaste': 0.3 }).regras.triangulo!;

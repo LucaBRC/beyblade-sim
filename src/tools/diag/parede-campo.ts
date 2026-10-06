@@ -51,7 +51,9 @@ for (const b of [80, 85, 89]) {
       const um = contatoRodaChao(corpo, chao);
       const mf = contatosRodaChao(corpo, chao, CONTATO_PADRAO)[0] ?? null;
       const f = (x: number | undefined, k = 1000, n = 4) => (x === undefined ? '—' : (x * k).toFixed(n)).padStart(10);
-      console.log(`${b}° ${(H === Infinity ? '∞' : `${H * 1000}`).padStart(3)}  ${f(delta)} ${f(um?.profundidade)} ${f(um?.normal.y, 1)}  ${f(mf?.profundidade)} ${f(mf?.normal.y, 1)}   ${f(face, 1000, 2)}` +
+      console.log(`${b}° ${
+        (H === Infinity ? '∞' : `${H * 1000}`).padStart(3)
+      }  ${f(delta)} ${f(um?.profundidade)} ${f(um?.normal.y, 1)}  ${f(mf?.profundidade)} ${f(mf?.normal.y, 1)}   ${f(face, 1000, 2)}` +
         `   (exato ny ${Math.cos(b * grau).toFixed(4)})`);
     }
   }

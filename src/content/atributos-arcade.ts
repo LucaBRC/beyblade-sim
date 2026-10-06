@@ -65,7 +65,9 @@ function vidaDoElenco(dados: Dados): AncoraBruto {
 }
 
 const CHAVES = CAMPOS_ATRIBUTOS;
-const TIPOS: readonly (readonly [TipoBey, 'Ataque' | 'Defesa' | 'Stamina' | 'Equilibrio'])[] = [['ataque', 'Ataque'], ['defesa', 'Defesa'], ['stamina', 'Stamina'], ['equilibrio', 'Equilibrio']];
+const TIPOS: readonly (readonly [TipoBey, 'Ataque' | 'Defesa' | 'Stamina' | 'Equilibrio'])[] = [
+  ['ataque', 'Ataque'], ['defesa', 'Defesa'], ['stamina', 'Stamina'], ['equilibrio', 'Equilibrio']
+];
 
 /** Os parâmetros de data/arcade.ts (`arcade.atributos.<campo>`); sem o grupo, null (o modo Arcade fica com atributos 1). */
 export function compilarParamsAtributos(dados: Dados): ParamsAtributos | null {
@@ -73,7 +75,9 @@ export function compilarParamsAtributos(dados: Dados): ParamsAtributos | null {
   if (!a) return null;
   const v = Object.fromEntries(CHAVES.map((k) => [k, resolver(a[k], `arcade.atributos.${k}`, dados.tuning)])) as Record<(typeof CHAVES)[number], number>;
   // claude---(atributos-tipo)
-  const base = Object.fromEntries(TIPOS.map(([t, N]) => [t, { atk: v[`base${N}Atk`], def: v[`base${N}Def`], sta: v[`base${N}Sta`] }])) as Record<TipoBey, AtributosArcade>;
+  const base = Object.fromEntries(
+    TIPOS.map(([t, N]) => [t, { atk: v[`base${N}Atk`], def: v[`base${N}Def`], sta: v[`base${N}Sta`] }])
+  ) as Record<TipoBey, AtributosArcade>;
   const formulaTipo = v.formulaTipo >= 0.5;
   return {
     modelo: v.modelo >= 0.5, notaK: v.notaK, // claude---(atributos-v3)
@@ -81,7 +85,10 @@ export function compilarParamsAtributos(dados: Dados): ParamsAtributos | null {
     limiteMin: v.limiteMin, limiteMax: v.limiteMax, atkBase: v.atkBase, atkTopo: v.atkTopo, defBase: v.defBase, defTopo: v.defTopo,
     staBase: v.staBase, staTopo: v.staTopo, pesoSmash: v.pesoSmash, pesoRedonda: v.pesoRedonda, pesoForma: v.pesoForma, pesoBorracha: v.pesoBorracha,
     formulaTipo, amplitude: v.amplitude, base,
-    ancora: { atk: { mediana: v.medianaAtk, escala: v.escalaAtk }, def: { mediana: v.medianaDef, escala: v.escalaDef }, sta: { mediana: v.medianaSta, escala: v.escalaSta } },
+    ancora: {
+      atk: { mediana: v.medianaAtk, escala: v.escalaAtk }, def: { mediana: v.medianaDef, escala: v.escalaDef },
+      sta: { mediana: v.medianaSta, escala: v.escalaSta }
+    },
     // claude---(sta-relativa) claude---(fonte-unica) A6: no modelo 0 a vida é SEMPRE relativa ao elenco de hoje (a âncora congelada, de 33 s, ficou
     // fora do elenco com o ar 1: os 46 beys passavam do teto e o STA dava 1,600 para todos). O toggle `staRelativa` só decide no modelo 1 (v3, o
     // padrão: lá a vida só entra no `pas`, e ligar mudaria o jogo). Afeta também, no modelo 0, a `formulaTipo` e o `pas` do statusModelo 1 e 2.
@@ -91,7 +98,10 @@ export function compilarParamsAtributos(dados: Dados): ParamsAtributos | null {
 }
 
 /** Os brutos de um bey (para a tabela do elenco e os testes). */
-export interface Brutos { readonly agressao: number; readonly irregularidade: number; readonly borracha: number; readonly massa40: number; readonly vida: number; readonly redonda: boolean; readonly bola: boolean; readonly afiada: boolean }
+export interface Brutos {
+  readonly agressao: number; readonly irregularidade: number; readonly borracha: number; readonly massa40: number; readonly vida: number;
+  readonly redonda: boolean; readonly bola: boolean; readonly afiada: boolean
+}
 
 export function brutos(spec: BeySpec): Brutos {
   const p = spec.ponta, redonda = p.forma === 'bola' || p.forma === 'afiada';
@@ -108,7 +118,9 @@ export function brutos(spec: BeySpec): Brutos {
   const N = spec.massa * G;
   const torque = p.atrito * N * p.raioGiro; // claude---(tirar-ponta-solta) sem eixo interno
   const perda = (torque + spec.ar.c * OMEGA_REF_STA * Math.sqrt(OMEGA_REF_STA)) / spec.I3;
-  return { agressao, irregularidade, borracha, massa40: spec.massa / 0.04, vida: OMEGA_REF_STA / perda, redonda, bola: p.forma === 'bola', afiada: p.forma === 'afiada' };
+  return {
+    agressao, irregularidade, borracha, massa40: spec.massa / 0.04, vida: OMEGA_REF_STA / perda, redonda, bola: p.forma === 'bola', afiada: p.forma === 'afiada'
+  };
 }
 
 /** Os três brutos que entram na fórmula (ATK, DEF, STA), com os pesos de `k`. */
@@ -134,6 +146,12 @@ export function atributosDoBey(spec: BeySpec, tipo: TipoBey, k: ParamsAtributos)
   }
   const escala = (x: number, base: number, topo: number): number => k.piso + ((k.teto - k.piso) * (x - base)) / (topo - base);
   const e = k.empurraoTipo, terco = e / 3;
-  const push = { atk: tipo === 'ataque' ? e : tipo === 'equilibrio' ? terco : 0, def: tipo === 'defesa' ? e : tipo === 'equilibrio' ? terco : 0, sta: tipo === 'stamina' ? e : tipo === 'equilibrio' ? terco : 0 };
-  return { atk: prender(escala(r.atk, k.atkBase, k.atkTopo) + push.atk), def: prender(escala(r.def, k.defBase, k.defTopo) + push.def), sta: prender(escala(r.sta, k.staBase, k.staTopo) + push.sta) };
+  const push = {
+    atk: tipo === 'ataque' ? e : tipo === 'equilibrio' ? terco : 0, def: tipo === 'defesa' ? e : tipo === 'equilibrio' ? terco : 0,
+    sta: tipo === 'stamina' ? e : tipo === 'equilibrio' ? terco : 0
+  };
+  return {
+    atk: prender(escala(r.atk, k.atkBase, k.atkTopo) + push.atk), def: prender(escala(r.def, k.defBase, k.defTopo) + push.def),
+    sta: prender(escala(r.sta, k.staBase, k.staTopo) + push.sta)
+  };
 }

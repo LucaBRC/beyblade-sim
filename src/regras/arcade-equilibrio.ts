@@ -48,7 +48,9 @@ export function fotografar(r: RegrasArcade, corpos: readonly Corpo[], s: Instant
 }
 
 /** Depois do solver: reescala o Δv e o ΔL horizontais de cada corpo em choque (o 1º par dele no passo). Sem a regra, nada. */
-export function equilibrar(corpos: readonly Corpo[], r: RegrasArcade, s: InstantaneoEquilibrio, pares: readonly ParComImpulso[], impulsos: readonly number[]): void {
+export function equilibrar(
+  corpos: readonly Corpo[], r: RegrasArcade, s: InstantaneoEquilibrio, pares: readonly ParComImpulso[], impulsos: readonly number[]
+): void {
   const q = r.equilibrio;
   if (!q) return;
   const feito = new Set<number>();

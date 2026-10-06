@@ -111,7 +111,9 @@ describe('POST /__painel/perfil', () => {
     expect((await pedir({ nome: 'p1' })).status).toBe(400);
     expect((await fetch(url)).status).toBe(405);
     expect((await pedir({}, { headers: { 'content-type': 'text/plain' } })).status).toBe(415);
-    expect((await pedir({ acao: 'ativar', nome: null }, { headers: { 'content-type': 'application/json', origin: 'http://malicioso.example' } })).status).toBe(403);
+    expect(
+      (await pedir({ acao: 'ativar', nome: null }, { headers: { 'content-type': 'application/json', origin: 'http://malicioso.example' } })).status
+    ).toBe(403);
     expect(gravados).toEqual([]);
   });
 

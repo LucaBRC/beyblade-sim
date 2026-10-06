@@ -14,16 +14,23 @@ import { compilarMateriais } from '../../src/content/compilar-materiais.ts';
 import { comArcade, type ArcadeDaBatalha } from '../../src/content/compilar-arcade.ts';
 
 export const GOLPE_NEUTRO: Omit<ComandoGolpe, 'corpo' | 'golpe'> = {
-  tick: 0, tipo: 'golpe', duracao: 4000, ataque: 1, defesa: 1, coice: 1, atrito: 1, giroPonta: 1, devolve: 0, perfeitoTicks: 0, perfeitoMult: 1, ateContato: false,
+  tick: 0, tipo: 'golpe', duracao: 4000, ataque: 1, defesa: 1, coice: 1, atrito: 1, giroPonta: 1, devolve: 0, perfeitoTicks: 0, perfeitoMult: 1,
+  ateContato: false,
 };
-export const golpe = (corpo: number, nome: ComandoGolpe['golpe'], mudar: Partial<ComandoGolpe> = {}): ComandoGolpe => ({ ...GOLPE_NEUTRO, corpo, golpe: nome, ...mudar });
+export const golpe = (
+  corpo: number, nome: ComandoGolpe['golpe'], mudar: Partial<ComandoGolpe> = {}
+): ComandoGolpe => ({ ...GOLPE_NEUTRO, corpo, golpe: nome, ...mudar });
 
-export interface Cena { readonly atacante: number; readonly alvo: number; readonly vxAlvo: number; readonly vxAtacante: number; readonly hash: string; readonly janelaFechou: boolean }
+export interface Cena {
+  readonly atacante: number; readonly alvo: number; readonly vxAlvo: number; readonly vxAtacante: number; readonly hash: string; readonly janelaFechou: boolean
+}
 
 /** `ticksAlem`: ticks depois do fim da sequência de choque, para medir o que vem depois. */
 export function cena(dados: Dados, a: string, b: string, arcade: ArcadeDaBatalha, comandos: readonly Comando[] = [], ticksAlem = 0): Cena {
   const specs = [a, b].map((id, i) => comArcade(compilarBey(id, dados), arcade, i));
-  const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: specs, semente: 1, materiais: compilarMateriais(dados), arcade: arcade.regras as Partial<RegrasArcade> });
+  const m = criarMundoDeJogo(
+    { chao: criarChaoPlano(), beys: specs, semente: 1, materiais: compilarMateriais(dados), arcade: arcade.regras as Partial<RegrasArcade> }
+  );
   const base = { z: 0, inclinacao: 0, omega: 500, alturaQueda: 0, fase: 0 };
   enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { ...base, x: -0.04, direcao: 0, velocidade: 1 } });
   enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 1, params: { ...base, x: 0.025, direcao: 0, velocidade: 0 } });
@@ -35,7 +42,10 @@ export function cena(dados: Dados, a: string, b: string, arcade: ArcadeDaBatalha
     if (m.emContato.size > 0 && !inicio) inicio = antes;
     if (m.emContato.size === 0 && inicio && fim < 0) fim = t;
     if (fim >= 0 && t >= fim + ticksAlem) {
-      return { atacante: inicio![0] - agora[0], alvo: inicio![1] - agora[1], vxAlvo: m.corpos[1]!.v.x, vxAtacante: m.corpos[0]!.v.x, hash: hashMundo(m), janelaFechou: m.estadoArcade.golpes.janelas.every((j) => j === null) };
+      return {
+        atacante: inicio![0] - agora[0], alvo: inicio![1] - agora[1], vxAlvo: m.corpos[1]!.v.x, vxAtacante: m.corpos[0]!.v.x, hash: hashMundo(m),
+        janelaFechou: m.estadoArcade.golpes.janelas.every((j) => j === null)
+      };
     }
     antes = agora;
   }

@@ -30,7 +30,9 @@ function blenderLote(manifesto: string): void {
     encoding: 'utf8', timeout: TETO_MS, maxBuffer: 64 * 1024 * 1024, windowsHide: true,
   });
   const saida = `${r.stdout ?? ''}${r.stderr ?? ''}`;
-  if (r.status !== 0 || saida.includes('Traceback (most recent call last)')) throw new Error(`blender montar-bey.py (peças) saiu com ${r.status ?? r.signal}:\n${saida.slice(-1500)}`);
+  if (r.status !== 0 || saida.includes('Traceback (most recent call last)')) throw new Error(
+    `blender montar-bey.py (peças) saiu com ${r.status ?? r.signal}:\n${saida.slice(-1500)}`
+  );
 }
 
 /** O item de manifesto (uma peça por glb) da peça que passa pelo Blender. */
@@ -69,5 +71,7 @@ export function gerarPecas(saida: string, so?: string): void {
   }
   const semCor = plano.filter((p) => materiaisSemCor(lerGlb(readFileSync(join(saida, `${p.arquivo}.glb`)))).length > 0).map((p) => p.arquivo);
   console.log(`peças: ${plano.length} glb em ${saida} (${plano.length - pelaBlender.length} extraídas de glb pronto, ${pelaBlender.length} pelo Blender)`);
-  if (semCor.length > 0) throw new Error(`peças sem cor (material de reserva): ${semCor.join(', ')}. Dê a cor em pipeline/blender/paleta_pecas.py (com a fonte).`);
+  if (semCor.length > 0) throw new Error(
+    `peças sem cor (material de reserva): ${semCor.join(', ')}. Dê a cor em pipeline/blender/paleta_pecas.py (com a fonte).`
+  );
 }

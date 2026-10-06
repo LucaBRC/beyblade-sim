@@ -26,7 +26,9 @@ export interface Medida {
   readonly res2: number; readonly nRes: number;
 }
 
-const q = (v: number[], p: number): number => { if (!v.length) return NaN; const s = Float64Array.from(v).sort(); return s[Math.min(s.length - 1, Math.floor(p * s.length))]!; };
+const q = (v: number[], p: number): number => {
+  if (!v.length) return NaN; const s = Float64Array.from(v).sort(); return s[Math.min(s.length - 1, Math.floor(p * s.length))]!;
+};
 const resumir = (v: number[]) => ({ p50: q(v, 0.5), p99: q(v, 0.99), max: v.length ? Math.max(...v.slice(0, 1e6)) : NaN });
 const naBanda = (rMm: number): boolean => FAIXAS_MM.some(([a, b]) => rMm >= a && rMm <= b);
 

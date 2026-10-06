@@ -35,7 +35,11 @@ export class SerieNaTela {
     if (!this.ligada || !regras) return (this.ultima = null);
     if (r.resultado && liberado) this.serie.registrar(r, r.resultado, regras);
     const placar = this.serie.placar;
-    return (this.ultima = { numero: this.serie.numero(r), placar, pontosParaVencer: regras.pontosParaVencer, fim: this.serie.fim && this.serie.contou(r), vencedor: placar.vencedor });
+    return (
+      this.ultima = {
+        numero: this.serie.numero(r), placar, pontosParaVencer: regras.pontosParaVencer, fim: this.serie.fim && this.serie.contou(r), vencedor: placar.vencedor
+      }
+    );
   }
 
   /** A série do último quadro (o aviso do resultado lê daqui). */

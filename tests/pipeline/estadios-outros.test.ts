@@ -58,7 +58,8 @@ describe.skipIf(!temAcervo)('estádios do DS, do Thingiverse e do Tinkercad: pip
     expect((zMin + zMax) / 2).toBeCloseTo(0, 0);
   });
 
-  it('hexágonos: BeyStadium.stl (2660890) é DUPLICATA do Fixed (mesma cobertura, Δ de altura ≤ 1,5 mm); o FlatBottom tem o mesmo contorno e OUTRO fundo', () => {
+  it('hexágonos: BeyStadium.stl (2660890) é DUPLICATA do Fixed (mesma cobertura, Δ de altura ≤ 1,5 mm); o FlatBottom tem o mesmo contorno e OUTRO fundo',
+    () => {
     const fixed = por('hexagono-fixed');
     const orig: FonteOutros = { ...fixed.fonte, arquivo: 'malhas-imprimiveis/thingiverse-2660890-beyblade-metal-fight-hexagon-stadium/BeyStadium.stl' };
     const mapa = (f: FonteOutros): Float64Array => rasterizarAlturas(triangulosDaFonte(f).triangulos, grade);

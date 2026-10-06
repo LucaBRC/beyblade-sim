@@ -20,15 +20,22 @@ export const REGRAS: Regra[] = [
     porque: 'matemática pura, sem dependência nenhuma' },
   { bloco: 'sim', pasta: 'src/sim/', pode: ['src/core/', 'src/sim/'], pacotes: [],
     porque: 'a física roda no Node e no navegador e só conhece o BeySpec' },
-  { bloco: 'content', pasta: 'src/content/', pode: ['src/core/', 'src/content/', 'src/sim/bey-spec.ts', 'src/sim/materiais.ts', 'src/sim/arena.ts', 'src/regras/arcade.ts'], pacotes: ['zod'], // claude---(arcade-choque) RegrasArcade claude---(a2-ganchos) o contrato das regras arcade mora em regras/
+  // claude---(arcade-choque) RegrasArcade claude---(a2-ganchos) o contrato das regras arcade mora em regras/
+  { bloco: 'content', pasta: 'src/content/',
+    pode: ['src/core/', 'src/content/', 'src/sim/bey-spec.ts', 'src/sim/materiais.ts', 'src/sim/arena.ts', 'src/regras/arcade.ts'], pacotes: ['zod'],
     porque: 'transforma dados em BeySpec, materiais, arena e regras arcade; do sim só conhece os contratos' },
   // claude---(a2-ganchos) as regras de jogo (arcade, crista que segura) moram fora do sim e entram pelos ganchos dele (src/sim/ganchos.ts)
-  { bloco: 'regras', pasta: 'src/regras/', pode: ['src/core/', 'src/regras/', 'src/sim/corpo.ts', 'src/sim/impulsos.ts', 'src/sim/arena.ts', 'src/sim/comandos.ts', 'src/sim/ganchos.ts', 'src/sim/mundo.ts'], pacotes: [],
+  { bloco: 'regras', pasta: 'src/regras/',
+    pode: [
+      'src/core/', 'src/regras/', 'src/sim/corpo.ts', 'src/sim/impulsos.ts', 'src/sim/arena.ts', 'src/sim/comandos.ts', 'src/sim/ganchos.ts', 'src/sim/mundo.ts'
+    ],
+    pacotes: [],
     porque: 'regra de jogo: o sim a chama pelos ganchos e não a conhece; ela usa o corpo, o contato (impulsos), a arena, os comandos, os ganchos e o mundo (para registrar); só + − × ÷ e sqrt (determinismo)' },
   { bloco: 'tools', pasta: 'src/tools/', pode: ['src/'], pacotes: ['node:'],
     porque: 'ferramentas usam todos os blocos; nenhum bloco usa as ferramentas' },
   { bloco: 'visao', pasta: 'src/tools/visao/', pode: ['src/'], pacotes: ['three', 'tweakpane', 'three.quarks'], // claude---(painel) claude---(vfx-quarks)
-    porque: 'roda no navegador: three sim, node: não; tweakpane (MIT) é o painel F1 de parâmetros; three.quarks (MIT) é o look "Partículas (quarks)" da tecla V' },
+    porque:
+      'roda no navegador: three sim, node: não; tweakpane (MIT) é o painel F1 de parâmetros; three.quarks (MIT) é o look "Partículas (quarks)" da tecla V' },
   // claude---(contratos-1b)
   { bloco: 'determinismo', pasta: 'src/tools/determinismo/', pode: ['src/'], pacotes: [],
     porque: 'roda no navegador: sem node:; lê tests/replays/*.json por import.meta.glob (exceção listada em fronteiras-excecoes.ts)' },
@@ -101,7 +108,9 @@ function erroDe(a: Arquivo, regra: Regra, d: Dependencia, excecoes: Excecao[]): 
   if (excecoes.some((e) => casa(e, a.caminho, d))) return null;
   const verbo = VERBO[d.forma];
   if (d.alvo === null) {
-    return `${a.caminho} ${verbo} um caminho que não é literal: o verificador não resolve; use literal ou liste em tests/arquitetura/fronteiras-excecoes.ts com o motivo`;
+    return `${
+      a.caminho
+    } ${verbo} um caminho que não é literal: o verificador não resolve; use literal ou liste em tests/arquitetura/fronteiras-excecoes.ts com o motivo`;
   }
   const relativo = d.alvo.startsWith('.');
   if (d.forma === 'glob' || relativo) {

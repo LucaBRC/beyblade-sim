@@ -21,7 +21,9 @@ const op = (n: string, p: string) => { const i = args.indexOf(`--${n}`); return 
 const bey = op('bey', 'storm-pegasus-105rf'), nSem = Number(op('sementes', '3')), teto = Number(op('teto', '10'));
 const so = op('so', '').split(',').filter(Boolean);
 const dados = await carregarDadosNode();
-const bancs: Record<Variante, Bancada> = { dado: bancadaVariante(dados, 'dado'), 'sem-crista': bancadaVariante(dados, 'sem-crista'), ressalto: bancadaVariante(dados, 'ressalto') };
+const bancs: Record<Variante, Bancada> = {
+  dado: bancadaVariante(dados, 'dado'), 'sem-crista': bancadaVariante(dados, 'sem-crista'), ressalto: bancadaVariante(dados, 'ressalto')
+};
 
 interface Caso { nome: string; v: Variante; mexe?: (s: BeySpec) => BeySpec; arcade?: Partial<RegrasArcade> }
 const ponta = (f: (p: BeySpec['ponta']) => Partial<BeySpec['ponta']>) => (s: BeySpec): BeySpec => ({ ...s, ponta: { ...s.ponta, ...f(s.ponta) } });
@@ -52,7 +54,9 @@ for (const c of casos) {
   const banc = bancs[c.v], spec = c.mexe ? c.mexe(banc.spec(bey)) : banc.spec(bey);
   const linhas = Array.from({ length: nSem }, (_, i) => {
     const s = i + 1;
-    const m = criarMundoDeJogo({ chao: banc.chao, beys: [spec], semente: s, materiais: banc.materiais, arena: banc.arena, ...(c.arcade ? { arcade: c.arcade } : {}) });
+    const m = criarMundoDeJogo(
+      { chao: banc.chao, beys: [spec], semente: s, materiais: banc.materiais, arena: banc.arena, ...(c.arcade ? { arcade: c.arcade } : {}) }
+    );
     enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: perturbar(lancamento(spec, 0, 'normal', banc.omegaLancador), criarPrng(s)) });
     const r05: number[] = [], r110: number[] = [], r610: number[] = [];
     let fim = 'girando';

@@ -24,7 +24,9 @@ const ds = (id: string, pasta: string, arquivo: string, mmPorUnidade: number): F
 });
 const MFB = 'ds_metal-fight-beyblade-jpn/modelos';
 const BAK = 'ds_bakushin-susanow-attacks-jpn/modelos';
-const mobile = (id: string, pasta: string, arquivo: string, mmPorUnidade: number): Fonte => ds(id, `mobile_beyblade-battles/modelos/${pasta}`, arquivo, mmPorUnidade);
+const mobile = (id: string, pasta: string, arquivo: string, mmPorUnidade: number): Fonte => ds(
+  id, `mobile_beyblade-battles/modelos/${pasta}`, arquivo, mmPorUnidade
+);
 
 // Fator médio das 8 rodas do DS Metal Fight com par no jogo (11,775 a 13,157 mm/unidade, desvio ~0,4): a das sem par (Disaster, Ancient, Big, Mac, 320, Yen)
 export const MM_POR_UNIDADE_DS = 12.52;

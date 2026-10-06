@@ -38,7 +38,8 @@ describe('tela de batalha: física pura', () => {
     expect(arcade.escalaAr).not.toBe(1); // o tuning de hoje liga a camada (senão o teste não distingue nada)
     const normal = novaRodada(ctx, P, L, 3);
     expect(normal.mundo.arcade).toEqual(arcadeDaRodada(ctx.dados, arcade, [P, L]).regras); // claude---(firmeza-eixo) com os atributos de cada lado
-    expect(normal.specs[0].ar.c).toBe(compilarBey(P, ctx.dados).ar.c * arcade.escalaAr * perdaPassiva(normal.mundo.arcade, 0)); // claude---(firmeza-eixo) o STA do lado
+    // claude---(firmeza-eixo) o STA do lado
+    expect(normal.specs[0].ar.c).toBe(compilarBey(P, ctx.dados).ar.c * arcade.escalaAr * perdaPassiva(normal.mundo.arcade, 0));
     expect(lancamentos(3)).toEqual([...puro.mundo.fila]); // o lançamento não depende da camada arcade
   });
 });

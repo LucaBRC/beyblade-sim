@@ -21,12 +21,23 @@ const solo = rodarSolo(banc, spec, semente, { aoPasso: (m) => {
   const c = m.corpos[0]!;
   if (!c.ativo || m.tick % 100) return;
   const u = eixo(c);
-  h.push({ w: giro(c), inc: inclinacao(c) / grau, az: Math.atan2(u.z, u.x), toque: contatoRodaChao(c, m.chao) !== null, r: Math.sqrt(c.p.x ** 2 + c.p.z ** 2) * 1e3 });
+  h.push(
+    { w: giro(c), inc: inclinacao(c) / grau, az: Math.atan2(u.z, u.x), toque: contatoRodaChao(c, m.chao) !== null, r: Math.sqrt(c.p.x ** 2 + c.p.z ** 2) * 1e3 }
+  );
 } });
-console.log(rotulo(carimbar()), `${bey} semente ${semente}: ${solo.fim ? (solo.fim.tipo === 'parou' ? solo.fim.motivo : solo.fim.tipo) : 'teto'} em ${(solo.ticks * DT).toFixed(1)} s; giro crítico ${crit.toFixed(0)} rad/s (${((crit * 60) / (2 * Math.PI)).toFixed(0)} rpm)`);
+console.log(
+  rotulo(carimbar()),
+  `${bey} semente ${semente}: ${
+    solo.fim ? (solo.fim.tipo === 'parou' ? solo.fim.motivo : solo.fim.tipo) : 'teto'
+  } em ${(solo.ticks * DT).toFixed(1)} s; giro crítico ${crit.toFixed(0)} rad/s (${((crit * 60) / (2 * Math.PI)).toFixed(0)} rpm)`
+);
 console.log('t (s) | giro (rad/s) | inclinação | precessão (rad/s) | roda no chão | r (mm)');
 const por = passo / 100, de = Math.max(por, h.length - Math.round(ultimos / 0.5) * por);
 for (let i = de; i < h.length; i += por) {
   let d = h[i]!.az - h[i - por]!.az; d -= 2 * Math.PI * Math.round(d / (2 * Math.PI));
-  console.log(`${(i * 100 * DT).toFixed(1)} | ${Math.abs(h[i]!.w).toFixed(0)} | ${h[i]!.inc.toFixed(1)}° | ${(d / 0.5).toFixed(1)} | ${h.slice(i - por + 1, i + 1).some((x) => x.toque) ? 'sim' : 'não'} | ${h[i]!.r.toFixed(0)}`);
+  console.log(
+    `${(i * 100 * DT).toFixed(1)} | ${Math.abs(h[i]!.w).toFixed(0)} | ${h[i]!.inc.toFixed(1)}° | ${(d / 0.5).toFixed(1)} | ${
+      h.slice(i - por + 1, i + 1).some((x) => x.toque) ? 'sim' : 'não'
+    } | ${h[i]!.r.toFixed(0)}`
+  );
 }

@@ -7,7 +7,13 @@ import { faixa, faixaMm, fonte, g, tip } from '../../../src/content/autoria.ts';
 export default tip({
   id: 'as',
   nome: 'Performance Tip AS (Around Sharp)',
-  massa: g(0.8, fonte('fandom', 'Performance Tip - Around Sharp: https://beyblade.fandom.com/wiki/Performance_Tip_-_Around_Sharp', 'wikitext pela API do MediaWiki (03-10-2026); a Beywiki não tem a página')),
+  massa: g(
+    0.8,
+    fonte(
+      'fandom', 'Performance Tip - Around Sharp: https://beyblade.fandom.com/wiki/Performance_Tip_-_Around_Sharp',
+      'wikitext pela API do MediaWiki (03-10-2026); a Beywiki não tem a página'
+    )
+  ),
   geometria: 'bo-as',
   forma: 'afiada',
   raio: faixaMm(0.5, 1.5, fonte('stl', 'modelagem Blender (03-10-2026): bo-as.stl',

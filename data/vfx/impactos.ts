@@ -26,7 +26,10 @@
 import { fonte } from '../../src/content/autoria.ts';
 
 export default {
-  fonte: fonte('design', 'src/tools/diag/impactos-vfx.ts', 'percentis p50/p85/p97/p99,5 de 40 duelos (Fase E, commit e1c7a7d; forcaEstadio do 27cba54); ver o comentário do arquivo'),
+  fonte: fonte(
+    'design', 'src/tools/diag/impactos-vfx.ts',
+    'percentis p50/p85/p97/p99,5 de 40 duelos (Fase E, commit e1c7a7d; forcaEstadio do 27cba54); ver o comentário do arquivo'
+  ),
   impulsoBeyBey: { leve: 0.01199, medio: 0.04567, forte: 0.1202, fortissimo: 0.1343 },
   forcaEstadio: { leve: 0.218, medio: 0.2889, forte: 1.561, fortissimo: 16.92 },
   deslizamentoMinimoMs: 0.154,

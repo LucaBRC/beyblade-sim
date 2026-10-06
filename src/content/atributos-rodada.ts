@@ -24,5 +24,11 @@ export function arcadeDaRodada(
   const modelo = base.regras.statusModelo ?? 0; // claude---(atributos-v3) v3 também precisa de pas e da conversão nota → mult
   const k = modelo > 0 || base.regras.atributosV3 ? compilarParamsAtributos(dados) : null;
   const busca = base.buscaFamilia ? { buscaPorCorpo: pesosDeBusca(dados, beys, modos) } : {}; // claude---(busca-familia) só com o toggle
-  return { ...base, regras: { ...base.regras, corpos: beys.map((id, i) => (k ? atributosDoModelo(dados, id, k, modelo, modos[i], ajuste) : atributosEfetivos(dados, id, modos[i], ajuste))), ...busca } };
+  return {
+    ...base,
+    regras: {
+      ...base.regras,
+      corpos: beys.map((id, i) => (k ? atributosDoModelo(dados, id, k, modelo, modos[i], ajuste) : atributosEfetivos(dados, id, modos[i], ajuste))), ...busca
+    }
+  };
 }

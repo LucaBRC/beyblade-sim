@@ -120,10 +120,17 @@ describe('crista que segura (fisica.cristaSegura)', () => {
 describe('parado que segue (fisica.paradoSegue, só com a pós-rodada)', () => {
   const PAR = { atrito: 0.3, restituicao: 0.5 };
   const ARENA: Arena = { raioFora: 0.5, saidas: [], contato: { metal: PAR, plastico: PAR, borracha: PAR } };
-  const mesa = (segue: boolean): Mesa => ({ altura: -1, meiaLargura: 2, meiaProfundidade: 2, alturaChao: -2, raioEstadio: 1, contato: { metal: PAR, plastico: PAR, borracha: PAR }, ...(segue ? { paradoSegue: true as const } : {}) });
+  const mesa = (segue: boolean): Mesa => (
+    {
+      altura: -1, meiaLargura: 2, meiaProfundidade: 2, alturaChao: -2, raioEstadio: 1, contato: { metal: PAR, plastico: PAR, borracha: PAR },
+      ...(segue ? { paradoSegue: true as const } : {})
+    }
+  );
 
   function rodar(segue: boolean) {
-    const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [specTeste({})], semente: 1, materiais: tabelaUniforme(PAR), arena: ARENA, posRodada: { mesa: mesa(segue) } });
+    const m = criarMundoDeJogo(
+      { chao: criarChaoPlano(), beys: [specTeste({})], semente: 1, materiais: tabelaUniforme(PAR), arena: ARENA, posRodada: { mesa: mesa(segue) } }
+    );
     enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { ...lancamentoParado(5.5), velocidade: 0.4 } });
     const fatos: Fato[] = [];
     let xParada = NaN;

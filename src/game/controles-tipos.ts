@@ -35,25 +35,43 @@ export interface Foto {
 }
 
 export interface ParamsControles {
-  readonly barra: { readonly inicial: number; readonly enchePorSegundo: number; readonly porBatida: number; readonly vazia: number }; // claude---(batalha-ativa) vazia: toggle, a barra começa em 0
-  readonly investida: { readonly custo: number; readonly duracao: number; readonly impulso: number; readonly custoGiro: number; readonly ataque: number; readonly defesa: number; readonly previsao: number; readonly puxada: number; readonly ligado: number; readonly tetoChoque: number; // claude---(golpes-patch)
+  // claude---(batalha-ativa) vazia: toggle, a barra começa em 0
+  readonly barra: { readonly inicial: number; readonly enchePorSegundo: number; readonly porBatida: number; readonly vazia: number };
+  // claude---(golpes-patch)
+  readonly investida: { readonly custo: number; readonly duracao: number; readonly impulso: number; readonly custoGiro: number; readonly ataque: number;
+    readonly defesa: number; readonly previsao: number; readonly puxada: number; readonly ligado: number; readonly tetoChoque: number;
     // claude---(controles-manuais) as fases (investida.ts): preparação, estocada (`duracao`), recuperação
-    readonly preparacaoS: number; readonly recuperacaoS: number; readonly recuperacaoErroS: number; readonly recuperacaoAtrito: number; readonly recuperacaoDefesa: number; readonly recuperacaoErroDefesa: number;
+    readonly preparacaoS: number; readonly recuperacaoS: number; readonly recuperacaoErroS: number; readonly recuperacaoAtrito: number;
+    readonly recuperacaoDefesa: number; readonly recuperacaoErroDefesa: number;
     // claude---(investida-guiada) a guia da estocada (investida-guia.ts): toggle, cadência dos impulsos (s) e aceleração máxima (m/s²)
     readonly teleguiada: number; readonly guiaCadaS: number; readonly guiaAceleracao: number;
-    // claude---(batalha-ativa) duas fases (investida-toque.ts): toggle, fim da preparação com a mira travada (s), cone (cosseno), custo do toque (barra), seno do giro do toque; status por golpe (investida-status.ts): toggle, k, ganho máximo da preparação (s)
-    readonly duasFases: number; readonly travaS: number; readonly coneCos: number; readonly toqueCusto: number; readonly toqueSen: number; readonly statusGolpe: number; readonly statusK: number; readonly statusPrepS: number;
+    // claude---(batalha-ativa) duas fases (investida-toque.ts): toggle, fim da preparação com a mira travada (s), cone (cosseno), custo do toque (barra), seno
+    // do giro do toque; status por golpe (investida-status.ts): toggle, k, ganho máximo da preparação (s)
+    readonly duasFases: number; readonly travaS: number; readonly coneCos: number; readonly toqueCusto: number; readonly toqueSen: number;
+    readonly statusGolpe: number; readonly statusK: number; readonly statusPrepS: number;
   };
-  readonly bloqueio: { readonly custo: number; readonly duracao: number; readonly custoGiro: number; readonly ataque: number; readonly defesa: number; readonly coice: number; readonly atrito: number; readonly devolve: number; readonly perfeitoS: number; readonly perfeitoMult: number; readonly ligado: number }; // claude---(gameplay-v2) ligado ≥ 0,5
+  // claude---(gameplay-v2) ligado ≥ 0,5
+  readonly bloqueio: {
+    readonly custo: number; readonly duracao: number; readonly custoGiro: number; readonly ataque: number; readonly defesa: number; readonly coice: number;
+    readonly atrito: number; readonly devolve: number; readonly perfeitoS: number; readonly perfeitoMult: number; readonly ligado: number
+  };
   readonly desvio: {
-    readonly custo: number; readonly duracao: number; readonly impulso: number; readonly velocidadeMax: number; readonly afastar: number; readonly bordaFracao: number;
-    readonly puxadaCentro: number; readonly ataque: number; readonly defesa: number; readonly coice: number; readonly atrito: number; readonly giroPonta: number; readonly ligado: number;
+    readonly custo: number; readonly duracao: number; readonly impulso: number; readonly velocidadeMax: number; readonly afastar: number;
+    readonly bordaFracao: number;
+    readonly puxadaCentro: number; readonly ataque: number; readonly defesa: number; readonly coice: number; readonly atrito: number;
+    readonly giroPonta: number; readonly ligado: number;
   };
-  readonly especial: { readonly ligado: number; readonly giroMin: number; readonly custoGiro: number; readonly preparacaoS: number; readonly tetoChoque: number; readonly ataque: number }; // claude---(batalha-ativa) Especial (investida-especial.ts)
+  // claude---(batalha-ativa) Especial (investida-especial.ts)
+  readonly especial: {
+    readonly ligado: number; readonly giroMin: number; readonly custoGiro: number; readonly preparacaoS: number; readonly tetoChoque: number;
+    readonly ataque: number
+  };
   readonly orbita: { readonly ligado: number; readonly aceleracao: number; readonly cadaS: number }; // claude---(batalha-ativa) Inclinar (orbita.ts)
-  readonly cpu: { readonly cadencia: number; readonly alcance: number; readonly perdendo: number; readonly pBloqueio: number; readonly erroLeitura: number; readonly cedeS: number; readonly ligado: number;
+  readonly cpu: { readonly cadencia: number; readonly alcance: number; readonly perdendo: number; readonly pBloqueio: number; readonly erroLeitura: number;
+    readonly cedeS: number; readonly ligado: number;
     // claude---(cpu-esperta) 0 = a CPU de sempre; 1/2/3 = fácil/média/difícil (cpu-esperta.ts)
-    readonly nivel: number; readonly reacaoFacil: number; readonly reacaoMedio: number; readonly reacaoDificil: number; readonly erroFacil: number; readonly erroMedio: number; readonly erroDificil: number; readonly velRapida: number; readonly velLenta: number };
+    readonly nivel: number; readonly reacaoFacil: number; readonly reacaoMedio: number; readonly reacaoDificil: number; readonly erroFacil: number;
+    readonly erroMedio: number; readonly erroDificil: number; readonly velRapida: number; readonly velLenta: number };
 }
 
 /** O que o HUD mostra: a barra de cada lado (0 a 1), o golpe em uso e o último pedido recusado. */

@@ -9,7 +9,9 @@ import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 const dados = await carregarDadosNode();
 const comTeste = (giro?: 'direita' | 'esquerda'): Dados => ({
   ...dados,
-  metalWheels: new Map(dados.metalWheels).set('solta-teste', { ...dados.metalWheels.get('storm')!, id: 'solta-teste', nome: 'Solta de teste', ...(giro ? { giro } : {}) }),
+  metalWheels: new Map(dados.metalWheels).set(
+    'solta-teste', { ...dados.metalWheels.get('storm')!, id: 'solta-teste', nome: 'Solta de teste', ...(giro ? { giro } : {}) }
+  ),
 });
 const pecas = { face: 'pegasus', clearWheel: 'pegasus', metalWheel: 'solta-teste', track: '105', tip: 'wd' };
 

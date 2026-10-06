@@ -7,7 +7,9 @@ import { FONTES, ROTULO_FONTE, REFERENCIA, type Registro } from './tipos.ts';
 const n = (x: number, d = 1): string => (Number.isFinite(x) ? x.toFixed(d) : '—');
 const trio = (p: P3, d = 1): string => (p.n ? `${n(p.p10, d)} / ${n(p.p50, d)} / ${n(p.p90, d)}` : '—');
 const pct = (x: number, d = 0): string => (Number.isFinite(x) ? `${(100 * x).toFixed(d)}%` : '—');
-const tabela = (cab: string[], linhas: string[][]): string => [`| ${cab.join(' | ')} |`, `|${cab.map(() => '---').join('|')}|`, ...linhas.map((l) => `| ${l.join(' | ')} |`)].join('\n');
+const tabela = (cab: string[], linhas: string[][]): string => [
+  `| ${cab.join(' | ')} |`, `|${cab.map(() => '---').join('|')}|`, ...linhas.map((l) => `| ${l.join(' | ')} |`)
+].join('\n');
 
 export function secaoRelatorio(regs: readonly Registro[], titulo: string): string {
   const out: string[] = [`## ${titulo} (${regs.length} batalhas)`, ''];
@@ -24,7 +26,12 @@ export function secaoRelatorio(regs: readonly Registro[], titulo: string): strin
 
   const fins = finsDetalhe(regs), s = fins.saidas;
   out.push('### Ring-out: o que havia na saída', '');
-  out.push(`${s.n} ring-outs; ${s.antes1s5DoChoque} (${pct(s.n ? s.antes1s5DoChoque / s.n : NaN)}) a ≤ 1,5 s do 1º choque, ${s.semChoque} sem choque nenhum; ${s.porSaida} pela abertura e ${s.porCima} por cima da parede.`, '');
+  out.push(
+    `${s.n} ring-outs; ${s.antes1s5DoChoque} (${
+      pct(s.n ? s.antes1s5DoChoque / s.n : NaN)
+    }) a ≤ 1,5 s do 1º choque, ${s.semChoque} sem choque nenhum; ${s.porSaida} pela abertura e ${s.porCima} por cima da parede.`,
+    ''
+  );
   out.push(tabela(['grandeza', 'p10 / p50 / p90'], [
     ['velocidade na saída (m/s)', trio(s.velocidade, 2)], ['velocidade horizontal (m/s)', trio(s.velHoriz, 2)], ['J do último evento (N·s)', trio(s.J, 3)],
     ['tempo desde o último evento (s)', trio(s.desde, 2)], ['raio da saída (m)', trio(s.raio, 3)]]), '');
@@ -34,7 +41,12 @@ export function secaoRelatorio(regs: readonly Registro[], titulo: string): strin
 
   out.push('### Cadeia: os 3 últimos eventos bey × bey antes do fim', '', '_Posição 1 = o último. v = aproximação normal máxima na compressão (m/s): no ponto de contato (inclui a rotação do contorno) e dos centros. Raio = o maior dos dois beys ao centro (m)._', '');
   out.push(tabela(['causa', 'posição', 'n', 'J (N·s)', 'v ponto (m/s)', 'v centros (m/s)', 'antes do fim (s)', 'raio (m)'],
-    cadeiaPorCausa(regs).flatMap((c) => c.eventos.map((e) => [c.causa, String(e.posicao), String(e.n), trio(e.J, 3), trio(e.vAprox, 1), trio(e.vCentros, 2), trio(e.antesDoFim, 2), trio(e.raioMax, 3)]))), '');
+    cadeiaPorCausa(regs).flatMap(
+      (c) => c.eventos.map(
+        (e) => [c.causa, String(e.posicao), String(e.n), trio(e.J, 3), trio(e.vAprox, 1), trio(e.vCentros, 2), trio(e.antesDoFim, 2), trio(e.raioMax, 3)]
+      )
+    )),
+    '');
 
   const tipos = REFERENCIA.map(([t]) => `tipo:${t}`);
   const orc = orcamentoPorGrupo(regs), col = [...tipos, ...['estadio:lab-padrao', 'estadio:bb10'], 'todos'].filter((g) => orc.some((o) => o.grupo === g));
@@ -44,12 +56,16 @@ export function secaoRelatorio(regs: readonly Registro[], titulo: string): strin
     ...FONTES.map((f) => [ROTULO_FONTE[f], ...col.map((g) => `${n(orc.find((o) => o.grupo === g)!.fontesPct[f])}%`)]),
     ['_memo: o ar a mais que a física teria (fora da soma)_', ...col.map((g) => `${n(orc.find((o) => o.grupo === g)!.arEconomizadoPct)}%`)]]), '');
 
-  out.push('### Eventos de impacto (150 ms sem contato fecham o evento)', '', '_p10 / p50 / p90. Perda = giro que um lado perde no evento (bruto − roubo − devolução + dano extra), em % do giro inicial dele._', '');
+  out.push(
+    '### Eventos de impacto (150 ms sem contato fecham o evento)', '',
+    '_p10 / p50 / p90. Perda = giro que um lado perde no evento (bruto − roubo − devolução + dano extra), em % do giro inicial dele._', ''
+  );
   const ev = distribuicaoEventos(regs);
   out.push(tabela(['grandeza', ...ev.map((e) => `${e.grupo} (${e.eventos} eventos)`)], [
     ['J total do evento (N·s)', ...ev.map((e) => trio(e.J, 3))], ['J da compressão (N·s)', ...ev.map((e) => trio(e.Jcomp, 3))],
     ['v de aproximação, ponto (m/s)', ...ev.map((e) => trio(e.vAprox, 1))], ['v de aproximação, centros (m/s)', ...ev.map((e) => trio(e.vCentros, 2))],
     ['duração (ms)', ...ev.map((e) => trio(e.duracaoMs, 1))], ['eventos de 1 tick só', ...ev.map((e) => pct(e.umTick))],
-    ['perda por evento (% do giro inicial)', ...ev.map((e) => trio(e.perdaPct, 1))], ['eventos por s de batalha', ...ev.map((e) => trio(e.porSegundo, 2))]]), '');
+    ['perda por evento (% do giro inicial)', ...ev.map((e) => trio(e.perdaPct, 1))], ['eventos por s de batalha', ...ev.map((e) => trio(e.porSegundo, 2))]]),
+    '');
   return out.join('\n');
 }

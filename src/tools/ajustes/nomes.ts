@@ -8,7 +8,8 @@ import { SEM_DESCRICAO, TEXTOS } from '../painel-arcade/textos.ts';
 export type NomesDoJogo = (tipo: 'bey' | 'ponta' | 'lab' | 'peca', id: string) => string | undefined;
 
 const SEGMENTOS: Readonly<Record<string, string>> = {
-  alturaDaRoda: 'altura da roda', modos: 'modo', ub: 'UB', frameLivre: 'frame livre', raioGiro: 'raio de giro', estabilidadeLivre: 'bônus de estabilidade (design)',
+  alturaDaRoda: 'altura da roda', modos: 'modo', ub: 'UB', frameLivre: 'frame livre', raioGiro: 'raio de giro',
+  estabilidadeLivre: 'bônus de estabilidade (design)',
   fundo4d: 'fundo 4D', contornoAcimaDe: 'contorno acima de',
   abaixoDe: 'abaixo de', variantes: 'variante', s2d: 'S²D', s: 'S', massaReferencia: 'massa de referência',
   raioBorracha: 'raio da borracha', vReferencia: 'velocidade de referência', E: 'módulo de Young (E)', nu: 'Poisson (ν)',
@@ -17,8 +18,10 @@ const SEGMENTOS: Readonly<Record<string, string>> = {
   raioPiso: 'raio do piso', entalhes: 'entalhe', angulo: 'ângulo', arFormato: 'formato do ar', pontosParaVencer: 'pontos para vencer',
   pontosRingOut: 'pontos por ring out', pontosSleepOut: 'pontos por sleep out', deslizamentoMinimoMs: 'deslizamento mínimo',
   forcaEstadio: 'força no estádio', impulsoBeyBey: 'impulso bey × bey', medio: 'médio', fortissimo: 'fortíssimo',
-  plastico: 'plástico', imaCentro: 'ímã do centro', ligado: 'ligado (0 desliga, 1 liga)', aceleracao: 'aceleração na parede', inicio: 'início (fração do raio)', // claude---(ima-centro)
-  lancador: 'lançador', forcaMin: 'puxão mais fraco', forcaMax: 'puxão mais forte', forcaJogador: 'força do jogador', /* claude---(lancamento-forca) */ lancadorRpm: 'rpm do lançador',
+  // claude---(ima-centro)
+  plastico: 'plástico', imaCentro: 'ímã do centro', ligado: 'ligado (0 desliga, 1 liga)', aceleracao: 'aceleração na parede', inicio: 'início (fração do raio)',
+  lancador: 'lançador', forcaMin: 'puxão mais fraco', forcaMax: 'puxão mais forte', forcaJogador: 'força do jogador',
+  lancadorRpm: 'rpm do lançador',
 };
 
 const DESCRICOES: Readonly<Record<string, string>> = {
@@ -39,11 +42,14 @@ const DESCRICOES: Readonly<Record<string, string>> = {
   vReferencia: 'Choque de referência do contato macio: a velocidade.', massaReferencia: 'Choque de referência do contato macio: a massa.',
   raioBorracha: 'Raio de curvatura da borracha no contato macio.',
   arFormato: 'Formato do arrasto do ar no giro, calibrado pelos tempos reais de giro (npm run calibrar).',
-  contatoBolaExato: '1 liga o contato exato da ponta bola (WD, B) com o relevo, que evita o salto na Tornado Ridge; 0 volta ao modelo antigo (plano sob o centro). Padrão 1.', // claude---(wd-crista) claude---(padroes-dono)
+  // claude---(wd-crista) claude---(padroes-dono)
+  contatoBolaExato:
+    '1 liga o contato exato da ponta bola (WD, B) com o relevo, que evita o salto na Tornado Ridge; 0 volta ao modelo antigo (plano sob o centro). Padrão 1.',
   flancoDentro: 'Largura da subida da crista, do lado de dentro. Mais curta = subida mais íngreme.',
   flancoFora: 'Largura da descida da crista, do lado de fora.',
   margemFora: 'Folga além da borda antes de contar ring out.',
-  soleira: 'Degrau na boca dos bolsos, em mm (só no estádio Arena; troque com a tecla E): mais alto segura o bey dentro; 0 deixa o bolso aberto.', // claude---(soleira-ajuste)
+  // claude---(soleira-ajuste)
+  soleira: 'Degrau na boca dos bolsos, em mm (só no estádio Arena; troque com a tecla E): mais alto segura o bey dentro; 0 deixa o bolso aberto.',
   escala: 'Escala do mapa do estádio (medida do arquivo do jogo).',
   escalaAltura: 'Fator só das alturas do estádio (rampa mais íngreme sem mudar o diâmetro).', // claude---(estadios-ajuste)
   largura: 'Largura (da crista, das aberturas ou dos blocos da parede).', fase: 'Ângulo onde começa a primeira abertura ou bloco.',
@@ -59,7 +65,9 @@ const DESCRICOES: Readonly<Record<string, string>> = {
   forte: 'Limiar do nível forte do VFX (percentil de 40 duelos).', fortissimo: 'Limiar do nível fortíssimo do VFX (percentil de 40 duelos).',
   forcaMin: 'Fração do giro máximo no puxão mais fraco (só vale com o toggle "Força do lançamento" ligado).', // claude---(lancamento-forca)
   forcaMax: 'Fração do giro máximo no puxão mais forte (só vale com o toggle "Força do lançamento" ligado).', // claude---(lancamento-forca)
-  forcaJogador: 'A força do seu lançamento (fração do giro máximo, presa entre o puxão mais fraco e o mais forte). Só vale com o toggle "Força do lançamento" ligado.', // claude---(lancamento-forca)
+  // claude---(lancamento-forca)
+  forcaJogador:
+    'A força do seu lançamento (fração do giro máximo, presa entre o puxão mais fraco e o mais forte). Só vale com o toggle "Força do lançamento" ligado.',
 };
 
 const PARES: Readonly<Record<string, string>> = { metal: 'metal', plastico: 'plástico', borracha: 'borracha' };
@@ -78,7 +86,9 @@ export function legivel(trechos: readonly string[]): string {
 }
 
 const PECAS: Readonly<Record<string, string>> = { faces: 'face', clearWheels: 'clear wheel', metalWheels: 'metal wheel', tracks: 'track' };
-const ARCADE: Readonly<Record<string, string>> = { imaCentro: 'Ímã do centro', choque: 'Choque', giro: 'Giro', estabilidade: 'Estabilidade', ponta: 'Ponta', jogo: 'Ritmo', lancador: 'Lançador' };
+const ARCADE: Readonly<Record<string, string>> = {
+  imaCentro: 'Ímã do centro', choque: 'Choque', giro: 'Giro', estabilidade: 'Estabilidade', ponta: 'Ponta', jogo: 'Ritmo', lancador: 'Lançador'
+};
 
 /** Contexto (o grupo da aba) e o nome curto do item, a partir da chave. */
 export function nomear(chave: string, nomes: NomesDoJogo): { contexto: string; nome: string } {
@@ -91,8 +101,12 @@ export function nomear(chave: string, nomes: NomesDoJogo): { contexto: string; n
     return { contexto: 'Peças (medidas publicadas)', nome: `${peca} · ${legivel(s.slice(2)).toLowerCase()}` };
   }
   if (a === 'estadios') return { contexto: b === 'bb10' ? 'BB-10' : nomes('lab', b) ?? b, nome: legivel(s.slice(2)) };
-  if (a === 'fisica' && b === 'materiais') return { contexto: 'Materiais (pares)', nome: `${maiuscula(par(s[2] ?? ''))} · ${legivel(s.slice(3)).toLowerCase()}` };
-  if (a === 'fisica' && b === 'elasticidade') return { contexto: 'Elasticidade (contato macio)', nome: `${maiuscula(PARES[s[2] ?? ''] ?? s[2] ?? '')} · ${legivel(s.slice(3))}` };
+  if (a === 'fisica' && b === 'materiais') return {
+    contexto: 'Materiais (pares)', nome: `${maiuscula(par(s[2] ?? ''))} · ${legivel(s.slice(3)).toLowerCase()}`
+  };
+  if (a === 'fisica' && b === 'elasticidade') return {
+    contexto: 'Elasticidade (contato macio)', nome: `${maiuscula(PARES[s[2] ?? ''] ?? s[2] ?? '')} · ${legivel(s.slice(3))}`
+  };
   if (a === 'fisica' && b === 'contatoMacio') return { contexto: 'Contato macio (desligado em data/fisica.ts)', nome: legivel(s.slice(2)) };
   if (a === 'fisica') return { contexto: chave === 'fisica.lancadorRpm' ? 'Lançador e ritmo' : 'Física geral', nome: texto?.nome ?? legivel(s.slice(1)) };
   if (a === 'arcade') return { contexto: b === 'jogo' ? 'Lançador e ritmo' : ARCADE[b] ?? legivel([b]), nome: texto?.nome ?? legivel(s.slice(2)) };
@@ -108,7 +122,8 @@ export function nomear(chave: string, nomes: NomesDoJogo): { contexto: string; n
 // claude---(ima-centro) texto por chave inteira quando o último campo já existe em outro assunto (vReferencia é do contato macio)
 const DESCRICAO_DA_CHAVE: Readonly<Record<string, string>> = {
   'arcade.choque.soPrimeiro': 'Teto só no 1º choque: 0 = o teto de força vale em todo choque, o jogo de antes; 1 = vale só no 1º choque de cada par e depois o empurrão segue a velocidade real. Só vira padrão depois que você testar e aprovar.', // claude---(teto-primeiro-choque)
-  'arcade.imaCentro.ligado': 'Liga o ímã do centro (queixa do L-Drago correndo na borda): 0 = desligado, o jogo de antes; 1 = ligado. Só vira padrão depois que você testar e aprovar.',
+  'arcade.imaCentro.ligado':
+    'Liga o ímã do centro (queixa do L-Drago correndo na borda): 0 = desligado, o jogo de antes; 1 = ligado. Só vira padrão depois que você testar e aprovar.',
   'arcade.imaCentro.aceleracao': 'Puxão para o centro (m/s²) com o bey na parede e sem correr em volta. Cresce com o quadrado da distância além do início.',
   'arcade.imaCentro.inicio': 'Fração do raio do estádio onde o ímã começa: de lá para o centro não há força, então quem luta no meio não é freado.',
   'arcade.imaCentro.vReferencia': 'Velocidade em volta do centro (m/s) que dobra o puxão do ímã: segura quem corre colado na borda sem frear quem está parado.',

@@ -16,7 +16,9 @@ const saiu = (tick: number): Fato => ({ tick, tipo: 'saiu', corpo: 1, saida: 0 }
 
 describe('golpeDecisivo', () => {
   it('o choque mais forte (≥ limiar) até a janela antes do fim, não o último; o pedido sem teto (impulsoLivre) é o que conta', () => {
-    const fatos = [choque(5000, 0.5), choque(9900, 0.01), { ...choque(9950, 0.005), impulsoLivre: 0.08 } as Fato, choque(9990, 0.006), choque(9995, 0.002), saiu(10000)];
+    const fatos = [
+      choque(5000, 0.5), choque(9900, 0.01), { ...choque(9950, 0.005), impulsoLivre: 0.08 } as Fato, choque(9990, 0.006), choque(9995, 0.002), saiu(10000)
+    ];
     expect(golpeDecisivo(fatos, 10000, 0.004)).toBe(9950); // o 0,5 do tick 5000 fica fora da janela
     expect(golpeDecisivo([choque(9980, 0.05), choque(9990, 0.05), saiu(10000)], 10000, 0.004)).toBe(9990); // empate: o mais recente
   });

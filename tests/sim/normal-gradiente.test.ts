@@ -19,7 +19,12 @@ const chaoOff = criarChaoGrade(grade), chaoOn = criarChaoGrade(gradeLigada);
 function pontos(): [number, number][] {
   const r: [number, number][] = [];
   for (let iz = 3; iz < grade.n - 3; iz += 7) for (let ix = 3; ix < grade.n - 3; ix += 7) {
-    r.push([grade.origem + (ix + 0.15 + 0.7 * ((ix * 7 + iz * 3) % 10) / 10) * grade.passo, grade.origem + (iz + 0.85 - 0.7 * ((ix * 5 + iz) % 10) / 10) * grade.passo]);
+    r.push(
+      [
+        grade.origem + (ix + 0.15 + 0.7 * ((ix * 7 + iz * 3) % 10) / 10) * grade.passo,
+        grade.origem + (iz + 0.85 - 0.7 * ((ix * 5 + iz) % 10) / 10) * grade.passo
+      ]
+    );
   }
   return r;
 }

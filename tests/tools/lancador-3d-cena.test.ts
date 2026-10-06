@@ -120,7 +120,13 @@ describe('tela: cenário', () => {
     expect(grupo.scale.x).toBeCloseTo(8 * ctx.arena.raioFora, 9);
     expect(grupo.position.y).toBeCloseTo(ctx.mesa!.altura - 0.0305, 9); // sob o tampo da mesa
     let basicos = 0;
-    grupo.traverse((o) => { if (o instanceof THREE.Mesh) { expect(o.material).toBeInstanceOf(THREE.MeshBasicMaterial); expect((o.material as THREE.Material).side).toBe(THREE.DoubleSide); basicos++; } });
+    grupo.traverse(
+      (o) => {
+        if (o instanceof THREE.Mesh) {
+          expect(o.material).toBeInstanceOf(THREE.MeshBasicMaterial); expect((o.material as THREE.Material).side).toBe(THREE.DoubleSide); basicos++;
+        }
+      }
+    );
     expect(basicos).toBeGreaterThan(0);
     valores[CHAVE_CENARIO] = 0;
     extra.quadro(0.016, r, ctx, beys, 0);

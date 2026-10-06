@@ -27,6 +27,12 @@ for (const arcade of [false, true]) {
     const cs = CANAIS.map((c) => m((s) => s.canais[c]) * RPM);
     const fecha = m((s) => s.inicial - s.final) * RPM - cs.reduce((a, b) => a + b, 0);
     const pc = (k: string): string => (m((s) => (100 * (s.ticksRoda[k] ?? 0)) / s.ticks)).toFixed(1);
-    console.log(`| ${id}${metal ? ' (metal)' : ''} | ${(m((s) => s.inicial) * RPM).toFixed(0)} | ${(m((s) => s.final) * RPM).toFixed(0)} | ${cs.map((x) => x.toFixed(0)).join(' | ')} | ${fecha.toFixed(1)} | ${m((s) => s.inclMedia).toFixed(1)} | ${pc('metal')}/${pc('borracha')}/${pc('plastico')} | ${pc('parede')} | ${[...new Set(rs.map((s) => s.fim))].join(',')} |`);
+    console.log(
+      `| ${id}${metal ? ' (metal)' : ''} | ${(m((s) => s.inicial) * RPM).toFixed(0)} | ${(m((s) => s.final) * RPM).toFixed(0)} | ${
+        cs.map((x) => x.toFixed(0)).join(' | ')
+      } | ${fecha.toFixed(1)} | ${m((s) => s.inclMedia).toFixed(1)} | ${pc('metal')}/${pc('borracha')}/${pc('plastico')} | ${pc('parede')} | ${
+        [...new Set(rs.map((s) => s.fim))].join(',')
+      } |`
+    );
   }
 }

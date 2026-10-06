@@ -18,7 +18,9 @@ const [nSem, teto] = [op('sementes', 20), op('teto', 20)];
 const dados = await carregarDadosNode();
 const banc = criarBancada(args.includes('--macio') ? comMacioLigado(dados) : dados);
 const PEG = 'storm-pegasus-105rf', LDR = 'meteo-l-drago-lw105lf';
-const metal = (s: BeySpec): BeySpec => ({ ...s, id: `${s.id}-metal`, contorno: s.contorno.map((f) => ({ ...f, materiais: f.materiais.map((m) => (m === 'borracha' ? 'metal' : m)) })) });
+const metal = (s: BeySpec): BeySpec => (
+  { ...s, id: `${s.id}-metal`, contorno: s.contorno.map((f) => ({ ...f, materiais: f.materiais.map((m) => (m === 'borracha' ? 'metal' : m)) })) }
+);
 interface Seq { par: string; dg: number }
 function sequencias(b: string | BeySpec): Seq[] {
   const out: Seq[] = [];

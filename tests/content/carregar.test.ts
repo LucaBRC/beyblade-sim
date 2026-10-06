@@ -95,6 +95,17 @@ describe('validarModulos', () => {
     expect(d.erros[0]).toMatch(/^data\/(lixo|geometria\/sem-sufixo)\.ts → /);
   });
 
+  // claude---(a1-colunas) um dado grande demais para 200 linhas tem pedaços `_<assunto>.ts` em data/**: o carregador os ignora
+  it('pedaço de dado (_nome.ts) não é "fora do lugar", mas o arquivo comum fora do lugar continua sendo', () => {
+    const m = modulosMinimos();
+    m['/data/_arcade-parte.ts'] = { default: { qualquer: 1 } };
+    m['/data/estadios/_pedaco.ts'] = { naoDefault: 1 };
+    m['/data/sem-sublinhado.ts'] = { default: {} };
+    const d = validarModulos(m);
+    expect(d.erros).toHaveLength(1);
+    expect(d.erros[0]).toMatch(/^data\/sem-sublinhado\.ts → caminho: arquivo fora do lugar/);
+  });
+
   it('módulo sem default', () => {
     const m = modulosMinimos();
     m[LF] = { naoDefault: 1 };

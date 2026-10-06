@@ -24,7 +24,9 @@ describe.skipIf(!temAcervo)('plano dos glb de peça', () => {
   it('cobre toda peça de data/parts, com nome único e o nativo da tabela', async () => {
     const dados = await carregarDadosNode();
     const plano = planoDasPecas();
-    const total = TIPOS.reduce((s, t) => s + dados[{ face: 'faces', clearWheel: 'clearWheels', metalWheel: 'metalWheels', track: 'tracks', tip: 'tips' }[t.encaixe] as 'faces'].size, 0);
+    const total = TIPOS.reduce(
+      (s, t) => s + dados[{ face: 'faces', clearWheel: 'clearWheels', metalWheel: 'metalWheels', track: 'tracks', tip: 'tips' }[t.encaixe] as 'faces'].size, 0
+    );
     expect(plano.length).toBe(total);
     expect(new Set(plano.map((p) => p.arquivo)).size).toBe(total);
     const usuarios = usuariosDasPecas();
@@ -37,13 +39,17 @@ describe.skipIf(!temAcervo)('plano dos glb de peça', () => {
   it('as peças sem bey de fábrica existem (a Oficina as mostra) e não têm nativo', () => {
     const soltas = planoDasPecas().filter((p) => p.nativo === undefined).map((p) => p.arquivo);
     expect(soltas.length).toBeGreaterThan(0);
-    for (const s of ['mw-clay', 'tr-s130', 'bo-sf']) // claude---(juntar-6) o Herculeo e o Cyclone ganharam o bey 105F: saem das soltas; claude---(combos-extras) a Cyber ganhou o Cyber Pegasus 105F: sai das soltas
+    // claude---(juntar-6) o Herculeo e o Cyclone ganharam o bey 105F: saem das soltas; claude---(combos-extras) a Cyber ganhou o Cyber Pegasus 105F: sai das
+    // soltas
+    for (const s of ['mw-clay', 'tr-s130', 'bo-sf'])
       expect(soltas, s).toContain(s);
   });
 });
 
 describe('cor de reserva', () => {
-  const glb = (materiais: object[]): Glb => ({ json: { scenes: [], nodes: [], meshes: [], accessors: [], materials: materiais } as unknown as Glb['json'], bin: null });
+  const glb = (materiais: object[]): Glb => (
+    { json: { scenes: [], nodes: [], meshes: [], accessors: [], materials: materiais } as unknown as Glb['json'], bin: null }
+  );
   it('acha o material sem textura com a COR_PADRAO do materiais.py e deixa passar o pintado', () => {
     const reserva = { name: 'reserva', pbrMetallicRoughness: { baseColorFactor: [...COR_RESERVA_LINEAR, 1] } };
     const pintado = { name: 'pintado', pbrMetallicRoughness: { baseColorFactor: [0.2, 0.01, 0.01, 1] } };

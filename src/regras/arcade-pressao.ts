@@ -42,7 +42,10 @@ export function registrarChoque(r: RegrasArcade, p: EstadoPressao, i: number, ti
   p.ultimo[i] = tick;
 }
 
-/** Quanto do desgaste cabe neste par: 1 − min(1, aproximação/vRef), com a aproximação relativa de antes do solver (≤ 0 = separando: 1). 0 sem a regra ou sem a velocidade de antes. */
+/**
+ * Quanto do desgaste cabe neste par: 1 − min(1, aproximação/vRef), com a aproximação relativa de antes do solver (≤ 0 = separando: 1). 0 sem a regra ou sem a
+ * velocidade de antes.
+ */
 export function lentidao(r: RegrasArcade, g: EstadoGolpes, corpos: readonly Corpo[], i: number, j: number): number {
   const t = r.triangulo, a = g.antes[i], b = g.antes[j];
   if (!t?.desgaste || !a || !b) return 0;

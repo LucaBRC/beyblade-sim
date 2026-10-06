@@ -12,7 +12,9 @@ const lista = (j: Gltf, chave: string): Cru[] => (j[chave] as Cru[] | undefined)
 function remapearTexturas(o: unknown, mapa: Map<number, number>): void {
   if (o === null || typeof o !== 'object') return;
   for (const [k, v] of Object.entries(o as Cru)) {
-    if (k.endsWith('Texture') && v !== null && typeof v === 'object' && typeof (v as Cru).index === 'number') (v as Cru).index = mapa.get((v as Cru).index as number)!;
+    if (
+      k.endsWith('Texture') && v !== null && typeof v === 'object' && typeof (v as Cru).index === 'number'
+    ) (v as Cru).index = mapa.get((v as Cru).index as number)!;
     else remapearTexturas(v, mapa);
   }
 }
@@ -46,7 +48,9 @@ export function extrairRaiz(g: Glb, nome: string): Glb {
   const tex = renumerar(texUsadas), texCru = lista(j, 'textures');
   const imgs = renumerar([...tex.ordem].flatMap((t) => (typeof texCru[t]!.source === 'number' ? [texCru[t]!.source as number] : [])));
   const sams = renumerar([...tex.ordem].flatMap((t) => (typeof texCru[t]!.sampler === 'number' ? [texCru[t]!.sampler as number] : [])));
-  const accs = renumerar(prims.flatMap((p) => [...Object.values(p.attributes as Record<string, number>), ...(typeof p.indices === 'number' ? [p.indices] : [])]));
+  const accs = renumerar(
+    prims.flatMap((p) => [...Object.values(p.attributes as Record<string, number>), ...(typeof p.indices === 'number' ? [p.indices] : [])])
+  );
   const accCru = lista(j, 'accessors'), imgCru = lista(j, 'images'), bvCru = lista(j, 'bufferViews');
   const bvs = renumerar([
     ...accs.ordem.map((a) => accCru[a]!.bufferView as number),
@@ -86,8 +90,17 @@ export function extrairRaiz(g: Glb, nome: string): Glb {
   for (const m of matsNovos) remapearTexturas(m, tex.mapa);
   out.materials = matsNovos;
   if (tex.ordem.length > 0) {
-    out.textures = tex.ordem.map((t) => ({ ...texCru[t]!, ...(typeof texCru[t]!.source === 'number' ? { source: imgs.mapa.get(texCru[t]!.source as number)! } : {}), ...(typeof texCru[t]!.sampler === 'number' ? { sampler: sams.mapa.get(texCru[t]!.sampler as number)! } : {}) }));
-    out.images = imgs.ordem.map((i) => ({ ...imgCru[i]!, ...(typeof imgCru[i]!.bufferView === 'number' ? { bufferView: bvs.mapa.get(imgCru[i]!.bufferView as number)! } : {}) }));
+    out.textures = tex.ordem.map(
+      (t) => (
+        {
+          ...texCru[t]!, ...(typeof texCru[t]!.source === 'number' ? { source: imgs.mapa.get(texCru[t]!.source as number)! } : {}),
+          ...(typeof texCru[t]!.sampler === 'number' ? { sampler: sams.mapa.get(texCru[t]!.sampler as number)! } : {})
+        }
+      )
+    );
+    out.images = imgs.ordem.map(
+      (i) => ({ ...imgCru[i]!, ...(typeof imgCru[i]!.bufferView === 'number' ? { bufferView: bvs.mapa.get(imgCru[i]!.bufferView as number)! } : {}) })
+    );
     if (sams.ordem.length > 0) out.samplers = sams.ordem.map((s) => lista(j, 'samplers')[s]!);
   }
   out.bufferViews = novosBv;

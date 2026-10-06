@@ -35,7 +35,8 @@ function principal() {
     };
   }
 
-  Object.assign(manifesto, gerarConjunto3ds(DIR_JOGO_3DS, DIR_PUBLIC_SFX)); // claude---(leva-efeitos-sons) o conjunto "sons do 3DS" (chaves ds3_*, opção desligada)
+  // claude---(leva-efeitos-sons) o conjunto "sons do 3DS" (chaves ds3_*, opção desligada)
+  Object.assign(manifesto, gerarConjunto3ds(DIR_JOGO_3DS, DIR_PUBLIC_SFX));
   fs.writeFileSync(
     path.join(DIR_PUBLIC_SFX, 'manifesto.json'),
     JSON.stringify(manifesto, null, 2)

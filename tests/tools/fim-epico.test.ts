@@ -39,7 +39,9 @@ describe('fim épico', () => {
     n.novaRodada(r, ctx);
     const vistos: Evento[] = [];
     n.aoEvento = (ev) => vistos.push(ev);
-    const k = (tick: number, impulso: number): Choque => ({ ponto: { x: 0, y: 0.01, z: 0 }, normal: { x: 1, y: 0, z: 0 }, tick, impulso, materiais: ['metal', 'metal'], a: 0, b: 1 });
+    const k = (tick: number, impulso: number): Choque => (
+      { ponto: { x: 0, y: 0.01, z: 0 }, normal: { x: 1, y: 0, z: 0 }, tick, impulso, materiais: ['metal', 'metal'], a: 0, b: 1 }
+    );
     r.ultimos = [];
     n.aoTick(r, [k(40, 0.01), k(60, 0.005)]);
     n.quadro(0.2, 1, 0.05);

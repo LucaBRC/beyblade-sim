@@ -105,7 +105,9 @@ function apagarCombo(arquivo, id) {
  * Devolve { status, corpo }.
  */
 function tratarCombos(rota, metodo, bruto, arquivo) {
-  if (rota === '/__oficina/combos') return metodo === 'GET' ? { status: 200, corpo: { ok: true, ...lerCombos(arquivo) } } : { status: 405, corpo: { ok: false, erro: 'só GET' } };
+  if (rota === '/__oficina/combos') return metodo === 'GET' ? {
+    status: 200, corpo: { ok: true, ...lerCombos(arquivo) }
+  } : { status: 405, corpo: { ok: false, erro: 'só GET' } };
   const acao = { '/__oficina/combos/salvar': 'salvar', '/__oficina/combos/renomear': 'renomear', '/__oficina/combos/apagar': 'apagar' }[rota];
   if (!acao) return { status: 404, corpo: { ok: false, erro: 'rota desconhecida' } };
   if (metodo !== 'POST') return { status: 405, corpo: { ok: false, erro: 'só POST' } };
@@ -114,7 +116,9 @@ function tratarCombos(rota, metodo, bruto, arquivo) {
   try { c = JSON.parse(bruto); } catch { return { status: 400, corpo: { ok: false, erro: 'corpo não é JSON válido' } }; }
   if (typeof c !== 'object' || c === null || Array.isArray(c)) return { status: 400, corpo: { ok: false, erro: 'o corpo deve ser um objeto JSON' } };
   try {
-    const r = acao === 'salvar' ? salvarCombo(arquivo, c.nome, c.pecas) : acao === 'renomear' ? renomearCombo(arquivo, c.id, c.nome) : apagarCombo(arquivo, c.id);
+    const r = acao === 'salvar' ? salvarCombo(
+      arquivo, c.nome, c.pecas
+    ) : acao === 'renomear' ? renomearCombo(arquivo, c.id, c.nome) : apagarCombo(arquivo, c.id);
     return { status: r.ok ? 200 : 422, corpo: r };
   } catch (e) { return { status: 500, corpo: { ok: false, erro: e.message } }; }
 }

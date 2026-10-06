@@ -51,7 +51,8 @@ export class Retratos {
   private readonly fichas: ReadonlyMap<string, Ficha>;
   constructor(fichas: ReadonlyMap<string, Ficha>) {
     this.fichas = fichas;
-    for (const [id, f] of fichas) { const foto = FOTOS.get(id); this.urls.set(id, foto ?? retratoGerado(f)); if (foto) this.comFoto.add(id); } // claude---(oficina-tela) FOTOS
+    // claude---(oficina-tela) FOTOS
+    for (const [id, f] of fichas) { const foto = FOTOS.get(id); this.urls.set(id, foto ?? retratoGerado(f)); if (foto) this.comFoto.add(id); }
   }
 
   url(id: string): string { return this.urls.get(id) ?? ''; }
@@ -61,7 +62,8 @@ export class Retratos {
   fotografar(): void {
     if (this.pedido) return;
     this.pedido = true;
-    void fotografarBeys(filaDeRetratos(this.fichas.keys(), FOTOS), (id, url) => { // claude---(oficina-tela) o combo sai das peças (Modelos.montarCombo); claude---(consertos-pequenos) a ordem vem de filaDeRetratos
+    // claude---(oficina-tela) o combo sai das peças (Modelos.montarCombo); claude---(consertos-pequenos) a ordem vem de filaDeRetratos
+    void fotografarBeys(filaDeRetratos(this.fichas.keys(), FOTOS), (id, url) => {
       if (!url) return;
       if (!id.startsWith('combo-')) FOTOS.set(id, url); // combo salvo de novo troca as peças: sem guardar
       this.urls.set(id, url);

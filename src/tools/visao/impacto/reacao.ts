@@ -7,7 +7,8 @@
 //   Por que o médio também tem onda: na batalha com arcade, Storm Pegasus × Meteo L-Drago não passa de ~0,10 N·s (44
 //   sementes varridas em 03-10-2026; o forte arcade é 0,124): só com forte+fortíssimo a onda quase nunca apareceria.
 //   Para tirar: frentes[2] = 0.
-//   Parede (roda × estádio forte): 2 frentes menores, respiro de 0,35 s por bey (raspando, a roda bate várias vezes por segundo). Saída: 3 frentes largas e clarão.
+// Parede (roda × estádio forte): 2 frentes menores, respiro de 0,35 s por bey (raspando, a roda bate várias vezes por segundo). Saída: 3 frentes largas e
+// clarão.
 // Sem faísca nenhuma (o dono odeia), sem brilho constante: tudo nasce de um evento e some em menos de 0,5 s.
 
 import type { Evento } from '../vfx/evento.ts';

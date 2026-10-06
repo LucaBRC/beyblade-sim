@@ -50,9 +50,14 @@ export function leitura(c: Controle, v: Valores, padrao: Valores, desligados: Re
   switch (c.id) {
     case 'duracao': {
       const s = duracaoEstimada(v, desligados.has('arcade.vida.hp'), desligados.has('arcade.dano.escalaDano'));
-      return { valor: `giro ×${num(g('arcade.giro.ar'), 2)}${desligados.has('arcade.vida.hp') ? '' : ` · HP ×${num(g('arcade.vida.hp'), 2)}`}`, estimativa: `batalha ~${num(s, 0)} s na tela` };
+      return {
+        valor: `giro ×${num(g('arcade.giro.ar'), 2)}${desligados.has('arcade.vida.hp') ? '' : ` · HP ×${num(g('arcade.vida.hp'), 2)}`}`,
+        estimativa: `batalha ~${num(s, 0)} s na tela`
+      };
     }
-    case 'forca': return { valor: `${num(g('arcade.choque.forca'), 0)} N`, estimativa: `~${num(tabela(RINGOUT_POR_FORCA, g('arcade.choque.forca')), 0)}% de ring-out no 1º choque` };
+    case 'forca': return {
+      valor: `${num(g('arcade.choque.forca'), 0)} N`, estimativa: `~${num(tabela(RINGOUT_POR_FORCA, g('arcade.choque.forca')), 0)}% de ring-out no 1º choque`
+    };
     case 'dano': {
       const ref = padrao['arcade.dano.escalaDano'] || DANO_PADRAO;
       return { valor: `dano ×${num(g('arcade.dano.escalaDano') / ref, 1)}` };
@@ -62,7 +67,10 @@ export function leitura(c: Controle, v: Valores, padrao: Valores, desligados: Re
       const f = g('arcade.estabilidade.firmeza');
       return { valor: `firmeza ${num(f, 1)}/s`, estimativa: `inclinação ~${num(tabela(INCLINACAO_POR_FIRMEZA, f), 1)}° (medido só até 3)` };
     }
-    case 'cambaleio': return { valor: `eixo firme ${num(g('arcade.estabilidade.amortecimento'), 0)}/s`, estimativa: `cambaleio ~${num(tabela(CAMBALEIO_POR_AMORTECIMENTO, g('arcade.estabilidade.amortecimento')), 2)}°` };
+    case 'cambaleio': return {
+      valor: `eixo firme ${num(g('arcade.estabilidade.amortecimento'), 0)}/s`,
+      estimativa: `cambaleio ~${num(tabela(CAMBALEIO_POR_AMORTECIMENTO, g('arcade.estabilidade.amortecimento')), 2)}°`
+    };
     case 'velocidade': {
       const x = g('arcade.jogo.velocidade');
       return { valor: x <= 1.0001 ? 'tempo real' : `${num(x, 2)}× mais rápido` };

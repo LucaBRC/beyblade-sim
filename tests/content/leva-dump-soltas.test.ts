@@ -62,6 +62,8 @@ describe('leva dump-soltas: L-Drago Destructor do dump (giro esquerdo) segue blo
   });
 
   it('o bey de fábrica do L-Drago (STL do dono) continua sendo o único dono do bloqueio: as peças dele não mudaram', () => {
-    expect(dados.beys.get('l-drago-destroy-f-s')!.pecas).toEqual({ face: 'l-drago-iii', clearWheel: 'l-drago-destroy', metalWheel: 'l-drago-destroy', tip: 'f-s' });
+    expect(dados.beys.get('l-drago-destroy-f-s')!.pecas).toEqual(
+      { face: 'l-drago-iii', clearWheel: 'l-drago-destroy', metalWheel: 'l-drago-destroy', tip: 'f-s' }
+    );
   });
 });

@@ -84,7 +84,8 @@ describe('EstadoPainel', () => {
 describe('o tuning em memória chega à compilação (a base do "ao vivo")', () => {
   it('compilar com estado.dados() muda a crista; o Dados original e o estado sem alteração compilam igual ao de hoje', async () => {
     const { compilarEstadio } = await import('../../src/content/compilar-estadio.ts');
-    const somaAlturas = (d: typeof dados): number => compilarEstadio('bb10', d).alturas.reduce((m, h) => m + h, 0); // soma das alturas: a crista mais baixa soma menos
+    // soma das alturas: a crista mais baixa soma menos
+    const somaAlturas = (d: typeof dados): number => compilarEstadio('bb10', d).alturas.reduce((m, h) => m + h, 0);
     const chave = 'estadios.bb10.crista.altura';
     const f = catalogo.find((p) => p.chave === chave)!.faixa!;
     const e = novo();

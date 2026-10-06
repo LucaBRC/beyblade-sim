@@ -8,15 +8,27 @@ import type { Linha } from './gerar.ts';
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const f1 = (v: number) => (Number.isFinite(v) ? v.toFixed(1) : '−∞');
 
-export function pagina(dirs: readonly Direcao[], linhas: readonly Linha[], resumo: readonly string[], demos: readonly { letra: string; ganhoDb: number; reducaoMaxDb: number }[]): string {
+export function pagina(
+  dirs: readonly Direcao[], linhas: readonly Linha[], resumo: readonly string[], demos: readonly { letra: string; ganhoDb: number; reducaoMaxDb: number }[]
+): string {
   const med = (letra: string, ev: string) => linhas.find((l) => l.direcao === letra && l.evento === ev)?.m;
   const grupos = [...new Set(EVENTOS.map((e) => e.grupo))];
-  const linhasEventos = grupos.map((g) => `<tr class="grupo"><th colspan="${dirs.length + 1}">${esc(g)}</th></tr>` + EVENTOS.filter((e) => e.grupo === g).map((e) =>
+  const linhasEventos = grupos.map((g) => `<tr class="grupo"><th colspan="${dirs.length + 1}">${esc(g)}</th></tr>` + EVENTOS.filter(
+    (e) => e.grupo === g
+  ).map((e) =>
     `<tr><td>${esc(e.rotulo)}${e.novo ? ' <span class="novo">novo</span>' : ''}</td>${dirs.map((d) => {
       const m = med(d.letra, e.id)!;
-      return `<td><button data-src="${d.letra}/${e.id}.wav" data-loop="${e.loop ? 1 : 0}">▶ ${d.letra}</button><small>${m.duracao.toFixed(2)} s · pico ${f1(m.pico)}</small></td>`;
+      return `<td><button data-src="${d.letra}/${e.id}.wav" data-loop="${e.loop ? 1 : 0}">▶ ${d.letra}</button><small>${
+        m.duracao.toFixed(2)
+      } s · pico ${f1(m.pico)}</small></td>`;
     }).join('')}</tr>`).join('')).join('');
-  const tabela = linhas.map((l) => `<tr><td>${esc(l.arquivo)}</td><td>${f1(l.m.pico)}</td><td>${f1(l.m.rms)}</td><td>${f1(l.m.lufsI)}</td><td>${f1(l.m.lufsM)}</td><td>${l.alvo ?? ''}</td><td>${Math.round(l.m.centroide)}</td><td>${Math.round(l.m.dominante)}</td><td>${l.m.saturadas}</td></tr>`).join('');
+  const tabela = linhas.map(
+    (l) => `<tr><td>${
+      esc(l.arquivo)
+    }</td><td>${f1(l.m.pico)}</td><td>${f1(l.m.rms)}</td><td>${f1(l.m.lufsI)}</td><td>${f1(l.m.lufsM)}</td><td>${l.alvo ?? ''}</td><td>${
+      Math.round(l.m.centroide)
+    }</td><td>${Math.round(l.m.dominante)}</td><td>${l.m.saturadas}</td></tr>`
+  ).join('');
   return `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Propostas de SFX</title><style>
 :root{--fundo:#f6f5f2;--texto:#1d1d1f;--sutil:#6b6b70;--linha:#dcdad4;--botao:#e8e6e0;--ativo:#c8441f;--novo:#2f6f3e}
@@ -36,7 +48,18 @@ button.tocando{border-color:var(--ativo);color:var(--ativo)}small{display:block;
 <div class="dirs">${dirs.map((d) => `<div class="dir"><h3>${d.letra}: ${esc(d.nome)}</h3><p>${esc(d.resumo)}</p></div>`).join('')}</div>
 <h2>Batalha-demo (${med(dirs[0]!.letra, 'demo')!.duracao.toFixed(1)} s)</h2>
 <p>Fatos reais do replay <code>duelo-pegasus-ldrago</code> nos ticks deles (contagem antes do tick 0); os últimos 4 s são roteirizados (fortíssimo, ring-out, mesa, stinger), porque o replay não tem fim de rodada.</p>
-<table><tr>${dirs.map((d) => { const m = med(d.letra, 'demo')!, x = demos.find((y) => y.letra === d.letra)!; return `<td><button data-src="demo-${d.letra}.wav" data-loop="0">▶ demo ${d.letra}</button><small>${f1(m.lufsI)} LUFS · pico ${f1(m.pico)} dBFS · limitador ${f1(x.reducaoMaxDb)} dB</small></td>`; }).join('')}</tr></table>
+<table><tr>${
+  dirs.map(
+    (d) => {
+      const m = med(d.letra, 'demo')!, x = demos.find((y) => y.letra === d.letra)!;
+      return `<td><button data-src="demo-${d.letra}.wav" data-loop="0">▶ demo ${d.letra}</button><small>${
+        f1(m.lufsI)
+      } LUFS · pico ${f1(m.pico)} dBFS · limitador ${
+        f1(x.reducaoMaxDb)
+      } dB</small></td>`;
+    }
+  ).join('')
+}</tr></table>
 <details><summary>Linha do tempo da demo</summary><ul>${resumo.map((r) => `<li>${esc(r)}</li>`).join('')}</ul></details>
 <h2>Eventos</h2>
 <div class="rolar"><table><tr><th>evento</th>${dirs.map((d) => `<th>${d.letra}</th>`).join('')}</tr>${linhasEventos}</table></div>

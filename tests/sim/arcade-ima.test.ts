@@ -10,7 +10,8 @@ import { criarChaoPlano } from '../../src/sim/chao.ts';
 import { enfileirar, hashMundo, passo, DT } from '../../src/sim/mundo.ts';
 import { criarMundoDeJogo } from '../../src/regras/mundo.ts'; // claude---(a2-ganchos)
 
-// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo 0
+// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo
+// 0
 const padrao = await carregarDadosNode();
 const dados: typeof padrao = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } };
 const arena = compilarArena('bb10', dados);
@@ -46,7 +47,9 @@ describe('ímã do centro: a forma', () => {
     expect(acel(R, 0, 0, 1, null as never)).toBe(0);
   });
   it('valida os números', () => {
-    for (const mau of [{ ...ima, aceleracao: -1 }, { ...ima, inicio: 1 }, { ...ima, inicio: -0.1 }, { ...ima, vReferencia: 0 }, { ...ima, aceleracao: Number.NaN }]) {
+    for (
+      const mau of [{ ...ima, aceleracao: -1 }, { ...ima, inicio: 1 }, { ...ima, inicio: -0.1 }, { ...ima, vReferencia: 0 }, { ...ima, aceleracao: Number.NaN }]
+    ) {
       expect(() => regrasArcade({ imaCentro: mau })).toThrow(/imaCentro/);
     }
   });
@@ -73,7 +76,8 @@ describe('ímã do centro: no passo do sim', () => {
   });
   it('quem corre em volta é puxado mais (mesmo raio)', () => {
     const r = 0.85 * R;
-    const [parado, correndo] = [um(r, 0, 0, true).x - um(r, 0, 0, false).x, um(r, 0, 1.5, true, Math.PI / 2).x - um(r, 0, 1.5, false, Math.PI / 2).x] // direção ⊥ ao raio: v_t = 1,5 m/s;
+    // direção ⊥ ao raio: v_t = 1,5 m/s;
+    const [parado, correndo] = [um(r, 0, 0, true).x - um(r, 0, 0, false).x, um(r, 0, 1.5, true, Math.PI / 2).x - um(r, 0, 1.5, false, Math.PI / 2).x]
     expect(Math.abs(correndo)).toBeGreaterThan(Math.abs(parado));
   });
   it('determinismo: o mesmo mundo dá o mesmo hash; ímã ligado e desligado dão hashes diferentes', () => {
@@ -97,7 +101,9 @@ describe('ímã do centro: desligado é o jogo de antes', () => {
     expect(ligado.imaCentro).not.toBeNull();
     expect(numerosArcade({ ...base, imaCentro: null })).toEqual(numerosArcade(base));
     expect(numerosArcade(ligado).slice(0, numerosArcade(base).length)).toEqual(numerosArcade(base));
-    expect(numerosArcade(ligado).slice(numerosArcade(base).length)).toEqual([-4, ligado.imaCentro!.aceleracao, ligado.imaCentro!.inicio, ligado.imaCentro!.vReferencia]);
+    expect(numerosArcade(ligado).slice(numerosArcade(base).length)).toEqual(
+      [-4, ligado.imaCentro!.aceleracao, ligado.imaCentro!.inicio, ligado.imaCentro!.vReferencia]
+    );
     expect(numerosArcade(SEM_ARCADE)).toEqual([]);
   });
 });

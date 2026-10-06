@@ -28,17 +28,24 @@ export interface Medida {
 
 export function medirDuelo(ctx: Contexto, dados: Dados, a: string, b: string, estadio: string, semente: number, comGolpes = false): Medida {
   // comGolpes: a CPU joga os dois lados com a Investida ligada (o padrão do jogo não tem golpe nenhum: controles.investida.ligado = 0)
-  const r = comGolpes ? novaRodada(ctx, a, b, semente, compilarArcade(dados), [], undefined, [true, true], true, { investida: true, cpu: true }) : novaRodada(ctx, a, b, semente, compilarArcade(dados));
+  const r = comGolpes ? novaRodada(
+    ctx, a, b, semente, compilarArcade(dados), [], undefined, [true, true], true, { investida: true, cpu: true }
+  ) : novaRodada(ctx, a, b, semente, compilarArcade(dados));
   const teto = TETO_S / DT, cada = Math.round(PASSO_S / DT);
   const barra: [number, number][] = [], choques: number[] = [], impulsos: [number, number, number, number, number][] = [];
   let o0: [number, number] = [0, 0];
   while (!r.resultado && r.mundo.tick < teto) {
     avancar(r, ctx);
-    for (const f of r.ultimos) if (f.tipo === 'choque') { choques.push(f.tick * DT); impulsos.push([f.tick * DT, f.impulsoLivre ?? f.impulso, f.impulso, f.a, f.b]); }
+    for (const f of r.ultimos) if (f.tipo === 'choque') {
+      choques.push(f.tick * DT); impulsos.push([f.tick * DT, f.impulsoLivre ?? f.impulso, f.impulso, f.a, f.b]);
+    }
     const t = r.mundo.tick;
     if (t === 400) o0 = [Math.abs(giro(r.mundo.corpos[0]!)), Math.abs(giro(r.mundo.corpos[1]!))]; // 0,2 s: já lançado
     if (t % cada === 0) barra.push([Math.abs(giro(r.mundo.corpos[0]!)) / (o0[0] || 1), Math.abs(giro(r.mundo.corpos[1]!)) / (o0[1] || 1)]);
   }
   const res = r.resultado;
-  return { a, b, estadio, semente, fim: res ? res.finalizacao : 'teto', vencedor: res?.vencedor ?? null, duracao: res ? res.tick * DT : TETO_S, choques, impulsos, atributos: (r.mundo.arcade.corpos ?? []).map((c) => ({ atk: c.atk, def: c.def, sta: c.sta })), barra, omega0: o0 };
+  return {
+    a, b, estadio, semente, fim: res ? res.finalizacao : 'teto', vencedor: res?.vencedor ?? null, duracao: res ? res.tick * DT : TETO_S, choques, impulsos,
+    atributos: (r.mundo.arcade.corpos ?? []).map((c) => ({ atk: c.atk, def: c.def, sta: c.sta })), barra, omega0: o0
+  };
 }

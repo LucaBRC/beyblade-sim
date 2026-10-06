@@ -67,7 +67,9 @@ describe('AjusteDoDono: − / + / padrão', () => {
     a.mudar(GALAXY, undefined, 'atk', 'menos');
     expect(JSON.parse(g.mapa.get(CHAVE_AJUSTE)!)).toHaveProperty(LIBRA);
     expect(new AjusteDoDono(dados, g).atual()).toEqual(a.atual());
-    for (const lixo of ['{', '{"nao-existe":{"atk":{"valor":1}}}', `{"${LIBRA}":{"atk":{"valor":99}}}`]) expect(new AjusteDoDono(dados, memoria(lixo)).atual()).toBeUndefined();
+    for (
+      const lixo of ['{', '{"nao-existe":{"atk":{"valor":1}}}', `{"${LIBRA}":{"atk":{"valor":99}}}`]
+    ) expect(new AjusteDoDono(dados, memoria(lixo)).atual()).toBeUndefined();
     const quebrada: Guarda = { getItem: () => { throw new Error('bloqueado'); }, setItem: () => { throw new Error('bloqueado'); } };
     const q = new AjusteDoDono(dados, quebrada);
     expect(() => q.mudar(LIBRA, undefined, 'def', 'mais')).not.toThrow();
@@ -125,7 +127,9 @@ describe('o ajuste chega à rodada e ao replay', () => {
 
   it('o replay guarda o ajuste (as regras com `corpos` vão nele) e reproduz; é outro jogo que sem ajuste', () => {
     const aj = { [LIBRA]: { def: { valor: 1.9 }, sta: { valor: 0.4 } } };
-    const { hashes: _h, ...ponto } = JSON.parse(readFileSync(fileURLToPath(new URL('../replays/arcade-pegasus-libra.json', import.meta.url)), 'utf8')) as Replay;
+    const { hashes: _h, ...ponto } = JSON.parse(
+      readFileSync(fileURLToPath(new URL('../replays/arcade-pegasus-libra.json', import.meta.url)), 'utf8')
+    ) as Replay;
     const arcade = arcadeDaRodada(dados, base, ponto.beys, [], aj);
     ponto.ticks = 3000;
     const gravado = JSON.parse(JSON.stringify({ ...ponto, arcade })) as Omit<Replay, 'hashes'>;

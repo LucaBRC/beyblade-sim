@@ -53,5 +53,6 @@ export function lerOpcoes(argv: readonly string[]): Opcoes {
   const extra = { ar, aurea: rapido || argv.includes('--aurea'), avaliacoes: inteiro('--avaliacoes', 6) };
   return rapido
     ? { workers, rapido, saida, voltas: 2, iteracoes: 2, tetoSegundos: 30, chaves: ['fisica.arFormato'], ...extra }
-    : { workers, rapido, saida, voltas: inteiro('--voltas', 2), iteracoes: inteiro('--iteracoes', 6), tetoSegundos: TETO_SOLO, chaves: null, ...extra }; // claude---(calibrar-pontas)
+    // claude---(calibrar-pontas)
+    : { workers, rapido, saida, voltas: inteiro('--voltas', 2), iteracoes: inteiro('--iteracoes', 6), tetoSegundos: TETO_SOLO, chaves: null, ...extra };
 }

@@ -2,7 +2,8 @@
 // Roda os 45 pares × sementes de uma variante (variantes.ts), em fatias (para rodar várias em paralelo), e grava uma
 // linha JSON por duelo. Com DIAG_PHI=<graus>, registra antes o gancho que limita a normal bey × bey (gancho-normal.ts):
 // por isso os imports de src/ são dinâmicos (depois do register).
-// uso: [DIAG_PHI=10] node src/tools/diag/diagnostico-batalhas/medir.ts <variante> <fatia> <fatias> <saida.jsonl> [--teto 90] [--sementes 1,2,3] [--beys a,b,...]
+// uso: [DIAG_PHI=10] node src/tools/diag/diagnostico-batalhas/medir.ts <variante> <fatia> <fatias> <saida.jsonl> [--teto 90] [--sementes 1,2,3] [--beys
+// a,b,...]
 import { appendFileSync, writeFileSync } from 'node:fs';
 import { register } from 'node:module';
 

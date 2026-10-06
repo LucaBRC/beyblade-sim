@@ -80,7 +80,10 @@ describe('solo curto no centro dos estádios do dump', () => {
     it(`${id}: fica dentro e para por perda de giro em poucos segundos`, () => {
       const banc = criarBancada(dados, id);
       let rMax = 0;
-      const s = rodarSolo(banc, 'storm-pegasus-105rf', 1, { tetoSegundos: 20, perturbar: false, params, aoPasso: (m) => { rMax = Math.max(rMax, Math.hypot(m.corpos[0]!.p.x, m.corpos[0]!.p.z)); } });
+      const s = rodarSolo(
+        banc, 'storm-pegasus-105rf', 1,
+        { tetoSegundos: 20, perturbar: false, params, aoPasso: (m) => { rMax = Math.max(rMax, Math.hypot(m.corpos[0]!.p.x, m.corpos[0]!.p.z)); } }
+      );
       expect(s.fatos.some((f) => f.tipo === 'saiu')).toBe(false);
       expect(s.fim).toMatchObject({ tipo: 'parou', corpo: 0, motivo: 'sem-giro' });
       expect(s.ticks * s.mundo.dt).toBeLessThan(10);
@@ -92,7 +95,10 @@ describe('solo curto no centro dos estádios do dump', () => {
 // A grade do bb10 cobre o raio de fora com 40 mm de folga; a do dump-bb4 só com 3,6 mm nos eixos (grade de ±300 mm, raio de fora 303,6 mm).
 // Um bey lançado para fora a 5 m/s (a partir de r = 120 mm) sai com o fato `saiu`, sem NaN, mesmo onde o chão acaba (FORA_DA_GRADE).
 describe('saída pelo vão ou por cima da parede nos estádios do dump', () => {
-  const CASOS: [string, number, number | null][] = [['dump-bb2', 34, null], ['dump-bb3', 34, null], ['dump-bb4', 0, 0], ['dump-bb4', 45, null], ['dump-bb4-sem-bolsos', 0, null], ['dump-bb5', 30, null], ['dump-bb6', 0, null]];
+  const CASOS: [string, number, number | null][] = [
+    ['dump-bb2', 34, null], ['dump-bb3', 34, null], ['dump-bb4', 0, 0], ['dump-bb4', 45, null], ['dump-bb4-sem-bolsos', 0, null], ['dump-bb5', 30, null],
+    ['dump-bb6', 0, null]
+  ];
   for (const [id, graus, saida] of CASOS) {
     it(`${id} a ${graus}°: sai (${saida === null ? 'por cima da parede ou do lábio' : `pela saída ${saida}`}) em menos de 1 s, com tudo finito`, () => {
       const a = (graus * Math.PI) / 180, banc = criarBancada(dados, id);

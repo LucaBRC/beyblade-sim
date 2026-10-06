@@ -10,7 +10,8 @@ export default bey({
   fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Beat_Lynx_TH170WD', 'Type=Balance (infobox: 4D System, Metal Fury)'),
   pecas: { face: 'lynx', clearWheel: 'lynx', metalWheel: 'beat', track: 'th170', tip: 'wd' },
   // claude---(integra-assets) peças assentadas pela montagem do STL (cubo da roda fechado)
-  clearWheelSobARoda: mm(-1.704, fonte('stl', 'montagem do STL do dono (acervo/modelagem/beat-lynx-th170wd), fundo da roda menos fundo da peça na pose de fábrica',
+  clearWheelSobARoda: mm(-1.704, fonte('stl',
+    'montagem do STL do dono (acervo/modelagem/beat-lynx-th170wd), fundo da roda menos fundo da peça na pose de fábrica',
     'o cubo da roda é fechado: o assento por varredura erraria; a posição vem da montagem')),
   faceSobARoda: mm(2.317, fonte('stl', 'montagem do STL do dono (acervo/modelagem/beat-lynx-th170wd), fundo da roda menos fundo da peça na pose de fábrica',
     'o cubo da roda é fechado: o assento por varredura erraria; a posição vem da montagem')),

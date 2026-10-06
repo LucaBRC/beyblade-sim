@@ -18,9 +18,11 @@ import type { RegrasArcade } from './arcade.ts';
 import { fatorMassa } from './arcade-handicap.ts'; // claude---(balanceamento-diag)
 import { elastico, equilibrar, novoInstantaneo, type InstantaneoEquilibrio } from './arcade-equilibrio.ts'; // claude---(balanceamento-v3)
 import { fatorImpacto } from './arcade-triangulo.ts'; // claude---(triangulo-tipos)
-import { esfriar, fatorPressao, lentidao, novoEstadoPressao, numerosPressao, registrarChoque, type EstadoPressao } from './arcade-pressao.ts'; // claude---(triangulo-tipos-2)
+// claude---(triangulo-tipos-2)
+import { esfriar, fatorPressao, lentidao, novoEstadoPressao, numerosPressao, registrarChoque, type EstadoPressao } from './arcade-pressao.ts';
 import { coiceStatus, marchar, modeloStatus, razaoDano } from './arcade-status.ts'; // claude---(arcade-status)
-import { aplicarCoice, fatoresDe, novoEstadoGolpes, numerosGolpes, parcelaAgressor, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)
+// claude---(controles-manuais)
+import { aplicarCoice, fatoresDe, novoEstadoGolpes, numerosGolpes, parcelaAgressor, type EstadoGolpes } from './arcade-golpes.ts';
 /** o gancho do giro (ponta e batida por corpo) mora em arcade-contatos.ts; daqui o mundo importa as regras do passo num lugar só */
 export { ganchosDeGiro } from './arcade-contatos.ts';
 export { imaDoCentro } from './arcade-ima.ts'; // claude---(ima-centro)
@@ -46,12 +48,20 @@ export interface EstadoArcade {
   readonly pressao: EstadoPressao;
 }
 
-export const novoEstadoArcade = (n: number): EstadoArcade => ({ primeiroChoque: -1, lancamento: new Array<number>(n).fill(0), sequencia: new Array<number>(n).fill(0), golpes: novoEstadoGolpes(n), choqueFeito: [], instantaneo: novoInstantaneo(n), pressao: novoEstadoPressao(n) }); // claude---(controles-manuais) claude---(teto-primeiro-choque)
+// claude---(controles-manuais) claude---(teto-primeiro-choque)
+export const novoEstadoArcade = (n: number): EstadoArcade => (
+  {
+    primeiroChoque: -1, lancamento: new Array<number>(n).fill(0), sequencia: new Array<number>(n).fill(0), golpes: novoEstadoGolpes(n), choqueFeito: [],
+    instantaneo: novoInstantaneo(n), pressao: novoEstadoPressao(n)
+  }
+);
 
 /** O estado que entra no hash: só com o dano ligado (sem ele, o estado não muda nada e os hashes ficam os de antes). */
 export const numerosEstadoArcade = (r: RegrasArcade, e: EstadoArcade): number[] => {
-  const dano = r.danoEscala === null ? [] : [e.primeiroChoque, ...e.lancamento, ...e.sequencia, ...numerosGolpes(e.golpes)]; // claude---(controles-manuais) vazio sem golpe
-  const comChoque = r.soPrimeiroChoque && e.choqueFeito.length ? [...dano, -7, ...e.choqueFeito] : dano; // claude---(teto-primeiro-choque) marcado com −7 (a ordem é a de entrada, determinística)
+  // claude---(controles-manuais) vazio sem golpe
+  const dano = r.danoEscala === null ? [] : [e.primeiroChoque, ...e.lancamento, ...e.sequencia, ...numerosGolpes(e.golpes)];
+  // claude---(teto-primeiro-choque) marcado com −7 (a ordem é a de entrada, determinística)
+  const comChoque = r.soPrimeiroChoque && e.choqueFeito.length ? [...dano, -7, ...e.choqueFeito] : dano;
   return [...comChoque, ...numerosPressao(r, e.pressao)]; // claude---(triangulo-tipos-2) vazio sem pressão
 };
 
@@ -90,7 +100,8 @@ export function aplicarDano(
   corpos: readonly Corpo[], r: RegrasArcade, e: EstadoArcade, pares: readonly ParComImpulso[], impulsos: readonly number[], tick: number, dt: number,
 ): void {
   equilibrar(corpos, r, e.instantaneo, pares, impulsos); elastico(corpos, r, dt); // claude---(balanceamento-v3) sem a regra, nada
-  if (r.danoEscala === null) { if (modeloStatus(r) > 0) recuarSemDano(corpos, r, e.golpes, pares, impulsos); return; } // claude---(arcade-status) o recuo dos status vale sem o dano extra
+  // claude---(arcade-status) o recuo dos status vale sem o dano extra
+  if (r.danoEscala === null) { if (modeloStatus(r) > 0) recuarSemDano(corpos, r, e.golpes, pares, impulsos); return; }
   corpos.forEach((c, i) => { if (c.ativo && e.lancamento[i] === 0) e.lancamento[i] = Math.abs(giro(c)); });
   const tocou = new Array<boolean>(corpos.length).fill(false);
   esfriar(r, e.pressao, dt); // claude---(triangulo-tipos-2)
@@ -102,24 +113,44 @@ export function aplicarDano(
     tocou[p.i] = tocou[p.j] = true;
     if (e.primeiroChoque < 0) e.primeiroChoque = tick;
     const gi = fatoresDe(g, p.i, tick), gj = fatoresDe(g, p.j, tick); // claude---(controles-manuais)
-    const st = modeloStatus(r) > 0, atkI = (r.corpos?.[p.i]?.atk ?? 1) * gi.ataque, atkJ = (r.corpos?.[p.j]?.atk ?? 1) * gj.ataque, defI = (r.corpos?.[p.i]?.def ?? 1) * gi.defesa, defJ = (r.corpos?.[p.j]?.def ?? 1) * gj.defesa; // claude---(arcade-status)
-    for (const [i, f, rec] of [[p.i, gi, st ? coiceStatus(r, atkJ, defI) : 1], [p.j, gj, st ? coiceStatus(r, atkI, defJ) : 1]] as const) if (!coiceFeito.has(i)) { coiceFeito.add(i); aplicarCoice(g, corpos[i] as Corpo, i, st ? f.coice * rec : f.coice); } // claude---(arcade-status) o recuo do status por cima do coice do golpe
+    // claude---(arcade-status)
+    const st = modeloStatus(r) > 0, atkI = (r.corpos?.[p.i]?.atk ?? 1) * gi.ataque, atkJ = (r.corpos?.[p.j]?.atk ?? 1) * gj.ataque,
+    defI = (r.corpos?.[p.i]?.def ?? 1) * gi.defesa, defJ = (r.corpos?.[p.j]?.def ?? 1) * gj.defesa;
+    // claude---(arcade-status) o recuo do status por cima do coice do golpe
+    for (
+      const [i, f, rec] of [[p.i, gi, st ? coiceStatus(r, atkJ, defI) : 1], [p.j, gj, st ? coiceStatus(r, atkI, defJ) : 1]] as const
+    ) if (!coiceFeito.has(i)) { coiceFeito.add(i); aplicarCoice(g, corpos[i] as Corpo, i, st ? f.coice * rec : f.coice); }
     const rampa = fatorRampa(r.danoRampa, (tick - e.primeiroChoque) * dt);
     if (rampa === 0) continue;
     const base = r.danoEscala * jn * rampa;
     const ai = r.corpos?.[p.i], aj = r.corpos?.[p.j];
     // claude---(controles-manuais) os multiplicadores do golpe entram no ATK e na DEF (1 sem golpe: a mesma conta de antes)
-    const emJ = st ? base * razaoDano(r, atkI, defJ) : (base * (ai?.atk ?? 1) * gi.ataque) / ((aj?.def ?? 1) * gj.defesa), emI = st ? base * razaoDano(r, atkJ, defI) : (base * (aj?.atk ?? 1) * gj.ataque) / ((ai?.def ?? 1) * gi.defesa); // claude---(arcade-status) st: a razão do modelo; sem ele, a conta de sempre
-    tirar(corpos[p.j] as Corpo, p.j, emJ * fatorMassa(r, corpos[p.j] as Corpo, corpos[p.i] as Corpo) * fatorImpacto(r, g, corpos, p.i, p.j) * fatorPressao(r, e.pressao, p.j), r, e); // claude---(triangulo-tipos) fatorImpacto (1 desligado) // claude---(balanceamento-diag) o handicap de massa (1 desligado)
-    tirar(corpos[p.i] as Corpo, p.i, emI * fatorMassa(r, corpos[p.i] as Corpo, corpos[p.j] as Corpo) * fatorImpacto(r, g, corpos, p.j, p.i) * fatorPressao(r, e.pressao, p.i), r, e); // claude---(triangulo-tipos) claude---(triangulo-tipos-2) fatorPressao
-    const lento = lentidao(r, g, corpos, p.i, p.j), desg = r.triangulo?.desgaste ?? 0; // claude---(triangulo-tipos-2) o contato lento/raso tira giro de cada lado pela DEF própria
+    // claude---(arcade-status) st: a razão do modelo; sem ele, a conta de sempre
+    const emJ = st ? base * razaoDano(r, atkI, defJ) : (base * (ai?.atk ?? 1) * gi.ataque) / ((aj?.def ?? 1) * gj.defesa),
+    emI = st ? base * razaoDano(r, atkJ, defI) : (base * (aj?.atk ?? 1) * gj.ataque) / ((ai?.def ?? 1) * gi.defesa);
+    // claude---(triangulo-tipos) fatorImpacto (1 desligado) // claude---(balanceamento-diag) o handicap de massa (1 desligado)
+    tirar(
+      corpos[p.j] as Corpo, p.j,
+      emJ * fatorMassa(r, corpos[p.j] as Corpo, corpos[p.i] as Corpo) * fatorImpacto(r, g, corpos, p.i, p.j) * fatorPressao(r, e.pressao, p.j), r, e
+    );
+    // claude---(triangulo-tipos) claude---(triangulo-tipos-2) fatorPressao
+    tirar(
+      corpos[p.i] as Corpo, p.i,
+      emI * fatorMassa(r, corpos[p.i] as Corpo, corpos[p.j] as Corpo) * fatorImpacto(r, g, corpos, p.j, p.i) * fatorPressao(r, e.pressao, p.i), r, e
+    );
+    // claude---(triangulo-tipos-2) o contato lento/raso tira giro de cada lado pela DEF própria
+    const lento = lentidao(r, g, corpos, p.i, p.j), desg = r.triangulo?.desgaste ?? 0;
     if (lento > 0) for (const k of [p.i, p.j]) tirar(corpos[k] as Corpo, k, base * desg * (r.corpos?.[k]?.def ?? 1) * lento, r, e);
     registrarChoque(r, e.pressao, p.i, tick); registrarChoque(r, e.pressao, p.j, tick);
     // a devolução: o que o corpo absorveu (antes da defesa do golpe) volta ao agressor, na proporção em que ele vinha para cima
     // claude---(arcade-status) com o modelo, o absorvido é a ρ recalculada com a DEF sem o golpe (no modelo 2, ρ = 2·ATK/(ATK+DEF) não é
     // linear na DEF: multiplicar por gj.defesa não desfaz a defesa do golpe); sem o modelo, a conta de sempre
-    if (gj.devolve > 0) tirar(corpos[p.i] as Corpo, p.i, (st ? base * razaoDano(r, atkI, aj?.def ?? 1) : emJ * gj.defesa) * gj.devolve * parcelaAgressor(g, corpos, p.i, p.j), r, e);
-    if (gi.devolve > 0) tirar(corpos[p.j] as Corpo, p.j, (st ? base * razaoDano(r, atkJ, ai?.def ?? 1) : emI * gi.defesa) * gi.devolve * parcelaAgressor(g, corpos, p.j, p.i), r, e);
+    if (gj.devolve > 0) tirar(
+      corpos[p.i] as Corpo, p.i, (st ? base * razaoDano(r, atkI, aj?.def ?? 1) : emJ * gj.defesa) * gj.devolve * parcelaAgressor(g, corpos, p.i, p.j), r, e
+    );
+    if (gi.devolve > 0) tirar(
+      corpos[p.j] as Corpo, p.j, (st ? base * razaoDano(r, atkJ, ai?.def ?? 1) : emI * gi.defesa) * gi.devolve * parcelaAgressor(g, corpos, p.j, p.i), r, e
+    );
   }
   for (let i = 0; i < corpos.length; i++) {
     if (!tocou[i]) e.sequencia[i] = 0;
@@ -138,7 +169,9 @@ function recuarSemDano(corpos: readonly Corpo[], r: RegrasArcade, g: EstadoGolpe
     for (let k = p.inicio; k < p.fim; k++) jn += impulsos[k] as number;
     if (jn <= 0) continue;
     const a = r.corpos?.[p.i], b = r.corpos?.[p.j];
-    for (const [i, rec] of [[p.i, coiceStatus(r, b?.atk ?? 1, a?.def ?? 1)], [p.j, coiceStatus(r, a?.atk ?? 1, b?.def ?? 1)]] as const) if (!feito.has(i)) { feito.add(i); aplicarCoice(g, corpos[i] as Corpo, i, rec); }
+    for (
+      const [i, rec] of [[p.i, coiceStatus(r, b?.atk ?? 1, a?.def ?? 1)], [p.j, coiceStatus(r, a?.atk ?? 1, b?.def ?? 1)]] as const
+    ) if (!feito.has(i)) { feito.add(i); aplicarCoice(g, corpos[i] as Corpo, i, rec); }
   }
 }
 

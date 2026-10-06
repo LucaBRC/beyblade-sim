@@ -80,7 +80,10 @@ export const TRANSMISSAO: Direcao = {
   pouso(p, l) { // o pó do piso abre num anel baixo
     for (let i = 0, k = p.contar(14); i < k; i++) {
       const a = (i / k) * 2 * Math.PI;
-      p.nuvens({ x: l.x + Math.cos(a) * 0.012, y: l.y + 0.002, z: l.z + Math.sin(a) * 0.012 }, { nx: Math.cos(a), ny: 0.2, nz: Math.sin(a) }, 1, 0.006, 0.12, 0.6, PO_PLASTICO, 0.22);
+      p.nuvens(
+        { x: l.x + Math.cos(a) * 0.012, y: l.y + 0.002, z: l.z + Math.sin(a) * 0.012 }, { nx: Math.cos(a), ny: 0.2, nz: Math.sin(a) }, 1, 0.006, 0.12, 0.6,
+        PO_PLASTICO, 0.22
+      );
     }
     return 0.0004;
   },

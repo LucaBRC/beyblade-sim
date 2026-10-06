@@ -21,7 +21,8 @@ export interface Gravacao {
 
 /** Chamado na criação da rodada, com tudo já resolvido (o `arcade` depois dos atributos e do ajuste do dono). */
 export function criarGravacao(
-  ctx: Contexto, ids: readonly [string, string], modos: readonly [string?, string?], arcade: ArcadeDaBatalha, specs: readonly [BeySpec, BeySpec], mundo: Mundo, semente: number,
+  ctx: Contexto, ids: readonly [string, string], modos: readonly [string?, string?], arcade: ArcadeDaBatalha, specs: readonly [BeySpec, BeySpec], mundo: Mundo,
+  semente: number,
 ): Gravacao {
   const tuning = { ...ctx.dados.tuning }; // cópia: o painel F troca o objeto, mas ninguém pode mexer no que a rodada usou
   const estadio = ctx.estadio ?? 'bb10';
@@ -29,7 +30,9 @@ export function criarGravacao(
     entrada: {
       versao: VERSAO_REPLAY_TELA, beys: [...ids], modos: [modos[0] ?? null, modos[1] ?? null], estadio, semente,
       specs: [...specs], arcade, tuning, contato: { ...mundo.contato }, dt: mundo.dt,
-      ...(ctx.lab ? { lab: ctx.lab } : {}), ...(ctx.mesa && !ctx.lab ? { mesa: ctx.mesa } : {}), ...(ctx.arena.cristaSegura && !ctx.lab ? { cristaSegura: true as const } : {}), // claude---(hash-mesa-fila)
+      // claude---(hash-mesa-fila)
+      ...(ctx.lab ? { lab: ctx.lab } : {}), ...(ctx.mesa && !ctx.lab ? { mesa: ctx.mesa } : {}),
+      ...(ctx.arena.cristaSegura && !ctx.lab ? { cristaSegura: true as const } : {}),
       ...(ctx.lab ? {} : soleiraDoReplay(estadio, { ...ctx.dados, tuning })),
     },
     hashes: [],

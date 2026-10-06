@@ -83,7 +83,9 @@ describe('contato da roda com a parede analítica', () => {
   it('topo: o contorno acima da parede passa; o de baixo bate na face', () => {
     const baixa = parede(90 * grau, [{ altura: 0.01, setor: null }]);
     expect(contatosParede(corpo(RW - R + 0.002), baixa, CONTATO_PADRAO, 0.0005)).toEqual([]);
-    const comTrack = specTeste({ contorno: contornoDeCilindros([{ raio: 0.012, y0: 0.004, y1: 0.006, material: 'plastico' }, { raio: R, y0: 0.015, y1: 0.023, material: 'metal' }]) });
+    const comTrack = specTeste(
+      { contorno: contornoDeCilindros([{ raio: 0.012, y0: 0.004, y1: 0.006, material: 'plastico' }, { raio: R, y0: 0.015, y1: 0.023, material: 'metal' }]) }
+    );
     const k = contatosParede(corpo(RW - 0.012 + 0.001, 0, comTrack), baixa, CONTATO_PADRAO, 0.0005);
     expect(fundo(k).profundidade).toBeCloseTo(0.001, 12);
     expect(fundo(k).material).toBe('plastico');
@@ -106,7 +108,9 @@ describe('contato da roda com a parede analítica', () => {
         const e2 = { x: u.y * e1.z - u.z * e1.y, y: u.z * e1.x - u.x * e1.z, z: u.x * e1.y - u.y * e1.x };
         for (let i = 0; i < 4096; i++) {
           const t = (2 * Math.PI * i) / 4096, co = Math.cos(t), se = Math.sin(t);
-          bruto = Math.max(bruto, penetracaoParede(w, cc.x + R * (co * e1.x + se * e2.x), cc.y + R * (co * e1.y + se * e2.y), cc.z + R * (co * e1.z + se * e2.z), o).g);
+          bruto = Math.max(
+            bruto, penetracaoParede(w, cc.x + R * (co * e1.x + se * e2.x), cc.y + R * (co * e1.y + se * e2.y), cc.z + R * (co * e1.z + se * e2.z), o).g
+          );
         }
       }
       expect(Math.abs(f.profundidade - bruto)).toBeLessThan(1e-8);

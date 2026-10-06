@@ -49,14 +49,21 @@ if (process.argv[1]?.replace(/\\/g, '/').endsWith('/diag/saida/saida.ts')) {
     const id = args[1]!;
     for (const s of args[2]!.split(',').map(Number)) {
       console.log(`\n== ${id} semente ${s} ==`);
-      const r = rastrear({ chao: banc.chao, arena: banc.arena, materiais: banc.materiais, specs: [banc.spec(id)], comandos: comandosSolo(banc, id, s), semente: s, tetoSegundos: teto });
+      const r = rastrear(
+        {
+          chao: banc.chao, arena: banc.arena, materiais: banc.materiais, specs: [banc.spec(id)], comandos: comandosSolo(banc, id, s), semente: s,
+          tetoSegundos: teto
+        }
+      );
       imprimir(r, [0]);
     }
   } else if (modo === 'duelo') {
     const specs = [banc.spec(args[1]!), banc.spec(args[2]!)] as const;
     const s = Number(args[3]);
     console.log(`\n== duelo ${args[1]} × ${args[2]} semente ${s} ==`);
-    const r = rastrear({ chao: banc.chao, arena: banc.arena, materiais: banc.materiais, specs, comandos: comandosDeLancamento(banc, specs, s), semente: s, tetoSegundos: teto });
+    const r = rastrear(
+      { chao: banc.chao, arena: banc.arena, materiais: banc.materiais, specs, comandos: comandosDeLancamento(banc, specs, s), semente: s, tetoSegundos: teto }
+    );
     imprimir(r, [0, 1]);
   } else {
     console.error('uso: node src/tools/diag/saida/saida.ts solo <bey> <sementes> | duelo <a> <b> <semente>');

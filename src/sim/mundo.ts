@@ -38,7 +38,10 @@ import type { FatosContato } from './fatos-contato.ts';
 import { extraObservado, type ObservadorGiro } from './observador-giro.ts'; // claude---(diag-fins)
 import { SEM_GANCHOS, type Ganchos } from './ganchos.ts'; // claude---(a2-ganchos) as regras de jogo entram por aqui (src/regras/)
 import { comandosDoTick, entrarNaFila } from './fila-comandos.ts'; // claude---(hash-mesa-fila)
-export const DT = 1 / 2000;
+import { DT } from './passo-fixo.ts'; // claude---(a1-colunas)
+export { DT };
+import { inclinacao } from './mundo-leitura.ts'; // claude---(a1-colunas)
+export { hashMundo, inclinacao, fundoDaPonta } from './mundo-leitura.ts';
 export const GRAVIDADE = 9.81;
 /** abaixo disso (rad/s) o bey é dado como parado */
 export const GIRO_MINIMO = 5;
@@ -83,9 +86,14 @@ export interface OpcoesMundo {
   readonly contato?: Partial<ConfigContato>;
   readonly fatosContato?: FatosContato; // claude---(fatos-contato) só saída: não muda o estado nem o hash; desligado por padrão
   readonly dt?: number; // claude---(passo-configuravel) s; padrão DT (2 kHz)
-  /** claude---(a2-ganchos) quem monta a partida registra as regras de jogo: recebe o mundo já criado e devolve os ganchos (src/regras/mundo.ts); padrão: sem regras */
+  /**
+   * claude---(a2-ganchos) quem monta a partida registra as regras de jogo: recebe o mundo já criado e devolve os ganchos (src/regras/mundo.ts); padrão: sem
+   * regras
+   */
   readonly ganchos?: (m: Mundo) => Ganchos;
-  readonly arcade?: never; // claude---(a2-ganchos) trava de tipo: as regras arcade entram por criarMundoDeJogo (src/regras/mundo.ts); sem ela, um `arcade` num spread seria ignorado em silêncio
+  // claude---(a2-ganchos) trava de tipo: as regras arcade entram por criarMundoDeJogo (src/regras/mundo.ts); sem ela, um `arcade` num spread seria ignorado em
+  // silêncio
+  readonly arcade?: never;
   readonly posRodada?: PosRodada; // claude---(pos-rodada) padrão: sem (só a batalha liga, mesa.ts)
 }
 
@@ -94,7 +102,8 @@ export function criarMundo(opcoes: OpcoesMundo): Mundo {
   const dt = opcoes.dt ?? DT; if (!(dt > 0 && dt <= 1 / 500)) throw new Error(`dt ${dt}: tem de estar em (0, 1/500] s`); // claude---(passo-configuravel)
   const m: Mundo = {
     tick: 0, dt, corpos: opcoes.beys.map(criarCorpo), fila: [], prng: criarPrng(opcoes.semente),
-    chao: opcoes.posRodada ? chaoComMesa(opcoes.chao, opcoes.posRodada.mesa) : opcoes.chao, posRodada: opcoes.posRodada ?? null, fora: new Map(), // claude---(pos-rodada)
+    // claude---(pos-rodada)
+    chao: opcoes.posRodada ? chaoComMesa(opcoes.chao, opcoes.posRodada.mesa) : opcoes.chao, posRodada: opcoes.posRodada ?? null, fora: new Map(),
     materiais: opcoes.materiais ?? tabelaUniforme({ atrito: 0, restituicao: 0 }), arena: opcoes.arena ?? null,
     emContato: new Set(), contato: configContato(opcoes.contato), ganchos: SEM_GANCHOS, // claude---(a2-ganchos)
     cacheContatos: new Map(), ultimoPasso: null, diagnostico: novoDiagnostico(), // claude---(manifold)
@@ -109,7 +118,8 @@ export function enfileirar(m: Mundo, c: Comando): void {
   if (!m.corpos[c.corpo]) throw new Error(`comando para o corpo ${c.corpo}, que não existe`);
   if (c.tipo === 'impulso') validarImpulso(c); // claude---(fatos-contato)
   if (m.ganchos.validarComando) m.ganchos.validarComando(c); // claude---(a2-ganchos)
-  else if (c.tipo === 'golpe') throw new Error('golpe fora do modo Arcade (as regras não têm dano)'); // claude---(controles-manuais) sem regras registradas, o golpe não tem onde valer
+  // claude---(controles-manuais) sem regras registradas, o golpe não tem onde valer
+  else if (c.tipo === 'golpe') throw new Error('golpe fora do modo Arcade (as regras não têm dano)');
   entrarNaFila(m.fila, c); // claude---(hash-mesa-fila)
 }
 
@@ -120,7 +130,8 @@ export const INCLINACAO_TOMBO = (60 * Math.PI) / 180;
 /** Avança um tick e devolve os fatos dele. */
 export function passo(m: Mundo): Fato[] {
   const fatos: Fato[] = [];
-  for (const cmd of comandosDoTick(m.fila, m.tick)) aplicarComando(m, cmd, fatos); // claude---(controles-manuais) comandos-passo.ts (impulso, golpe, lancar) claude---(hash-mesa-fila) índice por tick
+  // claude---(controles-manuais) comandos-passo.ts (impulso, golpe, lancar) claude---(hash-mesa-fila) índice por tick
+  for (const cmd of comandosDoTick(m.fila, m.tick)) aplicarComando(m, cmd, fatos);
   const ativos = m.corpos.filter((c) => c.ativo);
   for (const c of ativos) c.v = v(c.v.x, c.v.y - GRAVIDADE * m.dt, c.v.z);
   m.ganchos.antesDoSolver?.(); // claude---(a2-ganchos) forças de jogo, crista, janelas dos golpes e retratos do v e do L (src/regras/); sem regras, nada
@@ -135,7 +146,9 @@ export function passo(m: Mundo): Fato[] {
   const livres = gs?.livres ? ([] as number[]) : undefined;
   const extra = extraObservado(m.observador, m.corpos, { ...(livres ? { livres } : {}), ...(gs?.depois ? { depois: gs.depois } : {}) }); // claude---(diag-fins)
   let impulsos: number[], aquecimento: readonly (Aquecimento | null)[] = [];
-  if (m.contato.manifold || m.contato.warmStart) ({ impulsos, cache: m.cacheContatos, aquecimento } = resolverManifold(contatos, coleta.grupos, m.cacheContatos, m.contato, m.dt, m.diagnostico, extra));
+  if (m.contato.manifold || m.contato.warmStart) (
+    { impulsos, cache: m.cacheContatos, aquecimento } = resolverManifold(contatos, coleta.grupos, m.cacheContatos, m.contato, m.dt, m.diagnostico, extra)
+  );
   else impulsos = resolverContatos(contatos, m.dt, extra);
   m.ultimoPasso = { coleta, impulsos, aquecimento }; m.observador?.etapa('contatos', m); // claude---(diag-fins)
   const agora = new Set<number>();
@@ -149,14 +162,20 @@ export function passo(m: Mundo): Fato[] {
     }
     if (jn <= 0) continue;
     agora.add(p.chave);
-    if (!m.emContato.has(p.chave)) fatos.push({ tick: m.tick, tipo: 'choque', a: p.i, b: p.j, impulso: jn, ...(livres ? { impulsoLivre: livre } : {}), materiais: p.materiais[dominante - p.inicio]! });
+    if (!m.emContato.has(p.chave)) fatos.push(
+      { tick: m.tick, tipo: 'choque', a: p.i, b: p.j, impulso: jn, ...(livres ? { impulsoLivre: livre } : {}), materiais: p.materiais[dominante - p.inicio]! }
+    );
   }
   const antes = m.emContato; m.emContato = agora; // claude---(a2-ganchos)
-  m.ganchos.depoisDoSolver?.({ antes, agora, pares: coleta.pares, impulsos }); m.observador?.etapa('dano', m); // claude---(a2-ganchos) fecha o 1º choque e aplica o dano (arcade); claude---(diag-fins)
+  // claude---(a2-ganchos) fecha o 1º choque e aplica o dano (arcade); claude---(diag-fins)
+  m.ganchos.depoisDoSolver?.({ antes, agora, pares: coleta.pares, impulsos }); m.observador?.etapa('dano', m);
   // claude---(fatos-contato) o único ponto de extração: depois do solver, antes de integrar (um fato por ponto ativo)
   if (emitir) fatos.push(...fatosDeContato(m.tick, contatos, impulsos, coleta.rotulos, m.corpos, m.dt));
 
-  const cenaFim = { tick: m.tick, arena: m.arena, inclinacao, inclinacaoTombo: INCLINACAO_TOMBO, giroMinimo: GIRO_MINIMO, dt: m.dt, posRodada: m.posRodada, fora: m.fora }; // claude---(pos-rodada)
+  // claude---(pos-rodada)
+  const cenaFim = {
+    tick: m.tick, arena: m.arena, inclinacao, inclinacaoTombo: INCLINACAO_TOMBO, giroMinimo: GIRO_MINIMO, dt: m.dt, posRodada: m.posRodada, fora: m.fora
+  };
   m.corpos.forEach((c, i) => {
     if (!c.ativo) return;
     const ip = indicePonta.get(c);
@@ -172,28 +191,3 @@ export function passo(m: Mundo): Fato[] {
   m.tick++;
   return fatos;
 }
-
-/** Hash do estado inteiro: tick, PRNG e cada corpo. */
-export function hashMundo(m: Mundo): string {
-  const numeros: number[] = [m.tick, m.prng.estado];
-  for (const c of m.corpos) {
-    numeros.push(c.ativo ? 1 : 0, c.p.x, c.p.y, c.p.z, c.v.x, c.v.y, c.v.z, c.q.x, c.q.y, c.q.z, c.q.w, c.L.x, c.L.y, c.L.z);
-  }
-  // claude---(sim-beys) vazio no solo: os hashes do 1A não mudam
-  numeros.push(...[...m.emContato].sort((x, y) => x - y));
-  if (m.contato.warmStart) numeros.push(...numerosDoCache(m.cacheContatos)); // claude---(manifold) estado entre ticks
-  if (m.dt !== DT) numeros.push(m.dt); // claude---(passo-configuravel) os replays a 2 kHz não mudam
-  if (m.ganchos.numerosDoEstado) numeros.push(...m.ganchos.numerosDoEstado()); // claude---(a2-ganchos) as regras e o estado delas; vazio sem regras
-  numeros.push(...numerosPosRodada(m.posRodada, m.fora)); // claude---(pos-rodada) vazio sem a opção
-  if (m.ganchos.numerosDoCenario) numeros.push(...m.ganchos.numerosDoCenario()); // claude---(a2-ganchos) a crista (hash-mesa-fila); vazio sem a opção
-  return hashNumeros(numeros);
-}
-
-/** Ângulo do eixo com a vertical, rad. */
-export const inclinacao = (c: Corpo): number => {
-  const cosseno = Math.max(-1, Math.min(1, dot(eixo(c), UP)));
-  return acos(cosseno); // claude---(troca-trig)
-};
-
-/** Ponto mais baixo do fundo da ponta no mundo (para trilhas). */
-export const fundoDaPonta = (c: Corpo) => add(c.p, rotate(c.q, v(0, -c.spec.l, 0)));

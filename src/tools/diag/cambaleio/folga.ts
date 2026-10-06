@@ -21,7 +21,10 @@ import { percentil } from '../percentis.ts';
 const args = process.argv.slice(2);
 const opcao = (n: string): string | undefined => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
 const SEMENTES = Number(opcao('sementes') ?? 4), T = 8, GRAU = 180 / Math.PI;
-const BEYS = ['storm-pegasus-105rf', 'galaxy-pegasus-w105r2f', 'meteo-l-drago-lw105lf', 'l-drago-destroy-f-s', 'blitz-striker-100rsf', 'ray-unicorno-d125cs', 'earth-eagle-145wd'];
+const BEYS = [
+  'storm-pegasus-105rf', 'galaxy-pegasus-w105r2f', 'meteo-l-drago-lw105lf', 'l-drago-destroy-f-s', 'blitz-striker-100rsf', 'ray-unicorno-d125cs',
+  'earth-eagle-145wd'
+];
 const ALVO = 'flame-libra-t125es';
 
 const dados = await carregarDadosNode();
@@ -47,7 +50,11 @@ for (const id of BEYS) {
       }) as [BeySpec, BeySpec];
       const m = criarMundoDeJogo({ chao: ctx.chao, beys: specs, semente: s * 7919, materiais: ctx.materiais, arena: ctx.arena, arcade: regras ?? SEM_ARCADE });
       const prng = criarPrng(s * 7919);
-      specs.forEach((spec, lado) => enfileirar(m, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }));
+      specs.forEach(
+        (spec, lado) => enfileirar(
+          m, { tick: 0, tipo: 'lancar', corpo: lado, params: perturbar(lancamento(spec, lado as 0 | 1, 'normal', ctx.omegaLancador), prng) }
+        )
+      );
       for (let t = 0; t < T / DT; t++) {
         passo(m);
         const c = m.corpos[0]!;

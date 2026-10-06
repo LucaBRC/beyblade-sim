@@ -31,7 +31,9 @@ export function resumoDaBancada(dados: Dados, pecas: PecasDoCombo): ResumoOficin
   const aviso = combo.avisos.some((a) => !a.startsWith('alturaDaRoda estimada')); // a altura estimada é nota, não aviso (todo combo novo tem)
   return {
     massaG: combo.resumo.massa * 1000, alturaMm: combo.resumo.alturaTotal * 1000, barras, combo,
-    selo: aviso ? { tipo: 'aviso', texto: 'Encaixe ok (com aviso)', detalhe: combo.avisos.join('\n') } : { tipo: 'ok', texto: 'Encaixe ok', detalhe: 'monta como um bey de fábrica' },
+    selo: aviso ? {
+      tipo: 'aviso', texto: 'Encaixe ok (com aviso)', detalhe: combo.avisos.join('\n')
+    } : { tipo: 'ok', texto: 'Encaixe ok', detalhe: 'monta como um bey de fábrica' },
   };
 }
 

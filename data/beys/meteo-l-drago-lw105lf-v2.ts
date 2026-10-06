@@ -1,5 +1,7 @@
-// claude---(leva-v2-a) meteo-l-drago-lw105lf-v2: o mesmo bey da v1 pelo STL do dono (Meteor L Drago.stl (ikpoo), acervo/modelagem/meteo-l-drago-lw105lf-v2): entra como bey à parte, a v1 fica.
-// Os corpos do STL são cópias das malhas do dump (acervo/modelagem/meteo-l-drago-lw105lf-v2/identificacao.json): a física reaproveita as peças da v1; só o visual muda.
+// claude---(leva-v2-a) meteo-l-drago-lw105lf-v2: o mesmo bey da v1 pelo STL do dono (Meteor L Drago.stl (ikpoo), acervo/modelagem/meteo-l-drago-lw105lf-v2):
+// entra como bey à parte, a v1 fica.
+// Os corpos do STL são cópias das malhas do dump (acervo/modelagem/meteo-l-drago-lw105lf-v2/identificacao.json): a física reaproveita as peças da v1; só o
+// visual muda.
 // claude---(dados-slice)
 import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';
 

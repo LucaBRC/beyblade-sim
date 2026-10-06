@@ -46,7 +46,12 @@ export function criarSistemasQuarks(): ColecaoSistemasQuarks {
     material: new THREE.MeshBasicMaterial({ map: obterTextura('faisca'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
     behaviors: [
       new ApplyForce(new Vector3(0, -1, 0), new ConstantValue(9.8)),
-      new ColorOverLife(new Gradient([[new Vector3(1, 1, 0.95), 0], [new Vector3(1, 0.85, 0.25), 0.25], [new Vector3(1, 0.35, 0.04), 0.6], [new Vector3(0.6, 0.06, 0.01), 1]], [[1, 0], [1, 0.7], [0, 1]])),
+      new ColorOverLife(
+        new Gradient(
+          [[new Vector3(1, 1, 0.95), 0], [new Vector3(1, 0.85, 0.25), 0.25], [new Vector3(1, 0.35, 0.04), 0.6], [new Vector3(0.6, 0.06, 0.01), 1]],
+          [[1, 0], [1, 0.7], [0, 1]]
+        )
+      ),
       new SizeOverLife(new PiecewiseBezier([[new Bezier(1, 0.9, 0.4, 0.1), 0]])),
     ],
   });
@@ -68,9 +73,13 @@ export function criarSistemasQuarks(): ColecaoSistemasQuarks {
     duration: 1, looping: false, worldSpace: true, emissionOverTime: zero,
     renderMode: RenderMode.HorizontalBillBoard, startLife: new ConstantValue(0.18), startSpeed: zero,
     startSize: new ConstantValue(0.012), shape: new PointEmitter(),
-    material: new THREE.MeshBasicMaterial({ map: obterTextura('anel'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }),
+    material: new THREE.MeshBasicMaterial(
+      { map: obterTextura('anel'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }
+    ),
     behaviors: [
-      new ColorOverLife(new Gradient([[new Vector3(1, 0.9, 0.5), 0], [new Vector3(1, 0.5, 0.1), 0.6], [new Vector3(0.6, 0.1, 0.02), 1]], [[0.7, 0], [0.4, 0.6], [0, 1]])),
+      new ColorOverLife(
+        new Gradient([[new Vector3(1, 0.9, 0.5), 0], [new Vector3(1, 0.5, 0.1), 0.6], [new Vector3(0.6, 0.1, 0.02), 1]], [[0.7, 0], [0.4, 0.6], [0, 1]])
+      ),
       new SizeOverLife(new PiecewiseBezier([[new Bezier(0.3, 1.5, 2.8, 3.8), 0]])),
     ],
   });

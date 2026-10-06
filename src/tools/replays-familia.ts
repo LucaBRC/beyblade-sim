@@ -27,7 +27,8 @@ export const FAMILIAS: readonly { readonly nome: string; readonly bey: string; r
   { nome: 'familia-solo-afiada-s', bey: 'flame-sagittario-c145s', estilo: 'fraco', fator: 0.6 }, // afiada (S), 26 s
   { nome: 'familia-solo-plana-hf', bey: 'thermal-lacerta-wa130hf', estilo: 'fraco', fator: 0.5 }, // plana de plástico (HF), 16 s
   { nome: 'familia-solo-semiplana-rsf', bey: 'blitz-striker-100rsf', estilo: 'fraco', fator: 0.5 }, // borracha semi-plana (RSF), 14 s
-  { nome: 'familia-solo-solta-ewd', bey: 'evil-befall-uw145ewd', estilo: 'fraco', fator: 0.2 }, // EWD (bola larga; o espigão em rolamento não é modelado, claude---(tirar-ponta-solta)), 17 s
+  // EWD (bola larga; o espigão em rolamento não é modelado, claude---(tirar-ponta-solta)), 17 s
+  { nome: 'familia-solo-solta-ewd', bey: 'evil-befall-uw145ewd', estilo: 'fraco', fator: 0.2 },
 ];
 
 /** O lançamento da bancada (lado 0): com `fator`, o giro escalado e sem perturbação; sem, o estilo perturbado pela semente 1. */

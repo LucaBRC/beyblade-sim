@@ -84,9 +84,15 @@ export interface BeySpec {
    * vez de passar o tranco tangente ao corpo). Ausente: nada muda (frame-livre.ts devolve o atrito do par sem conta).
    */
   readonly escalaAtritoMetal?: number;
-  /** claude---(choque-especulativo) fisica.choqueSemQuiqueEspeculativo: no choque bey × bey, o ponto ainda separado não quica (só fecha a folga). Ausente: o de hoje */
+  /**
+   * claude---(choque-especulativo) fisica.choqueSemQuiqueEspeculativo: no choque bey × bey, o ponto ainda separado não quica (só fecha a folga). Ausente: o de
+   * hoje
+   */
   readonly semQuiqueEspeculativo?: true;
-  /** claude---(choque-geometrico) fisica.choqueFechamentoGeometrico: o ponto bey × bey separado leva impulso só pelo que a folga fecha de fato (fechamento-geo.ts) */
+  /**
+   * claude---(choque-geometrico) fisica.choqueFechamentoGeometrico: o ponto bey × bey separado leva impulso só pelo que a folga fecha de fato
+   * (fechamento-geo.ts)
+   */
   readonly fechamentoGeometrico?: true;
   /** claude---(correcao-chao) fisica.correcaoChaoMaxima (< 1): teto da correção de penetração da ponta e da roda × estádio, m/s */
   readonly correcaoChao?: number;

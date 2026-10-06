@@ -12,7 +12,9 @@ import { CHAVE_PRESET } from '../../src/tools/visao/preset-guardado.ts';
 
 const dados = await carregarDadosNode();
 const ids = [...dados.beys.keys()].sort();
-const memoria = () => { const mapa = new Map<string, string>(); return { mapa, getItem: (k: string) => mapa.get(k) ?? null, setItem: (k: string, v: string) => { mapa.set(k, v); } }; };
+const memoria = () => {
+  const mapa = new Map<string, string>(); return { mapa, getItem: (k: string) => mapa.get(k) ?? null, setItem: (k: string, v: string) => { mapa.set(k, v); } };
+};
 
 function montar(g = memoria()) {
   const noF1 = new Map<string, number>(), salvosF1: string[][] = [];

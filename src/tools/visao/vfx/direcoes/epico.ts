@@ -74,7 +74,14 @@ export const EPICO: Direcao = {
     if (l.classe === 'borracha') {
       p.nuvens(l, l, 3 + 3 * n, 0.006 + 0.002 * n, 0.08 + 0.04 * n, 0.45, viva(l.cor), 0.45);
       p.nuvens(l, l, 2 + 2 * n, 0.005 + 0.002 * n, 0.07 + 0.04 * n, 0.4, viva(l.outra), 0.4);
-      p.leque(l, l, 2 * n, { vel: 0.8, vida: 0.4, comp: 0.0018, larg: 0.0014, abertura: 1.1, subida: 0.35, cor: DETRITO, a: 1, forma: FORMA.disco, grav: 9.8, quica: 0.25, dureza: 1 }, p.materia);
+      p.leque(
+        l, l, 2 * n,
+        {
+          vel: 0.8, vida: 0.4, comp: 0.0018, larg: 0.0014, abertura: 1.1, subida: 0.35, cor: DETRITO, a: 1, forma: FORMA.disco, grav: 9.8, quica: 0.25,
+          dureza: 1
+        },
+        p.materia
+      );
       if (n >= 3) ondaNoPiso(p, l, n);
       return TREMOR[n]! * 0.7;
     }
@@ -87,8 +94,17 @@ export const EPICO: Direcao = {
     if (n === 4) {
       p.estrela(l, 0.02, 0.07, 0.18, viva(l.cor), 1, 1, 1, FORMA.estrela, CURVA.cel, p.frente);
       p.anel(piso(l), CIMA, 0.012, 0.08, 0.004, 0.2, OURO, 1, 1, CURVA.cel, p.materia);
-      p.leque(l, l, 10, { vel: 1.2, vida: 0.5, comp: 0.0022, larg: 0.0016, abertura: 1.2, subida: 0.45, cor: DETRITO, a: 1, forma: FORMA.disco, grav: 9.8, quica: 0.3, dureza: 1 }, p.materia);
-      p.leque(l, l, 8, { vel: 2, vida: 0.12, comp: 0.024, larg: 0.0014, abertura: 0.45, subida: 0.1, cor: TINTA, a: 0.9, dureza: 1, grav: 0, curva: CURVA.cel }, p.materia);
+      p.leque(
+        l, l, 10,
+        {
+          vel: 1.2, vida: 0.5, comp: 0.0022, larg: 0.0016, abertura: 1.2, subida: 0.45, cor: DETRITO, a: 1, forma: FORMA.disco, grav: 9.8, quica: 0.3, dureza: 1
+        },
+        p.materia
+      );
+      p.leque(
+        l, l, 8, { vel: 2, vida: 0.12, comp: 0.024, larg: 0.0014, abertura: 0.45, subida: 0.1, cor: TINTA, a: 0.9, dureza: 1, grav: 0, curva: CURVA.cel },
+        p.materia
+      );
     }
     return TREMOR[n]!;
   },
@@ -115,13 +131,27 @@ export const EPICO: Direcao = {
     p.nuvens(l, CIMA, Math.min(1.5, l.vel) * 8 * dt, 0.0035, 0.024, 0.45, PO, 0.14);
     if (l.vel < 0.8) return; // correndo: riscos de velocidade na cor do bey, para trás
     const q = p.contar(30 * Math.min(2, l.vel - 0.6) * dt);
-    if (q > 0) p.leque({ x: l.x, y: l.y + 0.004, z: l.z }, { nx: -l.vx, ny: 0.05, nz: -l.vz }, q, { vel: l.vel * 0.5, vida: 0.14, comp: 0.022, larg: 0.0014, abertura: 0.3, subida: 0.02, cor: viva(l.cor), a: 0.9, dureza: 1, grav: 0, arrasto: 2, curva: CURVA.cel }, p.materia);
+    if (q > 0) p.leque(
+      { x: l.x, y: l.y + 0.004, z: l.z }, { nx: -l.vx, ny: 0.05, nz: -l.vz }, q,
+      {
+        vel: l.vel * 0.5, vida: 0.14, comp: 0.022, larg: 0.0014, abertura: 0.3, subida: 0.02, cor: viva(l.cor), a: 0.9, dureza: 1, grav: 0, arrasto: 2,
+        curva: CURVA.cel
+      },
+      p.materia
+    );
   },
 
   voo(p, l, forca, dt) {
     if (forca < 0.03 || l.vel < 0.15) return;
     const k = forca * forca, q = p.contar(26 * k * dt * 60);
-    if (q > 0) p.leque(l, { nx: -l.vx, ny: 0.15, nz: -l.vz }, q, { vel: l.vel * 0.7, vida: 0.2 + 0.1 * forca, comp: 0.02 + 0.01 * forca, larg: 0.0015, abertura: 0.35, subida: 0.05, cor: viva(l.cor), a: 0.95 * k, dureza: 1, grav: 0, arrasto: 1.5, curva: CURVA.cel }, p.materia);
+    if (q > 0) p.leque(
+      l, { nx: -l.vx, ny: 0.15, nz: -l.vz }, q,
+      {
+        vel: l.vel * 0.7, vida: 0.2 + 0.1 * forca, comp: 0.02 + 0.01 * forca, larg: 0.0015, abertura: 0.35, subida: 0.05, cor: viva(l.cor), a: 0.95 * k,
+        dureza: 1, grav: 0, arrasto: 1.5, curva: CURVA.cel
+      },
+      p.materia
+    );
   },
 
   pouso(p, l) {
@@ -139,7 +169,14 @@ export const EPICO: Direcao = {
     faiscas(p, l, 50, 1.4, 0.45);
     faiscas(p, l, 24, 1.1, 0.4, viva(l.cor));
     p.nuvens(l, l, 12, 0.009, 0.18, 0.45, PO, 1, 1);
-    p.leque(l, l, 14, { vel: 1.2, vida: 0.55, comp: 0.0022, larg: 0.0016, abertura: 0.95, subida: 0.55, cor: DETRITO, a: 1, forma: FORMA.disco, grav: 9.8, arrasto: 0.8, quica: 0.32, dureza: 1 }, p.materia);
+    p.leque(
+      l, l, 14,
+      {
+        vel: 1.2, vida: 0.55, comp: 0.0022, larg: 0.0016, abertura: 0.95, subida: 0.55, cor: DETRITO, a: 1, forma: FORMA.disco, grav: 9.8, arrasto: 0.8,
+        quica: 0.32, dureza: 1
+      },
+      p.materia
+    );
     return 0.002;
   },
 

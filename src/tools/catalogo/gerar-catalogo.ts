@@ -39,7 +39,9 @@ export function humano(p: Parametro): string {
 function linha(p: Parametro): string {
   const chave = [`\`${p.chave}\``, ...p.aliases.map((a) => `= \`${a}\``)].join('<br>');
   const faixa = p.faixa ? `[${fmt(p.faixa.min)}, ${fmt(p.faixa.max)}]` : '—';
-  const fonte = p.fonte ? celula(`${p.fonte.tipo}: ${p.fonte.ref}`) : p.bloco === 'regras' ? '**sem fonte no dado** (só no comentário de `data/regras.ts`: spec §5, regras do WBO)' : '**sem fonte**';
+  const fonte = p.fonte ? celula(
+    `${p.fonte.tipo}: ${p.fonte.ref}`
+  ) : p.bloco === 'regras' ? '**sem fonte no dado** (só no comentário de `data/regras.ts`: spec §5, regras do WBO)' : '**sem fonte**';
   return `| ${chave} | ${fmt(p.valor)} | ${p.unidade === '1' ? '–' : p.unidade} | ${humano(p)} | ${faixa} | ${fonte} | \`${p.arquivo}\` | ${crit(p)} |`;
 }
 
@@ -60,10 +62,26 @@ export function gerarCatalogo(dados: Dados): string {
     if (doBloco.length > 0) partes.push(`## ${TITULOS[b][0]}\n\n${TITULOS[b][1]}\n\n${tabela(doBloco)}`);
   }
   const jogo = ps.filter(ehDesign);
-  partes.push(`## Botões de jogo (fonte \`design\` ou em \`data/arcade.ts\`)\n\nEscolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (${jogo.length}).\n\n${tabela(jogo)}`);
+  partes.push(
+    `## Botões de jogo (fonte \`design\` ou em \`data/arcade.ts\`)\n\nEscolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (${
+      jogo.length
+    }).\n\n${
+      tabela(jogo)
+    }`
+  );
   const semFonte = ps.filter((p) => p.fonte === null), semFaixa = ps.filter((p) => p.faixa === null && p.fonte !== null && p.fonte.tipo === 'design');
   const lista = (l: Parametro[]): string => (l.length ? l.map((p) => `\`${p.chave}\``).join(', ') : 'nenhum');
-  partes.push(`## Lacunas\n\n- **Sem fonte** (${semFonte.length}): ${lista(semFonte)}.\n- **Escolha de jogo sem faixa** (${semFaixa.length}): ${lista(semFaixa)}.\n- Medidas únicas (fonte real, sem faixa) não são lacuna: o valor é o medido.\n- Geradas pelo pipeline, fora desta lista: ${dados.geometrias.size} geometrias, ${dados.contornos.size} contornos, ${dados.alturas.size} mapa(s) de altura.\n`);
+  partes.push(
+    `## Lacunas\n\n- **Sem fonte** (${
+      semFonte.length
+    }): ${
+      lista(semFonte)
+    }.\n- **Escolha de jogo sem faixa** (${
+      semFaixa.length
+    }): ${lista(semFaixa)}.\n- Medidas únicas (fonte real, sem faixa) não são lacuna: o valor é o medido.\n- Geradas pelo pipeline, fora desta lista: ${
+      dados.geometrias.size
+    } geometrias, ${dados.contornos.size} contornos, ${dados.alturas.size} mapa(s) de altura.\n`
+  );
   return partes.join('\n');
 }
 

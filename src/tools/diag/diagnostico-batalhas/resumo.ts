@@ -6,7 +6,9 @@ import { readFileSync } from 'node:fs';
 import type { Medida } from './rodada.ts';
 
 const ms: Medida[] = process.argv.slice(2).flatMap((f) => readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l) as Medida));
-const q = (xs: number[], p: number): number => { const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))]! : NaN; };
+const q = (xs: number[], p: number): number => {
+  const s = [...xs].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))]! : NaN;
+};
 const pc = (n: number, d: number): number => (100 * n) / Math.max(d, 1);
 const f = (x: number, c = 1): string => (Number.isFinite(x) ? x.toFixed(c).replace('.', ',') : '—');
 // pelo tipo da ponta: ataque (RF, R2F, LF, CS), defesa (WB, SD), stamina (ES, S, WD, FS)
@@ -14,7 +16,10 @@ const tipo = (id: string): string => (/(105rf|w105r2f|lw105lf|d125cs)$/.test(id)
 /** duração com o teto contado como 90 s (o teto puxa a mediana para cima, como deve) */
 const dur = (m: Medida): number => m.fim ?? 90;
 
-interface Linha { v: string; n: number; d: number[]; ro15: number; um: number; g: number; gps: number; perto: number; vir: number; quase: number; vazio: number; morto: number; vd: number; voo: number; teto: number }
+interface Linha {
+  v: string; n: number; d: number[]; ro15: number; um: number; g: number; gps: number; perto: number; vir: number; quase: number; vazio: number; morto: number;
+  vd: number; voo: number; teto: number
+}
 const linhas: Linha[] = [];
 for (const v of [...new Set(ms.map((m) => m.variante))]) {
   const xs = ms.filter((m) => m.variante === v), n = xs.length;
@@ -31,7 +36,13 @@ for (const v of [...new Set(ms.map((m) => m.variante))]) {
 }
 console.log('| variante | n | duração p25 / med / p75 (s) | teto | RO ≤ 1,5 s do 1º choque | ≤ 1 golpe | golpes (med) | golpes/s | perto | c/ virada | c/ quase-saída | maior vazio (s) | final morto (s) | \\|v\\| depois | voo (mm) |');
 console.log('|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|');
-for (const l of linhas) console.log(`| ${l.v} | ${l.n} | ${l.d.map((x) => f(x)).join(' / ')} | ${f(l.teto, 0)}% | ${f(l.ro15, 0)}% | ${f(l.um, 0)}% | ${l.g} | ${f(l.gps, 2)} | ${f(l.perto, 0)}% | ${f(l.vir, 0)}% | ${f(l.quase, 0)}% | ${f(l.vazio)} | ${f(l.morto)} | ${f(l.vd, 2)} | ${f(l.voo, 0)} |`);
+for (const l of linhas) console.log(
+  `| ${l.v} | ${l.n} | ${
+    l.d.map((x) => f(x)).join(' / ')
+  } | ${f(l.teto, 0)}% | ${f(l.ro15, 0)}% | ${f(l.um, 0)}% | ${l.g} | ${f(l.gps, 2)} | ${
+    f(l.perto, 0)
+  }% | ${f(l.vir, 0)}% | ${f(l.quase, 0)}% | ${f(l.vazio)} | ${f(l.morto)} | ${f(l.vd, 2)} | ${f(l.voo, 0)} |`
+);
 
 console.log('\n| variante | saiu (saída) | saiu (parede) | sem-giro | tombou | empate | teto |');
 console.log('|---|---|---|---|---|---|---|');
@@ -63,4 +74,6 @@ const ALVOS: [string, (l: Linha) => boolean][] = [
   ['teto < 5%', (l) => l.teto < 5],
 ];
 console.log(`\n| variante | ${ALVOS.map(([n]) => n).join(' | ')} | total |\n|---|${ALVOS.map(() => '---').join('|')}|---|`);
-for (const l of linhas) console.log(`| ${l.v} | ${ALVOS.map(([, t]) => (t(l) ? 'sim' : '·')).join(' | ')} | ${ALVOS.filter(([, t]) => t(l)).length}/${ALVOS.length} |`);
+for (const l of linhas) console.log(
+  `| ${l.v} | ${ALVOS.map(([, t]) => (t(l) ? 'sim' : '·')).join(' | ')} | ${ALVOS.filter(([, t]) => t(l)).length}/${ALVOS.length} |`
+);

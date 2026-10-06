@@ -31,7 +31,9 @@ await comFila(`diag-saida varredura ${args.join(' ')}`, async () => {
   }
   for (const [nome, f] of casos) {
     let rMax = 0;
-    const s = rodarSolo(banc, id, 1, { tetoSegundos: teto, params: f(base), aoPasso: (m) => { const p = m.corpos[0]!.p; rMax = Math.max(rMax, Math.hypot(p.x, p.z)); } });
+    const s = rodarSolo(
+      banc, id, 1, { tetoSegundos: teto, params: f(base), aoPasso: (m) => { const p = m.corpos[0]!.p; rMax = Math.max(rMax, Math.hypot(p.x, p.z)); } }
+    );
     const fim = s.fim?.tipo === 'saiu' ? `SAIU (saída ${s.fim.saida})` : s.fim?.tipo === 'parou' ? `parou (${s.fim.motivo})` : 'teto';
     console.log(`${nome.padEnd(10)} ${fim.padEnd(16)} aos ${(s.ticks / 2000).toFixed(2).padStart(6)} s · r máx ${(rMax * 1000).toFixed(1)} mm`);
   }

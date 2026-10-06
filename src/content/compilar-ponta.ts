@@ -33,8 +33,11 @@ function baseDaPonta(
     raioGiro: resolver(t.raioGiro, ch('raioGiro'), tuning),
     // claude---(ponta-johnson) k = (4/3)·E*·a³ da punção plana inclinada (rigidez-ponta.ts); aposenta o anguloTransicao
     rigidezInclinacao: rigidezInclinacao(fisica, t.forma, raioPonta, tuning),
-    ...(t.estabilidadeLivre ? { estabilidadeLivre: resolver(t.estabilidadeLivre, ch('estabilidadeLivre'), tuning) } : {}), // claude---(tirar-ponta-solta) só de design (v3), não é física
+    // claude---(tirar-ponta-solta) só de design (v3), não é física
+    ...(t.estabilidadeLivre ? { estabilidadeLivre: resolver(t.estabilidadeLivre, ch('estabilidadeLivre'), tuning) } : {}),
     // claude---(wd-crista) toggle de física (0/1, limiar 0,5): só a bola usa; desligado o campo nem existe (spec e hash iguais)
-    ...(t.forma === 'bola' && fisica.contatoBolaExato && resolver(fisica.contatoBolaExato, 'fisica.contatoBolaExato', tuning) > 0.5 ? { contatoExato: true } : {}),
+    ...(
+      t.forma === 'bola' && fisica.contatoBolaExato && resolver(fisica.contatoBolaExato, 'fisica.contatoBolaExato', tuning) > 0.5 ? { contatoExato: true } : {}
+    ),
   };
 }

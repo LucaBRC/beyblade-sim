@@ -16,7 +16,10 @@ const temAcervo = existsSync(ACERVO);
 const abrir = (nome: string) => lerGlb(readFileSync(join(ACERVO, MODELOS_CENA[nome]!)));
 
 interface Material { pbrMetallicRoughness?: { baseColorTexture?: unknown } }
-interface GlbCompleto { materials?: Material[]; images?: unknown[]; textures?: unknown[]; meshes: { primitives: { attributes: { POSITION: number } }[] }[]; nodes: { name?: string }[]; accessors: { min?: number[]; max?: number[] }[] }
+interface GlbCompleto {
+  materials?: Material[]; images?: unknown[]; textures?: unknown[]; meshes: { primitives: { attributes: { POSITION: number } }[] }[];
+  nodes: { name?: string }[]; accessors: { min?: number[]; max?: number[] }[]
+}
 
 /** a caixa (m) de todas as malhas, pelos min/max dos acessores de posição (sem transformações: o exportador as aplicou) */
 function caixa(g: GlbCompleto): { min: number[]; max: number[] } {

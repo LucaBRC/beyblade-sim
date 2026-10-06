@@ -58,7 +58,8 @@ export class PonteDirecoes {
     if (d !== this.motor.direcao && (d?.sigla === 'Q' || this.motor.direcao?.sigla === 'Q')) { // claude---(vfx-quarks)
       this.tela.limpar();
     }
-    this.motor.direcao = d?.sigla === 'D' ? this.com3ds(d) : d; // claude---(leva-efeitos-sons) a direção D ganha os efeitos do 3DS atrás da opção (direcoes/ds3.ts); desligada, só repassa
+    // claude---(leva-efeitos-sons) a direção D ganha os efeitos do 3DS atrás da opção (direcoes/ds3.ts); desligada, só repassa
+    this.motor.direcao = d?.sigla === 'D' ? this.com3ds(d) : d;
     this.nucleo.desvio = d ? (ev) => this.motor.evento(ev) : null;
     if (!d) this.tela.esconder();
     return d;

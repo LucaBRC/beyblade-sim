@@ -69,13 +69,16 @@ function hRPeloCubo(dados: Dados, doador: Bey, roda: string): number {
   return (fundoDaBorda(mapaDaPeca(gn)) - gn.yMin * 1000 + cubo) / 1000;
 }
 
-const faixaDe = (hR: number, incerteza: number, ref: string, nota: string): Faixa => ({ min: hR - incerteza, max: hR + incerteza, fonte: fonte('estimativa', ref, nota) });
+const faixaDe = (hR: number, incerteza: number, ref: string, nota: string): Faixa => (
+  { min: hR - incerteza, max: hR + incerteza, fonte: fonte('estimativa', ref, nota) }
+);
 
 /** Monta o `Bey` sintético, ou diz por que não dá. Não valida o encaixe (`validarEncaixe`). */
 export function montarBey(dados: Dados, p: PecasDoCombo, o: OpcoesCombo = {}): { bey: Bey; avisos: string[] } | { erro: string } {
   const avisos: string[] = [];
   const daRoda = beysDaRoda(dados, p.metalWheel);
-  // claude---(juntar-6) por ordem de id (daRoda), fábrica antes de combo salvo: a v1 vem antes da v2 de mesmas peças (flame-byxis-230wd < flame-byxis-230wd-v2), não pela ordem do Map
+  // claude---(juntar-6) por ordem de id (daRoda), fábrica antes de combo salvo: a v1 vem antes da v2 de mesmas peças (flame-byxis-230wd <
+  // flame-byxis-230wd-v2), não pela ordem do Map
   const igual = daRoda.find((b) => !b.id.startsWith('combo-') && mesmas(b.pecas, p)) ?? daRoda.find((b) => mesmas(b.pecas, p));
 
   // claude---(oficina-brecha) fábrica antes de combo salvo também no fundo e no modelo (conferente Opus)
@@ -89,7 +92,11 @@ export function montarBey(dados: Dados, p: PecasDoCombo, o: OpcoesCombo = {}): {
   ] : [];
   for (const [campo, sob] of travas) {
     if (sob !== undefined && fixo && p[campo] !== fixo.pecas[campo]) {
-      return { erro: `a roda '${p.metalWheel}' tem o cubo fechado: o assento não acha a montagem, e a ${campo} só tem a medida do STL com '${fixo.pecas[campo]}' (pedido: '${p[campo]}')` };
+      return {
+        erro: `a roda '${p.metalWheel}' tem o cubo fechado: o assento não acha a montagem, e a ${campo} só tem a medida do STL com '${
+          fixo.pecas[campo]
+        }' (pedido: '${p[campo]}')`
+      };
     }
   }
 
@@ -98,13 +105,18 @@ export function montarBey(dados: Dados, p: PecasDoCombo, o: OpcoesCombo = {}): {
   const ref = igual ?? doFundo;
   if (ref) alturaDaRoda = num(resolver(ref.alturaDaRoda, `${ref.id}.alturaDaRoda`, dados.tuning), ref.alturaDaRoda.fonte);
   else if (p.track !== undefined) {
-    alturaDaRoda = faixaDe(hRPelaFolga(dados, p), FOLGA_INCERTEZA_MM / 1000, 'oficina: folga ponta × track', `folga ponta × track ${FOLGA_PONTA_TRACK_MM} mm (mediana dos 41 beys de fábrica com track), ±${FOLGA_INCERTEZA_MM} mm`);
+    alturaDaRoda = faixaDe(
+      hRPelaFolga(dados, p), FOLGA_INCERTEZA_MM / 1000, 'oficina: folga ponta × track',
+      `folga ponta × track ${FOLGA_PONTA_TRACK_MM} mm (mediana dos 41 beys de fábrica com track), ±${FOLGA_INCERTEZA_MM} mm`
+    );
     avisos.push('alturaDaRoda estimada pela folga ponta × track (não há bey de fábrica com esse fundo e essa roda)');
   } else {
     const fundo = [...dados.beys.values()].find((b) => b.pecas.tip === p.tip && b.pecas.track === undefined);
     if (!fundo) return { erro: `o fundo 4D '${p.tip}' não está em nenhum bey de fábrica: sem altura de montagem de referência` };
     const hR = hRPeloCubo(dados, fundo, p.metalWheel);
-    alturaDaRoda = faixaDe(hR, FOLGA_INCERTEZA_MM / 1000, 'oficina: cubo da roda no lugar do cubo do bey de fábrica do fundo', `bey de referência: ${fundo.id}`);
+    alturaDaRoda = faixaDe(
+      hR, FOLGA_INCERTEZA_MM / 1000, 'oficina: cubo da roda no lugar do cubo do bey de fábrica do fundo', `bey de referência: ${fundo.id}`
+    );
     avisos.push(`alturaDaRoda estimada pelo cubo da roda no lugar do de '${fundo.id}'`);
   }
   // modos: os da roda do bey modelo; a variante de ponta tem de existir na ponta escolhida
@@ -145,7 +157,10 @@ export function montarCombo(dados: Dados, pecas: PecasDoCombo, o: OpcoesCombo = 
     const { geos } = geometriasDoBey(bey.id, copia), dy = pilhaDoBey(bey.id, copia);
     const topo = (k: keyof typeof geos): number => geos[k]!.yMax + dy[k]!;
     const alturaTotal = Math.max(topo('ponta'), topo('roda'), topo('clearWheel'), topo('face'), ...(geos.track ? [topo('track')] : []));
-    return { ok: true, spec, atributos, bey, avisos, resumo: { massa: spec.massa, l: spec.l, I1: spec.I1, I3: spec.I3, alturaDaRoda: spec.roda.alturaBase, alturaTotal } };
+    return {
+      ok: true, spec, atributos, bey, avisos,
+      resumo: { massa: spec.massa, l: spec.l, I1: spec.I1, I3: spec.I3, alturaDaRoda: spec.roda.alturaBase, alturaTotal }
+    };
   } catch (e) {
     return { ok: false, erros: [e instanceof Error ? e.message : String(e)], avisos };
   }

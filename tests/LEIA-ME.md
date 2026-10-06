@@ -2,6 +2,12 @@
 Vitest, espelhando `src/` e `pipeline/`. `npm test` = tsc + vitest.
 Os testes de `tests/sim/` com "Portão analítico" comparam a física com fórmulas fechadas: se falharem, pare e investigue; nunca alargue a tolerância.
 Testes com dados reais pulam sozinhos se o acervo não existir.
+<!-- claude---(a1-colunas) -->
+`tests/arquitetura/colunas.test.ts`: nenhuma linha acima de 160 colunas nos `.ts`/`.cjs`/`.mjs` escritos à mão de `src/`, `tests/`, `data/`, `pipeline/` e
+`electron/` (fora: `*.gerado.ts`, `.json`, `.md`, `docs/`, `public/`). Linha que passa só por causa de um literal que não dá para quebrar (string, pedaço de
+template, regex, URL de comentário que sozinha já passa de 160) é isenta; dois literais que cabem separados não são. Arquivo travado por hash
+(`tests/fidelidade/trava.json`) entra na lista `EXCECOES` do teste, com o motivo. Comentário final de linha vira comentário acima, menos em
+`data/tuning/` (o Salvar do painel lê a linha da chave): lá o comentário continua nas linhas seguintes.
 `tests/replays/`: hashes de referência; `npm run replays:regerar` só quando a física mudou de propósito.
 <!-- claude---(a2-ganchos) -->
 `tests/sim/trava-ganchos.test.ts` (+ `.json`): hash de batalhas inteiras (a rodada da tela com cada toggle das regras de jogo, 2 sementes, crista ligada). Os replays de `tests/replays/` cobrem poucos cenários arcade; esta trava pega a troca de ordem de um gancho. **`npm run replays:regerar` NÃO a regrava**: mudou a física de propósito, rode `TRAVA_GERAR=1 npx vitest run tests/sim/trava-ganchos.test.ts` e commite o `.json` junto.

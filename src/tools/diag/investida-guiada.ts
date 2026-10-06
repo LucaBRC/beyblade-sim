@@ -43,7 +43,8 @@ function duelo(semente: number): { est: Estocada[]; segundos: number; vencedor: 
     const [a, b] = [corpos[0]!, corpos[1]!];
     const dx = b.p.x - a.p.x, dz = b.p.z - a.p.z, d = Math.sqrt(dx * dx + dz * dz), nx = d > 0 ? dx / d : 0, nz = d > 0 ? dz / d : 0;
     const vax = a.v.x, vaz = a.v.z, vbx = b.v.x, vbz = b.v.z;
-    if (a.ativo && b.ativo && ctl.ver().fase[0] === null && ctl.barra[0] >= (ctl.custos.investida ?? 1) - 1e-9 && d <= ALCANCE) ctl.pedir(0, 'investida'); // o bot do 1P
+    // o bot do 1P
+    if (a.ativo && b.ativo && ctl.ver().fase[0] === null && ctl.barra[0] >= (ctl.custos.investida ?? 1) - 1e-9 && d <= ALCANCE) ctl.pedir(0, 'investida');
     avancar(r, ctx);
     giros[0].push(Math.abs(giro(a))); giros[1].push(Math.abs(giro(b)));
     const est = ctl.ver(), tick = r.mundo.tick - 1;
@@ -74,9 +75,25 @@ const media = (x: readonly number[]): number => { const y = x.filter(Number.isFi
 const f = (x: number, n = 2): string => (Number.isFinite(x) ? x.toFixed(n) : '—');
 const todas: Estocada[] = [], duracoes: number[] = [];
 for (let s = 1; s <= SEMENTES; s++) { const d = duelo(s * 7919); todas.push(...d.est); duracoes.push(d.segundos); }
-const taxa = (e: readonly Estocada[]): string => `${e.filter((x) => x.acertou).length}/${e.length} (${f((100 * e.filter((x) => x.acertou).length) / Math.max(1, e.length), 0)}%)`;
+const taxa = (e: readonly Estocada[]): string => `${e.filter((x) => x.acertou).length}/${e.length} (${
+  f((100 * e.filter((x) => x.acertou).length) / Math.max(1, e.length), 0)
+}%)`;
 const ac = todas.filter((e) => e.acertou), comD = todas.filter((e) => e.desvio), semD = todas.filter((e) => !e.desvio);
-console.log(`[medida] ${rotulo(carimbar())} cenário ${CENARIO}, guia ${GUIA}, acel ${tuning['controles.investida.guiaAceleracao']} m/s², ${SEMENTES} sementes × ${TETO_S} s, ${P1} × ${P2}`);
+console.log(
+  `[medida] ${rotulo(carimbar())} cenário ${CENARIO}, guia ${GUIA}, acel ${
+    tuning['controles.investida.guiaAceleracao']
+  } m/s², ${SEMENTES} sementes × ${TETO_S} s, ${P1} × ${P2}`
+);
 console.log(`  acerto: ${taxa(todas)} · com Desvio aberto ${taxa(comD)} · sem Desvio ${taxa(semD)}`);
-console.log(`  por acerto: dano ${f(media(ac.map((e) => e.dano)))} rad/s, aproximação ${f(media(ac.map((e) => e.aproxima)), 3)} m/s · partida ${f(media(duracoes))} s`);
-console.log(JSON.stringify({ cenario: CENARIO, guia: GUIA, acel: tuning['controles.investida.guiaAceleracao'], n: todas.length, acertos: ac.length, nDesvio: comD.length, acertosDesvio: comD.filter((e) => e.acertou).length, dano: media(ac.map((e) => e.dano)), aproxima: media(ac.map((e) => e.aproxima)), duracao: media(duracoes) }));
+console.log(
+  `  por acerto: dano ${f(media(ac.map((e) => e.dano)))} rad/s, aproximação ${f(media(ac.map((e) => e.aproxima)), 3)} m/s · partida ${f(media(duracoes))} s`
+);
+console.log(
+  JSON.stringify(
+    {
+      cenario: CENARIO, guia: GUIA, acel: tuning['controles.investida.guiaAceleracao'], n: todas.length, acertos: ac.length, nDesvio: comD.length,
+      acertosDesvio: comD.filter((e) => e.acertou).length, dano: media(ac.map((e) => e.dano)), aproxima: media(ac.map((e) => e.aproxima)),
+      duracao: media(duracoes)
+    }
+  )
+);

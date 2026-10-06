@@ -2,30 +2,22 @@
 // A tela da Oficina (mockup A, acervo/mockups-arte/oficina/oficina-a-bancada.png): os 5 encaixes à esquerda, o bey em vista
 // explodida no centro, as peças do encaixe à direita e, embaixo, massa, altura, ATK/DEF/STA, o selo do encaixe, Salvar combo
 // e Batalhar. A lógica é a do content (oficina-pecas.ts, montarCombo); aqui só o estado da bancada, o desenho e as teclas.
-import type { Dados } from '../../../content/carregar.ts';
 import type { PecasDoCombo } from '../../../content/oficina-encaixe.ts';
 import { ENCAIXES, origemDaPeca, pecasDisponiveis, trocarPeca } from '../../../content/oficina-pecas.ts';
 import type { Encaixe, EstadoOficina, PecaDisponivel } from '../../../content/oficina-pecas.ts';
-import type { ComboSalvo, Resposta } from '../../oficina/cliente-combos.ts';
+import type { Resposta } from '../../oficina/cliente-combos.ts';
 import { classe, el, encaixar } from '../selecao/dom.ts';
 import { nomeCurto, separarNome } from '../selecao/ficha.ts';
 import { MalhasPecas } from './malhas-pecas.ts';
 import { PainelPecas } from './painel-pecas.ts';
-import { resumoDaBancada, textoAltura, textoMassa } from './resumo-oficina.ts';
+import { resumoDaBancada } from './resumo-oficina.ts';
+import { htmlDoRodape } from './rodape-oficina.ts'; // claude---(a1-colunas)
 import type { ResumoOficina } from './resumo-oficina.ts';
 import { ROTULO, VistaExplodida } from './vista-explodida.ts';
 import './oficina.css';
+import type { LigacaoOficina } from './ligacao-oficina.ts'; // claude---(a1-colunas)
+export type { LigacaoOficina } from './ligacao-oficina.ts';
 
-export interface LigacaoOficina {
-  readonly dados: Dados;
-  combos(): readonly ComboSalvo[];
-  salvar(nome: string, pecas: PecasDoCombo): Promise<Resposta>;
-  renomear(id: string, nome: string): Promise<Resposta>;
-  apagar(id: string): Promise<Resposta>;
-  /** leva a bancada para a seleção, já escolhida no lado do jogador */
-  batalhar(pecas: PecasDoCombo): void;
-  fechar(): void;
-}
 
 const MAPA = { face: 'faces', clearWheel: 'clearWheels', metalWheel: 'metalWheels', track: 'tracks', tip: 'tips' } as const;
 
@@ -78,7 +70,12 @@ export class TelaOficina {
     });
     this.dialogo = el('div', 'of-dialogo');
     this.dialogo.innerHTML = '<b>SALVAR COMBO</b><input class="of-nome" maxlength="40" placeholder="nome do combo"><div class="bts"><button data-d="ok">Salvar</button><button data-d="nao">Cancelar</button></div><small></small>';
-    this.dialogo.addEventListener('click', (e) => { const d = (e.target as HTMLElement).dataset['d']; if (d === 'ok') this.confirmarSalvar(); else if (d === 'nao') classe(this.dialogo, 'on', false); });
+    this.dialogo.addEventListener(
+      'click',
+      (e) => {
+        const d = (e.target as HTMLElement).dataset['d']; if (d === 'ok') this.confirmarSalvar(); else if (d === 'nao') classe(this.dialogo, 'on', false);
+      }
+    );
     this.dialogo.querySelector('input')!.addEventListener('confirmar', () => this.confirmarSalvar());
     this.palco.append(topo, esq, centro, this.painel.raiz, this.rodape, this.dialogo, el('div', 'of-msg'));
     this.raiz.append(this.palco);
@@ -102,10 +99,15 @@ export class TelaOficina {
   /** Teclado (a interface encaminha tudo com a tela aberta; o Enter de um campo de texto vira o evento 'confirmar' dele). */
   tecla(e: KeyboardEvent): void {
     const campo = e.target instanceof HTMLInputElement ? e.target : null;
-    if (campo) { if (e.key === 'Enter') campo.dispatchEvent(new Event('confirmar')); else if (e.key === 'Escape') { campo.blur(); classe(this.dialogo, 'on', false); } return; }
+    if (campo) {
+      if (e.key === 'Enter') campo.dispatchEvent(new Event('confirmar'));
+      else if (e.key === 'Escape') { campo.blur(); classe(this.dialogo, 'on', false); } return;
+    }
     const c = e.code, i = ENCAIXES.indexOf(this.encaixe);
     if (c === 'Escape') { if (this.dialogo.classList.contains('on')) classe(this.dialogo, 'on', false); else this.l.fechar(); }
-    else if (c === 'KeyW' || c === 'ArrowUp' || c === 'KeyS' || c === 'ArrowDown') { this.encaixe = ENCAIXES[(i + (c === 'KeyW' || c === 'ArrowUp' ? 4 : 1)) % 5]!; this.redesenhar(false); }
+    else if (c === 'KeyW' || c === 'ArrowUp' || c === 'KeyS' || c === 'ArrowDown') {
+      this.encaixe = ENCAIXES[(i + (c === 'KeyW' || c === 'ArrowUp' ? 4 : 1)) % 5]!; this.redesenhar(false);
+    }
     else if (/^Digit[1-5]$/.test(c)) { this.encaixe = ENCAIXES[Number(c.slice(5)) - 1]!; this.redesenhar(false); }
     else if (c === 'KeyA' || c === 'ArrowLeft' || c === 'KeyD' || c === 'ArrowRight') this.passo(c === 'KeyA' || c === 'ArrowLeft' ? -1 : 1);
     else if (c === 'KeyG') this.abrirDialogo();
@@ -138,9 +140,15 @@ export class TelaOficina {
     }
     this.lista = pecasDisponiveis(this.l.dados, this.estado, this.encaixe)
       .sort((a, b) => Number(!!a.bloqueio) - Number(!!b.bloqueio) || this.nomeDe(this.encaixe, a.id).nome.localeCompare(this.nomeDe(this.encaixe, b.id).nome));
-    this.painel.mostrarPecas(ROTULO[this.encaixe], this.lista, p[this.encaixe], (x) => this.nomeDe(this.encaixe, x.id), (id) => this.fotos.get(`${this.encaixe}:${id}`));
+    this.painel.mostrarPecas(
+      ROTULO[this.encaixe], this.lista, p[this.encaixe], (x) => this.nomeDe(this.encaixe, x.id), (id) => this.fotos.get(`${this.encaixe}:${id}`)
+    );
     const enc = this.encaixe;
-    void this.malhas.fotografar(enc, this.lista.map((x) => x.id), (id, url) => { if (url) this.fotos.set(`${enc}:${id}`, url); if (enc === this.encaixe) this.painel.atualizarFoto(id, url); }, () => enc === this.encaixe && this.aberta);
+    void this.malhas.fotografar(
+      enc, this.lista.map((x) => x.id),
+      (id, url) => { if (url) this.fotos.set(`${enc}:${id}`, url); if (enc === this.encaixe) this.painel.atualizarFoto(id, url); },
+      () => enc === this.encaixe && this.aberta
+    );
     if (!pecasMudaram) return;
     this.resumo = resumoDaBancada(this.l.dados, p);
     this.desenharRodape(this.resumo);
@@ -148,12 +156,7 @@ export class TelaOficina {
   }
 
   private desenharRodape(r: ResumoOficina): void {
-    const barras = r.barras.map((b) => `<div class="b ${b.chave}"><span>${b.rotulo}</span><div class="tr"><i style="width:${(100 * b.fracao).toFixed(1)}%"></i></div><em>${b.texto}</em></div>`).join('');
-    const icone = r.selo.tipo === 'erro' ? '&#10006;' : r.selo.tipo === 'aviso' ? '!' : '&#10004;';
-    this.rodape.innerHTML = `<div class="n"><small>Massa</small><b>${textoMassa(r)}</b></div><div class="n"><small>Altura</small><b>${textoAltura(r)}</b></div>
-      <div class="barras">${barras || '<div class="vaz">sem atributos: o combo não monta</div>'}</div>
-      <div class="selo ${r.selo.tipo}" title="${r.selo.detalhe.replace(/"/g, '&quot;')}"><i>${icone}</i>${r.selo.tipo === 'erro' ? r.selo.detalhe.split('\n')[0] : r.selo.texto}</div>
-      <div class="bt${r.combo.ok ? '' : ' off'}" data-acao="salvar">Salvar combo</div><div class="bt bat${r.combo.ok ? '' : ' off'}" data-acao="batalhar">Batalhar</div>`;
+    this.rodape.innerHTML = htmlDoRodape(r); // claude---(a1-colunas)
   }
 
   private mostrarSalvos(): void {
@@ -170,7 +173,9 @@ export class TelaOficina {
 
   private confirmarSalvar(): void {
     const nome = this.dialogo.querySelector('input')!.value;
-    void this.l.salvar(nome, this.estado.pecas).then((r) => this.depois(r, 'salvo', () => { this.nomeSalvo = nome.trim(); classe(this.dialogo, 'on', false); }));
+    void this.l.salvar(nome, this.estado.pecas).then(
+      (r) => this.depois(r, 'salvo', () => { this.nomeSalvo = nome.trim(); classe(this.dialogo, 'on', false); })
+    );
   }
 
   private batalhar(): void { if (this.resumo?.combo.ok) this.l.batalhar(this.estado.pecas); }

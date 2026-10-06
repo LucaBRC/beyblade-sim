@@ -25,6 +25,7 @@ O `content` lê estes arquivos, valida e compila para o `sim`; o `sim` nunca os 
 | `controles.ts` | os golpes manuais do modo Arcade (barra de energia, Investida, Bloqueio, Desvio, CPU), faixa e fonte do beyblade-arena; valores de partida em `tuning/controles.ts`; só a batalha no modo Arcade usa <!-- claude---(controles-manuais) --> |
 | `regras.ts` | pontos de ring-out e sleep-out, pontos para vencer |
 | `vfx/impactos.ts` | limiares dos níveis de impacto do VFX |
+| `_<assunto>.ts` | <!-- claude---(a1-colunas) --> pedaço de um dado que passaria de 200 linhas (`_arcade-*.ts`, `_controles-*.ts`, `_fisica-materiais.ts`): o dado o importa e o carregador o ignora (`PARCIAL_DE_DADO`, `src/content/rotas-dados.ts`); não tem `export default` obrigatório nem rota |
 | `tuning/` | calibração (uma chave → um valor); ver `tuning/LEIA-ME.md` |
 | `geometria/`, `contornos/`, `estadios/*.alturas.gerado.ts` | **gerados** pelo `pipeline/`: não editar à mão |
 

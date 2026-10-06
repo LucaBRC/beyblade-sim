@@ -110,7 +110,8 @@ export function preparar(k: ContatoImpulso, dt: number): Preparado {
   // alvo s/h (spec F2b §5.2, como o Box2D); no par com algum ponto macio, nenhum ponto quica no especulativo (senão o
   // metal quica antes de a borracha encostar: tests/sim/macio-especulativo.test.ts)
   // claude---(restituicao-velocidade) choque forte deforma e quica menos
-  const e = k.escoamento !== undefined && -vn0 > k.escoamento ? k.restituicao * Math.sqrt(Math.sqrt(k.escoamento / -vn0)) : k.restituicao; // claude---(troca-trig) raiz 4a sem pow
+  // claude---(troca-trig) raiz 4a sem pow
+  const e = k.escoamento !== undefined && -vn0 > k.escoamento ? k.restituicao * Math.sqrt(Math.sqrt(k.escoamento / -vn0)) : k.restituicao;
   const quique = vn0 < -LIMIAR_QUIQUE ? -e * vn0 : 0;
   const salto = k.parMacio ? (quique > 0 ? quique : Math.min(0, -vn0)) : 0; // claude---(f2b-ligar)
   const mola = k.macio ? molaDe(k.macio, dt) : undefined; // sem mola (rígido demais para o passo): segue rígido
@@ -121,10 +122,12 @@ export function preparar(k: ContatoImpulso, dt: number): Preparado {
   // claude---(f2b-ligar) especulativo de par com ponto macio: s/h, e o quique vira o salto feito depois das passadas
   if (k.parMacio && k.profundidade < 0) return { ...p, alvo: k.profundidade / dt, fator, raioGiro, salto };
   const alvo = k.profundidade >= 0
-    ? k.correcaoNaPosicao ? (k.vnGeo !== undefined ? quiqueGeo(k, k.vnGeo) + (vn0 - k.vnGeo) : quique) // claude---(choque-encostado) encostado também: só a folga que fecha pela geometria quica
+    // claude---(choque-encostado) encostado também: só a folga que fecha pela geometria quica
+    ? k.correcaoNaPosicao ? (k.vnGeo !== undefined ? quiqueGeo(k, k.vnGeo) + (vn0 - k.vnGeo) : quique)
     : Math.max(quique, Math.min(k.correcaoMaxima ?? CORRECAO_MAXIMA, (BETA / dt) * Math.max(0, k.profundidade - FOLGA)))
     : k.vnGeo !== undefined ? k.profundidade / dt + (vn0 - k.vnGeo) // claude---(choque-geometrico) a velocidade fictícia do ponto no ar (vn0 − vnGeo) não conta
-    : quique > 0 && !k.semQuique && aproximacaoDaFolga(k, n, vn0) * dt < k.profundidade ? quique : k.profundidade / dt; // claude---(choque-especulativo) claude---(calibrar-pontas)
+    // claude---(choque-especulativo) claude---(calibrar-pontas)
+    : quique > 0 && !k.semQuique && aproximacaoDaFolga(k, n, vn0) * dt < k.profundidade ? quique : k.profundidade / dt;
   return { ...p, alvo, fator, raioGiro, salto };
 }
 

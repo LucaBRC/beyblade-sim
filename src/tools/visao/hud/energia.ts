@@ -52,8 +52,12 @@ export class EnergiaLado {
     this.enche.style.width = `${(100 * barra).toFixed(1)}%`;
     classe(this.raiz, 'cheia', barra >= Math.min(...Object.values(custos)) - 1e-9); // claude---(gameplay-v2) o golpe mais barato dos ligados
     const recusa = e.recusa && e.recusa.lado === this.lado && (tick - e.recusa.tick) * dt < AVISO_RECUSA_S ? e.recusa : null;
-    const fase = e.fase[this.lado], errou = fase === 'recuperando' && e.investidaFim?.lado === this.lado && !e.investidaFim.acertou; // claude---(controles-manuais)
-    texto(this.selo, golpe ? (fase ? `${NOME_GOLPE[golpe]} · ${NOME_FASE[fase]}${errou ? ' (ERROU)' : ''}` : NOME_GOLPE[golpe]) : recusa ? recusa.motivo.toUpperCase() : '');
+    // claude---(controles-manuais)
+    const fase = e.fase[this.lado], errou = fase === 'recuperando' && e.investidaFim?.lado === this.lado && !e.investidaFim.acertou;
+    texto(
+      this.selo,
+      golpe ? (fase ? `${NOME_GOLPE[golpe]} · ${NOME_FASE[fase]}${errou ? ' (ERROU)' : ''}` : NOME_GOLPE[golpe]) : recusa ? recusa.motivo.toUpperCase() : ''
+    );
     this.selo.dataset.fase = fase ?? '';
     classe(this.selo, 'on', golpe !== null);
     classe(this.selo, 'no', golpe === null && recusa !== null);

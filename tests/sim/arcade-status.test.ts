@@ -14,7 +14,8 @@ import { criarMundoDeJogo } from '../../src/regras/mundo.ts'; // claude---(a2-ga
 import { choqueControlado } from './arcade-dano-cena.ts';
 import { rodarReplay, type Replay } from '../../src/tools/replay.ts';
 
-// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo 0
+// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo
+// 0
 const padrao = await carregarDadosNode();
 const dados: typeof padrao = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } };
 const P = 'storm-pegasus-105rf', L = 'flame-libra-t125es';
@@ -44,7 +45,9 @@ describe('status: o neutro (modelo 0 = hoje)', () => {
     expect(perdaPassiva(regrasArcade({ corpos, statusModelo: 0 }), 0)).toBe(0.5);
   });
   it('hash −9: pas ausente e pas = 1 (perdas diferentes com STA ≠ 1) dão hashes diferentes; com STA = 1, iguais', () => {
-    const h = (pas?: number, sta = 2) => numerosArcade(regrasArcade({ statusModelo: 1, corpos: [{ atk: 1, def: 1, sta, ...(pas === undefined ? {} : { pas }) }] }));
+    const h = (pas?: number, sta = 2) => numerosArcade(
+      regrasArcade({ statusModelo: 1, corpos: [{ atk: 1, def: 1, sta, ...(pas === undefined ? {} : { pas }) }] })
+    );
     expect(h(undefined)).not.toEqual(h(1));
     expect(h(undefined, 1)).toEqual(h(1, 1));
   });
@@ -107,8 +110,12 @@ describe('status: SPD pela ponta e a marcha', () => {
   });
   const andando = (spd: number | undefined, vx: number) => {
     const spec = compilarBey(P, dados);
-    const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [spec], semente: 1, arcade: { statusModelo: 1, corpos: [{ atk: 1, def: 1, sta: 1, ...(spd ? { spd } : {}) }] } });
-    enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0, direcao: 0, velocidade: vx, omega: 500, alturaQueda: 0.05, fase: 0 } });
+    const m = criarMundoDeJogo(
+      { chao: criarChaoPlano(), beys: [spec], semente: 1, arcade: { statusModelo: 1, corpos: [{ atk: 1, def: 1, sta: 1, ...(spd ? { spd } : {}) }] } }
+    );
+    enfileirar(
+      m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0, direcao: 0, velocidade: vx, omega: 500, alturaQueda: 0.05, fase: 0 } }
+    );
     passo(m);
     return Math.hypot(m.corpos[0]!.v.x, m.corpos[0]!.v.z);
   };
@@ -124,7 +131,9 @@ describe('status: SPD pela ponta e a marcha', () => {
   });
   it('marchar direto (revisão, ternários): a trava em V_TETO é exata, acima dela não mexe, o freio para em zero', () => { // claude---(arcade-status)
     const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 1 });
-    enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0, direcao: 0, velocidade: 0, omega: 500, alturaQueda: 0.05, fase: 0 } });
+    enfileirar(
+      m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0, direcao: 0, velocidade: 0, omega: 500, alturaQueda: 0.05, fase: 0 } }
+    );
     passo(m);
     const c = m.corpos[0]!, r = (spd: number) => regrasArcade({ statusModelo: 1, corpos: [{ atk: 1, def: 1, sta: 1, spd }] });
     const vh = (vx: number, spd: number, dt: number) => { c.v = { x: vx, y: -0.1, z: 0 }; marchar(m.corpos, r(spd), new Map(), dt); return c.v; };
@@ -134,7 +143,17 @@ describe('status: SPD pela ponta e a marcha', () => {
     expect(vh(0.5, 0.6, 10).y).toBe(-0.1); // a vertical não muda
   });
   it('o hash do mundo com o modelo é determinístico', () => {
-    const rodar = () => { const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 3, arcade: { statusModelo: 2, corpos: [{ atk: 1, def: 1, sta: 1, spd: 1.4, pas: 1 }] } }); enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0.1, direcao: 0, velocidade: 0.5, omega: 500, alturaQueda: 0.05, fase: 0 } }); for (let i = 0; i < 200; i++) passo(m); return hashMundo(m); };
+    const rodar = () => {
+      const m = criarMundoDeJogo(
+        {
+          chao: criarChaoPlano(), beys: [compilarBey(P, dados)], semente: 3, arcade: { statusModelo: 2, corpos: [{ atk: 1, def: 1, sta: 1, spd: 1.4, pas: 1 }] }
+        }
+      );
+      enfileirar(
+        m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: 0.1, direcao: 0, velocidade: 0.5, omega: 500, alturaQueda: 0.05, fase: 0 } }
+      );
+      for (let i = 0; i < 200; i++) passo(m); return hashMundo(m);
+    };
     expect(rodar()).toBe(rodar());
   });
 });
@@ -145,7 +164,10 @@ describe('status: replay com o modelo', () => {
     const lanc = { z: 0, inclinacao: 0.1, direcao: 0, omega: 500, alturaQueda: 0.02, fase: 0 };
     const base: Omit<Replay, 'hashes'> = {
       beys: [P, L], estadio: 'bb10', semente: 5, ticks: 600, arcade,
-      comandos: [{ tick: 0, tipo: 'lancar', corpo: 0, params: { ...lanc, x: -0.05, velocidade: 0.8 } }, { tick: 0, tipo: 'lancar', corpo: 1, params: { ...lanc, x: 0.05, velocidade: 0.3 } }],
+      comandos: [
+        { tick: 0, tipo: 'lancar', corpo: 0, params: { ...lanc, x: -0.05, velocidade: 0.8 } },
+        { tick: 0, tipo: 'lancar', corpo: 1, params: { ...lanc, x: 0.05, velocidade: 0.3 } }
+      ],
     };
     const gravado = JSON.parse(JSON.stringify(base)) as Omit<Replay, 'hashes'>; // o que o arquivo do replay guarda
     expect(gravado.arcade!.regras.statusModelo).toBe(2);

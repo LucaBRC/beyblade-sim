@@ -65,7 +65,9 @@ describe('salvarTuning (a lógica do Salvar, sem HTTP)', () => {
   });
 
   it('chave que não existe no catálogo, só leitura, valor que não é número: recusados', () => {
-    expect(salvarTuning(pasta.raiz, catalogo, 'estadios.bb10.nao.existe', 1)).toMatchObject({ ok: false, erro: expect.stringContaining('não existe no catálogo') });
+    expect(salvarTuning(pasta.raiz, catalogo, 'estadios.bb10.nao.existe', 1)).toMatchObject(
+      { ok: false, erro: expect.stringContaining('não existe no catálogo') }
+    );
     expect(salvarTuning(pasta.raiz, catalogo, 'regras.pontosParaVencer', 5)).toMatchObject({ ok: false, erro: expect.stringContaining('só leitura') });
     expect(salvarTuning(pasta.raiz, catalogo, 'estadios.bb10.escala', 1)).toMatchObject({ ok: false });
     for (const v of ['0.003', null, NaN, Infinity, undefined]) expect(salvarTuning(pasta.raiz, catalogo, ALTURA, v).ok).toBe(false);

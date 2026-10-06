@@ -9,19 +9,27 @@ export interface Sensacao { readonly id: string; readonly nome: string; readonly
 export const SENSACOES: readonly Sensacao[] = [
   { id: 'duelo', nome: 'Duelo clássico', resumo: 'equilibrado, o jogo de hoje', valores: { // = data/tuning/arcade.ts
     'arcade.choque.forca': 45, 'arcade.giro.ar': 0.6, 'arcade.giro.ponta': 0.6, 'arcade.giro.pancada': 0.6, 'arcade.vida.hp': 1, 'arcade.dano.escalaDano': 500,
-    'arcade.dano.tetoDano': 0.2, 'arcade.jogo.velocidade': 1, 'arcade.estabilidade.firmeza': 3, 'arcade.estabilidade.amortecimento': 100, 'arcade.atracao.forca': 0.02 } },
+    'arcade.dano.tetoDano': 0.2, 'arcade.jogo.velocidade': 1, 'arcade.estabilidade.firmeza': 3, 'arcade.estabilidade.amortecimento': 100,
+    'arcade.atracao.forca': 0.02 } },
   { id: 'torneio', nome: 'Torneio longo', resumo: 'o giro dura, ganha a stamina', valores: {
-    'arcade.choque.forca': 45, 'arcade.giro.ar': 0.4, 'arcade.giro.ponta': 0.4, 'arcade.giro.pancada': 0.4, 'arcade.vida.hp': 1.5, 'arcade.dano.escalaDano': 400,
-    'arcade.dano.tetoDano': 0.2, 'arcade.jogo.velocidade': 1, 'arcade.estabilidade.firmeza': 3, 'arcade.estabilidade.amortecimento': 100, 'arcade.atracao.forca': 0.02 } },
+    'arcade.choque.forca': 45, 'arcade.giro.ar': 0.4, 'arcade.giro.ponta': 0.4, 'arcade.giro.pancada': 0.4, 'arcade.vida.hp': 1.5,
+    'arcade.dano.escalaDano': 400,
+    'arcade.dano.tetoDano': 0.2, 'arcade.jogo.velocidade': 1, 'arcade.estabilidade.firmeza': 3, 'arcade.estabilidade.amortecimento': 100,
+    'arcade.atracao.forca': 0.02 } },
   { id: 'porrada', nome: 'Porrada', resumo: 'curto e violento, ring-out cedo', valores: {
-    'arcade.choque.forca': 110, 'arcade.giro.ar': 0.6, 'arcade.giro.ponta': 0.6, 'arcade.giro.pancada': 0.8, 'arcade.vida.hp': 1, 'arcade.dano.escalaDano': 1000,
-    'arcade.dano.tetoDano': 0.3, 'arcade.jogo.velocidade': 1, 'arcade.estabilidade.firmeza': 1, 'arcade.estabilidade.amortecimento': 100, 'arcade.atracao.forca': 0.04 } },
+    'arcade.choque.forca': 110, 'arcade.giro.ar': 0.6, 'arcade.giro.ponta': 0.6, 'arcade.giro.pancada': 0.8, 'arcade.vida.hp': 1,
+    'arcade.dano.escalaDano': 1000,
+    'arcade.dano.tetoDano': 0.3, 'arcade.jogo.velocidade': 1, 'arcade.estabilidade.firmeza': 1, 'arcade.estabilidade.amortecimento': 100,
+    'arcade.atracao.forca': 0.04 } },
   { id: 'rapido', nome: 'Arcade rápido', resumo: 'tudo veloz, dano forte', valores: {
     'arcade.choque.forca': 45, 'arcade.giro.ar': 0.8, 'arcade.giro.ponta': 0.8, 'arcade.giro.pancada': 0.6, 'arcade.vida.hp': 1, 'arcade.dano.escalaDano': 800,
-    'arcade.dano.tetoDano': 0.2, 'arcade.jogo.velocidade': 1.5, 'arcade.estabilidade.firmeza': 3, 'arcade.estabilidade.amortecimento': 100, 'arcade.atracao.forca': 0.02 } },
+    'arcade.dano.tetoDano': 0.2, 'arcade.jogo.velocidade': 1.5, 'arcade.estabilidade.firmeza': 3, 'arcade.estabilidade.amortecimento': 100,
+    'arcade.atracao.forca': 0.02 } },
   { id: 'calmo', nome: 'Treino calmo', resumo: 'devagar e firme, para ver o bey', valores: {
-    'arcade.choque.forca': 40, 'arcade.giro.ar': 0.4, 'arcade.giro.ponta': 0.4, 'arcade.giro.pancada': 0.4, 'arcade.vida.hp': 1.5, 'arcade.dano.escalaDano': 250,
-    'arcade.dano.tetoDano': 0.15, 'arcade.jogo.velocidade': 1, 'arcade.estabilidade.firmeza': 6, 'arcade.estabilidade.amortecimento': 300, 'arcade.atracao.forca': 0 } },
+    'arcade.choque.forca': 40, 'arcade.giro.ar': 0.4, 'arcade.giro.ponta': 0.4, 'arcade.giro.pancada': 0.4, 'arcade.vida.hp': 1.5,
+    'arcade.dano.escalaDano': 250,
+    'arcade.dano.tetoDano': 0.15, 'arcade.jogo.velocidade': 1, 'arcade.estabilidade.firmeza': 6, 'arcade.estabilidade.amortecimento': 300,
+    'arcade.atracao.forca': 0 } },
 ];
 
 /** O que a sensação aplica no modo: as chaves que o preset não desliga. */
@@ -48,7 +56,9 @@ const IGUAL = 1e-6;
 /** Qual sensação os valores atuais representam: a que bate em todas as chaves que ela aplica no modo (`id`), senão a última escolhida
  * com `ajustes` (mexeram depois), senão nenhuma. */
 export function sensacaoAtual(valores: Valores, desligados: ReadonlySet<string>, ultima: string | null): { id: string | null; ajustes: boolean } {
-  const bate = (s: Sensacao): boolean => { const a = aplicaveis(s, desligados); return a.length > 0 && a.every(([k, x]) => Math.abs((valores[k] ?? Infinity) - x) < IGUAL); };
+  const bate = (s: Sensacao): boolean => {
+    const a = aplicaveis(s, desligados); return a.length > 0 && a.every(([k, x]) => Math.abs((valores[k] ?? Infinity) - x) < IGUAL);
+  };
   const u = SENSACOES.find((s) => s.id === ultima);
   const igual = u && bate(u) ? u : SENSACOES.find(bate);
   if (igual) return { id: igual.id, ajustes: false };

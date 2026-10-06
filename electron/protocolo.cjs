@@ -33,7 +33,9 @@ async function tratarAjustes(pedido, rota, arquivo, registrar) {
   if (bruto.length > MAX_CORPO) return json({ ok: false, erro: `corpo maior que ${MAX_CORPO} bytes` }, 400);
   let corpo;
   try { corpo = JSON.parse(bruto); } catch { return json({ ok: false, erro: 'corpo não é JSON válido' }, 400); }
-  if (typeof corpo !== 'object' || corpo === null || Array.isArray(corpo)) return json({ ok: false, erro: 'o corpo deve ser {"chave": texto, "valor": número}' }, 400);
+  if (typeof corpo !== 'object' || corpo === null || Array.isArray(corpo)) return json(
+    { ok: false, erro: 'o corpo deve ser {"chave": texto, "valor": número}' }, 400
+  );
   try {
     const r = salvarAjuste(arquivo, corpo.chave, corpo.valor);
     if (r.ok) registrar(`AJUSTES salvo ${r.chave}`);
@@ -46,7 +48,9 @@ async function tratarOficina(pedido, rota, arquivo, registrar) {
   if (!arquivo) return json({ ok: false, erro: 'combos desligados neste app (sem arquivo de combos configurado)' }, 501);
   const origem = pedido.headers.get('origin');
   if (origem !== null && origem !== ORIGEM) return json({ ok: false, erro: `origem ${origem} recusada` }, 403);
-  if (pedido.method === 'POST' && !(pedido.headers.get('content-type') ?? '').startsWith('application/json')) return json({ ok: false, erro: 'só application/json' }, 415);
+  if (
+    pedido.method === 'POST' && !(pedido.headers.get('content-type') ?? '').startsWith('application/json')
+  ) return json({ ok: false, erro: 'só application/json' }, 415);
   const r = tratarCombos(rota, pedido.method, pedido.method === 'POST' ? await pedido.text() : '', arquivo);
   if (r.status === 200 && pedido.method === 'POST') registrar(`COMBOS ${rota.split('/').pop()} ${r.corpo.combo?.id ?? r.corpo.apagado ?? ''}`);
   return json(r.corpo, r.status);
@@ -67,7 +71,8 @@ async function tratarReplays(pedido, rota, pasta, registrar) {
   } catch (e) { return json({ ok: false, erro: e.message }, 500); }
 }
 
-function criarResposta(raiz, registrar, arquivoAjustes = null, arquivoCombos = null, pastaReplays = null) { // claude---(oficina-tela) arquivoCombos claude---(replay-tela) pastaReplays
+// claude---(oficina-tela) arquivoCombos claude---(replay-tela) pastaReplays
+function criarResposta(raiz, registrar, arquivoAjustes = null, arquivoCombos = null, pastaReplays = null) {
   return async (pedido) => {
     let arquivo = caminhoLocal(raiz, pedido.url);
     if (!arquivo) return new Response('Origem ou caminho recusado', { status: 403 });

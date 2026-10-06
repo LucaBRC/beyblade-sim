@@ -77,5 +77,9 @@ console.log(`TICKS ${TICKS}, F ${F} N`);
 console.log('| variante | ticks c/ borracha perto | com impulso | Σjn borracha/par (perto) | idem, todos | borracha com prof > 0 | borracha mais funda | metal mais fundo | borracha à frente do metal |');
 for (const variante of process.argv.slice(2).length ? process.argv.slice(2) : ['rigido', 'macio']) {
   const r = varrer(variante === 'rigido' ? semMacio(banc.materiais) : bancMacio.materiais);
-  console.log(`| ${variante} | ${r.perto} | ${r.comImpulso} | ${pct(r.frac)} | ${pct(r.fracTodos)} | ${r.nPenetra}/${r.nB} | ${mm(r.maxB)} | ${mm(r.maxM)} | ${r.frente} ticks |`);
+  console.log(
+    `| ${variante} | ${r.perto} | ${r.comImpulso} | ${pct(r.frac)} | ${
+      pct(r.fracTodos)
+    } | ${r.nPenetra}/${r.nB} | ${mm(r.maxB)} | ${mm(r.maxM)} | ${r.frente} ticks |`
+  );
 }

@@ -44,10 +44,14 @@ const FOLGA_DISCO = 5;
  *  - inclinação média em r = 50–90 mm entre 1° e 4°.
  */
 export function validarBacia(b: BaciaMm, inicioCrista = Infinity): void {
-  if (b.raio < b.raioDisco + FOLGA_DISCO) throw new Error(`bacia: raio ${b.raio} mm < disco ${b.raioDisco} + ${FOLGA_DISCO} mm: sobraria um anel plano antes da rampa`);
+  if (b.raio < b.raioDisco + FOLGA_DISCO) throw new Error(
+    `bacia: raio ${b.raio} mm < disco ${b.raioDisco} + ${FOLGA_DISCO} mm: sobraria um anel plano antes da rampa`
+  );
   if (b.raio > inicioCrista) throw new Error(`bacia: raio ${b.raio} mm passa do início da crista (${inicioCrista} mm)`);
   const pico = (4 * b.profundidade * (2 / 3)) / (b.raio * 1.7320508075688772);
   if (pico > DECLIVE_RAMPA) throw new Error(`bacia: inclinação de pico ${pico.toFixed(3)} > rampa ${DECLIVE_RAMPA}: o centro ficaria mais íngreme que a rampa`);
   const m = declivMedioBacia(50, 90, b);
-  if (m < DECLIVE_MEDIO.min || m > DECLIVE_MEDIO.max) throw new Error(`bacia: inclinação média em r = 50–90 mm de ${m.toFixed(4)} fora de [${DECLIVE_MEDIO.min}, ${DECLIVE_MEDIO.max}] (1° a 4°)`);
+  if (m < DECLIVE_MEDIO.min || m > DECLIVE_MEDIO.max) throw new Error(
+    `bacia: inclinação média em r = 50–90 mm de ${m.toFixed(4)} fora de [${DECLIVE_MEDIO.min}, ${DECLIVE_MEDIO.max}] (1° a 4°)`
+  );
 }

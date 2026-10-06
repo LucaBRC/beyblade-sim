@@ -10,11 +10,17 @@ import type { CorpoFoto, FaseInvestida, Foto, ParamsControles } from '../../src/
 const dados = await carregarDadosNode();
 const PADRAO: ParamsControles = compilarControles(dados)!;
 const TODOS = { investida: { ...PADRAO.investida, ligado: 1 }, bloqueio: { ...PADRAO.bloqueio, ligado: 1 }, desvio: { ...PADRAO.desvio, ligado: 1 } };
-const com = (nivel: number, mais: Partial<ParamsControles['cpu']> = {}): ParamsControles => ({ ...PADRAO, ...TODOS, cpu: { ...PADRAO.cpu, nivel, erroFacil: 0, erroMedio: 0, erroDificil: 0, ...mais } });
-const corpo = (x: number, z: number, mais: Partial<CorpoFoto> = {}): CorpoFoto => ({ ativo: true, x, z, vx: 0, vz: 0, giro: 400, massa: 0.04, golpe: null, ...mais });
+const com = (nivel: number, mais: Partial<ParamsControles['cpu']> = {}): ParamsControles => (
+  { ...PADRAO, ...TODOS, cpu: { ...PADRAO.cpu, nivel, erroFacil: 0, erroMedio: 0, erroDificil: 0, ...mais } }
+);
+const corpo = (x: number, z: number, mais: Partial<CorpoFoto> = {}): CorpoFoto => (
+  { ativo: true, x, z, vx: 0, vz: 0, giro: 400, massa: 0.04, golpe: null, ...mais }
+);
 const foto = (a: CorpoFoto, b: CorpoFoto, tick = 0): Foto => ({ tick, dt: 1 / 2000, raioFora: 0.18, corpos: [a, b] });
 /** a CPU é o lado 1; `fase`: a fase da Investida do rival (lado 0) */
-const decide = (p: ParamsControles, f: Foto, fase: FaseInvestida | null = null, barra = 1, semente = 1) => decidirCpu(1, f, barra, p, criarPrng(semente), [fase, null]);
+const decide = (
+  p: ParamsControles, f: Foto, fase: FaseInvestida | null = null, barra = 1, semente = 1
+) => decidirCpu(1, f, barra, p, criarPrng(semente), [fase, null]);
 
 describe('o triângulo, por situação (nível difícil, sem erro)', () => {
   const p = com(3), perto = foto(corpo(0, 0), corpo(0.1, 0));
@@ -83,7 +89,9 @@ describe('os níveis', () => {
     const roda = (): string => {
       const c = new Controles(com(2, { erroMedio: 0.3 }), 99, [false, true]);
       const s: string[] = [];
-      for (let t = 0; t < 6000; t++) { c.aoTick(foto(corpo(0, 0), corpo(0.1, 0), t), []); s.push(String(c.ver().ultimo?.golpe) + (c.ver().ultimo?.tick ?? '')); }
+      for (let t = 0; t < 6000; t++) {
+        c.aoTick(foto(corpo(0, 0), corpo(0.1, 0), t), []); s.push(String(c.ver().ultimo?.golpe) + (c.ver().ultimo?.tick ?? ''));
+      }
       return s.join();
     };
     expect(roda()).toBe(roda());

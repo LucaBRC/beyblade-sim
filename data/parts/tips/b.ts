@@ -4,7 +4,9 @@ import { faixa, faixaMm, fonte, g, tip } from '../../../src/content/autoria.ts';
 export default tip({
   id: 'b',
   nome: 'Performance Tip B (Ball)',
-  massa: g(0.6, fonte('fandom', 'Performance Tip - Ball: https://beyblade.fandom.com/wiki/Performance_Tip_-_Ball', 'Beywiki também dá 0,6 g (Clay_Aries_ED145B)')),
+  massa: g(
+    0.6, fonte('fandom', 'Performance Tip - Ball: https://beyblade.fandom.com/wiki/Performance_Tip_-_Ball', 'Beywiki também dá 0,6 g (Clay_Aries_ED145B)')
+  ),
   geometria: 'bo-b',
   forma: 'bola',
   // raio de curvatura: na malha a ponta é uma semiesfera

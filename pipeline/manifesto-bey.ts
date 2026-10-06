@@ -44,7 +44,10 @@ export function idsDosBeys(): string[] {
   return readdirSync(PASTA_BEYS).filter((f) => f.endsWith('.ts')).map((f) => f.slice(0, -3));
 }
 
-/** O ponto do `alturaDaRoda` (m), ou de outro campo de medida em mm do bey (claude---(integra-stl) `campo`); null se o campo opcional falta. Faixa sem calibração vale o meio, como em `resolver`. */
+/**
+ * O ponto do `alturaDaRoda` (m), ou de outro campo de medida em mm do bey (claude---(integra-stl) `campo`); null se o campo opcional falta. Faixa sem
+ * calibração vale o meio, como em `resolver`.
+ */
 function medidaDoBey(texto: string, id: string, campo = 'alturaDaRoda', opcional = false): number | null {
   const m = new RegExp(campo + String.raw`:\s*(mm|faixaMm)\(\s*(-?[\d.]+)(?:\s*,\s*(-?[\d.]+))?`).exec(texto);
   if (!m && opcional) return null;
@@ -103,7 +106,8 @@ export function manifestoDoBey(id: string): ManifestoDoBey {
   return {
     bey: id,
     pecas: categorias.map((c, i) => ({
-      id: ids[c]!, categoria: c, arquivo: join(ACERVO, fontes[i]!.origem), recentrar: fontes[i]!.preparar !== undefined && fontes[i]!.origem.endsWith('.stl'), // claude---(modelos-novos) OBJ com preparar é escala
+      // claude---(modelos-novos) OBJ com preparar é escala
+      id: ids[c]!, categoria: c, arquivo: join(ACERVO, fontes[i]!.origem), recentrar: fontes[i]!.preparar !== undefined && fontes[i]!.origem.endsWith('.stl'),
       ...escalaDaPeca(fontes[i]!),
       ...(fontes[i]!.malhaBorracha !== undefined ? { malhaBorracha: fontes[i]!.malhaBorracha } : {}),
       // claude---(pilha-assento) claude---(beys-lote-b) o Blender abre o OBJ cru: a translação do baseNoZero vai junto no dyM

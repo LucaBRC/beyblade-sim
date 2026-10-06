@@ -30,5 +30,9 @@ for (const k of arg('--ks', '0,10,31,100').split(',').map(Number)) {
     const e = eixo(c);
     n++; incl += graus(e.y); eL += graus(dot(e, c.L) / nL(c));
   }
-  console.log(`eixo firme ${String(k).padStart(3)}/s: |L| ${((100 * (nL(c) - L0)) / L0).toFixed(2)}% em ${(t1 - t0).toFixed(1)} s · inclinação média ${(incl / n).toFixed(2)}° · eixo × L ${(eL / n).toFixed(2)}°`);
+  console.log(
+    `eixo firme ${String(k).padStart(3)}/s: |L| ${
+      ((100 * (nL(c) - L0)) / L0).toFixed(2)
+    }% em ${(t1 - t0).toFixed(1)} s · inclinação média ${(incl / n).toFixed(2)}° · eixo × L ${(eL / n).toFixed(2)}°`
+  );
 }

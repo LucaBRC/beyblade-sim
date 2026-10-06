@@ -22,7 +22,9 @@ function painel(q: Quadro, d: DadosImagem, comCirculos: boolean): string {
   const o: string[] = [`<rect x="${q.x0}" y="${q.y0}" width="${q.w}" height="${q.h}" fill="#fff" stroke="#888"/>`];
   const clip = `c${q.x0}`;
   o.push(`<clipPath id="${clip}"><rect x="${q.x0}" y="${q.y0}" width="${q.w}" height="${q.h}"/></clipPath><g clip-path="url(#${clip})">`);
-  const vert = (r: number, cor: string, tra = '') => (r >= q.r[0] && r <= q.r[1] ? `<line x1="${f(px(q, r))}" y1="${q.y0}" x2="${f(px(q, r))}" y2="${q.y0 + q.h}" stroke="${cor}" ${tra}/>` : '');
+  const vert = (r: number, cor: string, tra = '') => (
+    r >= q.r[0] && r <= q.r[1] ? `<line x1="${f(px(q, r))}" y1="${q.y0}" x2="${f(px(q, r))}" y2="${q.y0 + q.h}" stroke="${cor}" ${tra}/>` : ''
+  );
   for (const a of d.aFace) o.push(vert(a.a, '#2a9d4b', 'stroke-dasharray="4 3"'));
   o.push(vert(d.raioSpec, '#8e44ad', 'stroke-width="2" stroke-dasharray="8 4"'), vert(d.quina.rExt, '#000', 'stroke-width="1.5"'));
   for (const [r, y] of d.nuvem) o.push(`<circle cx="${f(px(q, r))}" cy="${f(py(q, y))}" r="1.6" fill="#bbb"/>`);
@@ -58,7 +60,15 @@ export function desenharSvg(d: DadosImagem): string {
   const re = d.quina.rExt, ye = d.quina.pe[1];
   const geral: Quadro = { x0: 60, y0: 120, w: 600, h: 260, r: [0, re + 0.3], y: [-0.05, Math.max(0.5, ye * 1.6)] };
   const amp: Quadro = { x0: 740, y0: 120, w: 340, h: 260, r: [re - 1.2, re + 0.15], y: [ye - 0.85, ye + 0.18] };
-  const texto = [d.titulo, ...d.linhas].map((t, i) => `<text x="20" y="${24 + 18 * i}" font-size="${i === 0 ? 16 : 12}" font-weight="${i === 0 ? 700 : 400}">${t.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`);
+  const texto = [d.titulo, ...d.linhas].map(
+    (t, i) => `<text x="20" y="${24 + 18 * i}" font-size="${i === 0 ? 16 : 12}" font-weight="${i === 0 ? 700 : 400}">${
+      t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    }</text>`
+  );
   const legenda = '<text x="60" y="428" font-size="11">azul: perfil inferior · cinza: vértices · preto: r externo · roxo: ponta.raio do spec · verde tracejado: a_face (tol 0,005/0,01/0,02/0,05) · vermelho/laranja: círculo na janela 0,35 / 0,8 mm</text>';
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="440" font-family="sans-serif"><rect width="1100" height="440" fill="#fafafa"/>\n${texto.join('\n')}\n${painel(geral, d, false)}\n${painel(amp, d, true)}\n${legenda}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="440" font-family="sans-serif"><rect width="1100" height="440" fill="#fafafa"/>\n${
+    texto.join('\n')
+  }\n${
+    painel(geral, d, false)
+  }\n${painel(amp, d, true)}\n${legenda}</svg>\n`;
 }

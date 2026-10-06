@@ -19,15 +19,42 @@ export interface FonteAsset {
 
 const IK = 'zips/ikpoo/';
 export const FONTES_ASSETS: readonly FonteAsset[] = [
-  { id: 'rf-asset', rotulo: 'RF (Storm Pegasus.stl)', arquivo: 'Storm Pegasus.stl', bey: 'storm-pegasus-105rf', doSpec: true, dump: null, nota: 'RF: o dump não tem RF; os vértices caem sobre a superfície do A-Rubber_Flat do Hjekydell (cópia decimada ou mesma origem): não é terceira fonte' },
-  { id: 'lf-asset', rotulo: 'LF (Meteor L Drago, ikpoo)', arquivo: `${IK}meteor-l-drago/Meteor L Drago.stl`, bey: 'meteo-l-drago-lw105lf', doSpec: true, dump: 'BO_LF', nota: 'inserto de 180 triângulos; cópia do BO_LF/BO_R2F do dump (espelhada)' },
-  { id: 'r2f-asset', rotulo: 'R2F (Galaxy Pegasus, ikpoo)', arquivo: `${IK}galaxy-pegasus/Galaxy pegasus.stl`, bey: 'meteo-l-drago-lw105lf', doSpec: false, dump: 'BO_R2F', nota: 'mesmo corpo do LF acima: não é segunda fonte' },
-  { id: 'hf-asset', rotulo: 'HF (Lightning L-Drago.stl)', arquivo: 'Lightning L-Drago.stl', bey: 'storm-pegasus-105rf', doSpec: false, dump: 'BO_HF', nota: 'só comparação; track 100 (10,00 mm), não LW105' },
-  { id: 'mf-asset', rotulo: 'MF (Spiral Lyre)', arquivo: 'zips/Osatoikpoo/spiral-lyre/Spiral Lyre.stl', bey: 'storm-pegasus-105rf', doSpec: false, dump: 'BO_MF', nota: 'só comparação' },
-  { id: 'wf-asset', rotulo: 'WF (Wing Pegasus, ikpoo)', arquivo: `${IK}wing-pegasus/Wing Pegasis.stl`, bey: 'storm-pegasus-105rf', doSpec: false, dump: 'BO_WF', nota: 'só comparação' },
-  { id: 'q-asset', rotulo: 'Q (Storm Capricorn.stl)', arquivo: 'Storm capricorn.stl', bey: 'storm-pegasus-105rf', doSpec: false, dump: 'BO_Q', nota: 'só comparação (Quake)' },
-  { id: '992-asset', rotulo: 'Omega Dragonis (corpo de 992 triângulos)', arquivo: 'zips/Osatoikpoo/omega-dragonis/Omega Dragonis.stl', bey: 'storm-pegasus-105rf', doSpec: false, dump: null, nota: 'sem par no dump; mesmo corpo no Mercury Anubis' },
-  { id: 'hfs-asset', rotulo: 'HF/S (Storm Aquario)', arquivo: 'zips/Osatoikpoo/storm-aquario/Storm Aquario .stl', bey: 'storm-pegasus-105rf', doSpec: false, dump: null, nota: 'sem par no dump (nenhum corpo casa)' },
+  {
+    id: 'rf-asset', rotulo: 'RF (Storm Pegasus.stl)', arquivo: 'Storm Pegasus.stl', bey: 'storm-pegasus-105rf', doSpec: true, dump: null,
+    nota: 'RF: o dump não tem RF; os vértices caem sobre a superfície do A-Rubber_Flat do Hjekydell (cópia decimada ou mesma origem): não é terceira fonte'
+  },
+  {
+    id: 'lf-asset', rotulo: 'LF (Meteor L Drago, ikpoo)', arquivo: `${IK}meteor-l-drago/Meteor L Drago.stl`, bey: 'meteo-l-drago-lw105lf', doSpec: true,
+    dump: 'BO_LF', nota: 'inserto de 180 triângulos; cópia do BO_LF/BO_R2F do dump (espelhada)'
+  },
+  {
+    id: 'r2f-asset', rotulo: 'R2F (Galaxy Pegasus, ikpoo)', arquivo: `${IK}galaxy-pegasus/Galaxy pegasus.stl`, bey: 'meteo-l-drago-lw105lf', doSpec: false,
+    dump: 'BO_R2F', nota: 'mesmo corpo do LF acima: não é segunda fonte'
+  },
+  {
+    id: 'hf-asset', rotulo: 'HF (Lightning L-Drago.stl)', arquivo: 'Lightning L-Drago.stl', bey: 'storm-pegasus-105rf', doSpec: false, dump: 'BO_HF',
+    nota: 'só comparação; track 100 (10,00 mm), não LW105'
+  },
+  {
+    id: 'mf-asset', rotulo: 'MF (Spiral Lyre)', arquivo: 'zips/Osatoikpoo/spiral-lyre/Spiral Lyre.stl', bey: 'storm-pegasus-105rf', doSpec: false,
+    dump: 'BO_MF', nota: 'só comparação'
+  },
+  {
+    id: 'wf-asset', rotulo: 'WF (Wing Pegasus, ikpoo)', arquivo: `${IK}wing-pegasus/Wing Pegasis.stl`, bey: 'storm-pegasus-105rf', doSpec: false, dump: 'BO_WF',
+    nota: 'só comparação'
+  },
+  {
+    id: 'q-asset', rotulo: 'Q (Storm Capricorn.stl)', arquivo: 'Storm capricorn.stl', bey: 'storm-pegasus-105rf', doSpec: false, dump: 'BO_Q',
+    nota: 'só comparação (Quake)'
+  },
+  {
+    id: '992-asset', rotulo: 'Omega Dragonis (corpo de 992 triângulos)', arquivo: 'zips/Osatoikpoo/omega-dragonis/Omega Dragonis.stl',
+    bey: 'storm-pegasus-105rf', doSpec: false, dump: null, nota: 'sem par no dump; mesmo corpo no Mercury Anubis'
+  },
+  {
+    id: 'hfs-asset', rotulo: 'HF/S (Storm Aquario)', arquivo: 'zips/Osatoikpoo/storm-aquario/Storm Aquario .stl', bey: 'storm-pegasus-105rf', doSpec: false,
+    dump: null, nota: 'sem par no dump (nenhum corpo casa)'
+  },
 ];
 
 /** Triângulos (mm) do corpo mais baixo do arquivo, com o eixo em Y e a ponta em y mínimo (z do arquivo → y). */

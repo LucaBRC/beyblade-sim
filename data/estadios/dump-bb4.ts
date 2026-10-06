@@ -4,7 +4,8 @@ import { CONTATO_BB10 } from './bb10.ts';
 
 // Estádio bb_4 do dump do 3DS: tigela de Ø 330 mm (centro plano a 16,3 mm até r 95, lábio de 51,4 mm; profundidade 35,1 mm) com 4 bolsos redondos nas
 // diagonais (piso a 57–71 mm, borda de 100 mm, r até 298 mm) e 4 vãos nos eixos. O mapa é 2,5D: o `medirParede` mede a parede dos bolsos (interno Ø 391,5 mm,
-// externo Ø 594,5 mm, anel em r 246,5), então as 4 saídas saem com 44,5° em 0°, 90°, 180°, 270° e o raio de fora vai a 303,6 mm: quem passa o lábio pelo vão cai
+// externo Ø 594,5 mm, anel em r 246,5), então as 4 saídas saem com 44,5° em 0°, 90°, 180°, 270° e o raio de fora vai a 303,6 mm: quem passa o lábio pelo vão
+// cai
 // até a mesa (y = 0) e só conta saída depois dos bolsos. Provável Beystadium Wide Square Type (BB-33: 4 saídas, sem Tornado Ridge, depressão no centro), mas
 // nenhuma fonte liga o bb_4 a ele: nome real não achado. A variante `dump-bb4-sem-bolsos` mede só a tigela (ring-out no lábio, 190,8 mm).
 export default estadio({

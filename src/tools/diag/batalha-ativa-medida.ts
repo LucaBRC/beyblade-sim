@@ -23,10 +23,13 @@ const P1 = opcao('p1', 'storm-pegasus-105rf'), P2 = opcao('p2', 'rock-leone-145w
 const CONFIGS: Record<string, Record<string, number>> = {
   base: {}, 'duas-fases': { 'controles.investida.duasFases': 1 },
   'duas-fases+teleguiada': { 'controles.investida.duasFases': 1, 'controles.investida.teleguiada': 1 },
-  'barra-vazia': { 'controles.barra.vazia': 1 }, status: { 'controles.investida.statusGolpe': 1 }, inclinar: { 'controles.orbita.ligado': 1 }, especial: { 'controles.especial.ligado': 1 },
+  'barra-vazia': { 'controles.barra.vazia': 1 }, status: { 'controles.investida.statusGolpe': 1 }, inclinar: { 'controles.orbita.ligado': 1 },
+  especial: { 'controles.especial.ligado': 1 },
 };
 const ESCOLHIDAS = opcao('configs', Object.keys(CONFIGS).join(',')).split(',');
-const TRIANGULO = { 'controles.investida.ligado': 1, 'controles.bloqueio.ligado': 1, 'controles.desvio.ligado': 1, 'controles.cpu.ligado': 1, 'controles.cpu.nivel': 0 };
+const TRIANGULO = {
+  'controles.investida.ligado': 1, 'controles.bloqueio.ligado': 1, 'controles.desvio.ligado': 1, 'controles.cpu.ligado': 1, 'controles.cpu.nivel': 0
+};
 
 interface Lance { lado: number; contato: boolean; fechou: boolean; toque: boolean }
 interface Duelo { lances: Lance[]; segundos: number; terminou: boolean }
@@ -39,7 +42,8 @@ function duelo(config: string, semente: number, base: Awaited<ReturnType<typeof 
   const r = novaRodada(ctx, P1, P2, semente, arcade, [], undefined, [false, true], true);
   const ctl = r.controle?.controles;
   if (!ctl) throw new Error('sem controlador: o modo Arcade e a Investida precisam estar ligados');
-  const prng = criarPrng((semente ^ 0x51ed270b) >>> 0), cadencia = Math.max(1, Math.round(cadenciaEsperta(p0.cpu) / r.mundo.dt)), teto = Math.round(TETO_S / r.mundo.dt);
+  const prng = criarPrng((semente ^ 0x51ed270b) >>> 0), cadencia = Math.max(1, Math.round(cadenciaEsperta(p0.cpu) / r.mundo.dt)),
+  teto = Math.round(TETO_S / r.mundo.dt);
   const aberto: (Lance | null)[] = [null, null], lances: Lance[] = [], miraAntes: (number | null)[] = [null, null], estado0 = { inicio: 0 };
   let faseAntes: (string | null)[] = [null, null];
   while (!r.resultado && r.mundo.tick < teto) {
@@ -51,11 +55,14 @@ function duelo(config: string, semente: number, base: Awaited<ReturnType<typeof 
       if (g) ctl.pedir(0, g);
     }
     if (fases[0] === 'investindo') { // o toque (proposta A) e o Inclinar (C) da CPU difícil, pelos mesmos ganchos da CPU de hoje
-      const e = { fase: 'investindo', inicio: estado0.inicio, toque: miraAntes[0] !== null && est.mira[0] !== null && (est.mira[0][0] !== miraAntes[0]) } as unknown as EstadoInvestida;
+      const e = {
+        fase: 'investindo', inicio: estado0.inicio, toque: miraAntes[0] !== null && est.mira[0] !== null && (est.mira[0][0] !== miraAntes[0])
+      } as unknown as EstadoInvestida;
       if (!e.toque && cpuToca(e, foto, cadencia)) ctl.corrigir(0);
     }
     ctl.inclinar(0, sentidoDaCpu(0, foto, p0));
-    if (r.mundo.tick % cadencia === 0 && fases[0] === null && cpuEspecial(0, foto, ctl.barra[0], p0, fases[1])) ctl.pedirEspecial(0); // o Especial (D) da CPU difícil
+    // o Especial (D) da CPU difícil
+    if (r.mundo.tick % cadencia === 0 && fases[0] === null && cpuEspecial(0, foto, ctl.barra[0], p0, fases[1])) ctl.pedirEspecial(0);
     avancar(r, ctx);
     const novo = ctl.ver(), choque = r.ultimos.some((f) => f.tipo === 'choque' && ((f.a === 0 && f.b === 1) || (f.a === 1 && f.b === 0)));
     for (const l of [0, 1] as const) {
@@ -85,6 +92,21 @@ for (const c of ESCOLHIDAS) {
   const por = (l: number) => lances.filter((x) => x.lado === l), ac = (xs: Lance[]) => xs.filter((x) => x.contato).length;
   const acabou = lances.filter((x) => x.contato && !x.fechou).length, rapidas = duelos.filter((d) => d.terminou && d.segundos < 3).length;
   const dur = duelos.reduce((s, d) => s + d.segundos, 0) / duelos.length;
-  console.log(`  ${c.padEnd(22)} acerto 1P(difícil) ${pct(ac(por(0)), por(0).length)} · 2P(hoje) ${pct(ac(por(1)), por(1).length)} · acertou e a rodada acabou antes da janela fechar ${acabou} · duração ${dur.toFixed(2)} s · fins < 3 s ${pct(rapidas, duelos.length)} · toques ${lances.filter((x) => x.toque).length}`);
-  console.log(JSON.stringify({ config: c, n: duelos.length, estocadas: lances.length, acerto1: ac(por(0)), n1: por(0).length, acerto2: ac(por(1)), n2: por(1).length, acabou, duracao: dur, fins3s: rapidas, toques: lances.filter((x) => x.toque).length }));
+  console.log(
+    `  ${c.padEnd(22)} acerto 1P(difícil) ${
+      pct(ac(por(0)), por(0).length)
+    } · 2P(hoje) ${
+      pct(ac(por(1)), por(1).length)
+    } · acertou e a rodada acabou antes da janela fechar ${acabou} · duração ${dur.toFixed(2)} s · fins < 3 s ${pct(rapidas, duelos.length)} · toques ${
+      lances.filter((x) => x.toque).length
+    }`
+  );
+  console.log(
+    JSON.stringify(
+      {
+        config: c, n: duelos.length, estocadas: lances.length, acerto1: ac(por(0)), n1: por(0).length, acerto2: ac(por(1)), n2: por(1).length, acabou,
+        duracao: dur, fins3s: rapidas, toques: lances.filter((x) => x.toque).length
+      }
+    )
+  );
 }

@@ -17,7 +17,9 @@ export function mesclarSalvos(dados: Dados, bruto: unknown): Mesclado {
     if (!p) sem.avisos.push(`ajuste salvo '${chave}' não existe mais no catálogo: ignorado`);
     else if (!p.faixa || !p.calibravel) sem.avisos.push(`ajuste salvo '${chave}' não é calibrável: ignorado`);
     else if (typeof valor !== 'number' || !Number.isFinite(valor)) sem.avisos.push(`ajuste salvo '${chave}' não é número: ignorado`);
-    else if (valor < p.faixa.min || valor > p.faixa.max) sem.avisos.push(`ajuste salvo '${chave}' = ${valor} fora da faixa [${p.faixa.min}, ${p.faixa.max}]: ignorado`);
+    else if (valor < p.faixa.min || valor > p.faixa.max) sem.avisos.push(
+      `ajuste salvo '${chave}' = ${valor} fora da faixa [${p.faixa.min}, ${p.faixa.max}]: ignorado`
+    );
     else { tuning[chave] = valor; sem.aplicadas.push(chave); }
   }
   return sem.aplicadas.length === 0 ? sem : { ...sem, dados: { ...dados, tuning } };

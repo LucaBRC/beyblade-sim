@@ -19,7 +19,9 @@ const liso = (id: string): BeySpec => { const s = compilarBey(id, dados); return
 /** Os dois de x = ±60 mm, um contra o outro a v; devolve o momento antes e depois e as velocidades em x. */
 function chocar(a: BeySpec, b: BeySpec, v: number) {
   const m = mundoLab(parametrosLab({ raio: 0.3, parede: null }), [a, b], materiais);
-  const lanca = (corpo: number, x: number, direcao: number) => enfileirar(m, { tick: 0, tipo: 'lancar', corpo, params: { x, z: 0, inclinacao: 0, direcao, velocidade: v, omega: 10, alturaQueda: 0 } });
+  const lanca = (corpo: number, x: number, direcao: number) => enfileirar(
+    m, { tick: 0, tipo: 'lancar', corpo, params: { x, z: 0, inclinacao: 0, direcao, velocidade: v, omega: 10, alturaQueda: 0 } }
+  );
   lanca(0, -0.06, 0); lanca(1, 0.06, Math.PI);
   const [c0, c1] = m.corpos as [typeof m.corpos[0], typeof m.corpos[0]];
   const momento = () => ({ x: c0.spec.massa * c0.v.x + c1.spec.massa * c1.v.x, z: c0.spec.massa * c0.v.z + c1.spec.massa * c1.v.z });
@@ -40,7 +42,13 @@ describe('teste-referência 3: choque frontal no centro plano', () => {
     const r = chocar(specCentrado(), specCentrado(), v);
     const escala = 0.04 * v;
     const e = restituicaoEm(par, r.vRel);
-    console.log(`[choque sintético] v ${v}: Δp (${((r.depois.x - r.antes.x) / escala).toExponential(2)}, ${((r.depois.z - r.antes.z) / escala).toExponential(2)}) · v rel ${r.vRel.toFixed(4)} → ${r.vRelDepois.toFixed(4)} · razão ${(r.vRelDepois / r.vRel).toFixed(4)} · e(v) ${e.toFixed(4)}`);
+    console.log(
+      `[choque sintético] v ${v}: Δp (${
+        ((r.depois.x - r.antes.x) / escala).toExponential(2)
+      }, ${
+        ((r.depois.z - r.antes.z) / escala).toExponential(2)
+      }) · v rel ${r.vRel.toFixed(4)} → ${r.vRelDepois.toFixed(4)} · razão ${(r.vRelDepois / r.vRel).toFixed(4)} · e(v) ${e.toFixed(4)}`
+    );
     expect(r.choques).toBe(1);
     expect(Math.abs(r.depois.x - r.antes.x) / escala).toBeLessThan(1e-9);
     expect(Math.abs(r.depois.z - r.antes.z) / escala).toBeLessThan(1e-9);
@@ -51,7 +59,15 @@ describe('teste-referência 3: choque frontal no centro plano', () => {
     const a = liso('storm-pegasus-105rf'), b = liso('meteo-l-drago-lw105lf');
     const r = chocar(a, b, v);
     const escala = Math.max(a.massa, b.massa) * v;
-    console.log(`[choque P×L] v ${v}: Δp (${((r.depois.x - r.antes.x) / escala).toExponential(2)}, ${((r.depois.z - r.antes.z) / escala).toExponential(2)}) · choques ${r.choques} · v rel ${r.vRel.toFixed(4)} → ${r.vRelDepois.toFixed(4)} (razão ${(r.vRelDepois / r.vRel).toFixed(4)}; e(v) metal × metal ${restituicaoEm(par, r.vRel).toFixed(4)})`);
+    console.log(
+      `[choque P×L] v ${v}: Δp (${
+        ((r.depois.x - r.antes.x) / escala).toExponential(2)
+      }, ${
+        ((r.depois.z - r.antes.z) / escala).toExponential(2)
+      }) · choques ${r.choques} · v rel ${r.vRel.toFixed(4)} → ${r.vRelDepois.toFixed(4)} (razão ${(r.vRelDepois / r.vRel).toFixed(4)}; e(v) metal × metal ${
+        restituicaoEm(par, r.vRel).toFixed(4)
+      })`
+    );
     expect(Math.abs(r.depois.x - r.antes.x) / escala).toBeLessThan(1e-9);
     expect(Math.abs(r.depois.z - r.antes.z) / escala).toBeLessThan(1e-9);
   });

@@ -89,7 +89,11 @@ describe.skipIf(!temAcervo)('STL de física das peças do Thingiverse (acervo/mo
   it('escala: a roda e a clear wheel têm o mesmo mm do dump (raio máximo dentro de 3% das equivalentes; Burn é a exceção de 7,7%)', () => {
     // o meteo, o vulcan, o counter, o divine e o bakushin do luanste caem a 0,978–1,017 do dump; as 6 peças novas ficam na faixa dos 44,8 a 48,8 mm
     // das rodas (e 37,5 a 39,3 mm das clear wheels), sem reescala
-    for (const [id, dMin, dMax] of [['mw-clay', 44, 46], ['mw-cyber', 44, 46], ['mw-khaosx', 47, 50], ['mw-mad', 45, 47], ['cw-gemios', 37, 40], ['cw-pisces', 37, 39]] as const) {
+    for (
+      const [id, dMin, dMax] of [
+        ['mw-clay', 44, 46], ['mw-cyber', 44, 46], ['mw-khaosx', 47, 50], ['mw-mad', 45, 47], ['cw-gemios', 37, 40], ['cw-pisces', 37, 39]
+      ] as const
+    ) {
       const d = 2 * propriedadesMassa(fisica(id)).raioMax;
       expect(d, id).toBeGreaterThan(dMin);
       expect(d, id).toBeLessThan(dMax);

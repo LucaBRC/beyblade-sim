@@ -7,7 +7,10 @@ export default bey({
   nome: 'L-Drago Destroy F:S',
   sentido: 'esquerda',
   tipo: 'ataque',
-  fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/L-Drago_Destructor_F:S', 'L-Drago Destroy F:S redireciona para esta; Type=Attack, SpinDirection=Left-Spin (infobox, wikitext pela API do MediaWiki, 03-10-2026)'),
+  fonteTipo: fonte(
+    'fandom', 'https://beyblade.fandom.com/wiki/L-Drago_Destructor_F:S',
+    'L-Drago Destroy F:S redireciona para esta; Type=Attack, SpinDirection=Left-Spin (infobox, wikitext pela API do MediaWiki, 03-10-2026)'
+  ),
   // fundo 4D (o F:S faz o papel do track); o core da roda 4D vai no lugar da clear wheel (o bey não tem Energy Ring)
   pecas: { face: 'l-drago-iii', clearWheel: 'l-drago-destroy', metalWheel: 'l-drago-destroy', tip: 'f-s' },
   // o hR da montagem (como o Sol Blaze): fundo do frame a 16,456 mm e da F:S (ápice da S) a 0,023 no STL montado, e o fundo

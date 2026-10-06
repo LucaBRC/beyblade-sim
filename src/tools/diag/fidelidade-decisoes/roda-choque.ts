@@ -22,7 +22,10 @@ const banc = criarBancada(dados);
 const PEG = 'storm-pegasus-105rf', LEO = 'rock-leone-145wb', grau = Math.PI / 180;
 const com = (milimetros: number) => {
   const b = dados.beys.get(PEG)!;
-  return { ...compilarBey(PEG, { ...dados, beys: new Map(dados.beys).set(PEG, { ...b, alturaDaRoda: mm(milimetros, fonte('design', 'diag 15')) }) }), id: `${PEG}-roda-${milimetros}` };
+  return {
+    ...compilarBey(PEG, { ...dados, beys: new Map(dados.beys).set(PEG, { ...b, alturaDaRoda: mm(milimetros, fonte('design', 'diag 15')) }) }),
+    id: `${PEG}-roda-${milimetros}`
+  };
 };
 console.log(rotulo(carimbar()), `Pegasus (roda h) × Leone, ${nSem} sementes, ${nCho} primeiros choques`);
 const resumo: Record<number, { hL: number[]; hP: number[] }> = {};
@@ -36,17 +39,34 @@ for (const h of [15, 19]) {
         if (fatos.some((f) => f.tipo === 'choque')) {
           if (antes) {
             resumo[h]!.hL.push(antes.hL); resumo[h]!.hP.push(antes.hP);
-            console.log(`  h ${h} semente ${s} choque ${n + 1} (t ${(m.tick * DT).toFixed(2)} s): no quadro da Leone ${(antes.hL * 1000).toFixed(2)} mm, no do Pegasus ${(antes.hP * 1000).toFixed(2)} mm, ${antes.mat}; inclinação P ${(inclinacao(m.corpos[0]!) / grau).toFixed(0)}° L ${(inclinacao(m.corpos[1]!) / grau).toFixed(0)}°`);
+            console.log(
+              `  h ${h} semente ${s} choque ${n + 1} (t ${(m.tick * DT).toFixed(2)} s): no quadro da Leone ${
+                (antes.hL * 1000).toFixed(2)
+              } mm, no do Pegasus ${(antes.hP * 1000).toFixed(2)} mm, ${antes.mat}; inclinação P ${
+                (inclinacao(m.corpos[0]!) / grau).toFixed(0)
+              }° L ${(inclinacao(m.corpos[1]!) / grau).toFixed(0)}°`
+            );
           }
           if (++n >= nCho) throw new Error('fim');
         }
         const [a, b] = m.corpos as [typeof m.corpos[0], typeof m.corpos[0]];
         const k = a.ativo && b.ativo ? contatoEntreBeys(a, b, m.materiais, DT) : null;
-        antes = k ? { hL: dot(sub(k.contato.ponto, fundoDaPonta(b)), eixo(b)), hP: dot(sub(k.contato.ponto, fundoDaPonta(a)), eixo(a)), mat: JSON.stringify((k.contato as { materiais?: unknown }).materiais ?? '') } : null;
+        antes = k ? {
+          hL: dot(sub(k.contato.ponto, fundoDaPonta(b)), eixo(b)), hP: dot(sub(k.contato.ponto, fundoDaPonta(a)), eixo(a)),
+          mat: JSON.stringify((k.contato as { materiais?: unknown }).materiais ?? '')
+        } : null;
       } });
     } catch (e) { if ((e as Error).message !== 'fim') throw e; }
   }
 }
 const media = (x: number[]) => x.reduce((a, b) => a + b, 0) / x.length * 1000;
-for (const h of [15, 19]) console.log(`h ${h}: ${resumo[h]!.hL.length} choques, altura média no quadro da Leone ${media(resumo[h]!.hL).toFixed(2)} mm, no do Pegasus ${media(resumo[h]!.hP).toFixed(2)} mm`);
-console.log(`subiu no quadro da Leone ${(media(resumo[19]!.hL) - media(resumo[15]!.hL)).toFixed(2)} mm; no do Pegasus ${(media(resumo[19]!.hP) - media(resumo[15]!.hP)).toFixed(2)} mm`);
+for (const h of [15, 19]) console.log(
+  `h ${h}: ${resumo[h]!.hL.length} choques, altura média no quadro da Leone ${
+    media(resumo[h]!.hL).toFixed(2)
+  } mm, no do Pegasus ${media(resumo[h]!.hP).toFixed(2)} mm`
+);
+console.log(
+  `subiu no quadro da Leone ${
+    (media(resumo[19]!.hL) - media(resumo[15]!.hL)).toFixed(2)
+  } mm; no do Pegasus ${(media(resumo[19]!.hP) - media(resumo[15]!.hP)).toFixed(2)} mm`
+);

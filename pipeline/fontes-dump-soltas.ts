@@ -24,5 +24,6 @@ export const FONTES_DUMP_SOLTAS: readonly Fonte[] = [
   parte('bo-f', 'BO_F'),
   parte('bo-fb', 'BO_FB'),
   parte('mw-l-drago-destructor-dump', 'CW_Destructor'), // o Metal Frame (zamak)
-  { ...parte('cw-destructor-dump', 'MW_L_Drago3'), malhaBorracha: 'mesh0_MW_L_Drago31A_Mat' }, // o 4D Core: PC (1820 faces, textura 0A) + as aletas de borracha (840 faces, 1A)
+  // o 4D Core: PC (1820 faces, textura 0A) + as aletas de borracha (840 faces, 1A)
+  { ...parte('cw-destructor-dump', 'MW_L_Drago3'), malhaBorracha: 'mesh0_MW_L_Drago31A_Mat' },
 ];

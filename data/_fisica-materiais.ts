@@ -1,0 +1,96 @@
+// claude---(a1-colunas)
+// Física: os pares de materiais, a madeira da mesa, a mesa e a elasticidade (o resto está em data/fisica.ts).
+import { faixa, fonte } from '../src/content/autoria.ts';
+import type { Faixa } from '../src/content/autoria.ts';
+
+// claude---(content-1b) um par de materiais: atrito de Coulomb e restituição normal
+const par = (atrito: Faixa, restituicao: Faixa, escoamento?: Faixa) => (escoamento ? { atrito, restituicao, escoamento } : { atrito, restituicao });
+// claude---(restituicao-velocidade) acima da velocidade de escoamento o choque deforma e quica menos:
+// e ∝ (vY/v)^(1/4) (Johnson 1985, Contact Mechanics, §11.4). Metais: vY de centímetros a decímetros por segundo
+const escoamentoMetal = faixa(
+  0.02, 0.3, fonte('literatura', 'Johnson 1985, Contact Mechanics §11.4', 'vY de metais, ordem de grandeza; liga de zinco é mais mole que aço')
+);
+const escoamentoPlastico = faixa(0.05, 0.5, fonte('estimativa', 'plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza'));
+const borracha = {
+  atrito: faixa(0.6, 1.2, fonte('literatura', 'atrito de Coulomb borracha × plástico/metal, seco')),
+  restituicao: faixa(0.1, 0.4, fonte('estimativa', 'borracha amortece o impacto; ordem de grandeza')),
+};
+
+// claude---(content-1b) seis pares de materiais (chaves de ChavePar em src/sim/materiais.ts)
+export const materiais = {
+  'metal-metal': par(
+    faixa(0.2, 0.5, fonte('literatura', 'atrito de Coulomb aço × aço, seco')),
+    faixa(0.3, 0.7, fonte('estimativa', 'choque de aço duro; ordem de grandeza')),
+    escoamentoMetal,
+  ),
+  'metal-plastico': par(
+    faixa(0.2, 0.45, fonte('literatura', 'aço × ABS/POM')),
+    faixa(0.3, 0.6, fonte('literatura', 'aço × ABS/POM')),
+    escoamentoPlastico,
+  ),
+  'plastico-plastico': par(
+    faixa(0.25, 0.5, fonte('literatura', 'atrito de Coulomb ABS × ABS/POM, seco')),
+    faixa(0.3, 0.6, fonte('estimativa', 'plástico duro contra plástico duro; ordem de grandeza')),
+    escoamentoPlastico,
+  ),
+  'metal-borracha': par(borracha.atrito, borracha.restituicao),
+  'plastico-borracha': par(borracha.atrito, borracha.restituicao),
+  'borracha-borracha': par(borracha.atrito, borracha.restituicao),
+};
+// claude---(pos-rodada) madeira da mesa em volta do estádio: o par madeira × material do bey (ponta e contorno) fora dele.
+// Atrito: o μ estático das tabelas, usado como o de Coulomb (a tabela de cinético não tem os pares com madeira)
+export const madeira = {
+  metal: par(
+    faixa(
+      0.2, 0.6,
+      fonte(
+        'literatura', 'Engineering Toolbox, Friction and Friction Coefficients (engineeringtoolbox.com/friction-coefficients-d_778.html)',
+        'Wood - Clean Metal, estático 0,2–0,6'
+      )
+    ),
+    faixa(0.3, 0.6, fonte('design', 'sem tabela de restituição contra madeira', 'a mesma faixa do aço contra o estádio de plástico; madeira dura de mesa')),
+  ),
+  plastico: par(
+    faixa(
+      0.3, 0.5,
+      fonte(
+        'literatura', 'UF MAE EML2322L, Friction Coefficients (web.mae.ufl.edu/designlab)',
+        'hard plastic on dry wood 0,4 (estático); ABS/POM é plástico duro; ±0,1 de margem'
+      )
+    ),
+    faixa(0.3, 0.6, fonte('design', 'sem tabela de restituição contra madeira', 'a mesma faixa do plástico duro contra o estádio')),
+  ),
+  borracha: par(
+    faixa(
+      0.7, 0.95,
+      fonte('literatura', 'UF MAE EML2322L, Friction Coefficients (web.mae.ufl.edu/designlab)', 'hard rubber on dry wood 0,7; soft rubber 0,95 (estático)')
+    ),
+    faixa(0.1, 0.4, fonte('design', 'sem tabela de restituição contra madeira', 'a mesma faixa da borracha contra o estádio: amortece o impacto')),
+  ),
+};
+// claude---(pos-rodada) a mesa: retângulo centrado no estádio, tampo na base dele; fora do tampo, o chão da sala
+export const mesa = {
+  largura: faixa(
+    1.0, 1.4,
+    fonte('design', 'mesa em volta do estádio (decisão do dono, 03-10-2026)', '1,2 m no meio da faixa: cabe o estádio de 45 cm com folga para o bey que sai')
+  ),
+  profundidade: faixa(0.6, 1.0, fonte('design', 'mesa em volta do estádio (decisão do dono, 03-10-2026)', '0,8 m no meio da faixa')),
+  queda: faixa(0.7, 0.8, fonte('design', 'altura de mesa comum', '0,75 m no meio: o bey que passa da borda cai no chão em vez de sumir no vazio')),
+};
+// claude---(f2b-ligar) elasticidade por material: a mola dos pares macios (borracha × plástico e × metal; src/sim/macio-par.ts)
+export const elasticidade = {
+  borracha: {
+    E: faixa(
+      3.6e6, 9.4e6, fonte('literatura', 'Gent 1958, Rubber Chem. Technol. 31:896', 'shore A 60–80; E(S) = 0,0981(56 + 7,62336S)/(0,137505(254 − 2,54S)) MPa')
+    ),
+    nu: faixa(0.49, 0.5, fonte('literatura', 'Gent & Lindley 1959, Proc. Inst. Mech. Eng. 173:111', 'borracha quase incompressível')),
+  },
+  plastico: {
+    E: faixa(2.0e9, 3.9e9, fonte('literatura', 'MakeItFrom ABS e POM-C', 'ABS 2,0–2,6 GPa; POM-C sem carga ≥ 2,8; homopolímero ~3,9')),
+    nu: faixa(0.35, 0.42, fonte('estimativa', 'ABS e POM, fichas comerciais', 'não conferido numa fonte primária')),
+  },
+  metal: {
+    E: faixa(85e9, 96e9, fonte('estimativa', 'AZoM "Grade Zamak 3": 96 GPa', 'limite de baixo é margem para a liga exata das rodas, sem fonte')),
+    nu: faixa(0.27, 0.3, fonte('literatura', 'AZoM "Grade Zamak 3"', 'ν = 0,27')),
+  },
+};

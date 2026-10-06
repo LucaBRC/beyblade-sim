@@ -11,7 +11,8 @@ import { enfileirar, hashMundo, passo, DT } from '../../src/sim/mundo.ts';
 import { criarMundoDeJogo } from '../../src/regras/mundo.ts'; // claude---(a2-ganchos)
 import { choqueControlado } from './arcade-dano-cena.ts';
 
-// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo 0
+// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo
+// 0
 const padrao = await carregarDadosNode();
 const dados: typeof padrao = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } };
 const P = 'storm-pegasus-105rf', L = 'flame-libra-t125es';
@@ -66,12 +67,25 @@ describe('modo Arcade: dano assimétrico no choque', () => {
   it('neutro: as regras novas em null são a física de antes, bit a bit', () => {
     const hash = (a: typeof ARCADE_NEUTRO) => {
       const m = criarMundoDeJogo({ chao: criarChaoPlano(), beys: [compilarBey(P, dados), compilarBey(L, dados)], semente: 1, arcade: a.regras });
-      for (const [i, x] of [[0, -0.04], [1, 0.025]] as const) enfileirar(m, { tick: 0, tipo: 'lancar', corpo: i, params: { x, z: 0, inclinacao: 0, direcao: 0, velocidade: i ? 0 : 1, omega: 500, alturaQueda: 0, fase: 0 } });
+      for (const [i, x] of [[0, -0.04], [1, 0.025]] as const) enfileirar(
+        m, { tick: 0, tipo: 'lancar', corpo: i, params: { x, z: 0, inclinacao: 0, direcao: 0, velocidade: i ? 0 : 1, omega: 500, alturaQueda: 0, fase: 0 } }
+      );
       for (let t = 0; t < 400; t++) passo(m);
       return hashMundo(m);
     };
     expect(hash({ ...base, regras: { ...base.regras, hp: null, danoEscala: null, danoTeto: null, danoRampa: null, atracao: null, corpos: null } }))
-      .toBe(hash({ ...base, regras: { ...SEM_ARCADE, forcaChoque: base.regras.forcaChoque, giroPonta: base.regras.giroPonta, giroPancada: base.regras.giroPancada, firmeza: base.regras.firmeza, amortecimento: base.regras.amortecimento, tracaoPonta: base.regras.tracaoPonta } })); // claude---(firmeza-eixo) amortecimento
+      // claude---(firmeza-eixo) amortecimento
+      .toBe(
+        hash(
+          {
+            ...base,
+            regras: {
+              ...SEM_ARCADE, forcaChoque: base.regras.forcaChoque, giroPonta: base.regras.giroPonta, giroPancada: base.regras.giroPancada,
+              firmeza: base.regras.firmeza, amortecimento: base.regras.amortecimento, tracaoPonta: base.regras.tracaoPonta
+            }
+          }
+        )
+      );
   });
 
   it('rampa: o 1º choque não tira giro extra', () => {

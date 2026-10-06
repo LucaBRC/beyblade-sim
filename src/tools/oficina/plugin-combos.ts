@@ -19,7 +19,9 @@ export async function tratarPedidoOficina(req: IncomingMessage, res: ServerRespo
   if (proibido) return responder(res, 403, { ok: false, erro: proibido });
   const rota = ROTA_OFICINA + new URL(req.url ?? '/', 'http://x').pathname.replace(/\/$/, '');
   const metodo = req.method ?? 'GET';
-  if (metodo === 'POST' && !(req.headers['content-type'] ?? '').startsWith('application/json')) return responder(res, 415, { ok: false, erro: 'só application/json' });
+  if (
+    metodo === 'POST' && !(req.headers['content-type'] ?? '').startsWith('application/json')
+  ) return responder(res, 415, { ok: false, erro: 'só application/json' });
   const bruto = metodo === 'POST' ? await lerCorpo(req) : ''; // null = passou do teto: o tratar recusa
   const r = tratar(rota, metodo, bruto, arquivo);
   responder(res, r.status, r.corpo);

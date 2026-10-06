@@ -42,7 +42,9 @@ function varrer(): { elegiveis: number; comPonto: number; comImpulso: number } {
       for (let t = 0; t < 40; t++) {
         const [a, b] = m.corpos;
         // o estado de antes do passo é o que a coleta do passo usa
-        const pre = a!.ativo && b!.ativo ? { todos: contatosEntreBeys(a!, b!, m.materiais, DT, TODOS), unico: contatoEntreBeys(a!, b!, m.materiais, DT) } : null;
+        const pre = a!.ativo && b!.ativo ? {
+          todos: contatosEntreBeys(a!, b!, m.materiais, DT, TODOS), unico: contatoEntreBeys(a!, b!, m.materiais, DT)
+        } : null;
         passo(m);
         const u = m.ultimoPasso!, par = u.coleta.pares[0];
         if (!par || !pre?.unico) continue;
@@ -62,10 +64,15 @@ function varrer(): { elegiveis: number; comPonto: number; comImpulso: number } {
 }
 
 describe('manifold: a borracha da L-Drago', () => {
-  it('borracha perto do mais fundo que o ponto único não pega: o manifold a põe como ponto em ≥ 50% dos ticks (≥ 20 elegíveis) e ela leva impulso em algum', () => {
+  it('borracha perto do mais fundo que o ponto único não pega: o manifold a põe como ponto em ≥ 50% dos ticks (≥ 20 elegíveis) e ela leva impulso em algum',
+    () => {
     expect(P.sentido).toBe(-L.sentido);
     const r = varrer();
-    process.stdout.write(`[manifold] borracha perto e fora do ponto único: ${r.elegiveis} ticks; manifold com ponto nela ${r.comPonto} (${((100 * r.comPonto) / r.elegiveis).toFixed(1)}%), com impulso ${r.comImpulso}\n`);
+    process.stdout.write(
+      `[manifold] borracha perto e fora do ponto único: ${r.elegiveis} ticks; manifold com ponto nela ${r.comPonto} (${
+        ((100 * r.comPonto) / r.elegiveis).toFixed(1)
+      }%), com impulso ${r.comImpulso}\n`
+    );
     expect(r.elegiveis).toBeGreaterThanOrEqual(20);
     expect(r.comPonto / r.elegiveis).toBeGreaterThanOrEqual(0.5);
     expect(r.comImpulso).toBeGreaterThan(0);

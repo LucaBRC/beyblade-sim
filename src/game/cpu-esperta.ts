@@ -17,7 +17,9 @@ export function cadenciaEsperta(c: Cpu): number {
 }
 
 /** O golpe do `lado` neste tick, ou null. `leitura` e `escolha`: os sorteios (0 a 1) do tick. `fases`: a fase da Investida de cada lado. */
-export function decidirEsperta(lado: Lado, foto: Foto, barra: number, p: ParamsControles, fases: readonly [FaseInvestida | null, FaseInvestida | null], leitura: number, escolha: number): NomeGolpe | null {
+export function decidirEsperta(
+  lado: Lado, foto: Foto, barra: number, p: ParamsControles, fases: readonly [FaseInvestida | null, FaseInvestida | null], leitura: number, escolha: number
+): NomeGolpe | null {
   const c = p.cpu, n = nivelDaCpu(c);
   const me = foto.corpos[lado], riv = foto.corpos[lado === 0 ? 1 : 0], faseRiv = fases[lado === 0 ? 1 : 0];
   const erro = n === 1 ? c.erroFacil : n === 2 ? c.erroMedio : c.erroDificil;
@@ -32,10 +34,13 @@ export function decidirEsperta(lado: Lado, foto: Foto, barra: number, p: ParamsC
     return pode('desvio') ? 'desvio' : pode('bloqueio') ? 'bloqueio' : null;
   }
   const naBorda = Math.sqrt(me.x * me.x + me.z * me.z) > p.desvio.bordaFracao * foto.raioFora;
-  // claude---(consertos-pequenos) a barra é o gargalo (a Investida custa 1,0, a barra enche 0,3/s): o Desvio por rival rápido só gasta o que sobra acima de `guarda` Investidas (0, ½, 1)
+  // claude---(consertos-pequenos) a barra é o gargalo (a Investida custa 1,0, a barra enche 0,3/s): o Desvio por rival rápido só gasta o que sobra acima de
+  // `guarda` Investidas (0, ½, 1)
   const guarda = n === 3 ? 1 : n === 2 ? 0.5 : 0;
-  if (n >= 2 && (naBorda || (vel > c.velRapida && perto && barra - p.desvio.custo >= guarda * p.investida.custo)) && pode('desvio')) return 'desvio'; // perto da borda ou rival rápido
-  // claude---(consertos-pequenos) o "lento" cresce com o nível (×1, ×3, ×3): a 0,15 m/s fixos o rival quase nunca contava como lento e o médio/difícil quase não investiam
+  // perto da borda ou rival rápido
+  if (n >= 2 && (naBorda || (vel > c.velRapida && perto && barra - p.desvio.custo >= guarda * p.investida.custo)) && pode('desvio')) return 'desvio';
+  // claude---(consertos-pequenos) o "lento" cresce com o nível (×1, ×3, ×3): a 0,15 m/s fixos o rival quase nunca contava como lento e o médio/difícil quase
+  // não investiam
   const lento = c.velLenta * (n >= 2 ? 3 : 1);
   if (d < c.alcance && (faseRiv === 'recuperando' || vel < lento) && pode('investida')) return 'investida'; // rival exposto ou lento
   if (n === 1 && d < c.alcance && pode('investida')) return 'investida'; // o fácil ataca sem ler o rival

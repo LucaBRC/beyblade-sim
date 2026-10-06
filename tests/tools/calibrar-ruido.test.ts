@@ -52,7 +52,9 @@ describe('calibração: medida por mediana e auto-KO por taxa', () => {
   const exec = criarSerial<Tarefa, Saida>((t) => ({
     giroFinal: t.semente === 2 ? 200 : 4, // a semente 2 tomba girando (KO); as outras param sem giro
     ticks: Math.round(segundos(t.semente) / DT),
-    fim: t.semente === 2 ? { tick: 0, tipo: 'parou', corpo: 0, motivo: 'tombou' } as Saida['fim'] : { tick: 0, tipo: 'parou', corpo: 0, motivo: 'sem-giro' } as Saida['fim'],
+    fim: t.semente === 2 ? { tick: 0, tipo: 'parou', corpo: 0, motivo: 'tombou' } as Saida['fim'] : {
+      tick: 0, tipo: 'parou', corpo: 0, motivo: 'sem-giro'
+    } as Saida['fim'],
   }));
 
   it('tempoSolo é a mediana; autoKO é a fração das sementes', async () => {

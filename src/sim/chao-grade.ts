@@ -22,7 +22,10 @@ export interface Grade {
   /** claude---(crista-normal) presente = este relevo JÁ está somado em `alturas` (m). O chão o tira dos nós e o soma
    * analítico na consulta, com a derivada exata. Quem troca `alturas` de uma grade com ressalto tem de manter a regra. */
   readonly ressalto?: Ressalto;
-  /** claude---(f3-normal) fisica.normalGradienteExato: a normal é o gradiente exato da bilinear da célula (o mesmo que dá a altura), não a bilinear dos gradientes dos nós; ausente = a de sempre */
+  /**
+   * claude---(f3-normal) fisica.normalGradienteExato: a normal é o gradiente exato da bilinear da célula (o mesmo que dá a altura), não a bilinear dos
+   * gradientes dos nós; ausente = a de sempre
+   */
   readonly normalExata?: boolean;
 }
 
@@ -72,7 +75,9 @@ export function criarChaoGrade(g: Grade): Chao {
     return (((alturas[i + 1] as number) - (alturas[i] as number)) * (1 - fz) + ((alturas[i + n + 1] as number) - (alturas[i + n] as number)) * fz) / passo;
   }
   function dhz(i: number, fx: number): number {
-    return (((alturas[i + n] as number) * (1 - fx) + (alturas[i + n + 1] as number) * fx) - ((alturas[i] as number) * (1 - fx) + (alturas[i + 1] as number) * fx)) / passo;
+    return (
+      ((alturas[i + n] as number) * (1 - fx) + (alturas[i + n + 1] as number) * fx) - ((alturas[i] as number) * (1 - fx) + (alturas[i + 1] as number) * fx)
+    ) / passo;
   }
 
   return {

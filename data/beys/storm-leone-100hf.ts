@@ -9,7 +9,8 @@ export default bey({
   tipo: 'ataque',
   fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Storm_Leone_100HF', 'Type=Attack, Face Bolt Leone I + Energy Ring Leone I + Fusion Wheel Storm + Spin Track 100 + Performance Tip HF (página do bey na Fandom, lida pela busca web em 06-10-2026: a API do MediaWiki devolveu 402)'),
   pecas: { face: 'leone', clearWheel: 'leone', metalWheel: 'storm', track: '100', tip: 'hf' },
-  // aproximação: sem STL do bey montado; hR pela conta crua ponta × track (a mesma dos outros beys sem STL). Semente: o Storm Aquario 100HF/S (mesma roda e track), recentrada pela folga
+  // aproximação: sem STL do bey montado; hR pela conta crua ponta × track (a mesma dos outros beys sem STL). Semente: o Storm Aquario 100HF/S (mesma roda e
+  // track), recentrada pela folga
   alturaDaRoda: faixaMm(11.76, 12.35, fonte('estimativa', 'encaixe ponta × track dos beys com STL',
     'folga crua ponta × track (a conta do tests/content/pilha-bey.test.ts) de −3,10 (Storm, hR 15,0) a −3,69 mm (Rock no 14,5 do STL; Flame −3,44 no 18,0): o hR que dá essa folga com as malhas deste bey (HF × 100)')),
 });

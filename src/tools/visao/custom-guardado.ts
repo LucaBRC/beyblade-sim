@@ -29,7 +29,9 @@ function gravar(g: Guarda | null, sobre: Readonly<Record<string, number>>): bool
 export function salvarCustom(g: Guarda | null, sobre: Readonly<Record<string, number>>): string {
   const n = Object.keys(sobre).length;
   return gravar(g, sobre)
-    ? `salvo só no Realista custom (${n} ${n === 1 ? 'valor' : 'valores'}, no armazenamento do navegador/app); o Arcade, o Realista e o padrão do jogo não mudaram`
+    ? `salvo só no Realista custom (${n} ${
+      n === 1 ? 'valor' : 'valores'
+    }, no armazenamento do navegador/app); o Arcade, o Realista e o padrão do jogo não mudaram`
     : 'não salvou: o navegador não deixou gravar (localStorage); os valores valem só nesta aba';
 }
 

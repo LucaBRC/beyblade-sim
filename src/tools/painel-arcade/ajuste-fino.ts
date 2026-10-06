@@ -11,7 +11,10 @@ import { leitura } from './estimativas.ts';
 import type { Mensagem } from './protocolo.ts';
 import { textoDe } from './textos.ts';
 
-interface Linha { c: Controle; raiz: HTMLElement; entrada: HTMLInputElement; nome: HTMLElement; valor: HTMLElement; estim: HTMLElement; aviso: HTMLElement; padrao: HTMLElement; volta: HTMLButtonElement }
+interface Linha {
+  c: Controle; raiz: HTMLElement; entrada: HTMLInputElement; nome: HTMLElement; valor: HTMLElement; estim: HTMLElement; aviso: HTMLElement; padrao: HTMLElement;
+  volta: HTMLButtonElement
+}
 
 export class AjusteFino {
   private readonly linhas: Linha[] = [];
@@ -59,7 +62,9 @@ export class AjusteFino {
       if (!e.arrastando) l.entrada.value = String(x);
       l.valor.textContent = total ? '—' : `${nomeEm(l.c, x)} · ${lido.valor}`;
       l.estim.textContent = total ? '' : lido.estimativa ? `${lido.estimativa} (estimativa)` : '';
-      l.aviso.textContent = total ? 'não existe neste modo' : trava === 'parcial' ? `neste modo só conta: ${l.c.chaves.filter((k) => !e.desligados.has(k)).map((k) => textoDe(k).nome).join(', ')}` : '';
+      l.aviso.textContent = total ? 'não existe neste modo' : trava === 'parcial' ? `neste modo só conta: ${
+        l.c.chaves.filter((k) => !e.desligados.has(k)).map((k) => textoDe(k).nome).join(', ')
+      }` : '';
       const p = e.posicaoPadrao(l.c);
       l.padrao.style.display = p === null || total ? 'none' : '';
       if (p !== null) l.padrao.style.left = sobreTrilho(p / n);

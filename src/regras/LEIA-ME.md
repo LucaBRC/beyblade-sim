@@ -25,7 +25,7 @@ bloco os implementa e os registra: `ganchos-jogo.ts` monta o objeto de ganchos e
 
 | Arquivo | O que faz |
 |---|---|
-| `arcade.ts` | o contrato `RegrasArcade`, `SEM_ARCADE`, `regrasArcade`, `perdaPassiva`, `numerosArcade` (hash) |
+| `arcade.ts` | o contrato `RegrasArcade`, `SEM_ARCADE`, `regrasArcade`, `perdaPassiva`, `numerosArcade` (hash) <!-- claude---(a1-colunas) -->; a validação, a perda passiva e o hash moram em `arcade-validar.ts`, `arcade-perda.ts` e `arcade-numeros.ts` (reexportados por `arcade.ts`) |
 | `arcade-jogo.ts` | estado (`EstadoArcade`), atração, dano extra, 1º choque, hash do estado |
 | `arcade-contatos.ts` | teto de força do par (`limitarChoque`), tração da ponta, devolução do giro (`ganchosDeGiro`) |
 | `arcade-golpes.ts` | as janelas dos golpes manuais (Investida, Bloqueio, Desvio) |

@@ -58,7 +58,8 @@ describe('a força na batalha', () => {
     const d = comTuning({ ...LIGADO, 'arcade.lancador.forcaJogador': 0.6 });
     const ctx = criarContexto(d), base = novaRodada(criarContexto(dados), A, B, 3), forte = novaRodada(ctx, A, B, 3);
     avancar(base, ctx); avancar(forte, ctx);
-    forte.mundo.corpos.forEach((c, i) => expect(Math.abs(giro(c))).toBeLessThan(Math.abs(giro(base.mundo.corpos[i]!)) * 0.7)); // ×0,6 do giro, com folga do passo
+    // ×0,6 do giro, com folga do passo
+    forte.mundo.corpos.forEach((c, i) => expect(Math.abs(giro(c))).toBeLessThan(Math.abs(giro(base.mundo.corpos[i]!)) * 0.7));
     expect(hashApos(d, 400)).not.toBe(hashApos(dados, 400));
   });
   it('chega à batalha só pela camada arcade da rodada (ctx com o tuning padrão, como o canal do painel faz); o Realista e a física pura não têm', () => {

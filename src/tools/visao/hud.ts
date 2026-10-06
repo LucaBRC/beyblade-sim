@@ -25,7 +25,8 @@ export function linhaDaPonta(c: Corpo): string {
   const p = pontaAtiva(c), rpm = (w: number): string => ((w * 60) / (2 * Math.PI)).toFixed(0);
   return `  · ponta ${NOME_FORMA[p.forma] ?? p.forma}${p.troca ? ` (troca abaixo de ${rpm(p.troca.abaixoDe)} rpm)` : ''}`;
 }
-export const NOME_FORMA: Readonly<Record<string, string>> = { flat: 'plana', afiada: 'afiada', bola: 'bola', borracha: 'BORRACHA' }; // claude---(selecao-hud) exportado: a barra do HUD novo usa o mesmo nome
+// claude---(selecao-hud) exportado: a barra do HUD novo usa o mesmo nome
+export const NOME_FORMA: Readonly<Record<string, string>> = { flat: 'plana', afiada: 'afiada', bola: 'bola', borracha: 'BORRACHA' };
 
 function linhaDoFim(r: Rodada, regras: Regras | null): string {
   if (!regras) return 'sem regras: a rodada não termina sozinha';
@@ -47,16 +48,23 @@ export function textoHud(r: Rodada, regras: Regras | null, estado: {
     const c = r.mundo.corpos[lado]!;
     const rpm = c.ativo ? (Math.abs(giro(c)) * 60) / (2 * Math.PI) : 0;
     const modo = estado.modos?.[lado] ? `  · modo ${estado.modos[lado]} (${lado === 0 ? 'K' : 'Shift+K'})` : ''; // claude---(sistema-4d)
-    return `${LADO[lado].padEnd(8)} [${estado.indices[lado] + 1}] ${c.spec.nome}  ${rpm.toFixed(0)} rpm${c.ativo ? '' : '  (eliminado)'}${modo}${linhaDaPonta(c)}`;
+    return `${LADO[lado].padEnd(8)} [${estado.indices[lado] + 1}] ${c.spec.nome}  ${rpm.toFixed(0)} rpm${
+      c.ativo ? '' : '  (eliminado)'
+    }${modo}${linhaDaPonta(c)}`;
   };
   return [
     linha(0),
     linha(1),
-    `t ${(r.mundo.tick * DT).toFixed(2)} s · tick ${r.mundo.tick} · semente ${r.semente}${estado.pausado ? ' · PAUSA' : ''}${estado.lento ? ' · ×0,1' : ''}`, // claude---(batalha-semente)
+    // claude---(batalha-semente)
+    `t ${(r.mundo.tick * DT).toFixed(2)} s · tick ${r.mundo.tick} · semente ${r.semente}${estado.pausado ? ' · PAUSA' : ''}${estado.lento ? ' · ×0,1' : ''}`,
     linhaDoFim(r, regras),
     ...(estado.vfx ? [estado.vfx] : []), // claude---(vfx) look, qualidade, partículas, hitstop
     ...(estado.visual ? [`visual: ${estado.visual === 'modelo' ? 'modelo (.glb)' : 'contorno da física'} (M)`] : []), // claude---(visao-glb)
     // claude---(replay-visao) . e Shift+. avançam 1 e 10 ticks com a pausa
-    `Espaço pausa · . avança 1 tick (pausado) · Shift+. avança 10 · R relança (semente nova) · Shift+R repete · 1–${estado.total} vermelho · Shift+1–${estado.total} azul · L lento · M modelo/contorno · V look · Q qualidade · I impacto de teste · C depuração (choques, vetores, rastro)`,
+    `Espaço pausa · . avança 1 tick (pausado) · Shift+. avança 10 · R relança (semente nova) · Shift+R repete · 1–${
+      estado.total
+    } vermelho · Shift+1–${
+      estado.total
+    } azul · L lento · M modelo/contorno · V look · Q qualidade · I impacto de teste · C depuração (choques, vetores, rastro)`,
   ].join('\n');
 }

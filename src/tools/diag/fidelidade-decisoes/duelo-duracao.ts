@@ -24,14 +24,18 @@ const banc = { ...base, materiais: tab };
 console.log(`metal × metal: atrito ${novoMu} (dado ${mm.atrito}), restituição ${novoE} (dado ${mm.restituicao})`);
 const rpm = (w: number) => (Math.abs(w) * 60) / (2 * Math.PI);
 console.log(rotulo(carimbar()), `${A} (0) × ${B} (1), ${nSem} sementes, teto ${teto} s`);
-console.log('\nsemente | fim | t (s) | vencedor | choques (sequências) | t 1º choque (s) | rpm A/B antes do 1º choque → no fim | rpm logo depois da 1ª sequência de choque');
+console.log(
+  '\nsemente | fim | t (s) | vencedor | choques (sequências) | t 1º choque (s) | rpm A/B antes do 1º choque → no fim | rpm logo depois da 1ª sequência de choque'
+);
 const tempos: number[] = [];
 for (let s = 1; s <= nSem; s++) {
   let antes = '', wn: string[] = [], seq = 0, dentro = false, t1 = NaN, wAntes = [NaN, NaN], wUlt = [NaN, NaN], ate = 0, tSeq = NaN;
   let wSeq = null as number[] | null;
   const d = rodarDuelo(banc, A, B, s, { tetoSegundos: teto, aoPasso: (m, fatos) => {
     const w = [giro(m.corpos[0]!), giro(m.corpos[1]!)];
-    const agora = m.corpos.map((c) => `|ω| ${rpm(Math.hypot(omega(c).x, omega(c).y, omega(c).z)).toFixed(0)} inc ${(inclinacao(c) * 180 / Math.PI).toFixed(0)}°`).join(' / ');
+    const agora = m.corpos.map(
+      (c) => `|ω| ${rpm(Math.hypot(omega(c).x, omega(c).y, omega(c).z)).toFixed(0)} inc ${(inclinacao(c) * 180 / Math.PI).toFixed(0)}°`
+    ).join(' / ');
     if (serie && m.emContato.has(1) && !wSeq) console.log(`    t ${(m.tick * DT).toFixed(4)}: ${agora}`);
     if (fatos.some((f) => f.tipo === 'choque') && Number.isNaN(t1)) wn = [antes, agora];
     antes = agora;
@@ -45,7 +49,17 @@ for (let s = 1; s <= nSem; s++) {
   const t = (d.resultado ? d.resultado.tick : d.ticks) * DT;
   tempos.push(t);
   const r = d.resultado;
-  console.log(`${s} | ${r?.finalizacao ?? 'teto'} | ${t.toFixed(1)} | ${r ? (r.vencedor === null ? '—' : r.vencedor === 0 ? 'A' : 'B') : '—'} | ${seq} | ${t1.toFixed(2)} | ${wAntes.map(rpm).map((x) => x.toFixed(0)).join('/')} → ${wUlt.map(rpm).map((x) => x.toFixed(0)).join('/')} | logo depois da 1ª sequência ${wn.length > 1 ? `[antes ${wn[0]} → depois ${wn[1]}] ` : ''}${wSeq ? `${wSeq.map(rpm).map((x) => x.toFixed(0)).join('/')} (contato de ${(t1).toFixed(2)} a ${tSeq.toFixed(3)} s)` : 'o duelo acabou dentro dela'}`);
+  console.log(
+    `${s} | ${r?.finalizacao ?? 'teto'} | ${t.toFixed(1)} | ${
+      r ? (r.vencedor === null ? '—' : r.vencedor === 0 ? 'A' : 'B') : '—'
+    } | ${seq} | ${t1.toFixed(2)} | ${
+      wAntes.map(rpm).map((x) => x.toFixed(0)).join('/')
+    } → ${wUlt.map(rpm).map((x) => x.toFixed(0)).join('/')} | logo depois da 1ª sequência ${
+      wn.length > 1 ? `[antes ${wn[0]} → depois ${wn[1]}] ` : ''
+    }${
+      wSeq ? `${wSeq.map(rpm).map((x) => x.toFixed(0)).join('/')} (contato de ${(t1).toFixed(2)} a ${tSeq.toFixed(3)} s)` : 'o duelo acabou dentro dela'
+    }`
+  );
 }
 const o = [...tempos].sort((a, b) => a - b);
 console.log(`\nmediana ${((o[(o.length - 1) >> 1]! + o[o.length >> 1]!) / 2).toFixed(1)} s, mín ${o[0]!.toFixed(1)}, máx ${o.at(-1)!.toFixed(1)}`);

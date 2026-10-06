@@ -12,7 +12,9 @@ const mJ = (x: number) => (x * 1000).toFixed(2);
 export function descreverFim(r: Rastro): string {
   const f = r.fim;
   if (!f) return 'teto';
-  if (f.tipo === 'saiu') return `saiu (corpo ${f.corpo}, ${f.saida === null ? 'POR CIMA DA PAREDE' : `pela saída ${f.saida}`}) aos ${(f.tick / 2000).toFixed(2)} s`;
+  if (f.tipo === 'saiu') return `saiu (corpo ${f.corpo}, ${
+    f.saida === null ? 'POR CIMA DA PAREDE' : `pela saída ${f.saida}`
+  }) aos ${(f.tick / 2000).toFixed(2)} s`;
   if (f.tipo === 'parou') return `parou (corpo ${f.corpo}, ${f.motivo}) aos ${(f.tick / 2000).toFixed(2)} s`;
   return f.tipo;
 }
@@ -50,8 +52,14 @@ export function resumo(r: Rastro, i: number): string[] {
   }
   const linhas = [
     `  y máx ${mm(yMax)} mm aos ${(tY / 2000).toFixed(3)} s · vy máx ${f2(vyMax)} m/s aos ${(tVy / 2000).toFixed(3)} s`,
-    `  laço de impulsos: ΔE > 0 somado ${mJ(dEpos)} mJ, maior ${mJ(dEmax)} mJ (tick ${tE}) · Baumgarte manda em ${nBaum} contatos, máx ${f2(baumMax)} m/s (tick ${tB})`,
-    `  normal usada × gradiente da altura: até ${errMax.toFixed(1)}° (tick ${tErr}); ${((100 * jnErr10) / (jnTot || 1)).toFixed(1)}% do jn com erro > 10° (só a grade: ${((100 * jnGrade10) / (jnTot || 1)).toFixed(1)}%) · ` +
+    `  laço de impulsos: ΔE > 0 somado ${mJ(dEpos)} mJ, maior ${mJ(dEmax)} mJ (tick ${tE}) · Baumgarte manda em ${nBaum} contatos, máx ${
+      f2(baumMax)
+    } m/s (tick ${tB})`,
+    `  normal usada × gradiente da altura: até ${errMax.toFixed(1)}° (tick ${tErr}); ${
+      ((100 * jnErr10) / (jnTot || 1)).toFixed(1)
+    }% do jn com erro > 10° (só a grade: ${
+      ((100 * jnGrade10) / (jnTot || 1)).toFixed(1)
+    }%) · ` +
       `${((100 * jnBaum) / (jnTot || 1)).toFixed(1)}% do jn com Baumgarte no comando · E_trans+E_pot de ${mJ(eOrbMin)} a ${mJ(eOrbMax)} mJ`,
   ];
   linhas.push(`  energia total (Et+Er+Ep) tick a tick: maior alta ${mJ(altaMax)} mJ (tick ${tAlta}), soma das altas ${mJ(altas)} mJ · ` +
@@ -71,7 +79,9 @@ const somaPar = (ks: ResumoContato[]) => {
   const eMax = Math.max(...ks.map((k) => (k.vn0 < -0.05 ? k.e : 0)));
   const vnMin = Math.min(...ks.map((k) => k.vn0));
   const baum = Math.max(...ks.map((k) => k.baumgarte));
-  return `${ks.length}× jn ${(jn * 1000).toFixed(2)} jt ${(jt * 1000).toFixed(2)} mN·s · n ${grau(Math.atan2(nr, ny))}° · vn0 ${f2(vnMin)} e ${f2(eMax)} baum ${f2(baum)} · ΔTn ${mJ(dTn)} ΔTt ${mJ(dTt)}`;
+  return `${ks.length}× jn ${(jn * 1000).toFixed(2)} jt ${(jt * 1000).toFixed(2)} mN·s · n ${
+    grau(Math.atan2(nr, ny))
+  }° · vn0 ${f2(vnMin)} e ${f2(eMax)} baum ${f2(baum)} · ΔTn ${mJ(dTn)} ΔTt ${mJ(dTt)}`;
 };
 
 /** Janelas de `largura` ticks do corpo i, de `desde` (tick) ao fim. */
@@ -90,7 +100,9 @@ export function janelas(r: Rastro, i: number, desde: number, largura = 20): stri
     }
     const dE = bloco.reduce((s, t) => s + t.dE, 0);
     const txt = [...grupos].map(([g, l]) => `${g}: ${somaPar(l)}`).join(' ‖ ') || 'no ar';
-    linhas.push(`${(fimB.tick / 2000).toFixed(3)} ${mm(Math.hypot(c.p.x, c.p.z)).padStart(5)} ${mm(c.p.y).padStart(5)} ${f2(c.vr).padStart(5)} ${f2(c.vt).padStart(5)} ` +
+    linhas.push(`${(fimB.tick / 2000).toFixed(3)} ${
+      mm(Math.hypot(c.p.x, c.p.z)).padStart(5)
+    } ${mm(c.p.y).padStart(5)} ${f2(c.vr).padStart(5)} ${f2(c.vt).padStart(5)} ` +
       `${f2(c.vy).padStart(5)} ${c.giro.toFixed(0).padStart(4)} ${grau(c.incl).padStart(5)} ${grau(c.inclNormal).padStart(5)} ` +
       `${mJ(c.Et).padStart(5)} ${(c.Er * 1000).toFixed(0).padStart(4)} ${mJ(c.Ep).padStart(5)} ΔE_laço ${mJ(dE)} | ${txt}`);
   }

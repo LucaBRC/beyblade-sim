@@ -28,7 +28,10 @@ export default tip({
       'Fandom: "the activation occurs at low Spin Velocity"; o lançador dá 4000–5500 rpm')),
     ponta: {
       forma: 'borracha',
-      raio: faixaMm(1.80, 2.01, fonte('dump-3ds', 'BO_HF', 'a borracha do F:D não tem malha; o anel plano da Hole Flat vai de r 1,20 a 1,80 mm no fundo e 2,01 mm a 0,3 mm de altura')),
+      raio: faixaMm(
+        1.80, 2.01,
+        fonte('dump-3ds', 'BO_HF', 'a borracha do F:D não tem malha; o anel plano da Hole Flat vai de r 1,20 a 1,80 mm no fundo e 2,01 mm a 0,3 mm de altura')
+      ),
       atrito: faixa(0.6, 1.0, fonte('estimativa', 'borracha × plástico')),
       raioGiro: faixaMm(0.02, 0.5, fonte('design', 'arcade: a ponta gasta menos giro', 'estimativa real: 0.1–0.5 mm')),
     },

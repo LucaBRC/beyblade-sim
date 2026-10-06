@@ -1,5 +1,7 @@
-// claude---(leva-v2-a) vulcan-horuseus-145d-v2: o mesmo bey da v1 pelo STL do dono (Vulcan horuseus.stl (ikpoo), acervo/modelagem/vulcan-horuseus-145d-v2): entra como bey à parte, a v1 fica.
-// Os corpos do STL são cópias das malhas do dump (acervo/modelagem/vulcan-horuseus-145d-v2/identificacao.json): a física reaproveita as peças da v1; só o visual muda.
+// claude---(leva-v2-a) vulcan-horuseus-145d-v2: o mesmo bey da v1 pelo STL do dono (Vulcan horuseus.stl (ikpoo), acervo/modelagem/vulcan-horuseus-145d-v2):
+// entra como bey à parte, a v1 fica.
+// Os corpos do STL são cópias das malhas do dump (acervo/modelagem/vulcan-horuseus-145d-v2/identificacao.json): a física reaproveita as peças da v1; só o
+// visual muda.
 // claude---(beys-lote-b)
 // tipo oficial: defesa (http://wiki.worldbeyblade.org/index.php?title=Vulcan_Horuseus_145D)
 import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';

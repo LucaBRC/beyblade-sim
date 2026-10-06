@@ -15,7 +15,10 @@ function montar(replay = false) {
   const valores = new Map<string, number>(); // claude---(consertos-pequenos) o painel de mentira aceita também controles.* numérico
   const salvos: string[][] = [];
   const painel: PainelDoCanal = {
-    mudar: (chave, si) => { if (!chave.startsWith('arcade.') && chave !== 'fisica.lancadorRpm' && !chave.startsWith('tips.') && !chave.startsWith('controles.')) return false; valores.set(chave, si); return true; },
+    mudar: (chave, si) => {
+      if (!chave.startsWith('arcade.') && chave !== 'fisica.lancadorRpm' && !chave.startsWith('tips.') && !chave.startsWith('controles.')) return false;
+      valores.set(chave, si); return true;
+    },
     valorDe: (chave) => valores.get(chave) ?? 1,
     alterada: (chave) => valores.has(chave),
     salvar: async (filtro = () => true) => { const s = [...valores.keys()].filter((k) => filtro(k)); salvos.push(s); return `salvo ${s.join(', ')}`; },

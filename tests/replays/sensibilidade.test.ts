@@ -18,7 +18,10 @@ const TICKS = 2000;
 /** `dados` com o raioGiro da ponta `id` multiplicado por `k` (em memória; o valor sai da faixa, como a mudança de dados que não se vê). */
 function comRaioGiro(d: Dados, id: string, k: number): Dados {
   const ponta = d.tips.get(id)!;
-  return { ...d, tips: new Map(d.tips).set(id, { ...ponta, raioGiro: { si: k * resolver(ponta.raioGiro, `tips.${id}.raioGiro`, d.tuning), fonte: ponta.raioGiro.fonte } }) };
+  return {
+    ...d,
+    tips: new Map(d.tips).set(id, { ...ponta, raioGiro: { si: k * resolver(ponta.raioGiro, `tips.${id}.raioGiro`, d.tuning), fonte: ponta.raioGiro.fonte } })
+  };
 }
 
 /** Os 2 primeiros hashes do replay rodado com `d`, contra os gravados: o tick da primeira divergência, ou null. */

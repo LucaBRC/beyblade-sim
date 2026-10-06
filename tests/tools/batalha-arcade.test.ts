@@ -18,8 +18,10 @@ describe('camada arcade: quem liga', () => {
     const a = compilarArcade(dados);
     expect(a.regras.forcaChoque).not.toBeNull();
     const r = novaRodada(criarContexto(dados), 'storm-pegasus-105rf', 'rock-leone-145wb', 1);
-    expect(r.mundo.arcade).toEqual(arcadeDaRodada(dados, a, ['storm-pegasus-105rf', 'rock-leone-145wb']).regras); // claude---(firmeza-eixo) com os atributos de cada lado
-    expect(r.specs[0].ar.c).toBe(compilarBey('storm-pegasus-105rf', dados).ar.c * a.escalaAr * perdaPassiva(r.mundo.arcade, 0)); // claude---(firmeza-eixo) o STA do lado
+    // claude---(firmeza-eixo) com os atributos de cada lado
+    expect(r.mundo.arcade).toEqual(arcadeDaRodada(dados, a, ['storm-pegasus-105rf', 'rock-leone-145wb']).regras);
+    // claude---(firmeza-eixo) o STA do lado
+    expect(r.specs[0].ar.c).toBe(compilarBey('storm-pegasus-105rf', dados).ar.c * a.escalaAr * perdaPassiva(r.mundo.arcade, 0));
     expect(r.velocidade).toBe(a.velocidade); // claude---(arcade-feel) segundos de sim por segundo real
     expect(a.velocidade).toBe(1); // claude---(testes-padroes) padrão do dono 04-10-2026: 1× (era 1,25)
   });

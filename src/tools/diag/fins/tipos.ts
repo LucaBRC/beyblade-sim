@@ -76,10 +76,16 @@ export interface Registro {
   /** os 3 últimos eventos antes do fim */
   cadeia: EventoImpacto[];
   /** ring-out: o corpo que saiu */
-  saida?: { corpo: number; velocidade: number; velHoriz: number; J: number; desde: number; x: number; z: number; raio: number; anguloGraus: number; saidaIdx: number | null };
+  saida?: {
+    corpo: number; velocidade: number; velHoriz: number; J: number; desde: number; x: number; z: number; raio: number; anguloGraus: number;
+    saidaIdx: number | null
+  };
   /** tombo ou sleep-out: o corpo parado */
   parada?: { corpo: number; inclinacaoGraus: number; giro: number; giroFracao: number };
-  /** por lado: giro inicial e final (rad/s; o final com o sinal do lançamento, negativo se inverteu), orçamento por fonte e a economia do ar pelas regras (memo, fora da soma) */
+  /**
+   * por lado: giro inicial e final (rad/s; o final com o sinal do lançamento, negativo se inverteu), orçamento por fonte e a economia do ar pelas regras (memo,
+   * fora da soma)
+   */
   lado: { inicial: number; final: number; fontes: Orcamento; arEconomizado: number }[];
   eventos: EventoImpacto[];
 }

@@ -4,7 +4,13 @@ import { faixa, faixaMm, fonte, g, tip } from '../../../src/content/autoria.ts';
 export default tip({
   id: 'q',
   nome: 'Performance Tip Q (Quake)',
-  massa: g(0.6, fonte('fandom', 'Performance Tip - Quake (Metal Saga): https://beyblade.fandom.com/wiki/Performance_Tip_-_Quake_(Metal_Saga)', 'Beywiki também dá 0,6 g (Storm_Capricorne_M145Q, 2º molde)')),
+  massa: g(
+    0.6,
+    fonte(
+      'fandom', 'Performance Tip - Quake (Metal Saga): https://beyblade.fandom.com/wiki/Performance_Tip_-_Quake_(Metal_Saga)',
+      'Beywiki também dá 0,6 g (Storm_Capricorne_M145Q, 2º molde)'
+    )
+  ),
   geometria: 'bo-q',
   // Plana e não bola: a Beywiki diz que a Q "performs similarly to WF in movement"; uma bola centrada faria dela uma ponta de
   // defesa. aproximação: na malha (BO_Q) a face plana é só o segmento de x 1,73 a 2,50 mm, fora do eixo; o resto do disco é

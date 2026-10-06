@@ -24,7 +24,9 @@ const semAtrito: BeySpec = { ...pegasus, ponta: { ...pegasus.ponta, atrito: 0 } 
 /** Lança tangente no raio R0 com a velocidade da órbita da partícula; devolve raio e velocidade médios em cada janela de 0,5 s. */
 function orbitar(spec: BeySpec, segundos: number): { r: number; v: number }[] {
   const m = mundoLab(parametrosLab({ alfa: ALFA, parede: null }), [spec], materiais);
-  enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: R0, z: 0, inclinacao: 0, direcao: Math.PI / 2, velocidade: V0, omega: 600, alturaQueda: 0 } });
+  enfileirar(
+    m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: R0, z: 0, inclinacao: 0, direcao: Math.PI / 2, velocidade: V0, omega: 600, alturaQueda: 0 } }
+  );
   const c = m.corpos[0]!;
   const janelas: { r: number; v: number }[] = [];
   let sr = 0, sv = 0, n = 0;
@@ -38,12 +40,19 @@ function orbitar(spec: BeySpec, segundos: number): { r: number; v: number }[] {
 }
 
 describe('teste-referência 2: órbita na tigela', () => {
-  it.each([['sintético', specCentrado()], ['Storm Pegasus sem atrito na ponta', semAtrito]] as const)('%s: v = √(g·tan α·r) em cada janela de 0,5 s, por 3 s (±1%)', (nome, spec) => {
+  it.each(
+    [['sintético', specCentrado()], ['Storm Pegasus sem atrito na ponta', semAtrito]] as const
+  )('%s: v = √(g·tan α·r) em cada janela de 0,5 s, por 3 s (±1%)',
+    (nome, spec) => {
     const j = orbitar(spec, 3);
     expect(j).toHaveLength(6);
     for (const { r, v } of j) {
       const previsto = Math.sqrt(GRAVIDADE * Math.tan(ALFA) * r);
-      console.log(`[órbita ${nome}] r ${(r * 1000).toFixed(2)} mm · v ${v.toFixed(4)} m/s · √(g·tanα·r) ${previsto.toFixed(4)} · desvio ${((v / previsto - 1) * 100).toFixed(3)}%`);
+      console.log(
+        `[órbita ${nome}] r ${(r * 1000).toFixed(2)} mm · v ${v.toFixed(4)} m/s · √(g·tanα·r) ${previsto.toFixed(4)} · desvio ${
+          ((v / previsto - 1) * 100).toFixed(3)
+        }%`
+      );
       expect(Math.abs(v / previsto - 1)).toBeLessThan(0.01);
     }
   });
@@ -52,7 +61,11 @@ describe('teste-referência 2: órbita na tigela', () => {
     const j = orbitar(pegasus, 2);
     for (const { r, v } of j) {
       const previsto = Math.sqrt(GRAVIDADE * Math.tan(ALFA) * r);
-      console.log(`[órbita Pegasus] r ${(r * 1000).toFixed(2)} mm · v ${v.toFixed(4)} m/s · √(g·tanα·r) ${previsto.toFixed(4)} · desvio ${((v / previsto - 1) * 100).toFixed(2)}%`);
+      console.log(
+        `[órbita Pegasus] r ${(r * 1000).toFixed(2)} mm · v ${v.toFixed(4)} m/s · √(g·tanα·r) ${previsto.toFixed(4)} · desvio ${
+          ((v / previsto - 1) * 100).toFixed(2)
+        }%`
+      );
     }
     expect(j.length).toBeGreaterThan(0);
   });

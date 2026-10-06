@@ -52,7 +52,11 @@ console.log('\nHz | variante | perda atacante | perda alvo | Δv alvo (m/s) | ri
 const VARIANTES = [['hoje', 0, 0], ['sem quique', 1, 0], ['geométrico', 0, 1], ['geométrico + sem quique', 1, 1]] as const; // claude---(choque-geometrico)
 for (const f of hz) for (const [nome, v, g] of VARIANTES) {
   const r = Array.from({ length: nSem }, (_, i) => duelo(comOpcao(v, g), f, i + 1)).filter((x) => x !== null);
-  console.log(`${f} | ${nome} | ${pct(mediana(r.map((x) => x.pa)))} | ${pct(mediana(r.map((x) => x.pb)))} | ${mediana(r.map((x) => x.dv)).toFixed(2)} | ${r.filter((x) => x.saiu).length}/${r.length} | ${r.length}`);
+  console.log(
+    `${f} | ${nome} | ${pct(mediana(r.map((x) => x.pa)))} | ${pct(mediana(r.map((x) => x.pb)))} | ${
+      mediana(r.map((x) => x.dv)).toFixed(2)
+    } | ${r.filter((x) => x.saiu).length}/${r.length} | ${r.length}`
+  );
 }
 
 // solo: a opção não pode mudar nada sem outro bey
@@ -60,5 +64,6 @@ const solo = (v: number) => {
   const r = rodarSolo(criarBancada(comOpcao(v)), A, 1, { tetoSegundos: 20 });
   return `${r.ticks} ${hashMundo(r.mundo)}`;
 };
-const [s0, s1] = [solo(0), solo(1)]; const s2 = (() => { const r = rodarSolo(criarBancada(comOpcao(1, 1)), A, 1, { tetoSegundos: 20 }); return `${r.ticks} ${hashMundo(r.mundo)}`; })();
+const [s0, s1] = [solo(0), solo(1)];
+const s2 = (() => { const r = rodarSolo(criarBancada(comOpcao(1, 1)), A, 1, { tetoSegundos: 20 }); return `${r.ticks} ${hashMundo(r.mundo)}`; })();
 console.log(`\nsolo ${A} 20 s: desligada ${s0} · ligada ${s1} · geométrico ${s2} → ${s0 === s1 && s0 === s2 ? 'IGUAL' : 'DIFERENTE'}`);

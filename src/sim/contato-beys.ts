@@ -36,7 +36,11 @@ export interface ContatoBeys {
   readonly materiais: readonly [Material, Material];
 }
 
-interface Achado { varrida: number; profundidade: number; ponto: Vec3; normal: Vec3; mPen: Material; mAlvo: Material; geo: { f: FaixaContorno; theta: number; fa: FaixaContorno; radial: number } } // claude---(choque-geometrico) geo
+// claude---(choque-geometrico) geo
+interface Achado {
+  varrida: number; profundidade: number; ponto: Vec3; normal: Vec3; mPen: Material; mAlvo: Material;
+  geo: { f: FaixaContorno; theta: number; fa: FaixaContorno; radial: number }
+}
 
 const tamanho = new WeakMap<Corpo['spec'], { raio: number; altura: number }>();
 // claude---(manifold) exportado

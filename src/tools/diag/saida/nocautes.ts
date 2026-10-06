@@ -37,7 +37,9 @@ async function principal(): Promise<void> {
       else if (solo.fim?.tipo === 'parou') parou.push(s);
     }
     desfazer();
-    console.log(`${va.nome.padEnd(18)} saiu ${String(saiu.length).padStart(2)}/${n} [${saiu.join(',')}] t médio ${(saiu.length ? tSaida / saiu.length : 0).toFixed(2)} s · ` +
+    console.log(`${va.nome.padEnd(18)} saiu ${String(saiu.length).padStart(2)}/${n} [${saiu.join(',')}] t médio ${
+      (saiu.length ? tSaida / saiu.length : 0).toFixed(2)
+    } s · ` +
       `parou ${parou.length} · teto ${n - saiu.length - parou.length} · r máx médio ${((rMax / n) * 1000).toFixed(1)} mm`);
   }
 }

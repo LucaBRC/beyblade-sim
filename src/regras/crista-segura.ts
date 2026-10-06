@@ -8,7 +8,8 @@
 //   abaixo de vPassa tem essa velocidade ZERADA (até o alvo abaixo): para de ir para fora antes do pico. A tangencial e o giro
 //   não são tocados: a parede só empurra na radial, então o momento angular orbital (r × v) e o giro se conservam e a
 //   energia de translação da radial se perde (o bey que chega devagar para na crista, não volta nem acelera a órbita).
-//   Quem chega com vPassa ou mais passa sem perder nada (a saída por golpe cruza a 0,5–3 m/s). A faixa é estreita de propósito: a parede precisa dar a curva de quem corre colado nela (v²/r ≈ 16 m/s² a
+// Quem chega com vPassa ou mais passa sem perder nada (a saída por golpe cruza a 0,5–3 m/s). A faixa é estreita de propósito: a parede precisa dar a curva de
+// quem corre colado nela (v²/r ≈ 16 m/s² a
 //   1,4 m/s em r = 125 mm); com a faixa no flanco de fora (17 mm, 1ª tentativa) o freio era ~10 m/s² e o xf passava;
 // - por que segurar antes do pico: por fora da crista (ponta a 130–135 mm) a tigela sobe 10–14 mm sob a borda da roda,
 //   e a roda dos beys baixos fica a 8,6 (85) a 12,7 mm (x-d) acima da ponta: ali eles só ficam apoiados na roda;
@@ -28,7 +29,9 @@ export type { CristaSegura } from '../sim/arena.ts';
 /** claude---(hash-mesa-fila) Números do hash: vazio sem a crista (os hashes de hoje não mudam); com ela, o marcador −19 e os três números. */
 export const numerosCrista = (c: CristaSegura | undefined): number[] => (c ? [-19, c.raio, c.largura, c.vPassa] : []);
 
-/** Zera (até o alvo) a velocidade radial para fora (abaixo de vPassa) de quem está na faixa; a tangencial fica igual. `fora`: corpos encerrados (pós-rodada). */
+/**
+ * Zera (até o alvo) a velocidade radial para fora (abaixo de vPassa) de quem está na faixa; a tangencial fica igual. `fora`: corpos encerrados (pós-rodada).
+ */
 export function segurarNaCrista(corpos: readonly Corpo[], crista: CristaSegura | undefined, fora: ReadonlyMap<number, number>, dt: number): void {
   if (!crista) return;
   const ini = crista.raio - crista.largura; // claude---(crista-radial)

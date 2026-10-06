@@ -18,7 +18,10 @@ describe('giro-canais: perda de giro de um bey sozinho', () => {
   }
 
   it('um bey de controle (Libra) não toca o contorno no estádio; o L-Drago, sim, até 8 s', () => {
-    const contorno = (id: string) => { const c = rodarCanais(ctx, id, 1, false, 8).canais; return Math.abs(c.rodaPisoBorracha) + Math.abs(c.rodaPisoPlastico) + Math.abs(c.paredeBorracha) + Math.abs(c.paredePlastico); };
+    const contorno = (id: string) => {
+      const c = rodarCanais(ctx, id, 1, false, 8).canais;
+      return Math.abs(c.rodaPisoBorracha) + Math.abs(c.rodaPisoPlastico) + Math.abs(c.paredeBorracha) + Math.abs(c.paredePlastico);
+    };
     expect(contorno('flame-libra-t125es')).toBe(0);
     expect(contorno('l-drago-destroy-f-s')).toBeGreaterThan(100);
   });

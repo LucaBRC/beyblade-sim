@@ -16,7 +16,8 @@ export function linhaDecomposicao(nome: string, rs: readonly Registro[]): string
   return `| ${nome} | ${rs.length} | ${(J * 1000).toFixed(1)} | ${m((r) => r.vn0)} | ${m((r) => r.vnCentros)} | ${m((r) => r.vnGiroAlvo)} | ` +
     `${m((r) => r.vnGiroPen)} | ${pct(dominaGiro, J)} |`;
 }
-export const CAB_DECOMPOSICAO = '| recorte | pontos | Σjn (mN·s) | vn0 | centros | giro do alvo | giro do penetrante | jn com |giro|>|centros| |\n|---|---|---|---|---|---|---|---|';
+export const CAB_DECOMPOSICAO =
+  '| recorte | pontos | Σjn (mN·s) | vn0 | centros | giro do alvo | giro do penetrante | jn com |giro|>|centros| |\n|---|---|---|---|---|---|---|---|';
 
 const FAIXAS_ANGULO = [0, 30, 60, 80, 100, 120, 150, 181];
 export function linhaAngulo(nome: string, rs: readonly Registro[]): string {
@@ -24,7 +25,8 @@ export function linhaAngulo(nome: string, rs: readonly Registro[]): string {
   const cels = FAIXAS_ANGULO.slice(0, -1).map((lo, x) => pct(soma(rs, (r) => (r.anguloVertical >= lo && r.anguloVertical < FAIXAS_ANGULO[x + 1]! ? 1 : 0)), J));
   return `| ${nome} | ${cels.join(' | ')} | ${pct(soma(rs, (r) => (r.dyTeto ? 1 : 0)), J)} |`;
 }
-export const CAB_ANGULO = '| recorte | 0–30° | 30–60° | 60–80° | 80–100° | 100–120° | 120–150° | 150–180° | no teto de 60° |\n|---|---|---|---|---|---|---|---|---|';
+export const CAB_ANGULO =
+  '| recorte | 0–30° | 30–60° | 60–80° | 80–100° | 100–120° | 120–150° | 150–180° | no teto de 60° |\n|---|---|---|---|---|---|---|---|---|';
 
 const ETIQUETAS: [string, (r: Registro) => boolean][] = [
   ['setor vazio na rampa do alvo', (r) => r.setorVazio],
@@ -40,7 +42,9 @@ const ETIQUETAS: [string, (r: Registro) => boolean][] = [
 /** Por etiqueta: parte do jn, de Σ jn·|vn de giro|, de Σ jn·|vn de giro do penetrante| e de Σ jn·|n_y|. */
 export function tabelaEtiquetas(rs: readonly Registro[]): string {
   const J = soma(rs, () => 1), G = soma(rs, (r) => Math.abs(giro(r))), GP = soma(rs, (r) => Math.abs(r.vnGiroPen)), Y = soma(rs, (r) => Math.abs(r.n.y));
-  const linhas = ETIQUETAS.map(([nome, e]) => `| ${nome} | ${pct(soma(rs, (r) => (e(r) ? 1 : 0)), J)} | ${pct(soma(rs, (r) => (e(r) ? Math.abs(giro(r)) : 0)), G)} | ` +
+  const linhas = ETIQUETAS.map(([nome, e]) => `| ${nome} | ${pct(soma(rs, (r) => (e(r) ? 1 : 0)), J)} | ${
+    pct(soma(rs, (r) => (e(r) ? Math.abs(giro(r)) : 0)), G)
+  } | ` +
     `${pct(soma(rs, (r) => (e(r) ? Math.abs(r.vnGiroPen) : 0)), GP)} | ${pct(soma(rs, (r) => (e(r) ? Math.abs(r.n.y) : 0)), Y)} |`);
   // claude---(coice-falso) os totais absolutos: a parcela relativa pode subir com o absoluto caindo
   const totais = `Σjn ${(J * 1000).toFixed(1)} mN·s · Σjn·|n_y| ${(Y * 1000).toFixed(1)} mN·s`;
@@ -53,7 +57,9 @@ export function tabelaReferencias(nome: string, rs: readonly Registro[]): string
   const G = soma(rs, giro), Gc = soma(circ, giro);
   const perp = soma(circ, (r) => r.vnGiroPerpP), central = soma(rs, (r) => r.vnGiroCentral);
   const J = soma(rs, () => 1) || 1, Jc = soma(circ, () => 1) || 1;
-  return `| ${nome} | ${f2(G / J)} | ${pct(soma(circ, () => 1), J)} | ${f2(Gc / Jc)} | ${f2(perp / Jc)} | ${pct(Gc - perp, G)} | ${f2(central / J)} | ${pct(G - central, G)} |`;
+  return `| ${nome} | ${f2(G / J)} | ${
+    pct(soma(circ, () => 1), J)
+  } | ${f2(Gc / Jc)} | ${f2(perp / Jc)} | ${pct(Gc - perp, G)} | ${f2(central / J)} | ${pct(G - central, G)} |`;
 }
 export const CAB_REFERENCIAS = '| recorte | vn giro (média) | jn com P circular | vn giro (P circ.) | com n ⊥ θ̂_P | parte do total que some | com rampa central | parte que some |\n|---|---|---|---|---|---|---|---|';
 

@@ -25,7 +25,9 @@ export function contatoExato(chao: Chao, c: Vec3, R: number): Exato | null {
     const d2 = dx * dx + dy * dy + dz * dz;
     if (d2 < melhor) { melhor = d2; bx = x; bz = z; }
   };
-  for (let dx = -alcance; dx <= alcance; dx += PASSO) for (let dz = -alcance; dz <= alcance; dz += PASSO) if (dx * dx + dz * dz <= alcance * alcance) tenta(c.x + dx, c.z + dz);
+  for (
+    let dx = -alcance; dx <= alcance; dx += PASSO
+  ) for (let dz = -alcance; dz <= alcance; dz += PASSO) if (dx * dx + dz * dz <= alcance * alcance) tenta(c.x + dx, c.z + dz);
   const x0 = bx, z0 = bz;
   for (let dx = -PASSO; dx <= PASSO; dx += REFINO) for (let dz = -PASSO; dz <= PASSO; dz += REFINO) tenta(x0 + dx, z0 + dz);
   const d = Math.sqrt(melhor);
@@ -42,10 +44,13 @@ export function aplicarContatoExato(): void {
   (MODELOS.bola as { contato: unknown }).contato = (c: Corpo, chao: Chao, ponta: PontaSpec = c.spec.ponta) => {
     const { raio: R, raioGiro } = ponta;
     const centro = add(c.p, rotate(c.q, v(0, -c.spec.l + R, 0)));
-    if (centro.y - chao.altura(centro.x, centro.z) > R + 0.008 && Math.hypot(centro.x, centro.z) < 0.15) return null; // longe: sem varredura (margem de 8 mm > relevo local)
+    // longe: sem varredura (margem de 8 mm > relevo local)
+    if (centro.y - chao.altura(centro.x, centro.z) > R + 0.008 && Math.hypot(centro.x, centro.z) < 0.15) return null;
     const e = contatoExato(chao, centro, R);
     if (!e) return null;
-    return { ponto: sub(centro, scale(e.normal, R)), normal: e.normal, profundidade: e.pen, raioGiro, raioContato: raioGiro / GIRO_PURO.hertz, pressao: 'hertz' };
+    return {
+      ponto: sub(centro, scale(e.normal, R)), normal: e.normal, profundidade: e.pen, raioGiro, raioContato: raioGiro / GIRO_PURO.hertz, pressao: 'hertz'
+    };
   };
 }
 

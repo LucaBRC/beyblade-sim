@@ -111,7 +111,9 @@ export class Painel {
     const perfil = this.estado.perfilAtivo().nome; // claude---(ajustes)
     const p = perfil ? ` · perfil ${perfil}` : '';
     if (n === 0) return `\nF1 painel de parâmetros${p}`;
-    return `\nF1 painel${p} · ALTERADO (NÃO SALVO): ${n} parâmetro${n > 1 ? 's' : ''}${this.estado.precisaAplicar() ? ' · R relança com eles' : ' · em uso nesta rodada'}`;
+    return `\nF1 painel${p} · ALTERADO (NÃO SALVO): ${n} parâmetro${n > 1 ? 's' : ''}${
+      this.estado.precisaAplicar() ? ' · R relança com eles' : ' · em uso nesta rodada'
+    }`;
   }
 
   private dizer(texto: string): string { // claude---(janela-arcade) devolve o texto (o salvar o repassa à janela)
@@ -133,8 +135,12 @@ export class Painel {
 
     const n = contarControles(this.pastas);
     const pane = new Pane({ container: this.raiz, title: `Parâmetros (F1) · ${n.ajustaveis} ajustáveis, ${n.somenteLeitura} só leitura` }) as unknown as Pasta_;
-    pane.addButton({ title: noApp() ? 'Salvar alterados (fica no app, D:/beyblade/app/dados)' : 'Salvar alterados em data/tuning/' }).on('click', () => void this.salvar());
-    pane.addButton({ title: 'Descartar alterações' }).on('click', () => { this.estado.descartar(); this.atualizarTudo(); this.dizer('alterações descartadas (R aplica)'); });
+    pane.addButton(
+      { title: noApp() ? 'Salvar alterados (fica no app, D:/beyblade/app/dados)' : 'Salvar alterados em data/tuning/' }
+    ).on('click', () => void this.salvar());
+    pane.addButton({ title: 'Descartar alterações' }).on(
+      'click', () => { this.estado.descartar(); this.atualizarTudo(); this.dizer('alterações descartadas (R aplica)'); }
+    );
     if (noApp()) { // claude---(salvar-exe) desfazer: apaga as chaves salvas no app e recarrega com o padrão do jogo
       pane.addButton({ title: 'Voltar ao padrão do jogo (apaga os salvos no app)' }).on('click', () => {
         if (!confirm('Apagar TODOS os ajustes salvos no app e voltar ao padrão do jogo? A tela recarrega e o que não foi salvo se perde.')) return;
@@ -154,7 +160,9 @@ export class Painel {
   private ligar(pasta: Pasta_, c: Controle): void {
     const obj = { v: c.valorHumano };
     const f = c.faixa;
-    const ligacao = pasta.addBinding(obj, 'v', f ? { label: c.rotulo, min: f.min, max: f.max, step: f.passo } : { label: c.rotulo, readonly: true, format: (x: number) => fmt(x) });
+    const ligacao = pasta.addBinding(
+      obj, 'v', f ? { label: c.rotulo, min: f.min, max: f.max, step: f.passo } : { label: c.rotulo, readonly: true, format: (x: number) => fmt(x) }
+    );
     ligacao.element.title = c.dica;
     if (f) {
       ligacao.on('change', (ev) => {
@@ -182,7 +190,8 @@ export class Painel {
   async salvar(filtro: (chave: string) => boolean = () => true): Promise<string> {
     const pedidos = [...this.estado.pendentes()].filter(([chave]) => filtro(chave));
     if (pedidos.length === 0) return this.dizer('nada alterado para salvar');
-    const r = await enviarSalvar(pedidos, (chave) => { this.estado.marcarSalvo(chave); this.marcar(chave); }); // claude---(salvar-exe) o envio saiu para painel/cliente-salvar.ts
+    // claude---(salvar-exe) o envio saiu para painel/cliente-salvar.ts
+    const r = await enviarSalvar(pedidos, (chave) => { this.estado.marcarSalvo(chave); this.marcar(chave); });
     if (r.semRota) return this.dizer('sem rota de salvar: só funciona com `vite` em dev (npm run dev), no localhost');
     const onde = noApp() ? '\n(app: valem ao abrir; "Voltar ao padrão do jogo" apaga)' : '';
     return this.dizer(`${r.salvos} de ${pedidos.length} salvo${r.salvos === 1 ? '' : 's'}\n${r.linhas.join('\n')}${onde}`);

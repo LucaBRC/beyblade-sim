@@ -34,7 +34,10 @@ const RAIO = 0.3, OMEGA = 600, SEGUNDOS = 3;
 const pegasus = compilarBey('storm-pegasus-105rf', dados);
 const lisoPegasus: BeySpec = { ...pegasus, ponta: { ...pegasus.ponta, atrito: 0 } };
 
-interface Laco { tDobra: number | null; tQuadruplica: number | null; vMax: number; vFim: number; subidaEnergia: number; deslizeInicial: number; deslizeInvertido: number; previsto: number }
+interface Laco {
+  tDobra: number | null; tQuadruplica: number | null; vMax: number; vFim: number; subidaEnergia: number; deslizeInicial: number; deslizeInvertido: number;
+  previsto: number
+}
 
 /** `direcao` π/2, a partir de x > 0, é órbita horária vista de cima; −π/2, anti-horária. */
 function correr(spec: BeySpec, v0: number, direcao = Math.PI / 2): Laco {
@@ -50,7 +53,9 @@ function correr(spec: BeySpec, v0: number, direcao = Math.PI / 2): Laco {
   const deslize = (): number | null => {
     const { coleta, impulsos } = m.ultimoPasso!;
     let melhor = -1, k = -1;
-    for (const g of coleta.grupos) if (g.chave >= 2) for (let i = g.inicio; i < g.fim; i++) if ((impulsos[i] as number) > melhor) { melhor = impulsos[i] as number; k = i; }
+    for (const g of coleta.grupos) if (g.chave >= 2) for (let i = g.inicio; i < g.fim; i++) if ((impulsos[i] as number) > melhor) {
+      melhor = impulsos[i] as number; k = i;
+    }
     if (k < 0 || melhor <= 0) return null;
     const ponto = coleta.contatos[k]!.ponto, r = Math.hypot(c.p.x, c.p.z);
     return dot(add(c.v, cross(omega(c), sub(ponto, c.p))), { x: -c.p.z / r, y: 0, z: c.p.x / r });
@@ -84,9 +89,17 @@ describe('teste 6: laço de atrito da roda na parede vertical lisa', () => {
   for (const [nome, spec, direcao, efeito] of casos) {
     it.each([0.5, 1])(`${nome}, v0 %s m/s: ${efeito} pela lei μ·v²/r_ef (±2%); a energia não sobe e o deslize na parede não troca de sinal`, (v0) => {
       const r = correr(spec, v0, direcao);
-      console.log(`[laço ${nome}] v0 ${v0}: μ ${PAR.atrito} · t* ${r.previsto.toFixed(3)} s (dobra prevista em ${(r.previsto / 2).toFixed(3)} s, ×4 em ${(0.75 * r.previsto).toFixed(3)} s) · ` +
-        `medido: dobra ${fmt(r.tDobra)}, ×4 ${fmt(r.tQuadruplica)} · v máx ${r.vMax.toFixed(3)} · v em ${SEGUNDOS} s ${r.vFim.toFixed(3)} m/s (no freio, a lei dá v0/(1 + μ·v0·t/r_ef) = ${(v0 / (1 + SEGUNDOS / r.previsto)).toFixed(3)}) · ` +
-        `subida de energia ${(r.subidaEnergia * 100).toExponential(2)}% · deslize no contato ${r.deslizeInicial.toFixed(3)} m/s, máximo do outro lado ${r.deslizeInvertido.toFixed(4)} m/s`);
+      console.log(`[laço ${nome}] v0 ${v0}: μ ${PAR.atrito} · t* ${r.previsto.toFixed(3)} s (dobra prevista em ${(r.previsto / 2).toFixed(3)} s, ×4 em ${
+        (0.75 * r.previsto).toFixed(3)
+      } s) · ` +
+        `medido: dobra ${fmt(r.tDobra)}, ×4 ${
+          fmt(r.tQuadruplica)
+        } · v máx ${r.vMax.toFixed(3)} · v em ${SEGUNDOS} s ${r.vFim.toFixed(3)} m/s (no freio, a lei dá v0/(1 + μ·v0·t/r_ef) = ${
+          (v0 / (1 + SEGUNDOS / r.previsto)).toFixed(3)
+        }) · ` +
+        `subida de energia ${
+          (r.subidaEnergia * 100).toExponential(2)
+        }% · deslize no contato ${r.deslizeInicial.toFixed(3)} m/s, máximo do outro lado ${r.deslizeInvertido.toFixed(4)} m/s`);
       if (efeito === 'empurra') expect(Math.abs(r.tDobra! / (r.previsto / 2) - 1)).toBeLessThan(0.02);
       else expect(Math.abs(r.vFim / (v0 / (1 + SEGUNDOS / r.previsto)) - 1)).toBeLessThan(0.02);
       expect(r.subidaEnergia).toBeLessThan(1e-6);

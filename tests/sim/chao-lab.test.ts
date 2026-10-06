@@ -77,7 +77,10 @@ describe('chão do laboratório', () => {
   });
 
   it('a normal é o gradiente exato da altura em toda parte (perfil + cristas + entalhes)', () => {
-    const cristas = [crista({ entalhes: [entalheLab(30 * grau, 20 * grau, 5 * grau)] }), crista({ raio: 0.12, perfil: 'degrau', largura: 0.004, subida: 0.002, descida: 0.003 })];
+    const cristas = [
+      crista({ entalhes: [entalheLab(30 * grau, 20 * grau, 5 * grau)] }),
+      crista({ raio: 0.12, perfil: 'degrau', largura: 0.004, subida: 0.002, descida: 0.003 })
+    ];
     const chao = criarChaoLab(sem(perfil(0.08), cristas));
     let pior = 0;
     for (let i = 0; i < 400; i++) {
@@ -91,7 +94,9 @@ describe('chão do laboratório', () => {
     expect(paredeDoChao(criarChaoPlano())).toBeNull();
     expect(paredeDoChao(criarChaoLab(sem(perfil(0))))).toBeNull();
     const contato = { metal: { atrito: 0, restituicao: 0.5 }, plastico: { atrito: 0, restituicao: 0.5 }, borracha: { atrito: 0, restituicao: 0.5 } };
-    const p: ParametrosLab = { perfil: perfil(0.08), cristas: [], parede: { sen: 1, cos: 0, externo: 0.32, segmentos: [{ altura: 0.04, setor: null }], contato } };
+    const p: ParametrosLab = {
+      perfil: perfil(0.08), cristas: [], parede: { sen: 1, cos: 0, externo: 0.32, segmentos: [{ altura: 0.04, setor: null }], contato }
+    };
     const w = paredeDoChao(criarChaoLab(p))!;
     expect(w.raio).toBe(0.3);
     expect(w.base).toBeCloseTo(T * 0.22, 15);

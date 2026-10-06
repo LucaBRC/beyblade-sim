@@ -8,7 +8,8 @@ import * as THREE from 'three';
 import { DT } from '../../../sim/mundo.ts';
 import type { Contexto, Rodada } from '../batalha.ts';
 import { Rastro } from '../cena.ts';
-import { CamadaInstanciada } from './camada.ts';
+import type { CamadaInstanciada } from './camada.ts';
+import { criarCamadas } from './camadas-vfx.ts'; // claude---(a1-colunas)
 import { limparSinais } from './emissor.ts';
 import { LOOKS, QUALIDADES } from './looks.ts';
 import { NucleoVfx } from './nucleo.ts';
@@ -58,16 +59,7 @@ export class Vfx {
     this.o = o;
     this.nucleo = new NucleoVfx(o.limiares, o.cores, o.dtContato);
     const c = this.nucleo.camadas;
-    const aditivo = (): THREE.MeshBasicMaterial => new THREE.MeshBasicMaterial({ blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, toneMapped: false });
-    const fumaca = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.35, depthWrite: false });
-    const anel = aditivo();
-    anel.side = THREE.DoubleSide;
-    this.camadas = [
-      new CamadaInstanciada(c.faiscas, new THREE.BoxGeometry(1, 1, 1), aditivo(), 'faisca', true),
-      new CamadaInstanciada(c.brilhos, new THREE.IcosahedronGeometry(1, 1), aditivo(), 'esfera', true),
-      new CamadaInstanciada(c.aneis, new THREE.RingGeometry(0.82, 1, 40), anel, 'anel', true),
-      new CamadaInstanciada(c.fumacas, new THREE.IcosahedronGeometry(1, 1), fumaca, 'esfera', false),
-    ];
+    this.camadas = criarCamadas(c); // claude---(a1-colunas) o material e a geometria de cada camada: camadas-vfx.ts
     this.rastros = o.cores.map((cor) => new Rastro(4000, cor));
     this.palco = new Palco(o.cena, o.hemi, o.sol, o.cores);
     this.pos = new PosProcesso(o.renderer, o.cena, o.camera);
@@ -98,7 +90,10 @@ export class Vfx {
   private aplicarLook(): void {
     const l = this.lookAtual(), q = QUALIDADES[this.qualidade]!, d = this.ponte.ativar(this.look); // claude---(vfx-opus)
     this.nucleo.definirLook(d ? 0 : this.look);
-    if (d?.sigla === 'M') { for (const c of Object.values(this.nucleo.camadas)) c.limpar(); this.tremor.limpar(); this.tela.limpar(); limparSinais(this.nucleo.sinais); } // claude---(vfx-astra)
+    // claude---(vfx-astra)
+    if (d?.sigla === 'M') {
+      for (const c of Object.values(this.nucleo.camadas)) c.limpar(); this.tremor.limpar(); this.tela.limpar(); limparSinais(this.nucleo.sinais);
+    }
     this.rastros.forEach((r) => { r.linha.visible = !d; }); // claude---(impacto-arena) o impacto também esconde o rastro de linha (depuração: T troca a fonte)
     this.palco.aplicar(l);
     this.pos.configurar(q.bloom ? l.bloom : null);
@@ -180,7 +175,8 @@ export class Vfx {
 
   /** claude---(vfx-desempenho) shaders compilados e desenhados uma vez antes do 1º uso (aquecer.ts); com objeto, um glb que chegou */
   aquecer(objeto?: THREE.Object3D): Promise<void> {
-    return aquecerVfx(this.o, this.pos, [...this.camadas.map((c) => c.malha), ...this.auras.map((a) => a.malha), ...this.ponte.tela.preparar()], objeto); // claude---(vfx-opus)
+    // claude---(vfx-opus)
+    return aquecerVfx(this.o, this.pos, [...this.camadas.map((c) => c.malha), ...this.auras.map((a) => a.malha), ...this.ponte.tela.preparar()], objeto);
   }
 
   render(): void { this.pos.render(); }
@@ -191,7 +187,9 @@ export class Vfx {
     const c = this.nucleo.camadas, vivas = c.faiscas.n + c.brilhos.n + c.aneis.n + c.fumacas.n;
     const atraso = Math.max(0, this.nucleo.poses.ultimo * DT - this.nucleo.relogio.tRender);
     return `look ${this.lookAtual().nome} (V) · rastro ${ROTULO[this.fonte]} (T) · qualidade ${QUALIDADES[this.qualidade]!.nome} (Q) · ${vivas} partículas · ` +
-      `próximo impacto de teste (I): ${NIVEIS[this.nivelTeste]}${this.nucleo.relogio.congelado > 0 ? ' · HITSTOP' : atraso > 0.001 ? ` · render ${(atraso * 1000).toFixed(0)} ms atrás` : ''}`;
+      `próximo impacto de teste (I): ${NIVEIS[this.nivelTeste]}${
+        this.nucleo.relogio.congelado > 0 ? ' · HITSTOP' : atraso > 0.001 ? ` · render ${(atraso * 1000).toFixed(0)} ms atrás` : ''
+      }`;
   }
 
   /** Marca dos choques de depuração no tempo do render (depuracao.ts). */

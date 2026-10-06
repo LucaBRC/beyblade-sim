@@ -64,13 +64,31 @@ function linha(nome: string, s: number, hz: number, e: Episodio): string {
   const dEtJ = e.janela.depois[0].Et + e.janela.depois[1].Et - e.antes[0].Et - e.antes[1].Et;
   const dErJ = e.janela.depois[0].Er + e.janela.depois[1].Er - e.antes[0].Er - e.antes[1].Er;
   return [
-    `${CARIMBO} ${nome} s${s} ${hz / 1000}k: t1 ${e.t1.toFixed(5)} s; ${e.ticks} ticks (${(T * 1e3).toFixed(3)} ms), pontos ≤ ${e.pontosMax}, ativos/tick ${e.ativosMedio.toFixed(2)}, recolisão ${e.requique} ticks`,
-    `  Σjn ${e3(e.somaJn)} | J·n̄ ${e3(dot(e.J, n))} |J|h ${e3(h(e.J))} Jy ${e3(e.J.y)} | levado: rel ${e3(l.rel)} mΔv·n̄ a ${e3(l.a)} b ${e3(l.b)} | m|Δv|h a ${e3(l.ah)} b ${e3(l.bh)} | n̄ (${f3(n.x)}, ${f3(n.y)}, ${f3(n.z)})`,
+    `${CARIMBO} ${nome} s${s} ${hz / 1000}k: t1 ${e.t1.toFixed(5)} s; ${e.ticks} ticks (${(T * 1e3).toFixed(3)} ms), pontos ≤ ${e.pontosMax}, ativos/tick ${
+      e.ativosMedio.toFixed(2)
+    }, recolisão ${e.requique} ticks`,
+    `  Σjn ${e3(e.somaJn)} | J·n̄ ${
+      e3(dot(e.J, n))
+    } |J|h ${
+      e3(h(e.J))
+    } Jy ${
+      e3(e.J.y)
+    } | levado: rel ${e3(l.rel)} mΔv·n̄ a ${e3(l.a)} b ${e3(l.b)} | m|Δv|h a ${e3(l.ah)} b ${e3(l.bh)} | n̄ (${f3(n.x)}, ${f3(n.y)}, ${f3(n.z)})`,
     `  ramos: ${ramos}`,
-    `  vn centro antes ${f3(vnAntes)} depois ${f3(vnDepois)} m/s, e_ef ${f3(-vnDepois / vnAntes)} | vn ponto 1º tick ${f3(e.vn0Primeiro)} -> ${f3(e.vnDepoisPrimeiro)} (e ${f3(-e.vnDepoisPrimeiro / e.vn0Primeiro)}; vn0 dos centros ${f3(e.vnCentroPrimeiro)}, giro ${f3(e.vn0Primeiro - e.vnCentroPrimeiro)}), e(v) material ${f3(e.eMaterial)}, folga ${(e.folgaPrimeiro * 1e3).toFixed(3)} mm, cos(n_h, linha) ${f3(e.cosLinha)}`,
-    `  centro de P em t1 (${f3(e.antes[0].p.x)}, ${f3(e.antes[0].p.z)}) m | P no tick do choque: resto de Δp (atrito do chão) |h| ${e3(h(e.restoA))} na n̄ ${e3(dot(e.restoA, n))} y ${e3(e.restoA.y)}; chão Σjn ${e3(e.jnPontaA)} Σμ·jn ${e3(e.muPontaA)}`,
+    `  vn centro antes ${f3(vnAntes)} depois ${f3(vnDepois)} m/s, e_ef ${
+      f3(-vnDepois / vnAntes)
+    } | vn ponto 1º tick ${f3(e.vn0Primeiro)} -> ${f3(e.vnDepoisPrimeiro)} (e ${
+      f3(-e.vnDepoisPrimeiro / e.vn0Primeiro)
+    }; vn0 dos centros ${f3(e.vnCentroPrimeiro)}, giro ${
+      f3(e.vn0Primeiro - e.vnCentroPrimeiro)
+    }), e(v) material ${f3(e.eMaterial)}, folga ${(e.folgaPrimeiro * 1e3).toFixed(3)} mm, cos(n_h, linha) ${f3(e.cosLinha)}`,
+    `  centro de P em t1 (${f3(e.antes[0].p.x)}, ${f3(e.antes[0].p.z)}) m | P no tick do choque: resto de Δp (atrito do chão) |h| ${e3(h(e.restoA))} na n̄ ${
+      e3(dot(e.restoA, n))
+    } y ${e3(e.restoA.y)}; chão Σjn ${e3(e.jnPontaA)} Σμ·jn ${e3(e.muPontaA)}`,
     `  ΔE trans ${e3(dEt)} J, giro ${e3(dEr)} J, soma ${e3(dEt + dEr)} J (deriva do giro × T ${e3(e.derivaEr * T)} J)`,
-    `  janela ${Tj * 1e3} ms: ${e.janela.episodios} episódios, Σjn ${e3(e.janela.somaJn)} J·n̄ ${e3(dot(e.janela.J, n))} | levado rel ${e3(lj.rel)} a ${e3(lj.a)} b ${e3(lj.b)} | ΔE trans ${e3(dEtJ)} giro ${e3(dErJ)} (deriva × T ${e3(e.derivaEr * Tj)})`,
+    `  janela ${Tj * 1e3} ms: ${e.janela.episodios} episódios, Σjn ${e3(e.janela.somaJn)} J·n̄ ${
+      e3(dot(e.janela.J, n))
+    } | levado rel ${e3(lj.rel)} a ${e3(lj.a)} b ${e3(lj.b)} | ΔE trans ${e3(dEtJ)} giro ${e3(dErJ)} (deriva × T ${e3(e.derivaEr * Tj)})`,
   ].join('\n');
 }
 
@@ -83,7 +101,9 @@ function hashDoDuelo(s: number, hz: number, e: Episodio): string {
 }
 
 const resumo = new Map<string, { jn: number[]; vn0: number[]; giro: number[] }>();
-const med = (xs: number[]): number => { const o = [...xs].sort((a, b) => a - b); const k = o.length >> 1; return o.length % 2 ? o[k]! : (o[k - 1]! + o[k]!) / 2; };
+const med = (xs: number[]): number => {
+  const o = [...xs].sort((a, b) => a - b); const k = o.length >> 1; return o.length % 2 ? o[k]! : (o[k - 1]! + o[k]!) / 2;
+};
 const media = (xs: number[]): number => xs.reduce((a, b) => a + b, 0) / xs.length;
 
 for (const nome of variantes) {
@@ -107,5 +127,11 @@ for (const nome of variantes) {
 
 // resumo por variante × frequência: a distribuição do coice do 1º choque sobre as sementes
 for (const [chave, r] of resumo) {
-  console.log(`${CARIMBO} resumo ${chave} Hz (${r.jn.length} sementes): Σjn mediana ${e3(med(r.jn))} média ${e3(media(r.jn))} | −vn0 ponto média ${f3(media(r.vn0))} m/s, parte do giro média ${f3(media(r.giro))} m/s`);
+  console.log(
+    `${CARIMBO} resumo ${chave} Hz (${r.jn.length} sementes): Σjn mediana ${e3(med(r.jn))} média ${e3(media(r.jn))} | −vn0 ponto média ${
+      f3(media(r.vn0))
+    } m/s, parte do giro média ${
+      f3(media(r.giro))
+    } m/s`
+  );
 }

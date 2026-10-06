@@ -4,7 +4,13 @@ import { faixa, faixaMm, fonte, g, tip } from '../../../src/content/autoria.ts';
 export default tip({
   id: 'wd',
   nome: 'Performance Tip WD (Wide Defense)',
-  massa: g(0.8, fonte('fandom', 'Performance Tip - Wide Defense: https://beyblade.fandom.com/wiki/Performance_Tip_-_Wide_Defense', 'Beywiki dá 0,7 g (Earth_Aquila_145WD); usado o do Fandom')),
+  massa: g(
+    0.8,
+    fonte(
+      'fandom', 'Performance Tip - Wide Defense: https://beyblade.fandom.com/wiki/Performance_Tip_-_Wide_Defense',
+      'Beywiki dá 0,7 g (Earth_Aquila_145WD); usado o do Fandom'
+    )
+  ),
   geometria: 'bo-wd',
   forma: 'bola',
   // raio de curvatura: a malha só tem o ápice, um anel e a borda da ponta

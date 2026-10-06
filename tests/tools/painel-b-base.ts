@@ -17,11 +17,14 @@ export const ids = [...dados.beys.keys()].sort();
 export const botoes = botoesArcade(listarParametros(dados));
 export const doArcade = Object.fromEntries(botoes.map((s) => [s.chave, s.valorSi]));
 export const padroes = { arcade: doArcade, realista: { ...doArcade, ...dados.presetsArcade.get('realista')?.tuning }, pura: doArcade };
-export const porChave = (ms: readonly Mensagem[]): Record<string, number> => Object.fromEntries(ms.flatMap((m) => (m.tipo === 'mudar' ? [[m.chave, m.valor]] : [])));
+export const porChave = (ms: readonly Mensagem[]): Record<string, number> => Object.fromEntries(
+  ms.flatMap((m) => (m.tipo === 'mudar' ? [[m.chave, m.valor]] : []))
+);
 
 /** A batalha de mentira com o F1 de verdade (EstadoPainel): o que o canal grava vale para o `dados` da rodada seguinte. */
 export function montar(replay = false) {
-  const painelF: { ligados: GolpesLigados } = { ligados: { investida: false, bloqueio: false, desvio: false, cpu: false } }; // o painel F da batalha: todos explícitos, como o de verdade
+  // o painel F da batalha: todos explícitos, como o de verdade
+  const painelF: { ligados: GolpesLigados } = { ligados: { investida: false, bloqueio: false, desvio: false, cpu: false } };
   const f1 = new EstadoPainel(listarParametros(dados), dados.tuning);
   const painel: PainelDoCanal = {
     mudar: (k, v) => f1.mudar(k, v), valorDe: (k) => f1.valorDe(k), alterada: (k) => f1.alterada(k),
@@ -29,7 +32,9 @@ export function montar(replay = false) {
   };
   const enviadas: Mensagem[] = [];
   const canal = { postMessage: (m: unknown) => { enviadas.push(P.lerMensagem(m)!); }, onmessage: null as ((e: { data: unknown }) => void) | null };
-  const c = new CanalArcade({ painel, ids, indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => replay, golpes: () => painelF.ligados }, dados, canal, null);
+  const c = new CanalArcade(
+    { painel, ids, indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => replay, golpes: () => painelF.ligados }, dados, canal, null
+  );
   const ultimo = () => { const e = enviadas.at(-1)!; if (e.tipo !== 'estado') throw new Error('sem estado'); return e; };
   const janela = new EstadoJanela(botoes, padroes);
   /** a janela manda as mensagens ao canal e recebe o estado de volta */

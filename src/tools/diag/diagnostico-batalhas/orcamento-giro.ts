@@ -32,6 +32,7 @@ for (let i = 0; i < beys.length; i++) for (let j = i + 1; j < beys.length; j++) 
     });
   }
   const pct = (x: number, n: number) => +(100 * x / w0[n]!).toFixed(1);
-  console.log(JSON.stringify({ a: beys[i], b: beys[j], s, fim: r.resultado ? +(r.resultado.tick * DT).toFixed(1) : null, como: r.resultado?.finalizacao ?? 'teto', choques,
+  console.log(JSON.stringify({ a: beys[i], b: beys[j], s, fim: r.resultado ? +(r.resultado.tick * DT).toFixed(1) : null,
+    como: r.resultado?.finalizacao ?? 'teto', choques,
     pancada: [pct(pan[0]!, 0), pct(pan[1]!, 1)], passiva: [pct(pas[0]!, 0), pct(pas[1]!, 1)], ganho: [pct(gan[0]!, 0), pct(gan[1]!, 1)] }));
 }

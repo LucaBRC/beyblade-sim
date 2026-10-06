@@ -9,7 +9,8 @@ export default bey({
   tipo: 'equilibrio',
   fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Storm_Sagittario_145SD', 'Type=Balance, Right-Spin, Face Bolt Sagittario + Energy Ring Sagittario + Fusion Wheel Storm + Spin Track 145 + Performance Tip SD (página do bey na Fandom, lida pela busca web em 06-10-2026: a API do MediaWiki devolveu 402)'),
   pecas: { face: 'sagittario', clearWheel: 'sagittario', metalWheel: 'storm', track: '145', tip: 'sd' },
-  // aproximação: sem STL do bey montado; hR pela conta crua ponta × track (a mesma dos outros beys sem STL). Semente: o Storm Capricorn M145Q (mesma roda, track alto), recentrada pela folga
+  // aproximação: sem STL do bey montado; hR pela conta crua ponta × track (a mesma dos outros beys sem STL). Semente: o Storm Capricorn M145Q (mesma roda,
+  // track alto), recentrada pela folga
   alturaDaRoda: faixaMm(16.35, 16.94, fonte('estimativa', 'encaixe ponta × track dos beys com STL',
     'folga crua ponta × track (a conta do tests/content/pilha-bey.test.ts) de −3,10 (Storm, hR 15,0) a −3,69 mm (Rock no 14,5 do STL; Flame −3,44 no 18,0): o hR que dá essa folga com as malhas deste bey (SD × 145)')),
 });

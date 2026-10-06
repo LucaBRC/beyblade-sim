@@ -68,7 +68,9 @@ describe('rotas /__oficina', () => {
     await new Promise<void>((ok) => srv.listen(0, '127.0.0.1', ok));
     const url = `http://127.0.0.1:${(srv.address() as AddressInfo).port}/__oficina/combos`;
     try {
-      const r = await fetch(`${url}/salvar`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nome: 'Dev', pecas: PECAS }) });
+      const r = await fetch(
+        `${url}/salvar`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nome: 'Dev', pecas: PECAS }) }
+      );
       expect(r.status).toBe(200);
       expect((await (await fetch(url)).json()).combos[0].id).toBe('combo-dev');
     } finally { srv.close(); }

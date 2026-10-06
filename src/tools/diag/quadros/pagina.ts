@@ -1,7 +1,8 @@
 // claude---(vfx-desempenho)
 // O lado da página da medida de quadros (quadros.ts injeta como texto, antes do main da visão). Embrulha o
 // requestAnimationFrame para cronometrar o JS do laço `quadro` e expõe `__medir(s)`: tempo entre quadros, JS por
-// quadro, long tasks e partículas. `perdidos` = intervalos acima de 1,5× a mediana (vsync perdido; o monitor do dono é 164 Hz). Rodada que acaba é repetida (Shift+R, mesma semente); os 5 quadros depois de
+// quadro, long tasks e partículas. `perdidos` = intervalos acima de 1,5× a mediana (vsync perdido; o monitor do dono é 164 Hz). Rodada que acaba é repetida
+// (Shift+R, mesma semente); os 5 quadros depois de
 // cada relance saem da conta e o pior deles vai à parte (`relance`), porque relançar recria os modelos.
 // `travas`: intervalos > 50 ms entre dois `quadro` desde a carga (pega a do 1º glb, antes da janela de medida).
 

@@ -62,7 +62,9 @@ export const ANIME: Direcao = {
 
   parede(p, l, n, dt) {
     if (dt > 0) { // raspão: uma faísca ou nuvenzinha de vez em quando
-      if (l.classe === 'metal' || l.classe === 'misto') { if (p.alea() < 70 * dt) faiscas(p, { ...l, nx: l.nx + l.vx * 1.5, nz: l.nz + l.vz * 1.5 }, 1, p.alea() < 0.5 ? OURO : viva(l.cor), 0.8); }
+      if (l.classe === 'metal' || l.classe === 'misto') {
+        if (p.alea() < 70 * dt) faiscas(p, { ...l, nx: l.nx + l.vx * 1.5, nz: l.nz + l.vz * 1.5 }, 1, p.alea() < 0.5 ? OURO : viva(l.cor), 0.8);
+      }
       else if (p.alea() < 14 * dt) p.nuvens(l, l, 1, 0.0028, 0.05, 0.25, POEIRA, 1, 1);
       return 0;
     }

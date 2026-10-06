@@ -9,7 +9,8 @@ import { coiceStatus, modeloStatus, razaoDano } from '../../src/regras/arcade-st
 import { rodarReplay, type Replay } from '../../src/tools/replay.ts';
 import { choqueControlado } from './arcade-dano-cena.ts';
 
-// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo 0
+// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo
+// 0
 const padrao = await carregarDadosNode();
 const dados: typeof padrao = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } };
 it('v3 desligado preserva objeto, hash e os 20 checkpoints do replay Arcade gravado', () => {
@@ -17,7 +18,9 @@ it('v3 desligado preserva objeto, hash e os 20 checkpoints do replay Arcade grav
   const a = arcadeDaRodada(dados, compilarArcade(dados), ['storm-pegasus-105rf', 'flame-libra-t125es']);
   const b = { ...a, regras: { ...a.regras, atributosV3: false } };
   expect(numerosArcade(a.regras)).toEqual(numerosArcade(b.regras));
-  expect(choqueControlado(dados, 'storm-pegasus-105rf', 'flame-libra-t125es', a)).toEqual(choqueControlado(dados, 'storm-pegasus-105rf', 'flame-libra-t125es', b));
+  expect(
+    choqueControlado(dados, 'storm-pegasus-105rf', 'flame-libra-t125es', a)
+  ).toEqual(choqueControlado(dados, 'storm-pegasus-105rf', 'flame-libra-t125es', b));
   const replay = JSON.parse(readFileSync(new URL('../replays/arcade-pegasus-libra.json', import.meta.url), 'utf8')) as Replay;
   expect(rodarReplay(replay, dados)).toEqual(replay.hashes);
 }, 20000);
@@ -38,5 +41,7 @@ it('sem dano extra, variar ATK/DEF no v3 não reaplica atributos à pancada fís
   const a = arcadeDaRodada(d, compilarArcade(d), ['storm-pegasus-105rf', 'flame-libra-t125es']);
   const base = { ...a, regras: { ...a.regras, danoEscala: null } };
   const outro = { ...base, regras: { ...base.regras, corpos: base.regras.corpos!.map((x) => ({ ...x, atk: 0.5, def: 1.5 })) } };
-  expect(choqueControlado(d, 'storm-pegasus-105rf', 'flame-libra-t125es', base)).toEqual(choqueControlado(d, 'storm-pegasus-105rf', 'flame-libra-t125es', outro));
+  expect(choqueControlado(d, 'storm-pegasus-105rf', 'flame-libra-t125es', base)).toEqual(
+    choqueControlado(d, 'storm-pegasus-105rf', 'flame-libra-t125es', outro)
+  );
 });

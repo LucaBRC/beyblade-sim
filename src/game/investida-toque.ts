@@ -37,7 +37,8 @@ export function tentarToque(e: EstadoInvestida, lado: Lado, foto: Foto, p: PI, b
   const cos = m[0] * alvo[0] + m[1] * alvo[1], cruz = m[0] * alvo[1] - m[1] * alvo[0];
   if (cos >= p.coneCos) return { motivo: 'rival dentro do cone' };
   const s = p.toqueSen, c = Math.sqrt(Math.max(0, 1 - s * s)), lado1 = cruz >= 0 ? 1 : -1;
-  const nova: V2 = cos > 0 && Math.abs(cruz) <= s ? alvo : [m[0] * c - m[1] * s * lado1, m[1] * c + m[0] * s * lado1]; // dentro de 20°: aponta para ele; senão, gira 20°
+  // dentro de 20°: aponta para ele; senão, gira 20°
+  const nova: V2 = cos > 0 && Math.abs(cruz) <= s ? alvo : [m[0] * c - m[1] * s * lado1, m[1] * c + m[0] * s * lado1];
   const vel = Math.sqrt(me.vx * me.vx + me.vz * me.vz), sp = Math.max(vel, p.impulso);
   const dx = nova[0] * sp - me.vx, dz = nova[1] * sp - me.vz;
   const cmd: ComandoImpulso = { tick: foto.tick, tipo: 'impulso', corpo: lado, impulso: v(me.massa * dx, 0, me.massa * dz), custoGiro: 0 };

@@ -78,7 +78,9 @@ async function medir(): Promise<void> {
     const cedo = arg('patch-cedo', ''); // o patch roda já no início do documento (pega a carga e o 1º quadro)
     if (cedo) await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `(async () => { ${readFileSync(cedo, 'utf8')}
 })()` });
-    const perfilar = async (): Promise<void> => { await cdp('Profiler.enable'); await cdp('Profiler.setSamplingInterval', { interval: 200 }); await cdp('Profiler.start'); };
+    const perfilar = async (): Promise<void> => {
+      await cdp('Profiler.enable'); await cdp('Profiler.setSamplingInterval', { interval: 200 }); await cdp('Profiler.start');
+    };
     if (perfil && passoPerfil === -1) await perfilar(); // -1: desde a navegação até o fim do 1º passo (a carga e o 1º quadro)
     await cdp('Page.navigate', { url });
     let pronto = false;
@@ -86,7 +88,11 @@ async function medir(): Promise<void> {
     if (!pronto) throw new Error('a tela de batalha não carregou em 60 s');
     const gpu = await avaliar(`(() => { const g = document.createElement('canvas').getContext('webgl2');
       return g.getParameter(g.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL); })()`);
-    console.log(`carimbo ${carimbo}${rotulo ? ` (${rotulo})` : ''} · ${url} · tela ${tela.replace(',', 'x')}${process.argv.includes('--frio') ? ' (frio)' : ''} · ${seg} s por passo\nGPU: ${String(gpu)}`);
+    console.log(
+      `carimbo ${carimbo}${rotulo ? ` (${rotulo})` : ''} · ${url} · tela ${tela.replace(',', 'x')}${
+        process.argv.includes('--frio') ? ' (frio)' : ''
+      } · ${seg} s por passo\nGPU: ${String(gpu)}`
+    );
     if (patch) console.log('patch:', await avaliar(`(async () => { ${readFileSync(patch, 'utf8')}\n; return 'ok'; })()`));
     const tecla = (code: string, shift: boolean): Promise<unknown> =>
       avaliar(`window.dispatchEvent(new KeyboardEvent('keydown', { code: '${code}', shiftKey: ${shift} })); true`);
@@ -97,7 +103,9 @@ async function medir(): Promise<void> {
       console.log(p.nome.padEnd(14), JSON.stringify(await avaliar(`window.__medir(${seg})`)));
     const c = await avaliar('(window.__compilas ?? []).splice(0)') as unknown[]; // compila.js
     if (c.length) console.log('  programas novos:', JSON.stringify(c));
-      if (perfil && i === Math.max(0, passoPerfil)) writeFileSync(perfil, JSON.stringify((await cdp('Profiler.stop') as { result: { profile: unknown } }).result.profile));
+      if (perfil && i === Math.max(0, passoPerfil)) writeFileSync(
+        perfil, JSON.stringify((await cdp('Profiler.stop') as { result: { profile: unknown } }).result.profile)
+      );
     }
   } finally {
     sock.close();

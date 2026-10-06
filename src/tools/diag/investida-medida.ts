@@ -3,7 +3,8 @@
 // alcance (controles.cpu.alcance) × a mesma partida sem golpes. Pelo mesmo caminho da visão (`novaRodada` + `avancar`).
 // Por estocada: J do choque (impulso do fato, N·s; `impulsoLivre` = sem o teto de força do choque arcade), velocidade de aproximação
 // na linha dos centros, perda de giro do rival nos 0,1 s depois do choque ("dano por choque"); quantas investidas acertam; duração da partida.
-// uso: node src/tools/diag/investida-medida.ts [--sementes 16] [--segundos 30] [--rival rock-leone-145wb] [--modo bot|sem] [--ajuste chave=valor,...] [--saida arq.json]
+// uso: node src/tools/diag/investida-medida.ts [--sementes 16] [--segundos 30] [--rival rock-leone-145wb] [--modo bot|sem] [--ajuste chave=valor,...] [--saida
+// arq.json]
 import { writeFileSync } from 'node:fs';
 import { carregarDadosNode } from '../node/carregar-dados.ts';
 import { compilarArcade } from '../../content/compilar-arcade.ts';
@@ -14,11 +15,13 @@ import { avancar, criarContexto, novaRodada } from '../visao/batalha.ts';
 
 const args = process.argv.slice(2);
 const opcao = (n: string, d: string): string => { const i = args.indexOf(`--${n}`); return i >= 0 ? (args[i + 1] as string) : d; };
-const SEMENTES = Number(opcao('sementes', '16')), TETO_S = Number(opcao('segundos', '30')), RIVAL = opcao('rival', 'rock-leone-145wb'), MODO = opcao('modo', 'bot');
+const SEMENTES = Number(opcao('sementes', '16')), TETO_S = Number(opcao('segundos', '30')), RIVAL = opcao('rival', 'rock-leone-145wb'),
+MODO = opcao('modo', 'bot');
 const P1 = 'storm-pegasus-105rf', JANELA_DANO = 200; // ticks (0,1 s)
 
 const base = await carregarDadosNode();
-const ajuste = Object.fromEntries(opcao('ajuste', '').split(',').filter(Boolean).map((kv) => [`controles.${kv.split('=')[0]}`, Number(kv.split('=')[1])])); // ex.: investida.impulso=0.5
+// ex.: investida.impulso=0.5
+const ajuste = Object.fromEntries(opcao('ajuste', '').split(',').filter(Boolean).map((kv) => [`controles.${kv.split('=')[0]}`, Number(kv.split('=')[1])]));
 const dados = MODO === 'bot' ? { ...base, tuning: { ...base.tuning, 'controles.investida.ligado': 1, ...ajuste } } : base;
 const ctx = { ...criarContexto(dados), mesa: null };
 const params = compilarControles(dados)!;
@@ -46,7 +49,12 @@ function duelo(rival: string, semente: number): Duelo {
     if (fim && fim !== antes && fim.acertou) acertos++;
     for (const f of r.ultimos) {
       if (f.tipo !== 'choque') continue;
-      choques.push({ tick: f.tick, dentro: fase === 'investindo', J: f.impulso, Jlivre: f.impulsoLivre ?? f.impulso, aproxima: (vA.x - vB.x) * (n[0] as number) + (vA.z - vB.z) * (n[1] as number), dano: 0 });
+      choques.push(
+        {
+          tick: f.tick, dentro: fase === 'investindo', J: f.impulso, Jlivre: f.impulsoLivre ?? f.impulso,
+          aproxima: (vA.x - vB.x) * (n[0] as number) + (vA.z - vB.z) * (n[1] as number), dano: 0
+        }
+      );
     }
   }
   const nT = giroRival.length;
@@ -66,14 +74,23 @@ const resumo = {
   modo: MODO, rival: RIVAL, sementes: SEMENTES, tetoS: TETO_S,
   investidas: duelos.reduce((s, d) => s + d.investidas, 0), acertos: duelos.reduce((s, d) => s + d.acertos, 0),
   choquesTotal: todos.length, choquesEstocada: est.length,
-  J_estocada: media(est.map((c) => c.J)), Jlivre_estocada: media(est.map((c) => c.Jlivre)), aproxima_estocada: media(est.map((c) => c.aproxima)), dano_estocada: media(est.map((c) => c.dano)),
-  J_fora: media(fora.map((c) => c.J)), Jlivre_fora: media(fora.map((c) => c.Jlivre)), aproxima_fora: media(fora.map((c) => c.aproxima)), dano_fora: media(fora.map((c) => c.dano)),
-  duracaoMediaS: media(duelos.map((d) => d.segundos)), terminaram: duelos.filter((d) => d.terminou).length, venceu1P: duelos.filter((d) => d.vencedor === 0).length,
+  J_estocada: media(est.map((c) => c.J)), Jlivre_estocada: media(est.map((c) => c.Jlivre)), aproxima_estocada: media(est.map((c) => c.aproxima)),
+  dano_estocada: media(est.map((c) => c.dano)),
+  J_fora: media(fora.map((c) => c.J)), Jlivre_fora: media(fora.map((c) => c.Jlivre)), aproxima_fora: media(fora.map((c) => c.aproxima)),
+  dano_fora: media(fora.map((c) => c.dano)),
+  duracaoMediaS: media(duelos.map((d) => d.segundos)), terminaram: duelos.filter((d) => d.terminou).length,
+  venceu1P: duelos.filter((d) => d.vencedor === 0).length,
 };
 console.log(JSON.stringify(resumo));
 console.log(`${MODO} × ${RIVAL}: ${resumo.investidas} investidas, ${resumo.acertos} acertaram; choques ${todos.length} (${est.length} na estocada)`);
-console.log(`  estocada: J ${f(resumo.J_estocada)} (livre ${f(resumo.Jlivre_estocada)}) N·s, aproximação ${f(resumo.aproxima_estocada, 3)} m/s, dano ${f(resumo.dano_estocada, 2)} rad/s`);
-console.log(`  fora dela: J ${f(resumo.J_fora)} (livre ${f(resumo.Jlivre_fora)}) N·s, aproximação ${f(resumo.aproxima_fora, 3)} m/s, dano ${f(resumo.dano_fora, 2)} rad/s`);
+console.log(
+  `  estocada: J ${f(resumo.J_estocada)} (livre ${f(resumo.Jlivre_estocada)}) N·s, aproximação ${
+    f(resumo.aproxima_estocada, 3)
+  } m/s, dano ${f(resumo.dano_estocada, 2)} rad/s`
+);
+console.log(
+  `  fora dela: J ${f(resumo.J_fora)} (livre ${f(resumo.Jlivre_fora)}) N·s, aproximação ${f(resumo.aproxima_fora, 3)} m/s, dano ${f(resumo.dano_fora, 2)} rad/s`
+);
 console.log(`  partida: ${f(resumo.duracaoMediaS, 2)} s em média, ${resumo.terminaram}/${SEMENTES} terminaram, 1P venceu ${resumo.venceu1P}`);
 const saida = opcao('saida', '');
 if (saida) writeFileSync(saida, JSON.stringify({ resumo, choques: todos }));

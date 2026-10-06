@@ -17,7 +17,9 @@ const grau = Math.PI / 180;
 const PAR = { atrito: 0, restituicao: 0.5 };
 const ARENA: Arena = { raioFora: 0.18, saidas: [{ angulo: 0, largura: 60 * grau }], contato: { metal: PAR, plastico: PAR, borracha: PAR } };
 const MADEIRA = { atrito: 0.4, restituicao: 0.4 };
-const MESA: Mesa = { altura: 0, meiaLargura: 0.6, meiaProfundidade: 0.4, alturaChao: -0.75, raioEstadio: 0.2, contato: { metal: MADEIRA, plastico: MADEIRA, borracha: MADEIRA } };
+const MESA: Mesa = {
+  altura: 0, meiaLargura: 0.6, meiaProfundidade: 0.4, alturaChao: -0.75, raioEstadio: 0.2, contato: { metal: MADEIRA, plastico: MADEIRA, borracha: MADEIRA }
+};
 
 /** Fundo plano até 150 mm, parede de 50 mm entre 150 e 170 mm, aberta em ±30° de θ = 0; grade de ±200 mm. */
 function estadio(): Chao {
@@ -71,7 +73,13 @@ describe('pós-rodada: o bey que sai continua', () => {
       if (tSaida < 0 && Math.hypot(c.p.x, c.p.z) > ARENA.raioFora) tSaida = w.tick;
     });
     const c = m.corpos[0]!;
-    console.log(`[pos-rodada] saída no tick ${tSaida}, ativo mais ${ativoDepois} ticks, repouso em (${c.p.x.toFixed(3)}, ${c.p.y.toFixed(4)}, ${c.p.z.toFixed(3)}), menor y do centro na mesa ${menorY.toFixed(4)}`);
+    console.log(
+      `[pos-rodada] saída no tick ${tSaida}, ativo mais ${ativoDepois} ticks, repouso em (${
+        c.p.x.toFixed(3)
+      }, ${c.p.y.toFixed(4)}, ${c.p.z.toFixed(3)}), menor y do centro na mesa ${
+        menorY.toFixed(4)
+      }`
+    );
     expect(fatos.filter((f) => f.tipo === 'saiu').length).toBe(1);
     expect(fatos.filter((f) => f.tipo === 'parou').length).toBe(0); // o corpo fora não emite mais nada
     expect(ativoDepois).toBeGreaterThan(200); // simulado depois da saída

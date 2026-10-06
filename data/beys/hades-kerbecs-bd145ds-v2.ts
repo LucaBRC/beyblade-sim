@@ -1,5 +1,7 @@
-// claude---(leva-v2-a) hades-kerbecs-bd145ds-v2: o mesmo bey da v1 pelo STL do dono (Hades Kerbecs parts.stl, acervo/modelagem/hades-kerbecs-bd145ds-v2): bey à parte, a v1 fica.
-// As peças do parts.stl são cópias das malhas do dump (registro rígido, erro 0,0001 mm): a física reaproveita as peças da v1 e a alturaDaRoda é a da v1 (as peças vêm soltas, sem montagem para medir o hR).
+// claude---(leva-v2-a) hades-kerbecs-bd145ds-v2: o mesmo bey da v1 pelo STL do dono (Hades Kerbecs parts.stl, acervo/modelagem/hades-kerbecs-bd145ds-v2): bey à
+// parte, a v1 fica.
+// As peças do parts.stl são cópias das malhas do dump (registro rígido, erro 0,0001 mm): a física reaproveita as peças da v1 e a alturaDaRoda é a da v1 (as
+// peças vêm soltas, sem montagem para medir o hR).
 // claude---(beys-lote-b)
 // tipo oficial: stamina (http://wiki.worldbeyblade.org/index.php?title=Hell_Kerbecs_BD145DS)
 import { bey, faixaMm, fonte } from '../../src/content/autoria.ts';

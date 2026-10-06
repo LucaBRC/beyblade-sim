@@ -36,7 +36,8 @@ export function montarEstadio(modo: ModoEstadio, dados: Dados, v: ValoresLab): E
     const ctx = criarContexto(dados, modo);
     const mesa = ctx.mesa ? [malhaMesa(ctx.mesa)] : []; // claude---(pos-rodada) a mesa de madeira em volta
     const g = compilarEstadio(modo, dados);
-    const estadio = modo === 'arena' ? malhasArena(g, ctx.arena) : [malhaEstadio(g, 2, mesa.length > 0, coresDoEstadio(modo, g))]; // claude---(estadio-arena) claude---(leva-estadios-outros) cor por zona
+    // claude---(estadio-arena) claude---(leva-estadios-outros) cor por zona
+    const estadio = modo === 'arena' ? malhasArena(g, ctx.arena) : [malhaEstadio(g, 2, mesa.length > 0, coresDoEstadio(modo, g))];
     return { ctx, malhas: [...estadio, ...mesa], raio: ctx.arena.raioFora, rotulo: modo === 'bb10' ? 'BB-10' : dados.estadios.get(modo)!.nome };
   }
   // claude---(arenas-codex) As outras arenas usam seu dado original e o tuning, sem os sliders.

@@ -9,7 +9,10 @@ import type { Medida } from './duelo.ts';
 
 const [arqConf = 'docs/medidas/confrontos-2026-10-04.json', arqMed = 'arcade-batalha.json'] = process.argv.slice(2);
 const PAUSA_S = 8; // lançar de novo + o aviso do resultado
-interface Linha { preset: string; a: string; b: string; sementes: number; vitoriasA: number; vitoriasB: number; empates: number; duracaoMedia: number; finsVitoriaA: Record<string, number>; finsVitoriaB: Record<string, number> }
+interface Linha {
+  preset: string; a: string; b: string; sementes: number; vitoriasA: number; vitoriasB: number; empates: number; duracaoMedia: number;
+  finsVitoriaA: Record<string, number>; finsVitoriaB: Record<string, number>
+}
 interface Regra { readonly nome: string; readonly ro: number; readonly so: number; readonly alvo: number }
 const REGRAS: Regra[] = [
   { nome: 'hoje: 3 pts, ring-out 1 / sleep-out 1', ro: 1, so: 1, alvo: 3 },
@@ -45,13 +48,20 @@ console.log(`## 1) conta exata sobre ${conf.length} pares do Arcade (${arqConf})
 for (const r of REGRAS.slice(0, 4)) {
   let rod = 0, seg = 0, fav = 0, varr = 0;
   for (const l of conf) {
-    const n = l.sementes, ro = (x: Record<string, number>): number => (x['ring-out'] ?? 0) / n, so = (x: Record<string, number>): number => (x['sleep-out'] ?? 0) / n;
+    const n = l.sementes, ro = (x: Record<string, number>): number => (x['ring-out'] ?? 0) / n,
+    so = (x: Record<string, number>): number => (x['sleep-out'] ?? 0) / n;
     const [vA, vB, rodadas, varrida] = serieExata(r, ro(l.finsVitoriaA), so(l.finsVitoriaA), ro(l.finsVitoriaB), so(l.finsVitoriaB));
     rod += rodadas; seg += rodadas * (l.duracaoMedia + PAUSA_S); varr += varrida;
     fav += l.vitoriasA === l.vitoriasB ? 0.5 : (l.vitoriasA > l.vitoriasB ? vA : vB) / (vA + vB || 1);
   }
   const n = conf.length;
-  console.log(`${r.nome}: ${(rod / n).toFixed(2)} rodadas · série ~${(seg / n).toFixed(0)} s (rodadas + ${PAUSA_S} s de pausa) · quem vence mais rodadas vence a série ${((100 * fav) / n).toFixed(0)}% · varrida ${((100 * varr) / n).toFixed(0)}%`);
+  console.log(
+    `${r.nome}: ${(rod / n).toFixed(2)} rodadas · série ~${(seg / n).toFixed(0)} s (rodadas + ${PAUSA_S} s de pausa) · quem vence mais rodadas vence a série ${
+      ((100 * fav) / n).toFixed(0)
+    }% · varrida ${
+      ((100 * varr) / n).toFixed(0)
+    }%`
+  );
 }
 const lm = conf.map((l) => l.vitoriasA / ((l.vitoriasA + l.vitoriasB) || 1)).map((p) => Math.max(p, 1 - p));
 console.log(`(a rodada: o lado mais forte vence ${((100 * lm.reduce((s, x) => s + x, 0)) / lm.length).toFixed(0)}% das rodadas decididas, média dos pares)`);
@@ -60,14 +70,21 @@ console.log(`(a rodada: o lado mais forte vence ${((100 * lm.reduce((s, x) => s 
 let sd = 12345; const rnd = (): number => { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; return sd / 4294967296; };
 const todos = (JSON.parse(readFileSync(arqMed, 'utf8')) as Medida[]).filter((m) => m.estadio === 'bb10');
 const pares = new Map<string, Medida[]>(); todos.forEach((m) => { const k = [m.a, m.b].sort().join('|'); pares.set(k, [...(pares.get(k) ?? []), m]); });
-console.log(`\n## 2) com relógio da rodada, reamostrando ${todos.length} duelos de ${pares.size} pares (amostra enviesada para extremos; compare só entre as linhas daqui)\n`);
+console.log(
+  `\n## 2) com relógio da rodada, reamostrando ${
+    todos.length
+  } duelos de ${pares.size} pares (amostra enviesada para extremos; compare só entre as linhas daqui)\n`
+);
 const rodada = (m: Medida, A: string, cap: number): { lado: 'A' | 'B' | null; fim: string; dur: number } => {
   let v = m.vencedor, fim = m.fim, dur = m.duracao;
-  if (cap && dur > cap) { const b = m.barra[Math.round(cap / 0.25) - 1], d = b ? b[0] - b[1] : 0; v = Math.abs(d) < 0.03 ? null : d > 0 ? 0 : 1; fim = 'relogio'; dur = cap; }
+  if (cap && dur > cap) {
+    const b = m.barra[Math.round(cap / 0.25) - 1], d = b ? b[0] - b[1] : 0; v = Math.abs(d) < 0.03 ? null : d > 0 ? 0 : 1; fim = 'relogio'; dur = cap;
+  }
   return { lado: v === null ? null : ((v === 0 ? m.a : m.b) === A ? 'A' : 'B'), fim, dur };
 };
 const CASOS: [string, Regra, number][] = [
-  ['hoje (sem relógio)', REGRAS[0]!, 0], ['3 pts + relógio 25 s', REGRAS[0]!, 25], ['melhor de 3 (2 pts)', REGRAS[1]!, 0], ['melhor de 3 + relógio 20 s', REGRAS[1]!, 20], ['melhor de 3 + relógio 30 s', REGRAS[1]!, 30],
+  ['hoje (sem relógio)', REGRAS[0]!, 0], ['3 pts + relógio 25 s', REGRAS[0]!, 25], ['melhor de 3 (2 pts)', REGRAS[1]!, 0],
+  ['melhor de 3 + relógio 20 s', REGRAS[1]!, 20], ['melhor de 3 + relógio 30 s', REGRAS[1]!, 30],
 ];
 for (const [nome, r, cap] of CASOS) {
   let ser = 0, rodT = 0, fav = 0, varr = 0, n = 0, capados = 0, total = 0;
@@ -84,5 +101,11 @@ for (const [nome, r, cap] of CASOS) {
       ser += t; rodT += rr; n++; if (ven === (favA ? 'A' : 'B')) fav++; if (ven && Math.min(a, b) === 0) varr++;
     }
   }
-  console.log(`${nome}: ${(rodT / n).toFixed(2)} rodadas · série ~${(ser / n).toFixed(0)} s · favorito vence ${((100 * fav) / n).toFixed(0)}% · varrida ${((100 * varr) / n).toFixed(0)}% · rodadas pelo relógio ${((100 * capados) / total).toFixed(0)}%`);
+  console.log(
+    `${nome}: ${(rodT / n).toFixed(2)} rodadas · série ~${(ser / n).toFixed(0)} s · favorito vence ${((100 * fav) / n).toFixed(0)}% · varrida ${
+      ((100 * varr) / n).toFixed(0)
+    }% · rodadas pelo relógio ${
+      ((100 * capados) / total).toFixed(0)
+    }%`
+  );
 }

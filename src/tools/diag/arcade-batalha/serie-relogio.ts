@@ -46,11 +46,29 @@ for (const arq of arquivos) {
   const fins = new Map<string, number>(); ms.forEach((m) => fins.set(m.fim, (fins.get(m.fim) ?? 0) + 1));
   const dec = ms.filter((m) => m.vencedor !== null);
   console.log(`## ${arq}: ${n} duelos`);
-  console.log(`rodada s: média ${f1(dur.reduce((s, x) => s + x, 0) / n)} · p50 ${f1(q(dur, 0.5))} · p90 ${f1(q(dur, 0.9))} · máx ${f1(Math.max(...dur))} · cauda ≥ 45 s ${pct(dur.filter((d) => d >= 45).length, n)} · teto ${pct(fins.get('teto') ?? 0, n)} · < 3 s ${pct(dur.filter((d) => d < 3).length, n)}`);
-  console.log('fins: ' + [...fins].map(([k, v]) => `${k} ${pct(v, n)}`).join(' · ') + ` · empates/sem vencedor ${pct(n - dec.length, n)} · viradas (vencedor atrás > 5 pts aos 50%) ${pct(ms.filter(virou).length, dec.length)} dos decididos`);
-  for (const [nome, regra] of [['3 pts, 1/1 (hoje)', { ro: 1, alvo: 3 }], ['melhor de 3 (2 pts)', { ro: 1, alvo: 2 }], ['3 pts, ring-out 2', { ro: 2, alvo: 3 }]] as const) {
+  console.log(
+    `rodada s: média ${f1(dur.reduce((s, x) => s + x, 0) / n)} · p50 ${f1(q(dur, 0.5))} · p90 ${f1(q(dur, 0.9))} · máx ${f1(Math.max(...dur))} · cauda ≥ 45 s ${
+      pct(dur.filter((d) => d >= 45).length, n)
+    } · teto ${pct(fins.get('teto') ?? 0, n)} · < 3 s ${pct(dur.filter((d) => d < 3).length, n)}`
+  );
+  console.log(
+    'fins: ' + [...fins].map(
+      ([k, v]) => `${k} ${pct(v, n)}`
+    ).join(' · ') + ` · empates/sem vencedor ${pct(n - dec.length, n)} · viradas (vencedor atrás > 5 pts aos 50%) ${
+      pct(ms.filter(virou).length, dec.length)
+    } dos decididos`
+  );
+  for (
+    const [nome, regra] of [
+      ['3 pts, 1/1 (hoje)', { ro: 1, alvo: 3 }], ['melhor de 3 (2 pts)', { ro: 1, alvo: 2 }], ['3 pts, ring-out 2', { ro: 2, alvo: 3 }]
+    ] as const
+  ) {
     const s = serie(ms, regra);
-    console.log(`  série ${nome}: ${s.rodadas.toFixed(2)} rodadas · ~${s.segundos.toFixed(0)} s · favorito vence ${(100 * s.favorito).toFixed(0)}% · varrida ${(100 * s.varrida).toFixed(0)}% · rodadas pelo relógio ${(100 * s.relogio).toFixed(0)}%`);
+    console.log(
+      `  série ${nome}: ${s.rodadas.toFixed(2)} rodadas · ~${s.segundos.toFixed(0)} s · favorito vence ${
+        (100 * s.favorito).toFixed(0)
+      }% · varrida ${(100 * s.varrida).toFixed(0)}% · rodadas pelo relógio ${(100 * s.relogio).toFixed(0)}%`
+    );
   }
   console.log('');
 }

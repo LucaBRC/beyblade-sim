@@ -29,9 +29,20 @@ export class Depuracao {
   constructor(cores: readonly number[]) {
     this.cores = cores;
     this.grupo.visible = false;
-    this.setasV = cores.map((c) => new THREE.ArrowHelper(new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.01, new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.55).getHex(), 0.0025, 0.0015));
-    this.eixos = cores.map(() => new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0.05, 0)]), new THREE.LineBasicMaterial({ color: 0xffffff, depthTest: false })));
-    for (const o of [...this.setasV, ...this.eixos]) o.traverse((x) => { x.renderOrder = 11; const m = (x as THREE.Mesh).material as THREE.Material | undefined; if (m) m.depthTest = false; });
+    this.setasV = cores.map(
+      (c) => new THREE.ArrowHelper(
+        new THREE.Vector3(1, 0, 0), new THREE.Vector3(), 0.01, new THREE.Color(c).lerp(new THREE.Color(0xffffff), 0.55).getHex(), 0.0025, 0.0015
+      )
+    );
+    this.eixos = cores.map(
+      () => new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3(0, 0.05, 0)]),
+        new THREE.LineBasicMaterial({ color: 0xffffff, depthTest: false })
+      )
+    );
+    for (const o of [...this.setasV, ...this.eixos]) o.traverse(
+      (x) => { x.renderOrder = 11; const m = (x as THREE.Mesh).material as THREE.Material | undefined; if (m) m.depthTest = false; }
+    );
     this.grupo.add(...this.setasV, ...this.eixos);
   }
 

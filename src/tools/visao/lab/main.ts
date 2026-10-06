@@ -82,7 +82,9 @@ function textoHud(): string {
   const linhas = [
     `laboratório · parede ${valores.altura} mm a ${valores.inclinacao}° · ${valores.aberturas} aberturas de ${valores.largura}° · piso ${valores.raio} mm`,
     `t ${t.toFixed(2)} s · semente ${valores.semente}${pausado ? ' · PAUSA' : ''}`,
-    ...rodada.mundo.corpos.map((c, i) => `${i === 0 ? 'vermelho' : 'azul    '} ${c.spec.nome}  ${((Math.abs(giro(c)) * 60) / (2 * Math.PI)).toFixed(0)} rpm${c.ativo ? '' : '  (fora)'}`),
+    ...rodada.mundo.corpos.map(
+      (c, i) => `${i === 0 ? 'vermelho' : 'azul    '} ${c.spec.nome}  ${((Math.abs(giro(c)) * 60) / (2 * Math.PI)).toFixed(0)} rpm${c.ativo ? '' : '  (fora)'}`
+    ),
     ...rodada.fatos.map((f) => {
       const quem = 'corpo' in f ? (f.corpo === 0 ? 'vermelho' : 'azul') : '';
       if (f.tipo === 'saiu') return `${quem} saiu ${f.saida === null ? 'por cima da parede' : `pela abertura ${f.saida}`}`;

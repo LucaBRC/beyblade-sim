@@ -1,4 +1,5 @@
-// claude---(estadios-ajuste) Diagnóstico: diâmetro interno e rampa média do piso (do centro até o pé do degrau/crista, média sobre os ângulos) dos estádios de grade.
+// claude---(estadios-ajuste) Diagnóstico: diâmetro interno e rampa média do piso (do centro até o pé do degrau/crista, média sobre os ângulos) dos estádios de
+// grade.
 import { carregarDadosNode } from '../node/carregar-dados.ts';
 import { compilarEstadio } from '../../content/compilar-estadio.ts';
 import { medirParede, alturaNaGrade } from '../../content/medir-parede.ts';
@@ -14,5 +15,13 @@ for (const id of process.argv.slice(2).length ? process.argv.slice(2) : Object.k
   const e = dados.estadios.get(id)!, g = compilarEstadio(id, dados), p = medirParede(g), esc = e.escala.si;
   const r0 = 0.01 * esc, r1 = ((DEGRAU[id] ?? 120) - 3) * esc / 1000;
   const graus = Math.atan((media(g, r1) - media(g, r0)) / (r1 - r0)) * 180 / Math.PI;
-  console.log(`${id}: escala ${esc} escalaAltura ${e.escalaAltura?.si ?? 1}; Ø interno ${(p.interno * 2000).toFixed(1)} mm; rampa média ${graus.toFixed(2)}° (r ${(r0 * 1000).toFixed(0)}–${(r1 * 1000).toFixed(0)} mm); parede ${((alturaNaGrade(g, p.anel, 0)) * 1000).toFixed(1)} mm; raioFora ${(compilarArena(id, dados).raioFora * 1000).toFixed(1)} mm`);
+  console.log(
+    `${id}: escala ${esc} escalaAltura ${e.escalaAltura?.si ?? 1}; Ø interno ${
+      (p.interno * 2000).toFixed(1)
+    } mm; rampa média ${graus.toFixed(2)}° (r ${(r0 * 1000).toFixed(0)}–${(r1 * 1000).toFixed(0)} mm); parede ${
+      ((alturaNaGrade(g, p.anel, 0)) * 1000).toFixed(1)
+    } mm; raioFora ${
+      (compilarArena(id, dados).raioFora * 1000).toFixed(1)
+    } mm`
+  );
 }

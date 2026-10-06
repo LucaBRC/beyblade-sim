@@ -61,6 +61,7 @@ export function ativarPerfil(raiz: string, nome: unknown): RespostaPerfil {
   const valor = nome === null ? 'null' : `'${nome as string}'`;
   mkdirSync(join(raiz, ...PASTA), { recursive: true });
   writeFileSync(join(raiz, ...PASTA, ARQUIVO_ATIVO),
-    `// claude---(ajustes) o perfil que a batalha lê por cima de data/tuning/ (a janela de ajustes, F2, escreve aqui).\nexport default { nome: ${valor} };\n`, 'utf8');
+    `// claude---(ajustes) o perfil que a batalha lê por cima de data/tuning/ (a janela de ajustes, F2, escreve aqui).\nexport default { nome: ${valor} };\n`,
+    'utf8');
   return { ok: true, arquivo: `data/tuning/perfis/${ARQUIVO_ATIVO}`, chaves: 0 };
 }
