@@ -54,7 +54,7 @@ const pecaBase = {
 
 export const esquemaTip: z.ZodType<Tip> = esquemaPonta(pecaBase, esquemaValor, medidaPositiva); // claude---(sistema-4d) esquema-ponta.ts
 export const esquemaTrack: z.ZodType<Track> = z.strictObject({ ...pecaBase, altura: medidaPositiva('altura') });
-export const esquemaMetalWheel: z.ZodType<MetalWheel> = z.strictObject(pecaBase);
+export const esquemaMetalWheel: z.ZodType<MetalWheel> = z.strictObject({ ...pecaBase, giro: z.enum(['direita', 'esquerda']).optional() }); // claude---(oficina-soltas)
 export const esquemaClearWheel: z.ZodType<ClearWheel> = z.strictObject(pecaBase);
 export const esquemaFace: z.ZodType<Face> = z.strictObject(pecaBase);
 

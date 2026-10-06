@@ -3,7 +3,6 @@
 import { describe, expect, it } from 'vitest';
 import { conferir, origemDaPeca, pecasDisponiveis, trocarPeca, motivoCurto } from '../../src/content/oficina-pecas.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
-import { SEM_BEY } from './pecas-sem-bey.ts'; // claude---(juntar-6)
 
 const dados = await carregarDadosNode();
 const galaxy = { pecas: { ...dados.beys.get('galaxy-pegasus-w105r2f')!.pecas } };
@@ -15,12 +14,25 @@ describe('oficina: peças por encaixe', () => {
       const lista = pecasDisponiveis(dados, galaxy, encaixe);
       expect(lista.map((p) => p.id).sort()).toEqual([...mapa.keys()].sort());
       expect(lista.find((p) => p.id === galaxy.pecas[encaixe])?.bloqueio).toBeNull();
-      // claude---(leva-dump-combos) claude---(juntar-6) peça sem bey de fábrica (tests/content/pecas-sem-bey.ts, um bloco por leva): a lista é explícita, e tem de ser exatamente o conjunto das órfãs
-      const orfas = lista.filter((p) => p.origem === undefined).map((p) => p.id).sort();
-      expect(orfas, encaixe).toEqual([...SEM_BEY[encaixe]].sort());
-      for (const p of lista.filter((x) => x.origem !== undefined)) expect(p.origem?.pecas[encaixe], p.id).toBe(p.id);
+      for (const p of lista) if (p.origem) expect(p.origem.pecas[encaixe], p.id).toBe(p.id); // claude---(oficina-soltas) claude---(juntar-6) peça solta: sem bey de origem (quem exige que ela monte um combo é o teste abaixo)
     }
     expect(performance.now() - t0).toBeLessThan(5000); // a grade inteira sem compilar (a tela refaz a cada troca)
+  });
+
+  // claude---(oficina-soltas) toda peça de data/ monta ao menos um combo válido com peças do jogo (o bey de fábrica dela ou outro), ou está
+  // aqui com o motivo: peça que só encaixa com o próprio core/bey (ex.: roda 4D de cubo fechado sem o bey que a mede)
+  const EXCECOES: Readonly<Record<string, string>> = {};
+  it('toda peça monta pelo menos um combo válido com peças do jogo, ou está na lista de exceções com motivo', () => {
+    const bases = [...dados.beys.values()].map((b) => ({ pecas: { ...b.pecas } }));
+    const sem: string[] = [];
+    for (const [encaixe, mapa] of [['face', dados.faces], ['clearWheel', dados.clearWheels], ['metalWheel', dados.metalWheels], ['track', dados.tracks], ['tip', dados.tips]] as const) {
+      for (const id of mapa.keys()) {
+        const monta = bases.some((b) => conferir(dados, trocarPeca(dados, b, encaixe, id).pecas).erro === null);
+        if (!monta && !EXCECOES[`${encaixe}:${id}`]) sem.push(`${encaixe}:${id}`);
+        if (monta && EXCECOES[`${encaixe}:${id}`]) sem.push(`${encaixe}:${id} (exceção desnecessária)`);
+      }
+    }
+    expect(sem).toEqual([]);
   });
 
   it('a roda de cubo fechado do L-Drago Destroy com as peças do Galaxy: cadeado "L-Drago Destroy não mistura", com o motivo inteiro', () => {
