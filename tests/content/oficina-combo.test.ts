@@ -30,7 +30,6 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
   // idêntico por ordem de id (a v1 vem antes da v2), então o combo das peças devolve a v1. As v1 voltam ao laço bit a bit; as v2 ficam fora dele com este
   // motivo:
   // o combo delas é o da v1 e a spec sairia com o id e o nome da v1, não com os da v2.
-  const HYBRID_OFICIAIS = ['spiral-tempo-s130mf', 'vulcan-cetus-r145ds', 'vulcan-horogium-bd145rs']; // claude---(metal-c)
   const v2 = (b: { id: string }) => IDS_V2B.includes(b.id);
   const semV2 = () => [...dados.beys.values()].filter((b) => !v2(b));
   it('são 67 combos de peças distintos (+ as 7 v2 da leva 8b, que repetem os da v1; as 8 v2 da leva 8a têm face ou peça própria)', () => {
@@ -63,10 +62,7 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
         const r = montarCombo(dados, bey.pecas, modo === undefined ? {} : { modo });
         expect(r.ok, `${bey.id} ${modo}: ${r.ok ? '' : r.erros.join('; ')}`).toBe(true);
         if (!r.ok) continue;
-        // claude---(metal-c) 3 combos oficiais pareiam um Energy Ring Hybrid do jogo (tempo, cetus) com uma roda que a Oficina não marca como Hybrid (spiral,
-        // vulcan): o aviso de sistema é só deles; a lista RODAS_HYBRID/CLEAR_HYBRID (src/content/oficina-encaixe.ts) fica como está, ver o relatório da trilha
-        const avisos = HYBRID_OFICIAIS.includes(bey.id) ? r.avisos.filter((a) => !/Hybrid Wheel System e (a roda|a clear wheel) /.test(a)) : r.avisos;
-        expect(avisos, `${bey.id} ${modo}`).toEqual([]);
+        expect(r.avisos, `${bey.id} ${modo}`).toEqual([]); // claude---(oficina-sem-hybrid) sem filtro: a Oficina não avisa mais do par Hybrid
         expect(r.spec, `${bey.id} ${modo}`).toStrictEqual(compilarBey(bey.id, dados, modo));
         expect(r.atributos, `${bey.id} ${modo}`).toStrictEqual(atributosEfetivos(dados, bey.id, modo));
         expect(r.bey.sentido).toBe(bey.sentido);
@@ -176,7 +172,8 @@ describe('oficina: cinco combos trocados', () => {
     if (!r.ok) expect(r.erros.join('\n')).toMatch(/Big Bang Pegasis F:D, que não mistura/);
   });
 
-  it('sistema: roda 4D com ponta comum e Hybrid com clear wheel comum avisam; com `sistemaEstrito` recusam', () => {
+  // claude---(oficina-sem-hybrid)
+  it('sistema: roda 4D com ponta comum recusa pela regra 3; Hybrid com clear wheel comum monta sem aviso, até no `sistemaEstrito`', () => {
     const quatro = { face: 'nemesis', clearWheel: 'nemesis', metalWheel: 'diablo', track: '105', tip: 'rf' };
     const a = montarCombo(dados, quatro); // claude---(oficina-regras) hoje a roda 4D é de bey bloqueado: recusa pela regra 3
     expect(a.ok).toBe(false);
@@ -184,8 +181,8 @@ describe('oficina: cinco combos trocados', () => {
     const hib = { face: 'pegasus', clearWheel: 'pegasus', metalWheel: 'mercury', track: '85', tip: 'xf' };
     const h = montarCombo(dados, hib);
     expect(h.ok, h.ok ? '' : h.erros.join('; ')).toBe(true);
-    if (h.ok) expect(h.avisos.join('\n')).toMatch(/Hybrid Wheel System/);
-    expect(montarCombo(dados, hib, { sistemaEstrito: true }).ok).toBe(false);
+    if (h.ok) expect(h.avisos).toEqual([]); // claude---(oficina-sem-hybrid) o aviso do par Hybrid saiu (decisão do dono, 06-10-2026)
+    expect(montarCombo(dados, hib, { sistemaEstrito: true }).ok).toBe(true);
   });
 
   it('modo que o combo não tem vira erro legível, e a entrada não é mexida', () => {

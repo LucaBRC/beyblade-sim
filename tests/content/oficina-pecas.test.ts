@@ -68,10 +68,10 @@ describe('oficina: peças por encaixe', () => {
     expect(origemDaPeca(dados, 'metalWheel', 'l-drago-destroy')?.id).toBe('l-drago-destroy-f-s');
   });
 
-  it('Hybrid com clear wheel comum: monta, com aviso (a peça não fica cinza)', () => {
+  it('Hybrid com clear wheel comum: monta, sem aviso (a peça não fica cinza; o aviso do par Hybrid saiu)', () => { // claude---(oficina-sem-hybrid)
     const merc = pecasDisponiveis(dados, galaxy, 'metalWheel').find((p) => p.id === 'mercury')!;
     expect(merc.bloqueio).toBeNull();
-    expect(merc.aviso).toMatch(/Hybrid/);
+    expect(merc.aviso).toBeNull();
   });
 });
 
