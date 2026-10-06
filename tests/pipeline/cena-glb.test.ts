@@ -1,4 +1,4 @@
-// claude---(lancador-cenario)
+// claude---(leva-lancador-cenario)
 // Os glb de cena (lançador 3D e os 7 cenários do 3DS, pipeline/modelos-cena.ts): existem no acervo, abrem (cabeçalho glTF 2, JSON e BIN),
 // têm malha, e os cenários levam a textura de cor; as medidas são as que a tela espera (raio da parede ≈ 1 m, gramado em y = 0; lançador
 // com a origem no alto do bey). Pula sem o acervo. O glb instalado em public/modelos (não versionado), se existir, é cópia do acervo.

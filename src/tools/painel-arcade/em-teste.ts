@@ -6,7 +6,7 @@
 // claude---(painel-j-limpeza) agora em grupos com título, nome e frase em português corrido, e os números de cada novidade (o nível da
 // CPU, a força do jogador, o ímã...) ao lado do interruptor dela em vez de soltos no Avançado.
 
-import { CENARIOS_3DS } from '../visao/cenario/lista.ts'; // claude---(lancador-cenario)
+import { CENARIOS_3DS } from '../visao/cenario/lista.ts'; // claude---(leva-lancador-cenario)
 
 export interface GrupoTeste { readonly id: string; readonly titulo: string; readonly sub: string }
 
@@ -14,7 +14,7 @@ export const GRUPOS_TESTE: readonly GrupoTeste[] = [
   { id: 'golpes', titulo: 'Golpes manuais', sub: 'teclas na batalha; só no modo Arcade' },
   { id: 'partida', titulo: 'Partida e telas', sub: 'série de rodadas, relógio, oficina' },
   { id: 'lancamento', titulo: 'Lançamento', sub: 'a força do puxão' },
-  { id: 'visual', titulo: 'Visual da batalha', sub: 'só desenho: não muda a física nem o replay' }, // claude---(lancador-cenario)
+  { id: 'visual', titulo: 'Visual da batalha', sub: 'só desenho: não muda a física nem o replay' }, // claude---(leva-lancador-cenario)
   { id: 'giro', titulo: 'Giro e batidas', sub: 'onde o bey perde ou ganha giro' },
   { id: 'ima', titulo: 'Ímã do centro', sub: 'puxa quem corre colado na borda' },
   { id: 'atributos', titulo: 'Atributos e dano', sub: 'como ATK, DEF e STA mexem na batalha' },
@@ -76,10 +76,10 @@ export const EM_TESTE: readonly ItemTeste[] = [
     frase: 'Na seleção, a tecla O (ou o botão Oficina) monta um bey com peças de beys diferentes. O combo salvo aparece na seleção com a marca OFICINA.' },
   { id: 'lancador-forca', grupo: 'lancamento', nome: 'Força do lançamento', chave: 'arcade.lancador.ligado', ligar: 1, numeros: ['arcade.lancador.forcaJogador'], // claude---(lancamento-forca)
     frase: 'A força do puxão muda o giro e a velocidade de saída de cada lado. O jogador usa o ajuste abaixo; a CPU escolhe pelo tipo do bey e pelo nível.' },
-  { id: 'lancador-3d', grupo: 'visual', nome: 'Lançador 3D', chave: 'arcade.lancador3d.ligado', ligar: 1, // claude---(lancador-cenario)
+  { id: 'lancador-3d', grupo: 'visual', nome: 'Lançador 3D', chave: 'arcade.lancador3d.ligado', ligar: 1, // claude---(leva-lancador-cenario)
     frase: 'Na contagem, um lançador azul e branco (o do Thingiverse 6092199) segura cada bey no ponto de lançamento, virado para a mira. No GO o ripper é puxado e o lançador sobe, recua e some.',
     aviso: 'só desenho: vale a partir da próxima rodada' },
-  { id: 'cenario-3ds', grupo: 'visual', nome: 'Cenário do 3DS em volta do estádio', chave: 'arcade.cenario.escolha', ligar: 1, // claude---(lancador-cenario)
+  { id: 'cenario-3ds', grupo: 'visual', nome: 'Cenário do 3DS em volta do estádio', chave: 'arcade.cenario.escolha', ligar: 1, // claude---(leva-lancador-cenario)
     frase: 'Escolha o fundo (bg1 a bg6 e o da demo do 3DS): chão, parede panorâmica e céu envolvem o estádio e a mesa. Vale na hora e não muda a física.',
     opcoes: [{ valor: 0, nome: 'Nenhum', frase: 'a cena de antes' }, ...CENARIOS_3DS.map((c) => ({ valor: c.valor, nome: c.nome, frase: c.frase }))] },
   { id: 'teto-primeiro-choque', grupo: 'giro', nome: 'Teto de força só no 1º choque', chave: 'arcade.choque.soPrimeiro', ligar: 1, // claude---(teto-primeiro-choque)

@@ -1,4 +1,4 @@
-// claude---(lancador-cenario)
+// claude---(leva-lancador-cenario)
 // O cenário do 3DS em volta do estádio (glb `cenario-*`, pipeline:cena; opção `arcade.cenario.escolha`, 0 = nenhum). O glb tem o raio da parede em
 // 1 m, o gramado em y = 0 e o céu em cúpula; aqui ele é escalado para a parede ficar a RAIOS_DE_PAREDE raios do estádio (envolve a câmera) e posto
 // sob o tampo da mesa. Material sem luz (MeshBasicMaterial, como no 3DS) dos dois lados: a câmera fica dentro do cilindro. Grupo próprio, fora

@@ -224,7 +224,7 @@ continua e o hash não muda. Com a série ligada: **R** depois do resultado = pr
 rodada sem pontuar; trocar o par, o estádio ou o preset recomeça a série. Pontos por fim: `data/regras.ts` (ring-out e sleep-out) e 1 para o relógio.
 Medida e o que conferir na tela: `docs/agentes/nuvem/batalha-serie-relogio-resultado.md`.
 
-## Lançador 3D e cenário do 3DS (`arcade.lancador3d.ligado` e `arcade.cenario.escolha`, desligados por padrão) <!-- claude---(lancador-cenario) -->
+## Lançador 3D e cenário do 3DS (`arcade.lancador3d.ligado` e `arcade.cenario.escolha`, desligados por padrão) <!-- claude---(leva-lancador-cenario) -->
 
 Duas opções de **só desenho** na seção **Em teste → Visual da batalha** da janela J (valem em qualquer preset; nada de física, nada no hash, o replay não as lê):
 - **Lançador 3D** (0/1, vale na próxima rodada): enquanto a rodada está no tick 0 (a contagem 3-2-1 da seleção, a barra de força ou o R), um lançador azul e
@@ -234,6 +234,5 @@ Duas opções de **só desenho** na seção **Em teste → Visual da batalha** d
 - **Cenário** (0 = nenhum; 1 a 7 = bg1 a bg6 e o bg da demo; vale na hora): chão, parede panorâmica e céu do 3DS em volta do estádio e da mesa, a parede a 8 raios do
   estádio, material sem luz dos dois lados (`cenario/`: `lista.ts`, `cenario-visual.ts`). Fora de `estadio.malhas` (a tecla E não o apaga).
 
-Ligar na hora, para ver: janela J (**J**) → Em teste → Visual da batalha. Os glb não são versionados: `npm run pipeline:cena` (Blender sem janela) os faz no acervo e
-`npm run pipeline:modelos` os instala em `public/modelos/` (`pipeline/modelos-cena.ts`). Sem o glb a opção não faz nada (aviso no console). Testes:
+Ligar na hora, para ver: janela J (**J**) → Em teste → Visual da batalha. Os glb não são versionados: `npm run pipeline:cena` (Blender sem janela, 1 min) os faz no acervo e já os copia para `public/modelos/`; `npm run pipeline:cena -- --so instalar` só copia (é o passo de quem já tem os glb no acervo: não precisa do Blender nem dos 46 beys do `pipeline:modelos`, que também os copia; `pipeline/modelos-cena.ts`). Sem o glb a opção não faz nada (aviso no console). Testes:
 `tests/tools/lancador-cenario-opcoes.test.ts`, `lancador-3d-pose.test.ts`, `tests/pipeline/cena-glb.test.ts`.

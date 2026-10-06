@@ -26,7 +26,7 @@ import { Painel } from './painel.ts'; // claude---(painel)
 import { dadosComSalvos } from '../painel/cliente-salvar.ts'; // claude---(salvar-exe)
 import { GiroVisual } from './giro-visual.ts'; // claude---(giro-visual)
 import { montarPalco } from './palco-batalha.ts'; // claude---(main-enxuto)
-import { TelaLancamento } from './lancamento/tela-lancamento.ts'; import { CenaExtra } from './cena-extra.ts'; /* claude---(lancador-cenario) */ // claude---(tela-lancamento) a barra de força antes do lançamento
+import { TelaLancamento } from './lancamento/tela-lancamento.ts'; import { CenaExtra } from './cena-extra.ts'; /* claude---(leva-lancador-cenario) */ // claude---(tela-lancamento) a barra de força antes do lançamento
 import { AjusteDoDono } from './selecao/ajuste.ts'; // claude---(painel-j)
 import { CanalArcade, type GolpesLigados } from './canal-arcade.ts'; // claude---(janela-arcade) claude---(painel-b)
 import { ModosDaBatalha } from './modos-visao.ts'; // claude---(sistema-4d) K / Shift+K ciclam o modo (4D, dual-spin) do vermelho / azul
@@ -104,7 +104,7 @@ const canal = new CanalArcade({ painel, ids, indices, lancar, semente: () => sem
 const irParaEstadio = (id: string): void => { modoEstadio = id; remontarEstadio(dadosAtuais); enquadrar(); mostrarPainelLab(); };
 const ui = new InterfaceBatalha({ get dados() { return dadosAtuais; } /* claude---(atributos-v3) */, ids, indices, modos: modos4d, limiares: limiaresDe(dados.vfx), hudTexto: hud, estadioAtual: () => modoEstadio, rotuloEstadio: () => estadio.rotulo,
   segura: (): boolean => !impacto.fimLiberado, /* claude---(fim-epico) */ metal: () => ({ ativo: metal.ativo, tick: vfx.nucleo.tickRender, vencedor: metal.vencedorLiberado, estado: vfx.ponte.motor.golpesMetal.estado }), /* claude---(vfx-astra) */ irParaEstadio, lancar, replay: () => sessao !== null, digitando: (e) => painel.digitando(e), preset: () => canal.rotulo(), ajuste: ajustes, lookAtual: () => vfx.lookAtual().nome, oficinaLigada: () => (painel.valorDe('arcade.oficina.ligado') ?? 0) >= 0.5, serieLigada: () => (painel.valorDe('arcade.partida.serie') ?? 0) >= 0.5 /* claude---(batalha-serie-relogio) */ }, busca); // claude---(vfx-gemini-a) claude---(oficina-tela) o toggle da Oficina // claude---(selecao-hud) claude---(preset-realista) o preset no HUD
-const tela = new TelaLancamento({ digitando: (e) => painel.digitando(e), bloqueado: () => ui.bloqueia, pausado: () => pausado }); instalarSalvarRodada({ rodada: () => (sessao ? undefined : rodada), digitando: (e) => painel.digitando(e) }); const extra = new CenaExtra({ cena, modelos, valor: (k) => painel.valorDe(k), raio: () => estadio.raio }); /* claude---(lancador-cenario) o lançador 3D e o cenário (opções arcade.lancador3d.ligado e arcade.cenario.escolha) */ // claude---(replay-tela) F9 salva a rodada // claude---(tela-lancamento) só com arcade.lancador.ligado
+const tela = new TelaLancamento({ digitando: (e) => painel.digitando(e), bloqueado: () => ui.bloqueia, pausado: () => pausado }); instalarSalvarRodada({ rodada: () => (sessao ? undefined : rodada), digitando: (e) => painel.digitando(e) }); const extra = new CenaExtra({ cena, modelos, valor: (k) => painel.valorDe(k), raio: () => estadio.raio }); /* claude---(leva-lancador-cenario) o lançador 3D e o cenário (opções arcade.lancador3d.ligado e arcade.cenario.escolha) */ // claude---(replay-tela) F9 salva a rodada // claude---(tela-lancamento) só com arcade.lancador.ligado
 function lancar(repetir = false): void {
   if (sessao) { rodada = sessao.nova(); ctx = sessao.ctx; } // claude---(replay-visao) o replay recomeça do zero, com os dados de data/
   else {
@@ -124,7 +124,7 @@ function lancar(repetir = false): void {
   sfx.novaRodada(rodada); // claude---(sfx-gemini)
   canal.avisar(); // claude---(janela-arcade) par, semente e valores para a janela
   ui.aoLancar(rodada, nomes as [string, string]); // claude---(selecao-hud)
-  tela.aoLancar(rodada, ctx, canal.arcade(), idsDaRodada(), ui.cpu(), sessao === null); extra.aoLancar(rodada, ctx, beys); /* claude---(lancador-cenario) */ // claude---(tela-lancamento) a rodada espera o toque na barra
+  tela.aoLancar(rodada, ctx, canal.arcade(), idsDaRodada(), ui.cpu(), sessao === null); extra.aoLancar(rodada, ctx, beys); /* claude---(leva-lancador-cenario) */ // claude---(tela-lancamento) a rodada espera o toque na barra
 }
 
 window.addEventListener('keydown', (e) => {
@@ -161,7 +161,7 @@ function quadro(agora: number): void {
   vfx.aposCiclo(real, parado); // claude---(vfx-astra)
   sfx.quadro(rodada, parado, vfx.tRender); // claude---(sfx-gemini) claude---(selecao-hud) mudo com a seleção na frente
   vfx.aplicarPoses(beys);
-  giroVisual.aplicar(beys, rodada.mundo.corpos, vfx.tRender); extra.quadro(real, rodada, ctx, beys, vfx.nucleo.tickRender); /* claude---(lancador-cenario) */ // claude---(giro-visual)
+  giroVisual.aplicar(beys, rodada.mundo.corpos, vfx.tRender); extra.quadro(real, rodada, ctx, beys, vfx.nucleo.tickRender); /* claude---(leva-lancador-cenario) */ // claude---(giro-visual)
   rodada.mundo.corpos.forEach((c, lado) => {
     const m = marcadores[lado]!;
     m.visible = depuracao.ligado && c.contato !== null && vfx.nucleo.poses.ultimo <= vfx.nucleo.tickRender; // claude---(debug-c) ponto verde só no C

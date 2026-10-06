@@ -1,4 +1,4 @@
-// claude---(lancador-cenario)
+// claude---(leva-lancador-cenario)
 // O tempo do lançador 3D, em segundos de tela (o dt real do quadro; nada do tempo do sim): a entrada (ele aparece segurando o bey) e a saída
 // (no GO o ripper é puxado para trás e o lançador sobe, recua e some). Só desenho. Puro.
 

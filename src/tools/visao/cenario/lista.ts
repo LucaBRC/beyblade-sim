@@ -1,4 +1,4 @@
-// claude---(lancador-cenario)
+// claude---(leva-lancador-cenario)
 // Os 7 cenários do 3DS que a opção `arcade.cenario.escolha` mostra em volta do estádio (valor 1 a 7; 0 = nenhum). O `id` é o nome do glb em
 // public/modelos (pipeline/modelos-cena.ts, na mesma ordem: o teste tests/pipeline/cena-glb.test.ts confere). Puro.
 

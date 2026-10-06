@@ -1,4 +1,4 @@
-// claude---(lancador-cenario)
+// claude---(leva-lancador-cenario)
 // A pose do lançador 3D e do bey antes do 1º tick (lancador-3d/pose.ts) e o tempo da animação (animacao.ts). Puro, sem navegador:
 // confere o que o desenho promete (o lançador segura o bey no ponto, acompanha a mira, a empunhadura fica para fora) contra a conta do sim.
 import * as THREE from 'three';

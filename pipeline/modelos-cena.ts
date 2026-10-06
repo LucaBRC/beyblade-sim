@@ -1,4 +1,4 @@
-// claude---(lancador-cenario)
+// claude---(leva-lancador-cenario)
 // Os glb de CENA (não são beys): o lançador 3D e os cenários `bg*` do 3DS. Ficam prontos no acervo (feitos por `npm run pipeline:cena`,
 // Blender sem janela) e o `npm run pipeline:modelos` só os copia para `public/modelos/` (não versionado), como faz com os glb prontos.
 // A tela os pede por `/modelos/<nome>.glb`. Só visual: nada daqui entra na física nem no hash.

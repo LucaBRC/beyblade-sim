@@ -1,4 +1,4 @@
-# claude---(lancador-cenario)
+# claude---(leva-lancador-cenario)
 # Blender sem janela:  blender -b --factory-startup -P montar-cenario.py -- <cenario.obj> <saida.glb> <metros por unidade do OBJ>
 # Leva um cenário `bg*` do 3DS (OBJ do dump, convertido por dump-3ds/_scripts/bcres2obj.py) a um .glb com as texturas embutidas, Y para cima,
 # o eixo do estádio em x = z = 0 e o chão em y = 0. A escala (m por unidade do OBJ) vem do chamador (pipeline/gerar-cena.ts), que

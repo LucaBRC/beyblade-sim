@@ -1,4 +1,4 @@
-// claude---(lancador-cenario)
+// claude---(leva-lancador-cenario)
 // A pose do bey e do lançador 3D ANTES do primeiro tick, lida do comando `lancar` do tick 0 (a mesma conta de src/sim/lancar.ts, só para o
 // desenho: nada aqui volta ao sim). O corpo ainda não foi posto no estádio (está na origem, inativo), então a tela o desenha no ponto de
 // lançamento enquanto o lançador o segura. Puro (só `three` para vetor e quatérnio; roda no Node).

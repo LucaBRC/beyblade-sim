@@ -1,16 +1,16 @@
-// claude---(lancador-cenario)
-// npm run pipeline:cena [-- --so lancador|cenarios]
+// claude---(leva-lancador-cenario)
+// npm run pipeline:cena [-- --so lancador|cenarios|instalar]
 // Faz os glb de cena no acervo, pelo Blender SEM janela (-b --factory-startup; nunca a sessão aberta do dono):
 //   - lancador: os STL do Thingiverse 6092199 → `modelagem/lancador/lancador.glb` (blender/montar-lancador.py);
 //   - cenários: bg1 a bg6 e o bg da demo do 3DS → OBJ com as texturas (dump-3ds/_scripts/bcres2obj.py, em `dump-3ds/obj/cenario/`) →
 //     `modelagem/cenarios/<id>.glb` (blender/montar-cenario.py, raio da parede = 1 m).
-// Depois, `npm run pipeline:modelos` instala os glb em public/modelos. Os glb do acervo não são versionados.
+// No fim copia os glb para public/modelos (não versionado), sem passar pelos 46 beys do `pipeline:modelos`; `--so instalar` só copia. Os glb não são versionados.
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ACERVO } from './fontes.ts';
-import { CENARIOS, MODELOS_CENA } from './modelos-cena.ts';
+import { CENARIOS, MODELOS_CENA, instalarCena } from './modelos-cena.ts';
 
 const RAIZ = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const BLENDER = process.env.BLENDER_EXE ?? 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe';
@@ -31,8 +31,8 @@ function blender(script: string, args: string[]): void {
 }
 
 if (!existsSync(ACERVO)) throw new Error(`acervo não encontrado: ${ACERVO} (BEY_ACERVO)`);
-if (so !== 'cenarios') blender('montar-lancador.py', [join(ACERVO, THING), join(ACERVO, MODELOS_CENA.lancador!)]);
-if (so !== 'lancador') {
+if (so !== 'cenarios' && so !== 'instalar') blender('montar-lancador.py', [join(ACERVO, THING), join(ACERVO, MODELOS_CENA.lancador!)]);
+if (so !== 'lancador' && so !== 'instalar') {
   const dump = join(ACERVO, 'dump-3ds');
   for (const c of CENARIOS) {
     const objeto = join(dump, 'obj/cenario', c.obj);
@@ -44,3 +44,4 @@ if (so !== 'lancador') {
     blender('montar-cenario.py', [objeto, join(ACERVO, MODELOS_CENA[c.id]!), String(c.escala)]);
   }
 }
+console.log(`instalados em public/modelos: ${instalarCena(join(RAIZ, 'public/modelos')).join(', ')}`);

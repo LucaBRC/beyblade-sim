@@ -1,4 +1,4 @@
-# claude---(lancador-cenario)
+# claude---(leva-lancador-cenario)
 # Blender sem janela:  blender -b --factory-startup -P montar-lancador.py -- <pasta do thing 6092199> <saida.glb>
 # Monta o lançador de cordão (ripper) do Thingiverse 6092199 (Stupcomete1, réplica funcional do Galaxy Pegasus com lançador) num .glb
 # em METROS, Y para cima. Os STL vêm espalhados como na mesa de impressão (mm); aqui cada um vai ao seu lugar de montagem:

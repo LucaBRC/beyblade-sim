@@ -1,4 +1,4 @@
-// claude---(lancador-cenario)
+// claude---(leva-lancador-cenario)
 // As duas opções de tela (lançador 3D e cenário do 3DS): desligadas por padrão (data/ e catálogo), no Em teste da janela J, valendo em todo preset
 // do canal, e SEM efeito no hash (a rodada e o replay dão os mesmos hashes com as duas ligadas). Só desenho: o sim nunca as lê.
 import { describe, expect, it } from 'vitest';

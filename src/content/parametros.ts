@@ -10,7 +10,7 @@ import { compilarArena } from './compilar-arena.ts';
 import { compilarMesa } from './compilar-mesa.ts'; // claude---(pos-rodada)
 import { compilarBey } from './compilar-bey.ts';
 import { compilarLancador, compilarForca } from './compilar-lancador.ts'; // claude---(lancamento-forca) compilarForca
-import { compilarArcade, compilarParamsAtributos, oficinaLigada, partidaLigada } from './compilar-arcade.ts'; import { cenarioEscolhido, lancador3dLigado } from './visual-ligado.ts'; /* claude---(lancador-cenario) */ // claude---(batalha-serie-relogio) partidaLigada claude---(arcade-choque) claude---(arcade-regras) claude---(oficina-tela) oficinaLigada
+import { compilarArcade, compilarParamsAtributos, oficinaLigada, partidaLigada } from './compilar-arcade.ts'; import { cenarioEscolhido, lancador3dLigado } from './visual-ligado.ts'; /* claude---(leva-lancador-cenario) */ // claude---(batalha-serie-relogio) partidaLigada claude---(arcade-choque) claude---(arcade-regras) claude---(oficina-tela) oficinaLigada
 import { compilarControles } from './compilar-controles.ts'; // claude---(controles-manuais)
 import { compilarMateriais } from './compilar-materiais.ts';
 import { compilarEstadioLab } from './compilar-lab.ts'; // claude---(arena-lab)
@@ -72,7 +72,7 @@ function efetivosDasCompilacoes(dados: Dados): Map<string, number> {
     const cm = dados.fisica?.contatoMacio;
     if (dados.fisica && cm && !cm.ligado) compilarMateriais({ ...dados, fisica: { ...dados.fisica, contatoMacio: { ...cm, ligado: true } } });
     if (dados.arcade) { compilarLancador(dados); compilarForca(dados); // claude---(lancamento-forca)
-    compilarArcade(dados); compilarParamsAtributos(dados); oficinaLigada(dados); partidaLigada(dados); lancador3dLigado(dados); cenarioEscolhido(dados); /* claude---(batalha-serie-relogio) claude---(lancador-cenario) */ } compilarControles(dados); // // claude---(arcade-choque) claude---(arcade-regras) claude---(oficina-tela) o toggle da Oficina
+    compilarArcade(dados); compilarParamsAtributos(dados); oficinaLigada(dados); partidaLigada(dados); lancador3dLigado(dados); cenarioEscolhido(dados); /* claude---(batalha-serie-relogio) claude---(leva-lancador-cenario) */ } compilarControles(dados); // // claude---(arcade-choque) claude---(arcade-regras) claude---(oficina-tela) o toggle da Oficina
   } finally { observarResolucoes(null); }
   return vistos;
 }

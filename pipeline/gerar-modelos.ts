@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { idsDosBeys, manifestoDoBey } from './manifesto-bey.ts';
 import { MODELOS_PRONTOS, instalarPronto } from './modelos-prontos.ts'; // claude---(integra-modelos)
-import { instalarCena } from './modelos-cena.ts'; // claude---(lancador-cenario)
+import { instalarCena } from './modelos-cena.ts'; // claude---(leva-lancador-cenario)
 
 const RAIZ = join(fileURLToPath(new URL('.', import.meta.url)), '..');
 const BLENDER = process.env.BLENDER_EXE ?? 'C:/Program Files/Blender Foundation/Blender 5.2/blender.exe';
@@ -46,7 +46,7 @@ if (png && beys.length !== 1) throw new Error('--png só com --bey <id>');
 if (!['a', 'b', 'c'].includes(variante)) throw new Error(`variante '${variante}' não existe (a, b ou c)`);
 
 mkdirSync(saida, { recursive: true });
-if (!escolhido) console.log(`cena (lançador e cenários): ${instalarCena(saida).join(', ') || 'nenhum no acervo (npm run pipeline:cena)'}`); // claude---(lancador-cenario)
+if (!escolhido) console.log(`cena (lançador e cenários): ${instalarCena(saida).join(', ') || 'nenhum no acervo (npm run pipeline:cena)'}`); // claude---(leva-lancador-cenario)
 const tmp = mkdtempSync(join(tmpdir(), 'modelos-'));
 for (const id of beys) {
   const manifesto = join(tmp, `${id}.json`);

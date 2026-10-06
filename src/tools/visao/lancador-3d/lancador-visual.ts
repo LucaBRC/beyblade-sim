@@ -1,4 +1,4 @@
-// claude---(lancador-cenario)
+// claude---(leva-lancador-cenario)
 // O lançador 3D na batalha (glb `lancador`, pipeline:cena; opção `arcade.lancador3d.ligado`, desligada por padrão). Com ela ligada: enquanto a
 // rodada está no tick 0 (a contagem 3-2-1, a barra de força ou o R), um lançador por lado aparece segurando o bey no ponto de lançamento,
 // virado para a mira (a direção do comando `lancar`); no primeiro tick o ripper é puxado para trás e o lançador sobe, recua e some.
@@ -20,23 +20,27 @@ export class LancadorVisual {
   private t = 0;
   private poses: PoseDoPar[] | null = null;
   private readonly cena: THREE.Scene;
+  private readonly modelos: Modelos;
+  private pedido = false;
 
   constructor(cena: THREE.Scene, modelos: Modelos) {
     this.cena = cena;
-    void modelos.carregar('lancador').then((m) => { this.modelo = m; });
+    this.modelos = modelos;
   }
 
   /** Rodada nova no tick 0: o lançador volta a entrar. As poses saem já daqui (o 1º quadro pode vir depois do 1º tick). */
-  aoLancar(r: Rodada, ctx: Contexto, beys: readonly THREE.Object3D[]): void {
+  aoLancar(r: Rodada, ctx: Contexto, beys: readonly THREE.Object3D[], ligado: boolean): void {
     this.fase = 'entrando';
     this.t = 0;
-    this.poses = this.calcular(r, ctx, beys);
+    this.poses = ligado ? this.calcular(r, ctx, beys) : null; // desligado: nem a conta (nada toca nos grupos da tela)
     this.ocultar();
   }
 
   /** A cada quadro de tela (`dt` em s reais), depois das poses do VFX. `tickRender`: o tick que a tela mostra. */
   quadro(dt: number, r: Rodada, ctx: Contexto, beys: readonly THREE.Object3D[], tickRender: number, ligado: boolean): void {
-    if (!ligado || !this.modelo) { this.ocultar(); return; }
+    if (!ligado) { this.ocultar(); return; }
+    if (!this.pedido) { this.pedido = true; void this.modelos.carregar('lancador').then((m) => { this.modelo = m; }); } // só com a opção ligada: desligada, nem o glb é pedido
+    if (!this.modelo) return;
     this.garantir();
     if (r.mundo.tick === 0) {
       this.t += dt;
