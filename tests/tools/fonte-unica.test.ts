@@ -22,7 +22,7 @@ describe('giro do lançador: fonte única (compilar-lancador.ts)', () => {
   });
   it('sem data/fisica.ts a reserva é uma só (500 rad/s)', () => {
     expect(GIRO_LANCADOR_RESERVA).toBe(500);
-    expect(giroDoLancador({ ...dados, fisica: undefined })).toBe(500);
+    expect(giroDoLancador({ ...dados, fisica: null })).toBe(500);
   });
 });
 
