@@ -10,7 +10,8 @@ import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { numerosGolpes, novoEstadoGolpes, fatoresDe, NEUTRO } from '../../src/regras/arcade-golpes.ts';
 import { cena, golpe } from './arcade-golpes-cena.ts';
 
-// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo 0
+// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo
+// 0
 const padrao = await carregarDadosNode();
 const dados: typeof padrao = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } };
 const P = 'storm-pegasus-105rf', L = 'flame-libra-t125es';

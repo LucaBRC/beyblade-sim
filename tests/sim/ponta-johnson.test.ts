@@ -103,7 +103,10 @@ describe('ponta plana: o contato não cria energia', () => {
       const spec = k === undefined ? base : { ...base, ponta: { ...base.ponta, rigidezInclinacao: k } };
       const m = criarMundo({ chao: plano, beys: [spec], semente: 1, materiais: tabelaUniforme({ atrito: 0, restituicao: 0 }) });
       const th = (incl * Math.PI) / 180;
-      enfileirar(m, { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: th, direcao: 0, velocidade: 0, omega: 500, alturaQueda: 0.003 * Math.sin(th) } });
+      enfileirar(
+        m,
+        { tick: 0, tipo: 'lancar', corpo: 0, params: { x: 0, z: 0, inclinacao: th, direcao: 0, velocidade: 0, omega: 500, alturaQueda: 0.003 * Math.sin(th) } }
+      );
       passo(m);
       let violacoes = 0, pior = -Infinity, comContato = 0;
       for (let t = 0; t < 2000; t++) {

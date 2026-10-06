@@ -17,10 +17,18 @@ import { specTeste, lancamentoParado } from './apoio.ts';
 
 const PAR = { atrito: 0.3, restituicao: 0.5 };
 const CONTATO = { metal: PAR, plastico: PAR, borracha: PAR };
-const arena = (crista?: { raio: number; largura: number; vPassa: number }): Arena => ({ raioFora: 0.5, saidas: [], contato: CONTATO, ...(crista ? { cristaSegura: crista } : {}) });
-const mesa = (segue: boolean): Mesa => ({ altura: -1, meiaLargura: 2, meiaProfundidade: 2, alturaChao: -2, raioEstadio: 1, contato: CONTATO, ...(segue ? { paradoSegue: true as const } : {}) });
+const arena = (crista?: { raio: number; largura: number; vPassa: number }): Arena => (
+  { raioFora: 0.5, saidas: [], contato: CONTATO, ...(crista ? { cristaSegura: crista } : {}) }
+);
+const mesa = (segue: boolean): Mesa => (
+  { altura: -1, meiaLargura: 2, meiaProfundidade: 2, alturaChao: -2, raioEstadio: 1, contato: CONTATO, ...(segue ? { paradoSegue: true as const } : {}) }
+);
 
-const hash = (a: Arena, m?: Mesa) => hashMundo(criarMundoDeJogo({ chao: criarChaoPlano(), beys: [specTeste({})], semente: 1, materiais: tabelaUniforme(PAR), arena: a, ...(m ? { posRodada: { mesa: m } } : {}) }));
+const hash = (a: Arena, m?: Mesa) => hashMundo(
+  criarMundoDeJogo(
+    { chao: criarChaoPlano(), beys: [specTeste({})], semente: 1, materiais: tabelaUniforme(PAR), arena: a, ...(m ? { posRodada: { mesa: m } } : {}) }
+  )
+);
 
 describe('hash: crista que segura e parado que segue', () => {
   it('a crista ligada muda o hash; cada número dela conta; sem ela, o hash é o de antes', () => {

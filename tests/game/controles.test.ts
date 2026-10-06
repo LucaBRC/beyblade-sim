@@ -1,4 +1,5 @@
-// claude---(controles-manuais) os golpes manuais no game (src/game/controles.ts, golpes.ts, cpu.ts): barra, um golpe por vez, mira, CPU // claude---(faxina) dividido em mais de um arquivo
+// claude---(controles-manuais) os golpes manuais no game (src/game/controles.ts, golpes.ts, cpu.ts): barra, um golpe por vez, mira, CPU // claude---(faxina)
+// dividido em mais de um arquivo
 import { describe, it, expect } from 'vitest';
 import { Controles } from '../../src/game/controles.ts';
 import { comandosDoGolpe, direcaoInvestida, empurraoDoDesvio } from '../../src/game/golpes.ts';
@@ -79,7 +80,12 @@ describe('os golpes como comandos', () => {
     const cs = comandosDoGolpe('bloqueio', 0, foto(corpo(0, 0), corpo(0.1, 0)), P);
     expect(impulsoDe(cs).impulso).toEqual({ x: 0, y: 0, z: 0 });
     expect(impulsoDe(cs).custoGiro).toBe(0.04);
-    expect(golpeDe(cs)).toMatchObject({ ataque: P.bloqueio.ataque, defesa: P.bloqueio.defesa, coice: P.bloqueio.coice, atrito: P.bloqueio.atrito, devolve: 1.35, perfeitoTicks: 600, perfeitoMult: 2.2, ateContato: false });
+    expect(golpeDe(cs)).toMatchObject(
+      {
+        ataque: P.bloqueio.ataque, defesa: P.bloqueio.defesa, coice: P.bloqueio.coice, atrito: P.bloqueio.atrito, devolve: 1.35, perfeitoTicks: 600,
+        perfeitoMult: 2.2, ateContato: false
+      }
+    );
   });
   it('o Desvio: impulso para longe do rival, sem custo de giro; defesa ×2,0, atrito ×0,45, ponta gasta metade', () => {
     const cs = comandosDoGolpe('desvio', 0, foto(corpo(0, 0), corpo(0.1, 0)), P);
@@ -113,7 +119,10 @@ describe('o triângulo sai dos multiplicadores', () => {
     return { x: emX + emY * b.def * b.devolve * parcelaX, y: emY + emX * a.def * a.devolve * (1 - parcelaX) };
   };
   it('Investida > Desvio: o desvio leva mais do que dá', () => { const t = troca('investida', 'desvio', 1); expect(t.y).toBeGreaterThan(t.x); });
-  it('Bloqueio > Investida: a devolução faz o agressor levar mais do que dá', () => { const t = troca('investida', 'bloqueio', 1); expect(t.x).toBeGreaterThan(t.y * 2); });
+  it(
+    'Bloqueio > Investida: a devolução faz o agressor levar mais do que dá',
+    () => { const t = troca('investida', 'bloqueio', 1); expect(t.x).toBeGreaterThan(t.y * 2); }
+  );
   it('Desvio > Bloqueio: o contato empata (o desvio não vem para cima) e o Bloqueio paga o custo de giro', () => {
     const t = troca('bloqueio', 'desvio', 1);
     expect(Math.abs(t.x - t.y) / t.x).toBeLessThan(0.1); // 0,167 × 0,175

@@ -12,7 +12,9 @@ describe('forcaDaCpu', () => {
     }
   });
   it('ataque puxa mais forte que stamina em todo nível e sorteio', () => {
-    for (let n = 1; n <= 3; n++) for (const s of [0, 0.5, 1]) expect(forcaDaCpu('ataque', n, MIN, MAX, s)).toBeGreaterThan(forcaDaCpu('stamina', n, MIN, MAX, s));
+    for (let n = 1; n <= 3; n++) for (const s of [0, 0.5, 1]) expect(forcaDaCpu('ataque', n, MIN, MAX, s)).toBeGreaterThan(
+      forcaDaCpu('stamina', n, MIN, MAX, s)
+    );
   });
   it('o difícil quase acerta o ponto do estilo; o fácil erra mais e puxa abaixo', () => {
     const meio = 0.5; // sorteio central = sem erro

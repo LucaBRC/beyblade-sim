@@ -83,8 +83,12 @@ describe('compilarEstadio: Tornado Ridge do BB-10', () => {
     const com = (t: Record<string, number>) => () => compilarEstadio('bb10', { ...dados, tuning: { ...dados.tuning, ...t } });
     expect(com({ 'estadios.bb10.crista.altura': 0.003, 'estadios.bb10.crista.flancoFora': 0.012 })).toThrow(/vale atrás da crista/);
     expect(com({ 'estadios.bb10.crista.altura': 0.003, 'estadios.bb10.crista.flancoFora': 0.017 })).toThrow(/íngreme demais/); // 1,5·3/1,452 = 3,1 mm > 2,5
-    expect(com({ 'estadios.bb10.crista.altura': 0.003, 'estadios.bb10.crista.flancoFora': 0.017, 'estadios.bb10.crista.flancoDentro': 0.003 })).toThrow(/íngreme demais/); // 3 < 3,10
-    expect(com({ 'estadios.bb10.crista.altura': 0.0025, 'estadios.bb10.crista.flancoFora': 0.017, 'estadios.bb10.crista.flancoDentro': 0.003 })).not.toThrow(); // 1,5·2,5/1,452 = 2,58
+    // 3 < 3,10
+    expect(
+      com({ 'estadios.bb10.crista.altura': 0.003, 'estadios.bb10.crista.flancoFora': 0.017, 'estadios.bb10.crista.flancoDentro': 0.003 })
+    ).toThrow(/íngreme demais/);
+    // 1,5·2,5/1,452 = 2,58
+    expect(com({ 'estadios.bb10.crista.altura': 0.0025, 'estadios.bb10.crista.flancoFora': 0.017, 'estadios.bb10.crista.flancoDentro': 0.003 })).not.toThrow();
   });
 
   it('sem entrada no tuning, a altura é o meio da faixa; com tuning fora da faixa, lança erro', async () => {

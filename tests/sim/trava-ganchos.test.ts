@@ -21,12 +21,19 @@ const com = (r: Record<string, unknown>): ArcadeDaBatalha => ({ ...base, regras:
 const TRI = { ganho: 0.5, vRef: 1, pressao: 0.3, janela: 0.5, desgaste: 0.2 };
 const EQ = { recuo: 1, inclinacao: 1, elastico: 5, tetoElastico: 0.5 };
 const IMA = { aceleracao: 6, inicio: 0.4, vReferencia: 1 };
-const TODOS = { statusModelo: 2, conservarEnergia: true, tetoDevolucao: true, giroParede: true, soPrimeiroChoque: true, imaCentro: IMA, triangulo: TRI, equilibrio: EQ, handicapMassa: 1, coiceAtributos: 0.5, amortecimento: 20, senFolga: 0.1, firmeza: 5, atracao: 0.5 };
+const TODOS = {
+  statusModelo: 2, conservarEnergia: true, tetoDevolucao: true, giroParede: true, soPrimeiroChoque: true, imaCentro: IMA, triangulo: TRI, equilibrio: EQ,
+  handicapMassa: 1, coiceAtributos: 0.5, amortecimento: 20, senFolga: 0.1, firmeza: 5, atracao: 0.5
+};
 const CENAS: Record<string, ArcadeDaBatalha> = {
-  padrao: base, status1: com({ statusModelo: 1 }), status2: com({ statusModelo: 2 }), v3: com({ atributosV3: true, statusModelo: 2 }), conservar: com({ conservarEnergia: true }),
+  padrao: base, status1: com({ statusModelo: 1 }), status2: com({ statusModelo: 2 }), v3: com({ atributosV3: true, statusModelo: 2 }),
+  conservar: com({ conservarEnergia: true }),
   teto: com({ tetoDevolucao: true }), parede: com({ giroParede: true }), primeiro: com({ soPrimeiroChoque: true }), ima: com({ imaCentro: IMA }),
-  triangulo: com({ triangulo: TRI }), equilibrio: com({ equilibrio: EQ }), massa: com({ handicapMassa: 1 }), amort: com({ amortecimento: 20, senFolga: 0.1, firmeza: 5 }),
-  busca: com({ atracao: 1, buscaPorCorpo: [1.5, 0.5] }), fisica: { ...base, regras: { ...base.regras, forcaChoque: null, giroPonta: null, giroPancada: null, danoEscala: null, hp: null, corpos: null } }, todos: com(TODOS),
+  triangulo: com({ triangulo: TRI }), equilibrio: com({ equilibrio: EQ }), massa: com({ handicapMassa: 1 }),
+  amort: com({ amortecimento: 20, senFolga: 0.1, firmeza: 5 }),
+  busca: com({ atracao: 1, buscaPorCorpo: [1.5, 0.5] }),
+  fisica: { ...base, regras: { ...base.regras, forcaChoque: null, giroPonta: null, giroPancada: null, danoEscala: null, hp: null, corpos: null } },
+  todos: com(TODOS),
 };
 
 function rodar(arcade: ArcadeDaBatalha, semente: number, c = ctx, ticks = 3000): string[] {
@@ -39,7 +46,9 @@ function rodar(arcade: ArcadeDaBatalha, semente: number, c = ctx, ticks = 3000):
 describe('trava dos ganchos (hash de batalhas inteiras, antes = depois)', () => {
   const obtido: Record<string, string[]> = {};
   for (const [nome, arcade] of Object.entries(CENAS)) for (const s of [1, 2]) obtido[`${nome}/${s}`] = rodar(arcade, s);
-  for (const [nome, arcade] of [['crista', base], ['cristaTodos', CENAS['todos']!]] as const) for (const s of [1, 2]) obtido[`${nome}/${s}`] = rodar(arcade, s, ctxCrista, 6000);
+  for (
+    const [nome, arcade] of [['crista', base], ['cristaTodos', CENAS['todos']!]] as const
+  ) for (const s of [1, 2]) obtido[`${nome}/${s}`] = rodar(arcade, s, ctxCrista, 6000);
   if (process.env['TRAVA_GERAR']) writeFileSync(ARQUIVO, JSON.stringify(obtido, null, 1) + '\n');
   const gravado = existsSync(ARQUIVO) ? (JSON.parse(readFileSync(ARQUIVO, 'utf8')) as Record<string, string[]>) : {};
   for (const chave of Object.keys(obtido)) it(`${chave}`, () => expect(obtido[chave]).toEqual(gravado[chave]));

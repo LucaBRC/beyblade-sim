@@ -20,7 +20,9 @@ const fonte = { tipo: 'design' as const, ref: 'teste' };
 const so = (x: number) => ({ min: x, max: x, fonte });
 // sem a crista: aqui só as aberturas decidem. O controle (último caso) põe uma crista de 8 mm de base (flanco de
 // 38°): a 1,5 m/s a ponta lisa decola nela e passa por cima da parede de 15 mm, e aí a saída é null
-const baixa: EstadioLab = { ...base, cristas: [], parede: { ...base.parede!, altura: so(0.015), aberturas: { numero: 3, largura: so(30 * grau), fase: so(0) } } };
+const baixa: EstadioLab = {
+  ...base, cristas: [], parede: { ...base.parede!, altura: so(0.015), aberturas: { numero: 3, largura: so(30 * grau), fase: so(0) } }
+};
 delete (baixa.parede as { blocos?: unknown }).blocos;
 const lab = compilarEstadioLab(baixa, dados.tuning);
 const ingreme = compilarEstadioLab({ ...baixa, cristas: [{ ...base.cristas![0]!, largura: so(0.008) }] }, dados.tuning);

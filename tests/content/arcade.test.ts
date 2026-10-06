@@ -26,13 +26,15 @@ describe('ouvinte do resolver', () => {
 });
 
 describe('data/arcade.ts', () => {
-  it('sem o arquivo, Dados.arcade é null; com ele, entra e compilarLancador lê fisica.lancadorRpm (que no dado real aponta para arcade.lancador.rpmMax)', () => {
+  it('sem o arquivo, Dados.arcade é null; com ele, entra e compilarLancador lê fisica.lancadorRpm (que no dado real aponta para arcade.lancador.rpmMax)',
+    () => {
     expect(validarModulos(modulosMinimos()).arcade).toBeNull();
     const dados = validarModulos({ ...modulosMinimos(), [ARCADE]: { default: arcade } });
     expect(dados.erros).toEqual([]);
     const l = compilarLancador(dados);
     expect(l).toEqual({ omegaMax: 500, forcaMin: 0.6, forcaMax: 1 });
-    // claude---(fonte-unica) as fixtures, o arcade de teste e a reserva dão todos 500: aqui a fonte se distingue (fisica.lancadorRpm, não arcade.lancador.rpmMax)
+    // claude---(fonte-unica) as fixtures, o arcade de teste e a reserva dão todos 500: aqui a fonte se distingue (fisica.lancadorRpm, não
+    // arcade.lancador.rpmMax)
     const fis = { ...dados, fisica: { ...dados.fisica!, lancadorRpm: faixa(450, 650, d) } };
     expect(compilarLancador(fis).omegaMax).toBe(550);
     expect(omegaDoLancamento(l, 1)).toBe(500);

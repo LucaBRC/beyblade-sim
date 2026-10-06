@@ -43,7 +43,12 @@ describe('protocolo do canal', () => {
 
 describe('sliders a partir do catálogo', () => {
   it('um slider por chave do bloco arcade com faixa (mais o lançador), menos as sem consumidor; nada fixo no código', () => {
-    const esperadas = catalogo.filter((p) => (p.bloco === 'arcade' || p.chave === 'fisica.lancadorRpm') && p.faixa && p.faixa.max > p.faixa.min && !SEM_CONSUMIDOR.has(p.chave) && !(p.chave.startsWith('controles.') && !p.chave.endsWith('.ligado') && !CHAVES_DE_CONTROLES_EM_TESTE.has(p.chave) && !CONTROLES_NUMERICOS.has(p.chave))).map((p) => p.chave); // claude---(painel-b) dos golpes só os interruptores
+    // claude---(painel-b) dos golpes só os interruptores
+    const esperadas = catalogo.filter(
+      (p) => (p.bloco === 'arcade' || p.chave === 'fisica.lancadorRpm') && p.faixa && p.faixa.max > p.faixa.min && !SEM_CONSUMIDOR.has(p.chave) && !(
+        p.chave.startsWith('controles.') && !p.chave.endsWith('.ligado') && !CHAVES_DE_CONTROLES_EM_TESTE.has(p.chave) && !CONTROLES_NUMERICOS.has(p.chave)
+      )
+    ).map((p) => p.chave);
     expect(botoes.map((b) => b.chave).sort()).toEqual(esperadas.sort());
     expect(botoes.map((b) => b.chave)).toContain('arcade.lancador.forcaMin'); // claude---(lancamento-forca) o puxão agora tem consumidor (atrás do toggle)
     expect(botoes.map((b) => b.chave)).toContain('fisica.lancadorRpm');
@@ -54,7 +59,8 @@ describe('sliders a partir do catálogo', () => {
     }
   });
 
-  it('claude---(consertos-pequenos) a guia da Investida teleguiada (guiaAceleracao, guiaCadaS) aparece com a faixa do catálogo; os outros números dos golpes não', () => {
+  it('claude---(consertos-pequenos) a guia da Investida teleguiada (guiaAceleracao, guiaCadaS) aparece com a faixa do catálogo; '
+    + 'os outros números dos golpes não', () => {
     for (const k of ['controles.investida.guiaAceleracao', 'controles.investida.guiaCadaS']) {
       const p = catalogo.find((x) => x.chave === k)!, b = botoes.find((x) => x.chave === k);
       expect(b, k).toBeDefined();
@@ -103,8 +109,11 @@ describe('textos do hover', () => {
 
   it('os textos do dono continuam e vêm primeiro; os dos números novos (painel-j-limpeza) entram depois', () => { // claude---(painel-j-limpeza)
     expect(Object.keys(TEXTOS).slice(0, 11)).toEqual(['arcade.choque.forca', 'arcade.giro.ar', 'arcade.giro.ponta', 'arcade.giro.pancada',
-      'arcade.jogo.velocidade', 'arcade.estabilidade.firmeza', 'arcade.estabilidade.amortecimento', 'arcade.estabilidade.folga', 'arcade.atributos.formulaTipo', 'arcade.ponta.tracao', 'fisica.lancadorRpm']);
-    expect(Object.keys(TEXTOS)).toEqual(expect.arrayContaining(['arcade.atributos.modelo', 'arcade.atributos.notaK', 'arcade.status.modelo', 'controles.cpu.nivel']));
+      'arcade.jogo.velocidade', 'arcade.estabilidade.firmeza', 'arcade.estabilidade.amortecimento', 'arcade.estabilidade.folga', 'arcade.atributos.formulaTipo',
+      'arcade.ponta.tracao', 'fisica.lancadorRpm']);
+    expect(Object.keys(TEXTOS)).toEqual(
+      expect.arrayContaining(['arcade.atributos.modelo', 'arcade.atributos.notaK', 'arcade.status.modelo', 'controles.cpu.nivel'])
+    );
     expect(TEXTOS['arcade.choque.forca']!.nome).toBe('Porrada do choque');
     expect(TEXTOS['arcade.giro.pancada']!.descricao).toMatch(/^Quanto do giro que um bey perde numa batida/);
     expect(DICAS_BOTOES.relancar).toBe('mesmos beys, semente nova');

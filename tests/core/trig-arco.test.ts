@@ -59,7 +59,9 @@ describe('casos exatos', () => {
   const Z = [0, -0], DIFERENTES = [1, -1, 2.5, -1e-300, Infinity, -Infinity];
 
   it('atan2 nos 8 casos de ±0 com ±0 e ±y, igual ao Math bit a bit', () => {
-    for (const y of Z) for (const x of Z) expect(Object.is(atan2(y, x), Math.atan2(y, x)), `atan2(${Object.is(y, -0) ? '-0' : y}, ${Object.is(x, -0) ? '-0' : x})`).toBe(true);
+    for (const y of Z) for (const x of Z) expect(
+      Object.is(atan2(y, x), Math.atan2(y, x)), `atan2(${Object.is(y, -0) ? '-0' : y}, ${Object.is(x, -0) ? '-0' : x})`
+    ).toBe(true);
     expect(Object.is(atan2(0, 0), 0)).toBe(true);
     expect(Object.is(atan2(-0, 0), -0)).toBe(true);
     expect(atan2(0, -0)).toBe(Math.PI);

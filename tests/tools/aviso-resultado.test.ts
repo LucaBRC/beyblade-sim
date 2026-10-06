@@ -16,7 +16,9 @@ describe('aviso do resultado', () => {
   });
 
   it('sleep-out sem pós-rodada e empate', () => {
-    const t = textoAviso(rodada({ vencedor: 1, finalizacao: 'sleep-out', tick: 5, pontos: 1 }, [{ tick: 5, tipo: 'parou', corpo: 0, motivo: 'sem-giro' }], false))!;
+    const t = textoAviso(
+      rodada({ vencedor: 1, finalizacao: 'sleep-out', tick: 5, pontos: 1 }, [{ tick: 5, tipo: 'parou', corpo: 0, motivo: 'sem-giro' }], false)
+    )!;
     expect(t.titulo).toBe('AZUL VENCE');
     expect(t.detalhe).toBe('SLEEP-OUT: vermelho parou de girar · +1 ponto · R recomeça');
     expect(textoAviso(rodada({ vencedor: null, finalizacao: 'empate', tick: 5, pontos: 0 }, []))!.titulo).toBe('EMPATE');

@@ -43,7 +43,8 @@ describe('texto de todo item visível', () => {
 
   it('o modelo dos status diz o que é cada número (só 0 e 2 na janela)', () => {
     const m = EM_TESTE.find((i) => i.id === 'status-modelo')!;
-    expect(m.opcoes!.map((o) => o.valor)).toEqual([0, 2]); // claude---(j-ajustes) sem o 1 (o dono não o entende e o v3 não o usa); o catálogo e a faixa seguem 0 a 2
+    // claude---(j-ajustes) sem o 1 (o dono não o entende e o v3 não o usa); o catálogo e a faixa seguem 0 a 2
+    expect(m.opcoes!.map((o) => o.valor)).toEqual([0, 2]);
     for (const o of m.opcoes!) expect(o.nome.length + (o.frase?.length ?? 0), String(o.valor)).toBeGreaterThan(10);
   });
 });
@@ -63,15 +64,19 @@ describe('o que cada lugar da janela mostra', () => {
   it('o Avançado agrupa só as chaves da lista, na ordem dela, e as fórmulas cruas dos atributos ficam só no F1', () => {
     const g = agruparPorCategoria(botoes);
     expect(g.flatMap((x) => x.sliders.map((s) => s.chave))).toEqual(chavesAvancado);
-    for (const k of ['arcade.atributos.atkBase', 'arcade.atributos.pesoSmash', 'arcade.atributos.limiteMax', 'arcade.lancador.forcaMin']) expect(chavesAvancado).not.toContain(k);
+    for (
+      const k of ['arcade.atributos.atkBase', 'arcade.atributos.pesoSmash', 'arcade.atributos.limiteMax', 'arcade.lancador.forcaMin']
+    ) expect(chavesAvancado).not.toContain(k);
   });
 
   it('as levas recentes estão todas no Em teste, com a chave certa (desligadas como antes)', () => {
     const por = (id: string) => EM_TESTE.find((i) => i.id === id);
     const esperado: Record<string, string> = {
       'lancador-forca': 'arcade.lancador.ligado', serie: 'arcade.partida.serie', relogio: 'arcade.partida.relogioS', 'giro-parede': 'arcade.giro.parede',
-      'status-modelo': 'arcade.status.modelo', 'handicap-massa': 'arcade.status.handicapMassa', 'atributos-v3': 'arcade.atributos.modelo', conservar: 'arcade.giro.conservar',
-      'duas-fases': 'controles.investida.duasFases', 'barra-vazia': 'controles.barra.vazia', 'status-golpe': 'controles.investida.statusGolpe', inclinar: 'controles.orbita.ligado',
+      'status-modelo': 'arcade.status.modelo', 'handicap-massa': 'arcade.status.handicapMassa', 'atributos-v3': 'arcade.atributos.modelo',
+      conservar: 'arcade.giro.conservar',
+      'duas-fases': 'controles.investida.duasFases', 'barra-vazia': 'controles.barra.vazia', 'status-golpe': 'controles.investida.statusGolpe',
+      inclinar: 'controles.orbita.ligado',
       especial: 'controles.especial.ligado', cpu: 'controles.cpu.ligado', 'ima-centro': 'arcade.imaCentro.ligado',
     };
     for (const [id, chave] of Object.entries(esperado)) expect(por(id)?.chave, id).toBe(chave);
@@ -112,7 +117,8 @@ describe('o canal com os números novos', () => {
     await t.enviar([P.mudar('controles.cpu.nivel', 2), P.mudar('arcade.status.modelo', 2), P.mudar('arcade.status.handicapMassa', 2)]);
     expect(t.f1.valorDe('controles.cpu.nivel')).toBe(2);
     expect(t.f1.valorDe('arcade.status.modelo')).toBe(2);
-    expect(t.c.golpes()).toEqual({ investida: false, bloqueio: false, desvio: false, cpu: false }); // nada virou interruptor de golpe: a CPU segue como o painel F a deixou
+    // nada virou interruptor de golpe: a CPU segue como o painel F a deixou
+    expect(t.c.golpes()).toEqual({ investida: false, bloqueio: false, desvio: false, cpu: false });
     expect(t.janela.valores['controles.cpu.nivel']).toBe(2);
     const cpu = EM_TESTE.find((i) => i.id === 'cpu')!;
     expect(ligadoEm(cpu, t.janela.valores[cpu.chave])).toBe(false);

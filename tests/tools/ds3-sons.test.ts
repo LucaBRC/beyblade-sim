@@ -17,7 +17,10 @@ import { comFallback, disparosDo3ds, uiDaTecla } from '../../src/tools/visao/sfx
 
 const dados = await carregarDadosNode();
 const temAcervo = existsSync(`${DIR_JOGO_3DS}\\indice.csv`);
-const nomesDoPadrao = [...Object.values(SFX_CHOQUE).flat(), ...Object.values(SFX_BORRACHA).flat(), SEQUENCIA_CONTAGEM.preLancamento, SEQUENCIA_CONTAGEM.lancamento, 'lancamento', 'parou', 'ringout'];
+const nomesDoPadrao = [
+  ...Object.values(SFX_CHOQUE).flat(), ...Object.values(SFX_BORRACHA).flat(), SEQUENCIA_CONTAGEM.preLancamento, SEQUENCIA_CONTAGEM.lancamento, 'lancamento',
+  'parou', 'ringout'
+];
 
 describe('sons do 3DS: o conjunto', () => {
   it('cobre todos os nomes do conjunto padrão (o mapa.ts não muda: só ganha o prefixo)', () => {
@@ -50,7 +53,8 @@ describe('sons do 3DS: o conjunto', () => {
     const m = JSON.parse(readFileSync(arq, 'utf8')) as Record<string, { url: string }>;
     const dos3ds = Object.entries(m).filter(([k]) => k.startsWith(PREFIXO_3DS));
     for (const [k, s] of dos3ds) expect(existsSync(new URL(`../../public${s.url}`, import.meta.url)), k).toBe(true);
-    for (const [k, s] of Object.entries(m)) if (!k.startsWith(PREFIXO_3DS)) expect(s.url.startsWith('/sfx/3ds/'), k).toBe(false); // o conjunto padrão segue o dele
+    // o conjunto padrão segue o dele
+    for (const [k, s] of Object.entries(m)) if (!k.startsWith(PREFIXO_3DS)) expect(s.url.startsWith('/sfx/3ds/'), k).toBe(false);
   });
 });
 
@@ -112,7 +116,10 @@ describe('sons do 3DS: a opção', () => {
 
   it('a janela J liga pelo F1 na Física pura e no Realista (sem trava)', async () => {
     const noF1 = new Map<string, number>();
-    const painel: PainelDoCanal = { mudar: (k, v) => { noF1.set(k, v); return true; }, valorDe: (k) => noF1.get(k) ?? 0, alterada: (k) => noF1.has(k), salvar: async () => '', digitando: () => false };
+    const painel: PainelDoCanal = {
+      mudar: (k, v) => { noF1.set(k, v); return true; }, valorDe: (k) => noF1.get(k) ?? 0, alterada: (k) => noF1.has(k), salvar: async () => '',
+      digitando: () => false
+    };
     const enviadas: unknown[] = [];
     const c = new CanalArcade({ painel, ids: [...dados.beys.keys()].sort(), indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => false },
       dados, { postMessage: (m) => enviadas.push(m), onmessage: null }, null);

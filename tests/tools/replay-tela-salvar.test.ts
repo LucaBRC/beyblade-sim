@@ -38,7 +38,9 @@ describe('salvarRodada (F9)', () => {
 describe('rota /__replays/salvar do app', () => {
   const pasta = mkdtempSync(join(tmpdir(), 'replays-'));
   const pedir = (corpo: unknown, extra: Record<string, string> = {}, destino: string | null = pasta, caminho = '/__replays/salvar') =>
-    criarResposta(pasta, () => undefined, null, null, destino)(new Request(`app://beyblade${caminho}`, { method: 'POST', headers: { 'content-type': 'application/json', ...extra }, body: JSON.stringify(corpo) }));
+    criarResposta(pasta, () => undefined, null, null, destino)(
+      new Request(`app://beyblade${caminho}`, { method: 'POST', headers: { 'content-type': 'application/json', ...extra }, body: JSON.stringify(corpo) })
+    );
   it('grava o JSON em <saída>/replays/ e recusa nome de caminho, origem de fora e o que não é replay', async () => {
     const replay = JSON.parse(JSON.stringify((await import('../../src/tools/visao/rodada-replay.ts')).replayDaRodada(rodada(300)))) as Replay;
     const r = await pedir({ nome: 'rodada-a.json', replay });

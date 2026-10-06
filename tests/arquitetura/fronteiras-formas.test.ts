@@ -43,7 +43,9 @@ describe('o verificador enxerga as formas escondidas de dependência', () => {
 
   it('import type inline, import x = require e as formas em comentário ou string não enganam', () => {
     expect(violacoes([sim("type T = import('../content/carregar.ts').Dados;")])).toHaveLength(1);
-    expect(violacoes([sim("// import('../content/a.ts') e new URL('../content/b.ts', import.meta.url)\nconst s = \"import('../content/c.ts')\";")])).toEqual([]);
+    expect(
+      violacoes([sim("// import('../content/a.ts') e new URL('../content/b.ts', import.meta.url)\nconst s = \"import('../content/c.ts')\";")])
+    ).toEqual([]);
   });
 
   it('a exceção liberta só o par arquivo + forma + alvo, e a que sobra é acusada', () => {

@@ -10,11 +10,16 @@ const galaxy = { pecas: { ...dados.beys.get('galaxy-pegasus-w105r2f')!.pecas } }
 describe('oficina: peças por encaixe', () => {
   it('toda peça de data/ aparece no encaixe dela, com o bey de origem; as do próprio bey encaixam', () => {
     const t0 = performance.now();
-    for (const [encaixe, mapa] of [['face', dados.faces], ['clearWheel', dados.clearWheels], ['metalWheel', dados.metalWheels], ['track', dados.tracks], ['tip', dados.tips]] as const) {
+    for (
+      const [encaixe, mapa] of [
+        ['face', dados.faces], ['clearWheel', dados.clearWheels], ['metalWheel', dados.metalWheels], ['track', dados.tracks], ['tip', dados.tips]
+      ] as const
+    ) {
       const lista = pecasDisponiveis(dados, galaxy, encaixe);
       expect(lista.map((p) => p.id).sort()).toEqual([...mapa.keys()].sort());
       expect(lista.find((p) => p.id === galaxy.pecas[encaixe])?.bloqueio).toBeNull();
-      for (const p of lista) if (p.origem) expect(p.origem.pecas[encaixe], p.id).toBe(p.id); // claude---(oficina-soltas) claude---(juntar-6) peça solta: sem bey de origem (quem exige que ela monte um combo é o teste abaixo)
+      // claude---(oficina-soltas) claude---(juntar-6) peça solta: sem bey de origem (quem exige que ela monte um combo é o teste abaixo)
+      for (const p of lista) if (p.origem) expect(p.origem.pecas[encaixe], p.id).toBe(p.id);
     }
     expect(performance.now() - t0).toBeLessThan(5000); // a grade inteira sem compilar (a tela refaz a cada troca)
   });
@@ -23,12 +28,17 @@ describe('oficina: peças por encaixe', () => {
   // aqui com o motivo: peça que só encaixa com o próprio core/bey (ex.: roda 4D de cubo fechado sem o bey que a mede)
   const EXCECOES: Readonly<Record<string, string>> = { // claude---(juntar-6) claude---(leva-dump-soltas)
     'clearWheel:destructor-dump': "L-Drago Destructor do dump: giro esquerdo e 4D, 'não mistura' (PECAS_DO_L_DRAGO_DUMP), e nenhum bey de fábrica a usa",
-    'metalWheel:l-drago-destructor-dump': "L-Drago Destructor do dump: giro esquerdo e 4D, 'não mistura' (PECAS_DO_L_DRAGO_DUMP), e nenhum bey de fábrica a usa",
+    'metalWheel:l-drago-destructor-dump':
+      "L-Drago Destructor do dump: giro esquerdo e 4D, 'não mistura' (PECAS_DO_L_DRAGO_DUMP), e nenhum bey de fábrica a usa",
   };
   it('toda peça monta pelo menos um combo válido com peças do jogo, ou está na lista de exceções com motivo', () => {
     const bases = [...dados.beys.values()].map((b) => ({ pecas: { ...b.pecas } }));
     const sem: string[] = [];
-    for (const [encaixe, mapa] of [['face', dados.faces], ['clearWheel', dados.clearWheels], ['metalWheel', dados.metalWheels], ['track', dados.tracks], ['tip', dados.tips]] as const) {
+    for (
+      const [encaixe, mapa] of [
+        ['face', dados.faces], ['clearWheel', dados.clearWheels], ['metalWheel', dados.metalWheels], ['track', dados.tracks], ['tip', dados.tips]
+      ] as const
+    ) {
       for (const id of mapa.keys()) {
         const monta = bases.some((b) => conferir(dados, trocarPeca(dados, b, encaixe, id).pecas).erro === null);
         if (!monta && !EXCECOES[`${encaixe}:${id}`]) sem.push(`${encaixe}:${id}`);
@@ -45,7 +55,8 @@ describe('oficina: peças por encaixe', () => {
     expect(origemDaPeca(dados, 'metalWheel', 'l-drago-destroy')?.id).toBe('l-drago-destroy-f-s');
   });
 
-  it('a origem da peça compartilhada é o nativo de peca-nativa.ts, não o primeiro por id; o rótulo e o trocarPeca batem com a malha', () => { // claude---(juntar-6)
+  // claude---(juntar-6)
+  it('a origem da peça compartilhada é o nativo de peca-nativa.ts, não o primeiro por id; o rótulo e o trocarPeca batem com a malha', () => {
     // a Ionis é do Forbidden Ionis ED145FB e do 130D: o primeiro por id é o 130D, o nativo (a malha mostrada) é o ED145FB
     expect(origemDaPeca(dados, 'face', 'ionis')?.id).toBe('forbidden-ionis-ed145fb');
     expect(origemDaPeca(dados, 'metalWheel', 'ray')?.id).toBe('ray-unicorno-d125cs');

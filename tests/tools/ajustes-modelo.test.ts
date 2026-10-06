@@ -70,7 +70,8 @@ describe('etiquetas e selos', () => {
     expect(item('tips.f-d.troca.abaixoDe').selo).toBe('fixo'); // 2500–2500, decisão do dono
     expect(itens.find((i) => i.chave.startsWith('faces.') && i.chave.endsWith('.massa'))!.selo).toBe('fixo'); // medida publicada
     expect(item('regras.pontosParaVencer').selo).toBe('fixo');
-    expect(item('arcade.lancador.forcaMin').selo).toBe('nao-salvavel'); // claude---(lancamento-forca) agora tem consumidor (atrás do toggle), mas não tem linha no tuning
+    // claude---(lancamento-forca) agora tem consumidor (atrás do toggle), mas não tem linha no tuning
+    expect(item('arcade.lancador.forcaMin').selo).toBe('nao-salvavel');
     expect(item('arcade.lancador.forcaJogador')).toMatchObject({ selo: 'salva', arquivoTuning: 'data/tuning/arcade.ts' });
   });
   it('as 23 chaves salváveis de hoje são exatamente as de data/tuning/*.ts', () => {
@@ -99,8 +100,12 @@ describe('busca e filtros', () => {
   it('filtros: só física, só visual, só alterados, só salváveis', () => {
     const fis = buscar(itens, '', { ...SEM_FILTRO, etiquetas: new Set(['FÍS'] as const) }, nenhum).flatMap((g) => g.itens);
     expect(fis.every((i) => i.etiqueta === 'FÍS') && fis.length > 300).toBe(true);
-    expect(buscar(itens, '', { ...SEM_FILTRO, etiquetas: new Set(['VIS'] as const) }, nenhum).flatMap((g) => g.itens).every((i) => i.chave.startsWith('vfx.'))).toBe(true);
-    expect(buscar(itens, '', { ...SEM_FILTRO, soAlterados: true }, (k) => k === 'tips.rf.atrito').flatMap((g) => g.itens).map((i) => i.chave)).toEqual(['tips.rf.atrito']);
+    expect(
+      buscar(itens, '', { ...SEM_FILTRO, etiquetas: new Set(['VIS'] as const) }, nenhum).flatMap((g) => g.itens).every((i) => i.chave.startsWith('vfx.'))
+    ).toBe(true);
+    expect(
+      buscar(itens, '', { ...SEM_FILTRO, soAlterados: true }, (k) => k === 'tips.rf.atrito').flatMap((g) => g.itens).map((i) => i.chave)
+    ).toEqual(['tips.rf.atrito']);
     expect(buscar(itens, '', { ...SEM_FILTRO, soSalvaveis: true }, nenhum).flatMap((g) => g.itens).length).toBe(Object.keys(dados.tuning).length);
   });
 });
@@ -137,10 +142,14 @@ describe('perfis do lado da janela', () => {
     const p = diferencasDoSalvo(itens, atual);
     expect(p).toEqual({ 'arcade.giro.ar': 0.45, 'tips.rf.atrito': 0.95 });
     const d = compararComSalvo(itens, { ...p, 'arcade.giro.pancada': item('arcade.giro.pancada').salvoSi }); // igual ao salvo: não aparece
-    expect(new Map(d.map((x) => [x.item.chave, [x.salvoSi, x.perfilSi]]))).toEqual(new Map([['tips.rf.atrito', [item('tips.rf.atrito').salvoSi, 0.95]], ['arcade.giro.ar', [0.6, 0.45]]]));
+    expect(new Map(d.map((x) => [x.item.chave, [x.salvoSi, x.perfilSi]]))).toEqual(
+      new Map([['tips.rf.atrito', [item('tips.rf.atrito').salvoSi, 0.95]], ['arcade.giro.ar', [0.6, 0.45]]])
+    );
   });
   it('carregar outro perfil volta ao salvo o que ele não tem', () => {
-    expect(valoresParaCarregar(itens, { 'arcade.giro.pancada': 0.2 }, atual)).toEqual({ 'arcade.giro.ar': 0.6, 'tips.rf.atrito': item('tips.rf.atrito').salvoSi, 'arcade.giro.pancada': 0.2 });
+    expect(valoresParaCarregar(itens, { 'arcade.giro.pancada': 0.2 }, atual)).toEqual(
+      { 'arcade.giro.ar': 0.6, 'tips.rf.atrito': item('tips.rf.atrito').salvoSi, 'arcade.giro.pancada': 0.2 }
+    );
   });
   it('exportar e importar voltam iguais; importar recusa formato, nome e faixa e ignora chave fixa ou desconhecida', () => {
     const texto = exportar('teste', { 'arcade.giro.ar': 0.45 });
@@ -149,7 +158,9 @@ describe('perfis do lado da janela', () => {
     expect(importar(JSON.stringify({ formato: 'outro', nome: 'x', valores: {} }), itens).ok).toBe(false);
     expect(importar(exportar('../x', {}), itens).ok).toBe(false);
     expect(importar(exportar('x', { 'arcade.giro.ar': 9 }), itens).ok).toBe(false);
-    expect(importar(exportar('x', { 'regras.pontosParaVencer': 5, inventada: 1 }), itens)).toMatchObject({ ok: true, valores: {}, ignoradas: ['inventada', 'regras.pontosParaVencer'] });
+    expect(
+      importar(exportar('x', { 'regras.pontosParaVencer': 5, inventada: 1 }), itens)
+    ).toMatchObject({ ok: true, valores: {}, ignoradas: ['inventada', 'regras.pontosParaVencer'] });
   });
 });
 

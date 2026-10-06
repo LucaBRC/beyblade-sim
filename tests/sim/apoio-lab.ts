@@ -25,7 +25,10 @@ export function parametrosLab(op: {
   const { sen, cos } = senCos(op.beta ?? 90 * grau);
   return {
     perfil, cristas: [],
-    parede: { sen, cos, externo: raio + (altura * cos) / sen + 0.02, segmentos: op.segmentos ?? [{ altura, setor: null }], contato: { metal: par, plastico: par, borracha: par } },
+    parede: {
+      sen, cos, externo: raio + (altura * cos) / sen + 0.02, segmentos: op.segmentos ?? [{ altura, setor: null }],
+      contato: { metal: par, plastico: par, borracha: par }
+    },
   };
 }
 

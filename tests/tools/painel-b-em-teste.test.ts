@@ -10,7 +10,10 @@ import { botoes, dados, montar, padroes, porChave } from './painel-b-base.ts';
 describe('seção Em teste', () => {
   it('toda chave da lista existe no catálogo como interruptor da janela', () => {
     for (const i of EM_TESTE) expect(botoes.some((b) => b.chave === i.chave), i.chave).toBe(true);
-    expect(EM_TESTE.map((i) => i.id)).toEqual(expect.arrayContaining(['investida', 'cpu', 'bloqueio', 'desvio', 'folga', 'formula-tipo', 'eixo-firme', 'firmeza-cone'])); // claude---(volta-estabilidade)
+    // claude---(volta-estabilidade)
+    expect(EM_TESTE.map((i) => i.id)).toEqual(
+      expect.arrayContaining(['investida', 'cpu', 'bloqueio', 'desvio', 'folga', 'formula-tipo', 'eixo-firme', 'firmeza-cone'])
+    );
   });
 
   it('ligar a Investida: a próxima rodada tem o controlador (por cima do painel F); desligar volta ao jogo sem golpes', async () => {
@@ -80,7 +83,8 @@ describe('seção Em teste', () => {
 });
 
 describe('Em teste × sensação', () => {
-  it('a sensação põe o cambaleio e a firmeza no valor dela (agora só o Ajuste fino os controla); desligados pelo preset, ela não os liga', async () => { // claude---(j-ajustes)
+  // claude---(j-ajustes)
+  it('a sensação põe o cambaleio e a firmeza no valor dela (agora só o Ajuste fino os controla); desligados pelo preset, ela não os liga', async () => {
     const t = montar();
     const duelo = SENSACOES.find((s) => s.id === 'duelo')!, calmo = SENSACOES.find((s) => s.id === 'calmo')!;
     await t.enviar(t.janela.aplicarSensacao(calmo));

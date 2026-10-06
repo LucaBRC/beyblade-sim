@@ -22,16 +22,21 @@ beforeAll(async () => {
 }, 60_000); // claude---(juntar-6) carregar 74 beys sob a carga do portao passa dos 10 s
 
 describe('oficina: os beys de fábrica remontados pelas peças', () => {
-  // claude---(leva-v2-b) claude---(juntar-6) as 7 versões v2 da leva 8b repetem as peças e o hR da v1 (só o glb pintado muda). O `montarBey` acha o bey de fábrica
-  // idêntico por ordem de id (a v1 vem antes da v2), então o combo das peças devolve a v1. As v1 voltam ao laço bit a bit; as v2 ficam fora dele com este motivo:
+  // claude---(leva-v2-b) claude---(juntar-6) as 7 versões v2 da leva 8b repetem as peças e o hR da v1 (só o glb pintado muda). O `montarBey` acha o bey de
+  // fábrica
+  // idêntico por ordem de id (a v1 vem antes da v2), então o combo das peças devolve a v1. As v1 voltam ao laço bit a bit; as v2 ficam fora dele com este
+  // motivo:
   // o combo delas é o da v1 e a spec sairia com o id e o nome da v1, não com os da v2.
   const v2 = (b: { id: string }) => IDS_V2B.includes(b.id);
   const semV2 = () => [...dados.beys.values()].filter((b) => !v2(b));
   it('são 67 combos de peças distintos (+ as 7 v2 da leva 8b, que repetem os da v1; as 8 v2 da leva 8a têm face ou peça própria)', () => {
-    expect(dados.beys.size).toBe(53 + BEYS_DUMP_SOLTAS.length + IDS_V2B.length + 8 + IDS_COMBOS_EXTRAS.length); // claude---(juntar-6) 59 + 7 v2 (leva 8b) + 8 v2 (leva 8a); claude---(combos-extras) +21 combos de peças já existentes
+    // claude---(juntar-6) 59 + 7 v2 (leva 8b) + 8 v2 (leva 8a); claude---(combos-extras) +21 combos de peças já existentes
+    expect(dados.beys.size).toBe(53 + BEYS_DUMP_SOLTAS.length + IDS_V2B.length + 8 + IDS_COMBOS_EXTRAS.length);
     const chaves = new Set([...dados.beys.values()].map((b) => JSON.stringify(b.pecas)));
-    expect(chaves.size).toBe(53 + BEYS_DUMP_SOLTAS.length + 8 + IDS_COMBOS_EXTRAS.length); // claude---(juntar-6) claude---(combos-extras) os 21 são combos de peças distintos
-    expect(new Set(semV2().map((b) => JSON.stringify(b.pecas))).size).toBe(53 + BEYS_DUMP_SOLTAS.length + 8 + IDS_COMBOS_EXTRAS.length); // claude---(combos-extras)
+    // claude---(juntar-6) claude---(combos-extras) os 21 são combos de peças distintos
+    expect(chaves.size).toBe(53 + BEYS_DUMP_SOLTAS.length + 8 + IDS_COMBOS_EXTRAS.length);
+    // claude---(combos-extras)
+    expect(new Set(semV2().map((b) => JSON.stringify(b.pecas))).size).toBe(53 + BEYS_DUMP_SOLTAS.length + 8 + IDS_COMBOS_EXTRAS.length);
   });
 
   it('cada v2 da leva 8b tem as peças e o sentido de uma v1, e o combo dessas peças monta e acha a v1', () => { // claude---(leva-v2-b)
@@ -77,11 +82,16 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
     }
   });
 
-  it('o hR estimado pela folga ponta × track erra, nos 56 beys com track (fora a leva dump-soltas e as v2 da leva 8b), uma mediana < 0,6 mm e no máximo 3,5 mm', () => {
-    // claude---(leva-dump-soltas) fora os 6 beys da leva: o hR deles vem deste mesmo estimador (circular), não de um STL; claude---(leva-v2-b) fora as v2 (repetem a v1)
-    const erros = semV2().filter((b) => b.pecas.track !== undefined && !BEYS_DUMP_SOLTAS.includes(b.id) && !IDS_COMBOS_EXTRAS.includes(b.id)) // claude---(combos-extras) fora os 21: hR deste mesmo estimador (circular; conferente Opus)
+  it('o hR estimado pela folga ponta × track erra, nos 56 beys com track (fora a leva dump-soltas e as v2 da leva 8b), uma mediana < 0,6 mm e no máximo 3,5 mm',
+    () => {
+    // claude---(leva-dump-soltas) fora os 6 beys da leva: o hR deles vem deste mesmo estimador (circular), não de um STL; claude---(leva-v2-b) fora as v2
+    // (repetem a v1)
+    // claude---(combos-extras) fora os 21: hR deste mesmo estimador (circular; conferente Opus)
+    const erros = semV2().filter((b) => b.pecas.track !== undefined && !BEYS_DUMP_SOLTAS.includes(b.id) && !IDS_COMBOS_EXTRAS.includes(b.id))
       .map((b) => Math.abs(hRPelaFolga(dados, b.pecas) - compilarBey(b.id, dados).roda.alturaBase) * 1000).sort((a, b) => a - b);
-    expect(erros.length).toBe(56); // claude---(juntar-6) +8 v2 da leva 8a, que têm o hR do STL; dump-combos (+3 com track), Rex/Serpent (+2), Herculeo 105F (+1) e Hell Beelzeb 125XF (+1; erro de 2,2 mm, ver o bey): a mediana é o índice n/2
+    // claude---(juntar-6) +8 v2 da leva 8a, que têm o hR do STL; dump-combos (+3 com track), Rex/Serpent (+2), Herculeo 105F (+1) e Hell Beelzeb 125XF (+1;
+    // erro de 2,2 mm, ver o bey): a mediana é o índice n/2
+    expect(erros.length).toBe(56);
     expect(erros[28]!).toBeLessThan(0.6);
     expect(erros[55]!).toBeLessThan(3.5);
   });

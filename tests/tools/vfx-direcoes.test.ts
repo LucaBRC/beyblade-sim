@@ -11,14 +11,25 @@ import { CURVA, Particulas, moldeVazio, opacidade } from '../../src/tools/visao/
 import { JANELA_RAJADA, Rajada } from '../../src/tools/visao/vfx/direcoes/rajada.ts';
 import { limiaresDaUrl } from '../../src/tools/visao/vfx/direcoes/ponte.ts';
 
-const LIM: LimiaresVfx = { impulsoBeyBey: { leve: 0.01, medio: 0.05, forte: 0.1, fortissimo: 0.2 }, forcaEstadio: { leve: 0.4, medio: 3, forte: 10, fortissimo: 40 }, deslizamentoMinimo: 0.4 };
-const ev = (o: Partial<Evento>): Evento => ({ tipo: 'choque', tick: 0, x: 0, y: 0.03, z: 0, nx: 1, ny: 0, nz: 0, magnitude: 0, par: 'bey-bey', materiais: ['metal', 'metal'], deslizamento: 0, a: 0, b: 1, ...o });
+const LIM: LimiaresVfx = {
+  impulsoBeyBey: { leve: 0.01, medio: 0.05, forte: 0.1, fortissimo: 0.2 }, forcaEstadio: { leve: 0.4, medio: 3, forte: 10, fortissimo: 40 },
+  deslizamentoMinimo: 0.4
+};
+const ev = (o: Partial<Evento>): Evento => (
+  {
+    tipo: 'choque', tick: 0, x: 0, y: 0.03, z: 0, nx: 1, ny: 0, nz: 0, magnitude: 0, par: 'bey-bey', materiais: ['metal', 'metal'], deslizamento: 0, a: 0, b: 1,
+    ...o
+  }
+);
 
 function espia(): { d: Direcao; chamadas: string[] } {
   const chamadas: string[] = [];
-  const reg = (nome: string) => (...a: unknown[]): number => { chamadas.push(nome === 'choque' || nome === 'parede' ? `${nome}:${String(a[2])}` : nome); return 0; };
+  const reg = (nome: string) => (...a: unknown[]): number => {
+    chamadas.push(nome === 'choque' || nome === 'parede' ? `${nome}:${String(a[2])}` : nome); return 0;
+  };
   const d = { sigla: 'A', nome: 'espia', palco: { fundo: 0, hemi: 1, sol: 1, bloom: null }, fita: null, fitaNoPiso: false,
-    choque: reg('choque'), atrito: reg('atrito'), parede: reg('parede'), poeira: reg('poeira'), voo: reg('voo'), pouso: reg('pouso'), ringOut: reg('ringOut'), parou: reg('parou') } as unknown as Direcao;
+    choque: reg('choque'), atrito: reg('atrito'), parede: reg('parede'), poeira: reg('poeira'), voo: reg('voo'), pouso: reg('pouso'), ringOut: reg('ringOut'),
+    parou: reg('parou') } as unknown as Direcao;
   return { d, chamadas };
 }
 

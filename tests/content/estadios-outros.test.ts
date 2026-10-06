@@ -15,7 +15,8 @@ import * as THREE from 'three';
 
 const dados = await carregarDadosNode();
 
-// medido no mapa compilado (mm): Ø interno e externo da parede, raio de fora, centro, lábio (menor altura nos ângulos a r = interno + 3 mm; no bb10 dá 46,3, o lábio
+// medido no mapa compilado (mm): Ø interno e externo da parede, raio de fora, centro, lábio (menor altura nos ângulos a r = interno + 3 mm; no bb10 dá 46,3, o
+// lábio
 // da tabela do dump), topo e a largura (graus) de cada saída por ordem de ângulo.
 // Os DS dão 0 saídas: a plataforma de fora fica a 48% a 70% do topo da parede (o anel de medição só conta abaixo de 50%), como no bb_5 do dump
 const TABELA: Record<string, { interno: number; externo: number; fora: number; centro: number; labio: number; topo: number; saidas: number[] }> = {
@@ -85,7 +86,8 @@ describe('estádios do DS, do Thingiverse e do Tinkercad', () => {
   }
 
   // LIMITAÇÃO da arena radial (medir-parede.ts não muda): o anel das saídas (meio da parede medida) passa além dos lados de um polígono, onde o mapa é 0, e a
-  // "saída" medida ali é só o contorno acabando. Hexágonos: as 6 saídas estão nos centros dos lados (altura 0); octógono: 4 de 5 (a de 310°, de 8,5°, é um vão de verdade)
+  // "saída" medida ali é só o contorno acabando. Hexágonos: as 6 saídas estão nos centros dos lados (altura 0); octógono: 4 de 5 (a de 310°, de 8,5°, é um vão
+  // de verdade)
   it('as saídas dos hexágonos e do octógono são, em quase todas, o anel fora do contorno (altura ~0 no anel), não vãos entre paredes', () => {
     const casos: [string, number][] = [['hexagono-fixed', 6], ['hexagono-flatbottom', 6], ['caneruyank-octogono', 4]];
     for (const [id, esperadas] of casos) {
@@ -140,7 +142,10 @@ describe('solo curto no centro dos estádios do DS, do Thingiverse e do Tinkerca
     it(`${id}: fica dentro e para por perda de giro em poucos segundos`, () => {
       const banc = criarBancada(dados, id);
       let rMax = 0;
-      const s = rodarSolo(banc, 'storm-pegasus-105rf', 1, { tetoSegundos: 20, perturbar: false, params, aoPasso: (m) => { rMax = Math.max(rMax, Math.hypot(m.corpos[0]!.p.x, m.corpos[0]!.p.z)); } });
+      const s = rodarSolo(
+        banc, 'storm-pegasus-105rf', 1,
+        { tetoSegundos: 20, perturbar: false, params, aoPasso: (m) => { rMax = Math.max(rMax, Math.hypot(m.corpos[0]!.p.x, m.corpos[0]!.p.z)); } }
+      );
       expect(s.fatos.some((f) => f.tipo === 'saiu')).toBe(false);
       expect(s.fim).toMatchObject({ tipo: 'parou', corpo: 0, motivo: 'sem-giro' });
       expect(s.ticks * s.mundo.dt).toBeLessThan(10);

@@ -7,7 +7,8 @@ import { giro } from '../../src/sim/corpo.ts';
 import { avancar, criarContexto, novaRodada } from '../../src/tools/visao/batalha.ts';
 import { lancamento } from '../../src/tools/bancada/lancamentos.ts'; // claude---(cenarios-explicitos)
 
-// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo 0
+// claude---(testes-padroes) padrão do dono 04-10-2026: o Atributos v3 (notas 0–10) é o padrão; este arquivo confere a escala antiga de 0–2, então fixa o modelo
+// 0
 const padrao = await carregarDadosNode();
 // claude---(sta-relativa) e o STA relativo ao elenco: o desconto da parede é o da ponta, que passa pelo STA (perdaPassiva); com a
 // vida absoluta, a calibração das pontas (ar 1) levava o STA ao teto, o fator a 1 e a regra não devolvia nada

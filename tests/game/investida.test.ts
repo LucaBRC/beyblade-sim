@@ -16,7 +16,9 @@ const DT = 1 / 2000;
 const PREP = Math.round(P.investida.preparacaoS / DT), EST = Math.round(P.investida.duracao / DT);
 const REC = Math.round(P.investida.recuperacaoS / DT), REC_ERRO = Math.round(P.investida.recuperacaoErroS / DT);
 
-const corpo = (x: number, z: number, mais: Partial<CorpoFoto> = {}): CorpoFoto => ({ ativo: true, x, z, vx: 0, vz: 0, giro: 400, massa: 0.04, golpe: null, ...mais });
+const corpo = (x: number, z: number, mais: Partial<CorpoFoto> = {}): CorpoFoto => (
+  { ativo: true, x, z, vx: 0, vz: 0, giro: 400, massa: 0.04, golpe: null, ...mais }
+);
 const foto = (a: CorpoFoto, b: CorpoFoto, tick: number): Foto => ({ tick, dt: DT, raioFora: 0.18, corpos: [a, b] });
 const golpeDe = (cs: readonly Comando[]): ComandoGolpe[] => cs.filter((c): c is ComandoGolpe => c.tipo === 'golpe');
 const choque = (tick: number): Fato => ({ tick, tipo: 'choque', a: 0, b: 1, impulso: 1, materiais: ['metal', 'metal'] });
@@ -73,7 +75,9 @@ describe('as fases da Investida, em ticks', () => {
   it('ACERTOU: a janela fecha antes do teto (fim da sequência de choque) e a recuperação é a curta, solta e com defesa menor', () => {
     const c = novo();
     const { cmds, fases } = jogar(c, 10 + PREP + 300 + REC + 20, { fechaEm: 10 + PREP + 300 });
-    expect(golpeDe(cmds)[1]).toMatchObject({ tick: 10 + PREP + 300, duracao: REC, defesa: P.investida.recuperacaoDefesa, atrito: P.investida.recuperacaoAtrito, ataque: 1 });
+    expect(golpeDe(cmds)[1]).toMatchObject(
+      { tick: 10 + PREP + 300, duracao: REC, defesa: P.investida.recuperacaoDefesa, atrito: P.investida.recuperacaoAtrito, ataque: 1 }
+    );
     expect(c.ver().investidaFim).toMatchObject({ acertou: true });
     expect(fases[10 + PREP + 300 + REC - 1]).toBe('recuperando');
     expect(fases[10 + PREP + 300 + REC]).toBeNull();

@@ -31,7 +31,9 @@ describe('opções de tela: lançador 3D e cenário', () => {
 
   it('estão no catálogo (bloco arcade, valor 0, usadas) e no Em teste, com o cenário em 0 a 7 igual à lista', () => {
     const lista = listarParametros(dados);
-    for (const chave of [CHAVE_LANCADOR_3D, CHAVE_CENARIO]) expect(lista.find((p) => p.chave === chave), chave).toMatchObject({ bloco: 'arcade', valor: 0, usada: true });
+    for (
+      const chave of [CHAVE_LANCADOR_3D, CHAVE_CENARIO]
+    ) expect(lista.find((p) => p.chave === chave), chave).toMatchObject({ bloco: 'arcade', valor: 0, usada: true });
     expect(EM_TESTE.find((i) => i.chave === CHAVE_LANCADOR_3D)).toMatchObject({ grupo: 'visual', ligar: 1 });
     const cen = EM_TESTE.find((i) => i.chave === CHAVE_CENARIO)!;
     expect(cen.opcoes!.map((o) => o.valor)).toEqual([0, ...CENARIOS_3DS.map((c) => c.valor)]);
@@ -42,7 +44,10 @@ describe('opções de tela: lançador 3D e cenário', () => {
 
   it('a janela J liga as duas pelo F1 na Física pura e no Realista (sem trava)', async () => {
     const noF1 = new Map<string, number>();
-    const painel: PainelDoCanal = { mudar: (k, v) => { noF1.set(k, v); return true; }, valorDe: (k) => noF1.get(k) ?? 0, alterada: (k) => noF1.has(k), salvar: async () => '', digitando: () => false };
+    const painel: PainelDoCanal = {
+      mudar: (k, v) => { noF1.set(k, v); return true; }, valorDe: (k) => noF1.get(k) ?? 0, alterada: (k) => noF1.has(k), salvar: async () => '',
+      digitando: () => false
+    };
     const enviadas: unknown[] = [];
     const c = new CanalArcade({ painel, ids: [...dados.beys.keys()].sort(), indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => false },
       dados, { postMessage: (m) => enviadas.push(m), onmessage: null }, null);

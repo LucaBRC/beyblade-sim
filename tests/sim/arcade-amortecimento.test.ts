@@ -38,7 +38,10 @@ const FOLGA_GRAUS = 1, SEN_FOLGA = 0.01745240643728351;
 
 describe('alinhar', () => {
   for (const omega of [500, -500]) {
-    it(`sem folga (toggle desligado, como no master) e giro ${omega > 0 ? 'esquerdo' : 'direito'}: o L não muda, o desvio e a energia só caem até zero, e o eixo não vira`, () => {
+    it(`sem folga (toggle desligado, como no master) e giro ${
+      omega > 0 ? 'esquerdo' : 'direito'
+    }: o L não muda, o desvio e a energia só caem até zero, e o eixo não vira`,
+      () => {
       const c = nutando(3, omega), L0 = { ...c.L };
       let d = desvio(c), e = energiaCinetica(c);
       for (let i = 0; i < 400; i++) { // 0,2 s
@@ -53,7 +56,8 @@ describe('alinhar', () => {
       expect(Math.sign(giro(c))).toBe(Math.sign(omega));
       expect(eixo(c).y).toBeGreaterThan(0.9999); // o eixo foi para o L (vertical), não para −L
     });
-    it(`com folga de 1° e giro ${omega > 0 ? 'esquerdo' : 'direito'}: o desvio para na folga, o L não muda e a energia só cai`, () => { // claude---(cambaleio-folga)
+    // claude---(cambaleio-folga)
+    it(`com folga de 1° e giro ${omega > 0 ? 'esquerdo' : 'direito'}: o desvio para na folga, o L não muda e a energia só cai`, () => {
       const c = nutando(3, omega), L0 = { ...c.L };
       let d = desvio(c), e = energiaCinetica(c);
       for (let i = 0; i < 400; i++) {
@@ -107,8 +111,16 @@ describe('amortecimento na batalha (BB-10)', () => {
     // calibrar-pontas, a semente 2 dava 1,35° sem a regra). Os limites são os de antes. Medido (mediana [fases 0, 90, 180, 270°]):
     // master 3,10 / 0,11 / 0,60°; calibrar-pontas 3,13 / 0,09 / 0,70°.
     const p50fase = (k: number, senFolga: number, fase: number): number => {
-      const r = novaRodada(ctx, 'storm-pegasus-105rf', 'meteo-l-drago-lw105lf', 2, { ...base, regras: { ...base.regras, firmeza: 3, amortecimento: k, senFolga } });
-      r.mundo.fila.forEach((c, i) => { if (c.tipo === 'lancar') r.mundo.fila[i] = { ...c, params: { ...lancamento(r.specs[c.corpo]!, c.corpo as 0 | 1, 'normal', ctx.omegaLancador), fase } }; });
+      const r = novaRodada(
+        ctx, 'storm-pegasus-105rf', 'meteo-l-drago-lw105lf', 2, { ...base, regras: { ...base.regras, firmeza: 3, amortecimento: k, senFolga } }
+      );
+      r.mundo.fila.forEach(
+        (c, i) => {
+          if (c.tipo === 'lancar') r.mundo.fila[i] = {
+            ...c, params: { ...lancamento(r.specs[c.corpo]!, c.corpo as 0 | 1, 'normal', ctx.omegaLancador), fase }
+          };
+        }
+      );
       const xs: number[] = [];
       for (let t = 0; t < 40000 && !r.resultado; t++) {
         avancar(r, ctx);

@@ -34,7 +34,9 @@ describe('os códigos HTTP do manipulador (servidor de verdade em localhost, sem
     expect(ok).toMatchObject({ status: 200, corpo: { ok: true, catalogo: 'teste' } });
     expect(gravados).toEqual([`data/tuning/${ARQ}`]);
     const depois = arquivo();
-    for (const pedido of [{ chave: ALTURA, valor: 1 }, { chave: 'x.y', valor: 1 }, { chave: 'fisica.restituicao', valor: 0.25 }, { chave: ALTURA, valor: -0.002 }]) {
+    for (
+      const pedido of [{ chave: ALTURA, valor: 1 }, { chave: 'x.y', valor: 1 }, { chave: 'fisica.restituicao', valor: 0.25 }, { chave: ALTURA, valor: -0.002 }]
+    ) {
       const r = await pedir(json(JSON.stringify(pedido)));
       expect(r.status).toBe(422);
       expect(r.corpo.ok).toBe(false);

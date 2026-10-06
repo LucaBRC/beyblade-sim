@@ -13,7 +13,9 @@ const dados = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo'
 const ligado = { ...dados, tuning: { ...dados.tuning, 'arcade.atributos.formulaTipo': 1 } };
 const k0 = compilarParamsAtributos(dados)!, k = compilarParamsAtributos(ligado)!;
 const ids = [...dados.beys.keys()];
-const tab = (d: typeof dados, kk: typeof k) => ids.map((id) => ({ id, tipo: dados.beys.get(id)!.tipo, a: atributosDoBey(compilarBey(id, d), dados.beys.get(id)!.tipo, kk) }));
+const tab = (d: typeof dados, kk: typeof k) => ids.map(
+  (id) => ({ id, tipo: dados.beys.get(id)!.tipo, a: atributosDoBey(compilarBey(id, d), dados.beys.get(id)!.tipo, kk) })
+);
 const elenco = tab(ligado, k);
 const PROPRIO = { ataque: 'atk', defesa: 'def', stamina: 'sta' } as const;
 
@@ -26,7 +28,12 @@ describe('atributos por tipo (formulaTipo)', () => {
   });
 
   it('as bases por tipo são as do dono', () => {
-    expect(k.base).toEqual({ ataque: { atk: 1.3, def: 0.95, sta: 0.9 }, defesa: { atk: 0.9, def: 1.3, sta: 0.95 }, stamina: { atk: 0.95, def: 0.9, sta: 1.3 }, equilibrio: { atk: 1.05, def: 1.05, sta: 1.05 } });
+    expect(k.base).toEqual(
+      {
+        ataque: { atk: 1.3, def: 0.95, sta: 0.9 }, defesa: { atk: 0.9, def: 1.3, sta: 0.95 }, stamina: { atk: 0.95, def: 0.9, sta: 1.3 },
+        equilibrio: { atk: 1.05, def: 1.05, sta: 1.05 }
+      }
+    );
   });
 
   it('todo bey fica em [0,70; 1,50] e o elenco se espalha em cada atributo', () => {
@@ -61,7 +68,9 @@ describe('atributos por tipo (formulaTipo)', () => {
     const dM = Math.abs(v2!.mediana - v1!.mediana), dE = Math.abs(v2!.escala - v1!.escala);
     const zMax = Math.max(...ids.map((id) => Math.abs((brutos(compilarBey(id, ligado)).vida - v1!.mediana) / v1!.escala)));
     const limite = k.amplitude * (dM + zMax * dE) / v2!.escala;
-    expect(dM + dE).toBeGreaterThan(0); expect(dM).toBeLessThan(2); /* claude---(juntar-6) dM + dE: com as v2 gêmeas da leva 8b a mediana pode ficar igual (os dois valores centrais são o mesmo bey em duas versões, e um 67º bey não a move); a escala (IQR) ainda se move */ expect(limite).toBeLessThan(0.02); // a conta não é folgada: ~0,01 de uma faixa de 0,8
+    // a conta não é folgada: ~0,01 de uma faixa de 0,8
+    expect(dM + dE).toBeGreaterThan(0); expect(dM).toBeLessThan(2);
+    expect(limite).toBeLessThan(0.02);
     for (const e of elenco) {
       const a2 = atributosDoBey(compilarBey(e.id, d2), e.tipo, k2);
       expect(a2.atk).toBe(e.a.atk);

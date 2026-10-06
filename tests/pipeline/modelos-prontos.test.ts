@@ -48,7 +48,8 @@ for (const [bey, rel] of Object.entries(MODELOS_PRONTOS)) {
       expect([...nos.keys()].sort()).toEqual(pecas.map((p) => p.id).sort());
       for (const p of pecas) {
         const no = nos.get(p.id)!;
-        expect(no.translation).toEqual([0, p.dyM - deslocamentoYMm(FONTES.find((f) => f.id === p.id)!) / 1000, 0]); // claude---(integra-assets) sem a translação do baseNoZero (do OBJ cru)
+        // claude---(integra-assets) sem a translação do baseNoZero (do OBJ cru)
+        expect(no.translation).toEqual([0, p.dyM - deslocamentoYMm(FONTES.find((f) => f.id === p.id)!) / 1000, 0]);
         const [y0] = faixaY(json, no);
         const tol = TOL_FUNDO_BEY[`${bey}/${p.id}`] ?? TOL_FUNDO_PECA[p.id] ?? TOL_FUNDO; // claude---(integra-assets)
         expect(Math.abs(y0 - dados.geometrias.get(p.id)!.yMin), `${bey} ${p.id}`).toBeLessThanOrEqual(tol);

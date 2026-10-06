@@ -19,7 +19,9 @@ describe('tração da ponta: contrato e hash', () => {
   });
 
   it('o hash: com tração é outro; sem, o da física pura', () => {
-    const mundo = (arcade?: Partial<RegrasArcade>) => criarMundoDeJogo({ chao: criarChaoPlano(), beys: [specTeste()], semente: 1, ...(arcade ? { arcade } : {}) });
+    const mundo = (arcade?: Partial<RegrasArcade>) => criarMundoDeJogo(
+      { chao: criarChaoPlano(), beys: [specTeste()], semente: 1, ...(arcade ? { arcade } : {}) }
+    );
     expect(hashMundo(mundo({ tracaoPonta: 1.5 }))).not.toBe(hashMundo(mundo()));
     expect(hashMundo(mundo({ tracaoPonta: null }))).toBe(hashMundo(mundo()));
   });

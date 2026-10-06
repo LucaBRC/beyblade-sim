@@ -34,11 +34,18 @@ function folga(id: string, a: PecaDaPilha, b: PecaDaPilha, k: number): number {
  * que sobra. O cubo do X:D entra no core do Diablo e o pescoço da F:S no cubo do core do L-Drago (as malhas se sobrepõem no
  * encaixe), então a folga 0 poria a roda 1,9 e 2,1 mm acima da montagem.
  */
-const HR_DA_MONTAGEM: Record<string, number> = { 'diablo-nemesis-x-d': -1.89, 'l-drago-destroy-f-s': -2.13, 'phantom-orion-b-d': 0.122, 'variares-d-d': -2.237 }; // claude---(integra-assets) Phantom: hR 17,039 (aproximação, ver o bey)
+// claude---(integra-assets) Phantom: hR 17,039 (aproximação, ver o bey)
+const HR_DA_MONTAGEM: Record<string, number> = {
+  'diablo-nemesis-x-d': -1.89, 'l-drago-destroy-f-s': -2.13, 'phantom-orion-b-d': 0.122, 'variares-d-d': -2.237
+};
 
 describe('pilha por assento: beys reais', () => {
-  it('as 293 geometrias têm perfil gerado', () => { // claude---(juntar-6) claude---(leva-thingiverse) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-    expect(dados.geometrias.size).toBe(221 + Object.keys(MASSA_DUMP_SOLTAS).length + Object.keys(MASSA_THINGIVERSE).length + 27 + 12); // claude---(juntar-6) +12 da leva-v2-a (5 do Storm Aquario v2 e 7 faces v2); 221 (dump-combos + rex-serpent) + 17 da leva-dump-soltas + 16 da leva-thingiverse + 27 da leva-evolution-ds
+  // claude---(juntar-6) claude---(leva-thingiverse) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
+  // claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
+  it('as 293 geometrias têm perfil gerado', () => {
+    // claude---(juntar-6) +12 da leva-v2-a (5 do Storm Aquario v2 e 7 faces v2); 221 (dump-combos + rex-serpent) + 17 da leva-dump-soltas + 16 da
+    // leva-thingiverse + 27 da leva-evolution-ds
+    expect(dados.geometrias.size).toBe(221 + Object.keys(MASSA_DUMP_SOLTAS).length + Object.keys(MASSA_THINGIVERSE).length + 27 + 12);
     for (const g of dados.geometrias.values()) expect(g.perfil, g.id).toBeDefined();
   });
 
@@ -71,7 +78,8 @@ describe('pilha por assento: beys reais', () => {
       const temTrack = dados.beys.get(id)!.pecas.track !== undefined;
       const montagem = HR_DA_MONTAGEM[id]; // claude---(integra-stl)
       if (montagem !== undefined) expect(folga(id, 'ponta', 'roda', EROSAO_CELULAS), id).toBeCloseTo(montagem, 2);
-      else if (!dados.beys.get(id)!.trackSobARoda) expect(folga(id, temTrack ? 'track' : 'ponta', 'roda', EROSAO_CELULAS), id).toBeCloseTo(0, temTrack ? 6 : 2); // claude---(integra-assets)
+      // claude---(integra-assets)
+      else if (!dados.beys.get(id)!.trackSobARoda) expect(folga(id, temTrack ? 'track' : 'ponta', 'roda', EROSAO_CELULAS), id).toBeCloseTo(0, temTrack ? 6 : 2);
       // claude---(integra-stl) o core de roda 4D fica sob o frame, na posição da montagem (clearWheelSobARoda)
       // claude---(integra-assets) idem para o track e a face (trackSobARoda, faceSobARoda), com o valor da montagem de cada bey
       const b = dados.beys.get(id)!, { geos } = geometriasDoBey(id, dados), dy = pilhaDoBey(id, dados);

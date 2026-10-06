@@ -19,8 +19,17 @@ function folhas(x: unknown): number {
   return Object.entries(x).reduce((s, [k, v]) => (k === 'fonte' ? s : s + folhas(v)), 0);
 }
 const contarFolhas = (d: Dados): number =>
-  folhas([d.tips, d.tracks, d.metalWheels, d.clearWheels, d.faces, d.beys, d.estadios, d.laboratorios, d.fisica, d.regras, d.vfx, d.controles, // claude---(arena-lab) os lab-*.ts claude---(controles-manuais)
-    d.arcade && { ...d.arcade, lancador: { forcaMin: d.arcade.lancador.forcaMin, forcaMax: d.arcade.lancador.forcaMax, ligado: d.arcade.lancador.ligado, forcaJogador: d.arcade.lancador.forcaJogador } }]); // claude---(lancamento-forca) ligado, forcaJogador // rpmMax já conta como fisica.lancadorRpm (mesmo número); claude---(arcade-feel) todo grupo novo conta sozinho
+  // claude---(arena-lab) os lab-*.ts claude---(controles-manuais)
+  folhas([d.tips, d.tracks, d.metalWheels, d.clearWheels, d.faces, d.beys, d.estadios, d.laboratorios, d.fisica, d.regras, d.vfx, d.controles,
+    // claude---(lancamento-forca) ligado, forcaJogador // rpmMax já conta como fisica.lancadorRpm (mesmo número); claude---(arcade-feel) todo grupo novo conta
+    // sozinho
+    d.arcade && {
+      ...d.arcade,
+      lancador: {
+        forcaMin: d.arcade.lancador.forcaMin, forcaMax: d.arcade.lancador.forcaMax, ligado: d.arcade.lancador.ligado,
+        forcaJogador: d.arcade.lancador.forcaJogador
+      }
+    }]);
 
 const semCR = (s: string): string => s.replace(/\r\n/g, '\n');
 
@@ -51,10 +60,14 @@ describe('catálogo de parâmetros', () => {
     expect(por.get('fisica.lancadorRpm')).toMatchObject({ bloco: 'arcade', aliases: ['arcade.lancador.rpmMax'] });
     expect(por.get('estadios.bb10.escala')).toMatchObject({ aliases: [], calibravel: false });
     expect(por.get('regras.pontosParaVencer')).toMatchObject({ valor: 3, fonte: null });
-    // claude---(leva-dump-combos) claude---(leva-thingiverse) claude---(juntar-6) a ponta de uma peça sem bey (SEM_BEY, CHAVES_SEM_BEY_THINGIVERSE, PF e Yen da leva-evolution-ds) não é resolvida por nenhuma compilação: só as faixas dela ficam sem uso
+    // claude---(leva-dump-combos) claude---(leva-thingiverse) claude---(juntar-6) a ponta de uma peça sem bey (SEM_BEY, CHAVES_SEM_BEY_THINGIVERSE, PF e Yen da
+    // leva-evolution-ds) não é resolvida por nenhuma compilação: só as faixas dela ficam sem uso
     const semBey = [...SEM_BEY.tip.map((id) => `tips.${id}.`), ...CHAVES_SEM_BEY_THINGIVERSE, 'tips.pf.', 'tips.yen-ds.']; // claude---(leva-evolution-ds)
     expect([...por.values()].filter((p) => p.calibravel && !p.usada && !semBey.some((pre) => p.chave.startsWith(pre))).map((p) => p.chave)).toEqual([]);
-    expect([...new Set([...por.values()].filter((p) => p.calibravel && !p.usada).map((p) => p.chave.split('.').slice(0, 2).join('.')))].sort()).toEqual(['tips.sf', 'tips.pf', 'tips.yen-ds', ...CHAVES_SEM_BEY_THINGIVERSE.map((c) => c.slice(0, -1))].sort()); // claude---(juntar-6) a F entrou no Cyclone Herculeo 105F
+    // claude---(juntar-6) a F entrou no Cyclone Herculeo 105F
+    expect(
+      [...new Set([...por.values()].filter((p) => p.calibravel && !p.usada).map((p) => p.chave.split('.').slice(0, 2).join('.')))].sort()
+    ).toEqual(['tips.sf', 'tips.pf', 'tips.yen-ds', ...CHAVES_SEM_BEY_THINGIVERSE.map((c) => c.slice(0, -1))].sort());
   });
 
   it('completude: cada folha numérica de data/ está no catálogo (campo novo fora dele = falha)', async () => {

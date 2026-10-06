@@ -11,7 +11,9 @@ import type { Foto, ParamsControles } from '../../src/game/controles-tipos.ts';
 import type { Comando, ComandoGolpe, ComandoImpulso } from '../../src/sim/comandos.ts';
 import { DT, PADRAO, SO_INVESTIDA, corpo, foto } from './controles-base.ts';
 
-const com = (investida: Partial<ParamsControles['investida']> = {}, resto: Partial<ParamsControles> = {}): ParamsControles => ({ ...SO_INVESTIDA, ...resto, investida: { ...SO_INVESTIDA.investida, ...investida } });
+const com = (
+  investida: Partial<ParamsControles['investida']> = {}, resto: Partial<ParamsControles> = {}
+): ParamsControles => ({ ...SO_INVESTIDA, ...resto, investida: { ...SO_INVESTIDA.investida, ...investida } });
 const PI = SO_INVESTIDA.investida, PREP = Math.round(PI.preparacaoS / DT), TRAVA = Math.round(0.08 / DT);
 const impulsos = (cs: readonly Comando[]): ComandoImpulso[] => cs.filter((c): c is ComandoImpulso => c.tipo === 'impulso');
 const norma = (x: number, z: number): number => Math.sqrt(x * x + z * z);
@@ -50,7 +52,10 @@ describe('A: Investida em duas fases', () => {
   it('a estocada: o toque gira a rota até 20°, gasta a barra e vale uma vez', () => {
     const rival = (t: number): [number, number] => [0.1, t < 10 + PREP + 5 ? 0 : 0.1]; // sai do cone depois do começo da estocada
     const p = com({ duasFases: 1 });
-    const { c, saida } = jogar(p, rival, 10 + PREP + 40, (ct, t) => { if (t === 10 + PREP + 19) ct.barra[0] = 1; if (t === 10 + PREP + 20 || t === 10 + PREP + 30) ct.corrigir(0); }); // a barra pós-Investida está quase vazia: o teste a enche
+    // a barra pós-Investida está quase vazia: o teste a enche
+    const { c, saida } = jogar(
+      p, rival, 10 + PREP + 40, (ct, t) => { if (t === 10 + PREP + 19) ct.barra[0] = 1; if (t === 10 + PREP + 20 || t === 10 + PREP + 30) ct.corrigir(0); }
+    );
     const tq = saida.filter((s) => s.t > 10 + PREP).flatMap((s) => impulsos(s.cs));
     expect(tq).toHaveLength(1); // o 2º toque é recusado
     expect(tq[0]!.tick).toBe(10 + PREP + 20);
@@ -83,7 +88,10 @@ describe('A: Investida em duas fases', () => {
     expect(tentarToque(est([1, 0]), 0, f(0, 0.1), p.investida, 1)).toMatchObject({ motivo: 'a teleguiada já segue o rival' });
     const rival = (t: number): [number, number] => [0.1, t < 10 + PREP + 5 ? 0 : 0.1];
     const mira: number[] = [];
-    const { c, saida } = jogar(p, (t) => [0.1, t < 10 + PREP / 2 ? 0 : 0.1], 10 + PREP + 300, (ct, t) => { mira.push(ct.ver().mira[0]?.[1] ?? NaN); if (t === 10 + PREP + 19) ct.barra[0] = 1; if (t === 10 + PREP + 20) ct.corrigir(0); });
+    const { c, saida } = jogar(
+      p, (t) => [0.1, t < 10 + PREP / 2 ? 0 : 0.1], 10 + PREP + 300,
+      (ct, t) => { mira.push(ct.ver().mira[0]?.[1] ?? NaN); if (t === 10 + PREP + 19) ct.barra[0] = 1; if (t === 10 + PREP + 20) ct.corrigir(0); }
+    );
     expect(mira[10 + PREP / 2 + 5]).toBeGreaterThan(0.1); // a preparação seguiu
     const dpois = saida.filter((s) => s.t > 10 + PREP).flatMap((s) => impulsos(s.cs));
     expect(dpois.length).toBeGreaterThan(5); // a guia, não o toque

@@ -121,7 +121,9 @@ describe('Realista: os sliders valem por cima do preset', () => {
   });
 
   it('o protocolo aceita o estado sem `desligados` (batalha antiga) e com ele', () => {
-    const base = { tipo: 'estado', vermelho: 'a', azul: 'b', semente: 1, valores: {}, alterados: [], fisicaPura: false, fisicaPuraNaRodada: false, replay: false };
+    const base = {
+      tipo: 'estado', vermelho: 'a', azul: 'b', semente: 1, valores: {}, alterados: [], fisicaPura: false, fisicaPuraNaRodada: false, replay: false
+    };
     expect(P.lerMensagem(base)).not.toBeNull();
     expect((P.lerMensagem({ ...base, desligados: ['arcade.vida.hp'] }) as { desligados: string[] }).desligados).toEqual(['arcade.vida.hp']);
   });

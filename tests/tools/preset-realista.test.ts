@@ -51,8 +51,11 @@ describe('preset Realista: o dado', () => {
 describe('preset Realista: a compilação', () => {
   it('regras do arcade de antes, sem hp, dano, atração nem atributos (como em SEM_ARCADE)', () => {
     const a = arcadeDoPreset(dados, 'realista')!;
-    expect(a.regras).toMatchObject({ forcaChoque: 75, giroPonta: 0.6, giroPancada: 0.6, firmeza: 0, amortecimento: 0, tracaoPonta: 1 }); // claude---(firmeza-eixo) amortecimento
-    expect([a.regras.hp, a.regras.danoEscala, a.regras.danoTeto, a.regras.danoRampa, a.regras.atracao, a.regras.corpos]).toEqual([null, null, null, null, null, null]);
+    // claude---(firmeza-eixo) amortecimento
+    expect(a.regras).toMatchObject({ forcaChoque: 75, giroPonta: 0.6, giroPancada: 0.6, firmeza: 0, amortecimento: 0, tracaoPonta: 1 });
+    expect(
+      [a.regras.hp, a.regras.danoEscala, a.regras.danoTeto, a.regras.danoRampa, a.regras.atracao, a.regras.corpos]
+    ).toEqual([null, null, null, null, null, null]);
     expect([a.escalaAr, a.velocidade]).toEqual([0.6, 1]); // claude---(testes-padroes) padrão do dono 04-10-2026: 1× (era 1,25)
   });
 

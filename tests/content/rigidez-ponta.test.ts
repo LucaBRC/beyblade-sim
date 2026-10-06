@@ -38,7 +38,9 @@ describe('rigidez de inclinação da ponta plana', () => {
     const comFaixa = carregar();
     const fonte = { tipo: 'estimativa', ref: 't' };
     const el = comFaixa.fisica!.elasticidade!;
-    comFaixa.fisica = { ...comFaixa.fisica!, elasticidade: { ...el, plastico: { E: { min: 2e9, max: 4e9, fonte }, nu: { si: 0.4, fonte } } } } as Dados['fisica'];
+    comFaixa.fisica = {
+      ...comFaixa.fisica!, elasticidade: { ...el, plastico: { E: { min: 2e9, max: 4e9, fonte }, nu: { si: 0.4, fonte } } }
+    } as Dados['fisica'];
     comFaixa.tuning['fisica.elasticidade.plastico.E'] = 2e9;
     expect(Math.abs(moduloEfetivoPonta(comFaixa.fisica!, 'flat', comFaixa.tuning) * 2 * lado(2e9, 0.4) - 1)).toBeLessThan(1e-12);
   });

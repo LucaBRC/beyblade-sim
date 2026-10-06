@@ -34,7 +34,9 @@ describe('firmeza: contrato e hash', () => {
   });
 
   it('o hash: com firmeza é outro; sem, o da física pura', () => {
-    const mundo = (arcade?: Partial<RegrasArcade>) => criarMundoDeJogo({ chao: criarChaoPlano(), beys: [specTeste()], semente: 1, ...(arcade ? { arcade } : {}) });
+    const mundo = (arcade?: Partial<RegrasArcade>) => criarMundoDeJogo(
+      { chao: criarChaoPlano(), beys: [specTeste()], semente: 1, ...(arcade ? { arcade } : {}) }
+    );
     expect(hashMundo(mundo({ firmeza: 2 }))).not.toBe(hashMundo(mundo()));
     expect(hashMundo(mundo({ firmeza: null }))).toBe(hashMundo(mundo()));
   });

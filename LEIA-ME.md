@@ -48,6 +48,7 @@ Mudar um contrato é mudar a arquitetura: faça num commit próprio e rode `npm 
 |---|---|
 | `tsc` estrito | tipo errado, import sem `.ts`, forma de ponta sem modelo |
 | `tests/arquitetura/fronteiras` | <!-- claude---(fronteiras-docs) --> import (estático, `import()`/`require`, `import.meta.glob`, `new URL(..., import.meta.url)`, `/// <reference>`) que cruza bloco errado, caminho não literal sem exceção em `fronteiras-excecoes.ts` (com motivo), pacote proibido, arquivo com mais de 200 linhas, pasta fora de bloco |
+| `tests/arquitetura/colunas` | <!-- claude---(a1-colunas) --> linha com mais de 160 colunas nos `.ts`/`.cjs`/`.mjs` à mão de `src/`, `tests/`, `data/`, `pipeline/` e `electron/` (o limite de 200 linhas era burlado com linhas de 1 769 colunas). Fora: `*.gerado.ts`, `.json`, `.md`, `docs/`, `public/`. Isenta a linha cujo excesso é um literal indivisível (string, pedaço de template, regex) ou uma URL de comentário que sozinho já passa de 160; dois literais que cabem separados não isentam. Exceções por arquivo (com motivo) no próprio teste |
 | portões analíticos (`tests/sim/`: `fluxo-livre`, `contato`, `giroscopio`, `colisao`, `arena`, `arrasto-ar`) | física que deixou de bater com a fórmula fechada |
 | esquemas zod (`tests/content`) | dado sem fonte, unidade errada, peça que não existe (`arquivo → campo`) |
 | catálogo (`tests/content/catalogo.test.ts`) | `docs/parametros.md` que ficou para trás de `data/`, ou chave de tuning que a compilação resolve e o catálogo não lista |

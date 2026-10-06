@@ -45,9 +45,16 @@ const u64 = (n: number) => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigIn
 function zip(nome: string, texto: string, zip64: boolean): Buffer {
   const dados = deflateRawSync(Buffer.from(texto));
   const nm = Buffer.from(nome);
-  const local = Buffer.concat([u32(0x04034b50), u16(20), u16(0), u16(8), u16(0), u16(0), u32(0), u32(dados.length), u32(texto.length), u16(nm.length), u16(0), nm, dados]);
+  const local = Buffer.concat(
+    [u32(0x04034b50), u16(20), u16(0), u16(8), u16(0), u16(0), u32(0), u32(dados.length), u32(texto.length), u16(nm.length), u16(0), nm, dados]
+  );
   const extra = zip64 ? Buffer.concat([u16(1), u16(24), u64(texto.length), u64(dados.length), u64(0)]) : Buffer.alloc(0);
-  const central = Buffer.concat([u32(0x02014b50), u16(45), u16(45), u16(0), u16(8), u16(0), u16(0), u32(0), u32(zip64 ? 0xffffffff : dados.length), u32(zip64 ? 0xffffffff : texto.length), u16(nm.length), u16(extra.length), u16(0), u16(0), u16(0), u32(0), u32(zip64 ? 0xffffffff : 0), nm, extra]);
+  const central = Buffer.concat(
+    [
+      u32(0x02014b50), u16(45), u16(45), u16(0), u16(8), u16(0), u16(0), u32(0), u32(zip64 ? 0xffffffff : dados.length), u32(zip64 ? 0xffffffff : texto.length),
+      u16(nm.length), u16(extra.length), u16(0), u16(0), u16(0), u32(0), u32(zip64 ? 0xffffffff : 0), nm, extra
+    ]
+  );
   const cd = local.length;
   if (!zip64) return Buffer.concat([local, central, u32(0x06054b50), u16(0), u16(0), u16(1), u16(1), u32(central.length), u32(cd), u16(0)]);
   const z64 = Buffer.concat([u32(0x06064b50), u64(44), u16(45), u16(45), u32(0), u32(0), u64(1), u64(1), u64(central.length), u64(cd)]);
@@ -74,7 +81,9 @@ describe('identidade', () => {
   const tri = revolver(perfilSintetico(2, 0.5, 8), 24);
   const girado = (g: number): Float64Array => { // o mesmo sólido girado de g rad e espelhado em x
     const t = Float64Array.from(tri);
-    for (let i = 0; i < t.length; i += 3) { const x = t[i]!, z = t[i + 2]!; t[i] = -(x * Math.cos(g) - z * Math.sin(g)); t[i + 2] = x * Math.sin(g) + z * Math.cos(g); }
+    for (let i = 0; i < t.length; i += 3) {
+      const x = t[i]!, z = t[i + 2]!; t[i] = -(x * Math.cos(g) - z * Math.sin(g)); t[i + 2] = x * Math.sin(g) + z * Math.cos(g);
+    }
     return t;
   };
   it('rotação e espelho não mudam a identidade', () => {
@@ -99,7 +108,9 @@ describe('identidade', () => {
 describe('planaridade', () => {
   const v = (f: (x: number, z: number) => number) => {
     const t: number[] = [];
-    for (let x = -2; x <= 2; x += 0.5) for (let z = -2; z <= 2; z += 0.5) if (Math.hypot(x, z) < 2) t.push(x, f(x, z), z, x + 0.01, f(x + 0.01, z), z, x, f(x, z + 0.01), z + 0.01);
+    for (let x = -2; x <= 2; x += 0.5) for (let z = -2; z <= 2; z += 0.5) if (Math.hypot(x, z) < 2) t.push(
+      x, f(x, z), z, x + 0.01, f(x + 0.01, z), z, x, f(x, z + 0.01), z + 0.01
+    );
     return verticesUnicos(Float64Array.from(t), 'origem').v;
   };
   it('plano inclinado: inclinação certa e resíduo nulo', () => {

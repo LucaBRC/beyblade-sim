@@ -5,7 +5,8 @@ import { reescrever } from '../../src/tools/diag/trig-args-gancho.ts';
 
 describe('gancho do trig-args', () => {
   it('troca Math.* e *Poli pela sonda com arquivo:linha, sem mudar o número de linhas', () => {
-    const fonte = 'const a = 1;\nconst s = Math.sin(x / 2), c = Math.cos(x);\nconst t = Math.atan2(b.z, b.x) + Math.hypot(1, 2, 3);\nconst p = cosPoli(y) * Math.PI;';
+    const fonte =
+      'const a = 1;\nconst s = Math.sin(x / 2), c = Math.cos(x);\nconst t = Math.atan2(b.z, b.x) + Math.hypot(1, 2, 3);\nconst p = cosPoli(y) * Math.PI;';
     const saida = reescrever(fonte, 'src/core/q.ts');
     expect(saida.split('\n')).toHaveLength(4);
     expect(saida).toContain('globalThis.__trigSonda.sin("src/core/q.ts:2", x / 2)');

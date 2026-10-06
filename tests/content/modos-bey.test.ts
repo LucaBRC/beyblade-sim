@@ -72,8 +72,12 @@ describe('modos do bey (content)', () => {
   });
 
   it('erros de carga: variante que a ponta não tem, id repetido', () => {
-    expect(carregar([{ id: 'a', nome: 'A', ponta: 'zz' }]).erros).toEqual([expect.stringMatching(/data\/beys\/bm\.ts → modos\.0\.ponta: a ponta 'x' não tem a variante 'zz'/)]);
-    expect(carregar([{ id: 'a', nome: 'A' }, { id: 'a', nome: 'B' }]).erros).toEqual([expect.stringMatching(/data\/beys\/bm\.ts → modos: ids de modo repetidos/)]);
+    expect(carregar([{ id: 'a', nome: 'A', ponta: 'zz' }]).erros).toEqual(
+      [expect.stringMatching(/data\/beys\/bm\.ts → modos\.0\.ponta: a ponta 'x' não tem a variante 'zz'/)]
+    );
+    expect(carregar([{ id: 'a', nome: 'A' }, { id: 'a', nome: 'B' }]).erros).toEqual(
+      [expect.stringMatching(/data\/beys\/bm\.ts → modos: ids de modo repetidos/)]
+    );
   });
 
   it('funções puras (janela arcade e tecla K): lista, próximo com a volta, nome', () => {
@@ -91,7 +95,9 @@ describe('modos do bey (content)', () => {
 
 describe('modos no mundo', () => {
   const d = carregar();
-  const lancar = { tick: 0, tipo: 'lancar' as const, corpo: 0, params: { x: 0, z: 0, inclinacao: 0.05, direcao: 0, velocidade: 0.3, omega: 400, alturaQueda: 0 } };
+  const lancar = {
+    tick: 0, tipo: 'lancar' as const, corpo: 0, params: { x: 0, z: 0, inclinacao: 0.05, direcao: 0, velocidade: 0.3, omega: 400, alturaQueda: 0 }
+  };
   function rodar(modo: string | undefined, ticks: number) {
     const m = criarMundo({ chao: criarChaoPlano(), beys: [compilarBey('bm', d, modo)], semente: 7 });
     enfileirar(m, lancar);

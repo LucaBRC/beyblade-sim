@@ -9,7 +9,9 @@ import { CILINDROS as C, geometriaCilindro } from './fixtures.ts';
 
 const semContornos = { contornos: new Map<string, ContornoGerado>() };
 const hR = 0.015;
-const dy = (roda = 0) => ({ roda: hR - geometriaCilindro(C.mw).yMin + roda, clearWheel: hR + 0.006 - (geometriaCilindro(C.cw).yMin + geometriaCilindro(C.cw).yMax) / 2 });
+const dy = (roda = 0) => (
+  { roda: hR - geometriaCilindro(C.mw).yMin + roda, clearWheel: hR + 0.006 - (geometriaCilindro(C.cw).yMin + geometriaCilindro(C.cw).yMax) / 2 }
+);
 const pecas = (material?: 'metal' | 'plastico' | 'borracha') => ({
   roda: { id: C.mw.id, geo: geometriaCilindro(C.mw), ...(material ? { material } : {}) },
   clearWheel: { id: C.cw.id, geo: geometriaCilindro(C.cw) },
@@ -21,7 +23,9 @@ describe('material por peça', () => {
     const f = contornoDoBey(pecas('plastico'), dy(), semContornos);
     expect(naAltura(f, hR + 0.002).raios[0]).toBeCloseTo(0.023, 12);
     expect(naAltura(f, hR + 0.002).materiais.every((m) => m === 'plastico')).toBe(true);
-    const gerado = new Map<string, ContornoGerado>([[C.mw.id, { id: C.mw.id, origem: 't', n: 8, faixas: [{ y0: -0.002, y1: 0.002, raios: new Array<number>(8).fill(0.023) }] }]]);
+    const gerado = new Map<string, ContornoGerado>(
+      [[C.mw.id, { id: C.mw.id, origem: 't', n: 8, faixas: [{ y0: -0.002, y1: 0.002, raios: new Array<number>(8).fill(0.023) }] }]]
+    );
     const g = fatiasDaPeca({ ...pecas('plastico').roda }, 0, 'metal', gerado, 8);
     expect(g.every((x) => x.materiais.every((m) => m === 'plastico'))).toBe(true);
   });

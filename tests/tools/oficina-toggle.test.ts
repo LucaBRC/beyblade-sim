@@ -24,7 +24,10 @@ describe('toggle da Oficina', () => {
 
   it('a janela J liga pelo F1 na Física pura e no Realista (sem trava)', async () => {
     const noF1 = new Map<string, number>();
-    const painel: PainelDoCanal = { mudar: (k, v) => { noF1.set(k, v); return true; }, valorDe: (k) => noF1.get(k) ?? 0, alterada: (k) => noF1.has(k), salvar: async () => '', digitando: () => false };
+    const painel: PainelDoCanal = {
+      mudar: (k, v) => { noF1.set(k, v); return true; }, valorDe: (k) => noF1.get(k) ?? 0, alterada: (k) => noF1.has(k), salvar: async () => '',
+      digitando: () => false
+    };
     const enviadas: unknown[] = [];
     const c = new CanalArcade({ painel, ids: [...dados.beys.keys()].sort(), indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => false },
       dados, { postMessage: (m) => enviadas.push(m), onmessage: null }, null);

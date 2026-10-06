@@ -17,9 +17,17 @@ const arcadeDe = (d: typeof base) => arcadeDaRodada(d, compilarArcade(d), [P, L]
 
 // claude---(cenarios-explicitos) `lento`: os dois lançamentos explícitos (estilo normal a 0,3 m/s, giro cheio, sem a perturbação da
 // semente), para o cenário "a rodada segue viva até o golpe" não depender de onde a semente cai
-function jogar(d: typeof base, semente: number, ticks: number, cpu: readonly [boolean, boolean] | undefined, pedidos: ReadonlyMap<number, 0 | 1> = new Map(), lento = false) {
+function jogar(
+  d: typeof base, semente: number, ticks: number, cpu: readonly [boolean, boolean] | undefined, pedidos: ReadonlyMap<number, 0 | 1> = new Map(), lento = false
+) {
   const ctx = ctxDe(d), r: Rodada = novaRodada(ctx, P, L, semente, arcadeDe(d), [], undefined, cpu);
-  if (lento) r.mundo.fila.forEach((c, i) => { if (c.tipo === 'lancar') r.mundo.fila[i] = { ...c, params: { ...lancamento(r.specs[c.corpo]!, c.corpo as 0 | 1, 'normal', ctx.omegaLancador), velocidade: 0.3 } }; });
+  if (lento) r.mundo.fila.forEach(
+    (c, i) => {
+      if (c.tipo === 'lancar') r.mundo.fila[i] = {
+        ...c, params: { ...lancamento(r.specs[c.corpo]!, c.corpo as 0 | 1, 'normal', ctx.omegaLancador), velocidade: 0.3 }
+      };
+    }
+  );
   const hashes: { tick: number; hash: string }[] = [], fases: (string | null)[] = [];
   while (r.mundo.tick < ticks) {
     const lado = pedidos.get(r.mundo.tick);

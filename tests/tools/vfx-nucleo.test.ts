@@ -23,8 +23,13 @@ function pronto() {
   nucleo.novaRodada(rodada, ctx);
   return { rodada, nucleo };
 }
-const contato = (par: 'ponta-chao' | 'roda-chao' | 'bey-bey', forca: number, deslizamento: number, materiais: readonly ['metal' | 'plastico' | 'borracha', 'metal' | 'plastico' | 'borracha'], tick = 1): Fato => ({
-  tick, tipo: 'contato', a: 0, b: par === 'bey-bey' ? 1 : -1, par, ponto: v(0, 0.01, 0), tocado: v(0, 0.01, 0), normal: v(0, 1, 0), forca, deslizamento, giroRelativo: 0, materiais, // claude---(crista-normal) tocado
+const contato = (
+  par: 'ponta-chao' | 'roda-chao' | 'bey-bey', forca: number, deslizamento: number,
+  materiais: readonly ['metal' | 'plastico' | 'borracha', 'metal' | 'plastico' | 'borracha'], tick = 1
+): Fato => ({
+  // claude---(crista-normal) tocado
+  tick, tipo: 'contato', a: 0, b: par === 'bey-bey' ? 1 : -1, par, ponto: v(0, 0.01, 0), tocado: v(0, 0.01, 0), normal: v(0, 1, 0), forca, deslizamento,
+  giroRelativo: 0, materiais,
 });
 /** Entrega os fatos como se fossem do tick 1 e roda um quadro do render com o sim já adiante. */
 function rodar(fatos: Fato[], choques: Choque[] = []) {
@@ -56,7 +61,9 @@ describe('núcleo: do fato ao efeito', () => {
     expect(rodar([contato('bey-bey', forca, 0, ['metal', 'metal'])]).camadas.faiscas.n).toBe(0);
   });
   it('choque fortíssimo metal × metal: faíscas, flash, anéis e hitstop no relógio do render; o contato do mesmo tick não duplica', () => {
-    const choque: Choque = { ponto: v(0, 0.01, 0), normal: v(1, 0, 0), tick: 1, impulso: lim.impulsoBeyBey.fortissimo * 1.05, materiais: ['metal', 'metal'], a: 0, b: 1 };
+    const choque: Choque = {
+      ponto: v(0, 0.01, 0), normal: v(1, 0, 0), tick: 1, impulso: lim.impulsoBeyBey.fortissimo * 1.05, materiais: ['metal', 'metal'], a: 0, b: 1
+    };
     const so = rodar([], [choque]);
     const dup = rodar([contato('bey-bey', (lim.impulsoBeyBey.fortissimo / DT) * 2, 2, ['metal', 'metal'])], [choque]);
     expect(so.camadas.faiscas.n).toBeGreaterThan(50);

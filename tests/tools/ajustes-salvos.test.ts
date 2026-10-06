@@ -58,7 +58,9 @@ describe('arquivo de ajustes do app', () => {
 
 describe('mesclar sobre o tuning empacotado', () => {
   it('aplica chave válida e ignora, com aviso, a que não existe, está fora da faixa ou não é número', () => {
-    const r = mesclarSalvos(dados, { valores: { [ALTURA]: dentro, 'chave.que.sumiu': 1, 'fisica.arFormato': 'x', [`${ALTURA}`.replace('altura', 'flancoDentro')]: 99 } });
+    const r = mesclarSalvos(
+      dados, { valores: { [ALTURA]: dentro, 'chave.que.sumiu': 1, 'fisica.arFormato': 'x', [`${ALTURA}`.replace('altura', 'flancoDentro')]: 99 } }
+    );
     expect(r.aplicadas).toEqual([ALTURA]);
     expect(r.dados.tuning[ALTURA]).toBe(dentro);
     expect(r.avisos).toHaveLength(3);

@@ -67,7 +67,9 @@ describe('contato exato da bola: crista do BB-10', () => {
 });
 
 describe('contato exato da bola: chão plano e inclinado dão o contato de hoje', () => {
-  const casos = [['plano', criarChaoPlano(), 0], ['plano, bey inclinado 20°', criarChaoPlano(), 20 * grau], ['inclinado 10°', criarChaoInclinado(Math.tan(10 * grau), 0), 0]] as const;
+  const casos = [
+    ['plano', criarChaoPlano(), 0], ['plano, bey inclinado 20°', criarChaoPlano(), 20 * grau], ['inclinado 10°', criarChaoInclinado(Math.tan(10 * grau), 0), 0]
+  ] as const;
   for (const [nome, ch, incl] of casos) {
     for (const R of [0.0004, 0.004]) {
       it(`${nome}, R ${R * 1000} mm`, () => {

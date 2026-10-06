@@ -39,12 +39,15 @@ describe('calibração: a busca por faixa mira o centro', () => {
   it('já no centro: uma avaliação (mais a confirmação), no x de partida exato', async () => {
     const inicio = xDe(centro);
     const medidas: number[] = [];
-    const r = await buscarNaFaixa(async (x) => { medidas.push(x); return amostraDe(SEMENTES)(x); }, faixaX, alvo, inicio, 6, undefined, amostraDe(SEMENTES_CONFIRMACAO));
+    const r = await buscarNaFaixa(
+      async (x) => { medidas.push(x); return amostraDe(SEMENTES)(x); }, faixaX, alvo, inicio, 6, undefined, amostraDe(SEMENTES_CONFIRMACAO)
+    );
     expect(medidas).toEqual([inicio]);
     expect(r).toMatchObject({ motivo: 'dentro', x: inicio });
   });
 
-  it('a 2ª amostra fora da faixa rejeita o ponto: todo candidato rejeitado vira "instavel", e o escolhido é o rejeitado mais central (com a 2ª amostra)', async () => {
+  it('a 2ª amostra fora da faixa rejeita o ponto: todo candidato rejeitado vira "instavel", e o escolhido é o rejeitado mais central (com a 2ª amostra)',
+    async () => {
     const r = await buscarNaFaixa(amostraDe(SEMENTES), faixaX, alvo, xDe(centro), 4, undefined, amostraDe(SEMENTES_CONFIRMACAO, 1.6)); // 2ª amostra 60% acima
     expect(r.motivo).toBe('instavel');
     expect(r.pontos[0]).toMatchObject({ rejeitado: true });

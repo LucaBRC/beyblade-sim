@@ -20,7 +20,9 @@ describe('painel do laboratório', () => {
 
   it('os extremos dos sliders dão estádios válidos que compilam', () => {
     let casos = 0;
-    for (const altura of [5, 120]) for (const inclinacao of [45, 90]) for (const aberturas of [0, 1, 6]) for (const largura of [6, 50]) for (const raio of [150, 400]) for (const crista of [0, 1]) {
+    for (const altura of [5, 120]) for (
+      const inclinacao of [45, 90]
+    ) for (const aberturas of [0, 1, 6]) for (const largura of [6, 50]) for (const raio of [150, 400]) for (const crista of [0, 1]) {
       const e = variante(base, { altura, inclinacao, aberturas, largura, raio, crista, semente: 1 });
       const r = esquemaEstadioLab.safeParse(e);
       expect(r.success, `${JSON.stringify({ altura, inclinacao, aberturas, largura, raio })}: ${r.error?.message}`).toBe(true);

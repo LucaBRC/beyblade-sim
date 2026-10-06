@@ -61,7 +61,12 @@ describe('câmera viva', () => {
     expect(espalhamento([{ x: 0, y: 0, z: 0 }, { x: 0.03, y: 1, z: 0.04 }])).toBeCloseTo(0.05, 12);
     const perto = new CameraViva(), longe = new CameraViva();
     perto.entrar(R); longe.entrar(R);
-    passos(1 / 60, 5, (dt) => { perto.passo(dt, R, [{ x: 0, y: 0, z: 0 }, { x: 0.02, y: 0, z: 0 }], 0); longe.passo(dt, R, [{ x: -0.15, y: 0, z: 0 }, { x: 0.15, y: 0, z: 0 }], 0); });
+    passos(
+      1 / 60, 5,
+      (dt) => {
+        perto.passo(dt, R, [{ x: 0, y: 0, z: 0 }, { x: 0.02, y: 0, z: 0 }], 0); longe.passo(dt, R, [{ x: -0.15, y: 0, z: 0 }, { x: 0.15, y: 0, z: 0 }], 0);
+      }
+    );
     expect(perto.raio).toBeCloseTo(VIVA.raioBase * R + VIVA.raioDist * 0.02, 3);
     expect(longe.raio).toBeCloseTo(VIVA.raioBase * R + VIVA.raioDist * 0.3, 3);
   });
@@ -80,7 +85,12 @@ describe('câmera viva', () => {
     const c = new CameraViva();
     c.entrar(R);
     let min = 90;
-    passos(1 / 60, 30, (dt) => { c.passo(dt, R, [{ x: -0.3, y: 0, z: 0 }, { x: 0.3, y: 0, z: 0.2 }], 0); min = Math.min(min, Math.atan2(c.pos.y - c.foco.y, c.raio) * 180 / Math.PI); });
+    passos(
+      1 / 60, 30,
+      (dt) => {
+        c.passo(dt, R, [{ x: -0.3, y: 0, z: 0 }, { x: 0.3, y: 0, z: 0.2 }], 0); min = Math.min(min, Math.atan2(c.pos.y - c.foco.y, c.raio) * 180 / Math.PI);
+      }
+    );
     expect(min).toBeGreaterThan(26);
   });
   it('o soco aproxima (−12%) e fecha o FOV (−3,6°); a órbita anda 0,09 rad/s; não depende da taxa de quadros', () => {
@@ -125,8 +135,16 @@ describe('ondas', () => {
 });
 
 describe('reação aos eventos', () => {
-  const lim = { impulsoBeyBey: { leve: 0.012, medio: 0.046, forte: 0.1202, fortissimo: 0.1343 }, forcaEstadio: { leve: 0.2, medio: 0.3, forte: 1.5, fortissimo: 17 }, deslizamentoMinimo: 0.15 };
-  const ev = (o: Partial<Evento>): Evento => ({ tipo: 'choque', tick: 100, x: 0, y: 0.02, z: 0, nx: 1, ny: 0, nz: 0, magnitude: 0, par: 'bey-bey', materiais: ['metal', 'metal'], deslizamento: 0, a: 0, b: 1, ...o });
+  const lim = {
+    impulsoBeyBey: { leve: 0.012, medio: 0.046, forte: 0.1202, fortissimo: 0.1343 }, forcaEstadio: { leve: 0.2, medio: 0.3, forte: 1.5, fortissimo: 17 },
+    deslizamentoMinimo: 0.15
+  };
+  const ev = (o: Partial<Evento>): Evento => (
+    {
+      tipo: 'choque', tick: 100, x: 0, y: 0.02, z: 0, nx: 1, ny: 0, nz: 0, magnitude: 0, par: 'bey-bey', materiais: ['metal', 'metal'], deslizamento: 0, a: 0,
+      b: 1, ...o
+    }
+  );
   it('um toque soca sem onda; o forte faz trem de 2 frentes, poça e clarão; a rajada da mesma batida não repete', () => {
     const r = new Reacao(lim), piso = (): number => 0;
     r.evento(ev({ magnitude: 0.005 }), piso);

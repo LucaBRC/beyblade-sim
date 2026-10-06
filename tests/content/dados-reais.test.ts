@@ -30,20 +30,32 @@ const mm = (x: number) => x * 1000;
 
 /**
  * claude---(integra-assets) Teto de `l` (mm) por bey que passa do geral de 24: a altura é real, não arredondamento. O Flame Byxis 230WD (track
- * 230, 23 mm) põe o centro de massa a 26,41 mm; o Flash Sagittario 230WD (track 230 + roda 4D sobre o core, hR 24,66 da montagem do STL do dono) a ~26,9; o Duo Uranus 230WD (track 230, hR 22,34) a 26,3.
+ * 230, 23 mm) põe o centro de massa a 26,41 mm; o Flash Sagittario 230WD (track 230 + roda 4D sobre o core, hR 24,66 da montagem do STL do dono) a ~26,9; o Duo
+ * Uranus 230WD (track 230, hR 22,34) a 26,3.
  */
-/** claude---(integra-assets) Piso de `l` (mm) por bey que passa do geral de 14: o Lightning L-Drago 100HF (track 100, hR 10,85 da montagem do STL do dono) é o mais baixo da saga, `l` 13,69. */
-const L_MIN_MM: Record<string, number> = { 'lightning-l-drago-100hf': 13, 'omega-dragonis-85xf': 13, 'bakushin-susanow-90wf': 13 }; // claude---(leva-dump-combos) Bakushin Susanow 90WF: track 90, hR 9,29 (folga ponta × track do dump), l 13,77 // claude---(integra-assets) Omega Dragonis 85XF: track 85, hR 8,64, l 13,95
-const L_MAX_MM: Record<string, number> = { 'flame-byxis-230wd': 28, 'flash-sagittario-230wd': 28, 'duo-uranus-230wd': 28, 'flame-byxis-230wd-v2': 28 }; // claude---(leva-v2-b) a v2 repete as peças da v1 (track 230, mesmo l)
+/**
+ * claude---(integra-assets) Piso de `l` (mm) por bey que passa do geral de 14: o Lightning L-Drago 100HF (track 100, hR 10,85 da montagem do STL do dono) é o
+ * mais baixo da saga, `l` 13,69.
+ */
+// claude---(leva-dump-combos) Bakushin Susanow 90WF: track 90, hR 9,29 (folga ponta × track do dump), l 13,77 // claude---(integra-assets) Omega Dragonis 85XF:
+// track 85, hR 8,64, l 13,95
+const L_MIN_MM: Record<string, number> = { 'lightning-l-drago-100hf': 13, 'omega-dragonis-85xf': 13, 'bakushin-susanow-90wf': 13 };
+// claude---(leva-v2-b) a v2 repete as peças da v1 (track 230, mesmo l)
+const L_MAX_MM: Record<string, number> = { 'flame-byxis-230wd': 28, 'flash-sagittario-230wd': 28, 'duo-uranus-230wd': 28, 'flame-byxis-230wd-v2': 28 };
 
 /** claude---(leva-evolution-ds) os 21 contornos das peças do Evolution (3DS), DS e mobile */
 const CONTORNOS_LEVA_EVOLUTION_DS = [
-  'cw-beelzeb', 'cw-destructor-mobile', 'cw-jupiter-mobile', 'cw-mac-ds', 'cw-striker-mobile', 'mw-ancient-ds', 'mw-aquario-ds', 'mw-big-ds', 'mw-bull-ds', 'mw-byakko',
-  'mw-disaster-ds', 'mw-fenrir', 'mw-garudas', 'mw-leone-ds', 'mw-pegasus-ds', 'mw-pisces-ds', 'mw-quetzalcoatl-ds', 'mw-sagittario-ds', 'mw-virgo-ds', 'tr-320-ds', 'tr-sd160',
+  'cw-beelzeb', 'cw-destructor-mobile', 'cw-jupiter-mobile', 'cw-mac-ds', 'cw-striker-mobile', 'mw-ancient-ds', 'mw-aquario-ds', 'mw-big-ds', 'mw-bull-ds',
+  'mw-byakko',
+  'mw-disaster-ds', 'mw-fenrir', 'mw-garudas', 'mw-leone-ds', 'mw-pegasus-ds', 'mw-pisces-ds', 'mw-quetzalcoatl-ds', 'mw-sagittario-ds', 'mw-virgo-ds',
+  'tr-320-ds', 'tr-sd160',
 ];
 
 describe('dados reais do slice', () => {
-  it('os 179 contornos gerados carregam; só a L-Drago II, o R145, o core do L-Drago Destroy, o do Destructor do dump e a roda Fusion têm borracha', async () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(modos-assets) claude---(juntar-6)
+  // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(modos-assets)
+  // claude---(juntar-6)
+  it('os 179 contornos gerados carregam; só a L-Drago II, o R145, o core do L-Drago Destroy, o do Destructor do dump e a roda Fusion têm borracha',
+    async () => {
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros.filter((e) => e.startsWith('data/contornos/'))).toEqual([]);
     expect([...dados.contornos.keys()].sort()).toEqual([...CONTORNOS_DUMP_SOLTAS, // claude---(leva-dump-soltas)
@@ -66,15 +78,23 @@ describe('dados reais do slice', () => {
       ...CONTORNOS_THINGIVERSE, // claude---(leva-thingiverse) 4 rodas, 2 clear wheels e 2 tracks (a lista inteira é ordenada abaixo)
       ...CONTORNOS_LEVA_EVOLUTION_DS, // claude---(leva-evolution-ds) +21 contornos
       'cw-aquario-v2', 'mw-storm-aquario-v2', 'tr-100-aquario-v2', // claude---(leva-v2-a)
-    ].sort()); // claude---(juntar-6) uniao: dump-combos e rex-serpent (137) + CONTORNOS_DUMP_SOLTAS (10) + CONTORNOS_THINGIVERSE (8) + CONTORNOS_LEVA_EVOLUTION_DS (21) + 3 do Storm Aquario v2 (leva-v2-a) = 179 com os 5 fundos 4D
-    expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id).sort()).toEqual(['cw-destructor-dump', 'cw-l-drago-destroy', 'cw-l-drago-ii', 'mw-fusion', 'tr-r145']); // claude---(integra-stl) claude---(integra-assets) Fusion Hades: borracha do STL
+    // claude---(juntar-6) uniao: dump-combos e rex-serpent (137) + CONTORNOS_DUMP_SOLTAS (10) + CONTORNOS_THINGIVERSE (8) + CONTORNOS_LEVA_EVOLUTION_DS (21) +
+    // 3 do Storm Aquario v2 (leva-v2-a) = 179 com os 5 fundos 4D
+    ].sort());
+    // claude---(integra-stl) claude---(integra-assets) Fusion Hades: borracha do STL
+    expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id).sort()).toEqual(
+      ['cw-destructor-dump', 'cw-l-drago-destroy', 'cw-l-drago-ii', 'mw-fusion', 'tr-r145']
+    );
   });
 
-  it.skipIf(!prontas)('carrega sem erros e os 74 beys compilam dentro das faixas físicas', async () => { // claude---(leva-dump-combos) claude---(juntar-6) claude---(assets-l1a) claude---(assets-l1b) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
+  // claude---(leva-dump-combos) claude---(juntar-6) claude---(assets-l1a) claude---(assets-l1b) claude---(beys-lote-a) claude---(beys-lote-b)
+  // claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
+  it.skipIf(!prontas)('carrega sem erros e os 74 beys compilam dentro das faixas físicas', async () => {
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros).toEqual([]);
     expect([...dados.beys.keys()].sort()).toEqual([...BEYS_DUMP_SOLTAS, // claude---(leva-dump-soltas)
-      'bakushin-susanow-90wf', 'beat-lynx-th170wd', 'big-bang-pegasis-f-d', 'blitz-striker-100rsf', 'burn-fireblaze-135ms', 'counter-leone-d125b', 'dark-bull-h145sd',
+      'bakushin-susanow-90wf', 'beat-lynx-th170wd', 'big-bang-pegasis-f-d', 'blitz-striker-100rsf', 'burn-fireblaze-135ms', 'counter-leone-d125b',
+      'dark-bull-h145sd',
       'dark-wolf-df145fs', 'death-quetzalcoatl-125rdf', 'diablo-nemesis-x-d', 'duo-uranus-230wd', 'earth-eagle-145wd',
       'evil-befall-uw145ewd', 'fang-leone-130w2d', 'flame-byxis-230wd', 'flame-libra-t125es', 'flame-sagittario-c145s',
       'flash-sagittario-230wd', 'fusion-hades-ad145swd', 'galaxy-pegasus-w105r2f', 'grand-cetus-wd145rs', 'gravity-destroyer-ad145wd',
@@ -84,7 +104,9 @@ describe('dados reais do slice', () => {
       'sol-blaze-v145as', 'spiral-lyre-ed145mf', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
       'storm-pegasus-105rf-v2', 'thermal-lacerta-wa130hf', 'twisted-tempo-145wd', 'variares-d-d', 'vulcan-horuseus-145d',
       'wing-pegasis-90wf',
-    ].concat(['nightmare-rex-sw145sd', 'poison-serpent-sw145sd', 'cyclone-herculeo-105f', 'hell-beelzeb-125xf'], IDS_V2B, V2A, IDS_COMBOS_EXTRAS).sort()); // claude---(leva-rex-serpent) +2 beys; claude---(juntar-6) +Cyclone Herculeo 105F; claude---(leva-evolution-ds) +Hell Beelzeb 125XF; claude---(leva-v2-a) +8 v2; claude---(combos-extras) +22 combos oficiais de peças que o jogo já tinha
+    // claude---(leva-rex-serpent) +2 beys; claude---(juntar-6) +Cyclone Herculeo 105F; claude---(leva-evolution-ds) +Hell Beelzeb 125XF; claude---(leva-v2-a)
+    // +8 v2; claude---(combos-extras) +22 combos oficiais de peças que o jogo já tinha
+    ].concat(['nightmare-rex-sw145sd', 'poison-serpent-sw145sd', 'cyclone-herculeo-105f', 'hell-beelzeb-125xf'], IDS_V2B, V2A, IDS_COMBOS_EXTRAS).sort());
 
     const linhas =['bey | m g | I3 kg·m² | I1 kg·m² | l mm | raio mm | base mm'];
     const casos = [...dados.beys.values()].map((bey) => {
@@ -123,7 +145,8 @@ describe('dados reais do slice', () => {
       expect(mm(spec.l)).toBeGreaterThan(L_MIN_MM[spec.id] ?? 14); // claude---(integra-assets) Lightning L-Drago 100HF
       // claude---(assets-l1b) só o Flame Byxis 230WD: o track 230 (23 mm, o mais alto da saga Metal) põe o centro de massa a 26,41 mm (hR 25,45 da
       // montagem do STL do dono); a altura é real, não arredondamento, e o teto geral de 24 mm continua para todos os outros
-      expect(mm(spec.l)).toBeLessThan(L_MAX_MM[spec.id] ?? 24); // claude---(integra-assets) Flash Sagittario também // altura da roda (até 18 mm) + centro da roda (~4 mm)
+      // claude---(integra-assets) Flash Sagittario também // altura da roda (até 18 mm) + centro da roda (~4 mm)
+      expect(mm(spec.l)).toBeLessThan(L_MAX_MM[spec.id] ?? 24);
       expect(mm(spec.roda.raio)).toBeGreaterThan(20);
       expect(mm(spec.roda.raio)).toBeLessThan(26);
     }

@@ -1,6 +1,7 @@
 // claude---(leva-rex-serpent)
 // Nightmare Rex SW145SD, Poison Serpent SW145SD e as peças do Cyclone Herculeo (sem bey: a ponta F do combo 105F não está no jogo):
-// tipo e sentido da Fandom, massa = soma das peças publicadas, o track do Serpent é o do Rex (a base do Codex só no glb) e o encaixe de face e anel pela montagem do Codex.
+// tipo e sentido da Fandom, massa = soma das peças publicadas, o track do Serpent é o do Rex (a base do Codex só no glb) e o encaixe de face e anel pela
+// montagem do Codex.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,7 +31,8 @@ describe('leva Rex / Herculeo / Serpent', () => {
     expect(compilarBey(serp.id, dados).massa * 1000).toBeCloseTo(1.0 + 2.9 + 29.8 + 4.2 + 0.6, 6);
   });
 
-  it('o track do Poison Serpent é o TR_SW145 do dump, o mesmo do Rex (a base do Codex só vale no glb): mesma ponta, mesmo track, hR e folga na mesma faixa', () => {
+  it('o track do Poison Serpent é o TR_SW145 do dump, o mesmo do Rex (a base do Codex só vale no glb): mesma ponta, mesmo track, hR e folga na mesma faixa',
+    () => {
     expect(dados.tracks.has('sw145-serpent')).toBe(false);
     expect(dados.tracks.get('sw145')!.geometria).toBe('tr-sw145');
     const rex = dados.beys.get('nightmare-rex-sw145sd')!, serp = dados.beys.get('poison-serpent-sw145sd')!;
@@ -45,7 +47,8 @@ describe('leva Rex / Herculeo / Serpent', () => {
       expect(folga(id), id).toBeGreaterThan(-3.69);
       expect(folga(id), id).toBeLessThan(-3.1);
     }
-    expect(Math.abs(compilarBey(serp.id, dados).l - compilarBey(rex.id, dados).l) * 1000).toBeLessThan(0.2); // mesma altura de centro de massa: não fica 2,4 mm mais baixo
+    // mesma altura de centro de massa: não fica 2,4 mm mais baixo
+    expect(Math.abs(compilarBey(serp.id, dados).l - compilarBey(rex.id, dados).l) * 1000).toBeLessThan(0.2);
   });
 
   it('Serpent: face e anel ficam onde a montagem do Codex os pôs em relação à roda (fundo da roda − fundo da peça)', () => {

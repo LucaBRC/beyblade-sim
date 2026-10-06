@@ -21,13 +21,17 @@ describe('âncoras congeladas de data/arcade.ts x o elenco de hoje (modelo 0)', 
   it('ATK e DEF brutos: a mediana de hoje está a ≤ 0,5·escala da congelada', () => {
     for (const campo of ['atk', 'def'] as const) {
       const hoje = ancoraDe(specs.map((s) => brutosAtributos(s, k)[campo])), c = k.ancora[campo];
-      expect(Math.abs(hoje.mediana - c.mediana), `${campo}: hoje ${hoje.mediana.toFixed(4)} x congelada ${c.mediana}`).toBeLessThanOrEqual(MEIA_ESCALA * c.escala);
+      expect(
+        Math.abs(hoje.mediana - c.mediana), `${campo}: hoje ${hoje.mediana.toFixed(4)} x congelada ${c.mediana}`
+      ).toBeLessThanOrEqual(MEIA_ESCALA * c.escala);
     }
   });
   it('vida (STA bruto): ou a mediana de hoje bate a congelada, ou o modelo 0 usa a vida relativa ao elenco (vidaElenco)', () => {
     const hoje = ancoraDe(specs.map((s) => brutos(s).vida)), c = k.ancora.sta;
     const bate = Math.abs(hoje.mediana - c.mediana) <= MEIA_ESCALA * c.escala;
-    expect(bate || k.vidaElenco !== null, `vida de hoje ${hoje.mediana.toFixed(2)} s x congelada ${c.mediana} s, vidaElenco ${k.vidaElenco ? 'ligada' : 'null'}`).toBe(true);
+    expect(
+      bate || k.vidaElenco !== null, `vida de hoje ${hoje.mediana.toFixed(2)} s x congelada ${c.mediana} s, vidaElenco ${k.vidaElenco ? 'ligada' : 'null'}`
+    ).toBe(true);
     if (k.vidaElenco) expect(k.vidaElenco.mediana).toBeCloseTo(hoje.mediana, 9);
   });
   it('o STA do modelo 0 se espalha: a mediana cai na âncora congelada e os 46 não ficam todos no teto', () => {

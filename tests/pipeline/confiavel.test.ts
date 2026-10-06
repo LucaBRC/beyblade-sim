@@ -25,7 +25,9 @@ describe('confiavel: par pela geometria', () => {
   });
   it('assinatura repetida em 3 peças ou mais é genérica', () => {
     const c = corpo(tetra(0));
-    const tab = indexar([{ parte: 'MW_A', corpos: [c] }, { parte: 'MW_B', corpos: [c] }, { parte: 'MW_C', corpos: [c] }, { parte: 'MW_D', corpos: [corpo(tetra(0, 3))] }], 0);
+    const tab = indexar(
+      [{ parte: 'MW_A', corpos: [c] }, { parte: 'MW_B', corpos: [c] }, { parte: 'MW_C', corpos: [c] }, { parte: 'MW_D', corpos: [corpo(tetra(0, 3))] }], 0
+    );
     const g = genericas(tab);
     expect(g.size).toBe(1);
   });

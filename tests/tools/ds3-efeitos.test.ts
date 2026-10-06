@@ -17,7 +17,9 @@ import { lerOpcoes3ds, opcoes3ds } from '../../src/tools/visao/opcoes-3ds.ts';
 const PASTA = new URL('../../public/vfx/3ds/', import.meta.url);
 const ler = (arq: string): string => readFileSync(new URL(arq, PASTA), 'utf8');
 const pincel = null as unknown as Pincel;
-const lance = (s: Partial<Lance> = {}): Lance => ({ x: 0.05, y: 0.03, z: 0, nx: 1, ny: 0, nz: 0, lado: 0, cor: [1, 0, 0], outra: [0, 0, 1], classe: 'metal', vel: 1.2, vx: 0.8, vz: 0.6, piso: 0.01, ...s });
+const lance = (s: Partial<Lance> = {}): Lance => (
+  { x: 0.05, y: 0.03, z: 0, nx: 1, ny: 0, nz: 0, lado: 0, cor: [1, 0, 0], outra: [0, 0, 1], classe: 'metal', vel: 1.2, vx: 0.8, vz: 0.6, piso: 0.01, ...s }
+);
 
 afterEach(() => { opcoes3ds.efeitos = false; opcoes3ds.sons = false; poolDs3.limpar(); });
 

@@ -77,7 +77,9 @@ describe('perfil da tigela do BB-10 (5 anéis do bb_1.obj, tabela do gerador)', 
   it('escolherPerfil devolve, numa grade pequena, o candidato de menor ∫z‴² entre os que cabem no desvio', () => {
     const grade = { ras: [86, 90], passos: [4, 6], lambdas: [1, 10, 100], desvioMax: 0.055 };
     const fim = tigela[4]!.r;
-    const cabem = grade.ras.flatMap((ra) => grade.passos.flatMap((h) => grade.lambdas.map((l) => ajustarPerfil(tigela, Z0_BB10, ra, Math.ceil((fim - ra) / h), l))))
+    const cabem = grade.ras.flatMap(
+      (ra) => grade.passos.flatMap((h) => grade.lambdas.map((l) => ajustarPerfil(tigela, Z0_BB10, ra, Math.ceil((fim - ra) / h), l)))
+    )
       .filter((p) => desvioMaximo(p, tigela) <= grade.desvioMax);
     expect(cabem.length).toBeGreaterThan(1);
     const menor = Math.min(...cabem.map(aspereza));
