@@ -31,6 +31,12 @@
           </div>
           <!-- claude---(realista-custom) só aparece com o Realista custom ativo -->
           <div class="acoes"><button id="restaurar-custom" type="button" hidden>Restaurar padrão (Realista custom)</button></div>
+          <!-- claude---(configs-livres) o perfil é o preset da tecla B; os mesmos dois botões estão no F1 -->
+          <div class="acoes">
+            <button id="salvar-perfil" type="button">Salvar no perfil</button>
+            <button id="padrao-perfil" type="button">Padrão do perfil</button>
+          </div>
+          <p class="muda">Perfil = o preset escolhido acima (tecla B). "Salvar no perfil" guarda os valores de agora nele: ao voltar a este preset, eles voltam. "Padrão do perfil" apaga só o que foi salvo nele e volta aos valores de fábrica. Não mexe no botão Salvar (disco/app).</p>
           <pre id="status">os valores valem a partir da próxima rodada</pre>
           <h2>Sensação<span class="sub">um jogo de valores pronto; clique para aplicar</span></h2>
           <div id="sensacoes"></div>

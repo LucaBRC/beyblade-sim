@@ -13,6 +13,9 @@ export class GolpesDaJanela {
   // claude---(investida-guiada) a guia não liga a própria Investida claude---(batalha-ativa) nem os outros em teste
   private golpeDe = (chave: string): string => INTERRUPTOR_DA_CHAVE[chave] ?? chave.split('.')[1] ?? '';
 
+  /** claude---(configs-livres) esquece o que a janela mexeu (o Padrão do perfil) */
+  limpar(): void { this.golpesJ = {}; }
+
   mudar(chave: string, valor: number): void {
     const g = this.golpeDe(chave);
     this.golpesJ[g] = valor >= 0.5;

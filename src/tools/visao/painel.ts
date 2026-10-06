@@ -11,16 +11,9 @@ import type { Controle, Pasta } from '../painel/modelo.ts';
 import { ESTILO } from './painel-estilo.ts';
 import { CanalAjustes } from './canal-ajustes.ts'; // claude---(ajustes)
 import { enviarSalvar, noApp, voltarAoPadrao } from '../painel/cliente-salvar.ts'; // claude---(salvar-exe)
-
-// O Tweakpane 4.0.5 declara os tipos sobre `@tweakpane/core`, que não está instalado (só o pacote `tweakpane`, MIT):
-// aqui vai o pedaço da API que o painel usa, e o `Pane` é visto por ele.
-interface Ligacao { refresh(): void; element: HTMLElement; on(ev: 'change', f: (e: { value: number }) => void): unknown }
-interface Pasta_ {
-  addBinding(o: object, k: string, p: object): Ligacao;
-  addFolder(p: { title: string; expanded: boolean }): Pasta_;
-  addButton(p: { title: string }): { on(ev: 'click', f: () => void): unknown };
-}
-interface Ligado { c: Controle; obj: { v: number }; ligacao: Ligacao }
+import type { Ligado, Pasta_ } from './painel-tipos.ts'; // claude---(configs-livres)
+import { botoesDoPerfil } from './painel-perfil.ts'; // claude---(configs-livres)
+import type { AcoesPerfil } from './painel-perfil.ts'; // claude---(configs-livres)
 
 export class Painel {
   private readonly estado: EstadoPainel;
@@ -31,6 +24,7 @@ export class Painel {
   private aberto = false;
   private mensagem = '';
   private readonly dados: Dados;
+  private perfil: AcoesPerfil | null = null; private pane: Pasta_ | null = null; // claude---(configs-livres) Salvar no perfil / Padrão: o canal da J liga
 
   constructor(dados: Dados, abrir = false) {
     this.dados = dados;
@@ -81,6 +75,10 @@ export class Painel {
     return n;
   }
   definirPerfil(nome: string | null, valores: Readonly<Record<string, number>>): void { this.estado.definirPerfil(nome, valores); this.atualizarTudo(); }
+  /** claude---(configs-livres) liga os botões do perfil (o painel pode já estar aberto, com `?painel=1`) */
+  ligarPerfil(a: AcoesPerfil): void { this.perfil = a; if (this.pane) botoesDoPerfil(this.pane, a, (t) => { this.dizer(t); }, this.raiz); }
+  /** claude---(configs-livres) volta estas chaves ao disco (o perfil da tecla B que saiu, o Padrão) */
+  voltarChaves(chaves: readonly string[]): void { if (this.estado.descartarChaves(chaves).length > 0) this.atualizarTudo(); }
   perfilAtivo(): string | null { return this.estado.perfilAtivo().nome; }
   pendentes(): string[] { return [...this.estado.pendentes().keys()]; }
 
@@ -138,6 +136,8 @@ export class Painel {
     pane.addButton(
       { title: noApp() ? 'Salvar alterados (fica no app, D:/beyblade/app/dados)' : 'Salvar alterados em data/tuning/' }
     ).on('click', () => void this.salvar());
+    this.pane = pane; // claude---(configs-livres)
+    if (this.perfil) botoesDoPerfil(pane, this.perfil, (t) => { this.dizer(t); }, this.raiz); // claude---(configs-livres)
     pane.addButton({ title: 'Descartar alterações' }).on(
       'click', () => { this.estado.descartar(); this.atualizarTudo(); this.dizer('alterações descartadas (R aplica)'); }
     );

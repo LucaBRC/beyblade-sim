@@ -5,6 +5,7 @@ export const ESTILO = `
   z-index: 20; display: none; font: 12px/1.4 Consolas, monospace; }
 #painel-f1 .painel-status { color: #e8e8e8; background: rgba(0, 0, 0, 0.55); padding: 6px 10px; border-radius: 6px;
   margin-bottom: 6px; white-space: pre-wrap; }
+#painel-f1 .painel-ajuda { color: #b8c4d0; font-size: 11px; }
 #painel-f1 .painel-alterado .tp-lblv_l { color: #ffb04a; }
 #painel-f1 .painel-alterado .tp-lblv_l::after { content: ' *'; }
 `;
