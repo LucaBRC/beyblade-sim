@@ -1,0 +1,295 @@
+g4-defesa: por que a DEFESA domina a STAMINA? (investigação por medida; nada de física ou regra mudou)
+================================================================================================
+Carimbos (commit da ferramenta; árvore limpa em todos):
+  3cd0923  base nos 3 pares a 30 s (p3-base.json), base no Leone × Libra a 75 s (l1-base75.json)
+  4859a48  e2 e e3 (l1-inv.json)
+  a85ca25  e3a, e3d1, e3d2 (l1-e3x.json)
+  260ba95  e3f (l1-e3f.json)
+Os commits depois de 3cd0923 só mexeram em resumo, config, medir (--filhos) e acrescentaram variantes e a opção `chatos` (desligada por
+padrão); o caminho do duelo (rodada.ts, duelo.ts) é o mesmo. Os dados brutos estão em docs/medidas/g4-defesa-bruto/.
+Reproduzir: npm run medir -- --teto-min 10 diag:g4-defesa -- --variantes <ids> --pares <L1|P3|D3|P9> --sementes 10 --teto <s> [--filhos N] --saida <json>
+            node src/tools/diag/g4-defesa/resumo.ts <json...>      node src/tools/diag/g4-defesa/config.ts
+
+CAMINHO E BASE
+- Caminho da tela: novaRodada + avancar (visao/batalha.ts). `rodada.ts` é a cópia de novaRodada com um gancho (troca de spec em memória antes
+  de comArcade). Conferido pelo piloto (piloto.ts): sem transformação, o hashMundo bate com o de novaRodada nos 6000 ticks (amostrado a cada 500).
+- Base = o exe novo: os 8 overrides do briefing em dados.tuning ANTES de criarContexto. Efetivos (config.ts abaixo): fechamento geométrico,
+  arSoNoEixo e correcaoChao 0,05 nas 6 specs; regras do arcade com conservarEnergia, tetoDevolucao, atributosV3, giroPonta 0,6; buscaFamilia ligada.
+  Relógio da rodada desligado (arcade.partida.relogioS = 0): a rodada só acaba por eliminação (ring-out, tombou, sem giro). O teto de 30/20/75 s é DA MEDIDA.
+- Pares [defesa, stamina]. O Dark Bull H145SD do briefing é tipo 'equilibrio' em data/beys, então entrou o Kreis Cygnus 145WD (defesa; o 62-7 da revisão).
+  P3 = Rock Leone 145WB × Flame Libra T125ES, Twisted Tempo 145WD × Phantom Orion B:D, Kreis Cygnus 145WD × Hades Kerbecs BD145DS.
+  L1 = Leone × Libra. 10 sementes por par (s × 7919, s = 1..10); semente par: stamina no lado 0, ímpar: defesa (lados trocados, 5 de cada).
+- Placar: vencedor pelo TIPO do bey, nunca pelo lado. IC = Wilson 95%. "Sem vencedor" = chegou ao teto da medida.
+- Variantes: cada uma troca UMA coisa (o spec em memória; data/, src/sim e src/content intactos). Todas mudam o hash da semente 1 aos 3 s (piloto):
+  nenhuma é "sem efeito". As trocas de massa e ponta mudam só a física: ATK/DEF/STA continuam os do bey original.
+
+CUSTO (o teto era 25 min de CPU = 1500 s)
+- Soma do laço dos duelos: 124 (L1 30 s, redundante com o P3; não está nos brutos) + 350 (P3 30 s) + 296 (L1 75 s) + 144 (e2, e3) + 210 (e3a, e3d1, e3d2)
+  + 68 (e3f) = 1192 s. Mais ~92 s de carga de dados dos filhos (2,6 s cada, medido), ~25 s do piloto e ~10 s de config.ts: cerca de 1320 s (22 min).
+- Um duelo custa ~0,4 s de CPU por segundo simulado (5 mil ticks/s, com o Coletor: +12%). Uma rodada que só acaba depois de 75 s custa 30 s de CPU.
+  Por isso o desenho foi cortado (ver "O que ficou de fora").
+
+FICHA FÍSICA E ATRIBUTOS DOS 6 BEYS (config.ts)
+tuning do repositório nas 8 chaves da base: {"fisica.choqueFechamentoGeometrico":0,"fisica.correcaoChaoMaxima":1,"fisica.normalGradienteExato":0,"fisica.arSoNoEixo":0,"arcade.atributos.staRelativa":0,"arcade.giro.teto":0,"arcade.giro.conservar":0,"arcade.atracao.familia":0}
+| bey | tipo | massa g | I3 g·mm² | I1 g·mm² | l mm | ponta | solta | raio mm | atrito | ar.c | flags (fechamento, arSoNoEixo, correcaoChao) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| rock-leone-145wb | defesa | 37.4 | 10895 | 5843 | 19.9 | bola | false | 4.60 | 0.10745018268827286 | 2.54e-9 | true, true, 0.05 |
+| twisted-tempo-145wd | defesa | 53.5 | 15782 | 8487 | 19.3 | bola | false | 8.63 | 0.275 | 2.23e-9 | true, true, 0.05 |
+| kreis-cygnus-145wd | defesa | 49.4 | 14211 | 7692 | 21.2 | bola | false | 8.63 | 0.275 | 3.54e-9 | true, true, 0.05 |
+| flame-libra-t125es | stamina | 39.2 | 11529 | 6161 | 20.0 | afiada | true | 0.75 | 0.275 | 3.02e-9 | true, true, 0.05 |
+| phantom-orion-b-d | stamina | 50.3 | 16442 | 8763 | 20.2 | bola | true | 7.95 | 0.275 | 3.56e-9 | true, true, 0.05 |
+| hades-kerbecs-bd145ds | stamina | 52.8 | 17270 | 9434 | 20.0 | afiada | false | 0.75 | 0.275 | 3.55e-9 | true, true, 0.05 |
+
+regras do arcade da base: {"forcaChoque":45,"giroPonta":0.6,"giroPancada":0.6,"firmeza":3,"amortecimento":100,"tracaoPonta":1,"hp":1,"danoEscala":500,"danoTeto":0.2,"danoRampa":1.25,"atracao":0.02,"imaCentro":null,"atributosV3":true,"corpos":null,"conservarEnergia":true,"tetoDevolucao":true,"senFolga":0}
+buscaFamilia true · escalaAr 0.6
+
+| bey | ATK | DEF | STA |
+|---|---|---|---|
+| rock-leone-145wb | 0.82 | 1.20 | 0.98 |
+| twisted-tempo-145wd | 0.82 | 1.33 | 1.26 |
+| kreis-cygnus-145wd | 0.94 | 1.23 | 1.19 |
+| flame-libra-t125es | 0.87 | 0.83 | 1.27 |
+| phantom-orion-b-d | 1.02 | 1.22 | 1.40 |
+| hades-kerbecs-bd145ds | 1.04 | 0.91 | 1.39 |
+
+RESULTADOS BRUTOS DO RESUMO (resumo.ts)
+---------------------------------------
+
+## Base, 3 pares, 30 s (3cd0923)
+CPU gasta nos duelos destes arquivos: 350 s; 30 duelos; 3 pares
+
+### TODOS OS PARES JUNTOS
+
+#### base: o exe novo
+- duelos 30; vitória da STAMINA 0% [0–11] (0/30); da defesa 0% [0–11] (0/30); sem vencedor 30
+- fins: ring-out 0 | tombou 0 | sem giro 0 | empate 0 | teto 30 || stamina perde: –; defesa perde: –
+- duração s: p25 30.0 · p50 30.0 · p75 30.0
+- duelos em que a barra de giro cai a 50% (mediana do instante): stamina 9/30 (mediana 25.5 s) · defesa 13/30 (mediana 23.0 s)
+- barra média ao longo do tempo (só onde todos os duelos chegaram): stamina 5s 0.93 · 10s 0.84 · 20s 0.69 · 30s 0.60
+  defesa 5s 0.91 · 10s 0.82 · 20s 0.66 · 30s 0.56
+- barra de giro na última amostra (média; quem perdeu está perto de 0): stamina 0.60 · defesa 0.56
+- barra da stamina menos a da defesa na última amostra: +0.041 ± 0.014 (IC95, t); stamina à frente por ≥ 3 pontos em 15, atrás em 0, de 30 (a regra do relógio, F2)
+- perda de giro, % do giro do começo por s de duelo (ponta | pancada | devolução | dano extra | ar+eixo | resíduo | total):
+  - stamina: ponta 0.14 | pancada 0.84 | devolução -0.38 | dano extra 0.53 | ar+eixo 0.22 | resíduo 0.00 | total 1.34
+  - defesa:  ponta 0.42 | pancada 0.89 | devolução -0.52 | dano extra 0.50 | ar+eixo 0.19 | resíduo 0.00 | total 1.48
+- nos 30 que chegaram ao teto: a stamina estava com a barra maior em 28
+
+### rock-leone-145wb × flame-libra-t125es
+
+#### base: o exe novo
+- duelos 10; vitória da STAMINA 0% [0–28] (0/10); da defesa 0% [0–28] (0/10); sem vencedor 10
+- fins: ring-out 0 | tombou 0 | sem giro 0 | empate 0 | teto 10 || stamina perde: –; defesa perde: –
+- duração s: p25 30.0 · p50 30.0 · p75 30.0
+- duelos em que a barra de giro cai a 50% (mediana do instante): stamina 1/10 (mediana 25.5 s) · defesa 1/10 (mediana 26.0 s)
+- barra média ao longo do tempo (só onde todos os duelos chegaram): stamina 5s 0.98 · 10s 0.94 · 20s 0.80 · 30s 0.73
+  defesa 5s 0.97 · 10s 0.93 · 20s 0.78 · 30s 0.70
+- barra de giro na última amostra (média; quem perdeu está perto de 0): stamina 0.73 · defesa 0.70
+- barra da stamina menos a da defesa na última amostra: +0.022 ± 0.011 (IC95, t); stamina à frente por ≥ 3 pontos em 3, atrás em 0, de 10 (a regra do relógio, F2)
+- perda de giro, % do giro do começo por s de duelo (ponta | pancada | devolução | dano extra | ar+eixo | resíduo | total):
+  - stamina: ponta 0.04 | pancada 0.52 | devolução -0.23 | dano extra 0.30 | ar+eixo 0.29 | resíduo 0.00 | total 0.92
+  - defesa:  ponta 0.24 | pancada 0.49 | devolução -0.27 | dano extra 0.24 | ar+eixo 0.29 | resíduo 0.00 | total 0.99
+- nos 10 que chegaram ao teto: a stamina estava com a barra maior em 9
+
+### twisted-tempo-145wd × phantom-orion-b-d
+
+#### base: o exe novo
+- duelos 10; vitória da STAMINA 0% [0–28] (0/10); da defesa 0% [0–28] (0/10); sem vencedor 10
+- fins: ring-out 0 | tombou 0 | sem giro 0 | empate 0 | teto 10 || stamina perde: –; defesa perde: –
+- duração s: p25 30.0 · p50 30.0 · p75 30.0
+- duelos em que a barra de giro cai a 50% (mediana do instante): stamina 4/10 (mediana 22.3 s) · defesa 5/10 (mediana 20.5 s)
+- barra média ao longo do tempo (só onde todos os duelos chegaram): stamina 5s 0.89 · 10s 0.76 · 20s 0.61 · 30s 0.55
+  defesa 5s 0.87 · 10s 0.74 · 20s 0.58 · 30s 0.51
+- barra de giro na última amostra (média; quem perdeu está perto de 0): stamina 0.55 · defesa 0.51
+- barra da stamina menos a da defesa na última amostra: +0.036 ± 0.034 (IC95, t); stamina à frente por ≥ 3 pontos em 3, atrás em 0, de 10 (a regra do relógio, F2)
+- perda de giro, % do giro do começo por s de duelo (ponta | pancada | devolução | dano extra | ar+eixo | resíduo | total):
+  - stamina: ponta 0.29 | pancada 1.00 | devolução -0.50 | dano extra 0.57 | ar+eixo 0.16 | resíduo 0.00 | total 1.53
+  - defesa:  ponta 0.54 | pancada 0.92 | devolução -0.53 | dano extra 0.60 | ar+eixo 0.11 | resíduo 0.00 | total 1.65
+- nos 10 que chegaram ao teto: a stamina estava com a barra maior em 9
+
+### kreis-cygnus-145wd × hades-kerbecs-bd145ds
+
+#### base: o exe novo
+- duelos 10; vitória da STAMINA 0% [0–28] (0/10); da defesa 0% [0–28] (0/10); sem vencedor 10
+- fins: ring-out 0 | tombou 0 | sem giro 0 | empate 0 | teto 10 || stamina perde: –; defesa perde: –
+- duração s: p25 30.0 · p50 30.0 · p75 30.0
+- duelos em que a barra de giro cai a 50% (mediana do instante): stamina 4/10 (mediana 26.0 s) · defesa 7/10 (mediana 23.5 s)
+- barra média ao longo do tempo (só onde todos os duelos chegaram): stamina 5s 0.92 · 10s 0.83 · 20s 0.66 · 30s 0.53
+  defesa 5s 0.90 · 10s 0.79 · 20s 0.60 · 30s 0.47
+- barra de giro na última amostra (média; quem perdeu está perto de 0): stamina 0.53 · defesa 0.47
+- barra da stamina menos a da defesa na última amostra: +0.065 ± 0.025 (IC95, t); stamina à frente por ≥ 3 pontos em 9, atrás em 0, de 10 (a regra do relógio, F2)
+- perda de giro, % do giro do começo por s de duelo (ponta | pancada | devolução | dano extra | ar+eixo | resíduo | total):
+  - stamina: ponta 0.08 | pancada 0.99 | devolução -0.42 | dano extra 0.73 | ar+eixo 0.19 | resíduo 0.00 | total 1.57
+  - defesa:  ponta 0.49 | pancada 1.26 | devolução -0.76 | dano extra 0.64 | ar+eixo 0.16 | resíduo 0.00 | total 1.79
+- nos 10 que chegaram ao teto: a stamina estava com a barra maior em 10
+
+## Base, Leone x Libra, 75 s (3cd0923)
+CPU gasta nos duelos destes arquivos: 296 s; 10 duelos; 1 pares
+
+### TODOS OS PARES JUNTOS
+
+#### base: o exe novo
+- duelos 10; vitória da STAMINA 0% [0–28] (0/10); da defesa 0% [0–28] (0/10); sem vencedor 10
+- fins: ring-out 0 | tombou 0 | sem giro 0 | empate 0 | teto 10 || stamina perde: –; defesa perde: –
+- duração s: p25 75.0 · p50 75.0 · p75 75.0
+- duelos em que a barra de giro cai a 50% (mediana do instante): stamina 2/10 (mediana 50.0 s) · defesa 6/10 (mediana 63.5 s)
+- barra média ao longo do tempo (só onde todos os duelos chegaram): stamina 5s 0.98 · 10s 0.94 · 20s 0.80 · 30s 0.73 · 45s 0.65 · 60s 0.60 · 75s 0.55
+  defesa 5s 0.97 · 10s 0.93 · 20s 0.78 · 30s 0.70 · 45s 0.61 · 60s 0.55 · 75s 0.48
+- barra de giro na última amostra (média; quem perdeu está perto de 0): stamina 0.55 · defesa 0.48
+- barra da stamina menos a da defesa na última amostra: +0.071 ± 0.009 (IC95, t); stamina à frente por ≥ 3 pontos em 10, atrás em 0, de 10 (a regra do relógio, F2)
+- perda de giro, % do giro do começo por s de duelo (ponta | pancada | devolução | dano extra | ar+eixo | resíduo | total):
+  - stamina: ponta 0.03 | pancada 0.30 | devolução -0.14 | dano extra 0.18 | ar+eixo 0.23 | resíduo 0.00 | total 0.60
+  - defesa:  ponta 0.23 | pancada 0.29 | devolução -0.18 | dano extra 0.15 | ar+eixo 0.22 | resíduo 0.00 | total 0.70
+- nos 10 que chegaram ao teto: a stamina estava com a barra maior em 10
+
+## Regime decidido (Leone x Libra, 20 s): e2 e e3 (4859a48), e3a, e3d1, e3d2 (a85ca25), e3f (260ba95)
+CPU gasta nos duelos destes arquivos: 422 s; 60 duelos; 1 pares
+
+### TODOS OS PARES JUNTOS
+
+#### e2. a CPU joga a Investida (controles.investida.ligado 1)
+- duelos 10; vitória da STAMINA 20% [6–51] (2/10); da defesa 20% [6–51] (2/10); sem vencedor 6
+- fins: ring-out 3 | tombou 0 | sem giro 1 | empate 0 | teto 6 || stamina perde: ring-out 1, tombou 0, sem giro 1; defesa perde: ring-out 2, tombou 0, sem giro 0
+- duração s: p25 17.7 · p50 20.0 · p75 20.0
+- duelos em que a barra de giro cai a 50% (mediana do instante): stamina 5/10 (mediana 15.0 s) · defesa 4/10 (mediana 15.0 s)
+- barra média ao longo do tempo (só onde todos os duelos chegaram): stamina 5s 0.93 · 10s 0.79
+  defesa 5s 0.92 · 10s 0.78
+- barra de giro na última amostra (média; quem perdeu está perto de 0): stamina 0.53 · defesa 0.54
+- barra da stamina menos a da defesa na última amostra: -0.013 ± 0.066 (IC95, t); stamina à frente por ≥ 3 pontos em 4, atrás em 3, de 10 (a regra do relógio, F2)
+- perda de giro, % do giro do começo por s de duelo (ponta | pancada | devolução | dano extra | ar+eixo | resíduo | total):
+  - stamina: ponta 0.04 | pancada 1.78 | devolução -0.70 | dano extra 1.12 | ar+eixo 0.21 | resíduo 0.25 | total 2.69
+  - defesa:  ponta 0.39 | pancada 1.64 | devolução -0.81 | dano extra 0.94 | ar+eixo 0.22 | resíduo 0.26 | total 2.63
+- nos 6 que chegaram ao teto: a stamina estava com a barra maior em 5
+
+#### e3. sem atração por família e com a Investida
+- duelos 10; vitória da STAMINA 10% [2–40] (1/10); da defesa 40% [17–69] (4/10); sem vencedor 5
+- fins: ring-out 0 | tombou 5 | sem giro 0 | empate 0 | teto 5 || stamina perde: ring-out 0, tombou 4, sem giro 0; defesa perde: ring-out 0, tombou 1, sem giro 0
+- duração s: p25 17.2 · p50 19.1 · p75 20.0
+- duelos em que a barra de giro cai a 50% (mediana do instante): stamina 10/10 (mediana 12.0 s) · defesa 10/10 (mediana 12.3 s)
+- barra média ao longo do tempo (só onde todos os duelos chegaram): stamina 5s 0.79 · 10s 0.56
+  defesa 5s 0.80 · 10s 0.56
+- barra de giro na última amostra (média; quem perdeu está perto de 0): stamina 0.19 · defesa 0.25
+- barra da stamina menos a da defesa na última amostra: -0.057 ± 0.042 (IC95, t); stamina à frente por ≥ 3 pontos em 1, atrás em 8, de 10 (a regra do relógio, F2)
+- perda de giro, % do giro do começo por s de duelo (ponta | pancada | devolução | dano extra | ar+eixo | resíduo | total):
+  - stamina: ponta 0.03 | pancada 3.47 | devolução -1.29 | dano extra 1.92 | ar+eixo 0.05 | resíduo 0.25 | total 4.42
+  - defesa:  ponta 0.45 | pancada 3.09 | devolução -1.41 | dano extra 1.59 | ar+eixo 0.11 | resíduo 0.28 | total 4.11
+- nos 5 que chegaram ao teto: a stamina estava com a barra maior em 1
+
+#### e3a. e3 com o eixo firme desligado (amortecimento 0)
+- duelos 10; vitória da STAMINA 10% [2–40] (1/10); da defesa 70% [40–89] (7/10); sem vencedor 2
+- contra a referência (base; e3 para as e3*) (10% [2–40] (1/10)): IC sobrepõem (sem efeito demonstrado)
+- fins: ring-out 1 | tombou 5 | sem giro 2 | empate 0 | teto 2 || stamina perde: ring-out 0, tombou 5, sem giro 2; defesa perde: ring-out 1, tombou 0, sem giro 0
+- duração s: p25 14.2 · p50 17.2 · p75 17.9
+- duelos em que a barra de giro cai a 50% (mediana do instante): stamina 9/10 (mediana 10.5 s) · defesa 8/10 (mediana 10.5 s)
+- barra média ao longo do tempo (só onde todos os duelos chegaram): stamina 5s 0.82
+  defesa 5s 0.82
+- barra de giro na última amostra (média; quem perdeu está perto de 0): stamina 0.22 · defesa 0.28
+- barra da stamina menos a da defesa na última amostra: -0.060 ± 0.076 (IC95, t); stamina à frente por ≥ 3 pontos em 2, atrás em 7, de 10 (a regra do relógio, F2)
+- perda de giro, % do giro do começo por s de duelo (ponta | pancada | devolução | dano extra | ar+eixo | resíduo | total):
+  - stamina: ponta 0.02 | pancada 3.99 | devolução -1.51 | dano extra 2.29 | ar+eixo 0.20 | resíduo 0.28 | total 5.26
+  - defesa:  ponta 0.36 | pancada 3.62 | devolução -1.58 | dano extra 1.91 | ar+eixo 0.20 | resíduo 0.31 | total 4.84
+- nos 2 que chegaram ao teto: a stamina estava com a barra maior em 2
+
+#### e3f. e3 com ATK = DEF = 1 para todos (a STA fica)
+- duelos 10; vitória da STAMINA 10% [2–40] (1/10); da defesa 80% [49–94] (8/10); sem vencedor 1
+- contra a referência (base; e3 para as e3*) (10% [2–40] (1/10)): IC sobrepõem (sem efeito demonstrado)
+- fins: ring-out 0 | tombou 9 | sem giro 0 | empate 0 | teto 1 || stamina perde: ring-out 0, tombou 8, sem giro 0; defesa perde: ring-out 0, tombou 1, sem giro 0
+- duração s: p25 14.0 · p50 16.0 · p75 17.1
+- duelos em que a barra de giro cai a 50% (mediana do instante): stamina 10/10 (mediana 11.0 s) · defesa 10/10 (mediana 11.3 s)
+- barra média ao longo do tempo (só onde todos os duelos chegaram): stamina 5s 0.80 · 10s 0.53
+  defesa 5s 0.79 · 10s 0.53
+- barra de giro na última amostra (média; quem perdeu está perto de 0): stamina 0.15 · defesa 0.21
+- barra da stamina menos a da defesa na última amostra: -0.053 ± 0.069 (IC95, t); stamina à frente por ≥ 3 pontos em 3, atrás em 6, de 10 (a regra do relógio, F2)
+- perda de giro, % do giro do começo por s de duelo (ponta | pancada | devolução | dano extra | ar+eixo | resíduo | total):
+  - stamina: ponta 0.03 | pancada 4.36 | devolução -1.51 | dano extra 2.31 | ar+eixo 0.00 | resíduo 0.27 | total 5.47
+  - defesa:  ponta 0.37 | pancada 3.74 | devolução -1.62 | dano extra 2.25 | ar+eixo 0.07 | resíduo 0.31 | total 5.12
+- nos 1 que chegaram ao teto: a stamina estava com a barra maior em 1
+
+#### e3d1. e3 com a defesa usando a ponta da stamina
+- duelos 10; vitória da STAMINA 30% [11–60] (3/10); da defesa 40% [17–69] (4/10); sem vencedor 3
+- contra a referência (base; e3 para as e3*) (10% [2–40] (1/10)): IC sobrepõem (sem efeito demonstrado)
+- fins: ring-out 0 | tombou 7 | sem giro 0 | empate 0 | teto 3 || stamina perde: ring-out 0, tombou 4, sem giro 0; defesa perde: ring-out 0, tombou 3, sem giro 0
+- duração s: p25 15.5 · p50 16.9 · p75 19.5
+- duelos em que a barra de giro cai a 50% (mediana do instante): stamina 10/10 (mediana 12.0 s) · defesa 10/10 (mediana 12.8 s)
+- barra média ao longo do tempo (só onde todos os duelos chegaram): stamina 5s 0.88 · 10s 0.61
+  defesa 5s 0.89 · 10s 0.64
+- barra de giro na última amostra (média; quem perdeu está perto de 0): stamina 0.19 · defesa 0.27
+- barra da stamina menos a da defesa na última amostra: -0.073 ± 0.104 (IC95, t); stamina à frente por ≥ 3 pontos em 3, atrás em 7, de 10 (a regra do relógio, F2)
+- perda de giro, % do giro do começo por s de duelo (ponta | pancada | devolução | dano extra | ar+eixo | resíduo | total):
+  - stamina: ponta 0.03 | pancada 3.89 | devolução -1.41 | dano extra 1.94 | ar+eixo 0.08 | resíduo 0.26 | total 4.79
+  - defesa:  ponta 0.03 | pancada 3.55 | devolução -1.26 | dano extra 1.61 | ar+eixo 0.12 | resíduo 0.27 | total 4.32
+- nos 3 que chegaram ao teto: a stamina estava com a barra maior em 0
+
+#### e3d2. e3 com a stamina usando a ponta da defesa
+- duelos 10; vitória da STAMINA 0% [0–28] (0/10); da defesa 50% [24–76] (5/10); sem vencedor 5
+- contra a referência (base; e3 para as e3*) (10% [2–40] (1/10)): IC sobrepõem (sem efeito demonstrado)
+- fins: ring-out 0 | tombou 3 | sem giro 2 | empate 0 | teto 5 || stamina perde: ring-out 0, tombou 3, sem giro 2; defesa perde: –
+- duração s: p25 19.2 · p50 19.7 · p75 20.0
+- duelos em que a barra de giro cai a 50% (mediana do instante): stamina 10/10 (mediana 10.3 s) · defesa 10/10 (mediana 10.8 s)
+- barra média ao longo do tempo (só onde todos os duelos chegaram): stamina 5s 0.82 · 10s 0.51
+  defesa 5s 0.83 · 10s 0.56
+- barra de giro na última amostra (média; quem perdeu está perto de 0): stamina 0.17 · defesa 0.25
+- barra da stamina menos a da defesa na última amostra: -0.073 ± 0.028 (IC95, t); stamina à frente por ≥ 3 pontos em 0, atrás em 9, de 10 (a regra do relógio, F2)
+- perda de giro, % do giro do começo por s de duelo (ponta | pancada | devolução | dano extra | ar+eixo | resíduo | total):
+  - stamina: ponta 0.42 | pancada 3.19 | devolução -1.37 | dano extra 1.91 | ar+eixo -0.01 | resíduo 0.22 | total 4.38
+  - defesa:  ponta 0.40 | pancada 2.91 | devolução -1.28 | dano extra 1.58 | ar+eixo 0.08 | resíduo 0.26 | total 3.95
+- nos 5 que chegaram ao teto: a stamina estava com a barra maior em 0
+
+TABELA-RESUMO (Leone × Libra, 10 sementes; IC de Wilson 95%; "sem v." = chegou ao teto da medida)
+| variante | teto | stamina vence | defesa vence | sem v. | como acabou | perda total %ω0/s (stamina | defesa) |
+|---|---|---|---|---|---|---|
+| base (exe novo) | 75 s | 0/10 [0–28] | 0/10 [0–28] | 10 | ninguém acabou; barra S 0,55 × D 0,48 (S à frente nas 10) | 0,60 | 0,70 |
+| base, 3 pares (P3) | 30 s | 0/30 [0–11] | 0/30 [0–11] | 30 | ninguém acabou; S à frente por ≥ 3 pontos em 15, atrás em 0 | 1,34 | 1,48 |
+| e2: CPU com a Investida | 20 s | 2/10 [6–51] | 2/10 [6–51] | 6 | ring-out 3, sem giro 1 | 2,69 | 2,63 |
+| e3: sem atração + Investida | 20 s | 1/10 [2–40] | 4/10 [17–69] | 5 | tombou 5 (4 eram a stamina) | 4,42 | 4,11 |
+| e3a: e3 sem eixo firme | 20 s | 1/10 [2–40] | 7/10 [40–89] | 2 | tombou 5, sem giro 2, ring-out 1 (a stamina perdeu 7 de 8) | 5,26 | 4,84 |
+| e3d1: e3, defesa com a ponta ES | 20 s | 3/10 [11–60] | 4/10 [17–69] | 3 | tombou 7 (4 a stamina, 3 a defesa) | 4,79 | 4,32 |
+| e3d2: e3, stamina com a ponta WB | 20 s | 0/10 [0–28] | 5/10 [24–76] | 5 | tombou 3, sem giro 2 (todos da stamina) | 4,38 | 3,95 |
+| e3f: e3 com ATK = DEF = 1 | 20 s | 1/10 [2–40] | 8/10 [49–94] | 1 | tombou 9 (8 eram a stamina) | 5,47 | 5,12 |
+Nenhuma variante tem IC que não se sobreponha ao e3 (n = 10 por linha). O que vale é o padrão, não cada taxa.
+
+CONCLUSÃO
+1. Na configuração do exe, SEM golpes e com a atração por família, a defesa NÃO domina: ninguém acaba. Em 75 s (Leone × Libra) as duas barras
+   ficam perto de 0,5 e a stamina está à frente nas 10 de 10 rodadas (+0,071 ± 0,009 de barra); nos 3 pares a 30 s, a stamina está à frente em 15 e
+   atrás em 0 (+0,041 ± 0,014). A defesa gasta 0,70 %ω0/s e a stamina 0,60: a diferença vem da PONTA da defesa (bola no piso: 0,23 contra 0,03 da
+   stamina); as pancadas são simétricas (0,30 × 0,29) e o ar também (0,23 × 0,22). A tela não tem teto, então a rodada se decide DEPOIS dos 75 s
+   (por extrapolação linear das taxas, bem além de 100 s; não medido, ver "ficou de fora"). A frase correta é "não decidido até 75 s, stamina
+   à frente na barra", e não "a defesa vence". O problema desta configuração é o empate arrastado, não a dominância.
+2. A dominância da defesa aparece quando o contato é forçado (e3: sem atração por família e com a Investida da CPU): dos duelos que acabam em
+   20 s, a stamina é quem tomba (e3: 4 de 5; e3a: 7 de 8; e3f: 8 de 9; só tombos e sem giro, nenhum ring-out relevante). Aqui as pancadas passam
+   de 3 %ω0/s e são ~90% da perda; a ponta e o ar viram ruído (stamina 0,03 e 0,05, defesa 0,45 e 0,11 no e3). Ou seja: a regra do jogo que importa
+   para este duelo é a PANCADA (bruta + dano extra), e nela a stamina perde mais: e3 3,47 + 1,92 contra 3,09 + 1,59.
+3. Hipóteses, uma de cada vez (todas dentro do ruído de n = 10, mas com direção):
+   a. eixo firme (G6): NÃO é a causa. Sem ele a stamina continua tombando (e3a: 5 tombou + 2 sem giro, a defesa vence 7/10 contra 4/10 do e3).
+   b. perda passiva (ar e ponta): NÃO é a causa no regime decidido: ponta e ar somam < 0,5 de ~4,4 %ω0/s. Não foi rodada (variante b) por custo;
+      a conclusão sai do orçamento por fonte (pancada ≥ 90% da perda).
+   c. massa: NÃO explica. Leone 37,4 g × Libra 39,2 g; Tempo 53,5 × Orion 50,3; Cygnus 49,4 × Kerbecs 52,8. A diferença é de 5 a 7% e em dois
+      sentidos (a Libra e o Kerbecs são MAIS pesados que a defesa deles). Fechado pela ficha, sem gastar CPU. Os I3 seguem a massa.
+   d. ponta: NÃO sozinha. Mesma ponta nos dois (e3d1: 4,79 × 4,32; ponta 0,03 nos dois) e a stamina ainda perde mais. Dar a ponta ES à defesa
+      sobe os tombos da defesa (1 → 3 de 10) e a vitória da stamina (1 → 3), na direção esperada, sem significância; dar a WB à stamina não a salva
+      (0/10, 5 acabaram, todos contra ela).
+   e. atração por família: e2 (Investida COM atração) e e3 (Investida SEM atração) diferem só nela. Sem a atração a perda sobe de 2,69 para
+      4,42 %ω0/s e o fim muda de ring-out (3 em e2, 0 em e3) para tombo (0 em e2, 5 em e3), com a stamina tombando em 4 de 5. A atração é o que
+      mantém os beys longe do choque contínuo; o e1 sozinho (sem atração e sem Investida) não foi rodado. A defesa só passa à frente no e3
+      (4/10 contra 1/10 da stamina, e os tombos), mas e2 × e3 se sobrepõem no IC.
+   f. contrafactual extra: ATK = DEF = 1 (e3f) NÃO tira a dominância (8/10 da defesa, tombou 9) e iguala o dano extra (2,31 × 2,25), mas a stamina
+      ainda perde mais na pancada bruta (4,36 × 3,74). A nota de DEF (defesas 1,20–1,33; Libra 0,83; Orion 1,22; Kerbecs 0,91) explica só uma
+      parte do dano extra e nada da dominância.
+4. O que sobra como candidata, SEM prova (não isolado): a forma do choque e do tombo da stamina de ponta afiada. A Libra (ponta afiada solta,
+   raio 0,75 mm) é quem tomba, o Orion (bola solta, 7,95 mm) e o Kerbecs (afiada, 0,75 mm) não foram medidos no e3. Medir o tombo (inclinação
+   de 60° com a roda no chão, sim/mundo.ts INCLINACAO_TOMBO) e a pancada bruta por par, não a ponta isolada, é o próximo passo barato.
+
+O QUE MUDARIA SE FOSSE CORRIGIDO (sem implementar)
+- Nenhum botão testado (eixo firme, ar e ponta, massa, atribuição ATK/DEF) muda o resultado de forma separável no regime em que a rodada se decide.
+  Corrigir só um deles não devolveria a stamina. O ganho barato e seguro é outro: a base do exe empata até 75 s, então o que decide a rodada é o relógio
+  (F2), e nele a stamina já ganha (à frente em 10/10 aos 75 s). Se o jogo ligar o relógio, o "stamina > defesa" volta sem tocar na física.
+- A defesa só vence quando a rodada vira uma briga de choque. Se o dono quiser a stamina viva nesse regime, o alvo é a pancada (bruta + dano extra) e o
+  tombo da ponta afiada, não a perda passiva.
+
+O QUE FICOU DE FORA (e o custo para agendar)
+- Rodar a base ATÉ O FIM (sem teto de 75 s): estimado em 150 s de simulado por duelo, ~60 s de CPU: 10 duelos ≈ 600 s de CPU por par e por variante.
+- a (eixo firme), b (ar e ponta 1), d (pontas), e1 (sem atração) e física pura no regime da base e a 75 s: mesmo custo por variante.
+- Variante c (massa): fechada pela ficha, não rodada. Variante b: não rodada (ver 3b).
+- Os pares P9 inteiros e as três staminas nas variantes (as variantes só rodaram no Leone × Libra, a única com ponta ES para trocar).
+- O solo por canal (diag/giro-canais) dos 6 beys: o Coletor de duelo já deu o orçamento por fonte nas rodadas, a um custo menor.
+- Limitações: n = 10 por linha (IC de ±30 pontos); o ar e o eixo do Coletor foram atribuídos com a conta do ar sem `arSoNoEixo`, então só a soma
+  "ar+eixo" vale; o teto de 20 s corta o e3 no meio (as "sem v." são rodadas que seguiam vivas).
