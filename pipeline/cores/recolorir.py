@@ -18,15 +18,15 @@ RECOLORIDOS = {
     'fo-striker': ('FO_Striker_baku/FO_Striker_baku0A.png', [((86, 103, 176), (18, 28, 72)), ((255, 214, 0), (244, 128, 34)), ((119, 192, 67), (250, 172, 60))]),
     # Earth Eagle: face vermelha com a águia escura (lote-1/earth-eagle-145wd/fotos/cima-1.jpg)
     'fo-eagle': ('FO_Eagle/FO_Eagle0A.png', [((181, 32, 33), (181, 32, 33)), ((66, 0, 66), (18, 0, 24)), ((255, 182, 16), (40, 14, 52))]),
-    # Storm Pegasus: face azul com o cavalo claro de contorno vermelho (lote-1/storm-pegasus-105rf/fotos/cima-1.jpg e lado-1.jpg)
-    'fo-pegasus-storm': ('FO_Pegasus_baku/FO_Pegasus_baku0A.png', [((139, 209, 244), (24, 64, 190)), ((0, 93, 170), (252, 236, 190)), ((237, 24, 73), (232, 56, 30))]),
+    # Storm Pegasus: fundo azul, cabeça branca de contorno vermelho, asas vermelhas (lote-1/storm-pegasus-105rf/fotos/lado-1.jpg; a pasta referencias-dono/pegasus é o Big Bang Pegasis, não o Storm)
+    'fo-pegasus-storm': ('FO_Pegasus_baku/FO_Pegasus_baku0A.png', [((139, 209, 244), (24, 64, 190)), ((0, 93, 170), (226, 38, 28)), ((237, 24, 73), (236, 52, 40))]),
     # Wing Pegasis: face azul-marinho quase preta com as asas bege (lote-2/wing-pegasis-90wf/fotos/pecas-1.jpg)
     'fo-pegasus-wing': ('FO_Pegasus_4D/FO_Pegasus_4D0A.png', [((0, 113, 189), (20, 18, 66)), ((255, 255, 255), (206, 190, 172)), ((0, 85, 165), (60, 56, 110)), ((231, 28, 140), (120, 100, 120)), ((132, 134, 140), (150, 140, 130))]),
 }
 
 
 # miolo do desenho (fundo que não toca a borda) -> cor
-INTERIOR = {'fo-pegasus-storm': (250, 240, 205)}
+INTERIOR = {'fo-pegasus-storm': (250, 248, 246)}
 
 
 def recolorir(origem, pares, interior=None):

@@ -107,7 +107,7 @@ def cor_do_material(j, nome, srgb, **extra):
     """Troca a cor-base (sRGB 0..1) do material `nome`. Extras: rug, metal, transmissao (peso), opaco (tira a transmissão)."""
     m = next(x for x in j['materials'] if x.get('name') == nome)
     pb = m.setdefault('pbrMetallicRoughness', {})
-    pb['baseColorFactor'] = _linear(srgb) + [1.0]
+    pb['baseColorFactor'] = _linear(srgb) + [pb.get('baseColorFactor', [1, 1, 1, 1.0])[3]]  # mantém o alfa original
     if 'rug' in extra:
         pb['roughnessFactor'] = extra['rug']
     if 'metal' in extra:
