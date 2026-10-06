@@ -1,11 +1,13 @@
 // claude---(fidelidade-duelo)
-// Comportamentos de duelo: 9 (estilo de lançamento), 10 (órbitas opostas no primeiro choque), 21 (placar),
+// Comportamentos de duelo: 9 (estilo de lançamento), 10b (órbitas opostas no primeiro choque; o 10a é o solo), 21 (placar),
 // 22 (duração) e 23 (variância de vencedor). Métricas e limites do plano 1B, fixados antes da calibração.
 import { describe, it, expect } from 'vitest';
 import { rodarDuelo } from '../../src/tools/bancada/duelo.ts';
 import type { Duelo } from '../../src/tools/bancada/duelo.ts';
 import type { Estilo } from '../../src/tools/bancada/lancamentos.ts';
 import { DT } from '../../src/sim/mundo.ts';
+import { giro } from '../../src/sim/corpo.ts'; // claude---(fidelidade-honesta)
+import { somarRodada, PLACAR_INICIAL } from '../../src/game/placar.ts'; // claude---(fidelidade-honesta)
 import { banc, PEGASUS, LDRAGO, LEONE, LIBRA, registrar, mediana, sementes } from './apoio.ts';
 
 // os 200 duelos Pegasus × L-Drago servem a 10, 21, 22 e 23; sinal orbital de cada um no primeiro choque
@@ -25,10 +27,40 @@ const duelos: Duelo[] = sementes(200).map((s) => {
 const segundos = (d: Duelo) => (d.resultado ? d.resultado.tick : d.ticks) * DT;
 
 describe('fidelidade: duelos', () => {
-  it('21. todo duelo termina em ring out, sleep out ou empate antes de 300 s (50 duelos)', () => {
-    const fins = duelos.slice(0, 50).map((d) => d.resultado?.finalizacao ?? 'teto');
-    registrar(21, `50 duelos: ${['ring-out', 'sleep-out', 'empate', 'teto'].map((f) => `${f} ${fins.filter((x) => x === f).length}`).join(', ')}`);
-    expect(fins.includes('teto')).toBe(false);
+  // claude---(fidelidade-honesta) antes: "nenhum duelo bate no teto de 300 s", que o rodarDuelo garante sozinho (para no
+  // 1º parou/saiu). Agora confere o PLACAR (spec §7.21: over finish = ring out, sleep out, empate, sem burst) contra os
+  // fatos e contra o estado do mundo no tick da decisão: quem perdeu saiu da arena (ring out) ou parou; quem ganhou está em jogo.
+  it('21. placar da rodada (50 duelos): o 1º a sair/parar perde, os pontos são os das regras, o vencedor segue em jogo, e a partida fecha em 3', () => {
+    const lote = duelos.slice(0, 50), R = banc.regras, raioFora = banc.arena.raioFora;
+    const erros: string[] = [], fins: Record<string, number> = {};
+    let placar = PLACAR_INICIAL;
+    lote.forEach((d, i) => {
+      const r = d.resultado, falha = (m: string) => erros.push(`duelo ${i + 1}: ${m}`);
+      if (!r) return falha('sem resultado (bateu no teto)');
+      fins[r.finalizacao] = (fins[r.finalizacao] ?? 0) + 1;
+      const elim = d.fatos.filter((f) => f.tipo === 'saiu' || f.tipo === 'parou');
+      const tick = Math.min(...elim.map((f) => f.tick)), primeiros = elim.filter((f) => f.tick === tick);
+      if (r.tick !== tick || d.mundo.tick !== tick + 1) falha(`tick do resultado ${r.tick}, do mundo ${d.mundo.tick}, da 1ª eliminação ${tick} (o mundo já contou o passo: tick + 1)`);
+      if (new Set(primeiros.map((f) => f.corpo)).size === 2) {
+        if (r.finalizacao !== 'empate' || r.vencedor !== null || r.pontos !== 0) falha(`os dois saíram no tick ${tick} e não foi empate (${r.finalizacao})`);
+      } else {
+        const f = primeiros[0]!, perdedor = f.corpo, ganhador = 1 - perdedor;
+        if (r.vencedor !== ganhador) falha(`perdedor ${perdedor}, vencedor registrado ${r.vencedor}`);
+        if (r.finalizacao !== (f.tipo === 'saiu' ? 'ring-out' : 'sleep-out')) falha(`${f.tipo} virou ${r.finalizacao}`);
+        if (r.pontos !== (f.tipo === 'saiu' ? R.pontosRingOut : R.pontosSleepOut)) falha(`pontos ${r.pontos}`);
+        const g = d.mundo.corpos[ganhador]!, l = d.mundo.corpos[perdedor]!;
+        if (!g.ativo || Math.hypot(g.p.x, g.p.z) > raioFora || Math.abs(giro(g)) <= 0) falha('o vencedor não está em jogo no tick da decisão');
+        if (f.tipo === 'saiu' && Math.hypot(l.p.x, l.p.z) <= raioFora) falha('ring out com o bey dentro do raio de fora');
+      }
+      if (placar.vencedor === null) placar = somarRodada(placar, r, R);
+    });
+    registrar(21, `50 duelos: ${['ring-out', 'sleep-out', 'empate'].map((k) => `${k} ${fins[k] ?? 0}`).join(', ')}; ` +
+      `partida: ${placar.pontos.join(' × ')} em ${placar.rodadas.length} rodadas (vencedor ${placar.vencedor}); ${erros.length} erros`);
+    expect(erros).toEqual([]);
+    expect(Object.keys(fins).every((k) => ['ring-out', 'sleep-out', 'empate'].includes(k))).toBe(true); // sem burst nem tempo
+    expect(placar.vencedor).not.toBeNull(); // 50 rodadas bastam para alguém chegar a pontosParaVencer
+    expect(Math.max(...placar.pontos)).toBeGreaterThanOrEqual(R.pontosParaVencer);
+    expect(Math.min(...placar.pontos)).toBeLessThan(R.pontosParaVencer);
   });
 
   it('22. Pegasus × L-Drago dura "segundos" (mediana em [3, 40] s); Libra × Leone dura "minutos" (mediana ≥ 60 s)', () => {
@@ -47,14 +79,16 @@ describe('fidelidade: duelos', () => {
     for (const x of [p, l]) { expect(x).toBeGreaterThanOrEqual(0.25); expect(x).toBeLessThanOrEqual(0.75); }
   });
 
-  it('10. no primeiro choque, as velocidades orbitais têm sinais opostos em ≥ 70% das sementes (50)', () => {
+  it('10b. no primeiro choque, as velocidades orbitais têm sinais opostos em ≥ 70% das sementes (50)', () => { // claude---(fidelidade-honesta) o 10a é o solo
     const com = orbitas.slice(0, 50).filter((o): o is readonly [number, number] => o !== null);
     const opostos = com.filter(([a, b]) => a * b < 0).length / com.length;
-    registrar(10, `primeiro choque com órbitas opostas: ${(100 * opostos).toFixed(0)}% de ${com.length} duelos com choque`);
+    registrar('10b', `primeiro choque com órbitas opostas: ${(100 * opostos).toFixed(0)}% de ${com.length} duelos com choque`);
     expect(opostos).toBeGreaterThanOrEqual(0.7);
   });
 
-  it('9. o estilo do Pegasus muda o duelo: duração média ≥ 1,25× ou ring out diferindo ≥ 20 pontos (30 por estilo)', () => {
+  // claude---(fidelidade-honesta) o critério tinha um "OU" com a diferença de ring out em 20 pontos, que passa por
+  // acaso em ~31% (binomial, n = 30) sem efeito nenhum do estilo. Fica só a razão das durações; o ring out segue no relatório.
+  it('9. o estilo do Pegasus muda o duelo: a duração média do estilo mais longo é ≥ 1,25× a do mais curto (30 por estilo)', () => {
     const porEstilo = (['normal', 'sliding', 'fraco'] as Estilo[]).map((estilo) => {
       const ds = sementes(30).map((s) => rodarDuelo(banc, PEGASUS, LDRAGO, s, { estiloA: estilo }));
       const media = ds.reduce((a, d) => a + segundos(d), 0) / ds.length;
@@ -62,8 +96,7 @@ describe('fidelidade: duelos', () => {
       registrar(9, `${estilo}: duração média ${media.toFixed(1)} s, ring out ${(100 * ringOut).toFixed(0)}%`);
       return { media, ringOut };
     });
-    const medias = porEstilo.map((e) => e.media), ros = porEstilo.map((e) => e.ringOut);
-    const passa = Math.max(...medias) >= 1.25 * Math.min(...medias) || Math.max(...ros) - Math.min(...ros) >= 0.2;
-    expect(passa).toBe(true);
+    const medias = porEstilo.map((e) => e.media);
+    expect(Math.max(...medias)).toBeGreaterThanOrEqual(1.25 * Math.min(...medias));
   });
 });
