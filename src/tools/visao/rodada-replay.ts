@@ -29,7 +29,7 @@ export function criarGravacao(
     entrada: {
       versao: VERSAO_REPLAY_TELA, beys: [...ids], modos: [modos[0] ?? null, modos[1] ?? null], estadio, semente,
       specs: [...specs], arcade, tuning, contato: { ...mundo.contato }, dt: mundo.dt,
-      ...(ctx.lab ? { lab: ctx.lab } : {}), ...(ctx.mesa && !ctx.lab ? { mesa: ctx.mesa } : {}),
+      ...(ctx.lab ? { lab: ctx.lab } : {}), ...(ctx.mesa && !ctx.lab ? { mesa: ctx.mesa } : {}), ...(ctx.arena.cristaSegura && !ctx.lab ? { cristaSegura: true as const } : {}), // claude---(hash-mesa-fila)
       ...(ctx.lab ? {} : soleiraDoReplay(estadio, { ...ctx.dados, tuning })),
     },
     hashes: [],

@@ -56,6 +56,7 @@ export function numerosPosRodada(p: PosRodada | null, fora: ReadonlyMap<number, 
   if (!p) return [];
   const { mesa } = p, n: number[] = [mesa.altura, mesa.meiaLargura, mesa.meiaProfundidade, mesa.alturaChao, mesa.raioEstadio];
   for (const mat of ['metal', 'plastico', 'borracha'] as const) n.push(mesa.contato[mat].atrito, mesa.contato[mat].restituicao);
+  if (mesa.paradoSegue) n.push(-20, 1); // claude---(hash-mesa-fila) marcado com −20 (o −19 é a crista, em crista-segura.ts); desligado, o hash é o de antes
   for (const [corpo, tick] of [...fora].sort((a, b) => a[0] - b[0])) n.push(corpo, tick);
   return n;
 }

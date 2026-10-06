@@ -91,7 +91,7 @@ export function criarContexto(dados: Dados, estadio = 'bb10'): Contexto {
     dados,
     chao: criarChaoGrade(compilarEstadio(estadio, dados)),
     materiais: compilarMateriais(dados),
-    arena: compilarArena(estadio, dados),
+    arena: compilarArena(estadio, dados, { cristaSegura: true }), // claude---(hash-mesa-fila) a crista que segura é regra de jogo: só a batalha a liga
     omegaLancador: dados.fisica ? resolver(dados.fisica.lancadorRpm, 'fisica.lancadorRpm', dados.tuning) : 500,
     mesa: compilarMesa(estadio, dados), // claude---(pos-rodada)
     estadio, // claude---(replay-tela)

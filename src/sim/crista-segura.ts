@@ -25,6 +25,9 @@ import type { Corpo } from './corpo.ts';
 import type { CristaSegura } from './arena.ts'; // o contrato mora no arena.ts (o content conhece)
 export type { CristaSegura } from './arena.ts';
 
+/** claude---(hash-mesa-fila) Números do hash: vazio sem a crista (os hashes de hoje não mudam); com ela, o marcador −19 e os três números. */
+export const numerosCrista = (c: CristaSegura | undefined): number[] => (c ? [-19, c.raio, c.largura, c.vPassa] : []);
+
 /** Zera (até o alvo) a velocidade radial para fora (abaixo de vPassa) de quem está na faixa; a tangencial fica igual. `fora`: corpos encerrados (pós-rodada). */
 export function segurarNaCrista(corpos: readonly Corpo[], crista: CristaSegura | undefined, fora: ReadonlyMap<number, number>, dt: number): void {
   if (!crista) return;
