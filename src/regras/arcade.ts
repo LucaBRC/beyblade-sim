@@ -78,6 +78,13 @@ export interface RegrasArcade {
   readonly statusModelo?: number;
   /** claude---(coice-v3) k do empurrão por ATK/DEF com o v3 (arcade-status.ts coiceStatus): ausente ou 0 = o empurrão físico de hoje */
   readonly coiceAtributos?: number;
+  /**
+   * claude---(coice-base) ganho base g do coice de todo choque bey × bey (arcade-coice.ts), uma vez por impacto; ausente ou 1 = hoje. Com g > 1:
+   * `coiceRearme` = passos sem impulso para rearmar o par (padrão 6) e `coiceVmin` = m/s de aproximação mínima (padrão 0,3)
+   */
+  readonly coiceBase?: number;
+  readonly coiceRearme?: number;
+  readonly coiceVmin?: number;
   readonly atributosV3?: boolean; // claude---(atributos-v3) ausente/false preserva regras e replays anteriores
   /**
    * claude---(busca-familia) peso da atração de cada corpo (no índice): o corpo i vai ao outro com atracao·peso_i; ausente = 1 para todos (a de hoje,

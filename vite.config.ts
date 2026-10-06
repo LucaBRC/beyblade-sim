@@ -22,5 +22,7 @@ export default defineConfig({
     maxWorkers: 4,
     include: ['tests/**/*.test.ts'],
     testTimeout: 120_000,
+    // claude---(juntar-8) o beforeAll que carrega todos os dados (21 testes) mede 9,5–11 s com a máquina livre (06-10-2026): o padrão de 10 s estoura
+    hookTimeout: 120_000,
   },
 });

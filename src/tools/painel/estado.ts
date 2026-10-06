@@ -55,6 +55,11 @@ export class EstadoPainel {
   pendentes(): ReadonlyMap<string, number> { return this.alterados; }
   alterada(chave: string): boolean { return this.alterados.has(chave); }
 
+  /** claude---(configs-livres) Descarta só estas chaves (o perfil que saiu do preset ativo, o Padrão); devolve as que voltaram. */
+  descartarChaves(chaves: readonly string[]): string[] {
+    return chaves.filter((k) => this.alterados.delete(k));
+  }
+
   /** O tuning para compilar: o de disco mais só o que o dono mexeu. */
   tuning(): Record<string, number> {
     return { ...this.disco, ...this.perfil, ...Object.fromEntries(this.alterados) }; // claude---(ajustes) disco ⊕ perfil ⊕ mexido

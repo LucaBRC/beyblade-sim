@@ -22,7 +22,7 @@ const UNIDADES: Record<string, string> = {
   baseAtaqueAtk: '1', baseAtaqueDef: '1', baseAtaqueSta: '1', baseDefesaAtk: '1', baseDefesaDef: '1', baseDefesaSta: '1', baseStaminaAtk: '1',
   baseStaminaDef: '1', baseStaminaSta: '1', baseEquilibrioAtk: '1', baseEquilibrioDef: '1', baseEquilibrioSta: '1', medianaAtk: '1', escalaAtk: '1',
   medianaDef: '1', escalaDef: '1', medianaSta: 's', escalaSta: 's', staRelativa: '1' /* claude---(sta-relativa) */, familia: '1' /* claude---(busca-familia) */,
-  teto: '1' /* claude---(teto-devolucao) */,
+  teto: '1' /* claude---(teto-devolucao) */, coiceBase: '1', coiceRearme: 'passos', coiceVmin: 'm/s' /* claude---(coice-base) */,
   // claude---(investida-guiada) claude---(cpu-esperta) claude---(teto-primeiro-choque) soPrimeiro claude---(batalha-serie-relogio) claude---(batalha-ativa)
   inicial: '1', enchePorSegundo: '1/s', porBatida: '1', custo: '1', duracao: 's', impulso: 'm/s', custoGiro: '1', ataque: '1', defesa: '1', coice: '1',
   devolve: '1', giroPonta: '1', perfeitoS: 's', perfeitoMult: '1', previsao: 's', puxada: '1', velocidadeMax: 'm/s', afastar: '1', bordaFracao: '1',

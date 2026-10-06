@@ -79,6 +79,7 @@ export const CAMPOS_ATRIBUTOS = ['pisoAtributo', 'tetoAtributo', 'empurraoTipo',
   'staBase', 'staTopo', 'pesoSmash', 'pesoRedonda', 'pesoForma', 'pesoBorracha',
   // claude---(atributos-tipo) fórmula por tipo: toggle, amplitude, faixa, base por tipo (12) e âncoras congeladas (6)
   'modelo', 'notaK', 'coice' /* claude---(coice-v3) */, 'formulaTipo', 'amplitude', 'presaMin', 'presaMax', // claude---(atributos-v3)
+  'coiceBase', 'coiceRearme', 'coiceVmin', // claude---(coice-base)
   'baseAtaqueAtk', 'baseAtaqueDef', 'baseAtaqueSta', 'baseDefesaAtk', 'baseDefesaDef', 'baseDefesaSta',
   'baseStaminaAtk', 'baseStaminaDef', 'baseStaminaSta', 'baseEquilibrioAtk', 'baseEquilibrioDef', 'baseEquilibrioSta',
   'medianaAtk', 'escalaAtk', 'medianaDef', 'escalaDef', 'medianaSta', 'escalaSta',

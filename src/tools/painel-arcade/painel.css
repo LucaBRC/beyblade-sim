@@ -134,3 +134,6 @@ details.avancado[open] > summary::after { content: 'Esconder'; }
 .opcao:disabled { opacity: 0.4; cursor: not-allowed; }
 .teste.anulado, .av-linha.anulado { opacity: 0.45; }
 .teste.anulado .aviso, .av-linha.anulado .aviso { color: var(--ambar); }
+/* claude---(configs-livres) o campo numérico ao lado do slider (aceita qualquer valor) e o aviso fora da faixa medida */
+.campo { width: 74px; background: var(--cartao); color: var(--texto); border: 1px solid var(--borda); border-radius: 4px; padding: 1px 4px; font-size: 12px; }
+.av-linha.fora .valor, .av-linha.fora .aviso { color: var(--ambar); }

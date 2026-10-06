@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **1139** parâmetros (beys 630, materiais 30, estadio 277, fisica 19, regras 3, vfx 9, arcade 171).
+Total: **1142** parâmetros (beys 630, materiais 30, estadio 277, fisica 19, regras 3, vfx 9, arcade 174).
 
 ## Beys e peças
 
@@ -1041,6 +1041,9 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.atributos.baseStaminaDef` | 0.9 | – | — | [0.9, 0.9] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
 | `arcade.atributos.baseStaminaSta` | 1.3 | – | — | [1.3, 1.3] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
 | `arcade.atributos.coice` | 0 | – | — | [0, 2] | design: v3: intensidade do empurrão por ATK/DEF (ρ = 2·ATK/(ATK+DEF) em 1 + k·(ρ − 1)); 0 = desligado, só o empurrão físico | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.coiceBase` | 1 | – | — | [1, 5] | design: v3: ganho base g do coice: fator = clamp(g + k·(ρ − 1), max(0,5; g − 1), g + 1) no 1º passo do impacto; 1 = desligado | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.coiceRearme` | 6 | passos | — | [1, 60] | design: v3: passos sem impulso para o par rearmar o coice base (6 passos = 3 ms a 2 kHz) | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.coiceVmin` | 0.3 | m/s | — | [0, 3] | design: v3: aproximação mínima (m/s) para o coice base disparar; abaixo, o contato não conta como impacto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.defBase` | 0.75 | – | — | [0.6, 1] | design: arcade: DEF bruto que vira o piso | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.defTopo` | 1.6 | – | — | [1.2, 2] | design: arcade: DEF bruto que vira o teto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.empurraoTipo` | 0.2 | – | — | [0, 0.3] | design: arcade: o tipo oficial (Beywiki) soma isto no atributo dele (equilíbrio: um terço em cada) | `data/arcade.ts` | sim, com tuning |
@@ -1097,7 +1100,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.lancador.forcaMin` | 0.6 | – | — | [0.3, 0.9] | design: arcade: puxão mais fraco do lançador | `data/arcade.ts` | sim |
 | `arcade.lancador.ligado` | 0 | 0/1 | — | [0, 1] | design: toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = a força do lançamento vale | `data/arcade.ts` | sim, com tuning |
 | `arcade.lancador3d.ligado` | 0 | 0/1 | — | [0, 1] | design: tela: o lançador 3D (Thingiverse 6092199) segura cada bey na contagem e recua no GO; 0 = desligado, como antes | `data/arcade.ts` | sim, com tuning |
-| `arcade.oficina.ligado` | 0 | 0/1 | — | [0, 1] | design: tela: liga a Oficina de combos na seleção (0 = desligada, 1 = ligada); só vira padrão depois que ele aprovar | `data/arcade.ts` | sim, com tuning |
+| `arcade.oficina.ligado` | 1 | 0/1 | — | [0, 1] | design: tela: liga a Oficina de combos na seleção (0 = desligada, 1 = ligada); só vira padrão depois que ele aprovar | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.folgaGiro` | 0.03 | – | — | [0.01, 0.2] | design: diferença mínima entre as barras de giro para o relógio dar vitória (fração do giro do começo); abaixo disso é empate e a rodada se repete | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.relogioS` | 0 | s | — | [0, 75] | design: tempo máximo da rodada, s (0 = sem relógio); acabado o tempo, vence a maior barra de giro (ω ÷ ω do começo) com folga, senão empate | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.serie` | 0 | 0/1 | — | [0, 1] | design: tela: a batalha vira série (placar entre rodadas, fim da série, revanche); 0 = uma rodada e R recomeça, como antes | `data/arcade.ts` | sim, com tuning |
@@ -1197,7 +1200,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (397).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (400).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -1445,6 +1448,9 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.atributos.baseStaminaDef` | 0.9 | – | — | [0.9, 0.9] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
 | `arcade.atributos.baseStaminaSta` | 1.3 | – | — | [1.3, 1.3] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
 | `arcade.atributos.coice` | 0 | – | — | [0, 2] | design: v3: intensidade do empurrão por ATK/DEF (ρ = 2·ATK/(ATK+DEF) em 1 + k·(ρ − 1)); 0 = desligado, só o empurrão físico | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.coiceBase` | 1 | – | — | [1, 5] | design: v3: ganho base g do coice: fator = clamp(g + k·(ρ − 1), max(0,5; g − 1), g + 1) no 1º passo do impacto; 1 = desligado | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.coiceRearme` | 6 | passos | — | [1, 60] | design: v3: passos sem impulso para o par rearmar o coice base (6 passos = 3 ms a 2 kHz) | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.coiceVmin` | 0.3 | m/s | — | [0, 3] | design: v3: aproximação mínima (m/s) para o coice base disparar; abaixo, o contato não conta como impacto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.defBase` | 0.75 | – | — | [0.6, 1] | design: arcade: DEF bruto que vira o piso | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.defTopo` | 1.6 | – | — | [1.2, 2] | design: arcade: DEF bruto que vira o teto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.empurraoTipo` | 0.2 | – | — | [0, 0.3] | design: arcade: o tipo oficial (Beywiki) soma isto no atributo dele (equilíbrio: um terço em cada) | `data/arcade.ts` | sim, com tuning |
@@ -1501,7 +1507,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.lancador.forcaMin` | 0.6 | – | — | [0.3, 0.9] | design: arcade: puxão mais fraco do lançador | `data/arcade.ts` | sim |
 | `arcade.lancador.ligado` | 0 | 0/1 | — | [0, 1] | design: toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = a força do lançamento vale | `data/arcade.ts` | sim, com tuning |
 | `arcade.lancador3d.ligado` | 0 | 0/1 | — | [0, 1] | design: tela: o lançador 3D (Thingiverse 6092199) segura cada bey na contagem e recua no GO; 0 = desligado, como antes | `data/arcade.ts` | sim, com tuning |
-| `arcade.oficina.ligado` | 0 | 0/1 | — | [0, 1] | design: tela: liga a Oficina de combos na seleção (0 = desligada, 1 = ligada); só vira padrão depois que ele aprovar | `data/arcade.ts` | sim, com tuning |
+| `arcade.oficina.ligado` | 1 | 0/1 | — | [0, 1] | design: tela: liga a Oficina de combos na seleção (0 = desligada, 1 = ligada); só vira padrão depois que ele aprovar | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.folgaGiro` | 0.03 | – | — | [0.01, 0.2] | design: diferença mínima entre as barras de giro para o relógio dar vitória (fração do giro do começo); abaixo disso é empate e a rodada se repete | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.relogioS` | 0 | s | — | [0, 75] | design: tempo máximo da rodada, s (0 = sem relógio); acabado o tempo, vence a maior barra de giro (ω ÷ ω do começo) com folga, senão empate | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.serie` | 0 | 0/1 | — | [0, 1] | design: tela: a batalha vira série (placar entre rodadas, fim da série, revanche); 0 = uma rodada e R recomeça, como antes | `data/arcade.ts` | sim, com tuning |

@@ -81,7 +81,8 @@ describe('sliders a partir do catálogo', () => {
   it('nas pontas o slider devolve a ponta exata da faixa em SI; no meio, humano ÷ fator', () => {
     const rpm = por('fisica.lancadorRpm');
     expect(siDe(rpm, rpm.max)).toBe(rpm.maxSi);
-    expect(siDe(rpm, rpm.min - 1)).toBe(rpm.minSi);
+    expect(siDe(rpm, rpm.min)).toBe(rpm.minSi);
+    expect(siDe(rpm, rpm.min - 1)).toBeCloseTo(((rpm.min - 1) * 2 * Math.PI) / 60, 12); // claude---(configs-livres) abaixo da medida vale (sem prender)
     expect(siDe(rpm, 4500)).toBeCloseTo((4500 * 2 * Math.PI) / 60, 12);
   });
 

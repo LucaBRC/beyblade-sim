@@ -3,6 +3,7 @@
 // Toda ação (sensação, controle nomeado, voltar ao padrão, slider técnico) vira uma lista de mensagens do canal que o main envia:
 // uma `mudar` por chave (a batalha trata cada uma pelo preset: no Arcade vai ao F1, no Realista por cima do preset, chave de grupo
 // desligado não faz nada) e, no fim, um `pedir-estado`, porque `mudar` não responde. O valor local é otimista e preso na faixa.
+import { limitarSi } from '../painel/faixa-ui.ts'; // claude---(configs-livres)
 import { maxX, posicaoDe, travado, valoresEm } from './controles-nomeados.ts';
 import type { Controle } from './controles-nomeados.ts';
 import { EM_TESTE, SENSACAO_SO_SE_LIGADAS, ligadoEm, valorLigado } from './em-teste.ts';
@@ -71,7 +72,7 @@ export class EstadoJanela {
   private fixar(chave: string, si: number): Mensagem[] {
     const s = this.porChave.get(chave);
     if (!s || this.desligados.has(chave)) return [];
-    const v = Math.min(s.maxSi, Math.max(s.minSi, si));
+    const v = limitarSi(s, si); // claude---(configs-livres) o slider vai além da faixa medida; só o piso em 0 e os seletores prendem
     this.valores[chave] = v;
     return [P.mudar(chave, v)];
   }

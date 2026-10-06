@@ -108,6 +108,12 @@ botao(
   () => { if (confirm('Apagar o que você salvou no Realista custom e voltar aos valores do Realista?')) enviar(P.restaurarCustom()); }
 );
 
+// claude---(configs-livres) Salvar no perfil / Padrão do perfil: a batalha faz a conta (o preset é dela) e responde com o texto
+botao('salvar-perfil', DICAS_BOTOES.salvarPerfil, () => { dizer('salvando no perfil…'); enviar(P.salvarPerfil()); });
+botao('padrao-perfil', DICAS_BOTOES.padraoPerfil, () => {
+  if (confirm(`Apagar o que foi salvo no perfil ${P.ROTULOS_PRESET[preset]} e voltar aos valores de fábrica dele?`)) enviar(P.padraoPerfil());
+});
+
 let conectada = false;
 canal.onmessage = (e: MessageEvent) => {
   const m = P.lerMensagem(e.data);
