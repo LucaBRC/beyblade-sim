@@ -11,6 +11,7 @@ import { RAIO_DA_BORDA_MM, fundoDaBorda } from '../../src/core/pilha-do-bey.ts';
 import type { PecaDaPilha } from '../../src/content/pilha-bey.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { MASSA_THINGIVERSE } from '../pipeline/massas-thingiverse.ts'; // claude---(leva-thingiverse)
 
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 let dados: Dados;
@@ -36,7 +37,7 @@ const HR_DA_MONTAGEM: Record<string, number> = { 'diablo-nemesis-x-d': -1.89, 'l
 
 describe('pilha por assento: beys reais', () => {
   it('as 193 geometrias têm perfil gerado', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-    expect(dados.geometrias.size).toBe(193); // claude---(modos-assets) +6 rodas na pose do 2º modo
+    expect(dados.geometrias.size).toBe(193 + Object.keys(MASSA_THINGIVERSE).length); // claude---(modos-assets) +6 rodas na pose do 2º modo; claude---(leva-thingiverse) +16 peças
     for (const g of dados.geometrias.values()) expect(g.perfil, g.id).toBeDefined();
   });
 

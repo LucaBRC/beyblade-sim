@@ -7,6 +7,7 @@ import { describe, it, expect } from 'vitest';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { compilarEstadio } from '../../src/content/compilar-estadio.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { CONTORNOS_THINGIVERSE } from '../pipeline/massas-thingiverse.ts'; // claude---(leva-thingiverse)
 
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const prontas = existsSync(join(raiz, 'data', 'geometria', 'mw-storm.gerado.ts'));
@@ -22,7 +23,7 @@ const L_MIN_MM: Record<string, number> = { 'lightning-l-drago-100hf': 13, 'omega
 const L_MAX_MM: Record<string, number> = { 'flame-byxis-230wd': 28, 'flash-sagittario-230wd': 28, 'duo-uranus-230wd': 28 };
 
 describe('dados reais do slice', () => {
-  it('os 119 contornos gerados carregam; só a L-Drago II, o R145, o core do L-Drago Destroy e a roda Fusion têm borracha', async () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(modos-assets)
+  it('os 127 contornos gerados carregam; só a L-Drago II, o R145, o core do L-Drago Destroy e a roda Fusion têm borracha', async () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(modos-assets)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros.filter((e) => e.startsWith('data/contornos/'))).toEqual([]);
     expect([...dados.contornos.keys()].sort()).toEqual([
@@ -39,7 +40,8 @@ describe('dados reais do slice', () => {
       'mw-vulcan', 'mw-wing', 'tr-100', 'tr-105', 'tr-125', 'tr-130', 'tr-135', 'tr-145', 'tr-230', 'tr-85', 'tr-90', 'tr-ad145',
       'tr-bd145', 'tr-c145', 'tr-d125', 'tr-df145', 'tr-ed145', 'tr-h145', 'tr-lw105', 'tr-m145', 'tr-r145', 'tr-t125', 'tr-th170',
       'tr-uw145', 'tr-v145', 'tr-w105', 'tr-wa130', 'tr-wd145',
-    ]);
+      ...CONTORNOS_THINGIVERSE, // claude---(leva-thingiverse) 4 rodas, 2 clear wheels e 2 tracks (a lista inteira é ordenada abaixo)
+    ].sort());
     expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id).sort()).toEqual(['cw-l-drago-destroy', 'cw-l-drago-ii', 'mw-fusion', 'tr-r145']); // claude---(integra-stl) claude---(integra-assets) Fusion Hades: borracha do STL
   });
 

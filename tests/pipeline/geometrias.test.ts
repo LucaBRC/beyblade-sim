@@ -11,9 +11,10 @@ import { propriedadesMassaVoxel } from '../../pipeline/massa-voxel.ts'; // claud
 import type { Geometria } from '../../src/content/formatos-gerados.ts';
 import { MASSA_G as MASSA_BASE } from './massas.ts'; // claude---(integra-assets)
 import { MASSA_ASSETS, PISO_DENSIDADE_ASSETS, TETO_DENSIDADE_ASSETS, TOLERANCIA_CENTRO_ASSETS } from './massas-assets.ts'; // claude---(integra-assets)
+import { MASSA_THINGIVERSE, PISO_THINGIVERSE } from './massas-thingiverse.ts'; // claude---(leva-thingiverse)
 
 /** Massa real de cada peça, g (tests/pipeline/massas.ts, as dos assets do dono em massas-assets.ts). */ // claude---(integra-assets)
-const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS };
+const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_THINGIVERSE }; // claude---(leva-thingiverse)
 
 /**
  * claude---(sistema-4d) Exceções ao teto de densidade (7,5 no metal, 1,6 no plástico), só destas peças (regra 9 do
@@ -100,7 +101,7 @@ describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
         const aco = MALHAS_DE_ACO[f.id]?.reduce((v, obj) => v + geometriaDe(f, carregarTriangulos(f, obj)).volume * 1e6, 0) ?? 0;
         const rho = (MASSA_G[f.id]! - aco * RHO_ACO) / (g.volume * 1e6 - aco); // g/cm³
         const metal = f.id.startsWith('mw-');
-        expect(rho).toBeGreaterThanOrEqual(PISO_DENSIDADE_ASSETS[f.id] ?? (metal ? 4.5 : 0.7)); // claude---(integra-assets)
+        expect(rho).toBeGreaterThanOrEqual(PISO_DENSIDADE_ASSETS[f.id] ?? PISO_THINGIVERSE[f.id] ?? (metal ? 4.5 : 0.7)); // claude---(integra-assets) claude---(leva-thingiverse)
         expect(rho).toBeLessThanOrEqual(TETO_DENSIDADE[f.id] ?? (metal ? 7.5 : 1.6)); // claude---(sistema-4d)
       });
 

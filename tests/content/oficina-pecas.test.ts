@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { conferir, origemDaPeca, pecasDisponiveis, trocarPeca, motivoCurto } from '../../src/content/oficina-pecas.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { PECAS_SEM_BEY_THINGIVERSE } from '../pipeline/massas-thingiverse.ts'; // claude---(leva-thingiverse)
 
 const dados = await carregarDadosNode();
 const galaxy = { pecas: { ...dados.beys.get('galaxy-pegasus-w105r2f')!.pecas } };
@@ -14,7 +15,10 @@ describe('oficina: peças por encaixe', () => {
       const lista = pecasDisponiveis(dados, galaxy, encaixe);
       expect(lista.map((p) => p.id).sort()).toEqual([...mapa.keys()].sort());
       expect(lista.find((p) => p.id === galaxy.pecas[encaixe])?.bloqueio).toBeNull();
-      for (const p of lista) expect(p.origem?.pecas[encaixe], p.id).toBe(p.id);
+      for (const p of lista) { // claude---(leva-thingiverse) peça solta (sem bey de fábrica): a Oficina a mostra, mas sem bey de origem
+        if (PECAS_SEM_BEY_THINGIVERSE[encaixe]?.includes(p.id)) expect(p.origem, p.id).toBeUndefined();
+        else expect(p.origem?.pecas[encaixe], p.id).toBe(p.id);
+      }
     }
     expect(performance.now() - t0).toBeLessThan(5000); // a grade inteira sem compilar (a tela refaz a cada troca)
   });

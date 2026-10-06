@@ -88,10 +88,10 @@ const temAcervo = existsSync(ACERVO);
 const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id) || f.fundo4d === true); // claude---(sistema-4d) e o fundo 4D
 
 describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
-  it('há 119 peças com contorno: 43 rodas de metal, 45 clear wheels, 26 tracks, 5 fundos 4D', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-    expect(RODAS).toHaveLength(119); // claude---(modos-assets) +6 rodas na pose do 2º modo
-    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(43);
-    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(45);
+  it('há 127 peças com contorno: 47 rodas de metal, 47 clear wheels, 28 tracks, 5 fundos 4D', () => { // claude---(leva-thingiverse) +4 rodas, +2 clear wheels, +2 tracks // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
+    expect(RODAS).toHaveLength(127); // claude---(modos-assets) +6 rodas na pose do 2º modo; claude---(leva-thingiverse) +8 peças
+    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(47); // claude---(leva-thingiverse)
+    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(47); // claude---(leva-thingiverse)
     expect(RODAS.filter((f) => f.fundo4d).map((f) => f.id)).toEqual(['bo-f-d', 'bo-x-d', 'bo-f-s', 'bo-bd', 'bo-dd']); // claude---(integra-assets)
   });
 
