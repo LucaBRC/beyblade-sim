@@ -108,8 +108,17 @@ export function preparar(k: ContatoImpulso, dt: number): Preparado {
   // claude---(f2b-ligar) especulativo de par com ponto macio: s/h, e o quique vira o salto feito depois das passadas
   if (k.parMacio && k.profundidade < 0) return { ...p, alvo: k.profundidade / dt, fator, raioGiro, salto };
   const alvo = k.profundidade >= 0
-    ? k.correcaoNaPosicao ? quique : Math.max(quique, Math.min(CORRECAO_MAXIMA, (BETA / dt) * Math.max(0, k.profundidade - FOLGA)))
+    ? k.correcaoNaPosicao ? (k.vnGeo !== undefined ? quiqueGeo(k, k.vnGeo) + (vn0 - k.vnGeo) : quique) // claude---(choque-encostado) encostado também: só a folga que fecha pela geometria quica
+    : Math.max(quique, Math.min(CORRECAO_MAXIMA, (BETA / dt) * Math.max(0, k.profundidade - FOLGA)))
     : k.vnGeo !== undefined ? k.profundidade / dt + (vn0 - k.vnGeo) // claude---(choque-geometrico) a velocidade fictícia do ponto no ar (vn0 − vnGeo) não conta
     : quique > 0 && !k.semQuique && vn0 * dt < k.profundidade ? quique : k.profundidade / dt; // claude---(choque-especulativo) com semQuique, o especulativo só fecha a folga
   return { ...p, alvo, fator, raioGiro, salto };
+}
+
+// claude---(choque-encostado) o quique do bey × bey encostado com o fechamento geométrico: a restituição sobre a velocidade com que
+// a folga fecha (vnGeo), não sobre a do ponto material, que no flanco de um dente girando passa de 7 m/s sem a folga fechar
+function quiqueGeo(k: ContatoImpulso, vg: number): number {
+  if (vg >= -LIMIAR_QUIQUE) return 0;
+  const e = k.escoamento !== undefined && -vg > k.escoamento ? k.restituicao * Math.sqrt(Math.sqrt(k.escoamento / -vg)) : k.restituicao;
+  return -e * vg;
 }

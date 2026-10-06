@@ -58,6 +58,16 @@ describe('fechamento geométrico da folga', () => {
     expect(preparar({ ...k, vnGeo: -8 }, DT).alvo).toBeGreaterThan(-1); // a geometria fecha além da folga: segura
   });
 
+  // claude---(choque-encostado) encostado (profundidade ≥ 0, correção na posição): o quique sai da velocidade da folga, não do ponto
+  it('encostado com vnGeo: o dente girando sem a folga fechar não quica', () => {
+    const c = criarCorpo(specTeste()); c.p = v(0, c.spec.l, 0); c.v = v(0, -1, 0); c.ativo = true;
+    const k: ContatoImpulso = { a: c, b: null, ponto: add(c.p, v(0, -c.spec.l, 0)), normal: UP, profundidade: 0.0003, atrito: 0, restituicao: 0.5, raioGiro: 0, correcaoNaPosicao: true, vnGeo: 0.01 };
+    expect(-1).toBeGreaterThanOrEqual(preparar(k, DT).alvo); // vn0 = −1 (ponto), mas a folga abre: nenhum impulso
+    const fecha = preparar({ ...k, vnGeo: -0.4 }, DT).alvo; // a folga fecha a 0,4 m/s: quica 0,5·0,4 além do ponto
+    expect(fecha).toBeCloseTo(0.2 + (-1 - -0.4), 9);
+    expect(preparar({ ...k, vnGeo: undefined }, DT).alvo).toBeCloseTo(0.5, 9); // sem vnGeo: o quique de hoje, pelo ponto
+  });
+
   it('o toggle chega ao spec só quando ligado', () => {
     expect(banc.spec('storm-pegasus-105rf').fechamentoGeometrico).toBeUndefined();
     const ligado = criarBancada({ ...dados, tuning: { ...dados.tuning, 'fisica.choqueFechamentoGeometrico': 1 } });
