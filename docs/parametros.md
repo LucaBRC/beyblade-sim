@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **790** parâmetros (beys 447, materiais 30, estadio 117, fisica 19, regras 3, vfx 9, arcade 165).
+Total: **787** parâmetros (beys 444, materiais 30, estadio 117, fisica 19, regras 3, vfx 9, arcade 165).
 
 ## Beys e peças
 
@@ -194,10 +194,9 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `omega-dragonis-85xf.faceSobARoda` | -0.000507 | m | -0.507 mm | — | stl: montagem do STL do dono (acervo/modelagem/omega-dragonis-85xf), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/omega-dragonis-85xf.ts` | não |
 | `omega-dragonis-85xf.trackSobARoda` | 0.002698 | m | 2.698 mm | — | stl: montagem do STL do dono (acervo/modelagem/omega-dragonis-85xf), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/omega-dragonis-85xf.ts` | não |
 | `phantom-orion-b-d.alturaDaRoda` | 0.017039 | m | 17.039 mm [16.919–17.159] | [0.016919, 0.017159] | stl: montagem do STL do dono (acervo/modelagem/phantom-orion-b-d/ficha.json, hR_mm) | `data/beys/phantom-orion-b-d.ts` | sim |
-| `poison-serpent-sw145sd.alturaDaRoda` | 0.012745 | m | 12.745 mm [12.62–12.87] | [0.01262, 0.01287] | medicao: modelo do Codex (poison-serpent-sw145sd/medidas-fisica.json, hR_mm) | `data/beys/poison-serpent-sw145sd.ts` | sim |
+| `poison-serpent-sw145sd.alturaDaRoda` | 0.01517 | m | 15.17 mm [14.9–15.44] | [0.0149, 0.01544] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/poison-serpent-sw145sd.ts` | sim |
 | `poison-serpent-sw145sd.clearWheelSobARoda` | -0.006616 | m | -6.616 mm | — | medicao: montagem do modelo do Codex (acervo/modelagem/poison-serpent-sw145sd/medidas-fisica.json), fundo da roda menos fundo da peça | `data/beys/poison-serpent-sw145sd.ts` | não |
 | `poison-serpent-sw145sd.faceSobARoda` | -0.004916 | m | -4.916 mm | — | medicao: montagem do modelo do Codex (acervo/modelagem/poison-serpent-sw145sd/medidas-fisica.json), fundo da roda menos fundo da peça | `data/beys/poison-serpent-sw145sd.ts` | não |
-| `poison-serpent-sw145sd.trackSobARoda` | 0.004561 | m | 4.561 mm | — | medicao: montagem do modelo do Codex (acervo/modelagem/poison-serpent-sw145sd/medidas-fisica.json), fundo da roda menos fundo da peça | `data/beys/poison-serpent-sw145sd.ts` | não |
 | `proto-nemesis-ad145d.alturaDaRoda` | 0.017198 | m | 17.198 mm [17.078–17.318] | [0.017078, 0.017318] | stl: montagem do STL do dono (acervo/modelagem/proto-nemesis-ad145d/ficha.json, hR_mm) | `data/beys/proto-nemesis-ad145d.ts` | sim |
 | `proto-nemesis-ad145d.clearWheelSobARoda` | 0.004132 | m | 4.132 mm | — | stl: montagem do STL do dono (acervo/modelagem/proto-nemesis-ad145d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/proto-nemesis-ad145d.ts` | não |
 | `proto-nemesis-ad145d.faceSobARoda` | 0.003501 | m | 3.501 mm | — | stl: montagem do STL do dono (acervo/modelagem/proto-nemesis-ad145d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/proto-nemesis-ad145d.ts` | não |
@@ -436,8 +435,6 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tracks.m145.massa` | 0.0042 | kg | 4.2 g | — | fandom: Spin Track - Move 145: https://beyblade.fandom.com/wiki/Spin_Track_-_Move_145 | `data/parts/tracks/m145.ts` | não |
 | `tracks.r145.altura` | 0.0145 | m | 14.5 mm | — | dump-3ds: TR_R145 | `data/parts/tracks/r145.ts` | não |
 | `tracks.r145.massa` | 0.0047 | kg | 4.7 g | — | fandom: Spin Track - Rubber 145: https://beyblade.fandom.com/wiki/Spin_Track_-_Rubber_145 | `data/parts/tracks/r145.ts` | não |
-| `tracks.sw145-serpent.altura` | 0.0145 | m | 14.5 mm | — | dump-3ds: TR_SW145 | `data/parts/tracks/sw145-serpent.ts` | não |
-| `tracks.sw145-serpent.massa` | 0.0042 | kg | 4.2 g | — | fandom: Spin Track - Switch 145: https://beyblade.fandom.com/wiki/Spin_Track_-_Switch_145 | `data/parts/tracks/sw145-serpent.ts` | não |
 | `tracks.sw145.altura` | 0.0145 | m | 14.5 mm | — | dump-3ds: TR_SW145 | `data/parts/tracks/sw145.ts` | não |
 | `tracks.sw145.massa` | 0.0042 | kg | 4.2 g | — | fandom: Spin Track - Switch 145: https://beyblade.fandom.com/wiki/Spin_Track_-_Switch_145 | `data/parts/tracks/sw145.ts` | não |
 | `tracks.t125.altura` | 0.0125 | m | 12.5 mm | — | dump-3ds: TR_T125 | `data/parts/tracks/t125.ts` | não |
@@ -1166,4 +1163,4 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 - **Sem fonte** (3): `regras.pontosParaVencer`, `regras.pontosRingOut`, `regras.pontosSleepOut`.
 - **Escolha de jogo sem faixa** (11): `estadios.lab-padrao.parede.aberturas.numero`, `estadios.lab-padrao.parede.blocos.numero`, `vfx.deslizamentoMinimoMs`, `vfx.forcaEstadio.forte`, `vfx.forcaEstadio.fortissimo`, `vfx.forcaEstadio.leve`, `vfx.forcaEstadio.medio`, `vfx.impulsoBeyBey.forte`, `vfx.impulsoBeyBey.fortissimo`, `vfx.impulsoBeyBey.leve`, `vfx.impulsoBeyBey.medio`.
 - Medidas únicas (fonte real, sem faixa) não são lacuna: o valor é o medido.
-- Geradas pelo pipeline, fora desta lista: 204 geometrias, 127 contornos, 5 mapa(s) de altura.
+- Geradas pelo pipeline, fora desta lista: 203 geometrias, 126 contornos, 5 mapa(s) de altura.

@@ -1,8 +1,9 @@
 // claude---(leva-rex-serpent)
 // Peças da leva Rex/Herculeo/Serpent: as do dump (Nightmare Rex SW145SD, Cyclone Herculeo) e as do Poison Serpent. Dump: mm, a
-// origem é o eixo de giro (como as outras `parte` de fontes.ts). Serpent: face, anel e track vêm do modelo do Codex, exportados
+// origem é o eixo de giro (como as outras `parte` de fontes.ts). Serpent: face e anel vêm do modelo do Codex, exportados
 // pelo acervo/modelagem/poison-serpent-sw145sd/exportar_fisica.py (STL fechado, mm, Y para cima, fundo em y = 0, eixo em x = z = 0);
-// a roda (MW_Poison) é a do dump, de que o modelo do Codex partiu. A ponta SD é a que o jogo já tem (bo-sd).
+// a roda (MW_Poison) é a do dump, de que o modelo do Codex partiu; o track é o TR_SW145 do dump (o mesmo do Rex: decisão do principal,
+// a base do Codex só tem 8 mm de malha e fica só no glb). A ponta SD é a que o jogo já tem (bo-sd).
 import type { Fonte } from './fontes.ts';
 
 const dump = (id: string, pasta: string): Fonte => ({ id, origem: `dump-3ds/obj/parts/${pasta}/${pasta}.obj` });
@@ -21,5 +22,4 @@ export const FONTES_LEVA_REX_SERPENT: readonly Fonte[] = [
   { ...dump('mw-poison', 'MW_Poison'), baseNoZero: true },
   stl('fo-serpent', 'fo-serpent--plastico'),
   stl('cw-serpent', 'cw-serpent--pc'),
-  stl('tr-sw145-serpent', 'tr-sw145-serpent--plastico'),
 ];
