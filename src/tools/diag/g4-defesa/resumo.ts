@@ -62,6 +62,10 @@ function bloco(ds: readonly DueloG4[], id: string, base: readonly DueloG4[]): st
   out.push(`- duelos em que a barra de giro cai a 50% (mediana do instante): ${t50('S')} · ${t50('D')}`);
   const barraFim = (t: 'S' | 'D'): number => media(ds.map((d) => (d.barra[d.barra.length - 1] ?? [NaN, NaN])[t === 'S' ? ladoS(d) : 1 - ladoS(d)] as number));
   out.push(`- barra de giro na última amostra (média; quem perdeu está perto de 0): stamina ${barraFim('S').toFixed(2)} · defesa ${barraFim('D').toFixed(2)}`);
+  const dif = ds.map((d) => { const b = d.barra[d.barra.length - 1] ?? [NaN, NaN]; return (b[ladoS(d)] as number) - (b[1 - ladoS(d)] as number); }).filter((x) => !Number.isNaN(x));
+  const m = media(dif), dp = Math.sqrt(dif.reduce((a, x) => a + (x - m) ** 2, 0) / Math.max(1, dif.length - 1)), tc = dif.length <= 10 ? 2.262 : dif.length <= 30 ? 2.045 : 1.96;
+  const aFrente = dif.filter((x) => x >= 0.03).length, atras = dif.filter((x) => x <= -0.03).length;
+  out.push(`- barra da stamina menos a da defesa na última amostra: ${m >= 0 ? '+' : ''}${m.toFixed(3)} ± ${((tc * dp) / Math.sqrt(dif.length)).toFixed(3)} (IC95, t); stamina à frente por ≥ 3 pontos em ${aFrente}, atrás em ${atras}, de ${dif.length} (a regra do relógio, F2)`);
   out.push(`- perda de giro, % do giro do começo por s de duelo (${GRUPOS.map(([n]) => n).join(' | ')} | total):`);
   out.push(`  - stamina: ${orcamento(ds, 'S')}`, `  - defesa:  ${orcamento(ds, 'D')}`);
   const teto = ds.filter((d) => d.fim === 'teto');
