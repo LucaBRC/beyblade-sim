@@ -28,11 +28,6 @@ export default tip({
   // (disco plano): a RB tem o atrito da borracha (como a RS, que é `afiada`) e a rigidez e a restituição do plástico; ponta de bola de borracha
   // não existe no sim
   atrito: faixa(0.6, 1.0, fonte('estimativa', 'borracha × plástico', 'a mesma faixa da RF e da RS (borracha)')),
-  // aproximação (decisão do dono, 06-10-2026): o raioGiro da RB é o raio da calota de borracha medido no contorno de revolução da malha
-  // (bo-rb: pipeline/revolucao/gerar_metal_pecas.py, `raio_bola` 3,458 mm no materiais.json do acervo; base da calota 6,87/2 = 3,435 mm), faixa
-  // 3,40 a 3,50 mm. A bola da B e da SD usa 0,02 a 1,0 mm (o ponto de contato gasta pouco giro); aqui o atrito de borracha age na calota inteira
-  raioGiro: faixaMm(
-    3.40, 3.50,
-    fonte('estimativa', 'raio da calota de borracha no contorno de revolução da malha (raio_bola 3,458 mm)', 'decisão do dono em 06-10-2026')
-  ),
+  // o raioGiro é o raio da mancha de contato (Contensou), não o da calota (que fica em `raio`): o padrão da bola (b.ts)
+  raioGiro: faixaMm(0.02, 1.0, fonte('design', 'arcade: a ponta gasta menos giro', 'estimativa real: 0.2–1.0 mm (bola de borracha: amassa mais que a B)')),
 });

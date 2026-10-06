@@ -487,7 +487,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.rb.atrito` | 0.8 | – | — | [0.6, 1] | estimativa: borracha × plástico | `data/parts/tips/rb.ts` | sim, sem uso (chave morta) |
 | `tips.rb.massa` | 0.0008 | kg | 0.8 g | — | fandom: Performance Tip - Rubber Ball: https://beyblade.fandom.com/wiki/Performance_Tip_-_Rubber_Ball | `data/parts/tips/rb.ts` | não |
 | `tips.rb.raio` | 0.0034 | m | 3.4 mm [3.2–3.6] | [0.0032, 0.0036] | estimativa: a bola da MB (Beywiki, Poison_Giraffe_S130MB: 3,457 mm) | `data/parts/tips/rb.ts` | sim, sem uso (chave morta) |
-| `tips.rb.raioGiro` | 0.00345 | m | 3.45 mm [3.4–3.5] | [0.0034, 0.0035] | estimativa: raio da calota de borracha no contorno de revolução da malha (raio_bola 3,458 mm) | `data/parts/tips/rb.ts` | sim, sem uso (chave morta) |
+| `tips.rb.raioGiro` | 0.00051 | m | 0.51 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/rb.ts` | sim, sem uso (chave morta) |
 | `tips.rdf.atrito` | 0.8 | – | — | [0.6, 1] | estimativa: borracha × plástico | `data/parts/tips/rdf.ts` | sim |
 | `tips.rdf.massa` | 0.0011 | kg | 1.1 g | — | fandom: https://beyblade.fandom.com/wiki/Death_Quetzalcoatl_125RDF | `data/parts/tips/rdf.ts` | não |
 | `tips.rdf.raio` | 0.001445 | m | 1.445 mm [1.2–1.69] | [0.0012, 0.00169] | stl: STL do dono (acervo/modelagem/fisica/death-quetzalcoatl-125rdf/bo-rdf--plastico-e-borracha.stl) | `data/parts/tips/rdf.ts` | sim |
@@ -1213,7 +1213,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (397).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (398).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -1262,6 +1262,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `tips.pf.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/pf.ts` | sim, sem uso (chave morta) |
 | `tips.q.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/q.ts` | sim, com tuning |
 | `tips.r2f.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/r2f.ts` | sim, com tuning |
+| `tips.rb.raioGiro` | 0.00051 | m | 0.51 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/rb.ts` | sim, sem uso (chave morta) |
 | `tips.rdf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/rdf.ts` | sim, com tuning |
 | `tips.rf-v2.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/rf-v2.ts` | sim, com tuning |
 | `tips.rf.raioGiro` | 0.0001 | m | 0.1 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/rf.ts` | sim, com tuning |
