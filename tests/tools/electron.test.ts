@@ -1,6 +1,6 @@
 // claude---(electron)
 import { createRequire } from 'node:module';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'; // claude---(j-nova-exe) readFileSync
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { describe, it, expect } from 'vitest';
@@ -29,6 +29,20 @@ describe('app desktop: origem e arquivos locais', () => {
     expect(requisicaoPermitida('app://beyblade/assets/main.js')).toBe(true);
     expect(requisicaoPermitida('blob:app://beyblade/123')).toBe(true);
     expect(requisicaoPermitida('blob:https://example.org/123')).toBe(false);
+  });
+});
+
+// claude---(j-nova-exe) toda tela do build (rollupOptions.input do vite.config.ts) precisa poder abrir no exe: a J nova ficou fora da
+// lista de páginas e o window.open/a navegação eram recusados sem erro (06-10-2026)
+describe('app desktop: toda tela do build abre no exe', () => {
+  it('cada input html do vite.config.ts é página permitida', () => {
+    const texto = readFileSync(resolve(import.meta.dirname, '../../vite.config.ts'), 'utf8');
+    const telas = [...texto.matchAll(/'([^']+index\.html)'/g)].map((m) => m[1]!);
+    expect(telas.length).toBeGreaterThan(5);
+    for (const t of telas) {
+      const caminho = t === 'index.html' ? '/' : `/${t.slice(0, -'index.html'.length)}`;
+      expect(paginaPermitida(`app://beyblade${caminho}`), caminho).toBe(true);
+    }
   });
 });
 

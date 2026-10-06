@@ -4,7 +4,8 @@ const { resolve, relative, sep, join } = require('node:path');
 
 const ORIGEM = 'app://beyblade';
 const PAGINAS = ['/', '/index.html', '/src/tools/visao/', '/src/tools/visao/lab/',
-  '/src/tools/visao/modelos/', '/src/tools/painel-arcade/', '/src/tools/determinismo/'];
+  '/src/tools/visao/modelos/', '/src/tools/painel-arcade/', '/src/tools/determinismo/',
+  '/src/tools/painel-arcade/nova/']; // claude---(j-nova-exe) a J nova: sem ela o exe recusava a janela em silêncio (a J e a ⚙ paravam de abrir)
 
 function urlLocal(texto) {
   try {
