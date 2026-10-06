@@ -27,10 +27,15 @@ export function razaoDano(r: RegrasArcade, atk: number, def: number): number {
 }
 
 /** Multiplicador do recuo (Δv horizontal do choque) do bey que apanha: 1 no modelo 0. */
-export function coiceStatus(r: RegrasArcade, atk: number, def: number): number {
+export function coiceStatus(r: RegrasArcade, atk: number, def: number, dispara = true): number {
   // claude---(coice-v3) com o v3 o recuo é físico (1); com `coiceAtributos` k > 0: 1 + k·(ρ − 1), ρ = 2·ATK/(ATK+DEF), preso em [0,5; 1,8]
   // claude---(atributos-v3) seção 4
-  if (r.atributosV3) { const k = r.coiceAtributos ?? 0; return k > 0 ? entre(1 + k * (razaoDano(r, atk, def) - 1), 0.5, 1.8) : 1; }
+  if (r.atributosV3) {
+    const k = r.coiceAtributos ?? 0, g = r.coiceBase ?? 1;
+    // claude---(coice-base) g > 1 no passo do disparo (arcade-coice.ts): f = clamp(g + k·(ρ − 1), max(0,5; g − 1), g + 1); fora dele, a fórmula do k de hoje
+    if (g > 1 && dispara) return entre(g + k * (razaoDano(r, atk, def) - 1), g - 1 > 0.5 ? g - 1 : 0.5, g + 1);
+    return k > 0 ? entre(1 + k * (razaoDano(r, atk, def) - 1), 0.5, 1.8) : 1;
+  }
   const m = modeloStatus(r);
   if (m === 0) return 1;
   const rho = razaoDano(r, atk, def);

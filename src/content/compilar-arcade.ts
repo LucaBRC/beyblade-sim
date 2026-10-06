@@ -82,6 +82,18 @@ function coiceAtributos(dados: Dados): number {
 }
 
 /**
+ * claude---(coice-base) `arcade.atributos.coiceBase` (g em [1, 5]), `.coiceRearme` (passos, [1, 60]) e `.coiceVmin` (m/s, [0, 3]): o ganho base do
+ * coice, uma vez por impacto (arcade-coice.ts). Resolvidas mesmo desligadas (o catálogo); g ≤ 1 = ausentes nas regras
+ */
+function coiceDaBase(dados: Dados): { coiceBase?: number; coiceRearme?: number; coiceVmin?: number } {
+  const a = dados.arcade?.atributos, t = dados.tuning;
+  if (!a?.coiceBase || !a.coiceRearme || !a.coiceVmin) return {};
+  const g = resolver(a.coiceBase, 'arcade.atributos.coiceBase', t), rearme = resolver(a.coiceRearme, 'arcade.atributos.coiceRearme', t);
+  const vmin = resolver(a.coiceVmin, 'arcade.atributos.coiceVmin', t);
+  return g > 1 ? { coiceBase: g, coiceRearme: Math.max(1, Math.round(rearme)), coiceVmin: vmin } : {};
+}
+
+/**
  * claude---(balanceamento-v3) toggle `arcade.equilibrio.*`: recuo e inclinação (β em [0, 4]), elástico (κ em [0, 50]) e o teto dele ([0, 1]). Recuo, inclinação
  * e elástico em 0 = ausente no objeto das regras
  */
@@ -134,6 +146,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       imaCentro: ima(dados), // claude---(ima-centro)
       ...(a.atributos && resolver(a.atributos.modelo, 'arcade.atributos.modelo', dados.tuning) >= 0.5 ? { atributosV3: true } : {}), // claude---(atributos-v3)
       ...(coiceAtributos(dados) > 0 ? { coiceAtributos: coiceAtributos(dados) } : {}), // claude---(coice-v3) só ligado
+      ...coiceDaBase(dados), // claude---(coice-base) só ligado (g > 1)
       ...(modeloDosStatus(dados) > 0 ? { statusModelo: modeloDosStatus(dados) } : {}), // claude---(arcade-status) só ligado: desligado, o objeto é o de antes
       ...(handicapDeMassa(dados) > 0 ? { handicapMassa: handicapDeMassa(dados) } : {}), // claude---(balanceamento-diag) só ligado
       ...(equilibrioDeMassa(dados) ? { equilibrio: equilibrioDeMassa(dados)! } : {}), // claude---(balanceamento-v3) só ligado
