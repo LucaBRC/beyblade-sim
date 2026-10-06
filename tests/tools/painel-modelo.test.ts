@@ -21,7 +21,8 @@ describe('montagem das pastas a partir do catálogo', () => {
 
   it('conta: ajustáveis = parâmetros com faixa, só leitura = os outros; regras e VFX só leitura, materiais, física e arcade ajustáveis', () => {
     expect(dados.erros).toEqual([]);
-    const comFolga = (p: Parametro): boolean => p.faixa !== null && p.faixa.max > p.faixa.min; // faixa min = max (ângulo fixo do lab) não tem o que arrastar
+    // faixa min = max (ângulo fixo do lab) não tem o que arrastar; claude---(configs-livres) salvo no arcade: ali o valor único abre em volta (faixa-ui.ts)
+    const comFolga = (p: Parametro): boolean => p.faixa !== null && (p.faixa.max > p.faixa.min || p.bloco === 'arcade');
     const comFaixa = catalogo.filter(comFolga).length;
     expect(contarControles(pastas)).toEqual({ total: catalogo.length, ajustaveis: comFaixa, somenteLeitura: catalogo.length - comFaixa });
     expect(comFaixa).toBeGreaterThan(0);
@@ -29,9 +30,9 @@ describe('montagem das pastas a partir do catálogo', () => {
     expect(leitura('regras').every(Boolean)).toBe(true);
     expect(leitura('vfx').every(Boolean)).toBe(true);
     for (const b of ['materiais', 'fisica']) expect(leitura(b).some(Boolean)).toBe(false);
-    // claude---(atributos-tipo) no arcade, só leitura = os valores congelados do grupo `atributos` (bases do tipo, amplitude, faixa e âncoras: faixa min = max)
+    // claude---(configs-livres) no arcade nada com faixa é só leitura: os valores congelados do grupo `atributos` (min = max) abrem em volta do valor
     const arcade = pastas.find((p) => p.bloco === 'arcade')!.grupos.flatMap((g) => g.controles);
-    for (const c of arcade) if (c.somenteLeitura) expect(c.chave, c.chave).toMatch(/^arcade\.atributos\.(base|mediana|escala|amplitude|presa)/);
+    expect(arcade.filter((c) => c.somenteLeitura && catalogo.find((p) => p.chave === c.chave)!.faixa !== null)).toEqual([]);
     expect(arcade.some((c) => !c.somenteLeitura)).toBe(true);
     expect(leitura('beys').some(Boolean) && leitura('beys').some((x) => !x)).toBe(true); // massas medidas (leitura) e pontas (faixa)
   });
@@ -39,8 +40,8 @@ describe('montagem das pastas a partir do catálogo', () => {
   it('só leitura = sem faixa (medida única, número cru); com faixa = slider com min < max', () => {
     for (const p of catalogo) {
       const c = por(p.chave);
-      expect(c.somenteLeitura).toBe(p.faixa === null || p.faixa.max <= p.faixa.min);
-      if (c.faixa) expect(c.faixa.min).toBeLessThan(c.faixa.max);
+      expect(c.somenteLeitura).toBe(p.faixa === null || (p.faixa.max <= p.faixa.min && p.bloco !== 'arcade')); // claude---(configs-livres)
+      if (c.faixa) expect(c.faixa.uiMin).toBeLessThan(c.faixa.uiMax);
     }
     expect(por('regras.pontosParaVencer').somenteLeitura).toBe(true);
     expect(por('estadios.bb10.escala').somenteLeitura).toBe(true);
@@ -81,7 +82,7 @@ describe('montagem das pastas a partir do catálogo', () => {
     expect(passoDe(6)).toBe(0.001);
     expect(passoDe(1500)).toBe(1);
     expect(passoDe(0)).toBe(0.001);
-    for (const c of controles) if (c.faixa) expect((c.faixa.max - c.faixa.min) / c.faixa.passo).toBeGreaterThanOrEqual(100);
+    for (const c of controles) if (c.faixa) expect((c.faixa.uiMax - c.faixa.uiMin) / c.faixa.passo).toBeGreaterThanOrEqual(100); // claude---(configs-livres)
   });
 
   it('agrupa pela chave sem o último trecho e mantém a ordem dos blocos do catálogo', () => {

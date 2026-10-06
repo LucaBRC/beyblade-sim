@@ -142,6 +142,8 @@ PALETA.update(_PALETA_LEVA_DUMP_COMBOS)
 
 from paleta_combos_extras import PALETA as _PALETA_COMBOS_EXTRAS, RODAS_PRATA  # noqa: E402  claude---(combos-extras) Cyber Pegasus 105F (roda Cyber sem textura) claude---(cores-3) RODAS_PRATA
 PALETA.update(_PALETA_COMBOS_EXTRAS)
+from paleta_metal_b import PALETA as _PALETA_METAL_B  # noqa: E402  claude---(metal-b)
+PALETA.update(_PALETA_METAL_B)  # claude---(metal-b)
 
 from paleta_metal_c import PALETA as _PALETA_METAL_C  # noqa: E402  claude---(metal-c) 22 beys oficiais com peças que o jogo já tinha
 PALETA.update(_PALETA_METAL_C)

@@ -21,6 +21,7 @@ import { fatorImpacto } from './arcade-triangulo.ts'; // claude---(triangulo-tip
 // claude---(triangulo-tipos-2)
 import { esfriar, fatorPressao, lentidao, novoEstadoPressao, numerosPressao, registrarChoque, type EstadoPressao } from './arcade-pressao.ts';
 import { coiceStatus, marchar, modeloStatus, razaoDano } from './arcade-status.ts'; // claude---(arcade-status)
+import { disparosCoice, dispara, numerosCoice } from './arcade-coice.ts'; // claude---(coice-base)
 // claude---(controles-manuais)
 import { aplicarCoice, fatoresDe, novoEstadoGolpes, numerosGolpes, parcelaAgressor, type EstadoGolpes } from './arcade-golpes.ts';
 /** o gancho do giro (ponta e batida por corpo) mora em arcade-contatos.ts; daqui o mundo importa as regras do passo num lugar só */
@@ -62,7 +63,8 @@ export const numerosEstadoArcade = (r: RegrasArcade, e: EstadoArcade): number[] 
   const dano = r.danoEscala === null ? [] : [e.primeiroChoque, ...e.lancamento, ...e.sequencia, ...numerosGolpes(e.golpes)];
   // claude---(teto-primeiro-choque) marcado com −7 (a ordem é a de entrada, determinística)
   const comChoque = r.soPrimeiroChoque && e.choqueFeito.length ? [...dano, -7, ...e.choqueFeito] : dano;
-  return [...comChoque, ...numerosPressao(r, e.pressao)]; // claude---(triangulo-tipos-2) vazio sem pressão
+  // claude---(triangulo-tipos-2) vazio sem pressão; claude---(coice-base) o estado dos pares (−22), fora do dano: vazio com todos armados
+  return [...comChoque, ...numerosPressao(r, e.pressao), ...numerosCoice(e.golpes.coiceTrava)];
 };
 
 /** claude---(teto-primeiro-choque) O 1º choque de um par acaba quando ele sai de `emContato` (o mesmo sinal do fato `choque`):
@@ -100,8 +102,9 @@ export function aplicarDano(
   corpos: readonly Corpo[], r: RegrasArcade, e: EstadoArcade, pares: readonly ParComImpulso[], impulsos: readonly number[], tick: number, dt: number,
 ): void {
   equilibrar(corpos, r, e.instantaneo, pares, impulsos); elastico(corpos, r, dt); // claude---(balanceamento-v3) sem a regra, nada
+  const disp = disparosCoice(r, e.golpes, corpos, pares, impulsos); // claude---(coice-base) null com o ganho base desligado
   // claude---(arcade-status) o recuo dos status vale sem o dano extra
-  if (r.danoEscala === null) { if (modeloStatus(r) > 0) recuarSemDano(corpos, r, e.golpes, pares, impulsos); return; }
+  if (r.danoEscala === null) { if (modeloStatus(r) > 0) recuarSemDano(corpos, r, e.golpes, pares, impulsos, disp); return; }
   corpos.forEach((c, i) => { if (c.ativo && e.lancamento[i] === 0) e.lancamento[i] = Math.abs(giro(c)); });
   const tocou = new Array<boolean>(corpos.length).fill(false);
   esfriar(r, e.pressao, dt); // claude---(triangulo-tipos-2)
@@ -116,9 +119,10 @@ export function aplicarDano(
     // claude---(arcade-status)
     const st = modeloStatus(r) > 0, atkI = (r.corpos?.[p.i]?.atk ?? 1) * gi.ataque, atkJ = (r.corpos?.[p.j]?.atk ?? 1) * gj.ataque,
     defI = (r.corpos?.[p.i]?.def ?? 1) * gi.defesa, defJ = (r.corpos?.[p.j]?.def ?? 1) * gj.defesa;
-    // claude---(arcade-status) o recuo do status por cima do coice do golpe
+    // claude---(arcade-status) o recuo do status por cima do coice do golpe; claude---(coice-base) `ld`: o par dispara o ganho base neste passo
+    const ld = dispara(disp, corpos.length, p.i, p.j);
     for (
-      const [i, f, rec] of [[p.i, gi, st ? coiceStatus(r, atkJ, defI) : 1], [p.j, gj, st ? coiceStatus(r, atkI, defJ) : 1]] as const
+      const [i, f, rec] of [[p.i, gi, st ? coiceStatus(r, atkJ, defI, ld) : 1], [p.j, gj, st ? coiceStatus(r, atkI, defJ, ld) : 1]] as const
     ) if (!coiceFeito.has(i)) { coiceFeito.add(i); aplicarCoice(g, corpos[i] as Corpo, i, st ? f.coice * rec : f.coice); }
     const rampa = fatorRampa(r.danoRampa, (tick - e.primeiroChoque) * dt);
     if (rampa === 0) continue;
@@ -162,15 +166,17 @@ export function aplicarDano(
 
 /** claude---(arcade-status) O recuo dos status sem o dano extra (danoEscala null): ATK e DEF do corpo, sem golpe (sem dano, o validarGolpe
  * recusa golpe). Como em aplicarDano, o 1º par de cada corpo no passo decide o fator. */
-function recuarSemDano(corpos: readonly Corpo[], r: RegrasArcade, g: EstadoGolpes, pares: readonly ParComImpulso[], impulsos: readonly number[]): void {
+function recuarSemDano(
+  corpos: readonly Corpo[], r: RegrasArcade, g: EstadoGolpes, pares: readonly ParComImpulso[], impulsos: readonly number[], disp: ReadonlySet<number> | null
+): void {
   const feito = new Set<number>();
   for (const p of pares) {
     let jn = 0;
     for (let k = p.inicio; k < p.fim; k++) jn += impulsos[k] as number;
     if (jn <= 0) continue;
-    const a = r.corpos?.[p.i], b = r.corpos?.[p.j];
+    const a = r.corpos?.[p.i], b = r.corpos?.[p.j], ld = dispara(disp, corpos.length, p.i, p.j); // claude---(coice-base)
     for (
-      const [i, rec] of [[p.i, coiceStatus(r, b?.atk ?? 1, a?.def ?? 1)], [p.j, coiceStatus(r, a?.atk ?? 1, b?.def ?? 1)]] as const
+      const [i, rec] of [[p.i, coiceStatus(r, b?.atk ?? 1, a?.def ?? 1, ld)], [p.j, coiceStatus(r, a?.atk ?? 1, b?.def ?? 1, ld)]] as const
     ) if (!feito.has(i)) { feito.add(i); aplicarCoice(g, corpos[i] as Corpo, i, rec); }
   }
 }

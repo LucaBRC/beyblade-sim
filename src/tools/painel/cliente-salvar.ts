@@ -2,6 +2,8 @@
 // O lado navegador do Salvar do painel F1: o envio chave a chave (dev: Vite grava em data/tuning/; app: electron grava no
 // JSON fora do pacote) e, só no app, ler os ajustes salvos ao abrir e voltar ao padrão do jogo.
 import type { Dados } from '../../content/carregar.ts';
+import { permitirForaDaFaixa } from '../../content/carregar.ts'; // claude---(configs-livres)
+import { criarContexto } from '../visao/batalha.ts'; // claude---(configs-livres)
 import { mesclarSalvos } from './ajustes-salvos.ts';
 
 export const noApp = (): boolean => location.protocol === 'app:';
@@ -27,11 +29,15 @@ export async function enviarSalvar(pedidos: readonly (readonly [string, number])
 
 /** No app, os ajustes salvos valem por cima do tuning empacotado, antes da 1ª rodada. Dev (Vite), replay ou falha: `Dados` igual. */
 export async function dadosComSalvos(dados: Dados, busca: string): Promise<Dados> {
+  permitirForaDaFaixa(true); // claude---(configs-livres) a batalha usa valor fora da faixa medida (F1 e J avisam); testes e calibrar seguem estritos
   if (!noApp() || new URLSearchParams(busca).has('replay')) return dados; // o replay confere o hash com os dados de data/
   try {
     const resp = await fetch('/__painel/salvos');
-    const { dados: novo, aplicadas, avisos } = mesclarSalvos(dados, resp.ok ? await resp.json() : null);
+    const { dados: novo, aplicadas, avisos, fora } = mesclarSalvos(dados, resp.ok ? await resp.json() : null);
     for (const a of avisos) console.warn(a);
+    if (fora) { // claude---(configs-livres) valor salvo fora da faixa medida: se não compila, o app abre com os dados de fábrica (e não trava na abertura)
+      try { criarContexto(novo); } catch (e) { console.warn(`ajustes salvos fora da faixa não compilam (${String(e)}): ignorados`); return dados; }
+    }
     if (aplicadas.length > 0) console.info(`ajustes salvos aplicados: ${aplicadas.length}`);
     return novo;
   } catch { return dados; }

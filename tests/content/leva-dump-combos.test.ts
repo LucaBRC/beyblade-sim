@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { SEM_BEY_LEVA_DUMP_COMBOS } from './pecas-sem-bey.ts';
+import { IDS_METAL_A } from '../ids-metal-a.ts'; // claude---(metal-a)
 
 const dados = await carregarDadosNode();
 
@@ -49,7 +50,8 @@ describe('leva dump-combos: peças sem bey', () => {
       expect([...SEM_BEY_LEVA_DUMP_COMBOS[encaixe]].sort()).toEqual(Object.keys(massas[encaixe]!).sort());
       for (const [id, g] of Object.entries(massas[encaixe]!)) {
         expect(mapas[encaixe].get(id)!.massa.si * 1000, id).toBeCloseTo(g, 6);
-        expect([...dados.beys.values()].filter((b) => b.pecas[encaixe] === id), id).toEqual([]);
+        // claude---(metal-a) o Earth Virgo T125ES e o Earth Cancer DF145ES (trilha metal-a) passaram a usar o virgo e o gasher: só eles
+        expect([...dados.beys.values()].filter((b) => b.pecas[encaixe] === id && !IDS_METAL_A.includes(b.id)), id).toEqual([]);
       }
     });
   }

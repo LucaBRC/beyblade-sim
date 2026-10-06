@@ -12,7 +12,8 @@ export const vaiAoF1 = (k: string): boolean => k === 'fisica.lancadorRpm' || k =
 ) || k.startsWith('arcade.ds3.') || k === 'arcade.lancador3d.ligado' || k === 'arcade.cenario.escolha';
 
 /** O que o canal usa do painel F1. */
-export type PainelDoCanal = Pick<Painel, 'mudar' | 'valorDe' | 'alterada' | 'salvar' | 'digitando'>;
+export type PainelDoCanal = Pick<Painel, 'mudar' | 'valorDe' | 'alterada' | 'salvar' | 'digitando'>
+  & Partial<Pick<Painel, 'pendentes' | 'voltarChaves' | 'ligarPerfil'>>; // claude---(configs-livres) o perfil (perfil-canal.ts); o teste pode não ter
 
 export interface LigacaoBatalha {
   readonly painel: PainelDoCanal;
