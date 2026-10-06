@@ -14,8 +14,9 @@ export default bey({
     'Type=Stamina, Face Bolt Kerbecs + Energy Ring Kerbecs + Fusion Wheel Hell + Spin Track BD145 + Performance Tip EWD (página do bey na Fandom, wikitext pela API do MediaWiki via curl em 06-10-2026)'
   ),
   pecas: { face: 'kerbecs', clearWheel: 'kerbecs', metalWheel: 'hades', track: 'bd145', tip: 'ewd' },
-  // aproximação: sem STL do bey montado; hR pela conta crua ponta × track (17,92 mm) mais a diferença média do estimador nos beys com STL que dividem
-  // peça com este (roda, track ou ponta; dif = hR do STL − estimado: evil-befall-uw145ewd:0,31): +0,31 mm, hR 18,22 mm
-  alturaDaRoda: faixaMm(17.927, 18.517, fonte('estimativa', 'encaixe ponta × track dos beys com STL',
-    'folga crua ponta × track corrigida pela diferença média do estimador nos beys com STL que dividem peça com este (±0,3 mm)')),
+  // aproximação: sem STL do bey montado; hR pela mesma semente do BD145 que o Hades Kerbecs BD145DS usa (mesma roda e mesmo track): régua crua ponta ×
+  // track de 17,92 mm menos 1,48 mm do excesso da malha TR_BD145 (15,98 contra 14,50 publicados, artefato da pose do dump; ver
+  // hades-kerbecs-bd145ds.ts) = 16,44 mm. O estimador genérico dava 18,22 (ignora o BD145 e deixaria o bey 1,8 mm mais alto que o Hades Kerbecs)
+  alturaDaRoda: faixaMm(16.145, 16.735, fonte('estimativa', 'encaixe ponta × track, com o BD145 na altura publicada',
+    'régua 17,92 menos 1,48 mm (malha TR_BD145 15,98 − Full Height 14,50 da Beywiki, como no Hades Kerbecs BD145DS), ± 0,3 mm')),
 });
