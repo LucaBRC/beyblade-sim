@@ -9,6 +9,7 @@ import { compilarEstadio } from '../../src/content/compilar-estadio.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { BEYS_DUMP_SOLTAS, CONTORNOS_DUMP_SOLTAS } from '../pipeline/massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 import { CONTORNOS_THINGIVERSE } from '../pipeline/massas-thingiverse.ts'; // claude---(leva-thingiverse)
+import { CONTORNOS_METAL_PECAS } from '../pipeline/massas-metal-pecas.ts'; // claude---(metal-pecas)
 import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 import { IDS_COMBOS_EXTRAS } from '../ids-combos-extras.ts'; // claude---(combos-extras)
 import { IDS_METAL_C } from '../ids-metal-c.ts'; // claude---(metal-c)
@@ -84,6 +85,7 @@ describe('dados reais do slice', () => {
       'tr-w145', 'tr-wa130', 'tr-wd145',
       ...CONTORNOS_THINGIVERSE, // claude---(leva-thingiverse) 4 rodas, 2 clear wheels e 2 tracks (a lista inteira é ordenada abaixo)
       ...CONTORNOS_LEVA_EVOLUTION_DS, // claude---(leva-evolution-ds) +21 contornos
+      ...CONTORNOS_METAL_PECAS, // claude---(metal-pecas) +3 tracks (DF105, CH120, GB145)
       'cw-aquario-v2', 'mw-storm-aquario-v2', 'tr-100-aquario-v2', // claude---(leva-v2-a)
     // claude---(juntar-6) uniao: dump-combos e rex-serpent (137) + CONTORNOS_DUMP_SOLTAS (10) + CONTORNOS_THINGIVERSE (8) + CONTORNOS_LEVA_EVOLUTION_DS (21) +
     // 3 do Storm Aquario v2 (leva-v2-a) = 179 com os 5 fundos 4D

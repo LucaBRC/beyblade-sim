@@ -9,6 +9,7 @@ import { CAMINHO_CATALOGO, gerarCatalogo } from '../../src/tools/catalogo/gerar-
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { SEM_BEY } from './pecas-sem-bey.ts'; // claude---(juntar-6)
 import { CHAVES_SEM_BEY_THINGIVERSE } from '../pipeline/massas-thingiverse.ts'; // claude---(leva-thingiverse)
+import { CHAVES_SEM_BEY_METAL_PECAS } from '../pipeline/massas-metal-pecas.ts'; // claude---(metal-pecas)
 
 /** Folhas numéricas de data/ (sem os *.gerado.ts): Medida {si}, Faixa {min,max} e número cru; `fonte` não conta. */
 function folhas(x: unknown): number {
@@ -62,12 +63,16 @@ describe('catálogo de parâmetros', () => {
     expect(por.get('regras.pontosParaVencer')).toMatchObject({ valor: 3, fonte: null });
     // claude---(leva-dump-combos) claude---(leva-thingiverse) claude---(juntar-6) a ponta de uma peça sem bey (SEM_BEY, CHAVES_SEM_BEY_THINGIVERSE, PF e Yen da
     // leva-evolution-ds) não é resolvida por nenhuma compilação: só as faixas dela ficam sem uso
-    const semBey = [...SEM_BEY.tip.map((id) => `tips.${id}.`), ...CHAVES_SEM_BEY_THINGIVERSE, 'tips.pf.', 'tips.yen-ds.']; // claude---(leva-evolution-ds)
+    // claude---(leva-evolution-ds) claude---(metal-pecas)
+    const semBey = [
+      ...SEM_BEY.tip.map((id) => `tips.${id}.`), ...CHAVES_SEM_BEY_THINGIVERSE, ...CHAVES_SEM_BEY_METAL_PECAS, 'tips.pf.', 'tips.yen-ds.'
+    ];
     expect([...por.values()].filter((p) => p.calibravel && !p.usada && !semBey.some((pre) => p.chave.startsWith(pre))).map((p) => p.chave)).toEqual([]);
     // claude---(juntar-6) a F entrou no Cyclone Herculeo 105F; claude---(metal-c) a SF entrou no Rock Aquario 125SF
     expect(
       [...new Set([...por.values()].filter((p) => p.calibravel && !p.usada).map((p) => p.chave.split('.').slice(0, 2).join('.')))].sort()
-    ).toEqual(['tips.pf', 'tips.yen-ds', ...CHAVES_SEM_BEY_THINGIVERSE.map((c) => c.slice(0, -1))].sort());
+    ).toEqual(['tips.pf', 'tips.yen-ds', ...CHAVES_SEM_BEY_THINGIVERSE.map((c) => c.slice(0, -1)),
+      ...CHAVES_SEM_BEY_METAL_PECAS.map((c) => c.slice(0, -1))].sort()); // claude---(metal-pecas) a SF saiu da lista (metal-c)
   });
 
   it('completude: cada folha numérica de data/ está no catálogo (campo novo fora dele = falha)', async () => {

@@ -8,6 +8,7 @@ import { ACERVO, FONTES, carregarTriangulos } from '../../pipeline/fontes.ts';
 import { limites } from '../../pipeline/malha.ts'; // claude---(beys-novos)
 import { CONTORNOS_DUMP_SOLTAS } from './massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 import { CONTORNOS_THINGIVERSE } from './massas-thingiverse.ts'; // claude---(leva-thingiverse)
+import { CONTORNOS_METAL_PECAS } from './massas-metal-pecas.ts'; // claude---(metal-pecas)
 
 const mm = 0.001;
 
@@ -100,10 +101,11 @@ const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id) || f.fundo4d === tr
 describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
   // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
   // claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-  it('há 179 peças com contorno: 72 rodas de metal, 67 clear wheels, 35 tracks, 5 fundos 4D', () => {
+  it('há 182 peças com contorno: 72 rodas de metal, 67 clear wheels, 38 tracks, 5 fundos 4D', () => {
     // claude---(juntar-6) +3 do Storm Aquario v2 (leva-v2-a); 137 (dump-combos + rex-serpent) + 10 da leva-dump-soltas + 8 da leva-thingiverse + 21 da
     // leva-evolution-ds // claude---(modos-assets) +6 rodas na pose do 2º modo
-    expect(RODAS).toHaveLength(137 + CONTORNOS_DUMP_SOLTAS.length + CONTORNOS_THINGIVERSE.length + 21 + 3);
+    // claude---(metal-pecas) +3 tracks
+    expect(RODAS).toHaveLength(137 + CONTORNOS_DUMP_SOLTAS.length + CONTORNOS_THINGIVERSE.length + 21 + 3 + CONTORNOS_METAL_PECAS.length);
     // claude---(leva-evolution-ds) +14 rodas // claude---(juntar-6)
     expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(
       50 + 14 + 1 + [...CONTORNOS_DUMP_SOLTAS, ...CONTORNOS_THINGIVERSE].filter((id) => id.startsWith('mw-')).length
