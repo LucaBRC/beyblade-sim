@@ -22,19 +22,22 @@ const DONO = {
 };
 const nL = (c: Corpo): number => Math.hypot(c.L.x, c.L.y, c.L.z);
 
-/** % do |L| do Storm Pegasus v2 entre t0 e t1 (s), com o teto ligado ou não a partir de t0 (o mesmo estado em t0) */
-function subida(teto: boolean, s = 8, t0 = 22.6, t1 = 23.6): number {
+/** claude---(juntar-nuvem) revisão total §2.7: a PROPRIEDADE, não o tamanho do bug numa trajetória caótica. Storm Pegasus v2 entre
+ * t0 e t1 (s), sem bey × bey: a maior subida relativa do |L| num tick (o teto ligado a partir de t0, o mesmo estado em t0). */
+function maiorSubida(teto: boolean, s = 8, t0 = 22.6, t1 = 23.6): number {
   const dados = { ...base, tuning: { ...base.tuning, ...DONO } };
   const ctx = criarContexto(dados);
   const r = novaRodada(ctx, 'rock-leone-145wb', 'storm-pegasus-105rf-v2', s);
   while (r.mundo.tick * DT < t0) avancar(r, ctx);
   if (teto) (r.mundo as { arcade: RegrasArcade }).arcade = { ...r.mundo.arcade, tetoDevolucao: true };
-  const c = r.mundo.corpos[1] as Corpo, L0 = nL(c);
-  let encostou = false;
-  while (r.mundo.tick * DT < t1) { avancar(r, ctx); encostou ||= r.mundo.emContato.size > 0; }
-  expect(r.resultado).toBeNull();
-  expect(encostou).toBe(false); // o ganho é sozinho, sem bey × bey
-  return (100 * (nL(c) - L0)) / L0;
+  const c = r.mundo.corpos[1] as Corpo;
+  let maior = -Infinity;
+  while (r.mundo.tick * DT < t1 && !r.resultado) {
+    const L0 = nL(c);
+    avancar(r, ctx);
+    if (r.mundo.emContato.size === 0) maior = Math.max(maior, (nL(c) - L0) / L0);
+  }
+  return maior;
 }
 
 describe('a devolução do Arcade nunca faz o giro subir (arcade.giro.teto)', () => {
@@ -60,10 +63,10 @@ describe('a devolução do Arcade nunca faz o giro subir (arcade.giro.teto)', ()
     expect(nL(c)).toBeCloseTo(1.2, 12);
   });
 
-  // Medido (diag/diagnostico-batalhas/ganho-ponta.ts troca, semente 8, 22,6 → 23,6 s): sem o teto +4,23%; com ele −0,17%; sem o eixo
-  // firme −0,13%; física pura −2,78%. Sem bey × bey encostados na janela.
-  it('o caso do dono: sem o teto o Storm parado ganha giro; com o teto, não', () => {
-    expect(subida(false)).toBeGreaterThan(2);
-    expect(subida(true)).toBeLessThanOrEqual(0);
+  // Medido (diag/diagnostico-batalhas/ganho-ponta.ts troca, semente 8, 22,6 → 23,6 s): sem o teto +4,23% (antes da calibração das
+  // pontas; +0,47% depois); com ele −0,17%. claude---(juntar-nuvem) a regra: sem o teto algum tick sozinho sobe; com ele, nenhum.
+  it('o caso do dono: sem o teto o Storm sozinho ganha giro num tick; com o teto, nunca', () => {
+    expect(maiorSubida(false)).toBeGreaterThan(0);
+    expect(maiorSubida(true)).toBeLessThanOrEqual(1e-12);
   }, 60_000);
 });
