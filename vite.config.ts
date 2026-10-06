@@ -13,6 +13,7 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: ['index.html', 'src/tools/visao/index.html', 'src/tools/painel-arcade/index.html',
+        'src/tools/painel-arcade/nova/index.html', // claude---(janela-j)
         'src/tools/determinismo/index.html', 'src/tools/visao/lab/index.html', 'src/tools/visao/modelos/index.html'],
     },
   },

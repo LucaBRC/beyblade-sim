@@ -20,12 +20,12 @@ import type { Slider } from '../painel-arcade/modelo.ts';
 import { CANAL_ARCADE, ROTULOS_PRESET, ehRealista, estado, lerMensagem, proximoPreset, salvou } from '../painel-arcade/protocolo.ts';
 import type { Mensagem, PresetBatalha } from '../painel-arcade/protocolo.ts';
 import type { GolpesLigados } from '../controles/controlador.ts'; // claude---(painel-b)
-import { URL_JANELA, vaiAoF1 } from './canal-arcade-tipos.ts'; // claude---(a1-colunas)
+import { vaiAoF1 } from './canal-arcade-tipos.ts'; // claude---(a1-colunas) claude---(janela-j) a URL da J vem de urlDaJanela
+import { urlDaJanela } from '../painel-arcade/nova/toggle.ts'; // claude---(janela-j)
 import type { CanalMinimo, LigacaoBatalha } from './canal-arcade-tipos.ts';
 import { GolpesDaJanela } from './golpes-janela.ts'; // claude---(a1-colunas)
 
 export type { GolpesLigados };
-export { URL_JANELA };
 export type { CanalMinimo, LigacaoBatalha, PainelDoCanal } from './canal-arcade-tipos.ts';
 export class CanalArcade {
   private readonly chaves: readonly string[];
@@ -63,7 +63,7 @@ export class CanalArcade {
     if (typeof window === 'undefined') return;
     window.addEventListener('keydown', (e) => {
       if (b.painel.digitando(e)) return;
-      if (e.code === 'KeyJ') window.open(URL_JANELA, 'painel-arcade');
+      if (e.code === 'KeyJ') window.open(urlDaJanela(), 'painel-arcade') /* claude---(janela-j) o toggle visao.janelaJ.nova escolhe a J */;
       if (e.code === 'KeyB') this.escolher(proximoPreset(this.preset)); // claude---(preset-realista) claude---(realista-custom)
     });
   }
