@@ -30,6 +30,6 @@ export interface LigacaoInterface {
   segura?(): boolean; // claude---(fim-epico) true enquanto o fim épico não passou na tela: o HUD não conta o resultado antes do replay
   lookAtual?(): string; // claude---(vfx-gemini-a)
   serieLigada?(): boolean; // claude---(batalha-serie-relogio) o toggle arcade.partida.serie (o F1 em vigor); ?serie=1 na URL também liga
-  valorDe?(chave: string): number | undefined; // claude---(selecao-c) o F1 em vigor: arcade.selecao.layoutC e arcade.selecao.paleta
+  valorDe?(chave: string): number | undefined; // claude---(selecao-c-padrao) o F1 em vigor: arcade.selecao.paleta
   oficinaLigada?(): boolean; // claude---(oficina-tela) o toggle arcade.oficina.ligado (o F1 em vigor); ?oficina=1 na URL também liga
 }

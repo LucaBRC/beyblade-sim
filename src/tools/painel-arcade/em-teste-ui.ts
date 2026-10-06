@@ -8,7 +8,6 @@ import { el } from './dom.ts';
 import { EM_TESTE, GRUPOS_TESTE, anuladaPeloV3, ligadoEm } from './em-teste.ts';
 import type { ItemTeste } from './em-teste.ts';
 import type { EstadoJanela } from './estado-janela.ts';
-import { EscolhaNomeada } from './em-teste-escolha.ts';
 import { LinhaSlider } from './linha-slider.ts';
 import { pedirEstado } from './protocolo.ts';
 import type { Mensagem } from './protocolo.ts';
@@ -19,7 +18,7 @@ interface Linha {
   numeros: Atualizavel[]
 }
 
-/** o que a linha do Em teste redesenha: um slider (LinhaSlider) ou uma escolha com nome (EscolhaNomeada) */
+/** o que a linha do Em teste redesenha: um slider (LinhaSlider) */
 interface Atualizavel { readonly raiz: HTMLElement; atualizar(e: EstadoJanela): void }
 
 export class EmTeste {
@@ -86,9 +85,7 @@ export class EmTeste {
     const lista: Atualizavel[] = [];
     for (const k of i.numeros ?? []) {
       if (!tem(k)) continue;
-      const escolha = i.escolhas?.[k], t = textoDe(k);
-      const n = escolha ? new EscolhaNomeada(k, escolha, e, enviar, t.nome, curtaDe(k), t.descricao)
-        : new LinhaSlider(e.sliders.find((x) => x.chave === k)!, e, enviar, t.nome, curtaDe(k), t.descricao);
+      const t = textoDe(k), n = new LinhaSlider(e.sliders.find((x) => x.chave === k)!, e, enviar, t.nome, curtaDe(k), t.descricao);
       n.raiz.classList.add('teste-numero');
       lista.push(n);
       bloco.append(n.raiz);

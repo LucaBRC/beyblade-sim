@@ -2,7 +2,7 @@
 // A ligação da tela de batalha com a seleção (S), a transição de 2 s, o HUD novo e o texto técnico (H). O main.ts só
 // chama: aoLancar a cada rodada, quadro a cada quadro, e respeita `bloqueia` (seleção ou transição abertas = pausa).
 // Parâmetros de URL: ?a=<id>&b=<id> (o par; os dois válidos pulam a seleção), ?selecao=1 (abre mesmo com o par),
-// ?comparar=1 (abre com a comparação Tab), ?tecnico=1 (o texto técnico do H já aberto).
+// ?comparar=1 (abre com a comparação Tab), ?paleta=1..3 (as cores da seleção), ?tecnico=1 (o texto técnico do H já aberto).
 import { cpuDaUrl, GOLPES_DAS_TECLAS, TECLA_CPU, TECLAS_ATIVAS } from '../controles/teclas.ts'; // claude---(controles-manuais)
 import { idsDosEstadios, proximoEstadio } from './ciclo-estadio.ts'; // claude---(integra-assets)
 import type { Rodada } from './batalha.ts';
@@ -13,7 +13,7 @@ import { PainelGolpes } from './golpes-em-teste.ts'; // claude---(golpes-no-jogo
 import type { GolpesLigados } from '../controles/controlador.ts';
 import type { AcaoAtributo, Atributo } from './selecao/ajuste.ts'; // claude---(painel-j)
 import { Historico } from './selecao/historico.ts';
-import { criarTelaSelecao, paletaDaSelecao } from './selecao/criar-tela.ts'; // claude---(selecao-c)
+import { criarTelaSelecao, paletaDaSelecao } from './selecao/criar-tela.ts'; // claude---(selecao-c-padrao)
 import type { TelaDeSelecao } from './selecao/criar-tela.ts';
 import { Transicao } from './selecao/transicao.ts';
 import { PonteOficina } from './oficina/ponte.ts'; // claude---(oficina-tela)
@@ -74,7 +74,7 @@ export class InterfaceBatalha {
   get bloqueia(): boolean { return (this.tela?.aberta ?? false) || this.transicao.ativa || this.oficina.aberta; } // claude---(oficina-tela) a Oficina também
   /** claude---(oficina-tela) a Oficina vale: o toggle (F1/J) ou ?oficina=1 explícito (como o ?cpu=) */
   private oficinaLigada(): boolean { return this.busca.has('oficina') || (this.l.oficinaLigada?.() ?? false); }
-  private selecaoC(): number { return paletaDaSelecao((k) => this.l.valorDe?.(k), this.busca); } // claude---(selecao-c) 0 = a seleção de antes
+  private paleta(): number { return paletaDaSelecao((k) => this.l.valorDe?.(k), this.busca); } // claude---(selecao-c-padrao) 1 a 3 (o layout C é a única tela)
   /** Depois da primeira rodada: abre a seleção se a URL não trouxe o par (nunca no replay). */
   iniciar(): void {
     if (this.l.replay()) return;
@@ -128,7 +128,7 @@ export class InterfaceBatalha {
   private abrir(comparar = false): void {
     // claude---(oficina-tela) os combos salvos antes da 1ª seleção
     if (this.oficinaLigada() && !this.oficina.preparada) { void this.oficina.preparar().then(() => this.abrir(comparar)); return; }
-    const chave = `${this.oficinaLigada()}|${this.selecaoC()}|${this.oficina.versao}|${JSON.stringify(this.l.dados.tuning)}` /* claude---(atributos-v3) */;
+    const chave = `${this.oficinaLigada()}|${this.paleta()}|${this.oficina.versao}|${JSON.stringify(this.l.dados.tuning)}` /* claude---(atributos-v3) */;
     if (chave !== this.chaveTela) { this.tela?.raiz.remove(); this.tela = null; this.chaveTela = chave; } // claude---(oficina-tela)
     this.tela ??= this.criarTela();
     document.body.append(this.tela.raiz);
@@ -140,7 +140,7 @@ export class InterfaceBatalha {
     const labs = idsDosEstadios(this.l.dados); // claude---(integra-assets) laboratórios e estádios do acervo
     for (let e = proximoEstadio('bb10', labs); e !== 'bb10'; e = proximoEstadio(e, labs)) estadios.push(e);
     // claude---(oficina-tela) os combos só com a Oficina ligada
-    return criarTelaSelecao(this.selecaoC(), { dados: this.l.dados, ids: this.oficina.idsDaSelecao(), estadios,
+    return criarTelaSelecao(this.paleta(), { dados: this.l.dados, ids: this.oficina.idsDaSelecao(), estadios,
       ...(this.oficinaLigada() ? { abrirOficina: () => this.abrirOficina() } : {}), modos: this.l.modos, historico: this.historico,
       // claude---(painel-j)
       ...(

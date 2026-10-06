@@ -45,8 +45,6 @@ export interface ItemTeste {
   readonly numeros?: readonly string[];
   /** claude---(janela-j) o valor que significa "desligado" quando não é 0 (o coice base: 1 = desligado); sem ele valem `ligar` e o 0 */
   readonly desligadoEm?: number;
-  /** claude---(janela-j) um dos `numeros` com escolha nomeada em vez de slider (a paleta da seleção C: 1 Neon ciano, 2 Brasa, 3 Galáxia) */
-  readonly escolhas?: Readonly<Record<string, readonly OpcaoTeste[]>>;
 }
 
 export const EM_TESTE: readonly ItemTeste[] = [
@@ -79,14 +77,14 @@ export const EM_TESTE: readonly ItemTeste[] = [
     aviso: 'só encerra a leitura da rodada: os beys seguem girando na tela' },
   { id: 'oficina', grupo: 'partida', nome: 'Oficina de combos (tecla O)', chave: 'arcade.oficina.ligado', ligar: 1, // claude---(oficina-tela)
     frase: 'Na seleção, a tecla O (ou o botão Oficina) monta um bey com peças de beys diferentes. O combo salvo aparece na seleção com a marca OFICINA.' },
-  // claude---(selecao-c)
-  { id: 'selecao-c', grupo: 'partida', nome: 'Seleção no layout C', chave: 'arcade.selecao.layoutC', ligar: 1, numeros: ['arcade.selecao.paleta'],
-    // claude---(janela-j) o dono quer as 3 paletas escolhíveis pelo nome (o valor continua 1 a 3 no catálogo)
-    escolhas: { 'arcade.selecao.paleta': [
+  // claude---(selecao-c-padrao) a seleção é só o layout C; o que se escolhe é a paleta (as 3 são do dono).
+  // 1 (Neon ciano) é o padrão: só as outras contam como ligadas
+  { id: 'paleta-selecao', grupo: 'partida', nome: 'Cores da tela de seleção', chave: 'arcade.selecao.paleta', ligar: 2, desligadoEm: 1,
+    opcoes: [
       { valor: 1, nome: 'Neon ciano', frase: 'ciano neon' }, { valor: 2, nome: 'Brasa', frase: 'tons quentes' },
       { valor: 3, nome: 'Galáxia', frase: 'tons de espaço' },
-    ] },
-    frase: 'A tela de seleção com 1P e 2P em cima (o bey inteiro, em 3D, girando), o estádio no medalhão e a grade larga com filtros e busca por nome.' },
+    ],
+    frase: 'As cores da tela de seleção (1P e 2P em cima, estádio no medalhão, grade com filtros e busca). Vale na próxima vez que a seleção abrir.' },
   { id: 'efeitos-3ds', grupo: 'ds3', nome: 'Efeitos do 3DS', chave: 'arcade.ds3.efeitos', ligar: 1, // claude---(leva-efeitos-sons)
     frase: 'Os 13 efeitos do jogo do 3DS por cima do look de impacto: faíscas nos choques, onda de choque no forte e no ring out, vento do giro, rastro da corrida e aura em rajada. Só enfeita: a física é a mesma. Desligado, o visual é o de antes.' },
   { id: 'sons-3ds', grupo: 'ds3', nome: 'Sons do 3DS', chave: 'arcade.ds3.sons', ligar: 1, // claude---(leva-efeitos-sons)

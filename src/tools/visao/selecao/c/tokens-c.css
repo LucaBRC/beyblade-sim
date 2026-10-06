@@ -34,7 +34,7 @@
   --sel-borda:#3f3050; --sel-borda-busca:#523d6a; --sel-painel:#1d1526; --sel-painel-borda:#352944; --sel-rodape-borda:#2e233c; --sel-popup-topo:#251a33;
   --sel-destaque:#ff4fd8; --sel-destaque-claro:#ff8be9; --sel-destaque-fim:#a21cf0; --sel-destaque-texto:#fff; --sel-destaque-sub:#f3c6ff;
 }
-/* as regras que a tela de antes compartilha (chips, atributos, comparação, teclas) leem estes nomes: aqui eles passam a seguir os tokens */
+/* as regras da base (selecao.css: chips, atributos, comparação, teclas) leem estes nomes: aqui eles passam a seguir os tokens */
 #selecao.sel-c { --p1:var(--sel-1p); --p2:var(--sel-2p); --ata:var(--sel-ata); --def:var(--sel-def); --sta:var(--sel-sta); --equ:var(--sel-equ);
   --ink:var(--sel-texto); --mut:var(--sel-mudo);
   /* categorias dos estádios */

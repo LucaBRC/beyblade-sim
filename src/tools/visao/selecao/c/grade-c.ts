@@ -3,9 +3,9 @@
 // senão o representante; o número no canto é quantas variações passam nos filtros. Cada bey cabe inteiro no quadrado (retrato com margem, object-fit:
 // contain). Clique = 1P, botão direito = 2P: num grupo com mais de um bey o clique abre o dropdown das variações (variacoes-c.ts).
 import { classe, el, texto } from '../dom.ts';
+import { ALEATORIO } from '../escolha.ts'; // claude---(selecao-c-padrao)
 import { num } from '../ficha.ts';
 import type { Ficha } from '../ficha.ts';
-import { ALEATORIO } from '../grade.ts';
 import type { Retratos } from '../retratos.ts';
 import { contagens, ehComboDoDono, FILTRO_C_INICIAL, filtrarBeys } from './filtros-c.ts';
 import type { FiltroC } from './filtros-c.ts';

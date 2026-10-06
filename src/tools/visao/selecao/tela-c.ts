@@ -1,7 +1,7 @@
 // claude---(selecao-c)
-// A tela de seleção no layout C (mockup selecao-C-duelo, aprovado em 06-10-2026): 1P e 2P em cima com o bey inteiro em 3D, o estádio no medalhão
-// entre os dois, filtros e busca, grade larga de 12 colunas, OFICINA e JOGAR sempre à vista. Mesmas teclas e mesma lógica da `TelaSelecao`
-// (tela.ts): o par, o estádio e os modos; produz o mesmo par de `Escolha`. Atrás do toggle `arcade.selecao.layoutC` (desligado por padrão).
+// A tela de seleção (layout C, mockup selecao-C-duelo, aprovado em 06-10-2026; única desde que o dono aposentou a de antes): 1P e 2P em cima com o
+// bey inteiro em 3D, o estádio no medalhão entre os dois, filtros e busca, grade larga de 12 colunas, OFICINA e JOGAR sempre à vista. Estado do par,
+// do estádio e dos modos, teclado e mouse; produz um par de `Escolha` (escolha.ts) e o estádio; quem lança é a interface da batalha.
 import { compilarBey } from '../../../content/compilar-bey.ts';
 import { proximoEstadio } from '../ciclo-estadio.ts';
 import { marcasDeTroca } from '../hud/marcas.ts';
@@ -15,15 +15,14 @@ import { Giro3D } from './c/giro-3d.ts';
 import { PainelC } from './c/painel-c.ts';
 import { RodapeC } from './c/rodape-c.ts';
 import { el, encaixar } from './dom.ts';
-import { escolhaDoBey } from './escolha.ts';
+import { ALEATORIO, escolhaDoBey } from './escolha.ts';
 import { fichaDoBey } from './ficha.ts';
 import type { Ficha } from './ficha.ts';
-import { ALEATORIO } from './grade.ts';
 import { origemDaRevanche, trocarLados } from './historico.ts';
 import type { Partida } from './historico.ts';
 import { Retratos } from './retratos.ts';
-import type { LigacaoSelecao } from './tela.ts';
-import { botaoConfiguracoes, DICA_TECLAS_C } from './topo.ts'; // claude---(selecao-teclas)
+import type { LigacaoSelecao } from './ligacao.ts';
+import { botaoConfiguracoes, DICA_TECLAS } from './topo.ts'; // claude---(selecao-teclas)
 
 const COLUNAS = 12; // igual ao repeat(12, 1fr) da .sc-grade
 const FOLGA_RETRATO = 1.1; // o bey inteiro no quadrado da grade, com margem (fotos-beys.ts)
@@ -72,7 +71,7 @@ export class TelaSelecaoC {
     this.retratos.aoMudar = (id) => { this.grade.atualizarFoto(id); this.redesenhar(); };
     const topo = el('div', 'sc-topo');
     topo.innerHTML = `<h1>ESCOLHA SEU BEYBLADE</h1><div class="sub">METAL FIGHT · ${l.ids.length} BEYS · ${l.estadios.length} ESTÁDIOS</div>
-      <div class="teclas">${DICA_TECLAS_C}</div>`; // claude---(selecao-teclas)
+      <div class="teclas">${DICA_TECLAS}</div>`; // claude---(selecao-teclas)
     topo.append(botaoConfiguracoes()); // claude---(selecao-teclas)
     this.palco = el('div', 'sel-palco');
     this.palco.append(topo, this.lados[0].raiz, this.estadios.medalhao, this.lados[1].raiz, this.grade.raiz, this.comp.raiz, this.rodape.raiz,
@@ -100,7 +99,7 @@ export class TelaSelecaoC {
 
   fechar(): void { this.raiz.classList.remove('aberta'); this.comp.alternar(false); this.estadios.fechar(); this.grade.fecharVariacoes(); this.giro.parar(); }
 
-  /** Teclado com a tela aberta (a interface da batalha encaminha tudo para cá): as mesmas teclas da tela de antes; `/` foca a busca. */
+  /** Teclado com a tela aberta (a interface da batalha encaminha tudo para cá): `/` foca a busca. */
   tecla(e: KeyboardEvent): void {
     if (this.estadios.tecla(e) || this.grade.tecla(e)) return;
     const c = e.code, lado: 0 | 1 = e.shiftKey ? 1 : 0;

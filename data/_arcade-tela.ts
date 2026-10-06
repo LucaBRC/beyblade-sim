@@ -15,19 +15,12 @@ export default {
       )
     ),
   },
-  // claude---(selecao-c) o layout C da tela de seleção (duelo no topo, grade larga com busca): só a tela lê; DESLIGADO por padrão (regra do dono)
+  // claude---(selecao-c-padrao) a tela de seleção é o layout C (duelo no topo, grade larga com busca; a de antes saiu a pedido do dono): só a tela lê
   selecao: {
-    layoutC: faixa(
-      0, 1,
-      fonte(
-        'design', 'tela: seleção de beys no layout C (1P e 2P em cima, estádio no medalhão, grade de 12 colunas com filtros e busca); 0 = a tela de antes',
-        'toggle: desligado, a seleção é a de antes; só desenho, sem física nem hash'
-      )
-    ),
     paleta: faixa(
       1, 3,
       fonte(
-        'design', 'tela: as cores do layout C da seleção (1 = neon ciano, 2 = brasa, 3 = galáxia); só vale com layoutC = 1',
+        'design', 'tela: as cores da tela de seleção (1 = neon ciano, 2 = brasa, 3 = galáxia)',
         'escolha de aparência: só desenho, sem física nem hash; mockups em renders/mockups/selecao-2026-10-06'
       )
     )

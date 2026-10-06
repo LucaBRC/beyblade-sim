@@ -1,10 +1,10 @@
-// claude---(selecao-teclas) a seleção (as duas telas) sem as teclas 1–9 / Shift+1–9: a dica só traz Tab, Enter e Esc (a C acrescenta / e V), e o
+// claude---(selecao-teclas) a seleção (layout C, a única tela) sem as teclas 1–9 / Shift+1–9: a dica só traz Tab, Enter e Esc (a C acrescenta / e V), e o
 // botão ⚙ do topo abre a janela J pelo mesmo caminho da tecla J (sem DOM no Vitest: um `document` mínimo faz o `el` funcionar).
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { abrirJanelaArcade } from '../../src/tools/visao/canal-arcade-tipos.ts';
 import { CHAVE_TOGGLE, URL_JANELA_ANTIGA, URL_JANELA_NOVA, urlDaJanela } from '../../src/tools/painel-arcade/nova/toggle.ts'; // claude---(janela-j)
-import { botaoConfiguracoes, DICA_TECLAS, DICA_TECLAS_C } from '../../src/tools/visao/selecao/topo.ts';
+import { botaoConfiguracoes, DICA_TECLAS } from '../../src/tools/visao/selecao/topo.ts';
 
 const teclas = (html: string): string[] => [...html.matchAll(/<kbd>([^<]*)<\/kbd>/g)].map((m) => m[1]!);
 const fonte = (nome: string): string => readFileSync(new URL(`../../src/tools/visao/selecao/${nome}`, import.meta.url), 'utf8');
@@ -19,22 +19,17 @@ class Falso { // só o que `el` e `botaoConfiguracoes` tocam
 describe('seleção: teclas e botão de configurações', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('a dica da tela de antes tem só Tab, Enter e Esc; a da C acrescenta / e V; nenhuma cita 1–9 nem Shift', () => {
-    expect(teclas(DICA_TECLAS)).toEqual(['Tab', 'Enter', 'Esc']);
-    expect(teclas(DICA_TECLAS_C)).toEqual(['Tab', 'Enter', '/', 'V', 'Esc']);
-    for (const d of [DICA_TECLAS, DICA_TECLAS_C]) expect(d).not.toMatch(/1–9|1-9|Shift/);
+  it('a dica tem Tab, Enter, / (busca), V (variações) e Esc; não cita 1–9 nem Shift', () => { // claude---(selecao-c-padrao) só a tela C
+    expect(teclas(DICA_TECLAS)).toEqual(['Tab', 'Enter', '/', 'V', 'Esc']);
+    expect(DICA_TECLAS).not.toMatch(/1–9|1-9|Shift/);
   });
 
-  it('nenhuma das duas telas trata Digit1 a Digit9, e as duas usam a dica e o botão do topo', () => {
-    for (const nome of ['tela.ts', 'tela-c.ts']) {
-      const s = fonte(nome);
-      expect(s, nome).not.toMatch(/Digit/);
-      expect(s, nome).not.toContain('1–9');
-      expect(s, nome).toContain('botaoConfiguracoes()');
-    }
-    expect(fonte('grade.ts')).not.toContain('class="k"'); // o número 1–9 do cartão da tela antiga também saiu
-    expect(fonte('tela.ts')).toContain('${DICA_TECLAS}');
-    expect(fonte('tela-c.ts')).toContain('${DICA_TECLAS_C}');
+  it('a tela não trata Digit1 a Digit9 e usa a dica e o botão do topo', () => {
+    const s = fonte('tela-c.ts');
+    expect(s).not.toMatch(/Digit/);
+    expect(s).not.toContain('1–9');
+    expect(s).toContain('botaoConfiguracoes()');
+    expect(s).toContain('${DICA_TECLAS}');
   });
 
   it('o botão ⚙ existe, tem o title "Configurações (J)", e o clique chama a abertura da J e tira o foco', () => {
