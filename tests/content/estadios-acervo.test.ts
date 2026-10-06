@@ -47,7 +47,9 @@ describe('estádios do acervo: tamanho e inclinação', () => {
   it('a faixa de estádios fica com BB-10, BB-10 sem a bacia, BB-10 tigela lisa, laboratório padrão e os dois do acervo', () => { // claude---(bb10-variantes)
     expect([...dados.laboratorios.keys()]).toEqual(['lab-padrao']);
     // claude---(leva-estadios-dump) + os do dump do 3DS (data/estadios/dump-*.ts; tests/content/estadios-dump.test.ts)
-    expect(idsDosEstadios(dados).sort()).toEqual(['arena', 'bb10-liso', 'bb10-sem-bacia', 'dump-bb2', 'dump-bb3', 'dump-bb4', 'dump-bb4-sem-bolsos', 'dump-bb5', 'dump-bb6', 'estadio-cardavid3234', 'estadio-ikpoo-modular', 'lab-padrao']); // claude---(estadio-arena) + o arena claude---(tigela-lisa) + o bb10-liso
+    // claude---(leva-estadios-outros) + os 10 do DS, do Thingiverse e do Tinkercad (tests/content/estadios-outros.test.ts)
+    const outros = ['burst-custom', 'caneruyank-octogono', 'ds-dead-or-alive', 'ds-gravel', 'ds-ice', 'ds-normal', 'ds-tournament', 'hexagono-fixed', 'hexagono-flatbottom', 'pigworthy-centro'];
+    expect(idsDosEstadios(dados).sort()).toEqual(['arena', 'bb10-liso', 'bb10-sem-bacia', 'dump-bb2', 'dump-bb3', 'dump-bb4', 'dump-bb4-sem-bolsos', 'dump-bb5', 'dump-bb6', 'estadio-cardavid3234', 'estadio-ikpoo-modular', 'lab-padrao', ...outros].sort()); // claude---(estadio-arena) + o arena claude---(tigela-lisa) + o bb10-liso
   });
 });
 

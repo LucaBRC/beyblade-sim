@@ -113,7 +113,11 @@ nome passa por `^[a-z0-9/-]+$` antes do `fetch('/tests/replays/<nome>.json')`: o
 
 <!-- claude---(arenas-codex) -->
 A tecla **E** percorre `bb10`, `lab-padrao` e os outros ids na ordem de `dados.laboratorios` (carga ordenada por arquivo).
-Hoje: `bb10` → `lab-padrao` → `estadio-cardavid3234` → `estadio-ikpoo-modular` → `bb10` (só o laboratório padrão ficou; os outros cinco `lab-*` foram apagados em 04-10-2026).
+Hoje (23 ids; `bb10` abre o ciclo, o laboratório vem logo depois e os estádios de grade seguem em ordem alfabética do arquivo): `bb10` → `lab-padrao` → `arena` → `bb10-liso` → `bb10-sem-bacia` → <!-- claude---(leva-estadios-outros) -->
+`burst-custom` → `caneruyank-octogono` → `ds-dead-or-alive` → `ds-gravel` → `ds-ice` → `ds-normal` → `ds-tournament` → `dump-bb2` → `dump-bb3` → `dump-bb4-sem-bolsos` → `dump-bb4` → `dump-bb5` → `dump-bb6` → `estadio-cardavid3234` → `estadio-ikpoo-modular` → `hexagono-fixed` → `hexagono-flatbottom` → `pigworthy-centro` → `bb10`
+(só o laboratório padrão ficou; os outros cinco `lab-*` foram apagados em 04-10-2026). Origem: `arena` = beyblade-arena; `bb10*` = o BB-10 (bb_1 do dump) e as variantes de teste; `dump-bb*` = bb_2 a bb_6 do 3DS (leva 4);
+`estadio-*` = os modelos do dono (Cardavid3234, ikpoo); `ds-*` = as 5 fases do Metal Fusion do DS; `hexagono-*`, `pigworthy-centro` e `caneruyank-octogono` = STL do Thingiverse; `burst-custom` = o Tinkercad do dono. Cores:
+`cores-estadio.ts` dá piso, parede e topo da parede aos 10 novos (`ds-*` da textura do rip, o resto palpite ou o `obj.mtl`, a fonte de cada um na tabela); os outros ficam no degradê por altura. Medidas e escalas: `data/estadios/LEIA-ME.md`.
 O HUD mostra o nome do dado, altura da parede, número de saídas e raio do piso nas arenas novas.
 No `lab-padrao` aparece o painel de sliders de `lab/painel.ts` (altura e inclinação da parede, número e largura das aberturas, raio do piso, **caixa da crista**
 liga/desliga, semente). Mexer num slider recompila o estádio e relança com a mesma semente. A caixa da crista tira a crista de `lab-padrao` (`?crista=0`).
@@ -128,6 +132,7 @@ e a compilação usa o dado original com tuning (veja `src/tools/painel/LEIA-ME.
 | `batalha.ts` | a rodada: monta o mundo, lança (lançamento normal perturbado pela semente), avança um tick, relata choques e o fim; `criarContexto` do BB-10 |
 | `estadio-visao.ts` | `montarEstadio`: BB-10 (grade) ou laboratório (chão analítico) → contexto da rodada e malhas |
 | `ciclo-estadio.ts` | ciclo puro de ids e seleção por URL, com o alias `lab` → `lab-padrao` | <!-- claude---(arenas-codex) -->
+| `cores-estadio.ts` | paleta (piso, parede, topo) dos estádios novos da leva 9; `malhaEstadio` (`cena.ts`) pinta por zona quando recebe `zonas` <!-- claude---(leva-estadios-outros) --> |
 | `cena.ts`, `contorno-malha.ts` | estádio em grade, bey pelo contorno da física |
 | `depuracao.ts`, `depuracao-choque.ts`, `choque-ponto.ts` | modo de depuração (C): quem atacou × quem tomou, impulso, velocidades, eixo, rastro e ponto verde; ponto de reserva do choque quando o contato some no tick (claude---(debug-c)) |
 | `modelos-batalha.ts` | bey bonito em `.glb` (`public/modelos/`, gerado por `npm run pipeline:modelos`; não versionado) |

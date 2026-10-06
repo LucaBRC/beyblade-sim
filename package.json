@@ -27,7 +27,7 @@
     "sfx:gerar": "node src/tools/sfx-propostas/gerar-final.ts",
     "sfx:propostas": "node src/tools/sfx-propostas/gerar.ts",
     "pipeline:geometria": "node pipeline/medir-malhas.ts",
-    "pipeline:estadio": "node pipeline/gerar-estadio.ts && node pipeline/estadios-acervo.ts && node pipeline/gerar-dump.ts",
+    "pipeline:estadio": "node pipeline/gerar-estadio.ts && node pipeline/estadios-acervo.ts && node pipeline/gerar-dump.ts && node pipeline/gerar-outros.ts",
     "pipeline:liso": "node pipeline/gerar-liso.ts",
     "diag:tigela-lisa": "node src/tools/diag/tigela-lisa/medir.ts",
     "pipeline:contornos": "node pipeline/medir-contornos.ts",

@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **828** parâmetros (beys 425, materiais 30, estadio 177, fisica 19, regras 3, vfx 9, arcade 165).
+Total: **928** parâmetros (beys 425, materiais 30, estadio 277, fisica 19, regras 3, vfx 9, arcade 165).
 
 ## Beys e peças
 
@@ -541,6 +541,76 @@ Escala, margem de saída, Tornado Ridge e contato do contorno com a tigela (`dat
 | `estadios.bb10.crista.raio` | 0.125 | m | 125 mm | — | fandom: Beystadium Attack Type | `data/estadios/bb10.ts` | não |
 | `estadios.bb10.escala` | 1 | – | — | — | dump-3ds: bb_1 | `data/estadios/bb10.ts` | não |
 | `estadios.bb10.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: arcade: margem além da parede até contar como fora | `data/estadios/bb10.ts` | sim |
+| `estadios.burst-custom.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/burst-custom.ts` | sim |
+| `estadios.burst-custom.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/burst-custom.ts` | sim |
+| `estadios.burst-custom.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/burst-custom.ts` | sim |
+| `estadios.burst-custom.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/burst-custom.ts` | sim |
+| `estadios.burst-custom.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/burst-custom.ts` | sim |
+| `estadios.burst-custom.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/burst-custom.ts` | sim |
+| `estadios.burst-custom.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/burst-custom.ts` | sim |
+| `estadios.burst-custom.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/burst-custom.ts` | sim |
+| `estadios.burst-custom.escala` | 1 | – | — | — | stl: assets-usuario/downloads-2026-10-03/Custom BeyBlade Burst Stadium/tinker.obj | `data/estadios/burst-custom.ts` | não |
+| `estadios.burst-custom.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/burst-custom.ts` | sim |
+| `estadios.caneruyank-octogono.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/caneruyank-octogono.ts` | sim |
+| `estadios.caneruyank-octogono.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/caneruyank-octogono.ts` | sim |
+| `estadios.caneruyank-octogono.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/caneruyank-octogono.ts` | sim |
+| `estadios.caneruyank-octogono.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/caneruyank-octogono.ts` | sim |
+| `estadios.caneruyank-octogono.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/caneruyank-octogono.ts` | sim |
+| `estadios.caneruyank-octogono.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/caneruyank-octogono.ts` | sim |
+| `estadios.caneruyank-octogono.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/caneruyank-octogono.ts` | sim |
+| `estadios.caneruyank-octogono.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/caneruyank-octogono.ts` | sim |
+| `estadios.caneruyank-octogono.escala` | 1 | – | — | — | stl: malhas-imprimiveis/thingiverse-4257097-beyblade-stadium/Beyblade_Stadium_.stl | `data/estadios/caneruyank-octogono.ts` | não |
+| `estadios.caneruyank-octogono.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/caneruyank-octogono.ts` | sim |
+| `estadios.ds-dead-or-alive.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/ds-dead-or-alive.ts` | sim |
+| `estadios.ds-dead-or-alive.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/ds-dead-or-alive.ts` | sim |
+| `estadios.ds-dead-or-alive.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/ds-dead-or-alive.ts` | sim |
+| `estadios.ds-dead-or-alive.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/ds-dead-or-alive.ts` | sim |
+| `estadios.ds-dead-or-alive.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/ds-dead-or-alive.ts` | sim |
+| `estadios.ds-dead-or-alive.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/ds-dead-or-alive.ts` | sim |
+| `estadios.ds-dead-or-alive.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/ds-dead-or-alive.ts` | sim |
+| `estadios.ds-dead-or-alive.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/ds-dead-or-alive.ts` | sim |
+| `estadios.ds-dead-or-alive.escala` | 1 | – | — | — | medicao: rips-jogos/ds_metal-fusion-cyber-pegasus/modelos/294094_Stages_Dead_or_Alive | `data/estadios/ds-dead-or-alive.ts` | não |
+| `estadios.ds-dead-or-alive.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/ds-dead-or-alive.ts` | sim |
+| `estadios.ds-gravel.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/ds-gravel.ts` | sim |
+| `estadios.ds-gravel.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/ds-gravel.ts` | sim |
+| `estadios.ds-gravel.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/ds-gravel.ts` | sim |
+| `estadios.ds-gravel.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/ds-gravel.ts` | sim |
+| `estadios.ds-gravel.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/ds-gravel.ts` | sim |
+| `estadios.ds-gravel.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/ds-gravel.ts` | sim |
+| `estadios.ds-gravel.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/ds-gravel.ts` | sim |
+| `estadios.ds-gravel.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/ds-gravel.ts` | sim |
+| `estadios.ds-gravel.escala` | 1 | – | — | — | medicao: rips-jogos/ds_metal-fusion-cyber-pegasus/modelos/294096_Stages_Gravel | `data/estadios/ds-gravel.ts` | não |
+| `estadios.ds-gravel.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/ds-gravel.ts` | sim |
+| `estadios.ds-ice.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/ds-ice.ts` | sim |
+| `estadios.ds-ice.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/ds-ice.ts` | sim |
+| `estadios.ds-ice.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/ds-ice.ts` | sim |
+| `estadios.ds-ice.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/ds-ice.ts` | sim |
+| `estadios.ds-ice.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/ds-ice.ts` | sim |
+| `estadios.ds-ice.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/ds-ice.ts` | sim |
+| `estadios.ds-ice.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/ds-ice.ts` | sim |
+| `estadios.ds-ice.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/ds-ice.ts` | sim |
+| `estadios.ds-ice.escala` | 1 | – | — | — | medicao: rips-jogos/ds_metal-fusion-cyber-pegasus/modelos/294097_Stages_Ice | `data/estadios/ds-ice.ts` | não |
+| `estadios.ds-ice.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/ds-ice.ts` | sim |
+| `estadios.ds-normal.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/ds-normal.ts` | sim |
+| `estadios.ds-normal.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/ds-normal.ts` | sim |
+| `estadios.ds-normal.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/ds-normal.ts` | sim |
+| `estadios.ds-normal.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/ds-normal.ts` | sim |
+| `estadios.ds-normal.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/ds-normal.ts` | sim |
+| `estadios.ds-normal.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/ds-normal.ts` | sim |
+| `estadios.ds-normal.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/ds-normal.ts` | sim |
+| `estadios.ds-normal.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/ds-normal.ts` | sim |
+| `estadios.ds-normal.escala` | 1 | – | — | — | medicao: rips-jogos/ds_metal-fusion-cyber-pegasus/modelos/294093_Stages_Normal | `data/estadios/ds-normal.ts` | não |
+| `estadios.ds-normal.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/ds-normal.ts` | sim |
+| `estadios.ds-tournament.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/ds-tournament.ts` | sim |
+| `estadios.ds-tournament.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/ds-tournament.ts` | sim |
+| `estadios.ds-tournament.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/ds-tournament.ts` | sim |
+| `estadios.ds-tournament.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/ds-tournament.ts` | sim |
+| `estadios.ds-tournament.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/ds-tournament.ts` | sim |
+| `estadios.ds-tournament.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/ds-tournament.ts` | sim |
+| `estadios.ds-tournament.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/ds-tournament.ts` | sim |
+| `estadios.ds-tournament.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/ds-tournament.ts` | sim |
+| `estadios.ds-tournament.escala` | 1 | – | — | — | medicao: rips-jogos/ds_metal-fusion-cyber-pegasus/modelos/294095_Stages_Tournament | `data/estadios/ds-tournament.ts` | não |
+| `estadios.ds-tournament.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/ds-tournament.ts` | sim |
 | `estadios.dump-bb2.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/dump-bb2.ts` | sim |
 | `estadios.dump-bb2.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/dump-bb2.ts` | sim |
 | `estadios.dump-bb2.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/dump-bb2.ts` | sim |
@@ -623,6 +693,26 @@ Escala, margem de saída, Tornado Ridge e contato do contorno com a tigela (`dat
 | `estadios.estadio-ikpoo-modular.escala` | 1.85 | – | — | — | stl: acervo/modelagem/estadio-ikpoo-modular/ficha.json; fator de design pedido pelo dono, 04-10-2026: "são muito pequenos" | `data/estadios/estadio-ikpoo-modular.ts` | não |
 | `estadios.estadio-ikpoo-modular.escalaAltura` | 1.8 | – | — | — | stl: acervo/modelagem/estadio-ikpoo-modular/ficha.json; fator de design pedido pelo dono, 04-10-2026: "mais inclinados" | `data/estadios/estadio-ikpoo-modular.ts` | não |
 | `estadios.estadio-ikpoo-modular.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/estadio-ikpoo-modular.ts` | sim |
+| `estadios.hexagono-fixed.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/hexagono-fixed.ts` | sim |
+| `estadios.hexagono-fixed.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/hexagono-fixed.ts` | sim |
+| `estadios.hexagono-fixed.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/hexagono-fixed.ts` | sim |
+| `estadios.hexagono-fixed.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/hexagono-fixed.ts` | sim |
+| `estadios.hexagono-fixed.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/hexagono-fixed.ts` | sim |
+| `estadios.hexagono-fixed.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/hexagono-fixed.ts` | sim |
+| `estadios.hexagono-fixed.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/hexagono-fixed.ts` | sim |
+| `estadios.hexagono-fixed.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/hexagono-fixed.ts` | sim |
+| `estadios.hexagono-fixed.escala` | 1 | – | — | — | stl: malhas-imprimiveis/thingiverse-3340304-beyblade-metal-fight-hexagon-stadium/BeyStadium_Fixed.stl | `data/estadios/hexagono-fixed.ts` | não |
+| `estadios.hexagono-fixed.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/hexagono-fixed.ts` | sim |
+| `estadios.hexagono-flatbottom.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/hexagono-flatbottom.ts` | sim |
+| `estadios.hexagono-flatbottom.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/hexagono-flatbottom.ts` | sim |
+| `estadios.hexagono-flatbottom.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/hexagono-flatbottom.ts` | sim |
+| `estadios.hexagono-flatbottom.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/hexagono-flatbottom.ts` | sim |
+| `estadios.hexagono-flatbottom.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/hexagono-flatbottom.ts` | sim |
+| `estadios.hexagono-flatbottom.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/hexagono-flatbottom.ts` | sim |
+| `estadios.hexagono-flatbottom.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/hexagono-flatbottom.ts` | sim |
+| `estadios.hexagono-flatbottom.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/hexagono-flatbottom.ts` | sim |
+| `estadios.hexagono-flatbottom.escala` | 1 | – | — | — | stl: malhas-imprimiveis/thingiverse-3340374-beyblade-metal-fight-hexagon-stadium-2/BeyStadium_Fixed_FlatBottom.stl | `data/estadios/hexagono-flatbottom.ts` | não |
+| `estadios.hexagono-flatbottom.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/hexagono-flatbottom.ts` | sim |
 | `estadios.lab-padrao.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-padrao.ts` | sim |
@@ -659,6 +749,16 @@ Escala, margem de saída, Tornado Ridge e contato do contorno com a tigela (`dat
 | `estadios.lab-padrao.perfil.inclinacao` | 0.0523599 | rad | 3 ° [2–4] | [0.0349066, 0.0698132] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.perfil.raioDisco` | 0.08 | m | 80 mm [60–100] | [0.06, 0.1] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.raioPiso` | 0.3 | m | 300 mm [280–320] | [0.28, 0.32] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.pigworthy-centro.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/pigworthy-centro.ts` | sim |
+| `estadios.pigworthy-centro.contato.borracha.restituicao` | 0.25 | – | — | [0.1, 0.4] | estimativa: borracha amortece o impacto | `data/estadios/pigworthy-centro.ts` | sim |
+| `estadios.pigworthy-centro.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/pigworthy-centro.ts` | sim |
+| `estadios.pigworthy-centro.contato.metal.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/pigworthy-centro.ts` | sim |
+| `estadios.pigworthy-centro.contato.metal.restituicao` | 0.45 | – | — | [0.3, 0.6] | literatura: aço × ABS/POM | `data/estadios/pigworthy-centro.ts` | sim |
+| `estadios.pigworthy-centro.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/pigworthy-centro.ts` | sim |
+| `estadios.pigworthy-centro.contato.plastico.escoamento` | 0.275 | m/s | — | [0.05, 0.5] | estimativa: plástico duro: viscoelástico, deforma em choque forte; ordem de grandeza | `data/estadios/pigworthy-centro.ts` | sim |
+| `estadios.pigworthy-centro.contato.plastico.restituicao` | 0.45 | – | — | [0.3, 0.6] | estimativa: plástico duro contra plástico duro | `data/estadios/pigworthy-centro.ts` | sim |
+| `estadios.pigworthy-centro.escala` | 1 | – | — | — | stl: malhas-imprimiveis/thingiverse-4150726-beyblade-stadium/Bey_Stadium2_Center.stl | `data/estadios/pigworthy-centro.ts` | não |
+| `estadios.pigworthy-centro.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/pigworthy-centro.ts` | sim |
 
 ## Física
 
@@ -886,7 +986,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (336).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (376).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -976,6 +1076,34 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `estadios.bb10.crista.flancoDentro` | 0.0025 | m | 2.5 mm [2.2–3] | [0.0022, 0.003] | design: Beywiki: aresta fina do lado do centro; grade do BB-10 é de 1 mm: flanco de menos de ~2 células vira degrau serrilhado; normal da ponta a menos de 60° da vertical pede declive total < √3: 1,5·A/w + 0,28 < √3 ⇒ w > 1,5·A/(√3 − 0,28) = 2,19 mm para A = 2,12; a grade aperta | `data/estadios/bb10.ts` | sim, com tuning |
 | `estadios.bb10.crista.flancoFora` | 0.017 | m | 17 mm [11.4–20] | [0.0114, 0.02] | design: conta: sem vale atrás da crista com o declive 0,28 da tigela; faixa acoplada à altura (validada na compilação) | `data/estadios/bb10.ts` | sim, com tuning |
 | `estadios.bb10.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: arcade: margem além da parede até contar como fora | `data/estadios/bb10.ts` | sim |
+| `estadios.burst-custom.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/burst-custom.ts` | sim |
+| `estadios.burst-custom.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/burst-custom.ts` | sim |
+| `estadios.burst-custom.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/burst-custom.ts` | sim |
+| `estadios.burst-custom.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/burst-custom.ts` | sim |
+| `estadios.caneruyank-octogono.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/caneruyank-octogono.ts` | sim |
+| `estadios.caneruyank-octogono.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/caneruyank-octogono.ts` | sim |
+| `estadios.caneruyank-octogono.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/caneruyank-octogono.ts` | sim |
+| `estadios.caneruyank-octogono.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/caneruyank-octogono.ts` | sim |
+| `estadios.ds-dead-or-alive.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/ds-dead-or-alive.ts` | sim |
+| `estadios.ds-dead-or-alive.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/ds-dead-or-alive.ts` | sim |
+| `estadios.ds-dead-or-alive.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/ds-dead-or-alive.ts` | sim |
+| `estadios.ds-dead-or-alive.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/ds-dead-or-alive.ts` | sim |
+| `estadios.ds-gravel.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/ds-gravel.ts` | sim |
+| `estadios.ds-gravel.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/ds-gravel.ts` | sim |
+| `estadios.ds-gravel.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/ds-gravel.ts` | sim |
+| `estadios.ds-gravel.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/ds-gravel.ts` | sim |
+| `estadios.ds-ice.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/ds-ice.ts` | sim |
+| `estadios.ds-ice.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/ds-ice.ts` | sim |
+| `estadios.ds-ice.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/ds-ice.ts` | sim |
+| `estadios.ds-ice.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/ds-ice.ts` | sim |
+| `estadios.ds-normal.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/ds-normal.ts` | sim |
+| `estadios.ds-normal.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/ds-normal.ts` | sim |
+| `estadios.ds-normal.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/ds-normal.ts` | sim |
+| `estadios.ds-normal.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/ds-normal.ts` | sim |
+| `estadios.ds-tournament.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/ds-tournament.ts` | sim |
+| `estadios.ds-tournament.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/ds-tournament.ts` | sim |
+| `estadios.ds-tournament.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/ds-tournament.ts` | sim |
+| `estadios.ds-tournament.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/ds-tournament.ts` | sim |
 | `estadios.dump-bb2.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/dump-bb2.ts` | sim |
 | `estadios.dump-bb2.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/dump-bb2.ts` | sim |
 | `estadios.dump-bb2.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/dump-bb2.ts` | sim |
@@ -1008,6 +1136,14 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `estadios.estadio-ikpoo-modular.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/estadio-ikpoo-modular.ts` | sim |
 | `estadios.estadio-ikpoo-modular.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/estadio-ikpoo-modular.ts` | sim |
 | `estadios.estadio-ikpoo-modular.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/estadio-ikpoo-modular.ts` | sim |
+| `estadios.hexagono-fixed.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/hexagono-fixed.ts` | sim |
+| `estadios.hexagono-fixed.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/hexagono-fixed.ts` | sim |
+| `estadios.hexagono-fixed.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/hexagono-fixed.ts` | sim |
+| `estadios.hexagono-fixed.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/hexagono-fixed.ts` | sim |
+| `estadios.hexagono-flatbottom.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/hexagono-flatbottom.ts` | sim |
+| `estadios.hexagono-flatbottom.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/hexagono-flatbottom.ts` | sim |
+| `estadios.hexagono-flatbottom.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/hexagono-flatbottom.ts` | sim |
+| `estadios.hexagono-flatbottom.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/hexagono-flatbottom.ts` | sim |
 | `estadios.lab-padrao.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/lab-padrao.ts` | sim |
@@ -1034,6 +1170,10 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `estadios.lab-padrao.perfil.inclinacao` | 0.0523599 | rad | 3 ° [2–4] | [0.0349066, 0.0698132] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.perfil.raioDisco` | 0.08 | m | 80 mm [60–100] | [0.06, 0.1] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
 | `estadios.lab-padrao.raioPiso` | 0.3 | m | 300 mm [280–320] | [0.28, 0.32] | design: estádio de laboratório paramétrico (trilha arena-lab) | `data/estadios/lab-padrao.ts` | sim |
+| `estadios.pigworthy-centro.contato.borracha.atrito` | 0.625 | – | — | [0.05, 1.2] | design: arcade: borda desliza; real borracha × plástico 0,6–1,2 | `data/estadios/pigworthy-centro.ts` | sim |
+| `estadios.pigworthy-centro.contato.metal.atrito` | 0.235 | – | — | [0.02, 0.45] | design: arcade: borda desliza; real aço × ABS 0,2–0,45 | `data/estadios/pigworthy-centro.ts` | sim |
+| `estadios.pigworthy-centro.contato.plastico.atrito` | 0.26 | – | — | [0.02, 0.5] | design: arcade: borda desliza; real ABS × ABS 0,25–0,5 | `data/estadios/pigworthy-centro.ts` | sim |
+| `estadios.pigworthy-centro.margemFora` | 0.0064 | m | 6.4 mm [2.8–10] | [0.0028, 0.01] | design: a mesma margem do BB-10: arcade, além da parede até contar como fora | `data/estadios/pigworthy-centro.ts` | sim |
 | `fisica.arFormato` | 1 | – | — | [1, 8] | design: multiplicador de formato sobre o disco liso (limite inferior) | `data/fisica.ts` | sim, com tuning |
 | `fisica.arSoNoEixo` | 0 | 0/1 | — | [0, 1] | design: arrasto do ar só na componente axial de L (contato-chao.ts, aplicarArrasto) | `data/fisica.ts` | sim, com tuning |
 | `fisica.choqueFechamentoGeometrico` | 0 | 0/1 | — | [0, 1] | design: a folga do choque bey × bey fecha pela geometria dos dois contornos girados, não pela velocidade de um ponto no ar | `data/fisica.ts` | sim, com tuning |
@@ -1232,4 +1372,4 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 - **Sem fonte** (3): `regras.pontosParaVencer`, `regras.pontosRingOut`, `regras.pontosSleepOut`.
 - **Escolha de jogo sem faixa** (11): `estadios.lab-padrao.parede.aberturas.numero`, `estadios.lab-padrao.parede.blocos.numero`, `vfx.deslizamentoMinimoMs`, `vfx.forcaEstadio.forte`, `vfx.forcaEstadio.fortissimo`, `vfx.forcaEstadio.leve`, `vfx.forcaEstadio.medio`, `vfx.impulsoBeyBey.forte`, `vfx.impulsoBeyBey.fortissimo`, `vfx.impulsoBeyBey.leve`, `vfx.impulsoBeyBey.medio`.
 - Medidas únicas (fonte real, sem faixa) não são lacuna: o valor é o medido.
-- Geradas pelo pipeline, fora desta lista: 193 geometrias, 119 contornos, 11 mapa(s) de altura.
+- Geradas pelo pipeline, fora desta lista: 193 geometrias, 119 contornos, 21 mapa(s) de altura.
