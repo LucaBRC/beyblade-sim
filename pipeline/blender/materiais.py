@@ -79,11 +79,23 @@ def _def(n, **entradas):
         n.inputs[k].default_value = v
 
 
-def decalque(nome, imagem):
-    """Adesivo com alfa (emblema da face, estampas da clear wheel)."""
+def recolorir(img, de, para, tol=0.2):
+    """claude---(leva-dump-combos) pixels de `de` (sRGB 0..1, tolerância `tol` por canal) viram `para`: o fundo do adesivo (a face Ifrit do dump é vermelha; a real é azul)."""
+    import numpy as np
+    px = np.array(img.pixels[:], dtype=np.float32).reshape(-1, 4)
+    px[np.abs(px[:, :3] - np.array(de, dtype=np.float32)).max(axis=1) < tol, :3] = para
+    img.pixels.foreach_set(px.ravel())
+    img.update()
+    img.pack()
+
+
+def decalque(nome, imagem, fundo=None):
+    """Adesivo com alfa (emblema da face, estampas da clear wheel). `fundo` = (cor de, cor para): ver `recolorir`."""
     m, n = _principled(nome)
     t = m.node_tree.nodes.new("ShaderNodeTexImage")
     t.image = bpy.data.images.load(imagem)
+    if fundo:  # claude---(leva-dump-combos)
+        recolorir(t.image, *fundo)
     m.node_tree.links.new(t.outputs["Color"], n.inputs["Base Color"])
     m.node_tree.links.new(t.outputs["Alpha"], n.inputs["Alpha"])
     _def(n, Roughness=0.35)
@@ -138,7 +150,7 @@ def material_da_malha(obj_dir, mtl, nome_mtl, nome_malha, categoria, variante, b
     if arq and os.path.exists(os.path.join(obj_dir, arq)):
         cor, larg, _ = pixel_png(os.path.join(obj_dir, arq))
         if larg > 8 and not extra.get("solida"):  # claude---(modelos-novos) solida: textura 16x16 de uma cor só (MW_Gravity)
-            return decalque(f"{nome_mtl}-decal", os.path.join(obj_dir, arq))
+            return decalque(f"{nome_mtl}-decal", os.path.join(obj_dir, arq), extra.get("fundo"))  # claude---(leva-dump-combos)
     estampa = categoria == "clearWheel" and ("_S" in nome_mtl)
     borracha = nome_malha == borracha_malha
     if "cor" in extra and not (estampa or borracha):  # claude---(cores-reais) cor do brinquedo real
