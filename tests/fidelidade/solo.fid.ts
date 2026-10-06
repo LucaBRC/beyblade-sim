@@ -1,9 +1,11 @@
 // claude---(fidelidade-solo)
-// Comportamentos com um bey só: 1 (trajetória em flor), 7 (o fim do giro), 10 (órbita) e 18 (parede e saída).
+// Comportamentos com um bey só: 1 (trajetória em flor), 7 (o fim do giro), 10a (órbita; o 10b é o do duelo) e 18 (parede e saída).
 // Métricas e limites do plano 1B, fixados antes da calibração. Nunca alargar.
 // Cada teste mede todas as sementes primeiro e só depois confere, para o relatório sair completo.
 import { describe, it, expect } from 'vitest';
 import { rodarSolo } from '../../src/tools/bancada/duelo.ts';
+import { lancamento, perturbar } from '../../src/tools/bancada/lancamentos.ts'; // claude---(fidelidade-honesta)
+import { criarPrng } from '../../src/core/prng.ts'; // claude---(fidelidade-honesta)
 import { contatoRodaChao } from '../../src/sim/contato-roda-chao.ts';
 import { eixo } from '../../src/sim/corpo.ts';
 import { inclinacao, DT } from '../../src/sim/mundo.ts';
@@ -85,14 +87,20 @@ describe('fidelidade: um bey só', () => {
     }
   });
 
-  it('10. órbita: em 10 s, Pegasus dá ≥ 2 voltas anti-horárias e a L-Drago ≥ 2 horárias, nas sementes 1–5', () => {
-    const medidas = ([[PEGASUS, 1], [LDRAGO, -1]] as const).flatMap(([bey, sinal]) => sementes(5).map((s) => {
-      const voltas = contadorDeVoltas();
-      const solo = rodarSolo(banc, bey, s, { tetoSegundos: 10, aoPasso: (m) => voltas.somar(m.corpos[0]!.p.x, m.corpos[0]!.p.z) });
-      registrar(10, `${bey} semente ${s}: ${voltas.voltas.toFixed(1)} voltas (+ = anti-horário), ` +
-        `${solo.fim ? `${solo.fim.tipo} em ${(solo.ticks * DT).toFixed(2)} s` : 'girando aos 10 s'}`);
-      return sinal * voltas.voltas;
-    }));
+  // claude---(fidelidade-honesta) o lançamento já sai do sentido do giro (lancamentos.ts), então só a direção
+  // normal não prova que o giro manda na órbita. Também se lança no sentido OPOSTO (direção + 180°, o mesmo
+  // sorteio de erro humano) e o bey tem que seguir o giro, não o lançamento: mesmo limite, nos dois lançamentos.
+  it('10a. órbita: em 10 s, Pegasus dá ≥ 2 voltas anti-horárias e a L-Drago ≥ 2 horárias, nas sementes 1–5, lançados a favor e contra o giro', () => {
+    const medidas = ([['a favor', 0], ['contra', Math.PI]] as const).flatMap(([lanc, giroDir]) =>
+      ([[PEGASUS, 1], [LDRAGO, -1]] as const).flatMap(([bey, sinal]) => sementes(5).map((s) => {
+        const sorteado = perturbar(lancamento(banc.spec(bey), 0, 'normal', banc.omegaLancador), criarPrng(s)); // o mesmo sorteio do rodarSolo
+        const params = { ...sorteado, direcao: sorteado.direcao + giroDir };
+        const voltas = contadorDeVoltas();
+        const solo = rodarSolo(banc, bey, s, { params, tetoSegundos: 10, aoPasso: (m) => voltas.somar(m.corpos[0]!.p.x, m.corpos[0]!.p.z) });
+        registrar('10a', `lançado ${lanc} do giro, ${bey} semente ${s}: ${voltas.voltas.toFixed(1)} voltas (+ = anti-horário), ` +
+          `${solo.fim ? `${solo.fim.tipo} em ${(solo.ticks * DT).toFixed(2)} s` : 'girando aos 10 s'}`);
+        return sinal * voltas.voltas;
+      })));
     for (const v of medidas) expect(v).toBeGreaterThanOrEqual(2);
   });
 
