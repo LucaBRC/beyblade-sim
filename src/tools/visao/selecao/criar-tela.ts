@@ -24,7 +24,8 @@ export const criarTelaSelecao = (paleta: number, l: LigacaoSelecao): TelaDeSelec
  * `?oficina=1`); a paleta vem de `?paleta=N` ou de `arcade.selecao.paleta`.
  */
 export function paletaDaSelecao(valorDe: (chave: string) => number | undefined, busca: URLSearchParams): number {
-  if (!busca.has('selecaoC') && (valorDe('arcade.selecao.layoutC') ?? 0) < 0.5) return 0;
+  const daUrl = busca.get('selecaoC'); // claude---(selecao-c) `?selecaoC=0` desliga (a URL ganha do F1); antes bastava o nome na URL para ligar
+  if (!(daUrl !== null ? daUrl !== '0' : (valorDe('arcade.selecao.layoutC') ?? 0) >= 0.5)) return 0;
   const n = Math.round(Number(busca.get('paleta') ?? valorDe('arcade.selecao.paleta') ?? 1));
   return Math.min(3, Math.max(1, Number.isFinite(n) ? n : 1));
 }

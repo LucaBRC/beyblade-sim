@@ -37,5 +37,8 @@ describe('toggle do layout C', () => {
     expect(paletaDaSelecao(f1({ [PALETA]: 3 }), url('selecaoC=1&paleta=2'))).toBe(2);
     expect(paletaDaSelecao(f1({}), url('selecaoC=1&paleta=9'))).toBe(3);
     expect(paletaDaSelecao(f1({}), url('selecaoC=1&paleta=abc'))).toBe(1);
+    // claude---(selecao-c) ?selecaoC=0 desliga (a URL ganha do F1); antes bastava o nome na URL para ligar (apontado pelo Crítico)
+    expect(paletaDaSelecao(f1({}), url('selecaoC=0'))).toBe(0);
+    expect(paletaDaSelecao(f1({ [LIGADO]: 1 }), url('selecaoC=0'))).toBe(0);
   });
 });
