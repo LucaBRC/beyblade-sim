@@ -4,7 +4,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Dados } from '../../src/content/carregar.ts';
 import { hRPelaFolga, montarCombo } from '../../src/content/oficina-combo.ts';
-import { validarEncaixe } from '../../src/content/oficina-encaixe.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 
 const dados = await carregarDadosNode();
@@ -35,16 +34,15 @@ describe('oficina: roda sem bey de fábrica', () => {
     const mistura = montarCombo(d, pecas); // face e clear wheel do Pegasus: bey direito
     expect(mistura.ok).toBe(false);
     if (!mistura.ok) expect(mistura.erros.join('\n')).toMatch(/giro esquerdo só com giro esquerdo/);
-    const esq = [...d.beys.values()].find((b) => b.sentido === 'esquerda' && b.pecas.track !== undefined && b.pecas.metalWheel !== 'l-drago-destroy')!;
-    const livre = { ...esq.pecas, metalWheel: 'solta-teste' };
-    const enc = validarEncaixe(d, livre);
-    if (enc.erros.length === 0) {
-      const r = montarCombo(d, livre);
-      expect(r.ok, r.ok ? '' : r.erros.join('; ')).toBe(true);
-      if (r.ok) expect(r.spec.sentido).toBe(-1);
-    } else {
-      expect(enc.erros.join('\n')).not.toMatch(/giro esquerdo só com/); // só o bloqueio do bey de origem (regra 3), nunca o giro
-    }
+    // esquerdo só com esquerdo: face e clear wheel soltas (sem dono, sem sentido); track 100 e ponta hf são de beys dos dois giros
+    const d2: Dados = {
+      ...d,
+      faces: new Map(d.faces).set('face-solta', { ...d.faces.get('pegasus')!, id: 'face-solta' }),
+      clearWheels: new Map(d.clearWheels).set('clear-solta', { ...d.clearWheels.get('pegasus')!, id: 'clear-solta' }),
+    };
+    const r = montarCombo(d2, { face: 'face-solta', clearWheel: 'clear-solta', metalWheel: 'solta-teste', track: '100', tip: 'hf' });
+    expect(r.ok, r.ok ? '' : r.erros.join('; ')).toBe(true);
+    if (r.ok) { expect(r.spec.sentido).toBe(-1); expect(r.bey.sentido).toBe('esquerda'); }
   });
 
   it('roda que está em bey de fábrica continua tirando o sentido do bey (o `giro` do dado não manda)', () => {
