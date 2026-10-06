@@ -85,3 +85,44 @@ todas as tigelas têm Ø 330 mm, como a do bb_1. O mapa é 2,5D (maior y por cé
 colunas cheias. O flipper do bb_5 entra fixo, na pose da malha (sob o chão: não muda o mapa). `demo1208/stadium.bcres` (convertido em
 `dump-3ds/obj/stadium/demo1208`) é duplicata: BB_1 a BB_3 = bb_1 a bb_3 (÷10), BB_4 = bb_4 4,8 mm mais baixo (48 dos 96 vértices da borda de cada bolso, só 4,5 mm) e sem 4 enfeites; não entrou.
 Nome real: não achado em fonte aberta (a Beywiki só cita o "Normal Stadium" do jogo); os nomes são descritivos, com "(3DS bb_N)".
+
+<!-- claude---(leva-estadios-outros) -->
+## Estádios do DS, do Thingiverse e do Tinkercad (leva 9)
+
+`pipeline/estadios-outros.ts` (conversão), `pipeline/estadios-outros-lista.ts` (fonte, unidade e eixo de cada um) e `pipeline/gerar-outros.ts`
+(`npm run pipeline:estadio`). **O fator de unidade mora no pipeline**: o mapa sai em mm reais e o `escala` do dado fica 1,0 (ele também multiplica a
+margem de fora e a crista). Contato plástico do `bb10`, sem crista nem bacia. Cores na visão: `src/tools/visao/cores-estadio.ts`. Medido no mapa compilado
+("lábio" = menor altura nos ângulos a r = interno + 3 mm, a plataforma depois da parede; no `bb10` dá 46,3 mm, o lábio da tabela do dump):
+
+| Id | Fonte | mm por unidade | Ø interno / externo da parede | raio de fora | centro → lábio → topo (fundo) | saídas medidas |
+|---|---|---|---|---|---|---|
+| `ds-normal` | DS 294093, 3 paredes | 121,6 | 327,7 / 357,3 | 185,0 | 24,2 → 52,7 → 80,4 (28,5) | 0 |
+| `ds-gravel` | DS 294096, 3 arcos | 203,4 | 327,8 / 357,0 | 184,9 | 24,8 → 49,5 → 81,0 (24,7) | 0 |
+| `ds-ice` | DS 294097, 3 arcos | 128,1 | 328,9 / 378,2 | 195,5 | 26,6 → 57,6 → 100,6 (31,0) | 0 |
+| `ds-tournament` | DS 294095, anel e 2 canais | 227,9 | 328,0 / 400,3 | 206,6 | 18,6 → 54,3 → 74,9 (35,7) | 0 |
+| `ds-dead-or-alive` | DS 294094, cerca octogonal | 105,2 | 315,1 / 435,1 | 224,0 | 23,5 → 81,4 → 100,6 (57,9; sem plataforma) | 0 |
+| `hexagono-fixed` | Thingiverse 3340304 (= 2660890) | 14,47 (10,961 × 1,32) | 329,1 / 400,4 | 206,6 | 13,5 → 50,7 → 86,2 (37,2) | 6 falsas (ver abaixo) |
+| `hexagono-flatbottom` | Thingiverse 3340374, mm | 1,32 | 330,3 / 400,2 | 206,5 | 4,7 → 33,3 → 69,0 (28,6) | 6 falsas |
+| `pigworthy-centro` | Thingiverse 4150726, disco | 1,813 (projeto) | 170,0 / 326,5 | 169,6 | 11,5 → 17,0 (borda do disco) (5,5) | 0 |
+| `caneruyank-octogono` | Thingiverse 4257097 | 0,1316 (palpite) | 322,4 / 402,8 | 207,8 | 19,7 → 42,1 → 67,4 (22,4) | 5 (4 falsas, 1 vão) |
+| `burst-custom` | Tinkercad do dono, mm | 1,86 | 276,6 / 334,2 | 173,5 | 2,5 → 15,9 → 33,5 (13,4) | 0 |
+
+- **DS** (rip do Metal Fusion, The Models Resource 294093 a 294097; malhas grosseiras de 655 a 896 triângulos, 2 objetos, sem unidade conhecida): o fator de cada
+  fase põe a borda da tigela em Ø 330 mm, como a do `bb10` (mm/unidade = 330 ÷ 2r, r em unidades do jogo). Conferência independente, pelas unidades da malha: a tigela tem
+  30 a 37 mm de fundo em 4 das 5 (o BB-10 real tem 3 cm; no mapa, com o desfoque e o limiar, 25 a 36 mm) e a parede 25 a 26 mm acima da borda em 3 (o Ice tem 44).
+  0 saídas medidas nas cinco: a plataforma de fora fica a 41% a 87% do topo da parede e o anel de medição não acha vão (o bey sai por cima, como no `dump-bb5`).
+  Atrito dos pisos Gravel e Ice: nenhuma fonte (2 buscas); contato plástico do BB-10.
+- **Hexágonos**: `BeyStadium.stl` (2660890) é duplicata do `BeyStadium_Fixed.stl` (3340304; Δ de altura ≤ 0,1 unidade) e não entra; o FlatBottom (3340374) tem o mesmo contorno e outro fundo, e
+  entra. O Fixed não tem unidade: 10,961 = razão em planta com o FlatBottom (304 mm). `K_HEXAGONO = 1,32` (escala de projeto sobre os dois, na lista): em mm reais o duelo normal
+  termina por ring-out em 0,14 a 0,20 s (tigela de Ø interno 249 mm, lançamento em ±120 mm); com 1,32 a tigela fica em Ø 330 e o duelo dura 0,4 a 1,7 s, como no `bb10` (0,5 a 1,05 s).
+  O hexágono sai com ~402 mm de ponta a ponta (o BB-10 real: 446). Para o tamanho do arquivo: `K_HEXAGONO = 1`, `npm run pipeline:estadio` e refazer a tabela deste teste.
+- **Limitação da arena radial** (hexágonos e octógono; `medir-parede.ts` não muda): o anel de medição (meio da parede medida) passa além dos lados do polígono, onde o mapa é 0, e a "saída" medida ali
+  é só o contorno acabando (altura 0,0 a 0,9 mm no anel). Hexágonos: as 6 saídas estão nos centros dos lados; octógono: 4 de 5 (a de 310°, 8,5°, é um vão de verdade). Quem rola por um lado
+  conta como fora só em `raioFora` (hexágono 206 mm, contra a borda real em ~176 mm: ~30 mm de zona fantasma).
+- **`pigworthy-centro`** é um fragmento (disco de Ø 182 mm de um estádio de 470 mm em peças): em mm reais não cabe o lançamento do duelo (±120 mm). Escala de projeto 1,813
+  (Ø 330, como a tigela do BB-10), uma linha em `estadios-outros-lista.ts`; sem parede, o duelo termina em 0,15 s. **`caneruyank-octogono`**: a unidade é palpite (largura de 372 mm do Burst Standard
+  Type); dá 71,6 mm de altura (a ficha cita 7 cm) e Ø interno 322 mm. Com 0,1 mm/unidade seria 283 mm de largura.
+- **`burst-custom`**: 2 `o` e 5 `g` (não 7 objetos); a placa de 200 mm tem 4 abas de canto que ficam de fora. Escala 372 ÷ 200 = 1,86 (Burst Standard Type: 37,2 cm com as
+  barreiras, worldbeyblade.org; ~41 cm na Beyblade Wiki, fator 2,05). Os arcos de parede (106, 67 e 62 mm) não são cópia do B-09 (3 paredes de 18 cm). A tigela é rasa: o duelo termina em 0,2 s.
+- Duelo Storm Pegasus × Rock Leone, 3 sementes, estilo normal: `bb10` 0,5 a 1,05 s; DS 0,45 a 8,2 s (o Ice passa de 20 s em 2 das 3); hexágonos (×1,32) 0,4 a 1,7 s; Caneruyank 0,6 a 1,3 s.
+- Estádio sem paleta em `cores-estadio.ts` (o `bb10`, o `arena`, os do dump e os dois do dono) fica no degradê por altura.
