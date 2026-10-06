@@ -2,7 +2,7 @@
 // A força de lançamento de cada lado e os comandos `lancar` da rodada. Com o toggle `arcade.lancador.ligado` desligado (padrão) a força é 1
 // nos dois lados e o comando é o de antes (mesmo hash). A força escala o giro E a velocidade de saída (comForca). O jogador (lado 0, ou o
 // lado que a CPU não joga) usa `arcade.lancador.forcaJogador` até a tela do mini-jogo existir; a CPU escolhe pelo tipo do bey e pelo nível
-// (src/game/cpu-lancamento.ts). Os comandos entram no replay, que então reproduz a partida sem saber da força.
+// (src/game/cpu-lancamento.ts). Os comandos ficam na fila do mundo, de onde `replayDaRodada` (rodada-replay.ts) os leva para o replay, que então reproduz a partida sem saber da força. claude---(replay-tela)
 
 import type { ForcaDoLancamento } from '../../content/compilar-lancador.ts';
 import { resolver } from '../../content/carregar.ts';
