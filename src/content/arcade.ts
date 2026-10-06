@@ -56,6 +56,9 @@ export interface Arcade {
   readonly oficina?: { readonly ligado: Faixa };
   /** claude---(leva-efeitos-sons) os efeitos e os sons do 3DS: toggles 0/1 (só a tela e o som leem; nada da física) */
   readonly ds3?: { readonly efeitos: Faixa; readonly sons: Faixa };
+  /** claude---(leva-lancador-cenario) só desenho: o lançador 3D (toggle 0/1) e o cenário do 3DS em volta do estádio (0 = nenhum, 1 a 7); nada da física */
+  readonly lancador3d?: { readonly ligado: Faixa };
+  readonly cenario?: { readonly escolha: Faixa };
   /** claude---(batalha-serie-relogio) a partida ao vivo: série (toggle 0/1), tempo da rodada (s; 0 = sem relógio) e folga do desempate (fração da barra de giro) */
   readonly partida?: { readonly serie: Faixa; readonly relogioS: Faixa; readonly folgaGiro: Faixa };
   /** atributos ATK/DEF/STA das peças (src/content/atributos-arcade.ts) */
@@ -88,6 +91,7 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   triangulo: z.strictObject({ ligado: esquemaFaixa, ganho: esquemaFaixa, vReferencia: esquemaFaixa, pressao: esquemaFaixa.optional(), janela: esquemaFaixa.optional(), desgaste: esquemaFaixa.optional() }).optional(), // claude---(triangulo-tipos) claude---(triangulo-tipos-2)
   oficina: z.strictObject({ ligado: esquemaFaixa }).optional(), // claude---(oficina-tela)
   ds3: z.strictObject({ efeitos: esquemaFaixa, sons: esquemaFaixa }).optional(), // claude---(leva-efeitos-sons)
+  lancador3d: z.strictObject({ ligado: esquemaFaixa }).optional(), cenario: z.strictObject({ escolha: esquemaFaixa }).optional(), // claude---(leva-lancador-cenario)
   partida: z.strictObject({ serie: esquemaFaixa, relogioS: esquemaFaixa, folgaGiro: esquemaFaixa }).optional(), // claude---(batalha-serie-relogio)
   atributos: z.strictObject(Object.fromEntries(CAMPOS_ATRIBUTOS.map((k) => [k, esquemaValor])) as Record<(typeof CAMPOS_ATRIBUTOS)[number], typeof esquemaValor>).optional(),
 });

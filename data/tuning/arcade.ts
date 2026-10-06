@@ -35,6 +35,7 @@ export default {
   'arcade.partida.serie': 0, // claude---(batalha-serie-relogio) toggle: 0 = uma rodada e R recomeça (padrão até ele aprovar), 1 = série ao vivo
   'arcade.partida.relogioS': 0, // s: claude---(batalha-serie-relogio) 0 = sem relógio (padrão até ele aprovar); 25 = rodada de no máximo 25 s
   'arcade.partida.folgaGiro': 0.03, // claude---(batalha-serie-relogio) 3 pontos da barra de giro para o relógio dar vitória; abaixo, empate
+  'arcade.lancador3d.ligado': 0, 'arcade.cenario.escolha': 0, // claude---(leva-lancador-cenario) toggles de tela: 0 = desligados (padrão até ele aprovar); cenário 1 a 7 = bg1 a bg6 e o bg da demo
   'arcade.oficina.ligado': 0, // claude---(oficina-tela) toggle: 0 = desligada (padrão até ele aprovar), 1 = a Oficina na seleção (tecla O)
   'arcade.ds3.efeitos': 0, 'arcade.ds3.sons': 0, // claude---(leva-efeitos-sons) toggles: 0 = desligados (padrão até ele aprovar), 1 = os efeitos / os sons do 3DS
   'arcade.lancador.ligado': 0, // claude---(lancamento-forca) toggle: 0 = desligado (padrão até ele aprovar), 1 = a força de cada lado escala o giro e a velocidade do lançamento

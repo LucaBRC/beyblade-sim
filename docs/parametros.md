@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **1083** parâmetros (beys 578, materiais 30, estadio 277, fisica 19, regras 3, vfx 9, arcade 167).
+Total: **1085** parâmetros (beys 578, materiais 30, estadio 277, fisica 19, regras 3, vfx 9, arcade 169).
 
 ## Beys e peças
 
@@ -1014,6 +1014,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.atributos.staRelativa` | 0 | – | — | [0, 1] | design: claude---(sta-relativa) arcade: STA relativo ao elenco, independente da calibração (src/content/atributos-arcade.ts) (decisão do dono, 05-10-2026: "STA relativo ao elenco") | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.staTopo` | 45 | s | — | [40, 50] | design: arcade: vida (s) que vira o teto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.tetoAtributo` | 1.6 | – | — | [1.4, 2] | design: arcade: o maior atributo | `data/arcade.ts` | sim, com tuning |
+| `arcade.cenario.escolha` | 0 | 0 a 7 | — | [0, 7] | design: tela: cenário bg1 a bg6 ou o bg da demo do 3DS em volta do estádio; 0 = nenhum, 1 a 7 = o cenário | `data/arcade.ts` | sim, com tuning |
 | `arcade.choque.forca` | 45 | N | — | [40, 125] | design: arcade: a porrada do 1º choque (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `arcade.choque.soPrimeiro` | 0 | 0/1 | — | [0, 1] | design: toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = o teto só no 1º choque do par | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.escalaDano` | 500 | rad/s/(N·s) | — | [0, 6000] | design: arcade: o ataque tira mais giro do que leva (pedido dele em 03-10-2026: "o libra vai tomar mais") | `data/arcade.ts` | sim, com tuning |
@@ -1043,6 +1044,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.lancador.forcaMax` | 1 | – | — | [0.8, 1.2] | design: arcade: puxão mais forte do lançador | `data/arcade.ts` | sim |
 | `arcade.lancador.forcaMin` | 0.6 | – | — | [0.3, 0.9] | design: arcade: puxão mais fraco do lançador | `data/arcade.ts` | sim |
 | `arcade.lancador.ligado` | 0 | 0/1 | — | [0, 1] | design: toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = a força do lançamento vale | `data/arcade.ts` | sim, com tuning |
+| `arcade.lancador3d.ligado` | 0 | 0/1 | — | [0, 1] | design: tela: o lançador 3D (Thingiverse 6092199) segura cada bey na contagem e recua no GO; 0 = desligado, como antes | `data/arcade.ts` | sim, com tuning |
 | `arcade.oficina.ligado` | 0 | 0/1 | — | [0, 1] | design: tela: liga a Oficina de combos na seleção (0 = desligada, 1 = ligada); só vira padrão depois que ele aprovar | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.folgaGiro` | 0.03 | – | — | [0.01, 0.2] | design: diferença mínima entre as barras de giro para o relógio dar vitória (fração do giro do começo); abaixo disso é empate e a rodada se repete | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.relogioS` | 0 | s | — | [0, 75] | design: tempo máximo da rodada, s (0 = sem relógio); acabado o tempo, vence a maior barra de giro (ω ÷ ω do começo) com folga, senão empate | `data/arcade.ts` | sim, com tuning |
@@ -1141,7 +1143,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (392).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (394).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -1413,6 +1415,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.atributos.staRelativa` | 0 | – | — | [0, 1] | design: claude---(sta-relativa) arcade: STA relativo ao elenco, independente da calibração (src/content/atributos-arcade.ts) (decisão do dono, 05-10-2026: "STA relativo ao elenco") | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.staTopo` | 45 | s | — | [40, 50] | design: arcade: vida (s) que vira o teto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.tetoAtributo` | 1.6 | – | — | [1.4, 2] | design: arcade: o maior atributo | `data/arcade.ts` | sim, com tuning |
+| `arcade.cenario.escolha` | 0 | 0 a 7 | — | [0, 7] | design: tela: cenário bg1 a bg6 ou o bg da demo do 3DS em volta do estádio; 0 = nenhum, 1 a 7 = o cenário | `data/arcade.ts` | sim, com tuning |
 | `arcade.choque.forca` | 45 | N | — | [40, 125] | design: arcade: a porrada do 1º choque (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `arcade.choque.soPrimeiro` | 0 | 0/1 | — | [0, 1] | design: toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = o teto só no 1º choque do par | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.escalaDano` | 500 | rad/s/(N·s) | — | [0, 6000] | design: arcade: o ataque tira mais giro do que leva (pedido dele em 03-10-2026: "o libra vai tomar mais") | `data/arcade.ts` | sim, com tuning |
@@ -1442,6 +1445,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.lancador.forcaMax` | 1 | – | — | [0.8, 1.2] | design: arcade: puxão mais forte do lançador | `data/arcade.ts` | sim |
 | `arcade.lancador.forcaMin` | 0.6 | – | — | [0.3, 0.9] | design: arcade: puxão mais fraco do lançador | `data/arcade.ts` | sim |
 | `arcade.lancador.ligado` | 0 | 0/1 | — | [0, 1] | design: toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = a força do lançamento vale | `data/arcade.ts` | sim, com tuning |
+| `arcade.lancador3d.ligado` | 0 | 0/1 | — | [0, 1] | design: tela: o lançador 3D (Thingiverse 6092199) segura cada bey na contagem e recua no GO; 0 = desligado, como antes | `data/arcade.ts` | sim, com tuning |
 | `arcade.oficina.ligado` | 0 | 0/1 | — | [0, 1] | design: tela: liga a Oficina de combos na seleção (0 = desligada, 1 = ligada); só vira padrão depois que ele aprovar | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.folgaGiro` | 0.03 | – | — | [0.01, 0.2] | design: diferença mínima entre as barras de giro para o relógio dar vitória (fração do giro do começo); abaixo disso é empate e a rodada se repete | `data/arcade.ts` | sim, com tuning |
 | `arcade.partida.relogioS` | 0 | s | — | [0, 75] | design: tempo máximo da rodada, s (0 = sem relógio); acabado o tempo, vence a maior barra de giro (ω ÷ ω do começo) com folga, senão empate | `data/arcade.ts` | sim, com tuning |

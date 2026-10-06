@@ -10,7 +10,7 @@ import { compilarArena } from './compilar-arena.ts';
 import { compilarMesa } from './compilar-mesa.ts'; // claude---(pos-rodada)
 import { compilarBey } from './compilar-bey.ts';
 import { compilarLancador, compilarForca } from './compilar-lancador.ts'; // claude---(lancamento-forca) compilarForca
-import { compilarArcade, compilarParamsAtributos, ds3Ligado, oficinaLigada, partidaLigada } from './compilar-arcade.ts'; // claude---(leva-efeitos-sons) ds3Ligado claude---(batalha-serie-relogio) partidaLigada claude---(arcade-choque) claude---(arcade-regras) claude---(oficina-tela) oficinaLigada
+import { compilarArcade, compilarParamsAtributos, ds3Ligado, oficinaLigada, partidaLigada } from './compilar-arcade.ts'; import { cenarioEscolhido, lancador3dLigado } from './visual-ligado.ts'; /* claude---(leva-lancador-cenario) */ // claude---(leva-efeitos-sons) ds3Ligado claude---(batalha-serie-relogio) partidaLigada claude---(arcade-choque) claude---(arcade-regras) claude---(oficina-tela) oficinaLigada
 import { compilarControles } from './compilar-controles.ts'; // claude---(controles-manuais)
 import { compilarMateriais } from './compilar-materiais.ts';
 import { compilarEstadioLab } from './compilar-lab.ts'; // claude---(arena-lab)
@@ -48,7 +48,7 @@ const UNIDADES: Record<string, string> = {
   inicial: '1', enchePorSegundo: '1/s', porBatida: '1', custo: '1', duracao: 's', impulso: 'm/s', custoGiro: '1', ataque: '1', defesa: '1', coice: '1', devolve: '1', giroPonta: '1', perfeitoS: 's', perfeitoMult: '1', previsao: 's', puxada: '1', velocidadeMax: 'm/s', afastar: '1', bordaFracao: '1', puxadaCentro: '1', cadencia: 's', alcance: 'm', perdendo: '1', pBloqueio: '1', erroLeitura: '1', cedeS: 's', ligado: '0/1', soPrimeiro: '0/1', tetoChoque: '1', preparacaoS: 's', recuperacaoS: 's', recuperacaoErroS: 's', recuperacaoAtrito: '1', recuperacaoDefesa: '1', recuperacaoErroDefesa: '1', nivel: '1', reacaoFacil: 's', reacaoMedio: 's', reacaoDificil: 's', erroFacil: '1', erroMedio: '1', erroDificil: '1', velRapida: 'm/s', velLenta: 'm/s', teleguiada: '0/1', guiaCadaS: 's', guiaAceleracao: 'm/s²', vazia: '0/1', duasFases: '0/1', travaS: 's', coneCos: '1', toqueCusto: '1', toqueSen: '1', statusGolpe: '0/1', statusK: '1', statusPrepS: 's', cadaS: 's', giroMin: '1', serie: '0/1', relogioS: 's', folgaGiro: '1', // claude---(investida-guiada) claude---(cpu-esperta) claude---(teto-primeiro-choque) soPrimeiro claude---(batalha-serie-relogio) claude---(batalha-ativa)
   // claude---(gameplay-v2) ligado: toggle; claude---(ponta-johnson) sem anguloTransicaoFlat; claude---(arcade-choque) forca, ar; claude---(arcade-feel) firmeza claude---(controles-manuais) os golpes manuais
   pontosRingOut: 'pontos', pontosSleepOut: 'pontos', pontosParaVencer: 'pontos',
-  E: 'Pa', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', largura: 'm', profundidade: 'm', queda: 'm', efeitos: '0/1', sons: '0/1', /* claude---(leva-efeitos-sons) toggles dos efeitos e dos sons do 3DS */ // claude---(f2b-ligar) contato macio; claude---(pos-rodada) mesa
+  E: 'Pa', escolha: '0 a 7', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', largura: 'm', profundidade: 'm', queda: 'm', efeitos: '0/1', sons: '0/1', /* claude---(leva-efeitos-sons) toggles dos efeitos e dos sons do 3DS; claude---(leva-lancador-cenario) escolha do cenário */ // claude---(f2b-ligar) contato macio; claude---(pos-rodada) mesa
 };
 export function unidadeDe(campo: string): string {
   const u = UNIDADES[campo];
@@ -72,7 +72,7 @@ function efetivosDasCompilacoes(dados: Dados): Map<string, number> {
     const cm = dados.fisica?.contatoMacio;
     if (dados.fisica && cm && !cm.ligado) compilarMateriais({ ...dados, fisica: { ...dados.fisica, contatoMacio: { ...cm, ligado: true } } });
     if (dados.arcade) { compilarLancador(dados); compilarForca(dados); // claude---(lancamento-forca)
-    compilarArcade(dados); compilarParamsAtributos(dados); oficinaLigada(dados); partidaLigada(dados); ds3Ligado(dados); /* claude---(batalha-serie-relogio) claude---(leva-efeitos-sons) */ } compilarControles(dados); // // claude---(arcade-choque) claude---(arcade-regras) claude---(oficina-tela) o toggle da Oficina
+    compilarArcade(dados); compilarParamsAtributos(dados); oficinaLigada(dados); partidaLigada(dados); ds3Ligado(dados); lancador3dLigado(dados); cenarioEscolhido(dados); /* claude---(batalha-serie-relogio) claude---(leva-efeitos-sons) claude---(leva-lancador-cenario) */ } compilarControles(dados); // // claude---(arcade-choque) claude---(arcade-regras) claude---(oficina-tela) o toggle da Oficina
   } finally { observarResolucoes(null); }
   return vistos;
 }
