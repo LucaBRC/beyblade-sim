@@ -18,7 +18,7 @@ let dados: Dados;
 beforeAll(async () => {
   dados = await carregarDadosNode(raiz);
   expect(dados.erros).toEqual([]);
-});
+}, 60_000); // claude---(juntar-6) carregar 74 beys sob a carga do portao passa dos 10 s
 
 describe('oficina: os beys de fábrica remontados pelas peças', () => {
   // claude---(leva-v2-b) claude---(juntar-6) as 7 versões v2 da leva 8b repetem as peças e o hR da v1 (só o glb pintado muda). O `montarBey` acha o bey de fábrica
