@@ -89,9 +89,9 @@ const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id) || f.fundo4d === tr
 
 describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
   it('há 119 peças com contorno: 43 rodas de metal, 45 clear wheels, 26 tracks, 5 fundos 4D', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-    expect(RODAS).toHaveLength(119); // claude---(modos-assets) +6 rodas na pose do 2º modo
-    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(43);
-    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(45);
+    expect(RODAS).toHaveLength(119 + 21); // claude---(modos-assets) +6 rodas na pose do 2º modo; claude---(leva-evolution-ds) +21: 14 rodas, 5 anéis e 2 tracks do Evolution, DS e mobile
+    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(43 + 14); // claude---(leva-evolution-ds) 3 Warrior Wheels e 11 rodas do DS
+    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(45 + 5); // claude---(leva-evolution-ds) Beelzeb, 3 do mobile e a Mac
     expect(RODAS.filter((f) => f.fundo4d).map((f) => f.id)).toEqual(['bo-f-d', 'bo-x-d', 'bo-f-s', 'bo-bd', 'bo-dd']); // claude---(integra-assets)
   });
 

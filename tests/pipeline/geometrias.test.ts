@@ -11,9 +11,10 @@ import { propriedadesMassaVoxel } from '../../pipeline/massa-voxel.ts'; // claud
 import type { Geometria } from '../../src/content/formatos-gerados.ts';
 import { MASSA_G as MASSA_BASE } from './massas.ts'; // claude---(integra-assets)
 import { MASSA_ASSETS, PISO_DENSIDADE_ASSETS, TETO_DENSIDADE_ASSETS, TOLERANCIA_CENTRO_ASSETS } from './massas-assets.ts'; // claude---(integra-assets)
+import { MASSA_LEVA_EVOLUTION_DS, TETO_DENSIDADE_LEVA_EVOLUTION_DS, TOLERANCIA_CENTRO_LEVA_EVOLUTION_DS } from './massas-leva-evolution-ds.ts'; // claude---(leva-evolution-ds)
 
 /** Massa real de cada peça, g (tests/pipeline/massas.ts, as dos assets do dono em massas-assets.ts). */ // claude---(integra-assets)
-const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS };
+const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_LEVA_EVOLUTION_DS }; // claude---(leva-evolution-ds)
 
 /**
  * claude---(sistema-4d) Exceções ao teto de densidade (7,5 no metal, 1,6 no plástico), só destas peças (regra 9 do
@@ -22,6 +23,7 @@ const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS };
  */
 const TETO_DENSIDADE: Record<string, number> = {
   ...TETO_DENSIDADE_ASSETS, // claude---(integra-assets)
+  ...TETO_DENSIDADE_LEVA_EVOLUTION_DS, // claude---(leva-evolution-ds)
   // aproximação: medido 8,20 g/cm³ (41,8 g em 5,095 cm³), teto 7,5. A malha MW_Cosmic_m tem uns 36% a menos do volume que o
   // zamak das 8 rodas (5,75–6,67 g/cm³) pede (metal 39,3 g + PC Frame 2,5 g ≈ 8,0 cm³), mas a forma bate: I3/(V·R²) =
   // 0,584, dentro das 8 rodas (0,551–0,624). Com a massa da Fandom, o I3 sai da forma, que o sim enxerga igual
@@ -64,7 +66,7 @@ const RHO_ACO = 7.85; // g/cm³, aço carbono
  * modo de salto), arredondado para 0 no jogo: o compilar-bey.ts trata o bey como corpo de revolução e ignora o desvio
  * horizontal do centroide, então a excentricidade some do sim.
  */
-const TOLERANCIA_CENTRO: Record<string, number> = { 'tr-m145': 0.9e-3, ...TOLERANCIA_CENTRO_ASSETS }; // claude---(integra-assets)
+const TOLERANCIA_CENTRO: Record<string, number> = { 'tr-m145': 0.9e-3, ...TOLERANCIA_CENTRO_ASSETS, ...TOLERANCIA_CENTRO_LEVA_EVOLUTION_DS }; // claude---(leva-evolution-ds) // claude---(integra-assets)
 
 // claude---(massa-aberta) Sem exceção para o MW_Storm: o centroide (-0,97, -0,52) mm vinha da divergência sobre
 // malha aberta; pelo voxel todos ficam a menos de 0,05 mm de x = z = 0, bem dentro dos 0,5 mm.

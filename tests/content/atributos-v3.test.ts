@@ -20,7 +20,7 @@ const nota = (id: string) => elenco.find((x) => x.id === id)!;
 
 describe('v3: notas das peças', () => {
   it('as cinco sanidades nos 46 beys, sem nenhum atributo saturado', () => {
-    expect(elenco).toHaveLength(46);
+    expect(elenco).toHaveLength(46 + 1); // claude---(leva-evolution-ds) Hell Beelzeb 125XF
     expect(nota(P).atk).toBeGreaterThan(nota(L).atk);
     expect(nota(L).def).toBeGreaterThan(nota(P).def);
     expect([...elenco].sort((a, b) => b.sta - a.sta).slice(0, 2).map((x) => x.id)).toEqual(['phantom-orion-b-d', 'hades-kerbecs-bd145ds']);

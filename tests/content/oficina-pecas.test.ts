@@ -6,6 +6,11 @@ import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 
 const dados = await carregarDadosNode();
 const galaxy = { pecas: { ...dados.beys.get('galaxy-pegasus-w105r2f')!.pecas } };
+/** claude---(leva-evolution-ds) peças do Evolution (3DS), DS e mobile que entram só pela Oficina, sem bey de fábrica: sem bey de origem */
+const SEM_BEY_DE_ORIGEM_EVOLUTION_DS = new Set([
+  'byakko', 'fenrir', 'garudas', 'sd160', 'pf', 'jupiter-mobile', 'striker-mobile', 'destructor-mobile', 'cancer-ds', 'mac-ds', 'aquario-ds', 'virgo-ds',
+  'pegasus-ds', 'bull-ds', 'sagittario-ds', 'quetzalcoatl-ds', 'pisces-ds', 'leone-ds', 'disaster-ds', 'ancient-ds', 'big-ds', '320-ds', 'yen-ds',
+]);
 
 describe('oficina: peças por encaixe', () => {
   it('toda peça de data/ aparece no encaixe dela, com o bey de origem; as do próprio bey encaixam', () => {
@@ -14,7 +19,7 @@ describe('oficina: peças por encaixe', () => {
       const lista = pecasDisponiveis(dados, galaxy, encaixe);
       expect(lista.map((p) => p.id).sort()).toEqual([...mapa.keys()].sort());
       expect(lista.find((p) => p.id === galaxy.pecas[encaixe])?.bloqueio).toBeNull();
-      for (const p of lista) expect(p.origem?.pecas[encaixe], p.id).toBe(p.id);
+      for (const p of lista) { if (SEM_BEY_DE_ORIGEM_EVOLUTION_DS.has(p.id) && p.origem === undefined) continue; expect(p.origem?.pecas[encaixe], p.id).toBe(p.id); } // claude---(leva-evolution-ds)
     }
     expect(performance.now() - t0).toBeLessThan(5000); // a grade inteira sem compilar (a tela refaz a cada troca)
   });

@@ -21,8 +21,14 @@ const mm = (x: number) => x * 1000;
 const L_MIN_MM: Record<string, number> = { 'lightning-l-drago-100hf': 13, 'omega-dragonis-85xf': 13 }; // claude---(integra-assets) Omega Dragonis 85XF: track 85, hR 8,64, l 13,95
 const L_MAX_MM: Record<string, number> = { 'flame-byxis-230wd': 28, 'flash-sagittario-230wd': 28, 'duo-uranus-230wd': 28 };
 
+/** claude---(leva-evolution-ds) os 21 contornos das peças do Evolution (3DS), DS e mobile */
+const CONTORNOS_LEVA_EVOLUTION_DS = [
+  'cw-beelzeb', 'cw-destructor-mobile', 'cw-jupiter-mobile', 'cw-mac-ds', 'cw-striker-mobile', 'mw-ancient-ds', 'mw-aquario-ds', 'mw-big-ds', 'mw-bull-ds', 'mw-byakko',
+  'mw-disaster-ds', 'mw-fenrir', 'mw-garudas', 'mw-leone-ds', 'mw-pegasus-ds', 'mw-pisces-ds', 'mw-quetzalcoatl-ds', 'mw-sagittario-ds', 'mw-virgo-ds', 'tr-320-ds', 'tr-sd160',
+];
+
 describe('dados reais do slice', () => {
-  it('os 119 contornos gerados carregam; só a L-Drago II, o R145, o core do L-Drago Destroy e a roda Fusion têm borracha', async () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(modos-assets)
+  it('os 140 contornos gerados carregam; só a L-Drago II, o R145, o core do L-Drago Destroy e a roda Fusion têm borracha', async () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(modos-assets)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros.filter((e) => e.startsWith('data/contornos/'))).toEqual([]);
     expect([...dados.contornos.keys()].sort()).toEqual([
@@ -39,11 +45,11 @@ describe('dados reais do slice', () => {
       'mw-vulcan', 'mw-wing', 'tr-100', 'tr-105', 'tr-125', 'tr-130', 'tr-135', 'tr-145', 'tr-230', 'tr-85', 'tr-90', 'tr-ad145',
       'tr-bd145', 'tr-c145', 'tr-d125', 'tr-df145', 'tr-ed145', 'tr-h145', 'tr-lw105', 'tr-m145', 'tr-r145', 'tr-t125', 'tr-th170',
       'tr-uw145', 'tr-v145', 'tr-w105', 'tr-wa130', 'tr-wd145',
-    ]);
+    ].concat(CONTORNOS_LEVA_EVOLUTION_DS).sort()); // claude---(leva-evolution-ds) +21 contornos
     expect([...dados.contornos.values()].filter((c) => c.borracha).map((c) => c.id).sort()).toEqual(['cw-l-drago-destroy', 'cw-l-drago-ii', 'mw-fusion', 'tr-r145']); // claude---(integra-stl) claude---(integra-assets) Fusion Hades: borracha do STL
   });
 
-  it.skipIf(!prontas)('carrega sem erros e os 46 beys compilam dentro das faixas físicas', async () => { // claude---(assets-l1a) claude---(assets-l1b) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
+  it.skipIf(!prontas)('carrega sem erros e os 47 beys compilam dentro das faixas físicas', async () => { // claude---(assets-l1a) claude---(assets-l1b) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl)
     const dados = await carregarDadosNode(raiz);
     expect(dados.erros).toEqual([]);
     expect([...dados.beys.keys()].sort()).toEqual([
@@ -57,7 +63,7 @@ describe('dados reais do slice', () => {
       'sol-blaze-v145as', 'spiral-lyre-ed145mf', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
       'storm-pegasus-105rf-v2', 'thermal-lacerta-wa130hf', 'twisted-tempo-145wd', 'variares-d-d', 'vulcan-horuseus-145d',
       'wing-pegasis-90wf',
-    ]);
+    ].concat(['hell-beelzeb-125xf']).sort()); // claude---(leva-evolution-ds) +1 bey
 
     const linhas = ['bey | m g | I3 kg·m² | I1 kg·m² | l mm | raio mm | base mm'];
     const casos = [...dados.beys.values()].map((bey) => {

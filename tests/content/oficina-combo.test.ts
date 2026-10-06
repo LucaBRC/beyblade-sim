@@ -20,9 +20,9 @@ beforeAll(async () => {
 
 describe('oficina: os beys de fábrica remontados pelas peças', () => {
   it('são 46 e as peças de cada um são únicas (o combo achava o bey certo)', () => {
-    expect(dados.beys.size).toBe(46);
+    expect(dados.beys.size).toBe(46 + 1); // claude---(leva-evolution-ds) Hell Beelzeb 125XF
     const chaves = new Set([...dados.beys.values()].map((b) => JSON.stringify(b.pecas)));
-    expect(chaves.size).toBe(46);
+    expect(chaves.size).toBe(46 + 1); // claude---(leva-evolution-ds)
   });
 
   it('spec e atributos idênticos, bit a bit, em todo modo de todo bey', () => {
@@ -60,9 +60,9 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
   it('o hR estimado pela folga ponta × track erra, nos 41 beys com track, uma mediana < 0,6 mm e no máximo 3,5 mm', () => {
     const erros = [...dados.beys.values()].filter((b) => b.pecas.track !== undefined)
       .map((b) => Math.abs(hRPelaFolga(dados, b.pecas) - compilarBey(b.id, dados).roda.alturaBase) * 1000).sort((a, b) => a - b);
-    expect(erros.length).toBe(41);
-    expect(erros[20]!).toBeLessThan(0.6);
-    expect(erros[40]!).toBeLessThan(3.5);
+    expect(erros.length).toBe(41 + 1); // claude---(leva-evolution-ds) Hell Beelzeb 125XF (erro de 2,2 mm: o excesso do track 125 e da XF de STL, ver o bey)
+    expect(erros[21]!).toBeLessThan(0.6);
+    expect(erros[41]!).toBeLessThan(3.5);
   });
 
   it('as rodas 4D de fábrica são as das 5 pontas de fundo 4D', () => {

@@ -49,7 +49,8 @@ describe('catálogo de parâmetros', () => {
     expect(por.get('fisica.lancadorRpm')).toMatchObject({ bloco: 'arcade', aliases: ['arcade.lancador.rpmMax'] });
     expect(por.get('estadios.bb10.escala')).toMatchObject({ aliases: [], calibravel: false });
     expect(por.get('regras.pontosParaVencer')).toMatchObject({ valor: 3, fonte: null });
-    expect([...por.values()].filter((p) => p.calibravel && !p.usada).map((p) => p.chave)).toEqual([]);
+    // claude---(leva-evolution-ds) as pontas PF e Yen não estão em nenhum bey de fábrica (só na Oficina): as faixas delas ficam sem uso
+    expect([...por.values()].filter((p) => p.calibravel && !p.usada && !/^tips\.(pf|yen-ds)\./.test(p.chave)).map((p) => p.chave)).toEqual([]);
   });
 
   it('completude: cada folha numérica de data/ está no catálogo (campo novo fora dele = falha)', async () => {
