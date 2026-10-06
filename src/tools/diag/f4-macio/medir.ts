@@ -68,7 +68,7 @@ function inteiro(dados: Dados, a: string, b: string, f: number, s: number) {
   const m = criarMundo({ chao: banc.chao, beys: specs, semente: s, materiais: banc.materiais, arena: banc.arena, dt: 1 / f });
   for (const c of comandosDeLancamento(banc, specs, s)) enfileirar(m, c);
   let prof = 0, ticks = 0;
-  while (m.tick / f < 3 && m.corpos.every((c) => c.ativo)) {
+  while (m.tick / f < 3 && (m.tick < 3 || m.corpos.every((c) => c.ativo))) {
     passo(m);
     let pen = 0;
     for (const k of m.ultimoPasso?.coleta.contatos ?? []) if (k.b && k.macio && k.profundidade > pen) pen = k.profundidade;
