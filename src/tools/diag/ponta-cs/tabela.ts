@@ -24,16 +24,17 @@ const pct = (r: Resumo): string => (Number.isFinite(r.med) ? `${(100 * r.med).to
 
 /** Linhas markdown: uma por grupo. Cada célula é mediana [mín–máx] de N sementes. */
 export function tabela(grupos: readonly Grupo[], limiares: readonly number[]): string[] {
-  const cab = ['variante', 'vh (m/s)', 'parado (<2 cm/s)', ...limiares.map((l) => `incl > ${l}°`), 'incl méd (°)', 'incl p90 (°)', 'desloc (mm)',
-    'r méd (mm)', 'rpm fim', 'fim (saiu/parou/tempo)'];
+  const cab = ['variante', 'vh (m/s)', 'parado (<2 cm/s)', ...limiares.map((l) => `incl > ${l}°`), 'incl méd (°)', 'incl p90 (°)',
+    'incl 0–1 / 1–3 / 3–5 s (°)', 'desloc (mm)', 'r méd (mm)', 'rpm fim', 'fim (saiu/parou/tempo)'];
   const linhas = [`| ${cab.join(' | ')} |`, `|${cab.map(() => '---').join('|')}|`];
   for (const g of grupos) {
     const col = (f: (m: Medida) => number): Resumo => resumo(g.medidas.map(f));
     const conta = (k: Medida['fim']): number => g.medidas.filter((m) => m.fim === k).length;
     const celulas = [
       g.nome, faixa(col((m) => m.vh), 3), pct(col((m) => m.parado)), ...limiares.map((_, k) => pct(col((m) => m.acima[k] as number))),
-      faixa(col((m) => m.incl), 1), faixa(col((m) => m.incl90), 1), faixa(col((m) => m.desloc), 1), faixa(col((m) => m.r), 1),
-      faixa(col((m) => m.rpm), 0), `${conta('saiu')}/${conta('parou')}/${conta('tempo')}`,
+      faixa(col((m) => m.incl), 1), faixa(col((m) => m.incl90), 1),
+      [0, 1, 2].map((k) => num(col((m) => m.inclJanelas[k] as number).med, 1)).join(' / '), faixa(col((m) => m.desloc), 1),
+      faixa(col((m) => m.r), 1), faixa(col((m) => m.rpm), 0), `${conta('saiu')}/${conta('parou')}/${conta('tempo')}`,
     ];
     linhas.push(`| ${celulas.join(' | ')} |`);
   }

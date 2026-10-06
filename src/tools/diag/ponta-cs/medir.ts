@@ -3,7 +3,8 @@
 // 2×2 de μ × raioGiro (A–D), a ponta da RF no Ray e, só como referência, a Storm RF e o Flame S com o corpo deles. Por variante, a mediana
 // e o mín–máx de N sementes; ao fim de cada cenário, os critérios 0–3 do plano (rascunhos/relatorios/ponta-cs-plano.md §3).
 //   node src/tools/diag/ponta-cs/medir.ts [--sementes 10] [--segundos 5] [--oponente rock-leone-145wb] [--limiares 8,13]
-//                                         [--so solo|duelo|arcade] [--sem-refs]
+//                                         [--so solo|duelo|arcade] [--sem-refs] [--lanc0]
+// --lanc0: lança em pé (inclinação 0; o resto da perturbação igual), para ver se a ponta afiada se inclina sozinha ou só herda os 10° do lançamento.
 // Cenários: solo e duelo (física pura, bancada) e arcade (solo e duelo com as regras e o ar da batalha, como em arcade-feel/inclinacao.ts).
 // A velocidade horizontal e o resto contam de 0,5 s em diante. Pela fila de medição (comFila).
 import { compilarArcade } from '../../../content/compilar-arcade.ts';
@@ -27,6 +28,7 @@ const SEMENTES = Number(opcao('sementes', '10')), SEGUNDOS = Number(opcao('segun
 const LIMIARES = opcao('limiares', '8,13').split(',').map(Number);
 const SO = opcao('so', 'todos');
 const COM_REFS = !args.includes('--sem-refs');
+const EM_PE = args.includes('--lanc0');
 const REF_RF = 'storm-pegasus-105rf', REF_S = 'flame-sagittario-c145s', RAY = 'ray-unicorno-d125cs';
 
 if (![SEMENTES, SEGUNDOS, ...LIMIARES].every((x) => Number.isFinite(x) && x > 0)) throw new Error('sementes, segundos e limiares: números > 0');
@@ -44,7 +46,7 @@ await comFila(`ponta-cs medir ${args.join(' ')}`, async () => {
   const vars = variantes(banc.spec(RAY), { rf: banc.spec(REF_RF).ponta, s: banc.spec(REF_S).ponta });
 
   const cenarios: { nome: string; cena: Cena; op: Opcoes; duelo: boolean; so: string }[] = [];
-  const fisica: Opcoes = { segundos: SEGUNDOS, limiares: LIMIARES }, comRegras: Opcoes = { ...fisica, arcade };
+  const fisica: Opcoes = { segundos: SEGUNDOS, limiares: LIMIARES, ...(EM_PE ? { emPe: true } : {}) }, comRegras: Opcoes = { ...fisica, arcade };
   for (const duelo of [false, true]) {
     const par = duelo ? `duelo (oponente ${OPONENTE}, lado 0 = o bey medido)` : 'solo';
     cenarios.push({ nome: `${par} · física pura`, cena: banc, op: fisica, duelo, so: duelo ? 'duelo' : 'solo' });
@@ -57,7 +59,7 @@ await comFila(`ponta-cs medir ${args.join(' ')}`, async () => {
       for (let s = 1; s <= SEMENTES; s++) out.push(rodar(cen.cena, cen.duelo ? [corpo, banc.spec(OPONENTE)] : [corpo], s, cen.op));
       return out;
     };
-    console.log(`\n## ${cen.nome} · ${SEMENTES} sementes · ${SEGUNDOS} s · mediana [mín–máx]\n`);
+    console.log(`\n## ${cen.nome} · ${SEMENTES} sementes · ${SEGUNDOS} s${EM_PE ? ' · LANÇADA EM PÉ (inclinação 0)' : ''} · mediana [mín–máx]\n`);
     const grupos: Grupo[] = vars.map((v) => ({ id: v.id, nome: v.nome, medidas: rodarTodas(v.spec) }));
     const refs = COM_REFS
       ? [REF_RF, REF_S].map((id): Grupo => ({ id, nome: `ref. ${id} (outro corpo, fora do critério)`, medidas: rodarTodas(banc.spec(id)) }))
