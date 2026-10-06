@@ -38,8 +38,10 @@ export interface Tip extends PecaBase, ContatoDaPonta {
   readonly variantes?: Readonly<Record<string, ContatoDaPonta>>;
 }
 export interface Track extends PecaBase { readonly altura: Medida }
-export type MetalWheel = PecaBase;
-export type ClearWheel = PecaBase;
+// claude---(material-peca) material do contorno desta peça (ausente: o do encaixe, metal na roda de metal e plástico na clear wheel)
+interface PecaComMaterial extends PecaBase { readonly material?: Material }
+export type MetalWheel = PecaComMaterial;
+export type ClearWheel = PecaComMaterial;
 export type Face = PecaBase;
 
 export interface Bey {

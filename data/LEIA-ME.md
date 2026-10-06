@@ -66,6 +66,13 @@ A exceção vale só para a peça e leva um comentário `aproximação:` com o m
 4. `npm run catalogo`. Três testes fixam a lista de peças e mudam junto: `tests/pipeline/geometrias.test.ts` (`MASSA_G`, a massa real de cada id de `FONTES`),
    `tests/pipeline/contorno.test.ts` (a lista `RODAS`: rodas, clear wheels e tracks) e `tests/content/dados-reais.test.ts` (a lista dos contornos e a dos beys). claude---(earth-eagle) as contagens ficam nas listas dos testes, não aqui. Os de `tests/pipeline/` pulam sem o acervo.
 
+<!-- claude---(material-peca) -->
+**Material de uma peça que não é o do encaixe:** a roda de metal e a clear wheel aceitam `material?: 'metal' | 'plastico' | 'borracha'`.
+Sem o campo, o contorno usa o do encaixe (metal na roda de metal, plástico na clear wheel). Com ele, o material da peça inteira manda no
+contorno daquela peça (a borracha medida do `*.gerado.ts` continua `borracha` nos ângulos dela). Use quando o encaixe engana: Wheels de
+plástico no encaixe de metal (Clay, Mad) ou a roda de metal no encaixe de cima (Chromium Up Mode das Synchrome). O campo é string, não
+número: não entra no catálogo (`npm run catalogo` não muda). A fonte do material vai no comentário da peça.
+
 <!-- claude---(sistema-4d) -->
 **Fundo 4D** (X:D, F:D: ponta e track numa peça só): a ponta ganha `fundo4d: { contornoAcimaDe }` e o bey fica **sem `track`** em `pecas`.
 A pilha não tem track (a ponta fica com o fundo em 0 e a roda no `alturaDaRoda`, que é o hR em que a roda encosta no fundo: folga 0

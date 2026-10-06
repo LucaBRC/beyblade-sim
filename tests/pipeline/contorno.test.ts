@@ -73,6 +73,14 @@ describe('contorno (sintético)', () => {
     expect(r[16]!).toBeCloseTo(r[0]!, 6); // simetria
   });
 
+  // claude---(material-peca) o float32 do STL põe 16 mm em 16,0000019: não nasce uma 17ª faixa de nanômetros
+  it('peça de 16,0000019 mm: 16 faixas, a última termina no topo e nenhuma tem y0 = y1', () => {
+    const faixas = contornoDe(cilindro(10 * mm, 0, 16.0000019 * mm, 64), { n: 32, alturaFaixa: 1 * mm });
+    expect(faixas).toHaveLength(16);
+    expect(faixas[15]!.y1).toBe(16.0000019 * mm);
+    for (const f of faixas) expect(Number(f.y1.toPrecision(6))).toBeGreaterThan(Number(f.y0.toPrecision(6)));
+  });
+
   it('fatia sem material num ângulo fica com raio 0', () => {
     // só um bloco em x > 0: os ângulos do lado de x < 0 não têm superfície
     const faixas = contornoDe(caixa(3 * mm, 5 * mm, 0, 1 * mm, -1 * mm, 1 * mm), { n: 16, alturaFaixa: 1 * mm });
