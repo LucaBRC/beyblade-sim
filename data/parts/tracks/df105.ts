@@ -19,8 +19,8 @@ export default track({
   altura: mm(
     10.5,
     fonte(
-      'beywiki', 'Metal_Fight_Beyblade_-_Track_List: http://wiki.worldbeyblade.org/index.php?title=Metal_Fight_Beyblade_-_Track_List',
-      'aproximação: nenhuma fonte dá a altura do DF105; 10,5 vem da convenção do nome (o 105 é a altura em mm, como a W105 e a 105)'
+      'literatura', 'convenção de nome das Spin Tracks: o número é a altura em décimos de mm (105 = 10,5 mm)',
+      'aproximação: nenhuma fonte (Fandom, Beywiki) dá a altura do DF105; 10,5 vem da convenção do nome, como na W105, na 135 e na R145'
     )
   ),
 });

@@ -612,7 +612,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tracks.ch120.massa` | 0.0027 | kg | 2.7 g | — | fandom: Spin Track - Change Height 120: https://beyblade.fandom.com/wiki/Spin_Track_-_Change_Height_120 | `data/parts/tracks/ch120.ts` | não |
 | `tracks.d125.altura` | 0.0125 | m | 12.5 mm | — | beywiki: Ray_Unicorno_D125CS: http://wiki.worldbeyblade.org/index.php?title=Ray_Unicorno_D125CS | `data/parts/tracks/d125.ts` | não |
 | `tracks.d125.massa` | 0.0017 | kg | 1.7 g | — | fandom: Spin Track - Defense 125: https://beyblade.fandom.com/wiki/Spin_Track_-_Defense_125 | `data/parts/tracks/d125.ts` | não |
-| `tracks.df105.altura` | 0.0105 | m | 10.5 mm | — | beywiki: Metal_Fight_Beyblade_-_Track_List: http://wiki.worldbeyblade.org/index.php?title=Metal_Fight_Beyblade_-_Track_List | `data/parts/tracks/df105.ts` | não |
+| `tracks.df105.altura` | 0.0105 | m | 10.5 mm | — | literatura: convenção de nome das Spin Tracks: o número é a altura em décimos de mm (105 = 10,5 mm) | `data/parts/tracks/df105.ts` | não |
 | `tracks.df105.massa` | 0.0013 | kg | 1.3 g | — | fandom: Spin Track - Down Force 105: https://beyblade.fandom.com/wiki/Spin_Track_-_Down_Force_105 | `data/parts/tracks/df105.ts` | não |
 | `tracks.df145.altura` | 0.0145 | m | 14.5 mm | — | beywiki: Dark_Wolf_DF145FS: http://wiki.worldbeyblade.org/index.php?title=Dark_Wolf_DF145FS | `data/parts/tracks/df145.ts` | não |
 | `tracks.df145.massa` | 0.0017 | kg | 1.7 g | — | fandom: Spin Track - Down Force 145: https://beyblade.fandom.com/wiki/Spin_Track_-_Down_Force_145 | `data/parts/tracks/df145.ts` | não |

@@ -15,8 +15,9 @@ export default track({
   // aproximação: as 2 esferas de aço (1,03 g, de 5,0 mm) rolam para fora com o giro; o sim não tem grau de liberdade interno: o track fica RÍGIDO.
   // Malha de revolução por medidas (pipeline/revolucao/gerar_metal_pecas.py; Beywiki, Earth_Virgo_GB145BS: largura 36,0 máx e 28,5 mín,
   // altura 14,5): anel de r 14,25 a 18,0 mm (y 3,5 a 9,0) e a alma de y 5,5 a 7,0 até o post. O sólido medido tem 4,39 cm³ (STL de
-  // 06-10-2026): com 4,5 g a densidade uniforme sai 1,03 g/cm³ (ABS 1,07). A massa fica uniforme no volume todo: as esferas (1,03 g) não
-  // ficam concentradas no anel externo, e o sim não enxerga essa diferença
+  // 06-10-2026): com 4,5 g a densidade uniforme sai 1,03 g/cm³ (ABS 1,07). Esferas de aço (1,03 g) espalhadas
+  // uniformemente (a massa fica uniforme no volume todo, não no anel externo); o modelo ignora a distribuição real, o que muda um pouco I3, I1 e o
+  // centro de massa (compilar-bey.ts tira as inércias de m/V)
   geometria: 'tr-gb145',
   altura: mm(14.5, fonte('beywiki', 'Earth_Virgo_GB145BS: http://wiki.worldbeyblade.org/index.php?title=Earth_Virgo_GB145BS', 'Full Height 14,50 mm')),
 });
