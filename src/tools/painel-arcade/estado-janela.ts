@@ -31,6 +31,8 @@ export class EstadoJanela {
   // claude---(j-golpes-padrao) o Salvar (disco) foi pedido / respondeu: o estado que vem depois diz se os golpes foram salvos
   private pediuSalvar = false;
   private salvouAgora = false;
+  /** os controles.* no instante do pedido: o que mudou durante o envio não foi salvo e não pode virar padrão */
+  private fotoGolpes: Record<string, number> = {};
   private readonly porChave: ReadonlyMap<string, Slider>;
   private readonly padroesPreset: Record<PresetBatalha, Record<string, number>>;
 
@@ -112,7 +114,12 @@ export class EstadoJanela {
   }
 
   /** claude---(j-golpes-padrao) A janela mandou o Salvar (o de disco; o do perfil não conta). */
-  aoPedirSalvar(): void { this.pediuSalvar = true; }
+  aoPedirSalvar(): void {
+    this.pediuSalvar = true;
+    this.fotoGolpes = Object.fromEntries(Object.entries(this.valores).filter(([k]) => k.startsWith('controles.')));
+  }
+  /** claude---(j-golpes-padrao) O Salvar não teve resposta (a batalha fechada): a marca do pedido sai, para o `salvou` de outra origem não virar adoção. */
+  aoSalvarSemResposta(): void { this.pediuSalvar = false; }
   /** claude---(j-golpes-padrao) A batalha respondeu o Salvar: o próximo estado diz quais golpes ficaram salvos. */
   aoSalvou(): void { this.salvouAgora = this.pediuSalvar; this.pediuSalvar = false; }
 
@@ -122,7 +129,10 @@ export class EstadoJanela {
    */
   private adotarGolpesSalvos(m: Extract<Mensagem, { tipo: 'estado' }>): void {
     for (const k of Object.keys(this.padroesPreset.arcade)) {
-      if (k.startsWith('controles.') && !m.alterados.includes(k) && m.valores[k] !== undefined) this.padroesPreset.arcade[k] = m.valores[k]!;
+      // só o que ainda vale o que era no pedido: o golpe mexido durante o envio não foi salvo (fica em golpesJ, fora do painel, e não aparece em `alterados`)
+      if (k.startsWith('controles.') && !m.alterados.includes(k) && m.valores[k] !== undefined && m.valores[k] === this.fotoGolpes[k]) {
+        this.padroesPreset.arcade[k] = m.valores[k]!;
+      }
     }
   }
 

@@ -20,6 +20,7 @@ export class DevAcoes {
   private readonly dev: DevCanal;
   private readonly enviarJ: (m: Mensagem[]) => void;
   private readonly controles: readonly Controle[];
+  private esperaJ: ReturnType<typeof setTimeout> | undefined;
 
   constructor(e: EstadoJanela, dev: DevCanal, enviarJ: (m: Mensagem[]) => void, controles: readonly Controle[]) {
     this.e = e; this.dev = dev; this.enviarJ = enviarJ; this.controles = controles;
@@ -77,8 +78,15 @@ export class DevAcoes {
    * na janela (`golpesAoPainel`) e respeita a trava do preset; o resto do catálogo vai pelo Salvar do F1. Nenhuma chave vai pelos dois caminhos.
    */
   salvarAlterados(): void {
+    // claude---(j-golpes-padrao) como o Salvar do topo: sem a batalha o pedido se perderia (e deixaria a marca do Salvar da J pendurada)
+    if (!this.dev.conectada) return this.dev.avisar('não salvou: a batalha não está conectada (abra /src/tools/visao/ no mesmo endereço e aperte J)');
     const daJ = this.e.sliders.some((s) => this.e.mudouDoPadrao(s.chave)), doF1 = [...this.dev.pendentes].filter((k) => !this.ehDaJ(k));
-    if (daJ) this.enviarJ([salvar()]);
+    if (daJ) {
+      this.enviarJ([salvar()]);
+      // sem resposta em 8 s (a batalha fechou depois de conectar), a marca do pedido sai; o `salvou` de outra origem não vira adoção
+      clearTimeout(this.esperaJ);
+      this.esperaJ = setTimeout(() => this.e.aoSalvarSemResposta(), 8000);
+    }
     if (doF1.length > 0 || !daJ) this.dev.salvar(doF1); // nada alterado: o F1 ainda responde, para a aba dizer algo
   }
 }
