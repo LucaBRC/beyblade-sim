@@ -60,6 +60,14 @@ export const NATIVAS: Readonly<Record<string, string>> = {
   'metalWheel:grand': 'grand-cetus-wd145rs', 'track:h145': 'dark-bull-h145sd', 'track:wa130': 'thermal-lacerta-wa130hf', 'track:wd145': 'grand-cetus-wd145rs',
   'tip:rf': 'storm-pegasus-105rf', 'tip:f': 'cyclone-herculeo-105f', 'tip:es': 'flame-libra-t125es', 'tip:jb': 'rock-scorpio-t125jb',
   'tip:rs': 'grand-cetus-wd145rs',
+  // claude---(metal-c) peças que os 22 beys da trilha metal-c tornaram compartilhadas: o nativo é o bey que já as usava sozinho (os dois beys novos de s130
+  // não tinham dono: o Spiral Herculeo)
+  'face:befall': 'evil-befall-uw145ewd', 'clearWheel:befall': 'evil-befall-uw145ewd', 'face:fox': 'divine-fox-90w2d', 'clearWheel:fox': 'divine-fox-90w2d',
+  'face:herculeo': 'cyclone-herculeo-105f', 'clearWheel:herculeo': 'cyclone-herculeo-105f', 'face:horuseus': 'vulcan-horuseus-145d',
+  'face:l-drago-i': 'lightning-l-drago-100hf', 'face:orso': 'rock-orso-d125b', 'clearWheel:orso': 'rock-orso-d125b', 'face:tempo': 'twisted-tempo-145wd',
+  'clearWheel:tempo': 'twisted-tempo-145wd', 'clearWheel:pegasus-i': 'storm-pegasus-105rf-v2', 'metalWheel:cyclone': 'cyclone-herculeo-105f',
+  'metalWheel:sol': 'sol-blaze-v145as', 'metalWheel:twisted': 'twisted-tempo-145wd', 'track:df145': 'dark-wolf-df145fs', 'track:r145': 'rock-zurafa-r145wb',
+  'track:s130': 'spiral-herculeo-s130wd', 'track:tr145': 'divine-crown-tr145d', 'track:v145': 'sol-blaze-v145as',
 };
 
 /**

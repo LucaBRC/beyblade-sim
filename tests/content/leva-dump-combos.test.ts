@@ -35,12 +35,14 @@ describe('leva dump-combos: os 3 beys', () => {
 
 describe('leva dump-combos: peças sem bey', () => {
   const massas: Record<string, Record<string, number>> = {
-    face: { gasher: 1, jupiter: 1, virgo: 1 },
-    clearWheel: { gasher: 3.1, jupiter: 3.1, virgo: 2.8 },
+    face: { jupiter: 1, virgo: 1 },
+    clearWheel: { jupiter: 3.1, virgo: 2.8 },
     metalWheel: { jade: 39.2 },
-    track: { s130: 3.3 },
-    tip: { sf: 0.6 },
+    track: {},
+    tip: {},
   };
+  // claude---(metal-c) as peças do dump-combos que a trilha metal-c juntou em beys (Rock Gasher DF145WB, Spiral Herculeo/Tempo S130, Rock Aquario 125SF)
+  const juntadas: Record<string, Record<string, number>> = { face: { gasher: 1 }, clearWheel: { gasher: 3.1 }, track: { s130: 3.3 }, tip: { sf: 0.6 } };
   const mapas = { face: dados.faces, clearWheel: dados.clearWheels, metalWheel: dados.metalWheels, track: dados.tracks, tip: dados.tips } as const;
   for (const encaixe of Object.keys(massas) as (keyof typeof mapas)[]) {
     it(`${encaixe}: a lista de peças sem bey é a que carrega, com a massa da Fandom, e nenhum bey de fábrica a usa`, () => {
@@ -51,6 +53,12 @@ describe('leva dump-combos: peças sem bey', () => {
       }
     });
   }
+
+  it('as peças que viraram bey (metal-c) mantêm a massa da Fandom', () => { // claude---(metal-c)
+    const mapa = { face: dados.faces, clearWheel: dados.clearWheels, track: dados.tracks, tip: dados.tips } as const;
+    for (const [encaixe, pecas] of Object.entries(juntadas) as [keyof typeof mapa, Record<string, number>][])
+      for (const [id, g] of Object.entries(pecas)) expect(mapa[encaixe].get(id)!.massa.si * 1000, id).toBeCloseTo(g, 6);
+  });
 
   it('a SF é plana de r ≈ 1 mm (a face da BO_SF, a mesma da F:D) e o S130 tem 13 mm de altura', () => {
     const sf = dados.tips.get('sf')!;

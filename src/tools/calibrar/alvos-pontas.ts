@@ -30,7 +30,8 @@ export const PONTAS: Readonly<Record<string, { familia: Familia; bey: string }>>
   lf: { familia: 'flatPlastico', bey: 'meteo-l-drago-lw105lf' },
   hf: { familia: 'flatPlastico', bey: 'flame-capricorne-t125hf' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
   'hf-s': { familia: 'flatPlastico', bey: 'storm-aquario-100hf-s' },
-  mf: { familia: 'flatPlastico', bey: 'spiral-lyre-ed145mf' },
+  mf: { familia: 'flatPlastico', bey: 'spiral-capricorn-90mf' }, // claude---(metal-c) o primeiro em ordem alfabetica mudou
+  sf: { familia: 'flatPlastico', bey: 'rock-aquario-125sf' }, // claude---(metal-c) a SF (Semi-Flat de plastico, forma flat) entrou no Rock Aquario 125SF
   wf: { familia: 'flatPlastico', bey: 'bakushin-susanow-90wf' }, // claude---(juntar-6) o primeiro em ordem alfabetica mudou
   xf: { familia: 'flatPlastico', bey: 'hell-beelzeb-125xf' }, // claude---(juntar-6) o primeiro em ordem alfabetica mudou
   q: { familia: 'flatPlastico', bey: 'storm-aquario-m145q' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
