@@ -3,7 +3,8 @@
 // As chaves da J (arcade, golpes, rpm) saem do `EstadoJanela` (`mudouDoPadrao`: chave que o preset não tem não conta); as da aba Dev
 // (o resto do catálogo) entram pela lista `dev`, já formatada por quem a mantém.
 import { CONTROLES } from '../controles-nomeados.ts';
-import { EM_TESTE } from '../em-teste.ts';
+import { EM_TESTE, ligadoEm } from '../em-teste.ts';
+import type { ItemTeste } from '../em-teste.ts';
 import type { EstadoJanela } from '../estado-janela.ts';
 import { formatar } from '../modelo.ts';
 import type { Slider } from '../modelo.ts';
@@ -24,7 +25,18 @@ const ondeDe = (chave: string): Onde => (
   EM_TESTE_POR_CHAVE.has(chave) || CHAVES_EM_TESTE.has(chave) ? 'Em teste' : CHAVES_FINO.has(chave) ? 'Ajuste fino' : 'Extras'
 );
 
-const texto = (s: Slider, liga: boolean, v: number): string => (liga ? (v >= 0.5 ? 'ligado' : 'desligado') : nomeDaEscolha(s.chave, v) ?? formatar(s, v));
+/**
+ * O valor como a tela o mostra. Interruptor: "ligado/desligado" só quando o estado mudou; o graduado que segue ligado (firmeza 3 → 1,5) mostra o número.
+ * Número: se de e para saem iguais com as casas do slider (atração 0 → 0,03), ganha casas até aparecer a diferença (no máximo 3).
+ */
+const texto = (s: Slider, item: ItemTeste | undefined, palavras: boolean, v: number): string => (
+  palavras ? (ligadoEm(item!, v) ? 'ligado' : 'desligado') : nomeDaEscolha(s.chave, v) ?? formatar(s, v)
+);
+const comCasas = (s: Slider, de: number, para: number): [string, string] => {
+  let casas = s.casas, a = formatar(s, de), b = formatar(s, para);
+  while (a === b && casas < 3) { casas += 1; a = formatar({ ...s, casas }, de); b = formatar({ ...s, casas }, para); }
+  return [a, b];
+};
 
 /** O que mudou nas chaves da J, na ordem dos sliders (a mesma da tela). */
 export function mudancasDaJ(e: EstadoJanela): Mudanca[] {
@@ -33,10 +45,10 @@ export function mudancasDaJ(e: EstadoJanela): Mudanca[] {
     if (!e.mudouDoPadrao(s.chave)) continue;
     const item = EM_TESTE_POR_CHAVE.get(s.chave), padrao = e.padroes[s.chave]!, atual = e.valores[s.chave]!;
     const liga = item !== undefined && !item.soNumero && !item.opcoes; // interruptor: "desligado" → "ligado"
-    lista.push({
-      chave: s.chave, nome: item?.nome ?? textoDe(s.chave).nome, onde: ondeDe(s.chave),
-      de: texto(s, liga, padrao), para: texto(s, liga, atual),
-    });
+    const palavras = liga && ligadoEm(item, padrao) !== ligadoEm(item, atual);
+    let de = texto(s, item, palavras, padrao), para = texto(s, item, palavras, atual);
+    if (de === para) [de, para] = comCasas(s, padrao, atual);
+    lista.push({ chave: s.chave, nome: item?.nome ?? textoDe(s.chave).nome, onde: ondeDe(s.chave), de, para });
   }
   return lista;
 }

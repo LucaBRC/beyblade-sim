@@ -83,8 +83,8 @@ export const EM_TESTE: readonly ItemTeste[] = [
   { id: 'selecao-c', grupo: 'partida', nome: 'Seleção no layout C', chave: 'arcade.selecao.layoutC', ligar: 1, numeros: ['arcade.selecao.paleta'],
     // claude---(janela-j) o dono quer as 3 paletas escolhíveis pelo nome (o valor continua 1 a 3 no catálogo)
     escolhas: { 'arcade.selecao.paleta': [
-      { valor: 1, nome: 'Neon ciano', frase: 'as cores de hoje' }, { valor: 2, nome: 'Brasa', frase: 'cores quentes' },
-      { valor: 3, nome: 'Galáxia', frase: 'cores de espaço' },
+      { valor: 1, nome: 'Neon ciano', frase: 'ciano neon' }, { valor: 2, nome: 'Brasa', frase: 'tons quentes' },
+      { valor: 3, nome: 'Galáxia', frase: 'tons de espaço' },
     ] },
     frase: 'A tela de seleção com 1P e 2P em cima (o bey inteiro, em 3D, girando), o estádio no medalhão e a grade larga com filtros e busca por nome.' },
   { id: 'efeitos-3ds', grupo: 'ds3', nome: 'Efeitos do 3DS', chave: 'arcade.ds3.efeitos', ligar: 1, // claude---(leva-efeitos-sons)
@@ -135,7 +135,7 @@ export const EM_TESTE: readonly ItemTeste[] = [
   { id: 'coice-base', grupo: 'atributos', nome: 'Coice base do choque', chave: 'arcade.atributos.coiceBase', ligar: 2, soNumero: true, desligadoEm: 1,
     numeros: ['arcade.atributos.coiceVmin', 'arcade.atributos.coiceRearme'],
     frase: 'Todo choque entre beys empurra mais: o 1º instante do choque é multiplicado por este número. Mais alto = mais ring-out. '
-      + '1 = desligado, como hoje; 5 = o máximo. Só vale com o Atributos v3 ligado.' },
+      + '1 = desligado, como hoje; a faixa medida vai de 1 a 5 e o slider deixa passar disso. Só vale com o Atributos v3 ligado.' },
   { id: 'formula-tipo', grupo: 'atributos', nome: 'Atributos pelo tipo', chave: 'arcade.atributos.formulaTipo', ligar: 1,
     frase: 'ATK, DEF e STA partem do tipo oficial do bey (ataque, defesa, stamina ou equilíbrio) e as peças variam em volta dele, em vez da fórmula de hoje.' },
   { id: 'status-modelo', grupo: 'atributos', nome: 'Modelo dos status (como ATK e DEF dão dano)', chave: 'arcade.status.modelo', ligar: 1,

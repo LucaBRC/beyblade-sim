@@ -26,9 +26,9 @@ export interface Intencao {
 const k = (v: Valores, chave: string): number => v[chave] ?? 0;
 
 export const INTENCOES: readonly Intencao[] = [
-  { id: 'ringout', nome: 'Mais ring-out', frase: 'Os beys saem mais da arena: batida forte, menos firmeza.', tags: 'sair borda arena',
-    menos: { 'arcade.estabilidade.firmeza': 6, 'arcade.atracao.forca': 0, 'arcade.choque.forca': 40 },
-    mais: { 'arcade.estabilidade.firmeza': 1.5, 'arcade.atracao.forca': 0.03, 'arcade.choque.forca': 100 },
+  { id: 'ringout', nome: 'Mais ring-out', frase: 'Os beys saem mais da arena: batida forte, coice no choque, menos firmeza.', tags: 'sair borda arena coice',
+    menos: { 'arcade.estabilidade.firmeza': 6, 'arcade.atracao.forca': 0, 'arcade.choque.forca': 40, 'arcade.atributos.coiceBase': 1 },
+    mais: { 'arcade.estabilidade.firmeza': 1.5, 'arcade.atracao.forca': 0.03, 'arcade.choque.forca': 100, 'arcade.atributos.coiceBase': 3 },
     efeito: (v) => `~${num(tabela(RINGOUT_POR_FORCA, k(v, 'arcade.choque.forca')), 0)}% de ring-out no 1º choque`, estimativa: true },
   { id: 'longas', nome: 'Lutas mais longas', frase: 'O giro dura mais: o ar freia menos e o HP rende mais.', tags: 'duracao tempo stamina',
     menos: { 'arcade.giro.ar': 1, 'arcade.vida.hp': 1 }, mais: { 'arcade.giro.ar': 0.4, 'arcade.vida.hp': 1.5 },

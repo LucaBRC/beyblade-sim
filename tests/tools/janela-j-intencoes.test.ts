@@ -77,6 +77,15 @@ describe('intenções: o que cada cartão mexe', () => {
     expect(n(t('ringout', 'mais'))).toBeGreaterThan(n(t('ringout', 'menos')));
     expect(n(t('longas', 'mais'))).toBeGreaterThan(n(t('longas', 'menos')));
   });
+
+  it('Mais ring-out inclui o coice base do choque: Menos = 1 (desligado, como hoje), Mais acima de 1 e dentro da faixa medida', () => {
+    const COICE = 'arcade.atributos.coiceBase', i = porId('ringout'), s = slider(COICE);
+    expect(chavesDe(i)).toContain(COICE);
+    expect(i.menos[COICE]).toBe(1);
+    expect(i.mais[COICE]).toBeGreaterThan(1);
+    expect(i.mais[COICE]).toBeLessThanOrEqual(s.maxSi);
+    expect(doArcade[COICE]).toBe(1); // Hoje: desligado, igual ao Menos
+  });
 });
 
 describe('estado do cartão', () => {

@@ -20,6 +20,7 @@ describe('paleta da seleção C com nome', () => {
     const o = item.escolhas![PALETA]!;
     expect(o.map((x) => [x.valor, x.nome])).toEqual([[1, 'Neon ciano'], [2, 'Brasa'], [3, 'Galáxia']]);
     for (const x of o) expect(x.frase.length).toBeGreaterThan(3);
+    for (const x of o) expect(x.frase, 'as 3 são escolha do dono; nenhuma é "as de hoje"').not.toMatch(/hoje/i);
   });
 
   it('cada escolha é um valor que o catálogo aceita (slider 1 a 3) e o padrão é uma delas', () => {

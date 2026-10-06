@@ -80,7 +80,8 @@ export class EstadoJanela {
   /** Interruptor da seção Em teste: liga (o valor de `valorLigado`) ou desliga (0) a chave e pede o estado de volta. */
   alternarEmTeste(i: ItemTeste): Mensagem[] {
     const ligado = ligadoEm(i, this.valores[i.chave]);
-    return [...this.fixar(i.chave, ligado ? 0 : valorLigado(i, this.padroesPreset.arcade[i.chave])), P.pedirEstado()]; // claude---(painel-b)
+    const alvo = ligado ? (i.desligadoEm ?? 0) : valorLigado(i, this.padroesPreset.arcade[i.chave]); // claude---(janela-j) o coice base desliga em 1, não em 0
+    return [...this.fixar(i.chave, alvo), P.pedirEstado()]; // claude---(painel-b)
   }
 
   /** Slider técnico do Avançado. */
@@ -113,7 +114,12 @@ export class EstadoJanela {
     if (preset !== this.preset) this.ultima = null;
     this.preset = preset;
     this.desligados = new Set(m.desligados ?? []);
-    if (preset === 'arcade' && m.alterados.length === 0) this.padroesPreset.arcade = { ...m.valores }; // nada por salvar: o tuning é isto
+    if (preset === 'arcade' && m.alterados.length === 0) { // nada por salvar: o tuning é isto
+      // claude---(janela-j) menos os golpes (controles.*): eles moram fora do painel F1 e nunca são "alterados" até o Salvar; sem isto o golpe que o dono
+      // ligou viraria o próprio padrão e sumiria do "Seu ajuste agora" e do Salvar alterados
+      const golpes = Object.entries(this.padroesPreset.arcade).filter(([k]) => k.startsWith('controles.'));
+      this.padroesPreset.arcade = { ...m.valores, ...Object.fromEntries(golpes) };
+    }
     if (!this.arrastando) Object.assign(this.valores, m.valores);
   }
 }

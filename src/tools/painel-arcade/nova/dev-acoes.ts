@@ -5,7 +5,7 @@
 import { fmt } from '../../painel/modelo.ts';
 import type { EstadoJanela } from '../estado-janela.ts';
 import type { Mensagem } from '../protocolo.ts';
-import { pedirEstado } from '../protocolo.ts';
+import { pedirEstado, salvar } from '../protocolo.ts';
 import type { DevCanal } from './dev-canal.ts';
 import { padraoSi, siDoCampo } from './dev-modelo.ts';
 import type { Controle } from './dev-modelo.ts';
@@ -72,6 +72,13 @@ export class DevAcoes {
     if (Object.keys(volta).length > 0) this.dev.mudarVarios(volta);
   }
 
-  /** O Salvar do F1 (disco/app) para tudo o que está alterado. */
-  salvarAlterados(): void { this.dev.salvar([...this.dev.pendentes]); }
+  /**
+   * claude---(janela-j) O Salvar para tudo o que está alterado. O que é da J (arcade, golpes, rpm) vai pelo Salvar da J, o único que leva os golpes mexidos
+   * na janela (`golpesAoPainel`) e respeita a trava do preset; o resto do catálogo vai pelo Salvar do F1. Nenhuma chave vai pelos dois caminhos.
+   */
+  salvarAlterados(): void {
+    const daJ = this.e.sliders.some((s) => this.e.mudouDoPadrao(s.chave)), doF1 = [...this.dev.pendentes].filter((k) => !this.ehDaJ(k));
+    if (daJ) this.enviarJ([salvar()]);
+    if (doF1.length > 0 || !daJ) this.dev.salvar(doF1); // nada alterado: o F1 ainda responde, para a aba dizer algo
+  }
 }

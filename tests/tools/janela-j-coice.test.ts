@@ -26,6 +26,23 @@ describe('coice base no Em teste', () => {
   it('o texto para o dono diz "mais alto = mais ring-out" e que 1 é desligado', () => {
     expect(item.frase).toContain('Mais alto = mais ring-out');
     expect(item.frase).toContain('1 = desligado');
+    expect(item.frase).not.toContain('5 = o máximo'); // o slider vai além da faixa medida (configs-livres)
+  });
+
+  it('o interruptor da linha desliga em 1 (não em 0) e liga em um valor acima de 1', () => {
+    const e = novoEstado();
+    expect(e.alternarEmTeste(item)[0]).toMatchObject({ tipo: 'mudar', chave: BASE });
+    expect(e.valores[BASE]).toBeGreaterThan(1);
+    expect(ligadoEm(item, e.valores[BASE])).toBe(true);
+    expect(e.alternarEmTeste(item)[0]).toEqual({ tipo: 'mudar', chave: BASE, valor: 1 });
+    expect(e.valores[BASE]).toBe(1);
+    expect(ligadoEm(item, e.valores[BASE])).toBe(false);
+  });
+
+  it('os outros itens seguem desligando em 0', () => {
+    const e = novoEstado(), irma = EM_TESTE.find((i) => i.id === 'investida')!;
+    e.alternarEmTeste(irma); e.alternarEmTeste(irma);
+    expect(e.valores[irma.chave]).toBe(0);
   });
 
   it('as três chaves são sliders da J; o coice base vai de 1 a 5 e o padrão (1) é "desligado"', () => {

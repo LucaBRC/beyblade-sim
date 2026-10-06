@@ -74,7 +74,7 @@ o mesmo guarda do preset da batalha) e `?janelaJ=1` / `?janelaJ=0` na URL vale e
 - **O que tem:** painel fino ao vivo (C) com perfil, Relançar, Repetir, Salvar no perfil / Padrão / Salvar (disco); aba **Intenções** (B: 5 sensações e 8 cartões com
   Menos / Hoje / Mais que mexem em várias chaves reais e mostram o de → para; quando Menos = Hoje o cartão só tem Hoje / Mais), **Fino** (os 7 controles, cada um com a miniatura
   do gráfico e o cartão flutuante grande: as estimativas de `estimativas.ts`, marcadas como estimativa), **Extras** (os 12 de `GRUPOS_AVANCADO`; o coice base está no Em teste), **Em teste**
-  (o mesmo da J de hoje), **Beys** e **Dev** (o catálogo inteiro do F1: 7 pastas, busca, slider + campo numérico livre, ↺, Relançar, Salvar alterados, Descartar).
+  (o mesmo da J de hoje), **Beys** e **Dev** (o catálogo inteiro do F1: 7 pastas, busca, slider + campo numérico livre, ↺, Relançar, Salvar alterados, Descartar). O Salvar alterados leva o que é da J (inclusive os golpes) pelo Salvar da J e o resto pelo do F1.
   A caixa de busca é uma só (`/` foca): acha intenções, ajustes e itens em teste sem acento e com "ring out" = "ring-out"; na aba Dev filtra o catálogo. "Seu ajuste agora" lista só
   o que mudou do padrão do preset, com reset por item.
 - **Canais:** as chaves da J (arcade, golpes, rpm) vão pelo canal `beyblade-arcade` (respeita o preset); o resto do catálogo, pelo `beyblade-ajustes` do F1/F2

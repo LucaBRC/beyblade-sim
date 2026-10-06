@@ -67,6 +67,53 @@ describe('mudancasDaJ', () => {
   });
 });
 
+describe('mudancasDaJ: o de → para sempre mostra a diferença', () => {
+  const FIRMEZA = 'arcade.estabilidade.firmeza', ATRACAO = 'arcade.atracao.forca';
+
+  it('interruptor graduado que segue ligado (firmeza 3 → 1,5) mostra os números, não "ligado → ligado"', () => {
+    const item = EM_TESTE.find((i) => i.chave === FIRMEZA)!, e = novoEstado();
+    expect(ligadoEm(item, doArcade[FIRMEZA])).toBe(true);
+    e.mudar(FIRMEZA, doArcade[FIRMEZA]! / 2);
+    expect(ligadoEm(item, e.valores[FIRMEZA])).toBe(true);
+    const m = mudancasDaJ(e).find((x) => x.chave === FIRMEZA)!;
+    expect([m.de, m.para]).toEqual([formatar(slider(FIRMEZA), doArcade[FIRMEZA]!), formatar(slider(FIRMEZA), doArcade[FIRMEZA]! / 2)]);
+    expect(m.de).not.toBe(m.para);
+  });
+
+  it('o graduado que de fato liga ou desliga segue em palavras', () => {
+    const item = EM_TESTE.find((i) => i.chave === FIRMEZA)!, e = novoEstado();
+    e.mudar(FIRMEZA, 0);
+    expect(ligadoEm(item, 0)).toBe(false);
+    expect(mudancasDaJ(e).find((x) => x.chave === FIRMEZA)).toMatchObject({ de: 'ligado', para: 'desligado' });
+  });
+
+  it('número que o slider arredondaria igual (atração 0,02 → 0,03, o "Mais ring-out") ganha casas até aparecer a diferença', () => {
+    const e = novoEstado(), s = slider(ATRACAO);
+    expect(formatar(s, 0.02)).toBe(formatar(s, 0.03)); // com as casas do slider, são iguais ("0,0 N")
+    e.mudar(ATRACAO, 0.03);
+    const m = mudancasDaJ(e).find((x) => x.chave === ATRACAO)!;
+    expect(m.de).not.toBe(m.para);
+    expect([m.de, m.para]).toEqual([expect.stringContaining('0,02'), expect.stringContaining('0,03')]);
+  });
+});
+
+describe('mudancasDaJ: os golpes ligados na J (moram fora do painel F1)', () => {
+  it('depois que a batalha devolve o estado (nada alterado no F1), o golpe ligado segue como mudança em relação ao disco', () => {
+    const item = EM_TESTE.find((i) => i.id === 'investida')!, e = novoEstado();
+    expect(doArcade[item.chave]).toBe(0);
+    e.alternarEmTeste(item);
+    e.receber(msgEstado({ valores: { ...e.valores }, alterados: [] })); // a batalha ecoa o valor; o golpe não é "alterado" do painel F1
+    expect(e.padroes[item.chave]).toBe(0); // o padrão segue sendo o disco, não o que o dono ligou
+    expect(mudancasDaJ(e)).toEqual([{ chave: item.chave, nome: item.nome, onde: 'Em teste', de: 'desligado', para: 'ligado' }]);
+  });
+
+  it('o resto do padrão continua sendo o que a batalha devolve sem alterações (o tuning)', () => {
+    const e = novoEstado();
+    e.receber(msgEstado({ valores: { [AR]: 123 }, alterados: [] }));
+    expect(e.padroes[AR]).toBe(123);
+  });
+});
+
 describe('todasMudancas', () => {
   it('as da J primeiro, depois as da aba Dev', () => {
     const e = novoEstado();
