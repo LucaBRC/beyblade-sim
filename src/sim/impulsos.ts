@@ -52,6 +52,8 @@ export interface ContatoImpulso {
   readonly correcaoNaPosicao?: boolean;
   /** claude---(choque-especulativo) o ponto especulativo (profundidade < 0) não quica: alvo = profundidade/dt (preparar.ts) */
   readonly semQuique?: boolean;
+  /** claude---(choque-geometrico) velocidade normal da folga pela geometria (m/s, < 0 fechando): no especulativo, alvo = profundidade/dt + (vn0 − vnGeo) */
+  readonly vnGeo?: number;
   // claude---(contensou)
   /** ponta: raio do contato (m), pressão e teto do raio de giro (ponta solta). Liga o atrito de Contensou */
   readonly contensou?: { readonly raio: number; readonly pressao: Pressao; readonly tetoGiro: number };

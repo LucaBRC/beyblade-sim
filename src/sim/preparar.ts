@@ -109,6 +109,7 @@ export function preparar(k: ContatoImpulso, dt: number): Preparado {
   if (k.parMacio && k.profundidade < 0) return { ...p, alvo: k.profundidade / dt, fator, raioGiro, salto };
   const alvo = k.profundidade >= 0
     ? k.correcaoNaPosicao ? quique : Math.max(quique, Math.min(CORRECAO_MAXIMA, (BETA / dt) * Math.max(0, k.profundidade - FOLGA)))
+    : k.vnGeo !== undefined ? k.profundidade / dt + (vn0 - k.vnGeo) // claude---(choque-geometrico) a velocidade fictícia do ponto no ar (vn0 − vnGeo) não conta
     : quique > 0 && !k.semQuique && vn0 * dt < k.profundidade ? quique : k.profundidade / dt; // claude---(choque-especulativo) com semQuique, o especulativo só fecha a folga
   return { ...p, alvo, fator, raioGiro, salto };
 }

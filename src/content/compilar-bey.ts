@@ -109,5 +109,6 @@ export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
     ar: { c: coeficienteDoAr(contorno, arFormato(fisica, tuning)) }, // claude---(ar-geometrico)
     restituicao: resolver(fisica.restituicao, 'fisica.restituicao', tuning),
     ...(fisica.choqueSemQuiqueEspeculativo && resolver(fisica.choqueSemQuiqueEspeculativo, 'fisica.choqueSemQuiqueEspeculativo', tuning) > 0.5 ? { semQuiqueEspeculativo: true as const } : {}), // claude---(choque-especulativo)
+    ...(fisica.choqueFechamentoGeometrico && resolver(fisica.choqueFechamentoGeometrico, 'fisica.choqueFechamentoGeometrico', tuning) > 0.5 ? { fechamentoGeometrico: true as const } : {}), // claude---(choque-geometrico)
   };
 }

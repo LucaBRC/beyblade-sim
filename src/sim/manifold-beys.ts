@@ -10,7 +10,7 @@
 //    escolhidos do mais fundo para o mais raso, fora do lobo (ângulo × altura, no quadro de b) dos já escolhidos.
 // Cada ponto tem a normal da superfície penetrada ali, a profundidade e o material das duas superfícies.
 
-import { v, add, sub, scale, len } from '../core/vec3.ts';
+import { v, add, sub, scale, len, dot } from '../core/vec3.ts';
 import type { Vec3 } from '../core/vec3.ts';
 import { rotate, conj } from '../core/quat.ts';
 import { atan2, hypot, senCos } from '../core/trig/index.ts'; // claude---(troca-trig) trig própria no laço
@@ -24,6 +24,7 @@ import { AMOSTRAS, JANELA, MARGEM, faixaNaAltura, tamanhoDe } from './contato-be
 import type { TabelaMateriais } from './materiais.ts';
 import { parDe } from './materiais.ts';
 import { atritoComFrame } from './frame-livre.ts'; // claude---(sistema-4d)
+import { profundidadeGirada } from './fechamento-geo.ts'; // claude---(choque-geometrico)
 import type { Candidato, ConfigContato } from './manifold.ts';
 import { escolher, ganha } from './manifold.ts';
 
@@ -132,8 +133,8 @@ function naNormal(k: Amostra, a: Corpo, b: Corpo, primeiro: boolean): Amostra {
  * meio do caminho entre as duas superfícies: os dois braços são iguais e o impulso continua num ponto só
  * (o momento angular do par se conserva).
  */
-function contatoDe(k: Amostra, a: Corpo, b: Corpo, materiais: TabelaMateriais): PontoBeys {
-  const A = k.ladoB ? a : b;
+function contatoDe(k: Amostra, a: Corpo, b: Corpo, materiais: TabelaMateriais, dt: number): PontoBeys {
+  const A = k.ladoB ? a : b, P = k.ladoB ? b : a;
   const { n, radial } = fatorNormal(k, a, b);
   const normalA = rotate(A.q, n);
   const profundidade = (raioNoAngulo(k.fa, k.phi) - k.rho) * radial;
@@ -141,6 +142,8 @@ function contatoDe(k: Amostra, a: Corpo, b: Corpo, materiais: TabelaMateriais): 
   const normal = k.ladoB ? scale(normalA, -1) : normalA;
   const mats: [Material, Material] = k.ladoB ? [mAlvo, mPen] : [mPen, mAlvo];
   const par = parDe(materiais, mats[0], mats[1]);
+  const geo = a.spec.fechamentoGeometrico || b.spec.fechamentoGeometrico; // claude---(choque-geometrico)
+  const vnGeo = geo ? dot(normal, sub(a.v, b.v)) - (profundidadeGirada(P, A, k.f, k.theta, k.fa, radial, dt) - profundidade) / dt : 0;
   return {
     contato: {
       a, b, ponto: add(k.ponto, scale(normalA, profundidade / 2)), normal, profundidade,
@@ -149,6 +152,7 @@ function contatoDe(k: Amostra, a: Corpo, b: Corpo, materiais: TabelaMateriais): 
       ...(par.escoamento === undefined ? {} : { escoamento: par.escoamento }),
       ...(par.macio ? { macio: par.macio } : {}), // claude---(f2b-ligar) par macio (borracha × ABS ou zamak)
       ...(a.spec.semQuiqueEspeculativo || b.spec.semQuiqueEspeculativo ? { semQuique: true } : {}), // claude---(choque-especulativo)
+      ...(geo ? { vnGeo } : {}), // claude---(choque-geometrico)
     },
     materiais: mats, varrida: k.varrida, lobo: { ang: k.ang, y: k.y },
   };
@@ -171,5 +175,5 @@ export function amostrasEntreBeys(a: Corpo, b: Corpo, dt: number, cfg: ConfigCon
 
 /** Pontos de contato entre a e b (normal de b para a); vazio se não se tocam. O primeiro é o do CCD. */
 export function contatosEntreBeys(a: Corpo, b: Corpo, materiais: TabelaMateriais, dt: number, cfg: ConfigContato): PontoBeys[] {
-  return amostrasEntreBeys(a, b, dt, cfg).map((k) => contatoDe(k, a, b, materiais));
+  return amostrasEntreBeys(a, b, dt, cfg).map((k) => contatoDe(k, a, b, materiais, dt));
 }
