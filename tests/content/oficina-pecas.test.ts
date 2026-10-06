@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { conferir, origemDaPeca, pecasDisponiveis, trocarPeca, motivoCurto } from '../../src/content/oficina-pecas.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
-import { SEM_BEY_LEVA_DUMP_COMBOS } from './pecas-sem-bey-leva-dump-combos.ts'; // claude---(leva-dump-combos)
+import { SEM_BEY } from './pecas-sem-bey.ts'; // claude---(juntar-6)
 
 const dados = await carregarDadosNode();
 const galaxy = { pecas: { ...dados.beys.get('galaxy-pegasus-w105r2f')!.pecas } };
@@ -15,9 +15,9 @@ describe('oficina: peças por encaixe', () => {
       const lista = pecasDisponiveis(dados, galaxy, encaixe);
       expect(lista.map((p) => p.id).sort()).toEqual([...mapa.keys()].sort());
       expect(lista.find((p) => p.id === galaxy.pecas[encaixe])?.bloqueio).toBeNull();
-      // claude---(leva-dump-combos) peça sem bey de fábrica (combo que não fecha): a lista é explícita, e tem de ser exatamente o conjunto das órfãs
+      // claude---(leva-dump-combos) claude---(juntar-6) peça sem bey de fábrica (tests/content/pecas-sem-bey.ts, um bloco por leva): a lista é explícita, e tem de ser exatamente o conjunto das órfãs
       const orfas = lista.filter((p) => p.origem === undefined).map((p) => p.id).sort();
-      expect(orfas, encaixe).toEqual([...SEM_BEY_LEVA_DUMP_COMBOS[encaixe]].sort());
+      expect(orfas, encaixe).toEqual([...SEM_BEY[encaixe]].sort());
       for (const p of lista.filter((x) => x.origem !== undefined)) expect(p.origem?.pecas[encaixe], p.id).toBe(p.id);
     }
     expect(performance.now() - t0).toBeLessThan(5000); // a grade inteira sem compilar (a tela refaz a cada troca)

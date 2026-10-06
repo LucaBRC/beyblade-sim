@@ -84,6 +84,9 @@ PALETA = {
     # Meteo: ele confirmou o branco opaco e as cores do jogo (A). Libra: sem fonte para T125/ES, fica a A.
 }
 
+from paleta_leva_rex_serpent import PALETA_LEVA_REX_SERPENT  # claude---(leva-rex-serpent)
+PALETA.update(PALETA_LEVA_REX_SERPENT)  # claude---(leva-rex-serpent)
+
 
 # claude---(leva-dump-combos) Samurai Ifrit, Bakushin Susanow, Counter Leone e as peças soltas de Jade Jupiter, Dark Gasher e Earth Virgo
 from paleta_leva_dump_combos import PALETA as _PALETA_LEVA_DUMP_COMBOS  # noqa: E402

@@ -28,7 +28,7 @@ describe('scripts dos modelos', () => {
 
 describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
   // claude---(pilha-assento) a altura esperada é a da pilha do content (pilhaDoBey), a mesma que compilarBey usa
-  it('as 5 peças (4 no fundo 4D), na ordem e na altura de compilar-bey.ts, para os 49 beys', async () => { // claude---(leva-dump-combos) // claude---(integra-modelos) claude---(integra-stl) 24 // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
+  it('as 5 peças (4 no fundo 4D), na ordem e na altura de compilar-bey.ts, para os 51 beys', async () => { // claude---(juntar-6) claude---(leva-dump-combos) // claude---(integra-modelos) claude---(integra-stl) 24 // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
     const dados = await carregarDadosNode();
     const ids = idsDosBeys();
     expect([...ids].sort()).toEqual([
@@ -42,7 +42,7 @@ describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
       'sol-blaze-v145as', 'spiral-lyre-ed145mf', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
       'storm-pegasus-105rf-v2', 'thermal-lacerta-wa130hf', 'twisted-tempo-145wd', 'variares-d-d', 'vulcan-horuseus-145d',
       'wing-pegasis-90wf',
-    ]);
+    ].concat(['nightmare-rex-sw145sd', 'poison-serpent-sw145sd']).sort()); // claude---(leva-rex-serpent) +2 beys
     for (const id of ids) {
       const bey = dados.beys.get(id)!;
       const g = (tipo: 'tips' | 'tracks' | 'metalWheels' | 'clearWheels' | 'faces', pid: string) => {

@@ -7,7 +7,7 @@ import { chavesResolvidas, listarParametros, unidadeDe } from '../../src/content
 import { arFormato } from '../../src/content/arrasto-ar.ts'; // claude---(calibracao)
 import { CAMINHO_CATALOGO, gerarCatalogo } from '../../src/tools/catalogo/gerar-catalogo.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
-import { SEM_BEY_LEVA_DUMP_COMBOS } from './pecas-sem-bey-leva-dump-combos.ts'; // claude---(leva-dump-combos)
+import { SEM_BEY } from './pecas-sem-bey.ts'; // claude---(juntar-6)
 
 /** Folhas numéricas de data/ (sem os *.gerado.ts): Medida {si}, Faixa {min,max} e número cru; `fonte` não conta. */
 function folhas(x: unknown): number {
@@ -51,7 +51,7 @@ describe('catálogo de parâmetros', () => {
     expect(por.get('estadios.bb10.escala')).toMatchObject({ aliases: [], calibravel: false });
     expect(por.get('regras.pontosParaVencer')).toMatchObject({ valor: 3, fonte: null });
     // claude---(leva-dump-combos) a ponta de uma peça sem bey (SEM_BEY) não é resolvida por nenhuma compilação: só as faixas dela ficam sem uso
-    const semBey = SEM_BEY_LEVA_DUMP_COMBOS.tip.map((id) => `tips.${id}.`);
+    const semBey = SEM_BEY.tip.map((id) => `tips.${id}.`);
     expect([...por.values()].filter((p) => p.calibravel && !p.usada && !semBey.some((pre) => p.chave.startsWith(pre))).map((p) => p.chave)).toEqual([]);
     expect([...por.values()].filter((p) => p.calibravel && !p.usada).map((p) => p.chave).sort()).toEqual(['tips.sf.atrito', 'tips.sf.raio', 'tips.sf.raioGiro']);
   });

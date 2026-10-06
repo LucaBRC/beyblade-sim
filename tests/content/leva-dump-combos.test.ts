@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
-import { SEM_BEY_LEVA_DUMP_COMBOS } from './pecas-sem-bey-leva-dump-combos.ts';
+import { SEM_BEY_LEVA_DUMP_COMBOS } from './pecas-sem-bey.ts';
 
 const dados = await carregarDadosNode();
 

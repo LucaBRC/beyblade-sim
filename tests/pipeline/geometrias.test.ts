@@ -12,9 +12,10 @@ import type { Geometria } from '../../src/content/formatos-gerados.ts';
 import { MASSA_G as MASSA_BASE } from './massas.ts'; // claude---(integra-assets)
 import { MASSA_LEVA_DUMP_COMBOS, TETO_DENSIDADE_LEVA_DUMP_COMBOS } from './massas-leva-dump-combos.ts'; // claude---(leva-dump-combos)
 import { MASSA_ASSETS, PISO_DENSIDADE_ASSETS, TETO_DENSIDADE_ASSETS, TOLERANCIA_CENTRO_ASSETS } from './massas-assets.ts'; // claude---(integra-assets)
+import { MASSA_LEVA_REX_SERPENT, TOLERANCIA_CENTRO_LEVA_REX_SERPENT } from './massas-leva-rex-serpent.ts'; // claude---(leva-rex-serpent)
 
 /** Massa real de cada peça, g (tests/pipeline/massas.ts, as dos assets do dono em massas-assets.ts). */ // claude---(integra-assets)
-const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_LEVA_DUMP_COMBOS }; // claude---(leva-dump-combos)
+const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_LEVA_DUMP_COMBOS, ...MASSA_LEVA_REX_SERPENT }; // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent)
 
 /**
  * claude---(sistema-4d) Exceções ao teto de densidade (7,5 no metal, 1,6 no plástico), só destas peças (regra 9 do
@@ -66,7 +67,7 @@ const RHO_ACO = 7.85; // g/cm³, aço carbono
  * modo de salto), arredondado para 0 no jogo: o compilar-bey.ts trata o bey como corpo de revolução e ignora o desvio
  * horizontal do centroide, então a excentricidade some do sim.
  */
-const TOLERANCIA_CENTRO: Record<string, number> = { 'tr-m145': 0.9e-3, ...TOLERANCIA_CENTRO_ASSETS }; // claude---(integra-assets)
+const TOLERANCIA_CENTRO: Record<string, number> = { 'tr-m145': 0.9e-3, ...TOLERANCIA_CENTRO_ASSETS, ...TOLERANCIA_CENTRO_LEVA_REX_SERPENT }; // claude---(leva-rex-serpent) // claude---(integra-assets)
 
 // claude---(massa-aberta) Sem exceção para o MW_Storm: o centroide (-0,97, -0,52) mm vinha da divergência sobre
 // malha aberta; pelo voxel todos ficam a menos de 0,05 mm de x = z = 0, bem dentro dos 0,5 mm.
@@ -90,7 +91,7 @@ const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  it('a lista cobre as 211 peças com massa conhecida', () => { // claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a) claude---(modos-assets)
+  it('a lista cobre as 221 peças com massa conhecida', () => { // claude---(juntar-6) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a) claude---(modos-assets)
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 
