@@ -10,6 +10,7 @@ import { limites } from '../../pipeline/malha.ts'; // claude---(beys-lote-b)
 import { manifestoDoBey, idsDosBeys } from '../../pipeline/manifesto-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { pilhaDoBey } from '../../src/content/pilha-bey.ts'; // claude---(pilha-assento)
+import { BEYS_DUMP_SOLTAS } from './massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const temAcervo = existsSync(ACERVO);
@@ -31,7 +32,7 @@ describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
   it('as 5 peças (4 no fundo 4D), na ordem e na altura de compilar-bey.ts, para os 46 beys', async () => { // claude---(integra-modelos) claude---(integra-stl) 24 // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
     const dados = await carregarDadosNode();
     const ids = idsDosBeys();
-    expect([...ids].sort()).toEqual([
+    expect([...ids].sort()).toEqual([...BEYS_DUMP_SOLTAS, // claude---(leva-dump-soltas)
       'beat-lynx-th170wd', 'big-bang-pegasis-f-d', 'blitz-striker-100rsf', 'burn-fireblaze-135ms', 'dark-bull-h145sd',
       'dark-wolf-df145fs', 'death-quetzalcoatl-125rdf', 'diablo-nemesis-x-d', 'duo-uranus-230wd', 'earth-eagle-145wd',
       'evil-befall-uw145ewd', 'fang-leone-130w2d', 'flame-byxis-230wd', 'flame-libra-t125es', 'flame-sagittario-c145s',
@@ -42,7 +43,7 @@ describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
       'sol-blaze-v145as', 'spiral-lyre-ed145mf', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
       'storm-pegasus-105rf-v2', 'thermal-lacerta-wa130hf', 'twisted-tempo-145wd', 'variares-d-d', 'vulcan-horuseus-145d',
       'wing-pegasis-90wf',
-    ]);
+    ].sort());
     for (const id of ids) {
       const bey = dados.beys.get(id)!;
       const g = (tipo: 'tips' | 'tracks' | 'metalWheels' | 'clearWheels' | 'faces', pid: string) => {

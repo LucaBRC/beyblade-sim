@@ -11,9 +11,10 @@ import { propriedadesMassaVoxel } from '../../pipeline/massa-voxel.ts'; // claud
 import type { Geometria } from '../../src/content/formatos-gerados.ts';
 import { MASSA_G as MASSA_BASE } from './massas.ts'; // claude---(integra-assets)
 import { MASSA_ASSETS, PISO_DENSIDADE_ASSETS, TETO_DENSIDADE_ASSETS, TOLERANCIA_CENTRO_ASSETS } from './massas-assets.ts'; // claude---(integra-assets)
+import { MASSA_DUMP_SOLTAS } from './massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 
 /** Massa real de cada peça, g (tests/pipeline/massas.ts, as dos assets do dono em massas-assets.ts). */ // claude---(integra-assets)
-const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS };
+const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_DUMP_SOLTAS }; // claude---(leva-dump-soltas)
 
 /**
  * claude---(sistema-4d) Exceções ao teto de densidade (7,5 no metal, 1,6 no plástico), só destas peças (regra 9 do

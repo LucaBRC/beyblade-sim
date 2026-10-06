@@ -9,6 +9,7 @@ import { FONTES_M1 } from './fontes-m1.ts'; // claude---(integra-assets)
 import { FONTES_M2 } from './fontes-m2.ts'; // claude---(integra-assets)
 import { FONTES_M3 } from './fontes-m3.ts'; // claude---(integra-assets)
 import { FONTES_M4 } from './fontes-m4.ts'; // claude---(integra-assets)
+import { FONTES_DUMP_SOLTAS } from './fontes-dump-soltas.ts'; // claude---(leva-dump-soltas)
 
 const modelagem = (id: string, pasta: string, arquivo = id): Fonte => ({ id, origem: `modelagem/fisica/${pasta}/${arquivo}.stl` });
 
@@ -45,4 +46,5 @@ export const FONTES_MODELAGEM: readonly Fonte[] = [
   ...FONTES_M2, // claude---(integra-assets) Beat Lynx, Twisted Tempo, Blitz Striker e Proto Nemesis
   ...FONTES_M3, // claude---(integra-assets) Phantom Orion, Variares, Duo Uranus e Fusion Hades
   ...FONTES_M4, // claude---(integra-assets) Death Quetzalcoatl, Omega Dragonis, Mercury Anubis e Wing Pegasis
+  ...FONTES_DUMP_SOLTAS, // claude---(leva-dump-soltas) Crown, Gil, Fox, Ionis, Orso, Divine, Forbidden, TR145, F, FB e as peças do dump do L-Drago Destructor
 ];

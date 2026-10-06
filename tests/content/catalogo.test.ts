@@ -7,6 +7,7 @@ import { chavesResolvidas, listarParametros, unidadeDe } from '../../src/content
 import { arFormato } from '../../src/content/arrasto-ar.ts'; // claude---(calibracao)
 import { CAMINHO_CATALOGO, gerarCatalogo } from '../../src/tools/catalogo/gerar-catalogo.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { CHAVES_SEM_BEY } from '../pipeline/massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 
 /** Folhas numéricas de data/ (sem os *.gerado.ts): Medida {si}, Faixa {min,max} e número cru; `fonte` não conta. */
 function folhas(x: unknown): number {
@@ -49,7 +50,8 @@ describe('catálogo de parâmetros', () => {
     expect(por.get('fisica.lancadorRpm')).toMatchObject({ bloco: 'arcade', aliases: ['arcade.lancador.rpmMax'] });
     expect(por.get('estadios.bb10.escala')).toMatchObject({ aliases: [], calibravel: false });
     expect(por.get('regras.pontosParaVencer')).toMatchObject({ valor: 3, fonte: null });
-    expect([...por.values()].filter((p) => p.calibravel && !p.usada).map((p) => p.chave)).toEqual([]);
+    // claude---(leva-dump-soltas) a ponta F é peça solta (sem bey com combo confirmado e peças do jogo): as faixas dela não têm bey que as use
+    expect([...por.values()].filter((p) => p.calibravel && !p.usada && !CHAVES_SEM_BEY.some((c) => p.chave.startsWith(c))).map((p) => p.chave)).toEqual([]);
   });
 
   it('completude: cada folha numérica de data/ está no catálogo (campo novo fora dele = falha)', async () => {

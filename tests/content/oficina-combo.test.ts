@@ -10,6 +10,7 @@ import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { hRPelaFolga, montarCombo } from '../../src/content/oficina-combo.ts';
 import { beysDaRoda, rodasDe4D } from '../../src/content/oficina-encaixe.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { BEYS_DUMP_SOLTAS } from '../pipeline/massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 let dados: Dados;
@@ -20,9 +21,9 @@ beforeAll(async () => {
 
 describe('oficina: os beys de fábrica remontados pelas peças', () => {
   it('são 46 e as peças de cada um são únicas (o combo achava o bey certo)', () => {
-    expect(dados.beys.size).toBe(46);
+    expect(dados.beys.size).toBe(46 + BEYS_DUMP_SOLTAS.length); // claude---(leva-dump-soltas)
     const chaves = new Set([...dados.beys.values()].map((b) => JSON.stringify(b.pecas)));
-    expect(chaves.size).toBe(46);
+    expect(chaves.size).toBe(46 + BEYS_DUMP_SOLTAS.length); // claude---(leva-dump-soltas)
   });
 
   it('spec e atributos idênticos, bit a bit, em todo modo de todo bey', () => {
@@ -39,7 +40,7 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
         casos++;
       }
     }
-    expect(casos).toBeGreaterThanOrEqual(46);
+    expect(casos).toBeGreaterThanOrEqual(46 + BEYS_DUMP_SOLTAS.length); // claude---(leva-dump-soltas)
   });
 
   it('com outro id e sem ser o bey de fábrica, o hR e os modos vêm do doador e a spec só muda no id e no nome', () => {
@@ -58,7 +59,8 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
   });
 
   it('o hR estimado pela folga ponta × track erra, nos 41 beys com track, uma mediana < 0,6 mm e no máximo 3,5 mm', () => {
-    const erros = [...dados.beys.values()].filter((b) => b.pecas.track !== undefined)
+    // claude---(leva-dump-soltas) fora os 6 beys da leva: o hR deles vem deste mesmo estimador (circular), não de um STL
+    const erros = [...dados.beys.values()].filter((b) => b.pecas.track !== undefined && !BEYS_DUMP_SOLTAS.includes(b.id))
       .map((b) => Math.abs(hRPelaFolga(dados, b.pecas) - compilarBey(b.id, dados).roda.alturaBase) * 1000).sort((a, b) => a - b);
     expect(erros.length).toBe(41);
     expect(erros[20]!).toBeLessThan(0.6);
