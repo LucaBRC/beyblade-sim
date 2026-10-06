@@ -109,6 +109,17 @@ PALETA = {
         "fo-orso": {"cor": (0.03, 0.05, 0.04)},  # o corpo da face é preto na foto; a 1A do dump é verde-petróleo escuro (24,60,57)
     },
     # Meteo: ele confirmou o branco opaco e as cores do jogo (A). Libra: sem fonte para T125/ES, fica a A.
+    # claude---(leva-evolution-ds) Hell Beelzeb 125XF. Fotos da Fandom (Hell_Beelzeb_125XF, galeria, 06-10-2026): roda Hell de zinco prata (a dourada é a do
+    # Hell Kerbecs), Energy Ring cinza-fumê translúcido (a C do Evolution é quase preta), Face Bolt azul-petróleo com a mosca preta, vermelha e amarela
+    # (o adesivo FO_Beelzeb.png vem do rip), track 125 rosa translúcido (o material do track aqui é opaco: só a cor), ponta XF azul perolado
+    "hell-beelzeb-125xf": {
+        "mw-hades": {"cor": (0.72, 0.74, 0.77), "rug": 0.22},
+        "cw-beelzeb": {"cor": (0.55, 0.55, 0.58), "transl": True},
+        # o adesivo do 3DS é roxo (fundo, matiz ~270) com magenta (preenchimento, ~300): vira azul-petróleo e laranja-vermelho, como na foto
+        "fo-beelzeb": {"cor": (0.03, 0.33, 0.50), "recolor": [(255, 285, 195, 1.5, 1.0), (285, 345, 28, 1.9, 1.35)]},
+        "tr-125": {"cor": (0.93, 0.20, 0.40)},
+        "bo-xf": {"cor": (0.05, 0.17, 0.72)},
+    },
 }
 
 from paleta_leva_rex_serpent import PALETA_LEVA_REX_SERPENT  # claude---(leva-rex-serpent)
