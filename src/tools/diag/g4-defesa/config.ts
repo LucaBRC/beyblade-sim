@@ -12,10 +12,10 @@ const d = await carregarDadosNode();
 const antes = Object.fromEntries(Object.keys(BASE_EXE).map((k) => [k, d.tuning[k] ?? 'ausente']));
 Object.assign(d.tuning, BASE_EXE);
 console.log(`tuning do repositório nas 8 chaves da base: ${JSON.stringify(antes)}`);
-console.log('| bey | tipo | massa g | I3 g·mm² | I1 g·mm² | l mm | ponta | solta | raio mm | atrito | ar.c | flags (fechamento, arSoNoEixo, correcaoChao) |\n|---|---|---|---|---|---|---|---|---|---|---|---|');
+console.log('| bey | tipo | massa g | I3 g·mm² | I1 g·mm² | l mm | ponta | raio mm | atrito | ar.c | flags (fechamento, arSoNoEixo, correcaoChao) |\n|---|---|---|---|---|---|---|---|---|---|---|---|');
 for (const id of [...DEFESAS, ...STAMINAS]) {
   const s = compilarBey(id, d);
-  console.log(`| ${id} | ${d.beys.get(id)?.tipo} | ${(s.massa * 1000).toFixed(1)} | ${(s.I3 * 1e9).toFixed(0)} | ${(s.I1 * 1e9).toFixed(0)} | ${(s.l * 1000).toFixed(1)} | ${s.ponta.forma} | ${s.ponta.solta} | ${(s.ponta.raio * 1000).toFixed(2)} | ${s.ponta.atrito} | ${s.ar.c.toExponential(2)} | ${s.fechamentoGeometrico}, ${s.arSoNoEixo}, ${s.correcaoChao} |`);
+  console.log(`| ${id} | ${d.beys.get(id)?.tipo} | ${(s.massa * 1000).toFixed(1)} | ${(s.I3 * 1e9).toFixed(0)} | ${(s.I1 * 1e9).toFixed(0)} | ${(s.l * 1000).toFixed(1)} | ${s.ponta.forma} | ${(s.ponta.raio * 1000).toFixed(2)} | ${s.ponta.atrito} | ${s.ar.c.toExponential(2)} | ${s.fechamentoGeometrico}, ${s.arSoNoEixo}, ${s.correcaoChao} |`);
 }
 const a = compilarArcade(d);
 console.log(`\nregras do arcade da base: ${JSON.stringify(a.regras, (_k, v: unknown) => (typeof v === 'number' ? Number(v.toPrecision(4)) : v))}`);
