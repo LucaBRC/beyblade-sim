@@ -97,10 +97,13 @@ describe('a porta e o que fica igual com o toggle desligado', () => {
     expect(ler('vite.config.ts')).toContain("'src/tools/painel-arcade/nova/index.html'");
   });
 
-  it('a tecla J da batalha abre a URL do toggle e o canal não exporta mais a URL fixa', () => {
-    const canal = ler('src/tools/visao/canal-arcade.ts');
-    expect(canal).toContain("window.open(urlDaJanela(), 'painel-arcade')");
+  it('a tecla J da batalha e o ⚙ da seleção abrem a URL do toggle (abrirJanelaArcade) e o canal não exporta mais a URL fixa', () => {
+    // claude---(selecao-teclas) a abertura mora em canal-arcade-tipos.ts (abrirJanelaArcade); a tecla J e o botão ⚙ da seleção a chamam
+    const canal = ler('src/tools/visao/canal-arcade.ts'), tipos = ler('src/tools/visao/canal-arcade-tipos.ts');
+    expect(canal).toContain('abrirJanelaArcade()');
+    expect(tipos).toContain("window.open(urlDaJanela(), 'painel-arcade')");
     expect(canal).not.toContain('URL_JANELA');
+    expect(tipos).not.toContain('URL_JANELA');
   });
 
   it('a J de hoje ganha a linha "J nova" no Em teste (e só ela)', () => {

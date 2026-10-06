@@ -1,6 +1,6 @@
 // claude---(selecao-hud)
-// A grade de cartões da seleção (mockup selecao-a): todos os beys de data/beys na ordem das teclas 1–9 (alfabética
-// dos ids), filtro por tipo, cursor 1P (vermelho) e 2P (azul). Clique = 1P, botão direito = 2P.
+// claude---(selecao-teclas) A grade de cartões da seleção (mockup selecao-a): todos os beys de data/beys em ordem alfabética
+// dos ids, filtro por tipo, cursor 1P (vermelho) e 2P (azul). Clique = 1P, botão direito = 2P.
 import { TIPOS_BEY } from '../../../content/tipos.ts';
 import type { TipoBey } from '../../../content/tipos.ts';
 import { classe, el } from './dom.ts';

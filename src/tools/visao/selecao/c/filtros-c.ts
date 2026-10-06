@@ -32,7 +32,7 @@ export function passaNoFiltro(f: Ficha, c: FiltroC): boolean {
     && (!c.modos || f.modos.length > 0) && (!c.combos || ehComboDoDono(f.id)) && passaNaBusca(f, c.busca);
 }
 
-/** Os ids que passam, na ordem recebida (a ordem alfabética das teclas 1–9). */
+/** Os ids que passam, na ordem recebida (a ordem alfabética dos ids). claude---(selecao-teclas) */
 export const filtrarBeys = (ids: readonly string[], fichas: ReadonlyMap<string, Ficha>, c: FiltroC): string[] =>
   ids.filter((id) => { const f = fichas.get(id); return f !== undefined && passaNoFiltro(f, c); });
 

@@ -43,6 +43,7 @@
   background:radial-gradient(ellipse 900px 500px at 50% 40%,var(--sel-fundo-brilho),transparent 70%),
     repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 22px),linear-gradient(180deg,var(--sel-fundo-topo),var(--sel-fundo-base)); }
 .sel-c kbd { background:var(--sel-tecla); border-color:var(--sel-tecla-borda); }
+/* claude---(selecao-teclas) */ .sel-c .cfg { background:var(--sel-tecla); border-color:var(--sel-tecla-borda); }
 .sel-c .chip { color:var(--sel-texto-2); }
 .sel-c .chip.ataque { background:var(--sel-ata); color:var(--sel-sobre-ata); } .sel-c .chip.defesa { background:var(--sel-def); color:var(--sel-sobre-def); }
 .sel-c .chip.stamina { background:var(--sel-sta); color:var(--sel-sobre-sta); } .sel-c .chip.equilibrio { background:var(--sel-equ); color:var(--sel-sobre-equ); }

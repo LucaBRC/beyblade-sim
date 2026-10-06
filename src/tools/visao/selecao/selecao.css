@@ -11,7 +11,11 @@
 .sel-topo h1 { margin:0; font:700 40px/1 Impact,Bahnschrift,sans-serif; letter-spacing:4px; font-style:italic;
   background:linear-gradient(180deg,#fff 0%,#ffd54a 55%,#ff7a1a 100%); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 3px 0 #5a1a00); }
 .sel-topo .sub { position:absolute; top:52px; font:600 13px Bahnschrift; letter-spacing:3px; color:var(--mut); }
-.sel-topo .teclas { position:absolute; right:28px; top:14px; font:600 11.5px Bahnschrift; color:var(--mut); text-align:right; line-height:1.55; }
+.sel-topo .teclas { position:absolute; right:72px; top:14px; font:600 11.5px Bahnschrift; color:var(--mut); text-align:right; line-height:1.55; }
+/* claude---(selecao-teclas) o botão ⚙ (abre a janela J): canto superior direito do topo, ao lado da dica de teclas */
+.sel-palco .cfg { position:absolute; right:28px; top:12px; width:34px; height:34px; padding:0; border-radius:6px; background:#1d2234; border:1px solid #3a4160;
+  color:#fff; font:400 20px/1 'Segoe UI Symbol',sans-serif; cursor:pointer; }
+.sel-palco .cfg:hover { border-color:#8aa0ff; }
 .sel-palco kbd { font:700 11px Bahnschrift; background:#1d2234; border:1px solid #3a4160; border-bottom-width:3px; border-radius:3px; padding:0 5px; color:#fff; }
 /* painéis dos jogadores */
 .jog { position:absolute; top:84px; width:370px; height:700px; padding:14px 18px; clip-path:polygon(0 0,100% 0,100% 94%,90% 100%,0 100%); }

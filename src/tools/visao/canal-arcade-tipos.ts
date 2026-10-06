@@ -2,9 +2,13 @@
 // Os tipos do canal da janela arcade e a regra de que chaves vão sempre ao F1 (saíram de canal-arcade.ts pelo limite de 200 linhas).
 import type { GolpesLigados } from '../controles/controlador.ts';
 import type { Painel } from './painel.ts';
+import { urlDaJanela } from '../painel-arcade/nova/toggle.ts'; // claude---(selecao-teclas) claude---(janela-j)
+
+/** claude---(selecao-teclas) abre a janela J: a tecla J (canal-arcade.ts) e o botão ⚙ da seleção usam este mesmo caminho; o toggle da janela-j
+ * (`visao.janelaJ.nova`, lido a cada abertura por `urlDaJanela`) escolhe a J nova ou a de hoje. claude---(janela-j) */
+export function abrirJanelaArcade(): void { window.open(urlDaJanela(), 'painel-arcade'); }
 
 // claude---(oficina-tela) chaves que vão sempre ao F1 (em todo preset): o rpm do lançador e o toggle da Oficina (não é do arcade da rodada)
-export const URL_JANELA = '/src/tools/painel-arcade/';
 // claude---(batalha-serie-relogio) a série e o relógio valem em todo preset claude---(leva-efeitos-sons) e os efeitos e sons do 3DS
 // claude---(leva-lancador-cenario) o lançador 3D e o cenário
 // claude---(selecao-c) e o toggle do layout C da seleção

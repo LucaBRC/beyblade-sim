@@ -4,7 +4,7 @@
   background:linear-gradient(180deg,var(--sel-titulo-a) 0%,var(--sel-titulo-b) 55%,var(--sel-titulo-c) 100%); -webkit-background-clip:text; background-clip:text;
   filter:drop-shadow(0 3px 0 var(--sel-titulo-sombra)); }
 .sel-c .sc-topo .sub { position:absolute; left:28px; top:20px; font:600 13px Bahnschrift; letter-spacing:3px; color:var(--sel-mudo); }
-.sel-c .sc-topo .teclas { position:absolute; right:28px; top:10px; font:600 11.5px Bahnschrift; color:var(--sel-mudo); text-align:right; line-height:1.55; }
+.sel-c .sc-topo .teclas { position:absolute; right:72px; top:10px; font:600 11.5px Bahnschrift; color:var(--sel-mudo); text-align:right; line-height:1.55; }
 /* painéis */
 .sel-c .sc-jog { position:absolute; top:60px; width:560px; height:282px; padding:14px 18px; display:flex; gap:16px; overflow:hidden; }
 .sel-c .sc-j1 { left:0; border-right:3px solid var(--sel-1p); clip-path:polygon(0 0,100% 0,100% 95%,92% 100%,0 100%);
