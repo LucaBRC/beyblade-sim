@@ -1,0 +1,52 @@
+/* claude---(selecao-c) TODAS as cores do layout C da seleção, num lugar só. Trocar a paleta = trocar os valores destes tokens (ou `?paleta=N` / o botão
+   arcade.selecao.paleta). O resto dos arquivos selecao/c/*.css só usa var(--sel-*) (e color-mix para os brilhos e transparências).
+   Paletas: 1 neon ciano (padrão), 2 brasa, 3 galáxia (mockups em renders/mockups/selecao-2026-10-06/selecao-C1/C2/C3). */
+#selecao.sel-c {
+  /* iguais nas três paletas */
+  --sel-texto:#f3f4f8; --sel-texto-2:#dfe2ec; --sel-texto-3:#c9cdd9; --sel-mudo:#9aa0b4; --sel-tracinho:#6c7288;
+  --sel-sobre-1p:#2b0705; --sel-sobre-ata:#2a1100; --sel-sobre-def:#06301a; --sel-sobre-sta:#2b2200; --sel-sobre-equ:#1d0636;
+  --sel-titulo-a:#fff; --sel-titulo-b:#ffd54a; --sel-titulo-c:#ff7a1a; --sel-titulo-sombra:#5a1a00;
+  --sel-arena-miolo:#6c7aa8; --sel-arena-sombra:rgba(0,0,0,.8); --sel-veu:rgba(0,0,0,.65); --sel-sombra-painel:rgba(0,0,0,.2);
+  /* a paleta 1 é a de partida; as outras sobrescrevem abaixo */
+  --sel-1p:#ff3d81; --sel-2p:#22d3ee; --sel-ata:#ff5c39; --sel-def:#2ee6a0; --sel-sta:#ffd23f; --sel-equ:#b48cff;
+  --sel-fundo-brilho:rgba(20,200,230,.2); --sel-fundo-topo:#01181c; --sel-fundo-base:#010d10;
+  --sel-tecla:#1b3034; --sel-tecla-borda:#365960; --sel-sobre-2p:#02272e; --sel-escuro:#091214;
+  --sel-card:#122428; --sel-card-borda:#203a3f; --sel-gerado-a:#274248; --sel-gerado-b:#13272b; --sel-campo:#0b1d20;
+  --sel-arena-a:#395e66; --sel-arena-b:#233e44; --sel-arena-hex:#274b52; --sel-arena-c:#366068;
+  --sel-borda:#294a50; --sel-borda-busca:#34616a; --sel-painel:#112326; --sel-painel-borda:#233e44; --sel-rodape-borda:#1d373c; --sel-popup-topo:#142e33;
+  --sel-destaque:#b8ff3c; --sel-destaque-claro:#e4ff7a; --sel-destaque-fim:#5fd400; --sel-destaque-texto:#10240a; --sel-destaque-sub:#2d4a10;
+}
+#selecao.sel-c[data-paleta="2"] {
+  --sel-1p:#ff4d3a; --sel-2p:#4fb6ff; --sel-ata:#ff7a1a; --sel-def:#52d68a; --sel-sta:#ffe066; --sel-equ:#c58cff;
+  --sel-fundo-brilho:rgba(230,120,40,.2); --sel-fundo-topo:#17110c; --sel-fundo-base:#0a0604;
+  --sel-tecla:#342c25; --sel-tecla-borda:#605347; --sel-sobre-2p:#2e2014; --sel-escuro:#14110e;
+  --sel-card:#28211b; --sel-card-borda:#3f352d; --sel-gerado-a:#483e34; --sel-gerado-b:#2b231d; --sel-campo:#201914;
+  --sel-arena-a:#66584b; --sel-arena-b:#443a30; --sel-arena-hex:#524439; --sel-arena-c:#68584b;
+  --sel-borda:#504439; --sel-borda-busca:#6a594a; --sel-painel:#261f1a; --sel-painel-borda:#443a30; --sel-rodape-borda:#3c322a; --sel-popup-topo:#332921;
+  --sel-destaque:#ffb020; --sel-destaque-claro:#ffd36a; --sel-destaque-fim:#e8590c; --sel-destaque-texto:#2a1000; --sel-destaque-sub:#5a2a00;
+}
+#selecao.sel-c[data-paleta="3"] {
+  --sel-1p:#ff7a59; --sel-2p:#2ee6c5; --sel-ata:#ff8a2b; --sel-def:#3ddc84; --sel-sta:#ffd84a; --sel-equ:#d4b3ff;
+  --sel-fundo-brilho:rgba(170,90,255,.2); --sel-fundo-topo:#150a2a; --sel-fundo-base:#07030f;
+  --sel-tecla:#291f34; --sel-tecla-borda:#4e3d60; --sel-sobre-2p:#1b0a2e; --sel-escuro:#0f0b14;
+  --sel-card:#1e1628; --sel-card-borda:#31263f; --sel-gerado-a:#392d48; --sel-gerado-b:#20172b; --sel-campo:#170f20;
+  --sel-arena-a:#524166; --sel-arena-b:#352944; --sel-arena-hex:#3f2f52; --sel-arena-c:#523f68;
+  --sel-borda:#3f3050; --sel-borda-busca:#523d6a; --sel-painel:#1d1526; --sel-painel-borda:#352944; --sel-rodape-borda:#2e233c; --sel-popup-topo:#251a33;
+  --sel-destaque:#ff4fd8; --sel-destaque-claro:#ff8be9; --sel-destaque-fim:#a21cf0; --sel-destaque-texto:#fff; --sel-destaque-sub:#f3c6ff;
+}
+/* as regras que a tela de antes compartilha (chips, atributos, comparação, teclas) leem estes nomes: aqui eles passam a seguir os tokens */
+#selecao.sel-c { --p1:var(--sel-1p); --p2:var(--sel-2p); --ata:var(--sel-ata); --def:var(--sel-def); --sta:var(--sel-sta); --equ:var(--sel-equ);
+  --ink:var(--sel-texto); --mut:var(--sel-mudo);
+  /* categorias dos estádios */
+  --sel-cat-todos:var(--sel-texto); --sel-cat-oficial:var(--sel-destaque); --sel-cat-dump:var(--sel-equ); --sel-cat-ds:var(--sel-def);
+  --sel-cat-acervo:var(--sel-2p); --sel-cat-lab:var(--sel-ata); --sel-cat-outros:var(--sel-mudo);
+  background:radial-gradient(ellipse 900px 500px at 50% 40%,var(--sel-fundo-brilho),transparent 70%),
+    repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 22px),linear-gradient(180deg,var(--sel-fundo-topo),var(--sel-fundo-base)); }
+.sel-c kbd { background:var(--sel-tecla); border-color:var(--sel-tecla-borda); }
+.sel-c .chip { color:var(--sel-texto-2); }
+.sel-c .chip.ataque { background:var(--sel-ata); color:var(--sel-sobre-ata); } .sel-c .chip.defesa { background:var(--sel-def); color:var(--sel-sobre-def); }
+.sel-c .chip.stamina { background:var(--sel-sta); color:var(--sel-sobre-sta); } .sel-c .chip.equilibrio { background:var(--sel-equ); color:var(--sel-sobre-equ); }
+.sel-c .atr b { color:var(--sel-texto-2); } .sel-c .atr .ajuste button { color:var(--sel-texto-2); }
+.sel-c .comp { background-color:var(--sel-fundo-base); border-color:var(--sel-borda); }
+.sel-c .comp h2, .sel-c .comp tr.nm td { color:var(--sel-texto); } .sel-c .comp .mais { color:var(--sel-destaque); }
+.sel-c .comp .fotos div.gerado { background:radial-gradient(ellipse at 50% 45%,var(--sel-gerado-a),var(--sel-gerado-b) 75%); }

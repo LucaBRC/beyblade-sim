@@ -37,7 +37,7 @@ const UNIDADES: Record<string, string> = {
   // claude---(leva-efeitos-sons) toggles dos efeitos e dos sons do 3DS; claude---(leva-lancador-cenario) escolha do cenário claude---(f2b-ligar) contato macio;
   // claude---(pos-rodada) mesa
   E: 'Pa', escolha: '0 a 7', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', largura: 'm', profundidade: 'm', queda: 'm', efeitos: '0/1',
-  sons: '0/1',
+  sons: '0/1', layoutC: '0/1', paleta: '1 a 3', // claude---(selecao-c)
 };
 export function unidadeDe(campo: string): string {
   const u = UNIDADES[campo];

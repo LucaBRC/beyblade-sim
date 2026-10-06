@@ -13,9 +13,12 @@ const FOV = 30;
 
 /**
  * Renderiza um a um (na ordem de `ids`) e chama `aoFoto(id, url)` a cada um; url null = sem .glb (o cartão fica sem foto).
- * `lado` em pixels (quadrado).
+ * `lado` em pixels (quadrado). claude---(selecao-c) `folga`: quanto da esfera envolvente cabe na distância da câmera (0,85 = a foto de sempre, que
+ * enche o quadro; 1,1 = o bey inteiro com margem, para a grade larga do layout C).
  */
-export async function fotografarBeys(ids: readonly string[], aoFoto: (id: string, url: string | null) => void, lado = 192): Promise<void> {
+export async function fotografarBeys(
+  ids: readonly string[], aoFoto: (id: string, url: string | null) => void, lado = 192, folga = 0.85
+): Promise<void> {
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
   try {
     renderer.setPixelRatio(1);
@@ -36,7 +39,7 @@ export async function fotografarBeys(ids: readonly string[], aoFoto: (id: string
       cena.add(obj);
       const esfera = new THREE.Box3().setFromObject(obj).getBoundingSphere(new THREE.Sphere());
       // a esfera envolve o disco com folga (o bey é baixo e largo): 0,85 dela enche o quadro sem cortar a roda na vista 3/4
-      const dist = (esfera.radius / Math.sin(((FOV / 2) * Math.PI) / 180)) * 0.85;
+      const dist = (esfera.radius / Math.sin(((FOV / 2) * Math.PI) / 180)) * folga;
       camera.position.set(
         esfera.center.x + dist * Math.cos(ELEVACAO) * Math.sin(AZIMUTE),
         esfera.center.y + dist * Math.sin(ELEVACAO),

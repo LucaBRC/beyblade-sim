@@ -97,11 +97,11 @@ const canal = new CanalArcade(
 const irParaEstadio = (id: string): void => { modoEstadio = id; remontarEstadio(dadosAtuais); enquadrar(); mostrarPainelLab(); };
 const ui = new InterfaceBatalha({ get dados() { return dadosAtuais; } /* claude---(atributos-v3) */, ids, indices, modos: modos4d,
   limiares: limiaresDe(dados.vfx), hudTexto: hud, estadioAtual: () => modoEstadio, rotuloEstadio: () => estadio.rotulo,
-  // claude---(vfx-gemini-a) claude---(oficina-tela) o toggle da Oficina // claude---(selecao-hud) claude---(preset-realista) o preset no HUD
+  // claude---(vfx-gemini-a) claude---(oficina-tela) // claude---(selecao-hud) claude---(preset-realista) o preset no HUD claude---(selecao-c) valorDe
   segura: (): boolean => !impacto.fimLiberado,
   metal: () => ({ ativo: metal.ativo, tick: vfx.nucleo.tickRender, vencedor: metal.vencedorLiberado, estado: vfx.ponte.motor.golpesMetal.estado }),
   irParaEstadio, lancar, replay: () => sessao !== null, digitando: (e) => painel.digitando(e), preset: () => canal.rotulo(), ajuste: ajustes,
-  lookAtual: () => vfx.lookAtual().nome, oficinaLigada: () => (painel.valorDe('arcade.oficina.ligado') ?? 0) >= 0.5,
+  lookAtual: () => vfx.lookAtual().nome, oficinaLigada: () => (painel.valorDe('arcade.oficina.ligado') ?? 0) >= 0.5, valorDe: (k) => painel.valorDe(k),
   serieLigada: () => (painel.valorDe('arcade.partida.serie') ?? 0) >= 0.5 /* claude---(batalha-serie-relogio) */ }, busca);
 // claude---(leva-lancador-cenario) o lançador 3D e o cenário (opções arcade.lancador3d.ligado e arcade.cenario.escolha) claude---(replay-tela) F9 salva a
 // rodada // claude---(tela-lancamento) só com arcade.lancador.ligado

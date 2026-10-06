@@ -7,7 +7,8 @@ import type { Painel } from './painel.ts';
 export const URL_JANELA = '/src/tools/painel-arcade/';
 // claude---(batalha-serie-relogio) a série e o relógio valem em todo preset claude---(leva-efeitos-sons) e os efeitos e sons do 3DS
 // claude---(leva-lancador-cenario) o lançador 3D e o cenário
-export const vaiAoF1 = (k: string): boolean => k === 'fisica.lancadorRpm' || k === 'arcade.oficina.ligado' || k.startsWith(
+// claude---(selecao-c) e o toggle do layout C da seleção
+export const vaiAoF1 = (k: string): boolean => k === 'fisica.lancadorRpm' || k === 'arcade.oficina.ligado' || k.startsWith('arcade.selecao.') || k.startsWith(
   'arcade.partida.'
 ) || k.startsWith('arcade.ds3.') || k === 'arcade.lancador3d.ligado' || k === 'arcade.cenario.escolha';
 
