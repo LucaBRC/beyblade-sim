@@ -15,6 +15,7 @@ import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 import { IDS_COMBOS_EXTRAS } from '../ids-combos-extras.ts'; // claude---(combos-extras)
 import { IDS_METAL_C } from '../ids-metal-c.ts'; // claude---(metal-c)
 import { IDS_METAL_D } from '../ids-metal-d.ts'; // claude---(metal-d)
+import { IDS_UML_DRAGO, VARIANTES_UML_DRAGO } from '../ids-uml-drago.ts'; // claude---(uml-drago)
 import { IDS_METAL_B } from '../ids-metal-b.ts'; // claude---(metal-b)
 import { IDS_METAL_A } from '../ids-metal-a.ts'; // claude---(metal-a)
 
@@ -27,22 +28,23 @@ beforeAll(async () => {
 
 describe('oficina: os beys de fábrica remontados pelas peças', () => {
   // claude---(leva-v2-b) claude---(juntar-6) as 7 versões v2 da leva 8b repetem as peças e o hR da v1 (só o glb pintado muda). O `montarBey` acha o bey de
-  // fábrica
-  // idêntico por ordem de id (a v1 vem antes da v2), então o combo das peças devolve a v1. As v1 voltam ao laço bit a bit; as v2 ficam fora dele com este
-  // motivo:
+  // fábrica idêntico por ordem de id (a v1 vem antes da v2), então o combo das peças devolve a v1. As v1 voltam ao laço bit a bit; as v2 ficam fora dele:
   // o combo delas é o da v1 e a spec sairia com o id e o nome da v1, não com os da v2.
-  const v2 = (b: { id: string }) => IDS_V2B.includes(b.id);
+  // claude---(uml-drago) as variantes B e C do Assault repetem as peças e o hR do A (só o glb pintado muda): ficam fora do laço, como as v2
+  const v2 = (b: { id: string }) => IDS_V2B.includes(b.id) || VARIANTES_UML_DRAGO.includes(b.id);
   const semV2 = () => [...dados.beys.values()].filter((b) => !v2(b));
   it('são 67 combos de peças distintos (+ as 7 v2 da leva 8b, que repetem os da v1; as 8 v2 da leva 8a têm face ou peça própria)', () => {
     // claude---(juntar-6) 59 + 7 v2 (leva 8b) + 8 v2 (leva 8a); claude---(combos-extras) +21 combos de peças já existentes
     // claude---(metal-a) claude---(metal-b) claude---(metal-c) claude---(metal-d) +16, +13, +22 e +8 combos oficiais de peças já existentes
     const trilhas = IDS_METAL_A.length + IDS_METAL_B.length + IDS_METAL_C.length + IDS_METAL_D.length;
-    expect(dados.beys.size).toBe(53 + BEYS_DUMP_SOLTAS.length + IDS_V2B.length + 8 + IDS_COMBOS_EXTRAS.length + trilhas);
+    const uml = IDS_UML_DRAGO.length - VARIANTES_UML_DRAGO.length; // claude---(uml-drago) 3 beys, 1 combo de peças: o B e o C repetem o A
+    expect(dados.beys.size).toBe(53 + BEYS_DUMP_SOLTAS.length + IDS_V2B.length + 8 + IDS_COMBOS_EXTRAS.length + trilhas + IDS_UML_DRAGO.length);
     const chaves = new Set([...dados.beys.values()].map((b) => JSON.stringify(b.pecas)));
     // claude---(juntar-6) claude---(combos-extras) os 21 são combos de peças distintos
-    expect(chaves.size).toBe(53 + BEYS_DUMP_SOLTAS.length + 8 + IDS_COMBOS_EXTRAS.length + trilhas);
+    expect(chaves.size).toBe(53 + BEYS_DUMP_SOLTAS.length + 8 + IDS_COMBOS_EXTRAS.length + trilhas + uml);
     // claude---(combos-extras)
-    expect(new Set(semV2().map((b) => JSON.stringify(b.pecas))).size).toBe(53 + BEYS_DUMP_SOLTAS.length + 8 + IDS_COMBOS_EXTRAS.length + trilhas);
+    expect(new Set(semV2().map((b) => JSON.stringify(b.pecas))).size)
+      .toBe(53 + BEYS_DUMP_SOLTAS.length + 8 + IDS_COMBOS_EXTRAS.length + trilhas + uml);
   });
 
   it('cada v2 da leva 8b tem as peças e o sentido de uma v1, e o combo dessas peças monta e acha a v1', () => { // claude---(leva-v2-b)
@@ -96,7 +98,8 @@ describe('oficina: os beys de fábrica remontados pelas peças', () => {
     // claude---(metal-a) claude---(metal-b) claude---(metal-c) claude---(metal-d) fora os 16, os 13, os 22 e os 8 das trilhas: o hR deles também vem
     // deste estimador (circular)
     const erros = semV2().filter((b) => b.pecas.track !== undefined && !BEYS_DUMP_SOLTAS.includes(b.id) && !IDS_COMBOS_EXTRAS.includes(b.id)
-      && !IDS_METAL_A.includes(b.id) && !IDS_METAL_B.includes(b.id) && !IDS_METAL_C.includes(b.id) && !IDS_METAL_D.includes(b.id))
+      && !IDS_METAL_A.includes(b.id) && !IDS_METAL_B.includes(b.id) && !IDS_METAL_C.includes(b.id) && !IDS_METAL_D.includes(b.id)
+      && !IDS_UML_DRAGO.includes(b.id)) // claude---(uml-drago) hR do designer, não do STL do dono
       .map((b) => Math.abs(hRPelaFolga(dados, b.pecas) - compilarBey(b.id, dados).roda.alturaBase) * 1000).sort((a, b) => a - b);
     // claude---(juntar-6) +8 v2 da leva 8a, que têm o hR do STL; dump-combos (+3 com track), Rex/Serpent (+2), Herculeo 105F (+1) e Hell Beelzeb 125XF (+1;
     // erro de 2,2 mm, ver o bey): a mediana é o índice n/2

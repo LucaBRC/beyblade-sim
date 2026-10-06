@@ -101,18 +101,18 @@ const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id) || f.fundo4d === tr
 describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
   // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
   // claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-  it('há 182 peças com contorno: 72 rodas de metal, 67 clear wheels, 38 tracks, 5 fundos 4D', () => {
+  it('há 183 peças com contorno: 72 rodas de metal, 68 clear wheels, 38 tracks, 5 fundos 4D', () => {
     // claude---(juntar-6) +3 do Storm Aquario v2 (leva-v2-a); 137 (dump-combos + rex-serpent) + 10 da leva-dump-soltas + 8 da leva-thingiverse + 21 da
     // leva-evolution-ds // claude---(modos-assets) +6 rodas na pose do 2º modo
-    // claude---(metal-pecas) +3 tracks
-    expect(RODAS).toHaveLength(137 + CONTORNOS_DUMP_SOLTAS.length + CONTORNOS_THINGIVERSE.length + 21 + 3 + CONTORNOS_METAL_PECAS.length);
+    // claude---(metal-pecas) +3 tracks; claude---(uml-drago) +1 clear wheel (a Assault)
+    expect(RODAS).toHaveLength(137 + CONTORNOS_DUMP_SOLTAS.length + CONTORNOS_THINGIVERSE.length + 21 + 3 + CONTORNOS_METAL_PECAS.length + 1);
     // claude---(leva-evolution-ds) +14 rodas // claude---(juntar-6)
     expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(
       50 + 14 + 1 + [...CONTORNOS_DUMP_SOLTAS, ...CONTORNOS_THINGIVERSE].filter((id) => id.startsWith('mw-')).length
     );
     // claude---(leva-evolution-ds) +5 anéis // claude---(juntar-6)
     expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(
-      53 + 5 + 1 + [...CONTORNOS_DUMP_SOLTAS, ...CONTORNOS_THINGIVERSE].filter((id) => id.startsWith('cw-')).length
+      53 + 5 + 1 + 1 + [...CONTORNOS_DUMP_SOLTAS, ...CONTORNOS_THINGIVERSE].filter((id) => id.startsWith('cw-')).length
     );
     expect(RODAS.filter((f) => f.fundo4d).map((f) => f.id)).toEqual(['bo-f-d', 'bo-x-d', 'bo-f-s', 'bo-bd', 'bo-dd']); // claude---(integra-assets)
   });

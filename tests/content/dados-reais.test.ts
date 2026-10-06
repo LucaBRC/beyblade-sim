@@ -14,6 +14,7 @@ import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 import { IDS_COMBOS_EXTRAS } from '../ids-combos-extras.ts'; // claude---(combos-extras)
 import { IDS_METAL_C } from '../ids-metal-c.ts'; // claude---(metal-c)
 import { IDS_METAL_D } from '../ids-metal-d.ts'; // claude---(metal-d)
+import { IDS_UML_DRAGO } from '../ids-uml-drago.ts'; // claude---(uml-drago)
 import { IDS_METAL_B } from '../ids-metal-b.ts'; // claude---(metal-b)
 import { IDS_METAL_A } from '../ids-metal-a.ts'; // claude---(metal-a)
 // claude---(leva-v2-a) os 8 beys v2 do STL do dono da leva 8a
@@ -48,7 +49,11 @@ const mm = (x: number) => x * 1000;
 // sanidade é de 60 g. A massa não é arredondada: o sim usa os 60,3 g reais; só o teto de sanidade sobe para 60,5, só para este id (as 5 peças são as dos
 // beys de fábrica). O teto geral de 60 g (e o de I3 e I1) continua igual para todos os outros
 const TETO_MASSA_G: Record<string, number> = { 'twisted-befall-bd145rsf': 60.5 };
-const L_MIN_MM: Record<string, number> = { 'lightning-l-drago-100hf': 13, 'omega-dragonis-85xf': 13, 'bakushin-susanow-90wf': 13 };
+// claude---(uml-drago) os 3 Ultimate Meteo L-Drago Assault 85XF (track 85, mesmo l do Omega Dragonis 85XF)
+const L_MIN_MM: Record<string, number> = {
+  'lightning-l-drago-100hf': 13, 'omega-dragonis-85xf': 13, 'bakushin-susanow-90wf': 13, 'ultimate-meteo-l-drago-assault-85xf': 13,
+  'ultimate-meteo-l-drago-assault-85xf-bb123': 13, 'ultimate-meteo-l-drago-assault-85xf-supreme': 13
+};
 // claude---(leva-v2-b) a v2 repete as peças da v1 (track 230, mesmo l); claude---(metal-d) o Evil Kerbecs 230XF também tem o track 230
 const L_MAX_MM: Record<string, number> = {
   'flame-byxis-230wd': 28, 'flash-sagittario-230wd': 28, 'duo-uranus-230wd': 28, 'flame-byxis-230wd-v2': 28, 'evil-kerbecs-230xf': 28,
@@ -72,7 +77,7 @@ describe('dados reais do slice', () => {
     expect([...dados.contornos.keys()].sort()).toEqual([...CONTORNOS_DUMP_SOLTAS, // claude---(leva-dump-soltas)
       'bo-bd', 'bo-dd', 'bo-f-d', 'bo-f-s', 'bo-x-d', 'cw-anubius', 'cw-aquario', 'cw-aries', 'cw-befall', 'cw-blaze', 'cw-bull',
       'cw-byxis', 'cw-capricorn', 'cw-cetus', 'cw-cygnus', 'cw-destroyer', 'cw-dragonis', 'cw-eagle', 'cw-fireblaze',
-      'cw-gasher', 'cw-hades', 'cw-herculeo', 'cw-horuseus', 'cw-jupiter', 'cw-kerbecs', 'cw-kronos', 'cw-l-drago-destroy',
+      'cw-gasher', 'cw-hades', 'cw-herculeo', 'cw-horuseus', 'cw-jupiter', 'cw-kerbecs', 'cw-kronos', 'cw-l-drago-assault', 'cw-l-drago-destroy',
       'cw-l-drago-i', 'cw-l-drago-ii', 'cw-lacerta', 'cw-leone', 'cw-leone-ii', 'cw-libra', 'cw-lynx', 'cw-lyre', 'cw-nemesis',
       'cw-nemesis-x', 'cw-orion', 'cw-pegasus', 'cw-pegasus-i', 'cw-pegasus-ii', 'cw-pegasus-iii', 'cw-quetzalcoatl', 'cw-rex',
       'cw-sagittario', 'cw-sagittario-ii', 'cw-samurai', 'cw-scorpio', 'cw-serpent', 'cw-striker-ii', 'cw-susanow', 'cw-tempo',
@@ -120,7 +125,8 @@ describe('dados reais do slice', () => {
     // +8 v2; claude---(combos-extras) +22 combos oficiais de peças que o jogo já tinha
     ].concat(
       ['nightmare-rex-sw145sd', 'poison-serpent-sw145sd', 'cyclone-herculeo-105f', 'hell-beelzeb-125xf'], IDS_V2B, V2A, IDS_COMBOS_EXTRAS,
-      IDS_METAL_A, IDS_METAL_B, IDS_METAL_C, IDS_METAL_D // claude---(metal-a) claude---(metal-b) claude---(metal-c) claude---(metal-d)
+      IDS_METAL_A, IDS_METAL_B, IDS_METAL_C, IDS_METAL_D, IDS_UML_DRAGO
+      // claude---(metal-a) claude---(metal-b) claude---(metal-c) claude---(metal-d) claude---(uml-drago)
     ).sort());
 
     const linhas =['bey | m g | I3 kg·m² | I1 kg·m² | l mm | raio mm | base mm'];

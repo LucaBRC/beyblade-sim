@@ -18,4 +18,9 @@ export const TOL_FUNDO_BEY: Record<string, number> = {
   'duo-uranus-230wd/tr-230': 0.035 * MM,
   'fusion-hades-ad145swd/tr-ad145': 0.035 * MM,
   'wing-pegasis-90wf/fo-pegasus-iii': 0.03 * MM,
+  // claude---(uml-drago) aproximação: a face L-Drago II do dump (l-drago) traz a origem 0,027 mm acima do fundo (yMin 0,02705 mm); o glb do designer tem o
+  // fundo em 0, igual ao dos outros 4 nós; a física usa o yMin da geometria, que assenta a pilha, então o sim não enxerga essa fresta visual
+  'ultimate-meteo-l-drago-assault-85xf/fo-l-drago': 0.03 * MM, // medido 0,027
+  'ultimate-meteo-l-drago-assault-85xf-bb123/fo-l-drago': 0.03 * MM,
+  'ultimate-meteo-l-drago-assault-85xf-supreme/fo-l-drago': 0.03 * MM,
 };
