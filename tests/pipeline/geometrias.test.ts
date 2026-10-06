@@ -10,10 +10,11 @@ import { LIMIAR_ABERTURA_PERCENTUAL, PASSO_VOXEL_MM } from '../../pipeline/propr
 import { propriedadesMassaVoxel } from '../../pipeline/massa-voxel.ts'; // claude---(massa-aberta)
 import type { Geometria } from '../../src/content/formatos-gerados.ts';
 import { MASSA_G as MASSA_BASE } from './massas.ts'; // claude---(integra-assets)
+import { MASSA_LEVA_DUMP_COMBOS, TETO_DENSIDADE_LEVA_DUMP_COMBOS } from './massas-leva-dump-combos.ts'; // claude---(leva-dump-combos)
 import { MASSA_ASSETS, PISO_DENSIDADE_ASSETS, TETO_DENSIDADE_ASSETS, TOLERANCIA_CENTRO_ASSETS } from './massas-assets.ts'; // claude---(integra-assets)
 
 /** Massa real de cada peça, g (tests/pipeline/massas.ts, as dos assets do dono em massas-assets.ts). */ // claude---(integra-assets)
-const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS };
+const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_LEVA_DUMP_COMBOS }; // claude---(leva-dump-combos)
 
 /**
  * claude---(sistema-4d) Exceções ao teto de densidade (7,5 no metal, 1,6 no plástico), só destas peças (regra 9 do
@@ -22,6 +23,7 @@ const MASSA_G: Record<string, number> = { ...MASSA_BASE, ...MASSA_ASSETS };
  */
 const TETO_DENSIDADE: Record<string, number> = {
   ...TETO_DENSIDADE_ASSETS, // claude---(integra-assets)
+  ...TETO_DENSIDADE_LEVA_DUMP_COMBOS, // claude---(leva-dump-combos)
   // aproximação: medido 8,20 g/cm³ (41,8 g em 5,095 cm³), teto 7,5. A malha MW_Cosmic_m tem uns 36% a menos do volume que o
   // zamak das 8 rodas (5,75–6,67 g/cm³) pede (metal 39,3 g + PC Frame 2,5 g ≈ 8,0 cm³), mas a forma bate: I3/(V·R²) =
   // 0,584, dentro das 8 rodas (0,551–0,624). Com a massa da Fandom, o I3 sai da forma, que o sim enxerga igual
@@ -88,7 +90,7 @@ const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
 describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  it('a lista cobre as 193 peças com massa conhecida', () => { // claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a) claude---(modos-assets)
+  it('a lista cobre as 211 peças com massa conhecida', () => { // claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a) claude---(modos-assets)
     expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
   });
 

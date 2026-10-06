@@ -8,6 +8,7 @@
 #   textura: letra da recoloração do dump ("B", "b"...), trocada no nome do PNG (145A.png -> 145B.png)
 #   cor: sRGB 0..1 que substitui a cor das malhas sólidas (não mexe nos adesivos)
 #   transl: força o policarbonato translúcido (clear wheel colorida do brinquedo)
+#   fundo: (cor de, cor para) troca o fundo do adesivo da face (claude---(leva-dump-combos))
 #   borracha_ate_mm, cor_borracha: faces abaixo dessa altura (quadro da peça) viram borracha dessa cor (ponta RF)
 
 AZUL_PEGASUS = (0.05, 0.30, 0.85)  # anel translúcido da foto de produto
@@ -82,6 +83,11 @@ PALETA = {
     },
     # Meteo: ele confirmou o branco opaco e as cores do jogo (A). Libra: sem fonte para T125/ES, fica a A.
 }
+
+
+# claude---(leva-dump-combos) Samurai Ifrit, Bakushin Susanow, Counter Leone e as peças soltas de Jade Jupiter, Dark Gasher e Earth Virgo
+from paleta_leva_dump_combos import PALETA as _PALETA_LEVA_DUMP_COMBOS  # noqa: E402
+PALETA.update(_PALETA_LEVA_DUMP_COMBOS)
 
 
 def da_peca(bey, peca):

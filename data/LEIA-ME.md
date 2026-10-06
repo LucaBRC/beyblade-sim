@@ -101,3 +101,5 @@ A inversão do frame (outra malha) não existe: as rodas 4D do dump são uma mal
 
 **Ajustar a física de propósito** (qualquer número que muda o sim): rode `npm run replays:regerar` e commite junto com o dado.
 Os `*.gerado.ts` saem do `pipeline/`: não editar à mão.
+<!-- claude---(leva-dump-combos) -->
+**Peça sem bey** (o combo não fecha; vai só para a Oficina): o arquivo da peça é igual, mas as listas de `tests/content/oficina-pecas.test.ts` e `catalogo.test.ts` exigem um bey de origem e chaves de faixa usadas; a peça entra na lista `tests/content/pecas-sem-bey-<trilha>.ts` (hoje a da leva dump-combos). Ponta sem bey fica com a faixa "sem uso" no catálogo até um bey usá-la.
