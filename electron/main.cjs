@@ -70,7 +70,7 @@ async function iniciar() {
   sessao.setPermissionRequestHandler((_conteudo, _permissao, responder) => responder(false));
   sessao.setPermissionCheckHandler(() => false);
   sessao.on('will-download', (evento) => evento.preventDefault());
-  protocol.handle('app', criarResposta(join(app.getAppPath(), 'dist'), registrar, join(SAIDA, 'dados', 'ajustes-salvos.json'), join(SAIDA, 'dados', 'combos-salvos.json')) /* claude---(salvar-exe) claude---(oficina-tela) combos da Oficina */);
+  protocol.handle('app', criarResposta(join(app.getAppPath(), 'dist'), registrar, join(SAIDA, 'dados', 'ajustes-salvos.json'), join(SAIDA, 'dados', 'combos-salvos.json'), join(SAIDA, 'replays')) /* claude---(salvar-exe) claude---(oficina-tela) combos da Oficina claude---(replay-tela) F9 salva a rodada */);
   Menu.setApplicationMenu(Menu.buildFromTemplate([{ label: 'Simulador', submenu: [
     { label: 'Batalha', click: () => criarJanela() },
     { label: 'Determinismo', click: () => criarJanela('/src/tools/determinismo/') },

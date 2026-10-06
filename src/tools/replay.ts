@@ -10,6 +10,9 @@ import { compilarMateriais } from '../content/compilar-materiais.ts';
 import { criarChaoGrade } from '../sim/chao-grade.ts';
 import type { Comando } from '../sim/comandos.ts';
 import { criarMundo, enfileirar, hashMundo, passo } from '../sim/mundo.ts';
+import type { BeySpec } from '../sim/bey-spec.ts'; // claude---(replay-tela)
+import type { ConfigContato } from '../sim/manifold.ts'; // claude---(replay-tela)
+import type { Mesa } from '../sim/arena.ts'; // claude---(replay-tela)
 import type { Mundo, OpcoesMundo } from '../sim/mundo.ts'; // claude---(replay-visao) Mundo
 import { criarChaoLab } from '../sim/chao-lab.ts'; // claude---(arena-lab)
 import type { LaboratorioCompilado } from '../content/compilar-lab.ts';
@@ -40,6 +43,20 @@ export interface Replay {
   /** claude---(oficina-tela) combo da oficina (no índice de `beys`; null ou ausente = o bey de fábrica `beys[i]`): as peças vão
    * no replay, que então não depende do arquivo de combos salvos. Ausente: os replays de antes */
   readonly combos?: readonly (PecasDoCombo | null)[];
+  // claude---(replay-tela) Os campos abaixo só existem no replay gravado da tela (`versao: 2`, src/tools/visao/rodada-replay.ts): tudo o
+  // que a rodada da tela resolveu (preset, painel F, sliders, perfil, ajustes salvos, oficina) vai aqui, e o replay não depende de UI
+  // nem de data/. Ausentes nos replays de antes, que rodam como sempre (a mesa desligada, o contato do padrão, o dt de 2 kHz).
+  readonly versao?: number;
+  /** as specs efetivas dos dois lados (já com o ar do Arcade, o modo e o combo): valem no lugar de compilar `beys` */
+  readonly specs?: readonly BeySpec[];
+  /** o tuning completo da rodada (de disco + perfil + painel + salvos): o estádio e os materiais compilam com ele, não com o de data/ */
+  readonly tuning?: Readonly<Record<string, number>>;
+  /** a mesa em volta do estádio (pós-rodada: `saiu` e o bey que continua ativo); ausente = sem mesa */
+  readonly mesa?: Mesa;
+  /** a ConfigContato inteira do mundo; ausente = a do padrão */
+  readonly contato?: ConfigContato;
+  /** passo do mundo, s; ausente = DT (2 kHz) */
+  readonly dt?: number;
   /** hash do mundo a cada HASH_A_CADA ticks e no último */
   readonly hashes: readonly { readonly tick: number; readonly hash: string }[];
 }
@@ -58,15 +75,17 @@ function dadosDoLado(r: Omit<Replay, 'hashes'>, i: number, dados: Dados): Dados 
 export function montarMundoDoReplay(
   r: Omit<Replay, 'hashes'>, dados: Dados, contato?: OpcoesMundo['contato'], fatosContato?: OpcoesMundo['fatosContato'],
 ): Mundo {
-  const d = dadosDoReplay(r, dados); // claude---(soleira-ajuste) a soleira do replay, nunca a do tuning salvo
+  const base = r.tuning ? { ...dados, tuning: { ...r.tuning } } : dados; // claude---(replay-tela) o tuning da rodada gravada, não o de data/
+  const d = dadosDoReplay(r, base); // claude---(soleira-ajuste) a soleira do replay, nunca a do tuning salvo
   const mundo = criarMundo({
     chao: r.lab ? criarChaoLab(r.lab.parametros) : criarChaoGrade(compilarEstadio(r.estadio, d)), // claude---(arena-lab)
-    beys: r.beys.map((id, i) => { const s = compilarBey(id, dadosDoLado(r, i, d), r.modos?.[i] ?? undefined); return r.arcade ? comArcade(s, r.arcade, i) : s; }), // claude---(sistema-4d) o modo escolhido; claude---(arcade-regras) o ar do arcade claude---(oficina-tela) o combo
+    beys: r.specs ? [...r.specs] : r.beys.map((id, i) => { const s = compilarBey(id, dadosDoLado(r, i, d), r.modos?.[i] ?? undefined); return r.arcade ? comArcade(s, r.arcade, i) : s; }), // claude---(sistema-4d) o modo escolhido; claude---(arcade-regras) o ar do arcade claude---(oficina-tela) o combo
     semente: r.semente,
     // claude---(replay-1b) a física completa: pares de materiais e arena (saídas, raio de fora)
-    materiais: compilarMateriais(dados),
+    materiais: compilarMateriais(base), // claude---(replay-tela)
     arena: r.lab ? r.lab.arena : compilarArena(r.estadio, d), // claude---(soleira-ajuste)
-    ...(contato ? { contato } : {}), // claude---(manifold)
+    ...((contato ?? r.contato) ? { contato: (contato ?? r.contato)! } : {}), // claude---(manifold) claude---(replay-tela) o contato explícito ganha do gravado
+    ...(r.dt !== undefined ? { dt: r.dt } : {}), ...(r.mesa ? { posRodada: { mesa: r.mesa } } : {}), // claude---(replay-tela)
     ...(r.arcade ? { arcade: r.arcade.regras } : {}), // claude---(arcade-regras) as regras entram no hashMundo (numerosArcade)
     ...(fatosContato ? { fatosContato } : {}), // claude---(replay-visao)
   });

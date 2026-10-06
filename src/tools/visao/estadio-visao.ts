@@ -44,7 +44,7 @@ export function montarEstadio(modo: ModoEstadio, dados: Dados, v: ValoresLab): E
   const lab = compilarEstadioLab(modo === 'lab-padrao' ? variante(base, v) : base, dados.tuning);
   const chao = criarChaoLab(lab.parametros);
   const ctx: Contexto = {
-    dados, chao, materiais: compilarMateriais(dados), arena: lab.arena,
+    dados, chao, materiais: compilarMateriais(dados), arena: lab.arena, estadio: modo, lab, // claude---(replay-tela)
     omegaLancador: dados.fisica ? resolver(dados.fisica.lancadorRpm, 'fisica.lancadorRpm', dados.tuning) : 500,
   };
   const parede = malhaParede(chao);

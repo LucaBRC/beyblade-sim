@@ -80,7 +80,7 @@ export class HudNovo {
     this.call = el('div', 'call');
     this.rodl = el('div', 'rodl');
     const rodr = el('div', 'rodr');
-    rodr.innerHTML = '<kbd>Espaço</kbd> pausa <kbd>R</kbd> relança <kbd>L</kbd> lento <kbd>J</kbd> ajustes <kbd>B</kbd> Arcade/Realista/Custom <kbd>S</kbd> seleção <kbd>C</kbd> depuração <kbd>H</kbd> mais atalhos <span class="golpes">· golpes <kbd>Z</kbd> <kbd>X</kbd> <kbd>D</kbd> / <kbd>Num 1</kbd> <kbd>2</kbd> <kbd>3</kbd> · <kbd>Y</kbd> CPU</span>'; // claude---(preset-realista) B claude---(controles-manuais) os golpes
+    rodr.innerHTML = '<kbd>Espaço</kbd> pausa <kbd>R</kbd> relança <kbd>L</kbd> lento <kbd>J</kbd> ajustes <kbd>B</kbd> Arcade/Realista/Custom <kbd>S</kbd> seleção <kbd>C</kbd> depuração <kbd>H</kbd> mais atalhos <kbd>F9</kbd> salva a rodada <span class="golpes">· golpes <kbd>Z</kbd> <kbd>X</kbd> <kbd>D</kbd> / <kbd>Num 1</kbd> <kbd>2</kbd> <kbd>3</kbd> · <kbd>Y</kbd> CPU</span>'; // claude---(preset-realista) B claude---(controles-manuais) os golpes
     this.raiz.append(topo, this.feed, this.call, this.rodl, rodr);
   }
 

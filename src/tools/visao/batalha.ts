@@ -21,6 +21,9 @@ import { relogioDaPartida } from '../../content/partida-ligada.ts'; // claude---
 import type { RegrasRelogio } from '../../game/relogio.ts'; // claude---(batalha-serie-relogio)
 import { giro } from '../../sim/corpo.ts'; // claude---(batalha-serie-relogio)
 import { pontoDeReserva } from './choque-ponto.ts'; // claude---(debug-c)
+import { criarGravacao, registrarHash } from './rodada-replay.ts'; // claude---(replay-tela)
+import type { Gravacao } from './rodada-replay.ts'; // claude---(replay-tela)
+import type { LaboratorioCompilado } from '../../content/compilar-lab.ts'; // claude---(replay-tela)
 import type { ResultadoRodada } from '../../game/placar.ts';
 import type { Arena } from '../../sim/arena.ts';
 import type { BeySpec, Material } from '../../sim/bey-spec.ts';
@@ -45,11 +48,15 @@ export interface Contexto {
   readonly omegaLancador: number;
   /** claude---(pos-rodada) a mesa em volta do estádio (só o BB-10); com ela, a rodada liga a pós-rodada. Ausente: congela no fim */
   readonly mesa?: Mesa | null;
+  /** claude---(replay-tela) o estádio em grade (id) e, no de laboratório, o laboratório já compilado: o replay gravado da tela os leva consigo. Ausentes: 'bb10' */
+  readonly estadio?: string;
+  readonly lab?: LaboratorioCompilado;
 }
 
 export interface Rodada {
   readonly mundo: Mundo;
-  /** claude---(batalha-semente) a semente da rodada: a mesma repete a partida */
+  /** claude---(batalha-semente) a semente da rodada. Só ela NÃO repete a partida: o preset, o painel F, os sliders, a CPU e os golpes também
+   * entram (claude---(replay-tela) por isso a rodada leva a `gravacao`, e `replayDaRodada` junta o replay que repete a partida de verdade) */
   readonly semente: number;
   readonly specs: readonly [BeySpec, BeySpec];
   readonly fatos: Fato[];
@@ -59,6 +66,8 @@ export interface Rodada {
   resultado: ResultadoRodada | null;
   /** claude---(arcade-feel) segundos de sim por segundo real (arcade.jogo.velocidade); ausente = 1 (o replay) */
   readonly velocidade?: number;
+  /** claude---(replay-tela) a entrada resolvida da rodada e os hashes: `replayDaRodada` (rodada-replay.ts) vira o replay salvável. Ausente nos replays da visão */
+  readonly gravacao?: Gravacao;
   /** claude---(controles-manuais) os golpes manuais (Z X D e Num 1 2 3, e a CPU): só a rodada ao vivo no modo Arcade; o replay não tem */
   readonly controle?: Controlador;
   /** claude---(batalha-serie-relogio) F2: o relógio da rodada (arcade.partida.relogioS > 0); ausente = sem relógio (o replay e os testes). `omega0` = giro de cada lado aos 0,2 s */
@@ -85,6 +94,7 @@ export function criarContexto(dados: Dados, estadio = 'bb10'): Contexto {
     arena: compilarArena(estadio, dados),
     omegaLancador: dados.fisica ? resolver(dados.fisica.lancadorRpm, 'fisica.lancadorRpm', dados.tuning) : 500,
     mesa: compilarMesa(estadio, dados), // claude---(pos-rodada)
+    estadio, // claude---(replay-tela)
   };
 }
 
@@ -114,7 +124,8 @@ export function novaRodada(
   const controle = cpu ? criarControlador(ctx.dados, arcade.regras, semente, cpu, cpuExplicita, golpes) : null; // claude---(controles-manuais) null fora do modo Arcade
   const rel = relogioDaPartida(ctx.dados); // claude---(batalha-serie-relogio)
   const relogio = rel ? { regras: rel, tick: tickDoRelogio(rel.tempoMaxS, DT), omega0: [0, 0] as [number, number] } : null; // claude---(batalha-serie-relogio)
-  return { mundo, semente, specs, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade, ...(controle ? { controle } : {}), ...(relogio ? { relogio } : {}) }; // claude---(vfx) claude---(arcade-feel) claude---(batalha-serie-relogio)
+  const gravacao = criarGravacao(ctx, [vermelho, azul], modos, arcade, specs, mundo, semente); // claude---(replay-tela) o estado inicial já resolvido
+  return { mundo, semente, specs, gravacao, fatos: [], ultimos: [], resultado: null, velocidade: arcade.velocidade, ...(controle ? { controle } : {}), ...(relogio ? { relogio } : {}) }; // claude---(vfx) claude---(arcade-feel) claude---(batalha-serie-relogio)
 }
 
 /** Avança um tick. Devolve os choques do tick (o ponto é recalculado logo depois do passo). */
@@ -124,6 +135,7 @@ export function avancar(r: Rodada, ctx: Contexto): Choque[] {
   const fatos = passo(mundo);
   r.controle?.depois(fatos); // claude---(controles-manuais)
   r.ultimos = fatos; // claude---(vfx)
+  registrarHash(r); // claude---(replay-tela)
   for (const f of fatos) if (f.tipo !== 'contato') r.fatos.push(f);
   const choques: Choque[] = [];
   for (const f of fatos) {

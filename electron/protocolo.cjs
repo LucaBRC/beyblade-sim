@@ -4,6 +4,7 @@ const { extname, join } = require('node:path');
 const { ORIGEM, caminhoLocal } = require('./politica.cjs');
 const { MAX_CORPO, lerSalvos, salvarAjuste, limparAjustes } = require('./ajustes.cjs'); // claude---(salvar-exe)
 const { tratarCombos } = require('./combos.cjs'); // claude---(oficina-tela)
+const { salvarReplay } = require('./replays.cjs'); // claude---(replay-tela)
 
 const CSP = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; " +
   "img-src 'self' data: blob:; connect-src 'self' blob:; media-src 'self' blob:; " +
@@ -51,7 +52,22 @@ async function tratarOficina(pedido, rota, arquivo, registrar) {
   return json(r.corpo, r.status);
 }
 
-function criarResposta(raiz, registrar, arquivoAjustes = null, arquivoCombos = null) { // claude---(oficina-tela) arquivoCombos
+// claude---(replay-tela) salvar a rodada da tela (F9): um JSON em <saída>/replays/, a mesma checagem de origem
+async function tratarReplays(pedido, rota, pasta, registrar) {
+  if (!pasta) return json({ ok: false, erro: 'replays desligados neste app (sem pasta configurada)' }, 501);
+  const origem = pedido.headers.get('origin');
+  if (origem !== null && origem !== ORIGEM) return json({ ok: false, erro: `origem ${origem} recusada` }, 403);
+  if (rota !== '/__replays/salvar') return json({ ok: false, erro: 'rota desconhecida' }, 404);
+  if (pedido.method !== 'POST') return json({ ok: false, erro: 'só POST' }, 405);
+  if (!(pedido.headers.get('content-type') ?? '').startsWith('application/json')) return json({ ok: false, erro: 'só application/json' }, 415);
+  try {
+    const r = salvarReplay(pasta, await pedido.text());
+    if (r.status === 200) registrar(`REPLAY salvo ${r.corpo.arquivo}`);
+    return json(r.corpo, r.status);
+  } catch (e) { return json({ ok: false, erro: e.message }, 500); }
+}
+
+function criarResposta(raiz, registrar, arquivoAjustes = null, arquivoCombos = null, pastaReplays = null) { // claude---(oficina-tela) arquivoCombos claude---(replay-tela) pastaReplays
   return async (pedido) => {
     let arquivo = caminhoLocal(raiz, pedido.url);
     if (!arquivo) return new Response('Origem ou caminho recusado', { status: 403 });
@@ -59,6 +75,7 @@ function criarResposta(raiz, registrar, arquivoAjustes = null, arquivoCombos = n
     const rota = new URL(pedido.url).pathname;
     if (rota.startsWith('/__painel/')) return tratarAjustes(pedido, rota, arquivoAjustes, registrar);
     if (rota.startsWith('/__oficina/')) return tratarOficina(pedido, rota, arquivoCombos, registrar); // claude---(oficina-tela)
+    if (rota.startsWith('/__replays/')) return tratarReplays(pedido, rota, pastaReplays, registrar); // claude---(replay-tela)
     if (pedido.method !== 'GET') return new Response('Só GET', { status: 405 });
     try {
       // claude---(electron) URL sem extensão também pode apontar para uma pasta.
