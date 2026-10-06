@@ -1,6 +1,6 @@
 // claude---(painel-j)
 // O ajuste do dono sobre ATK/DEF/STA de cada bey (botões − / + / padrão da seleção). Um dono só: a seleção muda por aqui e
-// todo lançamento (tecla R, K, E, 1–9, janela J, LANÇAR) lê `atual()` para a rodada. Fica lembrado por bey no localStorage
+// todo lançamento (tecla R, K, E, janela J, LANÇAR; claude---(selecao-teclas)) lê `atual()` para a rodada. Fica lembrado por bey no localStorage
 // (mesma guarda do preset: try/catch, nada lança). O valor guardado é sempre `{ valor }` arredondado em 0,01 e preso em
 // [limiteMin, limiteMax] de data/arcade.ts: o validarAjuste rejeita o objeto inteiro se um `valor` sair da faixa.
 import type { Dados } from '../../../content/carregar.ts';

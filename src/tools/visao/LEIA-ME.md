@@ -22,8 +22,7 @@ depuração e vitrine: **só lê o sim, nunca escreve nele**. Roda com `npm run 
 
 ### Batalha (`main.ts`)
 
-Teclas: **Espaço** pausa · **R** relança (semente nova) · **Shift+R** repete a semente · **1–9** bey vermelho · **Shift+1–9** bey azul
-(na ordem alfabética dos ids de `data/beys/`) · **L** câmera lenta (×0,1) · **M** modelo `.glb` ou contorno da física · **C** marcas de choque ·
+Teclas: **Espaço** pausa · **R** relança (semente nova) · **Shift+R** repete a semente · **L** câmera lenta (×0,1) · **M** modelo `.glb` ou contorno da física · **C** marcas de choque ·
 **E** cicla BB-10 → lab-padrao → estádios do acervo → BB-10 · **F1** painel de parâmetros · **J** janela dos botões arcade (`canal-arcade.ts`) · **B** preset Arcade ↔ Realista (vale na próxima rodada; da física pura vai ao Realista) <!-- claude---(preset-realista) --> · **F2** janela de ajustes (`canal-ajustes.ts`) <!-- claude---(ajustes) --> ·
 **V**, **Q**, **I** efeitos (ver `vfx/LEIA-ME.md`) · **O** câmera viva (look de impacto, `impacto/`) · **T** fonte do rastro · **G** giro visual × ângulo verdadeiro · **N** mudo, **-** e **=** volume (ver `sfx/LEIA-ME.md`).
 <!-- claude---(arenas-codex) claude---(main-enxuto) claude---(janela-arcade) as teclas saíram do cabeçalho do main.ts -->
@@ -31,8 +30,7 @@ Teclas: **Espaço** pausa · **R** relança (semente nova) · **Shift+R** repete
 **K** / **Shift+K** cicla o modo do bey vermelho / azul (4D: frame e ponta; dual-spin: o lado) e relança com a mesma semente; o nome do modo
 aparece na linha do bey no HUD. Bey sem `modos`: K não faz nada. <!-- claude---(sistema-4d) -->
 
-**Ordem das teclas 1–9:** os 9 primeiros ids em ordem alfabética; bey novo antes no alfabeto (ex.: `big-bang-…`, `diablo-…`) empurra os outros e o 10º em diante fica sem tecla. <!-- claude---(sistema-4d) -->
-Todos os beys, inclusive do 10º em diante, estão na **tela de seleção** (abaixo). <!-- claude---(selecao-hud) -->
+**Escolher o bey:** a batalha não tem tecla para isso; todos os beys, em ordem alfabética dos ids, estão na **tela de seleção** (abaixo). As teclas 1–9 / Shift+1–9 saíram da seleção a pedido do dono (06-10-2026) e a batalha nunca teve um handler delas no código. <!-- claude---(selecao-teclas) --> <!-- claude---(selecao-hud) -->
 
 <!-- claude---(controles-manuais) -->
 **Golpes manuais** (só no modo Arcade; o Realista e a física pura não têm, e o replay não os enfileira de novo: reproduz os que estão no arquivo):
@@ -58,13 +56,14 @@ fim, look do VFX, painel, som, janela arcade, replay). S não vale no replay.
 ### Seleção e HUD novo
 
 <!-- claude---(selecao-hud) -->
-- **Abre sozinha** ao entrar sem `?a=` e `?b=`. A grade (mockup `selecao-a`) tem todos os beys de `data/beys` na ordem das teclas 1–9, com tipo,
+- **Abre sozinha** ao entrar sem `?a=` e `?b=`. A grade (mockup `selecao-a`) tem todos os beys de `data/beys` em ordem alfabética, com tipo,
   sentido, massa (soma das peças de `data/parts`) e os modos. A seleção produz uma `Escolha` por lado (`selecao/escolha.ts`: as `pecas` mais o id
   de origem); o editor de combos, quando vier, produz o mesmo tipo.
-- **Teclas na seleção:** clique = 1P, botão direito = 2P · **WASD** move o 1P, **setas** o 2P · **1–9** / **Shift+1–9** como na batalha · **Q** / **P**
+- **Teclas na seleção:** clique = 1P, botão direito = 2P · **WASD** move o 1P, **setas** o 2P · **Q** / **P**
   aleatório 1P / 2P · **K** / **Shift+K** modo · **E** estádio · **Tab** comparação 1P × 2P (mockup `selecao-c`) · **R** revanche · **X** trocar lados ·
   **Enter** (ou Espaço) LANÇAR · **Esc** volta à batalha sem lançar. O rodapé (mockup `selecao-e`) tem os estádios, a revanche, trocar lados e as
   últimas partidas da sessão (em memória; clique repete com semente nova).
+  O botão **⚙** (canto superior direito, `selecao/topo.ts`) abre a janela J como a tecla J; a dica de teclas do topo só mostra Tab, Enter e Esc (a C acrescenta `/` e V). As teclas 1–9 da seleção saíram a pedido do dono (06-10-2026). <!-- claude---(selecao-teclas) -->
 - **LANÇAR** monta a rodada e mostra a transição de 2 s (clima do mockup `selecao-d`) com a batalha pausada; depois a rodada anda.
 - **HUD novo** (mockup `extra-hud`, `hud/`): barra de giro por bey na escala de 5500 rpm (escolha de design, `ESCALA_RPM` em `hud/marcas.ts`) com
   a marca da troca de ponta lida da spec compilada (F:D a 2500 rpm vem de `data/parts/tips/f-d.ts`; o X:D no Ultimate Balance marca a cadeia dele),
@@ -215,7 +214,7 @@ voltam como eram (câmera fixa, tremor antigo).
 Ao lado das barras ATK / DEF / STA de cada jogador, **−** e **+** (passo 0,05 na escala de 0–2; **0,25 na nota 0–10** do Atributos v3, que é o padrão; preso em `limiteMin`..`limiteMax` de `data/arcade.ts`; claude---(j-ajustes)) e **padrão**
 (volta ao valor das peças; só aparece quando há ajuste). O número mostra o efetivo e fica âmbar com • quando personalizado. Um dono só:
 `selecao/ajuste.ts` (`AjusteDoDono`, criado no `main.ts`) guarda `{ valor }` por bey e atributo no `localStorage` (`beyblade.ajuste-atributos`,
-com try/catch) e o `main.ts` o passa a `novaRodada(..., ajuste)` em **todo** lançamento (R, K, E, 1–9, janela J, LANÇAR). O ajuste entra em
+com try/catch) e o `main.ts` o passa a `novaRodada(..., ajuste)` em **todo** lançamento (R, K, E, janela J, LANÇAR). O ajuste entra em
 `regras.corpos` (o que o replay guarda). Vale só onde há atributos: no Arcade; o Realista e a Física pura não têm dano e ignoram.
 
 

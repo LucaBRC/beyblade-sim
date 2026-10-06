@@ -9,7 +9,7 @@ import type { LimiaresVfx } from './vfx/niveis.ts';
 export interface LigacaoInterface {
   readonly dados: Dados;
   readonly ids: string[]; // claude---(oficina-tela) mutável: os combos da Oficina entram no fim (oficina/combos-no-jogo.ts)
-  /** [vermelho, azul], o mesmo array das teclas 1–9 e da janela arcade */
+  /** [vermelho, azul], o mesmo array da janela arcade. claude---(selecao-teclas) */
   readonly indices: [number, number];
   readonly modos: ModosDaBatalha;
   readonly limiares: LimiaresVfx;

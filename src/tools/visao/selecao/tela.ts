@@ -22,10 +22,11 @@ import type { Historico, Partida } from './historico.ts';
 import { PainelJogador } from './lado.ts';
 import { Retratos } from './retratos.ts';
 import { Rodape } from './rodape.ts';
+import { botaoConfiguracoes, DICA_TECLAS } from './topo.ts'; // claude---(selecao-teclas)
 
 export interface LigacaoSelecao {
   readonly dados: Dados;
-  /** ids em ordem alfabética: a ordem da grade e das teclas 1–9 */
+  /** ids em ordem alfabética: a ordem da grade. claude---(selecao-teclas) */
   readonly ids: readonly string[];
   /** bb10 e os laboratórios, na ordem da tecla E */
   readonly estadios: readonly string[];
@@ -87,7 +88,8 @@ export class TelaSelecao {
     this.retratos.aoMudar = (id) => { this.grade.atualizarFoto(id); this.redesenhar(); };
     const topo = el('div', 'sel-topo');
     topo.innerHTML = `<h1>ESCOLHA SEU BEYBLADE</h1><div class="sub">METAL FIGHT · ${l.ids.length} BEYS · ${l.estadios.length} ESTÁDIOS</div>
-      <div class="teclas"><kbd>Tab</kbd> compara 1P × 2P · <kbd>Enter</kbd> lança<br><kbd>1–9</kbd> 1P · <kbd>Shift</kbd>+<kbd>1–9</kbd> 2P · <kbd>Esc</kbd> volta</div>`;
+      <div class="teclas">${DICA_TECLAS}</div>`; // claude---(selecao-teclas)
+    topo.append(botaoConfiguracoes()); // claude---(selecao-teclas)
     this.palco = el('div', 'sel-palco');
     this.palco.append(topo, this.lados[0].raiz, this.grade.raiz, this.comp.raiz, this.lados[1].raiz, this.rodape.raiz);
     this.raiz = el('div');
@@ -119,7 +121,6 @@ export class TelaSelecao {
       ArrowLeft: [1, -1], ArrowRight: [1, 1], ArrowUp: [1, -COLUNAS], ArrowDown: [1, COLUNAS],
     };
     if (mover[c]) this.mover(...mover[c]);
-    else if (/^Digit[1-9]$/.test(c) && Number(c.slice(5)) <= this.l.ids.length) this.escolher(lado, this.l.ids[Number(c.slice(5)) - 1]!);
     else if (c === 'KeyQ' || c === 'KeyP') this.escolher(c === 'KeyQ' ? 0 : 1, ALEATORIO);
     else if (c === 'Tab') { this.comp.alternar(); this.redesenhar(); }
     else if (c === 'Enter' || c === 'NumpadEnter' || c === 'Space') this.lancar();

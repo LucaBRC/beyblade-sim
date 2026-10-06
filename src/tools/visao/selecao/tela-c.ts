@@ -23,6 +23,7 @@ import { origemDaRevanche, trocarLados } from './historico.ts';
 import type { Partida } from './historico.ts';
 import { Retratos } from './retratos.ts';
 import type { LigacaoSelecao } from './tela.ts';
+import { botaoConfiguracoes, DICA_TECLAS_C } from './topo.ts'; // claude---(selecao-teclas)
 
 const COLUNAS = 12; // igual ao repeat(12, 1fr) da .sc-grade
 const FOLGA_RETRATO = 1.1; // o bey inteiro no quadrado da grade, com margem (fotos-beys.ts)
@@ -71,8 +72,8 @@ export class TelaSelecaoC {
     this.retratos.aoMudar = (id) => { this.grade.atualizarFoto(id); this.redesenhar(); };
     const topo = el('div', 'sc-topo');
     topo.innerHTML = `<h1>ESCOLHA SEU BEYBLADE</h1><div class="sub">METAL FIGHT · ${l.ids.length} BEYS · ${l.estadios.length} ESTÁDIOS</div>
-      <div class="teclas"><kbd>Tab</kbd> compara 1P × 2P · <kbd>Enter</kbd> lança · <kbd>/</kbd> busca · <kbd>V</kbd> variações<br><kbd>1–9</kbd> 1P · <kbd>Shift</kbd>+<kbd>1–9</kbd> 2P
-      · <kbd>Esc</kbd> volta</div>`;
+      <div class="teclas">${DICA_TECLAS_C}</div>`; // claude---(selecao-teclas)
+    topo.append(botaoConfiguracoes()); // claude---(selecao-teclas)
     this.palco = el('div', 'sel-palco');
     this.palco.append(topo, this.lados[0].raiz, this.estadios.medalhao, this.lados[1].raiz, this.grade.raiz, this.comp.raiz, this.rodape.raiz,
       this.estadios.janela);
@@ -108,7 +109,6 @@ export class TelaSelecaoC {
       ArrowLeft: [1, -1], ArrowRight: [1, 1], ArrowUp: [1, -COLUNAS], ArrowDown: [1, COLUNAS],
     };
     if (mover[c]) this.mover(...mover[c]);
-    else if (/^Digit[1-9]$/.test(c) && Number(c.slice(5)) <= this.l.ids.length) this.escolher(lado, this.l.ids[Number(c.slice(5)) - 1]!);
     else if (c === 'KeyQ' || c === 'KeyP') this.escolher(c === 'KeyQ' ? 0 : 1, ALEATORIO);
     else if (c === 'Tab') { this.comp.alternar(); this.redesenhar(); }
     else if (c === 'Enter' || c === 'NumpadEnter' || c === 'Space') this.lancar();
