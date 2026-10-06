@@ -15,21 +15,24 @@ import * as THREE from 'three';
 
 const dados = await carregarDadosNode();
 
-// medido no mapa compilado (mm): Ø interno e externo da parede, raio de fora, centro, topo e a largura (graus) de cada saída por ordem de ângulo.
+// medido no mapa compilado (mm): Ø interno e externo da parede, raio de fora, centro, lábio (menor altura nos ângulos a r = interno + 3 mm; no bb10 dá 46,3, o lábio
+// da tabela do dump), topo e a largura (graus) de cada saída por ordem de ângulo.
 // Os DS dão 0 saídas: a plataforma de fora fica a 48% a 70% do topo da parede (o anel de medição só conta abaixo de 50%), como no bb_5 do dump
-const TABELA: Record<string, { interno: number; externo: number; fora: number; centro: number; topo: number; saidas: number[] }> = {
-  'ds-normal': { interno: 327.7, externo: 357.3, fora: 185.0, centro: 24.19, topo: 80.4, saidas: [] },
-  'ds-gravel': { interno: 327.8, externo: 357.0, fora: 184.9, centro: 24.84, topo: 81.0, saidas: [] },
-  'ds-ice': { interno: 328.9, externo: 378.2, fora: 195.5, centro: 26.55, topo: 100.6, saidas: [] },
-  'ds-tournament': { interno: 328.0, externo: 400.3, fora: 206.6, centro: 18.63, topo: 74.9, saidas: [] },
-  'ds-dead-or-alive': { interno: 315.1, externo: 435.1, fora: 224.0, centro: 23.48, topo: 100.6, saidas: [] },
-  'hexagono-fixed': { interno: 248.9, externo: 302.0, fora: 157.4, centro: 10.24, topo: 64.6, saidas: [33.5, 34.5, 33.5, 38.5, 28.5, 38.5] },
-  'hexagono-flatbottom': { interno: 250.1, externo: 301.7, fora: 157.3, centro: 3.54, topo: 51.6, saidas: [34, 44.5, 34, 47.5, 29.5, 47] },
-  'pigworthy-centro': { interno: 170.0, externo: 326.5, fora: 169.6, centro: 11.51, topo: 17.0, saidas: [] },
-  'caneruyank-octogono': { interno: 322.4, externo: 402.8, fora: 207.8, centro: 19.71, topo: 67.4, saidas: [24, 31.5, 22, 31.5, 8.5] },
-  'burst-custom': { interno: 276.6, externo: 334.2, fora: 173.5, centro: 2.46, topo: 33.5, saidas: [] },
+const TABELA: Record<string, { interno: number; externo: number; fora: number; centro: number; labio: number; topo: number; saidas: number[] }> = {
+  'ds-normal': { interno: 327.7, externo: 357.3, fora: 185.0, centro: 24.19, labio: 52.7, topo: 80.4, saidas: [] },
+  'ds-gravel': { interno: 327.8, externo: 357.0, fora: 184.9, centro: 24.84, labio: 49.5, topo: 81.0, saidas: [] },
+  'ds-ice': { interno: 328.9, externo: 378.2, fora: 195.5, centro: 26.55, labio: 57.6, topo: 100.6, saidas: [] },
+  'ds-tournament': { interno: 328.0, externo: 400.3, fora: 206.6, centro: 18.63, labio: 54.3, topo: 74.9, saidas: [] },
+  'ds-dead-or-alive': { interno: 315.1, externo: 435.1, fora: 224.0, centro: 23.48, labio: 81.4, topo: 100.6, saidas: [] },
+  // hexágonos e octógono: as "saídas" são, em quase todas, o anel de medição passando além dos lados do polígono (altura 0): ver o teste do anel mais abaixo
+  'hexagono-fixed': { interno: 329.1, externo: 400.4, fora: 206.6, centro: 13.51, labio: 50.7, topo: 86.2, saidas: [35, 33.5, 35, 38.5, 29.5, 38.5] },
+  'hexagono-flatbottom': { interno: 330.3, externo: 400.2, fora: 206.5, centro: 4.67, labio: 33.3, topo: 69.0, saidas: [35, 46.5, 35, 49, 29.5, 49] },
+  'pigworthy-centro': { interno: 170.0, externo: 326.5, fora: 169.6, centro: 11.51, labio: 12.9, topo: 17.0, saidas: [] },
+  'caneruyank-octogono': { interno: 322.4, externo: 402.8, fora: 207.8, centro: 19.71, labio: 42.1, topo: 67.4, saidas: [24, 31.5, 22, 31.5, 8.5] },
+  'burst-custom': { interno: 276.6, externo: 334.2, fora: 173.5, centro: 2.46, labio: 15.9, topo: 33.5, saidas: [] },
 };
 const IDS = Object.keys(TABELA);
+const GRAU = Math.PI / 180;
 
 describe('estádios do DS, do Thingiverse e do Tinkercad', () => {
   it('carregam sem erro, entram no ciclo da tecla E e usam o contato do BB-10', () => {
@@ -51,11 +54,14 @@ describe('estádios do DS, do Thingiverse e do Tinkercad', () => {
     }
   });
 
-  it('a tigela de jogo dos 5 do DS e do octógono do Caneruyank fica em Ø 315 a 330 mm (a do BB-10 é 330); o lançamento do duelo (120 mm) cabe em todos', () => {
-    for (const id of IDS.filter((x) => x.startsWith('ds-') || x === 'caneruyank-octogono')) expect(TABELA[id]!.interno).toBeGreaterThan(315);
+  it('a tigela de jogo dos DS, dos hexágonos e do octógono fica em Ø 315 a 331 mm (a do BB-10 é 330); o lançamento do duelo (120 mm) cabe dentro da parede em todos, menos no fragmento do Pigworthy', () => {
+    for (const id of IDS.filter((x) => x.startsWith('ds-') || x.startsWith('hexagono-') || x === 'caneruyank-octogono')) {
+      expect(TABELA[id]!.interno, id).toBeGreaterThan(315);
+      expect(TABELA[id]!.interno, id).toBeLessThan(331);
+    }
     for (const id of IDS) {
       expect(compilarArena(id, dados).raioFora, id).toBeGreaterThan(RAIO_LANCAMENTO);
-      expect(medirParede(compilarEstadio(id, dados)).interno, id).toBeGreaterThan(RAIO_LANCAMENTO * 0.7);
+      if (id !== 'pigworthy-centro') expect(medirParede(compilarEstadio(id, dados)).interno, id).toBeGreaterThan(RAIO_LANCAMENTO);
     }
   });
 
@@ -66,6 +72,9 @@ describe('estádios do DS, do Thingiverse e do Tinkercad', () => {
       expect(p.externo * 2000).toBeCloseTo(t.externo, 0);
       expect(a.raioFora * 1000).toBeCloseTo(t.fora, 0);
       expect(alturaNaGrade(g, 0, 0) * 1000).toBeCloseTo(t.centro, 1);
+      const r = p.interno + 0.003;
+      const labio = Math.min(...Array.from({ length: 180 }, (_, k) => alturaNaGrade(g, r * Math.cos(k * 2 * GRAU), r * Math.sin(k * 2 * GRAU)) * 1000));
+      expect(labio).toBeCloseTo(t.labio, 0);
       expect(g.alturas.reduce((m, h) => Math.max(m, h), 0) * 1000).toBeCloseTo(t.topo, 0);
       expect(a.saidas).toHaveLength(t.saidas.length);
       a.saidas.forEach((x, i) => expect((x.largura * 180) / Math.PI).toBeCloseTo(t.saidas[i]!, 1));
@@ -74,6 +83,17 @@ describe('estádios do DS, do Thingiverse e do Tinkercad', () => {
       expect(a.raioFora - p.externo).toBeLessThan(0.01 + 1e-9);
     });
   }
+
+  // LIMITAÇÃO da arena radial (medir-parede.ts não muda): o anel das saídas (meio da parede medida) passa além dos lados de um polígono, onde o mapa é 0, e a
+  // "saída" medida ali é só o contorno acabando. Hexágonos: as 6 saídas estão nos centros dos lados (altura 0); octógono: 4 de 5 (a de 310°, de 8,5°, é um vão de verdade)
+  it('as saídas dos hexágonos e do octógono são, em quase todas, o anel fora do contorno (altura ~0 no anel), não vãos entre paredes', () => {
+    const casos: [string, number][] = [['hexagono-fixed', 6], ['hexagono-flatbottom', 6], ['caneruyank-octogono', 4]];
+    for (const [id, esperadas] of casos) {
+      const g = compilarEstadio(id, dados), anel = medirParede(g).anel;
+      const noAnel = compilarArena(id, dados).saidas.filter((s) => alturaNaGrade(g, anel * Math.cos(s.angulo), anel * Math.sin(s.angulo)) * 1000 < 1.5);
+      expect(noAnel, id).toHaveLength(esperadas);
+    }
+  });
 
   it('o chão sobe do centro para a borda (r 50 → 100 → 150 mm) em todos', () => {
     for (const id of IDS) {
@@ -129,12 +149,13 @@ describe('solo curto no centro dos estádios do DS, do Thingiverse e do Tinkerca
   }
 });
 
+// (Nos hexágonos e no octógono a "saída N" é uma das falsas do anel fora do contorno, ver o teste do anel acima: o caso só prova que o bey sai pelo lado.)
 // Lançado para fora a 5 m/s (de r = 120 mm) sai com o fato `saiu`, sem NaN. Onde a parede fecha o caminho o bey volta (medido: DS Normal a 30°, 120°,
 // 180°, 300°; Gravel e Ice em vários), então cada caso aponta para um vão (saída medida) ou para um lado em que a parede deixa passar.
 describe('saída pelo vão ou por cima da parede', () => {
   const CASOS: [string, number, number | null][] = [
     ['ds-normal', 90, null], ['ds-gravel', 90, null], ['ds-ice', 90, null], ['ds-tournament', 0, null], ['ds-dead-or-alive', 0, null],
-    ['hexagono-fixed', 30, 0], ['hexagono-fixed', 0, null], ['hexagono-flatbottom', 60, 1], ['hexagono-flatbottom', 0, null],
+    ['hexagono-fixed', 0, 5], ['hexagono-fixed', 150, null], ['hexagono-flatbottom', 60, 1], ['hexagono-flatbottom', 0, 5],
     ['pigworthy-centro', 0, null], ['caneruyank-octogono', 90, 1], ['caneruyank-octogono', 30, null], ['burst-custom', 0, null],
   ];
   for (const [id, graus, saida] of CASOS) {

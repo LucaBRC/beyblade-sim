@@ -19,7 +19,7 @@ const raios = (tri: Float64Array, ymin = -Infinity): number[] => {
   for (let i = 0; i < tri.length; i += 3) if (tri[i + 1]! >= ymin) r.push(Math.hypot(tri[i]!, tri[i + 2]!));
   return r;
 };
-const grade = { n: 321, passo: 1, origem: -160 };
+const grade = { n: 431, passo: 1, origem: -215 };
 
 describe.skipIf(!temAcervo)('estádios do DS, do Thingiverse e do Tinkercad: pipeline', () => {
   it('os mapas gerados em data/ são os que o pipeline gera hoje (1 mm, σ 1,5 mm, 0,01 mm por unidade)', async () => {
@@ -58,7 +58,7 @@ describe.skipIf(!temAcervo)('estádios do DS, do Thingiverse e do Tinkercad: pip
     expect((zMin + zMax) / 2).toBeCloseTo(0, 0);
   });
 
-  it('hexágonos: BeyStadium.stl (2660890) é DUPLICATA do Fixed (mesma cobertura, Δ de altura ≤ 1,1 mm); o FlatBottom tem o mesmo contorno e OUTRO fundo', () => {
+  it('hexágonos: BeyStadium.stl (2660890) é DUPLICATA do Fixed (mesma cobertura, Δ de altura ≤ 1,5 mm); o FlatBottom tem o mesmo contorno e OUTRO fundo', () => {
     const fixed = por('hexagono-fixed');
     const orig: FonteOutros = { ...fixed.fonte, arquivo: 'malhas-imprimiveis/thingiverse-2660890-beyblade-metal-fight-hexagon-stadium/BeyStadium.stl' };
     const mapa = (f: FonteOutros): Float64Array => rasterizarAlturas(triangulosDaFonte(f).triangulos, grade);
@@ -71,7 +71,7 @@ describe.skipIf(!temAcervo)('estádios do DS, do Thingiverse e do Tinkercad: pip
       maxFlat = Math.max(maxFlat, Math.abs(v - c[i]!));
     });
     expect(cobDif).toBe(0);
-    expect(dif).toBeLessThan(1.1); // 0,088 unidade × 10,96 mm
+    expect(dif).toBeLessThan(1.5); // 0,098 unidade (na grade de 1 mm) × 14,47 mm/unidade = 1,42 mm
     expect(cobDifFlat / a.filter((v) => v > 0).length).toBeLessThan(0.01); // o mesmo hexágono
     expect(maxFlat).toBeGreaterThan(8); // o fundo é outro: o centro e a tigela diferem em mais de 8 mm
   });

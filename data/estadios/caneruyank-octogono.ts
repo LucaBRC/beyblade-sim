@@ -5,7 +5,9 @@ import { CONTATO_BB10 } from './bb10.ts';
 // Beyblade_Stadium_ do Caneruyank (Thingiverse 4257097, CC BY-NC): octógono de piso plano (Ø ~1260 unidades), rampa e paredes de 544 unidades, com saídas. A unidade NÃO é
 // conhecida (o arquivo tem 2826 × 2646 × 544 sem mm). Palpite, escrito como tal: 0,1316 mm/unidade = 372 ÷ 2826,37, a largura do Burst Beystadium Standard Type (37,2 cm com as barreiras,
 // worldbeyblade.org B-09); dá 71,6 mm de altura total (a ficha cita 7 cm de cobertura) e uma tigela de Ø interno 322 mm (o BB-10 é 330), as duas conferências independentes. Com 0,1 mm/unidade
-// seria 283 mm de largura. Medido: centro a 19,7 mm, topo a 67,4 mm, Ø interno 322,4 e externo 402,8 mm, raio de fora 207,8 mm, 5 saídas (8,5° a 31,5°). O eixo é o centro do piso plano (2513,19; 4728,85).
+// seria 283 mm de largura. Medido: centro a 19,7 mm, lábio a 42,1 (fundo 22,4), topo a 67,4 mm, Ø interno 322,4 e externo 402,8 mm, raio de fora 207,8 mm. Das 5 "saídas" só a de 310° (8,5°,
+// altura 26 mm no anel) é um vão; as de 47°, 90°, 134° e 270° são o anel (r 181,3 mm) passando além dos lados do octógono (altura ≤ 0,9 mm; meia largura em y ~174 mm). O eixo é o centro do piso plano (2513,19; 4728,85).
+// "Lábio" = menor altura nos ângulos a r = interno + 3 mm (a plataforma depois da parede; no bb10 dá 46,3 mm, o lábio da tabela do dump); fundo = lábio − centro.
 export default estadio({
   id: 'caneruyank-octogono',
   nome: 'Octógono Caneruyank (Thingiverse 4257097)',
