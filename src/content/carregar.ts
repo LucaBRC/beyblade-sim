@@ -166,12 +166,17 @@ export function resolver(valor: Valor, chave: string, tuning: Record<string, num
   return efetivo; // claude---(catalogo)
 }
 
-// claude---(catalogo) o corpo antigo do resolver, sem mudança
+// claude---(configs-livres) opt-in: a batalha (F1 e janela J) deixa o dono usar valor fora da faixa medida; testes, replays e calibrar ficam estritos
+let foraDaFaixaLivre = false;
+export const permitirForaDaFaixa = (livre: boolean): void => { foraDaFaixaLivre = livre; };
+export const foraDaFaixaPermitido = (): boolean => foraDaFaixaLivre;
+
+// claude---(catalogo) o corpo antigo do resolver, sem mudança (claude---(configs-livres) salvo o opt-in acima)
 function efetivoDe(valor: Valor, chave: string, tuning: Record<string, number>): number {
   if ('si' in valor) return valor.si;
   const t = tuning[chave];
   if (t === undefined) return (valor.min + valor.max) / 2;
-  if (t < valor.min || t > valor.max) {
+  if (!foraDaFaixaLivre && (t < valor.min || t > valor.max)) {
     throw new Error(`tuning '${chave}' = ${t} fora da faixa [${valor.min}, ${valor.max}]`);
   }
   return t;

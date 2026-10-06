@@ -40,6 +40,9 @@ export type Mensagem =
   | { tipo: 'preset'; preset: PresetBatalha }
   /** claude---(realista-custom) janela → batalha: apaga o que o Realista custom guardou e volta aos valores do Realista */
   | { tipo: 'restaurar-custom' }
+  /** claude---(configs-livres) janela → batalha: guarda os valores atuais no perfil ativo (o preset da tecla B) / volta o perfil ao padrão */
+  | { tipo: 'salvar-perfil' }
+  | { tipo: 'padrao-perfil' }
   /** janela → batalha: salve os botões arcade alterados (a batalha faz o POST, uma chave por vez) */
   | { tipo: 'salvar' }
   /** batalha → janela: o que salvou ou o erro, uma linha por chave */
@@ -54,6 +57,8 @@ export const fisicaPura = (ligada: boolean): Mensagem => ({ tipo: 'fisica-pura',
 export const preset = (p: PresetBatalha): Mensagem => ({ tipo: 'preset', preset: p }); // claude---(preset-realista)
 export const restaurarCustom = (): Mensagem => ({ tipo: 'restaurar-custom' }); // claude---(realista-custom)
 export const salvar = (): Mensagem => ({ tipo: 'salvar' });
+export const salvarPerfil = (): Mensagem => ({ tipo: 'salvar-perfil' }); // claude---(configs-livres)
+export const padraoPerfil = (): Mensagem => ({ tipo: 'padrao-perfil' }); // claude---(configs-livres)
 export const salvou = (texto: string): Mensagem => ({ tipo: 'salvou', texto });
 export const estado = (e: Omit<Extract<Mensagem, { tipo: 'estado' }>, 'tipo'>): Mensagem => ({ tipo: 'estado', ...e });
 
@@ -78,6 +83,7 @@ export function lerMensagem(x: unknown): Mensagem | null {
   if (!ehObj(x)) return null;
   switch (x.tipo) {
     case 'pedir-estado': case 'relancar': case 'repetir': case 'salvar': case 'restaurar-custom': // claude---(realista-custom)
+    case 'salvar-perfil': case 'padrao-perfil': // claude---(configs-livres)
       return { tipo: x.tipo };
     case 'mudar':
       return ehTexto(x.chave) && ehNumero(x.valor) ? { tipo: 'mudar', chave: x.chave, valor: x.valor } : null;
