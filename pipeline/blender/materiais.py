@@ -131,6 +131,8 @@ def material_da_malha(obj_dir, mtl, nome_mtl, nome_malha, categoria, variante, b
     """Escolhe e cria o material de uma malha do OBJ pelo MTL e pelo nome. `extra`: a entrada de paleta.py."""
     extra = extra or {}
     arq = mtl.get(nome_mtl)
+    if arq and nome_mtl in extra.get("mapa", {}):  # claude---(leva-dump-soltas) MTL do dump errado (FO_Gil: os dois materiais ligam a FO_Gil0A.png, o corpo vira adesivo)
+        arq = extra["mapa"][nome_mtl]
     if arq and "textura" in extra:  # claude---(cores-reais) outra recoloração do dump
         trocado = paleta.trocar_textura(arq, extra["textura"])
         arq = trocado if os.path.exists(os.path.join(obj_dir, trocado)) else arq

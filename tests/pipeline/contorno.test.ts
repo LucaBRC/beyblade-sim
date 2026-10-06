@@ -127,7 +127,7 @@ describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
   it('L-Drago II: a borracha (malha 1A) é a superfície de fora em 60–85% da volta; fora ela, só o R145 tem borracha', () => {
     const f = RODAS.find((x) => x.id === 'cw-l-drago-ii')!;
     expect(f.malhaBorracha).toBe('mesh0_CW_L_Drago2_1A_Mat');
-    expect(RODAS.filter((x) => x.malhaBorracha !== undefined).map((x) => x.id)).toEqual(['cw-l-drago-ii', 'tr-r145']);
+    expect(RODAS.filter((x) => x.malhaBorracha !== undefined).map((x) => x.id)).toEqual(['cw-l-drago-ii', 'tr-r145', 'cw-destructor-dump']); // claude---(leva-dump-soltas) o 4D Core do dump
     const todo = contornoDe(emMetros(carregarTriangulos(f)), { n: 128, alturaFaixa: 1 * mm });
     const extensao = [todo[0]!.y0, todo.at(-1)!.y1] as const;
     const borracha = contornoDe(emMetros(carregarTriangulos(f, f.malhaBorracha)), { n: 128, alturaFaixa: 1 * mm, extensao });

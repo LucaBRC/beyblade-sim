@@ -10,6 +10,6 @@ export default bey({
   fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Forbidden_Eonis_130D', 'Type=Balance, SpinDirection=Right-Spin (infobox; só Takara, versão verde do Forbidden Eonis ED145FB)'),
   pecas: { face: 'ionis', clearWheel: 'ionis', metalWheel: 'forbidden', track: '130', tip: 'd' },
   // sem STL do bey montado: o hR que põe a ponta dentro do track tanto quanto nos 3 beys com STL
-  alturaDaRoda: faixaMm(15.77, 16.37, fonte('estimativa', 'encaixe ponta × track dos beys com STL',
-    'folga crua ponta × track (a conta do tests/content/pilha-bey.test.ts) de −3,10 (Storm, hR 15,0) a −3,69 mm (Rock no 14,5 do STL; Flame −3,44 no 18,0): o hR que dá o meio dessa faixa (−3,40 mm) com as malhas deste bey (D × 130: -4,47 mm no hR 15,0)')),
+  alturaDaRoda: faixaMm(14.00, 16.07, fonte('estimativa', 'encaixe ponta × track dos beys com STL',
+    'folga crua ponta × track (a conta do tests/content/pilha-bey.test.ts) de −3,10 (Storm, hR 15,0) a −3,69 mm (Rock no 14,5 do STL; Flame −3,44 no 18,0): o hR que dá o meio dessa faixa (−3,40 mm) com as malhas deste bey (D × 130: -4,47 mm no hR 15,0); o Fang Leone 130W2D (mesmo track 130, W2D de 9,0 mm como a D) mede 13,887 a 14,127 no STL do dono: a faixa vai de 14,0 ao estimado (16,07). O estimador erra até 2,5 mm (mediana 0,46; src/content/oficina-combo.ts)')),
 });
