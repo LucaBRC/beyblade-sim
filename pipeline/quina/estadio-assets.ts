@@ -142,7 +142,15 @@ if (process.argv[1]?.endsWith('estadio-assets.ts')) {
   mapas.forEach((m, k) => {
     const r = resumir(m.alt, rAn[k]!);
     console.log(`
-${m.nome} (anel de ${rAn[k]} mm): paredes ${r.arcos.length}: ${r.arcos.map(([a, b]) => `${a}°–${b}° (${b - a}°)`).join(", ")}; altura parede/piso ${r.alturaParede.toFixed(1)} / ${r.alturaPiso.toFixed(1)}; raio de fora ${r.raioFora.toFixed(1)}; degrau radial ${r.degrau.dy.toFixed(2)} mm em r = ${r.degrau.r}; y(0) = ${r.y0.toFixed(2)}; irregularidade no anel de 100 mm ${r.irregular.toFixed(3)} mm`);
+${m.nome} (anel de ${rAn[k]} mm): paredes ${r.arcos.length}: ${
+  r.arcos.map(([a, b]) => `${a}°–${b}° (${b - a}°)`).join(", ")
+}; altura parede/piso ${
+  r.alturaParede.toFixed(1)
+} / ${
+  r.alturaPiso.toFixed(1)
+}; raio de fora ${r.raioFora.toFixed(1)}; degrau radial ${
+  r.degrau.dy.toFixed(2)
+} mm em r = ${r.degrau.r}; y(0) = ${r.y0.toFixed(2)}; irregularidade no anel de 100 mm ${r.irregular.toFixed(3)} mm`);
   });
   mapas.forEach(
     (m, k) => writeFileSync(
