@@ -19,6 +19,10 @@ export default fisica({
   arFormato: faixa(1, 8, fonte('design', 'multiplicador de formato sobre o disco liso (limite inferior)', 'sem medida: lâminas e borda; a calibração escolhe')),
   // claude---(wd-crista) toggle (0 desliga, 1 liga; limiar 0,5), padrão 0 em data/tuning/contato-bola.ts
   contatoBolaExato: faixa(0, 1, fonte('design', 'contato exato esfera × relevo da ponta bola (tips/bola.ts)', 'o plano sob o centro dá penetração fantasma e normal de 45–57° no flanco da crista; Em teste, decisão do dono')),
+  // claude---(choque-especulativo) toggle (0 desliga, 1 liga; limiar 0,5), padrão 0 em data/tuning/choque.ts. 1 = o par bey × bey não quica antes de
+  // tocar: o ponto especulativo só fecha a folga (alvo = profundidade/dt); o quique de Newton fica para quando penetra (Box2D).
+  // Revisão total F1: o atalho usava ω×r de um ponto no ar (~7 m/s) e disparava o choque a 2–3 mm, dependente de dt.
+  choqueSemQuiqueEspeculativo: faixa(0, 1, fonte('design', 'o choque bey × bey só quica quando os contornos se tocam (src/sim/preparar.ts)', 'revisão total F1: perda de giro dependente do dt (55% em 1/2000, 22% convergido); Em teste, decisão do dono')),
   restituicao: faixa(0.1, 0.4, fonte('estimativa', 'plástico e borracha contra a tigela')),
   // claude---(ponta-johnson) anguloTransicaoFlat aposentado: a transição face → borda da ponta plana sai da elasticidade
   // abaixo (k = (4/3)·E*·a³, punção plana inclinada; src/content/rigidez-ponta.ts)

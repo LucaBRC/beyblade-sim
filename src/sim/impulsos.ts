@@ -50,6 +50,8 @@ export interface ContatoImpulso {
    * correção; assim a correção não vira energia cinética. Usado no bey × bey.
    */
   readonly correcaoNaPosicao?: boolean;
+  /** claude---(choque-especulativo) o ponto especulativo (profundidade < 0) não quica: alvo = profundidade/dt (preparar.ts) */
+  readonly semQuique?: boolean;
   // claude---(contensou)
   /** ponta: raio do contato (m), pressão e teto do raio de giro (ponta solta). Liga o atrito de Contensou */
   readonly contensou?: { readonly raio: number; readonly pressao: Pressao; readonly tetoGiro: number };

@@ -148,6 +148,7 @@ function contatoDe(k: Amostra, a: Corpo, b: Corpo, materiais: TabelaMateriais): 
       restituicao: par.restituicao, raioGiro: 0, correcaoNaPosicao: true,
       ...(par.escoamento === undefined ? {} : { escoamento: par.escoamento }),
       ...(par.macio ? { macio: par.macio } : {}), // claude---(f2b-ligar) par macio (borracha × ABS ou zamak)
+      ...(a.spec.semQuiqueEspeculativo || b.spec.semQuiqueEspeculativo ? { semQuique: true } : {}), // claude---(choque-especulativo)
     },
     materiais: mats, varrida: k.varrida, lobo: { ang: k.ang, y: k.y },
   };
