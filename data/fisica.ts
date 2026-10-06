@@ -27,6 +27,9 @@ export default fisica({
   // claude---(correcao-chao) teto (m/s) da velocidade com que a ponta e a roda saem de dentro do chão ou da parede (Baumgarte); padrão 1 em
   // data/tuning/correcao-chao.ts. Revisão total F2: com 1 m/s a correção cria energia e o bey decola na Tornado Ridge
   correcaoChaoMaxima: faixa(0.01, 1, fonte('design', 'teto da correção de penetração da ponta e da roda × estádio (preparar.ts)', 'revisão total F2: o Baumgarte faz 75% da energia de translação no flanco da crista; proposta ≤ 0,05 m/s')),
+  // claude---(f6-baixos) toggle (0/1; padrão 0 em data/tuning/ar-eixo.ts). 1 = o arrasto do ar age só na componente de L ao longo do eixo do bey (o giro);
+  // a transversal (nutação/precessão) não decai. Revisão total F6: o arrasto escalava o L inteiro por I3
+  arSoNoEixo: faixa(0, 1, fonte('design', 'arrasto do ar só na componente axial de L (contato-chao.ts, aplicarArrasto)', 'revisão total F6: a parte transversal de L não é giro; o efeito é pequeno')),
   // claude---(f3-normal) toggle (0/1; padrão 0 em data/tuning/normal-chao.ts). 1 = a normal do chão de grade é o gradiente exato da bilinear da célula (a
   // mesma da altura), não a bilinear dos gradientes dos nós; revisão total F3: em faces de 45°+ o desvio chegava a 29° (p95 9°)
   normalGradienteExato: faixa(0, 1, fonte('design', 'normal do chão de grade = gradiente exato da altura bilinear (src/sim/chao-grade.ts)', 'revisão total F3: o corpo desliza numa normal e penetra outra superfície; Em teste, decisão do dono')),

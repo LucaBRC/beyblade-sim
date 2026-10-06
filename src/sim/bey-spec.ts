@@ -96,4 +96,6 @@ export interface BeySpec {
   readonly fechamentoGeometrico?: true;
   /** claude---(correcao-chao) fisica.correcaoChaoMaxima (< 1): teto da correção de penetração da ponta e da roda × estádio, m/s */
   readonly correcaoChao?: number;
+  /** claude---(f6-baixos) fisica.arSoNoEixo: o arrasto do ar age só na componente de L ao longo do eixo (contato-chao.ts). Ausente: o de hoje (L inteiro) */
+  readonly arSoNoEixo?: true;
 }

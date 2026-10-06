@@ -138,7 +138,7 @@ export interface Fisica {
   readonly arFormato: Valor;
   /** claude---(wd-crista) toggle 0/1 (> 0,5 liga): contato exato da bola com o relevo; padrão desligado (tuning 0) */
   readonly contatoBolaExato?: Valor;
-  readonly choqueSemQuiqueEspeculativo?: Valor; readonly choqueFechamentoGeometrico?: Valor; readonly correcaoChaoMaxima?: Valor; readonly normalGradienteExato?: Valor; // claude---(choque-especulativo) claude---(choque-geometrico) claude---(correcao-chao) claude---(f3-normal)
+  readonly choqueSemQuiqueEspeculativo?: Valor; readonly choqueFechamentoGeometrico?: Valor; readonly correcaoChaoMaxima?: Valor; readonly normalGradienteExato?: Valor; readonly arSoNoEixo?: Valor; // claude---(f6-baixos) claude---(choque-especulativo) claude---(choque-geometrico) claude---(correcao-chao) claude---(f3-normal)
   /** claude---(calibrar-pontas) toggle 0/1 (> 0,5 liga): limita o ângulo da normal horizontal do choque bey × bey à radial; padrão desligado */
   readonly choqueNormalLimitada?: Valor;
   /** claude---(calibrar-pontas) com o toggle: tan do ângulo máximo entre a normal horizontal e a radial do alvo (0 = radial pura) */
