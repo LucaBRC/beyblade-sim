@@ -31,7 +31,6 @@ function bissectar(d: readonly Dir[]): Dir[] {
 export const DIRECOES_8 = bissectar([[1, 0], [0, 1], [-1, 0], [0, -1]]);
 export const DIRECOES_16 = bissectar(DIRECOES_8);
 export const DIRECOES_32 = bissectar(DIRECOES_16);
-export const DIRECOES_64 = bissectar(DIRECOES_32);
 
 export interface Amostragem {
   /** direções da borda, uniformes e em ordem de ângulo */

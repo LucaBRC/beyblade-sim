@@ -18,8 +18,6 @@ import type { ObservadorGiro, ContatoGiro } from '../../../sim/observador-giro.t
 
 /** J: energia cinética de translação + rotação (½ m v² + ½ L·I⁻¹L) */
 export const energia = (c: Corpo): number => 0.5 * c.spec.massa * dot(c.v, c.v) + 0.5 * dot(c.L, inversaInercia(c, c.L));
-/** J: só a parte da rotação em torno do eixo (½ I3 ω²), a que a devolução do giro mexe */
-export const energiaGiro = (c: Corpo): number => 0.5 * c.spec.I3 * giro(c) * giro(c);
 
 /** um ponto bey × bey do tick: Δω (rad/s, no sinal do giro do corpo) que o solver deu (b = bruto) e que a devolução mexeu (d), de A e de B */
 export interface Ponto { jn: number; bA: number; dA: number; bB: number; dB: number; wA: number; wB: number }
