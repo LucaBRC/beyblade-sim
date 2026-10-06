@@ -148,7 +148,8 @@ def material_da_malha(obj_dir, mtl, nome_mtl, nome_malha, categoria, variante, b
             return decalque(f"{nome_mtl}-decal", extra.get("png", os.path.join(obj_dir, arq)))
     estampa = categoria == "clearWheel" and eh_estampa(nome_mtl)  # claude---(leva-cores) o "_S" também está em CW_Striker, CW_Sagittario, CW_Scorpio...
     borracha = nome_malha == borracha_malha
-    if "cor" in extra and not (estampa or borracha):  # claude---(cores-reais) cor do brinquedo real
+    detalhe = categoria == "roda" and eh_estampa(nome_mtl)  # claude---(leva-cores) detalhe pintado da roda (os olhos vermelhos do Gravity): fica com a cor do dump
+    if "cor" in extra and not (estampa or borracha or detalhe):  # claude---(cores-reais) cor do brinquedo real
         cor = list(extra["cor"]) + [1.0]
     s = (max(cor[:3]) - min(cor[:3])) / max(max(cor[:3]), 1e-6)  # saturação: zinco é cinza
     return criar(nome_mtl, categoria, cor, variante, borracha=borracha,
