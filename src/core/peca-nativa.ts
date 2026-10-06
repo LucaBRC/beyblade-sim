@@ -60,6 +60,15 @@ export const NATIVAS: Readonly<Record<string, string>> = {
   'metalWheel:grand': 'grand-cetus-wd145rs', 'track:h145': 'dark-bull-h145sd', 'track:wa130': 'thermal-lacerta-wa130hf', 'track:wd145': 'grand-cetus-wd145rs',
   'tip:rf': 'storm-pegasus-105rf', 'tip:f': 'cyclone-herculeo-105f', 'tip:es': 'flame-libra-t125es', 'tip:jb': 'rock-scorpio-t125jb',
   'tip:rs': 'grand-cetus-wd145rs',
+  // claude---(metal-b) peças que os 13 beys da trilha metal-b tornaram compartilhadas: o nativo é o bey que já as usava (ou, onde só os novos as usam, o de
+  // menor número BB: Flame Cancer BB-100 para a Cancer, que o Galaxy Cancer não tem)
+  'face:crown': 'divine-crown-tr145d', 'clearWheel:crown': 'divine-crown-tr145d', 'face:gasher': 'flame-cancer-d125rf',
+  'clearWheel:gasher': 'flame-cancer-d125rf', 'face:gil': 'ray-gil-100rsf', 'clearWheel:gil': 'ray-gil-100rsf',
+  'face:herculeo': 'cyclone-herculeo-105f', 'clearWheel:herculeo': 'cyclone-herculeo-105f', 'face:horuseus': 'vulcan-horuseus-145d',
+  'face:kerbecs': 'hades-kerbecs-bd145ds', 'face:leone-ii': 'fang-leone-130w2d', 'clearWheel:leone-ii': 'fang-leone-130w2d',
+  'face:rex': 'nightmare-rex-sw145sd', 'clearWheel:rex': 'nightmare-rex-sw145sd', 'metalWheel:fang': 'fang-leone-130w2d',
+  'metalWheel:nightmare': 'nightmare-rex-sw145sd', 'track:uw145': 'evil-befall-uw145ewd',
+  'tip:ewd': 'evil-befall-uw145ewd', 'tip:fb': 'forbidden-ionis-ed145fb', 'tip:fs': 'dark-wolf-df145fs',
 };
 
 /**

@@ -22,11 +22,11 @@ export const FAMILIAS: Readonly<Record<Familia, { min: number; max: number; font
 export const PONTAS: Readonly<Record<string, { familia: Familia; bey: string }>> = {
   rf: { familia: 'flatBorracha', bey: 'storm-pegasus-105rf' },
   'rf-v2': { familia: 'flatBorracha', bey: 'storm-pegasus-105rf-v2' },
-  r2f: { familia: 'flatBorracha', bey: 'galaxy-pegasus-w105r2f' },
+  r2f: { familia: 'flatBorracha', bey: 'fang-leone-w105r2f' }, // claude---(metal-b) o primeiro em ordem alfabetica mudou
   rsf: { familia: 'flatBorracha', bey: 'blitz-striker-100rsf' },
   rdf: { familia: 'flatBorracha', bey: 'death-quetzalcoatl-125rdf' },
   rs: { familia: 'afiadaBorracha', bey: 'grand-cetus-t125rs' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
-  cs: { familia: 'afiadaBorracha', bey: 'ray-unicorno-d125cs' },
+  cs: { familia: 'afiadaBorracha', bey: 'galaxy-sagittario-145cs' }, // claude---(metal-b) idem
   lf: { familia: 'flatPlastico', bey: 'meteo-l-drago-lw105lf' },
   hf: { familia: 'flatPlastico', bey: 'flame-capricorne-t125hf' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
   'hf-s': { familia: 'flatPlastico', bey: 'storm-aquario-100hf-s' },

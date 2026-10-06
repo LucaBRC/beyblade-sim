@@ -12,6 +12,7 @@ import { atributosDaFicha } from '../../src/tools/visao/selecao/atributos.ts';
 import { AjusteDoDono, CHAVE_AJUSTE, CHAVE_AJUSTE_V3, PASSO_NOTA } from '../../src/tools/visao/selecao/ajuste.ts';
 import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
 import { IDS_COMBOS_EXTRAS } from '../ids-combos-extras.ts'; // claude---(combos-extras)
+import { IDS_METAL_B } from '../ids-metal-b.ts'; // claude---(metal-b)
 
 const padrao = await carregarDadosNode();
 // claude---(j-ajustes) o v3 virou o padrão: `dados` aqui é o modelo antigo (desligado)
@@ -25,11 +26,13 @@ const nota = (id: string) => elenco.find((x) => x.id === id)!;
 describe('v3: notas das peças', () => {
   it('as cinco sanidades nos 74 beys, sem nenhum atributo saturado', () => {
     // claude---(juntar-6) 59 + 7 v2 da leva 8b (66) + 8 v2 da leva 8a (leva-v2-a); claude---(combos-extras) +21
-    expect(elenco).toHaveLength(53 + BEYS_DUMP_SOLTAS.length + IDS_V2B.length + 8 + IDS_COMBOS_EXTRAS.length);
+    expect(elenco).toHaveLength(53 + BEYS_DUMP_SOLTAS.length + IDS_V2B.length + 8 + IDS_COMBOS_EXTRAS.length + IDS_METAL_B.length); // claude---(metal-b) +13
     expect(nota(P).atk).toBeGreaterThan(nota(L).atk);
     expect(nota(L).def).toBeGreaterThan(nota(P).def);
     // claude---(leva-v2-a) o Hades v2 empata com o v1 (mesmas peças e hR)
-    expect([...elenco].sort((a, b) => b.sta - a.sta).slice(0, 2).map((x) => x.id.replace(/-v2$/, ''))).toEqual(['phantom-orion-b-d', 'hades-kerbecs-bd145ds']);
+    // claude---(metal-b) o Hell Kerbecs BD145EWD (Stamina oficial: a roda e o track do Hades Kerbecs com a ponta EWD) passa a ser o 1º em stamina, 9,09
+    // contra 8,98 do Phantom Orion; o Hades Kerbecs (8,90) cai para 3º. O ranking vem da fórmula do v3 sobre as peças, não de dado ajustado
+    expect([...elenco].sort((a, b) => b.sta - a.sta).slice(0, 2).map((x) => x.id.replace(/-v2$/, ''))).toEqual(['hell-kerbecs-bd145ewd', 'phantom-orion-b-d']);
     expect(nota('grand-cetus-wd145rs').def).toBeGreaterThan(elenco.reduce((s, x) => s + x.def, 0) / elenco.length);
     expect(elenco.filter((x) => x.atk > 8 && x.def > 8 && x.sta > 8)).toHaveLength(0);
     for (const x of elenco) for (const at of ['atk', 'def', 'sta'] as const) {
