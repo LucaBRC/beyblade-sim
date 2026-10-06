@@ -17,7 +17,7 @@ VERMELHO_RF = (0.80, 0.08, 0.08)   # borracha do RF na foto
 PALETA = {
     "storm-pegasus-105rf": {
         "cw-pegasus": {"cor": AZUL_PEGASUS, "transl": True},
-        "fo-pegasus": {"cor": AZUL_ROYAL},
+        "fo-pegasus": {"cor": AZUL_ROYAL, "png": "D:/beyblade/acervo/modelagem/_cores/rec-fo-pegasus-storm.png"},  # claude---(leva-cores) face azul com o cavalo claro (fotos do dono)
         "bo-rf": {"cor": AZUL_ROYAL, "borracha_ate_mm": 1.6, "cor_borracha": VERMELHO_RF},
     },
     "rock-leone-145wb": {
@@ -51,7 +51,8 @@ PALETA = {
         "mw-diablo": {"cor": (0.72, 0.74, 0.77), "rug": 0.2},  # a A do dump (132,142,148) sai escura sob a luz
         "bo-x-d": {"cor": (0.22, 0.14, 0.80)},
     },
-    "gravity-destroyer-ad145wd": {"mw-gravity": {"solida": True}},  # A do MW_Gravity é 16x16 de uma cor: não é adesivo
+    # claude---(leva-cores) A do MW_Gravity é 16x16 de uma cor: não é adesivo; a roda é gunmetal escuro e não preta (lote-4/gravity-perseus-ad145wd/fotos/cima-1.jpg)
+    "gravity-destroyer-ad145wd": {"mw-gravity": {"solida": True, "cor": (0.24, 0.25, 0.28), "rug": 0.28}},
     "big-bang-pegasis-f-d": {  # pecas-2, ponta-2/3, cima-1: roda Cosmic de zinco claro, face azul, F:D azul-petróleo
         "mw-cosmic": {"cor": (0.66, 0.68, 0.72), "rug": 0.32},
         "fo-pegasus-iii": {"cor": (0.07, 0.22, 0.72)},
@@ -80,6 +81,14 @@ PALETA = {
         "tr-230": {"cor": (0.55, 0.04, 0.50)},
         "bo-wd": {"cor": (0.12, 0.12, 0.14)},
     },
+    # claude---(leva-cores) auditoria de cor (06-10-2026). Fotos em D:\searchbeyblade\lote-N\<bey>\fotos. `png` = emblema recolorido de pipeline/cores/recolorir.py
+    "dark-wolf-df145fs": {"cw-wolf": {"cor": (0.30, 0.24, 0.20), "transl": True}},  # lote-2/dark-wolf-df145fs cima-1: clear wheel fumê (cinza-marrom translúcido), não vermelha
+    "ray-unicorno-d125cs": {"cw-unicorno": {"cor": (0.04, 0.68, 0.70), "transl": True}},  # lote-4/ray-striker-d125cs cima-1/pecas-1: aqua translúcida, não menta opaca
+    "earth-eagle-145wd": {  # lote-1/earth-eagle-145wd cima-1/pecas-1: clear wheel violeta vivo translúcida; face vermelha com a águia escura
+        "cw-eagle": {"cor": (0.58, 0.16, 0.80), "transl": True},
+        "fo-eagle": {"png": "D:/beyblade/acervo/modelagem/_cores/rec-fo-eagle.png"},
+    },
+    "flame-sagittario-c145s": {"cw-sagittario": {"cor": (0.80, 0.90, 0.06), "transl": True}},  # lote-2/flame-sagittario-c145s cima-1: amarelo-limão translúcido
     # Meteo: ele confirmou o branco opaco e as cores do jogo (A). Libra: sem fonte para T125/ES, fica a A.
 }
 
