@@ -1,4 +1,5 @@
-/* claude---(selecao-hud) tela de seleção (mockup selecao-a), comparação Tab (selecao-c), rodapé (selecao-e) e transição (selecao-d) */
+/* claude---(selecao-c-padrao) o que a tela de seleção (layout C, a única) usa da base: o contêiner #selecao, o palco, o botão ⚙, os chips, os atributos, a
+   comparação Tab e a transição. O resto (tela, grade, painéis e rodapé de antes) saiu com a tela antiga; o layout C tem os CSS dele em c/. */
 #selecao, #transicao { --p1:#e0504a; --p2:#5a8dee; --ata:#ff7a1a; --def:#35d07f; --sta:#ffd23f; --equ:#b06bff; --ink:#f3f4f8; --mut:#9aa0b4; }
 #selecao { position:fixed; inset:0; z-index:30; display:none; color:var(--ink); font-family:"Segoe UI",sans-serif; user-select:none;
   background: radial-gradient(ellipse 900px 500px at 50% 40%,rgba(90,110,200,.18),transparent 70%),
@@ -6,80 +7,15 @@
 #selecao.aberta { display:block; }
 .sel-palco { position:absolute; left:50%; top:50%; width:1600px; height:900px; transform-origin:50% 50%; }
 .sel-palco * { box-sizing:border-box; }
-/* topo */
-.sel-topo { position:absolute; left:0; top:0; width:1600px; height:74px; display:flex; align-items:center; justify-content:center; }
-.sel-topo h1 { margin:0; font:700 40px/1 Impact,Bahnschrift,sans-serif; letter-spacing:4px; font-style:italic;
-  background:linear-gradient(180deg,#fff 0%,#ffd54a 55%,#ff7a1a 100%); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 3px 0 #5a1a00); }
-.sel-topo .sub { position:absolute; top:52px; font:600 13px Bahnschrift; letter-spacing:3px; color:var(--mut); }
-.sel-topo .teclas { position:absolute; right:72px; top:14px; font:600 11.5px Bahnschrift; color:var(--mut); text-align:right; line-height:1.55; }
 /* claude---(selecao-teclas) o botão ⚙ (abre a janela J): canto superior direito do topo, ao lado da dica de teclas */
 .sel-palco .cfg { position:absolute; right:28px; top:12px; width:34px; height:34px; padding:0; border-radius:6px; background:#1d2234; border:1px solid #3a4160;
   color:#fff; font:400 20px/1 'Segoe UI Symbol',sans-serif; cursor:pointer; }
 .sel-palco .cfg:hover { border-color:#8aa0ff; }
 .sel-palco kbd { font:700 11px Bahnschrift; background:#1d2234; border:1px solid #3a4160; border-bottom-width:3px; border-radius:3px; padding:0 5px; color:#fff; }
-/* painéis dos jogadores */
-.jog { position:absolute; top:84px; width:370px; height:700px; padding:14px 18px; clip-path:polygon(0 0,100% 0,100% 94%,90% 100%,0 100%); }
-.j1 { left:0; background:linear-gradient(160deg,rgba(224,80,74,.35),rgba(224,80,74,.06) 55%,rgba(0,0,0,.2)); border-right:3px solid var(--p1); }
-.j2 { right:0; background:linear-gradient(200deg,rgba(90,141,238,.35),rgba(90,141,238,.06) 55%,rgba(0,0,0,.2)); border-left:3px solid var(--p2); clip-path:polygon(0 0,100% 0,100% 100%,10% 100%,0 94%); }
-.jog .tag { position:relative; z-index:2; font:800 30px/1 Impact,Bahnschrift; font-style:italic; letter-spacing:2px; }
-.j1 .tag { color:var(--p1); } .j2 .tag { color:var(--p2); text-align:right; }
-.jog .tag small { font:600 12px Bahnschrift; letter-spacing:2px; color:var(--mut); font-style:normal; margin:0 8px; }
-.jog .foto { height:150px; margin:4px -18px 0; position:relative; }
-.jog .foto img { position:absolute; left:50%; top:50%; width:236px; transform:translate(-50%,-48%); -webkit-mask-image:radial-gradient(ellipse 48% 50% at 50% 50%,#000 60%,transparent 74%); }
-.jog .nome { position:relative; z-index:2; font:700 30px/1.05 Bahnschrift; letter-spacing:.5px; margin-top:2px; }
-.jog .nome span { display:block; font-size:18px; color:var(--mut); font-weight:600; letter-spacing:2px; }
-.j2 .nome { text-align:right; }
 .chips { display:flex; gap:6px; margin:8px 0; flex-wrap:wrap; }
-.j2 .chips { justify-content:flex-end; }
 .chip { font:700 12px Bahnschrift; letter-spacing:1px; padding:4px 9px; border-radius:3px; background:rgba(255,255,255,.08); color:#dfe2ec; text-transform:uppercase; }
 .chip.ataque { background:var(--ata); color:#2a1100; } .chip.defesa { background:var(--def); color:#06301a; }
 .chip.stamina { background:var(--sta); color:#2b2200; } .chip.equilibrio { background:var(--equ); color:#1d0636; }
-.pecas { width:100%; border-collapse:collapse; font-size:13px; }
-.pecas td { padding:4px 0; border-bottom:1px solid rgba(255,255,255,.07); }
-.pecas td:first-child { color:var(--mut); font:600 11px Bahnschrift; letter-spacing:1.5px; text-transform:uppercase; width:96px; }
-.pecas td:last-child { text-align:right; font-family:Bahnschrift; color:#c9cdd9; }
-.pecas .vaz { color:#6c7288; font-style:italic; }
-.massa { display:flex; align-items:baseline; justify-content:space-between; margin-top:9px; font-family:Bahnschrift; }
-.massa b { font-size:28px; } .massa b small { font-size:14px; color:var(--mut); }
-.massa i { font-style:normal; font-size:11px; color:var(--mut); max-width:190px; line-height:1.25; }
-.nota { margin-top:10px; padding:8px 10px; border:1px dashed rgba(255,255,255,.18); border-radius:4px; font-size:12.5px; color:#cdd1dc; line-height:1.35; }
-.nota b { font:700 11px Bahnschrift; letter-spacing:1.5px; color:var(--sta); display:block; margin-bottom:3px; }
-.modos { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px; }
-.modos div { font:600 12.5px Bahnschrift; padding:7px 8px; border-radius:3px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); text-align:center; cursor:pointer; }
-.j1 .modos div.on { background:var(--p1); color:#2b0705; border-color:#ffc9c3; box-shadow:0 0 14px rgba(224,80,74,.7); }
-.j2 .modos div.on { background:var(--p2); color:#06122e; border-color:#cfe0ff; box-shadow:0 0 14px rgba(90,141,238,.7); }
-.jog .kk { font:600 11px Bahnschrift; color:var(--mut); margin-top:6px; letter-spacing:1px; }
-.j2 .kk { text-align:right; }
-.jog .pronto { position:absolute; bottom:12px; left:18px; right:18px; font:800 20px Impact,Bahnschrift; letter-spacing:4px; text-align:center; padding:7px; font-style:italic; transform:skewX(-12deg); }
-.j1 .pronto { background:var(--p1); color:#2b0705; }
-.j2 .pronto { background:var(--p2); color:#06122e; }
-/* centro: filtros e grade */
-.centro { position:absolute; left:386px; top:84px; width:828px; height:700px; }
-.filtros { display:flex; gap:6px; margin-bottom:10px; align-items:center; }
-.filtros div { white-space:nowrap; font:700 12.5px Bahnschrift; letter-spacing:1.5px; padding:6px 12px; border-radius:3px; background:rgba(255,255,255,.05); color:#c8ccd8; transform:skewX(-12deg); cursor:pointer; text-transform:uppercase; }
-.filtros div.on { background:#fff; color:#0a0c14; }
-.filtros .d { margin-left:auto; background:none; color:var(--mut); transform:none; font-weight:600; letter-spacing:.5px; cursor:default; text-transform:none; }
-/* claude---(selecao-46) 46 beys + aleatório: 8 colunas × 6 linhas cabem nos 700 px do centro; se o elenco crescer, a grade rola em vez de cobrir o rodapé */
-.grade { display:grid; grid-template-columns:repeat(8,1fr); gap:6px; max-height:652px; overflow-y:auto; scrollbar-width:thin; scrollbar-color:#3a4160 transparent; }
-.card { position:relative; height:102px; border-radius:5px; background:#141828; border:2px solid #23293f; overflow:hidden; cursor:pointer; }
-.card:hover { border-color:#4a5276; }
-.card .ft { height:64px; background:radial-gradient(ellipse at 50% 40%,#f2f2f4,#b9bcc4 80%); position:relative; overflow:hidden; }
-.card.gerado .ft { background:radial-gradient(ellipse at 50% 45%,#2a3048,#151a2b 75%); }
-.card .ft img { position:absolute; left:50%; top:50%; width:100px; transform:translate(-50%,-50%); }
-.card .faixa { position:absolute; left:0; top:0; bottom:34px; width:4px; z-index:2; }
-.card b { display:block; font:700 11.5px/1.1 Bahnschrift; padding:4px 6px 0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.card i { display:block; font:600 9.5px Bahnschrift; font-style:normal; color:var(--mut); padding:1px 6px; letter-spacing:.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-.card .m4 { position:absolute; right:4px; bottom:38px; font:800 9px Bahnschrift; letter-spacing:.5px; background:#0a0c14; color:var(--sta); padding:2px 5px; border-radius:2px; z-index:2; }
-.card .esq { position:absolute; left:7px; bottom:38px; font:800 9px Bahnschrift; letter-spacing:1px; background:#0a0c14; color:#9fd0ff; padding:2px 5px; border-radius:2px; z-index:2; }
-.card .of { position:absolute; left:50%; top:4px; transform:translateX(-50%); font:800 9px Bahnschrift; letter-spacing:1px; background:#ffd23f; color:#1b1300; padding:2px 6px; border-radius:2px; z-index:2; } /* claude---(oficina-tela) combo da Oficina */
-.card.s1 { border-color:var(--p1); box-shadow:0 0 0 2px var(--p1),0 0 22px rgba(224,80,74,.7); }
-.card.s2 { border-color:var(--p2); box-shadow:0 0 0 2px var(--p2),0 0 22px rgba(90,141,238,.7); }
-.card.s1.s2 { border-color:#fff; box-shadow:-4px 0 0 0 var(--p1),4px 0 0 0 var(--p2),0 0 22px rgba(255,255,255,.4); }
-.card .cur { position:absolute; top:-2px; font:800 11px Impact,Bahnschrift; font-style:italic; padding:2px 7px; letter-spacing:1px; z-index:3; display:none; color:#fff; }
-.card .c1 { left:-2px; background:var(--p1); clip-path:polygon(0 0,100% 0,82% 100%,0 100%); }
-.card .c2 { right:-2px; background:var(--p2); clip-path:polygon(18% 0,100% 0,100% 100%,0 100%); }
-.card.s1 .c1, .card.s2 .c2 { display:block; }
-.card.aleatorio { border-style:dashed; background:transparent; display:flex; align-items:center; justify-content:center; text-align:center; font:700 11px Bahnschrift; letter-spacing:1px; color:#6f7590; }
 /* claude---(selecao-atributos) ATK/DEF/STA (atributos.ts): rótulo e número em cima, trilho com a cor do atributo embaixo.
    No painel, os três numa linha (o Diablo em UB, com nota e 4 modos, não cabe com uma linha por atributo); na comparação, um por linha. */
 .atributos { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:0 0 6px; }
@@ -98,5 +34,51 @@
 .atr.custom b { color:#ffb04a; } .atr.custom b::after { content:' •'; }
 .comp .atr { grid-template-columns:34px 1fr 40px; column-gap:10px; align-items:center; }
 .comp .atr .trilho { grid-column:2; grid-row:1; height:6px; }
-/* claude---(selecao-atributos) o painel ganhou a linha dos atributos: aperta foto e respiros para o pior caso (Diablo em UB) não cobrir o PRONTO */
-.jog .foto { height:140px; } .pecas td { padding:3px 0; } .nota, .modos { margin-top:7px; }
+/* comparação 1P × 2P (Tab): cobre o centro */
+.comp { position:absolute; z-index:10; left:386px; top:84px; width:828px; height:700px; padding:16px 20px; background:#080c16; border:1px solid #1e2a40; display:none;
+  background-image:linear-gradient(rgba(60,90,140,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(60,90,140,.06) 1px,transparent 1px); background-size:24px 24px; }
+.comp.on { display:block; }
+.comp h2 { margin:0 0 10px; font:700 13px Bahnschrift; letter-spacing:4px; color:#c9d4e8; }
+.comp h2 small { font:600 11px Bahnschrift; letter-spacing:1px; color:var(--mut); margin-left:10px; }
+.comp .fotos { display:grid; grid-template-columns:150px 1fr 1fr; gap:12px; }
+.comp .fotos div { height:118px; position:relative; background:radial-gradient(ellipse at 50% 40%,#f2f2f4,#b9bcc4 80%); overflow:hidden; }
+.comp .fotos div.gerado { background:radial-gradient(ellipse at 50% 45%,#2a3048,#151a2b 75%); }
+.comp .fotos div:first-child { background:none; }
+.comp .fotos img { position:absolute; left:50%; top:50%; width:170px; transform:translate(-50%,-50%); }
+.comp .fotos .f1 { border:2px solid var(--p1); } .comp .fotos .f2 { border:2px solid var(--p2); }
+.comp .fotos span { position:absolute; left:0; top:0; font:800 11px Bahnschrift; padding:2px 7px; color:#fff; z-index:2; }
+.comp .f1 span { background:var(--p1); } .comp .f2 span { background:var(--p2); }
+.comp table { width:100%; border-collapse:collapse; margin-top:8px; font-size:13px; }
+.comp td { padding:6px 6px; border-bottom:1px solid rgba(255,255,255,.07); vertical-align:middle; }
+.comp td:first-child { width:150px; font:700 11px Bahnschrift; letter-spacing:2px; color:var(--mut); text-transform:uppercase; }
+.comp tr.nm td { font:700 17px Bahnschrift; color:#fff; }
+.comp td small { font:11px Consolas; color:var(--mut); margin-left:4px; }
+.comp .barra { height:6px; background:rgba(255,255,255,.08); margin-top:5px; }
+.comp .barra i { display:block; height:100%; }
+.comp .b1 i { background:var(--p1); } .comp .b2 i { background:var(--p2); }
+.comp .mais { color:#ffd23f; font:700 11px Consolas; margin-left:6px; }
+.comp .rodp { margin-top:10px; font-size:11.5px; color:var(--mut); line-height:1.5; }
+/* transição de 2 s (arena do torneio): por cima da batalha, que fica pausada até o fim */
+#transicao { position:fixed; inset:0; z-index:25; display:none; pointer-events:none; color:var(--ink); font-family:"Segoe UI",sans-serif; }
+#transicao.on { display:block; animation:tr-sai 2s ease-in forwards; }
+#transicao .fundo { position:absolute; inset:0; background:radial-gradient(ellipse 560px 300px at 50% 62%,rgba(5,6,12,.35) 30%,rgba(5,6,12,.92) 72%),
+  linear-gradient(90deg,rgba(224,80,74,.35),transparent 35%,transparent 65%,rgba(90,141,238,.35)); }
+#transicao .luz { position:absolute; top:-10%; width:380px; height:120%; background:linear-gradient(180deg,rgba(255,255,255,.14),transparent 70%); filter:blur(10px); }
+#transicao .l1 { left:22%; transform:rotate(14deg); } #transicao .l2 { right:22%; transform:rotate(-14deg); }
+#transicao .tel { position:absolute; left:50%; top:18px; transform:translateX(-50%); padding:12px 34px; border:2px solid #2a3260; background:rgba(10,14,34,.9); text-align:center;
+  font:700 13px Bahnschrift; letter-spacing:4px; color:#ffd23f; }
+#transicao .tel small { display:block; font:600 11px Bahnschrift; letter-spacing:3px; color:var(--mut); margin-top:6px; }
+#transicao .lado { position:absolute; top:150px; max-width:46%; }
+#transicao .t1 { left:40px; animation:tr-esq .5s ease-out; } #transicao .t2 { right:40px; text-align:right; animation:tr-dir .5s ease-out; }
+#transicao .lado em { font:800 22px Impact,Bahnschrift; letter-spacing:2px; }
+#transicao .t1 em { color:var(--p1); } #transicao .t2 em { color:var(--p2); }
+#transicao .lado h3 { margin:4px 0 0; font:900 64px/0.95 Impact,Bahnschrift; font-style:italic; letter-spacing:1px; text-transform:uppercase; text-shadow:0 4px 0 #000; }
+#transicao .lado b { display:block; font:700 18px Bahnschrift; letter-spacing:5px; color:#ffd23f; margin-top:4px; }
+#transicao .lado .chips { margin-top:12px; }
+#transicao .t2 .chips { justify-content:flex-end; }
+#transicao .lado p { margin:6px 0 0; font-size:13px; color:#d6d9e4; }
+#transicao .cont { position:absolute; left:50%; bottom:110px; transform:translateX(-50%) skewX(-14deg); padding:12px 60px; background:linear-gradient(180deg,#ffe066,#ff8a1a);
+  font:900 52px Impact,Bahnschrift; font-style:italic; letter-spacing:4px; color:#1b0a00; white-space:nowrap; }
+@keyframes tr-sai { 0%,80% { opacity:1; } 100% { opacity:0; } }
+@keyframes tr-esq { from { transform:translateX(-120px); opacity:0; } }
+@keyframes tr-dir { from { transform:translateX(120px); opacity:0; } }

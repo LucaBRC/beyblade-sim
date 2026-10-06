@@ -1,15 +1,8 @@
-// claude---(selecao-c)
-// O toggle do layout C da tela de seleção (`arcade.selecao.layoutC`, data/arcade.ts): 0/1, ligado a partir de 0,5 (como os outros toggles).
-// Só a tela lê; sem o grupo em data/, desligado.
+// claude---(selecao-c-padrao)
+// A paleta da tela de seleção (`arcade.selecao.paleta`, data/arcade.ts). O layout C é a única tela (o dono aposentou a de antes em 06-10-2026), então
+// não há mais o toggle `arcade.selecao.layoutC`: só se escolhe a paleta. Só a tela lê.
 import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
-
-export const CHAVE_SELECAO_C = 'arcade.selecao.layoutC';
-
-export function selecaoCLigada(dados: Pick<Dados, 'arcade' | 'tuning'>): boolean {
-  const g = dados.arcade?.selecao?.layoutC;
-  return g ? resolver(g, CHAVE_SELECAO_C, dados.tuning) >= 0.5 : false;
-}
 
 export const CHAVE_PALETA_SELECAO = 'arcade.selecao.paleta';
 

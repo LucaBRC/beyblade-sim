@@ -17,8 +17,8 @@ export interface Mudanca { readonly chave: string; readonly nome: string; readon
 const EM_TESTE_POR_CHAVE = new Map(EM_TESTE.map((i) => [i.chave, i]));
 const CHAVES_EM_TESTE = new Set(EM_TESTE.flatMap((i) => (i.numeros ?? [])));
 const CHAVES_FINO = new Set(CONTROLES.flatMap((c) => c.chaves));
-/** os números com escolha nomeada (a paleta da seleção C): a lista mostra o nome ("Brasa"), não o número */
-const ESCOLHAS = new Map(EM_TESTE.flatMap((i) => Object.entries(i.escolhas ?? {})));
+/** as chaves com escolha nomeada (a paleta da seleção, o cenário): a lista mostra o nome ("Brasa"), não o número */
+const ESCOLHAS = new Map(EM_TESTE.flatMap((i) => (i.opcoes ? [[i.chave, i.opcoes] as const] : [])));
 const nomeDaEscolha = (chave: string, v: number): string | undefined => ESCOLHAS.get(chave)?.find((o) => o.valor === Math.round(v))?.nome;
 
 const ondeDe = (chave: string): Onde => (

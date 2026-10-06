@@ -27,7 +27,7 @@
 .sel-c .sc-nome span { font-size:16px; color:var(--sel-mudo); font-weight:600; letter-spacing:2px; margin-left:8px; }
 .sel-c .sc-j2 .sc-nome, .sel-c .sc-j2 .chips { text-align:right; justify-content:flex-end; }
 .sel-c .sc-tx .chips { margin:4px 0; }
-/* ATK / DEF / STA numa linha cada: rótulo, trilho, número e − + (o htmlAtributos da tela de antes, só re-encaixado) */
+/* ATK / DEF / STA numa linha cada: rótulo, trilho, número e − + (o htmlAtributos da base, só re-encaixado) */
 .sel-c .sc-tx .atributos { display:block; margin:0; }
 .sel-c .sc-tx .atr { display:grid; grid-template-columns:34px 1fr 42px auto; gap:8px; align-items:center; height:22px; row-gap:0; }
 .sel-c .sc-tx .atr > * { grid-row:1; }

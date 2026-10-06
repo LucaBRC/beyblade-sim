@@ -5,6 +5,9 @@
 import type { Dados } from '../../../content/carregar.ts';
 import type { Bey } from '../../../content/tipos.ts';
 
+/** claude---(selecao-c-padrao) o "id" do cartão ALEATÓRIO da grade (morava em grade.ts, a grade de antes) */
+export const ALEATORIO = '?';
+
 /** ids das peças, no formato de `pecas` de data/beys/*.ts */
 export type PecasDaEscolha = Bey['pecas'];
 
