@@ -16,6 +16,7 @@ import type { Corpo } from '../sim/corpo.ts';
 import { giro } from '../sim/corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
 import type { ParComImpulso } from './arcade-jogo.ts';
+import { fatorDefesa } from './arcade-v4-tombo.ts'; // claude---(atributos-v4) T3
 
 /** v e L de cada corpo logo antes do solver (só enche com a regra ligada; fora do hash). */
 export interface InstantaneoEquilibrio { readonly v: (Vec3 | null)[]; readonly L: (Vec3 | null)[] }
@@ -53,7 +54,7 @@ export function equilibrar(
 ): void {
   const q = r.equilibrio;
   if (!q) return;
-  const feito = new Set<number>();
+  const feito = new Set<number>(), kD = r.v4?.tombo?.kD ?? 0; // claude---(atributos-v4) T3: sem o v4, kD = 0 e o fator da DEF é 1 exato
   for (const p of pares) {
     let jn = 0;
     for (let k = p.inicio; k < p.fim; k++) jn += impulsos[k] as number;
@@ -62,7 +63,9 @@ export function equilibrar(
       const c = corpos[i] as Corpo, o = corpos[j] as Corpo, v0 = s.v[i], L0 = s.L[i], Lo = s.L[j];
       if (feito.has(i) || !v0 || !L0 || !Lo) continue;
       feito.add(i);
-      const f = fatorEquilibrio(q.recuo, c.spec.massa, o.spec.massa), g = fatorEquilibrio(q.inclinacao, norma(L0), norma(Lo));
+      const f = fatorEquilibrio(q.recuo, c.spec.massa, o.spec.massa);
+      // claude---(atributos-v4) T3: × clamp(1 − kD·(DEF − 1), 0,6, 1,4); a DEF é o multiplicador do corpo (1 sem atributos)
+      const g = fatorEquilibrio(q.inclinacao, norma(L0), norma(Lo)) * fatorDefesa(kD, r.corpos?.[i]?.def ?? 1);
       if (f !== 1) c.v = v(v0.x + f * (c.v.x - v0.x), c.v.y, v0.z + f * (c.v.z - v0.z));
       if (g !== 1) c.L = { x: L0.x + g * (c.L.x - L0.x), y: c.L.y, z: L0.z + g * (c.L.z - L0.z) };
     }

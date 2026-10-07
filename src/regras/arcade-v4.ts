@@ -4,6 +4,7 @@
 // vêm só do v4 (compilar-v4.ts); as chaves do v3 para eles ficam sem efeito (a J as marca). Ausente nas regras = o jogo de antes, o mesmo hash.
 // As regras entram uma a uma, nos passos da spec (§6): o 0b abriu o objeto; o 1b põe o T1 (choque).
 import type { ParamsChoqueV4 } from './arcade-v4-choque.ts';
+import { numerosTomboV4, type ParamsTomboV4 } from './arcade-v4-tombo.ts'; // claude---(atributos-v4) T3
 
 /** As regras do v4 (as do v3 seguem em RegrasArcade, com atributosV3). */
 export interface RegrasV4 {
@@ -11,11 +12,14 @@ export interface RegrasV4 {
   readonly versao: 4;
   /** claude---(atributos-v4) T1, o choque dinâmico (arcade-v4-choque.ts) */
   readonly choque: ParamsChoqueV4;
+  /** claude---(atributos-v4) T3, o tombo protegido (arcade-v4-tombo.ts; age no equilibrar). Ausente = sem o termo da DEF */
+  readonly tombo?: ParamsTomboV4;
 }
 
 /** Os números do v4 no hash, marcados com −23 (−24 é o estado do T1, em numerosEstadoArcade); sem v4, nada. */
 export const numerosV4 = (v4: RegrasV4 | undefined): number[] => {
   if (!v4) return [];
   const c = v4.choque;
-  return [-23, v4.versao, c.fRef, c.muRef, c.vRef, c.vmin, c.fMax, c.fAbertura, c.aberturaS, c.soPrimeiroTick]; // claude---(atributos-v4) soPrimeiroTick
+  const doT1 = [-23, v4.versao, c.fRef, c.muRef, c.vRef, c.vmin, c.fMax, c.fAbertura, c.aberturaS, c.soPrimeiroTick]; // claude---(atributos-v4) soPrimeiroTick
+  return v4.tombo ? [...doT1, ...numerosTomboV4(v4.tombo)] : doT1; // claude---(atributos-v4) T3, marcado com −25
 };

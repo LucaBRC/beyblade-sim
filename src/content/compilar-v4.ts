@@ -5,10 +5,11 @@
 // As chaves são resolvidas sempre (o catálogo marca como morta a chave que a compilação não lê); compilarArcade só usa o resultado com o v4.
 import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
-import { PADRAO_CHOQUE_V4, type ParamsChoqueV4, type RegrasArcade } from '../regras/arcade.ts';
+import { PADRAO_CHOQUE_V4, PADRAO_TOMBO_V4, type ParamsChoqueV4, type ParamsTomboV4, type RegrasArcade } from '../regras/arcade.ts';
 
-/** O que o v4 põe nas regras no lugar do que o v3 põe (triângulo, equilíbrio e coice base ficam de fora até o v4 ter os seus). */
-export type ParteV4 = Pick<RegrasArcade, 'v4'> & { readonly forcaChoque: number };
+/** O que o v4 põe nas regras no lugar do que o v3 põe (o triângulo e o coice base ficam de fora até o v4 ter os seus). claude---(atributos-v4) T3: o
+ * equilíbrio é o do v4, sempre presente (o `fotografar` só roda com ele; a foto serve ao T2 e ao T3) */
+export type ParteV4 = Pick<RegrasArcade, 'v4'> & { readonly forcaChoque: number; readonly equilibrio: NonNullable<RegrasArcade['equilibrio']> };
 
 function choqueV4(dados: Dados): ParamsChoqueV4 {
   const c = dados.arcade?.v4?.choque;
@@ -24,7 +25,18 @@ function choqueV4(dados: Dados): ParamsChoqueV4 {
   return p;
 }
 
+// claude---(atributos-v4) T3: β_I em [0, 4] (a faixa do equilíbrio do v3), kD ≥ 0
+function tomboV4(dados: Dados): ParamsTomboV4 {
+  const t = dados.arcade?.v4?.tombo;
+  if (!t) return PADRAO_TOMBO_V4;
+  const p = { inclinacao: resolver(t.inclinacao, 'arcade.v4.tombo.inclinacao', dados.tuning), kD: resolver(t.kD, 'arcade.v4.tombo.kD', dados.tuning) };
+  if (!(p.inclinacao >= 0 && p.inclinacao <= 4 && p.kD >= 0)) throw new Error(`arcade.v4.tombo: inclinacao em [0, 4], kD ≥ 0 (${JSON.stringify(p)})`);
+  return p;
+}
+
 export function compilarV4(dados: Dados): ParteV4 {
-  const choque = choqueV4(dados);
-  return { v4: { versao: 4, choque }, forcaChoque: choque.fRef };
+  const choque = choqueV4(dados), tombo = tomboV4(dados); // claude---(atributos-v4) T3
+  // claude---(atributos-v4) T3: o recuo (Δv) fica físico (β_r = 0) e o elástico fica de fora (o dono não aprovou "achatar quem joga melhor")
+  const equilibrio = { recuo: 0, inclinacao: tombo.inclinacao, elastico: 0, tetoElastico: 0 };
+  return { v4: { versao: 4, choque, tombo }, forcaChoque: choque.fRef, equilibrio };
 }

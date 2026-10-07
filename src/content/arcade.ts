@@ -72,7 +72,10 @@ export interface Arcade {
    */
   readonly partida?: { readonly serie: Faixa; readonly relogioS: Faixa; readonly folgaGiro: Faixa };
   /** claude---(atributos-v4) as regras do v4 (data/_arcade-v4.ts), por regra: o T1 (choque) */
-  readonly v4?: { readonly choque: Readonly<Record<(typeof CAMPOS_CHOQUE_V4)[number], Faixa>> };
+  readonly v4?: {
+    readonly choque: Readonly<Record<(typeof CAMPOS_CHOQUE_V4)[number], Faixa>>;
+    readonly tombo?: { readonly inclinacao: Faixa; readonly kD: Faixa }; // claude---(atributos-v4) T3
+  };
   /** atributos ATK/DEF/STA das peças (src/content/atributos-arcade.ts) */
   readonly atributos?: Readonly<Record<(typeof CAMPOS_ATRIBUTOS)[number], Valor>>;
 }
@@ -133,6 +136,7 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
     choque: z.strictObject(
       Object.fromEntries(CAMPOS_CHOQUE_V4.map((k) => [k, esquemaFaixa])) as Record<(typeof CAMPOS_CHOQUE_V4)[number], typeof esquemaFaixa>
     ),
+    tombo: z.strictObject({ inclinacao: esquemaFaixa, kD: esquemaFaixa }).optional(), // claude---(atributos-v4) T3
   }).optional(),
   atributos: z.strictObject(
     Object.fromEntries(CAMPOS_ATRIBUTOS.map((k) => [k, esquemaValor])) as Record<(typeof CAMPOS_ATRIBUTOS)[number], typeof esquemaValor>

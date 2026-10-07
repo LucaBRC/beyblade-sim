@@ -20,5 +20,11 @@ export default {
       aberturaS: faixa(0, 3, fonte('design', 'v4: s do começo da rodada em que todo choque fica em fAbertura (0 = só o 1º de cada par)')),
       soPrimeiroTick: faixa(0, 1, fonte('design', 'v4: 1 = o F do T1 só no 1º tick do impacto, a moagem volta ao fRef; 0 = desligado (medido na medida A)')),
     },
+    // claude---(atributos-v4) T3, o tombo protegido (src/regras/arcade-v4-tombo.ts): o ΔL horizontal do choque
+    // × fatorEquilibrio(β_I) · clamp(1 − kD·(DEF − 1))
+    tombo: {
+      inclinacao: faixa(0, 4, fonte('design', 'v4: β_I, a mesma conta e faixa do arcade.equilibrio.inclinacao; varredura {2, 4} (spec §3.3)')),
+      kD: faixa(0, 0.5, fonte('design', 'v4: quanto a DEF tira do tombo; 0,5 com a DEF mediana da defesa (1,231) dá −12% (spec §3.3); varredura {0,5, 0}')),
+    },
   },
 };

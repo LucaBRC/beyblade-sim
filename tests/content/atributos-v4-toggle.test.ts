@@ -24,8 +24,9 @@ describe('passo 0b: o toggle do v4', () => {
     expect(r.v4?.versao).toBe(4);
     expect(r.forcaChoque).toBe(compilarArcade(v3).regras.forcaChoque); // fRef = 45 = o arcade.choque.forca de hoje
     const c = r.v4!.choque;
-    const doV4 = [-23, 4, c.fRef, c.muRef, c.vRef, c.vmin, c.fMax, c.fAbertura, c.aberturaS, c.soPrimeiroTick];
-    expect(numerosArcade(r)).toEqual([...numerosArcade(compilarArcade(v3).regras), ...doV4]);
+    const doV4 = [-23, 4, c.fRef, c.muRef, c.vRef, c.vmin, c.fMax, c.fAbertura, c.aberturaS, c.soPrimeiroTick, -25, 2, 0.5];
+    // claude---(atributos-v4) T3: o equilíbrio do v4 (recuo 0, β_I 2, elástico 0) entra com o −13 de sempre, antes do −23
+    expect(numerosArcade(r)).toEqual([...numerosArcade(compilarArcade(v3).regras), -13, 0, 2, 0, 0, ...doV4]);
   });
   it('(c) as notas dos beys iguais no v3 e no v4', () => {
     for (const id of padrao.beys.keys()) expect(atributosEfetivos(v4, id), id).toEqual(atributosEfetivos(v3, id));
@@ -35,7 +36,9 @@ describe('passo 0b: o toggle do v4', () => {
     const r3 = compilarArcade(com({ ...ligados, 'arcade.atributos.modelo': 1 })).regras;
     expect(r3.triangulo).toBeDefined(); expect(r3.equilibrio).toBeDefined(); expect(r3.coiceBase).toBe(2);
     const r4 = compilarArcade(com({ ...ligados, 'arcade.atributos.modelo': 2 })).regras;
-    expect(r4.triangulo).toBeUndefined(); expect(r4.equilibrio).toBeUndefined(); expect(r4.coiceBase).toBeUndefined();
+    // claude---(atributos-v4) T3: o equilíbrio agora é o do v4 (o elástico 20 do v3 não passa)
+    expect(r4.triangulo).toBeUndefined(); expect(r4.coiceBase).toBeUndefined();
+    expect(r4.equilibrio).toEqual({ recuo: 0, inclinacao: 2, elastico: 0, tetoElastico: 0 });
     expect(r4.v4).toBeDefined();
   });
   it('(e) a J marca o que o v4 anula, e o v3 segue como antes', () => {
