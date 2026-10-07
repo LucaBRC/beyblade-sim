@@ -118,7 +118,9 @@ describeAssets('geometrias geradas a partir do acervo', ausentes(ACERVO), () => 
         const tol = TOLERANCIA_CENTRO[f.id] ?? 0.5e-3; // claude---(massa-aberta) claude---(beys-lote-a) exceção só do M145
         expect(Math.abs(g.centro.x)).toBeLessThan(tol);
         expect(Math.abs(g.centro.z)).toBeLessThan(tol);
-        expect(g.yMin).toBeGreaterThanOrEqual(-3e-3);
+        // claude---(modos-malhas) o Diablo UB tem o frame virado 3,2 mm abaixo do core (pose A da Fandom, declarada no bey e
+        // no modos-malhas.md); a pilha usa a roda de fábrica e o teste modos-geometria garante a ponta como ponto mais baixo
+        expect(g.yMin).toBeGreaterThanOrEqual(f.id === 'mw-diablo-ub' ? -4e-3 : -3e-3);
         expect(g.centro.y).toBeGreaterThanOrEqual(g.yMin);
         expect(g.centro.y).toBeLessThanOrEqual(g.yMax);
       });
