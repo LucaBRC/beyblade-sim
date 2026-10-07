@@ -42,6 +42,8 @@
 .sel-c .sc-pc span:first-child { color:var(--sel-mudo); font-size:10px; letter-spacing:1.2px; width:44px; flex:none; padding-top:1px; text-transform:uppercase; }
 .sel-c .sc-pc span:last-child { overflow:hidden; text-overflow:ellipsis; }
 .sel-c .sc-modos { display:flex; gap:4px; margin-top:6px; }
+/* claude---(modos-ui) o rótulo da tecla (K no 1P, Shift+K no 2P) no começo da linha; a descrição de cada modo vai no title do chip */
+.sel-c .sc-modos .mk { flex:none; align-self:center; font:700 9.5px Bahnschrift; letter-spacing:.5px; padding:3px 5px; border-radius:3px; border:1px solid var(--sel-borda); color:var(--sel-mudo); cursor:help; }
 .sel-c .sc-modos div { flex:1; font:600 11.5px Bahnschrift; padding:5px 2px; text-align:center; border-radius:3px; cursor:pointer;
   background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.08); }
 .sel-c .sc-j1 .sc-modos div.on { background:var(--sel-1p); color:var(--sel-sobre-1p); border-color:var(--sel-texto);

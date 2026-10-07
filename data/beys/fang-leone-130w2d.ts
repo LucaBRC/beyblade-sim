@@ -23,8 +23,10 @@ export default bey({
   // anular em r 15–21 mm sob a laje de z 6,0–7,4, com a borda cheia em r 22–23 até z 0,25.
   // aproximação: a roda é uma peça só (STL do dono e dump); a divisa frame × core é a parede interna da malha, r 14,21 mm (z 2,5–7,0). O frame
   // gira 180° dentro da própria caixa (0–9,785 mm), então o fundo da roda e o hR não mudam
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
   modos: [
-    { id: 'defesa', nome: 'Defesa' },
-    { id: 'counter', nome: 'Counter', geometriaDaRoda: 'mw-fang-counter' },
+    { id: 'defesa', nome: 'Defesa', descricao: 'Frame com o lado oco para baixo: contatos arredondados.' },
+    { id: 'counter', nome: 'Counter', geometriaDaRoda: 'mw-fang-counter',
+      descricao: 'Frame virado, lado oco para cima: garras à mostra. Na peça real: ataque Smash.' },
   ],
 });

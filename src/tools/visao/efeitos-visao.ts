@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import type { Dados } from '../../content/carregar.ts';
 import { CHAVE_CAMERA_ORBITAL, CHAVE_EFEITO } from '../../content/efeito-ligado.ts'; // claude---(ux-efeitos)
 import { DT } from '../../sim/mundo.ts';
-import { AvisoCanto } from './aviso-canto.ts'; // claude---(ux-efeitos)
+import { AvisoCanto, type TextoAviso } from './aviso-canto.ts'; // claude---(ux-efeitos) claude---(modos-ui)
 import { CADA_CONTATO } from './batalha.ts';
 import type { Rodada } from './batalha.ts';
 import { Depuracao } from './depuracao.ts'; // claude---(debug-c) o C virou o modo de depuração inteiro
@@ -97,5 +97,6 @@ export function montarEfeitos({ palco, dados, cores, modelos, painel, raio, enqu
     depuracao.quadro(vfx.nucleo.tickRender, beys, rodada.mundo.corpos); // claude---(debug-c)
     vfx.rastros.forEach((r) => { r.linha.visible = depuracao.ligado; }); // claude---(debug-c) rastro da trajetória só no C
   };
-  return { quadroDepuracao, depuracao, vfx, impacto, metal, sfx, aquecida, escolherPaleta: guardarPaleta(painel) }; // claude---(ux-efeitos)
+  const avisar = (t: TextoAviso): void => aviso.mostrar(t, agora()); // claude---(modos-ui) o K da batalha usa a mesma caixa do V
+  return { quadroDepuracao, depuracao, vfx, impacto, metal, sfx, aquecida, escolherPaleta: guardarPaleta(painel), avisar }; // claude---(ux-efeitos)
 }

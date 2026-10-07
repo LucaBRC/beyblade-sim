@@ -14,8 +14,10 @@ export default bey({
   // claude---(modos-assets) Stamina e Ataque (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Duo): o frame girado 90° sobre o core, a roda
   // descentrada. Horário e anti-horário
   // dão a mesma roda espelhada; entra o +90° (mw-duo--giro-mais90)
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
   modos: [
-    { id: 'stamina', nome: 'Stamina' },
-    { id: 'ataque', nome: 'Ataque', geometriaDaRoda: 'mw-duo-ataque' },
+    { id: 'stamina', nome: 'Stamina', descricao: 'Frame e core alinhados: roda balanceada, com o centro de massa quase no eixo.' },
+    { id: 'ataque', nome: 'Ataque', geometriaDaRoda: 'mw-duo-ataque',
+      descricao: 'Frame girado 90° sobre o core: roda descentrada. Na peça real: muito desbalanceada e agressiva.' },
   ],
 });

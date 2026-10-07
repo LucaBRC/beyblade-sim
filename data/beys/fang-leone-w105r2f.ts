@@ -20,8 +20,10 @@ export default bey({
   alturaDaRoda: faixaMm(12.907, 13.497, fonte('estimativa', 'encaixe ponta × track dos beys com STL',
     'folga crua ponta × track corrigida pela diferença média do estimador nos beys com STL que dividem peça com este (±0,3 mm)')),
   // claude---(modos-malhas) a mesma roda Fang do 130W2D: Defense (pose da malha) e Counter (frame virado); fonte e aproximação no fang-leone-130w2d.ts
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
   modos: [
-    { id: 'defesa', nome: 'Defesa' },
-    { id: 'counter', nome: 'Counter', geometriaDaRoda: 'mw-fang-counter' },
+    { id: 'defesa', nome: 'Defesa', descricao: 'Frame com o lado oco para baixo: contatos arredondados.' },
+    { id: 'counter', nome: 'Counter', geometriaDaRoda: 'mw-fang-counter',
+      descricao: 'Frame virado, lado oco para cima: garras à mostra. Na peça real: ataque Smash.' },
   ],
 });

@@ -89,6 +89,8 @@ export interface ModoBey {
   readonly id: string;
   /** o que o HUD mostra */
   readonly nome: string;
+  /** claude---(modos-ui) uma linha: o que muda na peça e o efeito declarado (aviso do K e title do chip na seleção); sem fonte, só o que muda na peça */
+  readonly descricao?: string;
   /** variante da ponta (`Tip.variantes`); ausente: o contato da própria peça */
   readonly ponta?: string;
   /** sentido de giro neste modo (dual-spin, ex. Gravity Destroyer); ausente: o do bey */

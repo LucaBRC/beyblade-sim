@@ -19,8 +19,9 @@ export default bey({
   // claude---(modos-assets) Assault e Barrage (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Omega): o frame girado sobre o core, cobrindo as
   // escamas.
   // aproximação: o giro de 60° é estimativa da ficha (simetria 3, tabs a 61° dos pinos)
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
   modos: [
-    { id: 'assault', nome: 'Assault' },
-    { id: 'barrage', nome: 'Barrage', geometriaDaRoda: 'mw-omega-barrage' },
+    { id: 'assault', nome: 'Assault', descricao: 'Frame cobrindo o vão entre a garra e as escamas.' },
+    { id: 'barrage', nome: 'Barrage', geometriaDaRoda: 'mw-omega-barrage', descricao: 'Frame girado sobre o core: passa a cobrir as escamas.' },
   ],
 });

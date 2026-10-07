@@ -24,10 +24,12 @@ export default bey({
   // Ataque (o de fábrica, a pose do STL): os 3 ressaltos de PC nos vãos do frame. Absorção: o frame girado 180° no eixo
   // (Fandom, Fusion Wheel - L-Drago Destructor: "can also be rotated 180 degrees ... Attack Mode and Absorb Mode"), e as 3
   // aletas de borracha vão para os vãos. As fotos Takara (P4230430, P4230431) decidem qual é qual (LEIAME.md do acervo)
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
   modos: [
-    { id: 'ataque', nome: 'Ataque' },
+    { id: 'ataque', nome: 'Ataque', descricao: 'Frame na pose de fábrica: os ressaltos de PC ficam mais para fora do contorno.' },
     {
       id: 'absorcao', nome: 'Absorção',
+      descricao: 'Frame girado 180° sobre o core: a borracha fica mais para fora (na peça real, para absorver giro).',
       giroDaRoda: graus(180, fonte('fandom', 'Fusion Wheel - L-Drago Destructor: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_L-Drago_Destructor',
         '"The Metal Frame can also be rotated 180 degrees ... Attack Mode and Absorb Mode" (wikitext pela API, 03-10-2026)')),
     },

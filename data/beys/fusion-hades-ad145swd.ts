@@ -24,8 +24,10 @@ export default bey({
   // claude---(modos-malhas) Balance (pose do STL: metal em cima, borracha embaixo) e Defense (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Fusion:
   // "In Defense Mode, the Rubber Frame is positioned on top, allowing more rubber contact and shock absorption"): os frames trocam de lugar.
   // aproximação: só translação (cada frame mantém a própria altura); o fundo da roda continua a 14,49 mm, então o hR é o mesmo
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
   modos: [
-    { id: 'balance', nome: 'Balance' },
-    { id: 'defesa', nome: 'Defesa', geometriaDaRoda: 'mw-fusion-defesa' },
+    { id: 'balance', nome: 'Balance', descricao: 'Frame de metal redondo em cima, frame de borracha embaixo.' },
+    { id: 'defesa', nome: 'Defesa', geometriaDaRoda: 'mw-fusion-defesa',
+      descricao: 'Frames trocados, borracha em cima: mais contato de borracha. Na peça real: absorção de choque.' },
   ],
 });

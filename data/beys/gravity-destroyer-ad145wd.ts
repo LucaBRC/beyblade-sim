@@ -9,7 +9,13 @@ export default bey({
   // lançamento; o contato roda × roda usa o contorno r(θ) e |giro|, sem lado de ataque: nada na geometria impede o giro
   // para a esquerda. claude---(sistema-4d) o lado se escolhe antes do lançamento (tecla K na batalha)
   sentido: 'direita',
-  modos: [{ id: 'direita', nome: 'giro para a direita', sentido: 'direita' }, { id: 'esquerda', nome: 'giro para a esquerda', sentido: 'esquerda' }],
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
+  modos: [
+    { id: 'direita', nome: 'giro para a direita', sentido: 'direita',
+      descricao: 'Roda dual-spin: o bey é lançado girando para a direita.' },
+    { id: 'esquerda', nome: 'giro para a esquerda', sentido: 'esquerda',
+      descricao: 'Roda dual-spin: o bey é lançado girando para a esquerda.' },
+  ],
   // claude---(janela-arcade) tipo oficial pela Beywiki (wikitext pela API do MediaWiki, 03-10-2026)
   tipo: 'defesa',
   fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Gravity_Destroyer_AD145WD', 'Type=Defense (infobox)'),

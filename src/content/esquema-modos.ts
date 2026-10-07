@@ -8,6 +8,7 @@ export function esquemaModos(valor: z.ZodType<Valor>) {
   const modo: z.ZodType<ModoBey> = z.strictObject({
     id: z.string().regex(/^[a-z0-9-]+$/, 'id do modo: minúsculas, dígitos e hífen'),
     nome: z.string().min(1),
+    descricao: z.string().min(1).optional(), // claude---(modos-ui)
     ponta: z.string().min(1).optional(),
     sentido: z.enum(['direita', 'esquerda']).optional(),
     frameLivre: valor.optional(),

@@ -26,8 +26,10 @@ export default bey({
     'fundo do core (r ≥ 16 mm) a 24,661 mm do fundo da ponta; o frame começa em 27,66; a faixa é ±0,12')),
   // claude---(modos-assets) Stamina e Ataque (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Flash): o frame girado 90° sobre o core, alinhado a ele
   // (contorno alongado)
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
   modos: [
-    { id: 'stamina', nome: 'Stamina' },
-    { id: 'ataque', nome: 'Ataque', geometriaDaRoda: 'mw-flash-ataque' },
+    { id: 'stamina', nome: 'Stamina', descricao: 'Frame perpendicular ao core, formando as 4 asas.' },
+    { id: 'ataque', nome: 'Ataque', geometriaDaRoda: 'mw-flash-ataque',
+      descricao: 'Frame girado 90°: os arcos do frame ficam sobre os do core (contorno alongado).' },
   ],
 });
