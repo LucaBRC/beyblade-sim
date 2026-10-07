@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ARQUIVO_REPLAYS, FUMACA_REPLAYS, FUMACA_SIM, LIMITE_TOCADOS, escolherTocados } from '../../src/tools/portao/camadas.ts';
+import { ARQUIVO_REPLAYS, FUMACA_REPLAYS, FUMACA_SIM, LIMITE_TOCADOS, escolherTocados, veredito } from '../../src/tools/portao/camadas.ts';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -19,10 +19,14 @@ describe('fumaça do L0 (portao --rapido)', () => {
     }
   });
 
-  it('inclui as invariantes de energia (macio, manifold, atrito) e a conservação do arcade', () => {
-    for (const f of ['macio-energia', 'manifold-energia', 'atrito-energia', 'arcade-conservar']) {
-      expect(FUMACA_SIM, f).toContain(`tests/sim/${f}.test.ts`);
-    }
+  it('inclui as invariantes de energia (macio, manifold, atrito) e o dono de cada um dos 3 bugs de física da semana', () => {
+    for (const f of ['macio-energia', 'manifold-energia', 'atrito-energia']) expect(FUMACA_SIM, f).toContain(`tests/sim/${f}.test.ts`);
+    // crista radial virando tangencial, choque encostado pela velocidade do ponto, crista fora do hash: o L0 saía verde com os três (Crítico, passo 5)
+    for (const f of ['crista-segura', 'choque-geometrico', 'hash-mesa-fila']) expect(FUMACA_SIM, f).toContain(`tests/sim/${f}.test.ts`);
+  });
+
+  it('não leva o arcade-conservar: ele testa um toggle desligado no padrão, não pega mutação e a opcoes-j o apaga', () => {
+    expect(FUMACA_SIM.some((f) => f.includes('arcade-conservar'))).toBe(false);
   });
 
   it('1 ou 2 replays curtos, que o replays.test.ts roda pelo nome (REPLAYS_SO; arquivo .json fora da família) e têm 20 000 ticks ou menos', () => {
@@ -42,8 +46,9 @@ describe('L0: quantos testes tocados pelo diff entram (o teto dos 3 min)', () =>
   const muitos = Array.from({ length: LIMITE_TOCADOS + 1 }, (_, i) => `tests/sim/t${i}.test.ts`);
 
   it('até o teto: roda todos os tocados, sem aviso', () => {
-    expect(escolherTocados([], false)).toEqual({ rodar: [], aviso: null });
-    expect(escolherTocados(muitos.slice(0, LIMITE_TOCADOS), false)).toEqual({ rodar: muitos.slice(0, LIMITE_TOCADOS), aviso: null });
+    expect(escolherTocados([], false)).toEqual({ rodar: [], aviso: null, parcial: null });
+    expect(escolherTocados(muitos.slice(0, LIMITE_TOCADOS), false))
+      .toEqual({ rodar: muitos.slice(0, LIMITE_TOCADOS), aviso: null, parcial: null });
   });
 
   it('acima do teto (uma linha em src/sim escolhe 139): só a fumaça, e o aviso diz quantos e como rodar todos', () => {
@@ -51,10 +56,29 @@ describe('L0: quantos testes tocados pelo diff entram (o teto dos 3 min)', () =>
     expect(e.rodar).toEqual([]);
     expect(e.aviso).toContain(`${muitos.length} arquivos de teste`);
     expect(e.aviso).toContain('--todos-tocados');
+    expect(e.parcial).toBe(`${muitos.length} arquivos de teste tocados ficaram para o L1`);
   });
 
   it('--todos-tocados roda todos, mesmo acima do teto; não deu para listar: só a fumaça, com aviso', () => {
-    expect(escolherTocados(muitos, true)).toEqual({ rodar: muitos, aviso: null });
-    expect(escolherTocados(null, false)).toMatchObject({ rodar: [], aviso: expect.stringContaining('não deu para listar') });
+    expect(escolherTocados(muitos, true)).toEqual({ rodar: muitos, aviso: null, parcial: null });
+    expect(escolherTocados(null, false)).toMatchObject({
+      rodar: [], aviso: expect.stringContaining('não deu para listar'), parcial: expect.stringContaining('não foram listados'),
+    });
+  });
+});
+
+describe('a linha final do portão: um verde parcial do L0 não vira "passou"', () => {
+  it('verde sem nada deixado para o L1: o de sempre', () => {
+    expect(veredito('rapido', true, null)).toBe('portão rapido VERDE');
+    expect(veredito('normal', true, null)).toBe('portão normal VERDE');
+  });
+
+  it('verde do L0 que cortou os tocados: diz quantos ficaram para o L1', () => {
+    expect(veredito('rapido', true, '66 arquivos de teste tocados ficaram para o L1'))
+      .toBe('portão rapido VERDE (parcial: 66 arquivos de teste tocados ficaram para o L1)');
+  });
+
+  it('vermelho fica vermelho, sem o parêntese', () => {
+    expect(veredito('rapido', false, '66 arquivos de teste tocados ficaram para o L1')).toBe('portão rapido VERMELHO');
   });
 });

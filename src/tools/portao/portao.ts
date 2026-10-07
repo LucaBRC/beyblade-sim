@@ -1,11 +1,13 @@
 // claude---(infra-agentes)
 // npm run portao: o que dá para checar por script, verde ou vermelho, antes de todo merge. claude---(testes-camadas) Em camadas:
-//   --rapido (L0, o comando dos agentes, alvo ≤ 3 min): tsc + tests/arquitetura + a fumaça fixa (camadas.ts: as invariantes de energia de tests/sim e 2 replays
-//     curtos) + os testes que o diff contra o master toca (vitest --changed; no máximo 20 arquivos, senão só a fumaça: --todos-tocados roda todos), sem
-//     pesados e sem vazão. O tests/sim e os replays inteiros são do L1.
+//   --rapido (L0, o comando dos agentes, alvo ≤ 3 min): tsc + tests/arquitetura + a fumaça fixa (camadas.ts: as invariantes de energia e os donos dos 3 bugs de
+//     física da semana, de tests/sim, e 2 replays curtos) + os testes que o diff contra o master toca (vitest --changed; no máximo 20 arquivos, senão só a
+//     fumaça: --todos-tocados roda todos), sem pesados e sem vazão. O tests/sim e os replays inteiros são do L1. Verde que deixou testes para o L1 diz
+//     '(parcial: ...)' na última linha.
 //   (sem opção, L1, antes de todo merge, rodado pelo maestro no checkout principal): tsc + o vitest comum inteiro (fronteiras, portões analíticos, tests/sim,
 //     replays = hash de determinismo) + a camada pesada (*.pesado.test.ts, vite.pesados.config.ts) SÓ se o gatilho pedir (gatilho.ts: o diff toca algo de que
-//     ela depende, glb em desacordo, diff incalculável) + vazão ≥ PISO_TICKS_POR_S (só avisa; reprova com --vazao-estrita).
+//     ela depende, em particular qualquer arquivo do fecho de imports dos pesados (fecho.ts); glb em desacordo; diff incalculável) + vazão ≥ PISO_TICKS_POR_S
+//     (só avisa; reprova com --vazao-estrita).
 //   --tudo (L1 + L2): o comum e os pesados, sempre. O app:pacote roda os pesados por conta própria (electron/comandos.mjs).
 //   --explicar: só imprime a decisão do gatilho (por que os pesados rodariam ou pulariam e o estado dos assets); não roda tsc nem teste, não grava nada.
 //   --workers N: vitest --maxWorkers=N (quando outros agentes testam junto). --base <ref>: o diff é contra <ref> (padrão: o merge-base com o master).
@@ -18,8 +20,9 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { carimbar, rotulo } from '../carimbo/carimbo.ts';
 import { carregarDadosNode } from '../node/carregar-dados.ts';
-import { ARQUIVO_REPLAYS, FUMACA_REPLAYS, FUMACA_SIM, escolherTocados } from './camadas.ts';
+import { ARQUIVO_REPLAYS, FUMACA_REPLAYS, FUMACA_SIM, escolherTocados, veredito } from './camadas.ts';
 import { arquivosDoDiff, baseDoMaster, glbEmDesacordo, gravarRegistro, lerRegistro, situacaoAssets } from './diff.ts';
+import { fechoDosPesados } from './fecho.ts';
 import { SEM_PUBLIC, decidirPesados, pesadosBloqueados, relatorioDoGatilho } from './gatilho.ts';
 import { medirVazao, PISO_TICKS_POR_S } from './vazao.ts';
 
@@ -41,7 +44,7 @@ function decisao(): { d: ReturnType<typeof decidirPesados>; s: ReturnType<typeof
   const registro = lerRegistro(cwd);
   const ref = base ?? baseDoMaster(cwd);
   const arquivos = arquivosDoDiff(cwd, ref, registro?.commit);
-  const d = decidirPesados({ arquivos, glbEmDesacordo: glbEmDesacordo(cwd, registro), tudo });
+  const d = decidirPesados({ arquivos, glbEmDesacordo: glbEmDesacordo(cwd, registro), tudo, fecho: fechoDosPesados(cwd) });
   return { d, s: situacaoAssets(cwd), diff: arquivos === null ? 'diff incalculável' : `diff contra ${ref?.slice(0, 7)}: ${arquivos.length} arquivo(s)` };
 }
 const imprimir = (linhas: string[]): void => console.log(linhas.map((l) => `  ${l}`).join('\n'));
@@ -75,10 +78,12 @@ function testesTocados(base: string | null): string[] | null {
 
 rodar('tsc', 'node_modules/typescript/bin/tsc', ['--noEmit']);
 let pesados: { roda: boolean; motivos: readonly string[]; bloqueada: boolean } | null = null;
+let parcial: string | null = null; // o que o L0 deixou para o L1
 
 if (rapido) {
   const listados = testesTocados(base ?? baseDoMaster(cwd));
-  const { rodar: tocados, aviso } = escolherTocados(listados, args.includes('--todos-tocados'));
+  const { rodar: tocados, aviso, parcial: deixou } = escolherTocados(listados, args.includes('--todos-tocados'));
+  parcial = deixou;
   console.log(`  rápido: fumaça fixa + ${tocados.length} arquivo(s) de teste tocados pelo diff (${listados?.length ?? '?'} listados)`);
   if (aviso) console.log(`  aviso: ${aviso}`);
   // os replays curtos vão na mesma chamada (uma partida só do vitest): REPLAYS_SO estreita o replays.test.ts, salvo se o diff o toca (aí rodam todos)
@@ -123,9 +128,9 @@ if (!rapido) {
 }
 
 const ok = etapas.every((e) => e.ok);
-console.log(`\nportão ${modo} ${ok ? 'VERDE' : 'VERMELHO'} · ${rotulo(c)} · ramo ${c.ramo} · ${c.quando}`);
+console.log(`\n${veredito(modo, ok, parcial)} · ${rotulo(c)} · ramo ${c.ramo} · ${c.quando}`);
 for (const e of etapas) console.log(`  ${e.ok ? 'ok   ' : 'FALHA'} ${e.nome.padEnd(7)} ${e.segundos.toFixed(0).padStart(4)} s  ${e.detalhe}`);
 if (c.sujo) console.log('  AVISO: há mudança sem commit; o resultado não vale como evidência do commit');
 mkdirSync('.portao', { recursive: true });
-writeFileSync('.portao/ultimo.json', JSON.stringify({ carimbo: c, modo, ok, pesados, etapas }, null, 2));
+writeFileSync('.portao/ultimo.json', JSON.stringify({ carimbo: c, modo, ok, parcial, pesados, etapas }, null, 2));
 process.exit(ok ? 0 : 1);

@@ -3,6 +3,8 @@ Vitest, espelhando `src/` e `pipeline/`. `npm test` = tsc + vitest + testes pesa
 <!-- claude---(testes-camadas) -->
 **Camada pesada (L2):** arquivo `*.pesado.test.ts` não roda no `vitest run` comum (`vite.config.ts` o exclui); roda por `npm run testes:pesados` (`vite.pesados.config.ts`).
 `npm test` e `npm run portao` rodam os dois. Teste só entra aqui se o custo vier da prova (batalha longa, acervo), não de uma fixture cara: nada fica sem dono.
+O portão normal só roda a camada pesada se o gatilho pedir (`src/tools/portao/gatilho.ts`): uma regra por pasta mais o **fecho de imports** dos `*.pesado.test.ts` (`fecho.ts`);
+`tests/tools/portao-fecho.test.ts` exige que todo arquivo que um pesado importa dispare o gatilho, então um pesado que passa a importar coisa nova quebra esse teste em vez de ser pulado calado.
 Os testes de `tests/sim/` com "Portão analítico" comparam a física com fórmulas fechadas: se falharem, pare e investigue; nunca alargue a tolerância.
 Testes com dados reais (acervo, `public/modelos`) pulam sozinhos se o recurso não existir, **menos** quando o portão ou o pacote rodam os pesados: eles passam
 `PORTAO_EXIGE_ASSETS=1` e a falta de um recurso **exigido** vira falha, com a lista do que falta. Exigido = o que o `app:pacote` exige (`recursosObrigatorios` de

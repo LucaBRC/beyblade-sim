@@ -4,10 +4,10 @@
 // quando os glb de public/modelos (ignorado pelo git) não batem com data/beys ou com o registro da última pesada verde, ou quando não deu para calcular o diff.
 import { describe, expect, it } from 'vitest';
 import { SEM_PUBLIC, compararGlb, decidirPesados, pesadosBloqueados, relatorioDoGatilho } from '../../src/tools/portao/gatilho.ts';
-import type { GlbAtual, SituacaoAssets } from '../../src/tools/portao/gatilho.ts';
+import type { Fecho, GlbAtual, SituacaoAssets } from '../../src/tools/portao/gatilho.ts';
 
-const decide = (arquivos: string[] | null, extra: { glb?: string[]; tudo?: boolean } = {}) =>
-  decidirPesados({ arquivos, glbEmDesacordo: extra.glb ?? [], tudo: extra.tudo ?? false });
+const decide = (arquivos: string[] | null, extra: { glb?: string[]; tudo?: boolean; fecho?: Fecho } = {}) =>
+  decidirPesados({ arquivos, glbEmDesacordo: extra.glb ?? [], tudo: extra.tudo ?? false, fecho: extra.fecho ?? new Map() });
 
 describe('gatilho dos testes pesados: o diff', () => {
   it('diff vazio: pula, e diz por quê', () => {
@@ -60,6 +60,41 @@ describe('gatilho dos testes pesados: o diff', () => {
     expect(d.motivos.join(' ')).toMatch(/faltam 2 glb/);
     const dois = decide(['pipeline/a.ts', 'pipeline/b.ts']);
     expect(dois.motivos.filter((m) => m.startsWith('pipeline/'))).toHaveLength(1);
+  });
+});
+
+describe('gatilho dos testes pesados: o fecho de imports dos pesados (fecho.ts; o fecho real é conferido em portao-fecho.test.ts)', () => {
+  const fecho: Fecho = new Map([
+    ['src/game/investida.ts', 'tests/sim/arcade-amortecimento.pesado.test.ts'],
+    ['src/game/placar.ts', 'tests/sim/arcade-amortecimento.pesado.test.ts'],
+    ['tests/ids-metal-a.ts', 'tests/pipeline/modelos-glb.pesado.test.ts'],
+  ]);
+
+  it('arquivo que os pesados importam e nenhuma regra de pasta cobre: roda, e o motivo diz quem o importa', () => {
+    const d = decide(['docs/a.md', 'src/game/investida.ts'], { fecho });
+    expect(d.roda).toBe(true);
+    expect(d.motivos).toEqual(['src/game/investida.ts: importado pelos testes pesados (via tests/sim/arcade-amortecimento.pesado.test.ts)']);
+  });
+
+  it('arquivo fora do fecho e fora das regras (a interface): pula, e o motivo conta o tamanho do fecho', () => {
+    const d = decide(['src/tools/visao/janela-j.ts', 'docs/a.md'], { fecho });
+    expect(d.roda).toBe(false);
+    expect(d.motivos.join(' ')).toMatch(/nenhum arquivo do diff \(2\) toca o que os pesados importam \(3 arquivos\)/);
+  });
+
+  it('muitos arquivos do fecho: lista os 3 primeiros e conta o resto', () => {
+    const grande: Fecho = new Map(['a', 'b', 'c', 'd', 'e'].map((n) => [`src/game/${n}.ts`, 'tests/x.pesado.test.ts']));
+    const tres = decide(['src/game/a.ts', 'src/game/b.ts', 'src/game/c.ts'], { fecho: grande });
+    expect(tres.motivos).toHaveLength(3);
+    const cinco = decide([...grande.keys()], { fecho: grande });
+    expect(cinco.motivos).toHaveLength(4);
+    expect(cinco.motivos[3]).toMatch(/e mais 2 arquivo\(s\) que os testes pesados importam/);
+  });
+
+  it('o que uma regra de pasta já cobre não repete o motivo do fecho', () => {
+    const d = decide(['src/sim/mundo.ts'], { fecho: new Map([['src/sim/mundo.ts', 'tests/x.pesado.test.ts']]) });
+    expect(d.motivos).toHaveLength(1);
+    expect(d.motivos[0]).toMatch(/física, regras, núcleo/);
   });
 });
 

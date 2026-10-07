@@ -1,11 +1,17 @@
 // claude---(testes-camadas)
 // Quando o portão roda a camada pesada (L2, *.pesado.test.ts). Puro: recebe a lista de arquivos do diff contra o master (ou null, se não deu
 // para calculá-lo) e o resultado da conferência dos glb de public/modelos (ignorado pelo git: compara o conteúdo, não o diff).
-// Conservador (plano-testes-camadas.md + Astra): na dúvida, roda.
+// Conservador (plano-testes-camadas.md + Astra): na dúvida, roda. Duas fontes de "o que os pesados usam", e basta uma delas casar:
+//   - o FECHO de imports dos *.pesado.test.ts (fecho.ts): arquivo → o pesado que o alcança; ninguém precisa lembrar de listar o que um pesado passa a importar;
+//   - as REGRAS: pastas inteiras (física, dados, pipeline, public, electron, configs) e o que os pesados leem sem importar (data/, public/, o acervo).
+// tests/tools/portao-fecho.test.ts exige que cada arquivo do fecho dispare a camada pesada.
+
+/** arquivo (relativo à raiz, com /) → o teste pesado pelo qual o fecho de imports o alcançou. */
+export type Fecho = ReadonlyMap<string, string>;
 
 export interface Regra { readonly motivo: string; readonly casa: RegExp }
 
-/** O que, ao mudar, pode quebrar uma prova pesada. */
+/** O que, ao mudar, pode quebrar uma prova pesada (pastas inteiras e o que os pesados leem sem importar). */
 export const REGRAS: readonly Regra[] = [
   { motivo: 'pipeline, acervo e a lista de glb prontos (pipeline/modelos-prontos.ts)', casa: /^pipeline\// },
   { motivo: 'geometrias e contornos gerados', casa: /^data\/(geometria|contornos)\// },
@@ -30,28 +36,44 @@ export interface EntradaGatilho {
   /** o que `compararGlb` achou em desacordo (vazio = em acordo) */
   readonly glbEmDesacordo: readonly string[];
   readonly tudo: boolean;
+  /** o fecho de imports dos testes pesados (fecho.ts); obrigatório para ninguém esquecer de passá-lo */
+  readonly fecho: Fecho;
 }
 
 const normal = (a: string): string => a.replace(/\\/g, '/').replace(/^\.\//, '');
+const MOTIVOS_DO_FECHO = 3;
 
-export function decidirPesados({ arquivos, glbEmDesacordo, tudo }: EntradaGatilho): Decisao {
+export function decidirPesados({ arquivos, glbEmDesacordo, tudo, fecho }: EntradaGatilho): Decisao {
   const motivos: string[] = [];
   if (tudo) motivos.push('--tudo: roda sempre');
   if (arquivos === null) motivos.push('não deu para calcular o diff contra o master: roda por segurança');
   else {
-    const vistas = new Set<number>();
+    const vistas = new Set<number>(), doFecho: string[] = [];
     for (const bruto of arquivos) {
       const a = normal(bruto);
-      REGRAS.forEach((r, i) => {
-        if (vistas.has(i) || !r.casa.test(a)) return;
+      let casou = false;
+      for (const [i, r] of REGRAS.entries()) {
+        if (!r.casa.test(a)) continue;
+        casou = true;
+        if (vistas.has(i)) continue;
         vistas.add(i);
         motivos.push(`${a}: ${r.motivo}`);
-      });
+      }
+      const via = fecho.get(a);
+      if (!casou && via !== undefined) doFecho.push(`${a}: importado pelos testes pesados (via ${via})`);
     }
+    motivos.push(...doFecho.slice(0, MOTIVOS_DO_FECHO));
+    if (doFecho.length > MOTIVOS_DO_FECHO) motivos.push(`… e mais ${doFecho.length - MOTIVOS_DO_FECHO} arquivo(s) que os testes pesados importam`);
   }
   for (const g of glbEmDesacordo) motivos.push(`glb de public/modelos em desacordo: ${g}`);
   if (motivos.length) return { roda: true, motivos };
-  return { roda: false, motivos: [`nenhum arquivo do diff (${arquivos?.length ?? 0}) toca a camada pesada e os glb estão em acordo`] };
+  return {
+    roda: false,
+    motivos: [
+      `nenhum arquivo do diff (${arquivos?.length ?? 0}) toca o que os pesados importam (${fecho.size} arquivos) `
+      + 'nem o que eles leem (as pastas das regras), e os glb estão em acordo',
+    ],
+  };
 }
 
 export interface GlbAtual { readonly valido: boolean; readonly hash: string }
