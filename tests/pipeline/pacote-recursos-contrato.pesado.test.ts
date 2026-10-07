@@ -8,7 +8,7 @@ import { mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { montarPacoteFalso } from './pacote-recursos/pacote-falso.ts';
+import { GLB_DE_MODO, montarPacoteFalso } from './pacote-recursos/pacote-falso.ts';
 import { SONS_OBRIGATORIOS } from './pacote-recursos/sons.ts';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
@@ -63,6 +63,15 @@ describe('o pacote no portão, de ponta a ponta (vitest filho sobre uma cópia t
     expect(r.codigo).not.toBe(0);
     expect(r).toMatchObject({ falhou: 1 });
     expect(r.mensagens).toContain('bey-c.glb');
+  });
+
+  // claude---(modos-malhas) o achado do exe: public/modelos sem os glb de modo e o pacote saiu, com o modo caindo no de fábrica
+  it('com a variável, o glb de um modo com malha própria apagado reprova, e a falha lista só ele', () => {
+    const r = rodar(true, apagar(`public/modelos/${GLB_DE_MODO}.glb`));
+    expect(r.codigo).not.toBe(0);
+    expect(r).toMatchObject({ passou: 0, falhou: 1, pulou: 0 });
+    expect(r.mensagens).toContain('PORTAO_EXIGE_ASSETS=1: faltam 1 recurso(s)');
+    expect(r.mensagens).toContain(`${GLB_DE_MODO}.glb`);
   });
 
   it('com a variável, o manifesto de sons apagado reprova', () => {

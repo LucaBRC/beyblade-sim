@@ -48,7 +48,8 @@ function lerObrigatorio(arquivo) {
 // claude---(testes-camadas) a lista dos recursos que o pacote exige, a mesma que o PORTAO_EXIGE_ASSETS dos testes pesados usa (tests/pipeline/exige-assets.ts)
 const arquivoDoModelo = (id) => `modelos/${id}.glb`;
 const MANIFESTO_SONS = 'sfx/manifesto.json';
-/** Os recursos (relativos à pasta public/) sem os quais o pacote não sai: um glb por bey e o manifesto de sons (os wav saem do manifesto). */
+/** Os recursos (relativos à pasta public/) sem os quais o pacote não sai: um glb por id (cada bey e cada modo com malha própria, `<bey>--<modo>`;
+ *  claude---(modos-malhas)) e o manifesto de sons (os wav saem do manifesto). */
 const recursosObrigatorios = (ids) => [...ids.map(arquivoDoModelo), MANIFESTO_SONS];
 
 function conferirRecursos(raiz, ids, sonsObrigatorios) {

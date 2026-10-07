@@ -6,7 +6,7 @@ import { join } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { idsDosBeys } from '../../src/tools/portao/diff.ts';
-import { ausentes, ausentesEm, destinoDoAsset, exigir, faltasDoPacote, mensagemFaltam, obrigatoriosDoPacote } from './exige-assets.ts';
+import { ausentes, ausentesEm, destinoDoAsset, exigir, faltasDoPacote, idsDosGlbs, mensagemFaltam, obrigatoriosDoPacote } from './exige-assets.ts';
 import { montarPacoteFalso } from './pacote-recursos/pacote-falso.ts'; // claude---(pacote-no-portao)
 import type { Faltas } from './exige-assets.ts';
 
@@ -64,7 +64,10 @@ describe('PORTAO_EXIGE_ASSETS: o que é exigido é o que o app:pacote exige', ()
   it('a lista é a do pacote (recursosObrigatorios do electron/politica.cjs, sem cópia): um glb por bey e o manifesto de sons', () => {
     const ids = idsDosBeys(RAIZ);
     expect(ids.length).toBeGreaterThan(70);
-    expect([...obrigatoriosDoPacote()]).toEqual(politica.recursosObrigatorios(ids));
+    expect([...obrigatoriosDoPacote()]).toEqual(politica.recursosObrigatorios(idsDosGlbs()));
+    // claude---(modos-malhas) e cada glb de modo com malha própria (o exe saiu sem eles)
+    expect(obrigatoriosDoPacote().has('modelos/diablo-nemesis-x-d--ub.glb')).toBe(true);
+    expect(obrigatoriosDoPacote().has('modelos/fang-leone-w105r2f--counter.glb')).toBe(true);
     expect(obrigatoriosDoPacote().has('modelos/storm-pegasus-105rf.glb')).toBe(true);
     expect(obrigatoriosDoPacote().has('sfx/manifesto.json')).toBe(true);
     expect([...obrigatoriosDoPacote()].some((r) => r.includes('/pecas/'))).toBe(false); // a Oficina tem fallback: o pacote não exige os glb de peça
@@ -109,9 +112,10 @@ describe('faltasDoPacote: o que o pacote exige e falta numa raiz', () => {
     });
   });
 
-  it('numa raiz sem public/ (worktree): faltam todos (um glb por bey e o manifesto), e só o que o pacote exige', () => {
+  it('numa raiz sem public/ (worktree): faltam todos (um glb por bey e por modo, e o manifesto), e só o que o pacote exige', () => {
     comPacote((r) => rmSync(join(r, 'public'), { recursive: true }), (f) => {
-      expect(f.exigidas).toHaveLength(3); // bey-a, bey-b e o manifesto
+      // claude---(modos-malhas) bey-a, bey-b, o bey com modo, o glb do modo dele e o manifesto
+      expect(f.exigidas).toHaveLength(5);
       expect(f.opcionais).toEqual([]);
     });
   });
