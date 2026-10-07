@@ -1,0 +1,76 @@
+// claude---(atributos-v4)
+// T1 do Atributos v4, o choque dinâmico (spec rascunhos/relatorios/balanceamento-v4.md §3.1; só com arcade.atributos.modelo = 2). Lei de jogo, não a
+// restituição do sim: no sim o impulso livre do choque vem do giro, e hoje o teto fixo de 45 N dá ~23 mN·s em QUALQUER velocidade (expoente 0,09, §1.1).
+// O teto passa a ser por impacto e a crescer com o peso dos dois e com a velocidade de aproximação, na forma de J = μ_red·(1 + e)·v_rel:
+//   F = clamp(fRef · (μ_red/μRef) · (v_ap/vRef), fRef, fMax)   se v_ap ≥ vmin (= vRef: sem degrau); senão fRef (o de hoje)
+//   abertura (1º choque do par ou t < aberturaS):  F ← min(F, fAbertura)
+//   golpe (tetoGolpe > 1):                         F ← max(F, fRef·tetoGolpe)   (o golpe garante a força de hoje; não multiplica duas vezes)
+// "Impacto novo" é a definição do arcade-coice.ts (o par armado em coiceTrava). O F candidato vale como teto no tick; só fica guardado no estado do par
+// quando, depois do solver, o disparo do par é confirmado (confirmarForca). Desarmado (a moagem), vale o F guardado até o par rearmar; sem F guardado, fRef.
+// Só + − × ÷ e sqrt (regra 7).
+import type { Vec3 } from '../core/vec3.ts';
+
+/** Os números do T1 (as chaves arcade.v4.choque.*). */
+export interface ParamsChoqueV4 {
+  /** N: a força de hoje; também o piso (nenhum choque fica mais fraco que hoje) */
+  readonly fRef: number;
+  /** kg: μ_red de referência (o p50 medido, 21,6 g) */
+  readonly muRef: number;
+  /** m/s: a aproximação de referência (o p50 medido, 0,233 m/s) */
+  readonly vRef: number;
+  /** m/s: abaixo disto não há impacto (= vRef: sem degrau na força) */
+  readonly vmin: number;
+  /** N: o teto do choque natural */
+  readonly fMax: number;
+  /** N: o teto no 1º choque do par e antes de aberturaS */
+  readonly fAbertura: number;
+  /** s: a janela do começo da rodada em que todo choque fica em fAbertura (0 = só o 1º choque de cada par) */
+  readonly aberturaS: number;
+}
+
+/** Os valores da spec (§3.1); a varredura muda fMax e aberturaS pelas chaves. */
+export const PADRAO_CHOQUE_V4: ParamsChoqueV4 = { fRef: 45, muRef: 0.0216, vRef: 0.233, vmin: 0.233, fMax: 125, fAbertura: 45, aberturaS: 0 };
+
+/** O F guardado por par (i·n + j); 0 = nenhum. Entra no hash com −24 quando algum é > 0. */
+export interface EstadoChoqueV4 { readonly forcaPar: number[] }
+export const novoEstadoChoqueV4 = (n: number): EstadoChoqueV4 => ({ forcaPar: new Array<number>(n * n).fill(0) });
+
+/** m/s: a velocidade com que os centros se aproximam na horizontal (> 0 = se aproximando); 0 com os centros juntos. */
+export function vAproximacao(vi: Vec3, vj: Vec3, pi: Vec3, pj: Vec3): number {
+  const dx = pj.x - pi.x, dz = pj.z - pi.z, d = Math.sqrt(dx * dx + dz * dz);
+  return d === 0 ? 0 : ((vi.x - vj.x) * dx + (vi.z - vj.z) * dz) / d;
+}
+
+/** N: a força que o impacto pediria (antes da abertura e do golpe). */
+export function forcaCandidata(p: ParamsChoqueV4, mi: number, mj: number, vAp: number): number {
+  if (vAp < p.vmin) return p.fRef;
+  const f = (p.fRef * ((mi * mj) / (mi + mj) / p.muRef) * vAp) / p.vRef;
+  return f < p.fRef ? p.fRef : f > p.fMax ? p.fMax : f;
+}
+
+/**
+ * N: a força máxima do par neste tick. `armado`: o par está armado (impacto novo possível). `candidata`: forcaCandidata deste tick. `abertura`: 1º choque
+ * do par ou t < aberturaS. `tetoGolpe`: o maior teto das janelas de golpe do par (1 sem golpe).
+ */
+export function forcaDoPar(
+  p: ParamsChoqueV4, e: EstadoChoqueV4, chave: number, armado: boolean, candidata: number, abertura: boolean, tetoGolpe: number
+): number {
+  const guardada = e.forcaPar[chave] as number;
+  let f = armado ? candidata : guardada > 0 ? guardada : p.fRef;
+  if (abertura && f > p.fAbertura) f = p.fAbertura;
+  const golpe = p.fRef * tetoGolpe;
+  return tetoGolpe > 1 && golpe > f ? golpe : f;
+}
+
+/** Depois do solver: guarda o F do par só se o disparo foi confirmado neste tick (jn > 0 e aproximação ≥ vmin, arcade-coice.ts). */
+export function confirmarForca(e: EstadoChoqueV4, chave: number, forca: number, disparou: boolean): void {
+  if (disparou) e.forcaPar[chave] = forca;
+}
+
+/** Depois do solver: os pares que voltaram a armar (coiceTrava = 0) perdem o F guardado. */
+export function rearmar(e: EstadoChoqueV4, coiceTrava: readonly number[]): void {
+  for (let k = 0; k < e.forcaPar.length; k++) if (coiceTrava[k] === 0) e.forcaPar[k] = 0;
+}
+
+/** O estado no hash: vazio sem F guardado (o hash de antes); senão −24 e os F por par. */
+export const numerosChoqueV4 = (e: EstadoChoqueV4): number[] => (e.forcaPar.some((f) => f !== 0) ? [-24, ...e.forcaPar] : []);
