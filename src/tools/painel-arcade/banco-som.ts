@@ -19,6 +19,7 @@ export const ITENS_BANCO_SOM: readonly ItemTeste[] = [
       { valor: 1, nome: 'Banco CC0 (Kenney)', frase: 'sons livres da Kenney (domínio público) montados em camadas, feitos para impacto de metal' },
     ],
     aviso: 'montado por receita e medido, ainda sem passar pelo seu ouvido; se o Sons do 3DS estiver ligado, ele toca no lugar',
+    lista: true, // nome em negrito + frase, um por linha (em-teste-ui.ts); sem isso o nome sairia em minúsculas ("banco cc0 (kenney)")
   },
 ];
 

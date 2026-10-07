@@ -6,6 +6,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'n
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it, vi } from 'vitest';
+import * as pipeline from '../../pipeline/sfx-banco.ts';
 import { PASTA_BANCO_CC0, gerarBancoCc0, manifestoBanco } from '../../pipeline/sfx-banco.ts';
 import { PREFIXO_3DS } from '../../pipeline/sfx-3ds.ts';
 import type { Fato } from '../../src/sim/comandos.ts';
@@ -57,14 +58,14 @@ describe('banco CC0: cobertura do que o jogo toca', () => {
     expect(NOMES_BANCO).toHaveLength(33);
   });
 
-  it('2 a 3 variações em cada evento (o brief): choque e borracha pelo rodízio, parede pela mesma variação do padrão, o resto pelo contador', () => {
+  it('2 a 3 variações em cada evento (o brief): choque e borracha pelo rodízio, parede pela mesma variação do padrão, o resto pela conta de usos', () => {
     const d = (nome: string): Disparo => ({ nome, volume: 0.9, taxa: 1 });
     for (const [nome, qtd] of Object.entries(VARIANTES_BANCO)) {
       const nomes = new Set(Array.from({ length: 12 }, (_, n) => disparoDoBanco(d(nome), 'fato', n).nome));
       expect(nomes.size, nome).toBe(qtd);
     }
     expect(disparoDoBanco(d('choque_fortissimo_2'), 'parede', 0).nome).toBe('cc0_parede_2'); // a parede segue a variação do fortíssimo que o padrão sorteou
-    expect(disparoDoBanco(d('choque_forte_3'), 'choque', 7).nome).toBe('cc0_choque_forte_3'); // o contador não mexe no que o rodízio já escolheu
+    expect(disparoDoBanco(d('choque_forte_3'), 'choque', 7).nome).toBe('cc0_choque_forte_3'); // a conta de usos não mexe no que o rodízio já escolheu
     expect(disparoDoBanco(d('contagem_go'), 'fato', 5).nome).toBe('cc0_contagem_go');
   });
 
@@ -115,6 +116,11 @@ describe('banco CC0: a opção em 0 toca exatamente o de hoje', () => {
 
 describe('banco CC0: o manifesto e o pipeline', () => {
   const nomesDe = (m: Record<string, unknown>): string[] => Object.keys(m).sort();
+
+  it('o pipeline (que não importa de src/tools) tem a mesma lista de sons e o mesmo prefixo que o motor', () => {
+    expect([...pipeline.NOMES_BANCO]).toEqual([...NOMES_BANCO]);
+    expect(pipeline.PREFIXO_BANCO).toBe(PREFIXO_BANCO);
+  });
 
   it('manifestoBanco: uma chave cc0_ por som que tem arquivo, url /sfx/cc0/<nome>.wav, pitch 1, sem loop; sem arquivo, nada', () => {
     const m = manifestoBanco(new Set(NOMES_BANCO));

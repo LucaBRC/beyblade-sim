@@ -28,8 +28,8 @@ const variacaoDoNome = (nome: string): number => Number(/_(\d)$/.exec(nome)?.[1]
 
 /**
  * O que tocar no lugar de `d` com o banco CC0. Choque e borracha: o mesmo nome com o prefixo (a variação vem do rodízio do mapa.ts). Parede: o som
- * próprio dela, com a mesma variação que o padrão sorteou para o choque fortíssimo. Lançamento, ring out e parou: `n` escolhe a variação (o contador
- * do `Sfx`, que não zera a cada rodada); contagem: o mesmo nome. Volume e taxa são os do disparo padrão.
+ * próprio dela, com a mesma variação que o padrão sorteou para o choque fortíssimo. Lançamento, ring out e parou: `n` (quantas vezes aquele som já tocou,
+ * contado pelo `Sfx`, que não zera a cada rodada) gira as variações; contagem: o mesmo nome. Volume e taxa são os do disparo padrão.
  */
 export function disparoDoBanco(d: Disparo, origem: Origem, n: number): Disparo {
   if (origem === 'parede') return comPrefixo(`parede_${variacaoDoNome(d.nome) || 1}`, d.volume, d.taxa);

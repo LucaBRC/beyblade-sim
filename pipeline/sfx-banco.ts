@@ -5,11 +5,19 @@
 // Os sons do banco NÃO são obrigatórios no pacote (electron/recursos.mjs): sem eles, o jogo cai nos sons de hoje (comFallbackBanco).
 import fs from 'node:fs';
 import path from 'node:path';
-import { NOMES_BANCO, PREFIXO_BANCO } from '../src/tools/visao/sfx/banco.ts';
 import type { ManifestoSfx } from './sfx-lista.ts';
 
 export const DIR_BANCO_CC0 = 'D:\\beyblade\\acervo\\sfx\\banco-cc0\\wav';
 export const PASTA_BANCO_CC0 = 'cc0';
+export const PREFIXO_BANCO = 'cc0_';
+
+/** Os 33 sons do banco (nome do WAV sem .wav). O pipeline não importa de src/tools (fronteiras): o teste confere que é a lista de banco.ts. */
+export const NOMES_BANCO: readonly string[] = [
+  ...['leve', 'medio', 'forte', 'fortissimo'].flatMap((n) => [1, 2, 3].map((i) => `choque_${n}_${i}`)),
+  ...['leve', 'forte'].flatMap((n) => [1, 2, 3].map((i) => `borracha_${n}_${i}`)),
+  'parede_1', 'parede_2', 'parede_3', 'lancamento_1', 'lancamento_2', 'lancamento_3', 'ringout_1', 'ringout_2', 'parou_1', 'parou_2',
+  'contagem_321', 'contagem_go', 'ui_pausa', 'ui_confirma', 'ui_cursor',
+];
 
 /** As entradas do manifesto (`cc0_<nome>`, pitch 1, sem loop) dos nomes que têm arquivo. Puro: não toca em disco. */
 export function manifestoBanco(existentes: ReadonlySet<string>): ManifestoSfx {

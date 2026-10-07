@@ -14,7 +14,7 @@ import { COOLDOWN } from './config.ts';
 import type { Origem } from './extras-3ds.ts'; // claude---(leva-efeitos-sons)
 import type { Disparo } from './mapa.ts';
 import { opcoes3ds } from '../opcoes-3ds.ts';
-import { disparosFinais, uiFinal, type ModoSom } from './banco.ts'; // claude---(sfx-bonitos)
+import { VARIANTES_BANCO, disparosFinais, uiFinal, type ModoSom } from './banco.ts'; // claude---(sfx-bonitos)
 import { bancoSom } from './banco-estado.ts';
 
 export class Sfx {
@@ -26,7 +26,7 @@ export class Sfx {
   private rodadaRef: Rodada | null = null;
   private rodizioChoque = 0;
   private cursorFatos = 0;
-  private variacaoBanco = 0; // claude---(sfx-bonitos) escolhe a variação dos sons de nome único do banco CC0; não zera a cada rodada
+  private usosBanco = new Map<string, number>(); // claude---(sfx-bonitos) quantas vezes cada som de nome único já tocou: a variação do banco CC0 gira 1, 2, 3
   private jaLancou = false;
 
   private ultimoChoque: number | undefined;
@@ -49,7 +49,9 @@ export class Sfx {
    * com o banco CC0 escolhido (banco.ts), o dele; com as duas desligadas, é o de sempre (o 3DS ganha do banco se as duas estiverem ligadas)
    */
   private tocar(d: Disparo, origem: Origem): void {
-    for (const x of disparosFinais(d, origem, this.variacaoBanco, (n) => this.motor.tem(n), this.modo())) this.motor.tocar(x.nome, x);
+    const usos = this.usosBanco.get(d.nome) ?? 0;
+    if (d.nome in VARIANTES_BANCO) this.usosBanco.set(d.nome, usos + 1);
+    for (const x of disparosFinais(d, origem, usos, (n) => this.motor.tem(n), this.modo())) this.motor.tocar(x.nome, x);
   }
 
   private ui(code: string): void { // claude---(sfx-bonitos) o 3DS tem a sua UI; senão, a do banco CC0, se ele está ligado
@@ -109,7 +111,6 @@ export class Sfx {
     for (const f of res.novos) {
       const disparos = disparosDoFato(f, !this.jaLancou);
       for (const d of disparos) this.tocar(d, 'fato');
-      this.variacaoBanco++; // claude---(sfx-bonitos) uma variação por fato (o lançamento e a contagem dividem a mesma)
       if (f.tipo === 'lancou') this.jaLancou = true;
     }
   }
