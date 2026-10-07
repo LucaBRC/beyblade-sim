@@ -13,8 +13,9 @@ export interface ParamsTomboV4 {
   readonly gMax?: number;
 }
 
-/** o 1º valor de cada varredura da spec (§3.3: β_I {2, 4}, kD {0,5, 0}) */
-export const PADRAO_TOMBO_V4: ParamsTomboV4 = { inclinacao: 2, kD: 0.5, gMax: 1.5 };
+/** claude---(atributos-v4) β_I 1 pela regra do β_I (docs/medidas/b-final/REGRA-BETA.md: com 2, o g batia no teto em 15,5% do elenco; com 1, 4,0%,
+ * confirmado); kD 0,5 (o 1º da varredura da spec); gMax 1,5 (a guarda dos extremos) */
+export const PADRAO_TOMBO_V4: ParamsTomboV4 = { inclinacao: 1, kD: 0.5, gMax: 1.5 };
 
 const MIN = 0.6, MAX = 1.4;
 /** clamp(1 − kD·(D − 1), 0,6, 1,4); 1 exato com kD = 0 (o ΔL fica bit a bit) */

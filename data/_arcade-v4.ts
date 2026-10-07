@@ -26,7 +26,7 @@ export default {
     // claude---(atributos-v4) T3, o tombo protegido (src/regras/arcade-v4-tombo.ts): o ΔL horizontal do choque
     // × fatorEquilibrio(β_I) · clamp(1 − kD·(DEF − 1))
     tombo: {
-      inclinacao: faixa(0, 4, fonte('design', 'v4: β_I, a mesma conta e faixa do arcade.equilibrio.inclinacao; varredura {2, 4} (spec §3.3)')),
+      inclinacao: faixa(0, 4, fonte('design', 'v4: β_I, a mesma conta e faixa do arcade.equilibrio.inclinacao; 1 pela regra do β_I (REGRA-BETA.md)')),
       kD: faixa(0, 0.5, fonte('design', 'v4: quanto a DEF tira do tombo; 0,5 com a DEF mediana da defesa (1,231) dá −12% (spec §3.3); varredura {0,5, 0}')),
       // claude---(atributos-v4) o teto do g (Crivo, 2ª rodada da janela 2): o p99 medido era 1,529 (3 de 204 impactos acima de 1,5)
       gMax: faixa(1, 2.24, fonte('design', 'v4: o teto do g = fatorEquilibrio × fatorDefesa; 1,5 corta só a cauda; 2,24 = sem teto')),
