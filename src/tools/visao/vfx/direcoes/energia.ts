@@ -20,13 +20,13 @@ const ONDA = [0, 0, 0, 0.55, 1];
 const BRILHO = [0, 0.06, 0.15, 0.3, 0.5];
 const TREMOR = [0, 0, 0.0005, 0.0016, 0.0032];
 /** a cor do bey acesa (acima de 1 alimenta o bloom) */
-const acesa = (c: Cor3, k: number): Cor3 => { const m = mistura(c, [1, 1, 1], 0.25); return [m[0] * k, m[1] * k, m[2] * k]; };
+const acesa = (c: Cor3, k: number): Cor3 => { const m = mistura(c, [1, 1, 1], 0.1); return [m[0] * k, m[1] * k, m[2] * k]; };
 
 function estrela(p: { alea(): number }, l: Lance, n: Nivel, sinal: number, cor: Cor3): void {
   const d = ESTRELA[n]! * 0.18 * sinal;
   poolFolhas.emitir('estrela', {
     x: l.x + l.nx * d, y: l.y, z: l.z + l.nz * d, tam: ESTRELA[n]!, vida: 0.24 + 0.05 * n, giro: p.alea() * 6.283,
-    cor: acesa(cor, 1 + 0.2 * n), tinta: 0.9,
+    cor: acesa(cor, 0.95 + 0.07 * n), tinta: 0.9,
   });
 }
 
@@ -41,7 +41,7 @@ export const ENERGIA: Direcao = {
     const borracha = l.classe === 'borracha';
     estrela(p, l, n, 1, l.cor);
     estrela(p, l, n, -1, l.outra);
-    if (n >= 3) poolFolhas.emitir('golpe', { x: l.x, y: l.y, z: l.z, dx: l.nx, dy: 0.2, dz: l.nz, tam: ESTRELA[n]! * 1.1, vida: 0.3, cor: [1.4, 1.4, 1.5] });
+    if (n >= 3) poolFolhas.emitir('golpe', { x: l.x, y: l.y, z: l.z, dx: l.nx, dy: 0.2, dz: l.nz, tam: ESTRELA[n]! * 1.1, vida: 0.3, cor: [1.1, 1.1, 1.15] });
     if (n >= 4) poolFolhas.emitir('explosao', { x: l.x, y: l.y, z: l.z, tam: 0.09, vida: 0.75, giro: p.alea() * 6.283, cor: acesa(l.outra, 1.2), tinta: 0.35 });
     if (!borracha) {
       faiscasRastro(p, l, FAISCAS[n]! * 0.5, acesa(l.cor, 1.3), 0.8 + 0.12 * n);

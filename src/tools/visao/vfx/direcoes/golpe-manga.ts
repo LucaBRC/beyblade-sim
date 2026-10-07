@@ -36,10 +36,10 @@ export const GOLPE_MANGA: Direcao = {
   fitaNoPiso: false,
 
   choque(p, l, n: Nivel) {
-    const borracha = l.classe === 'borracha', brilho = 1.1 + 0.12 * n;
+    const borracha = l.classe === 'borracha', brilho = 1.05 + 0.06 * n;
     golpe(l, n, 1, [brilho, brilho, brilho], 0);
     if (n >= 3) golpe(l, n, -1, mistura(l.outra, [1, 1, 1], 0.2), 0.85, 0.8);
-    if (n >= 4) poolFolhas.emitir('estrela', { x: l.x, y: l.y, z: l.z, tam: GOLPE[n]! * 1.3, vida: 0.4, giro: p.alea() * 6.283, cor: [1.4, 1.3, 1.1] });
+    if (n >= 4) poolFolhas.emitir('estrela', { x: l.x, y: l.y, z: l.z, tam: GOLPE[n]! * 1.3, vida: 0.4, giro: p.alea() * 6.283, cor: [1.1, 1.0, 0.85] });
     if (!borracha) {
       const f = l.classe === 'metal' ? 1 : 0.55;
       faiscasRastro(p, l, FAISCAS[n]! * f, OURO, 0.8 + 0.12 * n);

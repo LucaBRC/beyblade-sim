@@ -114,8 +114,10 @@ export class CamadaFolhas {
     for (const v of Object.values(m.at)) { v.clearUpdateRanges(); v.addUpdateRange(0, n * v.itemSize); v.needsUpdate = true; }
   }
 
-  /** Para o aquecimento (aquecer.ts): uma instância de cada folha, com alfa zero. */
+  /** Para o aquecimento (aquecer.ts): uma instância de cada folha, com alfa zero. O grupo também acende: sem ele as
+   *  malhas não desenham, e a textura (2048²) e o shader subiriam no 1º golpe da luta. O próximo `escrever` apaga. */
   preparar(): THREE.Mesh[] {
+    this.raiz.visible = true;
     for (const n of NOMES_FOLHA) { const m = this.malhas[n]; m.geo.instanceCount = 1; m.malha.visible = true; }
     return NOMES_FOLHA.map((n) => this.malhas[n].malha);
   }

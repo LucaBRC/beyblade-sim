@@ -54,7 +54,13 @@ export class PosProcesso {
   // passes ficam os de sempre (render, bloom, saída)
   private sincronizarOnda(b: Bloom | null): void {
     const quer = pedeOnda(b), tem = this.onda !== null && this.composer.passes.includes(this.onda.passe);
-    if (quer && !tem) { this.onda ??= new PasseOnda(); this.composer.insertPass(this.onda.passe, 2); }
+    if (quer && !tem) {
+      this.onda ??= new PasseOnda(); this.composer.insertPass(this.onda.passe, 2);
+      // um desenho já na troca de look (fora da luta): o programa e o executável do ANGLE nascem aqui, não no 1º choque forte
+      const antes = this.renderer.getRenderTarget();
+      this.onda.passe.render(this.renderer, this.composer.renderTarget1, this.composer.renderTarget2, 0, false);
+      this.renderer.setRenderTarget(antes);
+    }
     if (!quer && tem) { this.onda!.passe.enabled = false; this.composer.removePass(this.onda!.passe); }
   }
 
