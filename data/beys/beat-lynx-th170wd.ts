@@ -19,10 +19,13 @@ export default bey({
   // heights"):
   // 17,0 / 19,5 / 22,0 mm. O modo 0 é a pose 170, a da malha. Só o track muda de altura: a roda, a clear wheel e a face sobem juntas sobre a ponta (hR + Δ).
   // O PC Frame 90° (Fandom, Fusion_Wheel_-_Beat) NÃO entra: no jogo a `beat` é uma peça só (Core + PC Frame, a malha é o Core), então não há peça à parte.
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
   modos: [
-    { id: 'altura-170', nome: 'Altura 170 (17,0 mm)' },
-    { id: 'altura-195', nome: 'Altura 195 (19,5 mm)', alturaDoTrack: alturaDoTrack(19.5) },
-    { id: 'altura-220', nome: 'Altura 220 (22,0 mm)', alturaDoTrack: alturaDoTrack(22.0) },
+    { id: 'altura-170', nome: 'Altura 170 (17,0 mm)', descricao: 'Track na altura de fábrica (17,0 mm). Na peça real: bom contra ataque e stamina de 145.' },
+    { id: 'altura-195', nome: 'Altura 195 (19,5 mm)', alturaDoTrack: alturaDoTrack(19.5),
+      descricao: 'Track esticado a 19,5 mm: a roda sobe 2,5 mm sobre a ponta. Na peça real: contra ataque e stamina de 145.' },
+    { id: 'altura-220', nome: 'Altura 220 (22,0 mm)', alturaDoTrack: alturaDoTrack(22.0),
+      descricao: 'Track esticado a 22,0 mm: a roda sobe 5,0 mm sobre a ponta. Na peça real: para vencer stamina de 230.' },
   ],
   // claude---(integra-assets) peças assentadas pela montagem do STL (cubo da roda fechado)
   clearWheelSobARoda: mm(-1.704, fonte('stl',
