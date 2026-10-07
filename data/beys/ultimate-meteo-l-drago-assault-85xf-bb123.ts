@@ -24,9 +24,13 @@ export default bey({
   // As cabeças da L-Drago Assault (o STL dela, r 21-22 mm) vão de ~66° a 140°, sobre a garra: a pose é o Assault (como diz o ESTADO.md do acervo).
   // No Rapid-Hit a ring anda 60°; aqui a ring fica e a roda gira 180° (o mesmo giro relativo: 180° = 60° pela simetria de 120°;
   // 60° não cai nas 128 amostras do contorno)
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
   modos: [
-    { id: 'assault', nome: 'Assault' },
-    { id: 'rapid-hit', nome: 'Rapid-Hit', giroDaRoda: graus(180, fonte('fandom', 'Fusion Wheel - Meteo: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Meteo',
+    { id: 'assault', nome: 'Assault',
+      descricao: 'As cabeças de dragão do Energy Ring cobrem as garras da Meteo. Na peça real, a diferença entre os dois modos é pequena.' },
+    { id: 'rapid-hit', nome: 'Rapid-Hit',
+      descricao: 'As cabeças de dragão do Energy Ring cobrem as mandíbulas da Meteo. Na peça real, a diferença entre os dois modos é pequena.',
+      giroDaRoda: graus(180, fonte('fandom', 'Fusion Wheel - Meteo: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Meteo',
         'as cabeças passam à saliência vizinha, 60° (6 alternadas); 180° = 60° pela simetria de 120° da Meteo, e cai numa das 128 amostras do contorno')) },
   ],
 });
