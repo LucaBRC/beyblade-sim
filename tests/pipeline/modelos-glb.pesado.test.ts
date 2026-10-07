@@ -13,27 +13,7 @@ import { limites } from '../../pipeline/malha.ts'; // claude---(beys-lote-b)
 import { manifestoDoBey, idsDosBeys } from '../../pipeline/manifesto-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { pilhaDoBey } from '../../src/content/pilha-bey.ts'; // claude---(pilha-assento)
-import { BEYS_DUMP_SOLTAS } from './massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
-import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
-import { IDS_COMBOS_EXTRAS } from '../ids-combos-extras.ts'; // claude---(combos-extras)
-import { IDS_METAL_C } from '../ids-metal-c.ts'; // claude---(metal-c)
-import { IDS_METAL_D } from '../ids-metal-d.ts'; // claude---(metal-d)
-import { IDS_UML_DRAGO } from '../ids-uml-drago.ts'; // claude---(uml-drago)
-import { IDS_METAL_B } from '../ids-metal-b.ts'; // claude---(metal-b)
-import { IDS_METAL_A } from '../ids-metal-a.ts'; // claude---(metal-a)
 import { ausentes, describeAssets, itAssets } from './exige-assets.ts';
-
-// claude---(leva-v2-a) os 8 beys v2 do STL do dono da leva 8a
-const V2A = [
-  'galaxy-pegasus-w105r2f-v2',
-  'gravity-destroyer-ad145wd-v2',
-  'hades-kerbecs-bd145ds-v2',
-  'meteo-l-drago-lw105lf-v2',
-  'ray-unicorno-d125cs-v2',
-  'storm-aquario-100hf-s-v2',
-  'storm-capricorn-m145q-v2',
-  'vulcan-horuseus-145d-v2',
-];
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const GLB = join(RAIZ, 'public/modelos/storm-pegasus-105rf.glb');
@@ -42,29 +22,11 @@ describeAssets('manifesto: a pilha é a da física', ausentes(ACERVO), () => {
   // claude---(pilha-assento) a altura esperada é a da pilha do content (pilhaDoBey), a mesma que compilarBey usa
   // claude---(juntar-6) claude---(leva-dump-combos) // claude---(integra-modelos) claude---(integra-stl) 24 // claude---(beys-lote-a) claude---(beys-lote-b)
   // claude---(sistema-4d)
-  it('as 5 peças (4 no fundo 4D), na ordem e na altura de compilar-bey.ts, para os 74 beys', async () => {
+  it('as 5 peças (4 no fundo 4D), na ordem e na altura de compilar-bey.ts, para todos os beys', async () => {
     const dados = await carregarDadosNode();
     const ids = idsDosBeys();
-    expect([...ids].sort()).toEqual([...BEYS_DUMP_SOLTAS, // claude---(leva-dump-soltas)
-      'bakushin-susanow-90wf', 'beat-lynx-th170wd', 'big-bang-pegasis-f-d', 'blitz-striker-100rsf', 'burn-fireblaze-135ms', 'counter-leone-d125b',
-      'dark-bull-h145sd',
-      'dark-wolf-df145fs', 'death-quetzalcoatl-125rdf', 'diablo-nemesis-x-d', 'duo-uranus-230wd', 'earth-eagle-145wd',
-      'evil-befall-uw145ewd', 'fang-leone-130w2d', 'flame-byxis-230wd', 'flame-libra-t125es', 'flame-sagittario-c145s',
-      'flash-sagittario-230wd', 'fusion-hades-ad145swd', 'galaxy-pegasus-w105r2f', 'grand-cetus-wd145rs', 'gravity-destroyer-ad145wd',
-      'hades-kerbecs-bd145ds', 'kreis-cygnus-145wd', 'l-drago-destroy-f-s', 'lightning-l-drago-100hf', 'mercury-anubis-85xf',
-      'meteo-l-drago-lw105lf', 'omega-dragonis-85xf', 'phantom-orion-b-d', 'proto-nemesis-ad145d', 'ray-unicorno-d125cs',
-      'rock-aries-ed145b', 'rock-leone-145wb', 'rock-scorpio-t125jb', 'rock-zurafa-r145wb', 'samurai-ifrit-w145cf', 'scythe-kronos-t125eds',
-      'sol-blaze-v145as', 'spiral-lyre-ed145mf', 'storm-aquario-100hf-s', 'storm-capricorn-m145q', 'storm-pegasus-105rf',
-      'storm-pegasus-105rf-v2', 'thermal-lacerta-wa130hf', 'twisted-tempo-145wd', 'variares-d-d', 'vulcan-horuseus-145d',
-      'wing-pegasis-90wf',
-    // claude---(leva-rex-serpent) +2 beys; claude---(juntar-6) +Cyclone Herculeo 105F; claude---(leva-evolution-ds) +Hell Beelzeb 125XF;
-    // claude---(combos-extras) +22 combos; claude---(metal-c) +22 combos
-    ].concat(
-      ['nightmare-rex-sw145sd', 'poison-serpent-sw145sd', 'cyclone-herculeo-105f', 'hell-beelzeb-125xf'].concat(
-        IDS_V2B, V2A, IDS_COMBOS_EXTRAS, IDS_METAL_A, IDS_METAL_B, IDS_METAL_C, IDS_METAL_D, IDS_UML_DRAGO
-        // claude---(metal-a) claude---(metal-b) claude---(metal-c) claude---(metal-d) claude---(uml-drago)
-      )
-    ).sort());
+    // claude---(testes-invariantes) o manifesto tem um bey por arquivo de data/beys, nem um a mais nem a menos (era uma lista de ids por leva)
+    expect([...ids].sort()).toEqual([...dados.beys.keys()].sort());
     for (const id of ids) {
       const bey = dados.beys.get(id)!;
       const g = (tipo: 'tips' | 'tracks' | 'metalWheels' | 'clearWheels' | 'faces', pid: string) => {

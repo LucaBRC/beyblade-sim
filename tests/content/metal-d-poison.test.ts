@@ -1,11 +1,11 @@
-// claude---(metal-d) Os 5 beys Poison da trilha: a Oficina os monta como o jogo (a roda Poison só trava o par medido do Poison Serpent).
+// claude---(metal-d) A roda Poison só trava o par medido do Poison Serpent (face e anel dele); os outros Poison de fábrica montam pela Oficina como o jogo.
+// claude---(testes-invariantes) Que todo Poison de fábrica monte com a spec e os atributos do bey (o falso positivo que travava a roda inteira) está no laço
+// genérico de oficina-combo.test.ts ("spec e atributos idênticos, bit a bit, em todo modo de todo bey"); aqui fica só o fato próprio da roda: o par medido.
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Dados } from '../../src/content/carregar.ts';
-import { atributosEfetivos } from '../../src/content/atributos-rodada.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { montarCombo } from '../../src/content/oficina-combo.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
-import { POISON_D } from '../ids-metal-d.ts';
 
 let dados: Dados;
 beforeAll(async () => {
@@ -13,20 +13,7 @@ beforeAll(async () => {
   expect(dados.erros).toEqual([]);
 });
 
-describe('metal-d: os Poison de fábrica na Oficina', () => {
-  it('os 5 montam, e a spec e os atributos saem iguais aos do bey de fábrica', () => {
-    expect(POISON_D).toHaveLength(5);
-    for (const id of POISON_D) {
-      const bey = dados.beys.get(id)!;
-      expect(bey.pecas.metalWheel, id).toBe('poison');
-      const r = montarCombo(dados, bey.pecas);
-      expect(r.ok, `${id}: ${r.ok ? '' : r.erros.join('; ')}`).toBe(true);
-      if (!r.ok) continue;
-      expect(r.spec, id).toStrictEqual(compilarBey(id, dados));
-      expect(r.atributos, id).toStrictEqual(atributosEfetivos(dados, id));
-    }
-  });
-
+describe('metal-d: a roda Poison e o par medido do Serpent', () => {
   it('o par medido do Serpent continua com a montagem dele, e o anel do Serpent com outra face vai pelo assento, sem a medida', () => {
     const serpent = dados.beys.get('poison-serpent-sw145sd')!;
     const par = montarCombo(dados, serpent.pecas);

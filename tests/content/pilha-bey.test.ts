@@ -11,9 +11,6 @@ import { RAIO_DA_BORDA_MM, fundoDaBorda } from '../../src/core/pilha-do-bey.ts';
 import type { PecaDaPilha } from '../../src/content/pilha-bey.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
-import { MASSA_DUMP_SOLTAS } from '../pipeline/massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
-import { MASSA_THINGIVERSE } from '../pipeline/massas-thingiverse.ts'; // claude---(leva-thingiverse)
-import { MASSA_METAL_PECAS } from '../pipeline/massas-metal-pecas.ts'; // claude---(metal-pecas)
 
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 let dados: Dados;
@@ -41,15 +38,16 @@ const HR_DA_MONTAGEM: Record<string, number> = {
 };
 
 describe('pilha por assento: beys reais', () => {
-  // claude---(juntar-6) claude---(leva-thingiverse) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
-  // claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-  it('as 300 geometrias têm perfil gerado', () => {
-    // claude---(juntar-6) +12 da leva-v2-a (5 do Storm Aquario v2 e 7 faces v2); 221 (dump-combos + rex-serpent) + 17 da leva-dump-soltas + 16 da
-    // leva-thingiverse + 27 da leva-evolution-ds
-    expect(dados.geometrias.size).toBe(
-      221 + Object.keys(MASSA_DUMP_SOLTAS).length + Object.keys(MASSA_THINGIVERSE).length + 27 + 12 + Object.keys(MASSA_METAL_PECAS).length + 1
-    ); // claude---(metal-pecas) claude---(uml-drago) +1: a clear wheel Assault (cw-l-drago-assault)
+  // claude---(testes-invariantes) sem contagem de geometrias: todas têm perfil gerado, toda peça tem a sua e nenhuma sobra (a que não é de peça é a de um modo
+  // de roda, `geometriaDaRoda`)
+  it('toda geometria tem perfil gerado e é a de uma peça ou de um modo de roda (nenhuma órfã); toda peça tem a sua', () => {
     for (const g of dados.geometrias.values()) expect(g.perfil, g.id).toBeDefined();
+    const usadas = new Set([
+      ...[dados.tips, dados.tracks, dados.metalWheels, dados.clearWheels, dados.faces].flatMap((m) => [...m.values()].map((p) => p.geometria)),
+      ...[...dados.beys.values()].flatMap((b) => (b.modos ?? []).flatMap((m) => (m.geometriaDaRoda ? [m.geometriaDaRoda] : []))),
+    ]);
+    for (const id of usadas) expect(dados.geometrias.has(id), id).toBe(true);
+    expect([...dados.geometrias.keys()].filter((id) => !usadas.has(id))).toEqual([]);
   });
 
   // claude---(pilha-assento) hR da fonte = fundo da borda da roda (r ≥ 16 mm), não o do cubo (yMin)

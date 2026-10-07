@@ -13,17 +13,3 @@ export const MASSA_THINGIVERSE: Record<string, number> = {
  * (6,0 g em 4,474 cm³, voxel), Mad 0,85 (6,0 g em 7,087 cm³).
  */
 export const PISO_THINGIVERSE: Record<string, number> = { 'mw-clay': 0.7, 'mw-mad': 0.7 };
-
-/** Peças soltas (sem bey de fábrica) por encaixe da Oficina: a grade as mostra, sem bey de origem. */
-export const PECAS_SEM_BEY_THINGIVERSE: Record<string, readonly string[]> = {
-  track: ['160', 'sr200'],
-  tip: ['bsf', 'bwd', 'gf', 'sb', 'wsf', 'lrf', 'cf-thingiverse', 'pf-thingiverse'],
-  metalWheel: ['clay', 'khaosx', 'mad'], // claude---(combos-extras) a Cyber saiu: o Cyber Pegasus 105F a usa
-  clearWheel: ['gemios', 'pisces'],
-};
-
-/** Contornos gerados (rodas, clear wheels e tracks) das peças da leva: ponta não tem contorno. */
-export const CONTORNOS_THINGIVERSE: readonly string[] = Object.keys(MASSA_THINGIVERSE).filter((id) => /^(mw|cw|tr)-/.test(id));
-
-/** Chaves do catálogo (faixas calibráveis) das pontas soltas: sem bey, nenhuma faixa é usada. */
-export const CHAVES_SEM_BEY_THINGIVERSE: readonly string[] = PECAS_SEM_BEY_THINGIVERSE.tip!.map((id) => `tips.${id}.`);

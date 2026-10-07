@@ -67,7 +67,7 @@ describe('gatilho dos testes pesados: o fecho de imports dos pesados (fecho.ts; 
   const fecho: Fecho = new Map([
     ['src/game/investida.ts', 'tests/sim/arcade-amortecimento.pesado.test.ts'],
     ['src/game/placar.ts', 'tests/sim/arcade-amortecimento.pesado.test.ts'],
-    ['tests/ids-metal-a.ts', 'tests/pipeline/modelos-glb.pesado.test.ts'],
+    ['src/tools/exemplo/so-o-glb-importa.ts', 'tests/pipeline/modelos-glb.pesado.test.ts'], // claude---(testes-invariantes) nome fictício
   ]);
 
   it('arquivo que os pesados importam e nenhuma regra de pasta cobre: roda, e o motivo diz quem o importa', () => {

@@ -5,7 +5,6 @@ import { describe, expect, it } from 'vitest';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { conferir, motivoCurto, pecasDisponiveis } from '../../src/content/oficina-pecas.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
-import { BEYS_DUMP_SOLTAS } from '../pipeline/massas-dump-soltas.ts';
 
 const dados = await carregarDadosNode();
 
@@ -20,10 +19,6 @@ const COMBOS: Record<string, { g: number; tipo: string; face: string }> = {
 };
 
 describe('leva dump-soltas: os 6 beys', () => {
-  it('a lista da leva e a dos combos são as mesmas', () => {
-    expect([...BEYS_DUMP_SOLTAS].sort()).toEqual(Object.keys(COMBOS).sort());
-  });
-
   for (const [id, c] of Object.entries(COMBOS)) {
     it(`${id}: carrega, giro à direita, tipo ${c.tipo}, massa ${c.g} g, a face leva o emblema do bey`, () => {
       const b = dados.beys.get(id)!;

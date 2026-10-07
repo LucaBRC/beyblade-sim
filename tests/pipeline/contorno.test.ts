@@ -4,9 +4,6 @@
 import { describe, it, expect } from 'vitest';
 import { contornoDe } from '../../pipeline/contorno.ts';
 import { RODAS } from './rodas-contorno.ts'; // claude---(testes-camadas)
-import { CONTORNOS_DUMP_SOLTAS } from './massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
-import { CONTORNOS_THINGIVERSE } from './massas-thingiverse.ts'; // claude---(leva-thingiverse)
-import { CONTORNOS_METAL_PECAS } from './massas-metal-pecas.ts'; // claude---(metal-pecas)
 
 const mm = 0.001;
 
@@ -81,21 +78,10 @@ describe('contorno (sintético)', () => {
 // claude---(testes-camadas) o inventário das peças com contorno só conta a tabela de fontes (nenhuma malha é lida): camada comum.
 // As medidas das malhas do acervo estão no contorno.pesado.test.ts (L2); o nome do grupo é o de sempre, para a contagem dos testes.
 describe('contorno (peças reais)', () => {
-  // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
-  // claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-  it('há 183 peças com contorno: 72 rodas de metal, 68 clear wheels, 38 tracks, 5 fundos 4D', () => {
-    // claude---(juntar-6) +3 do Storm Aquario v2 (leva-v2-a); 137 (dump-combos + rex-serpent) + 10 da leva-dump-soltas + 8 da leva-thingiverse + 21 da
-    // leva-evolution-ds // claude---(modos-assets) +6 rodas na pose do 2º modo
-    // claude---(metal-pecas) +3 tracks; claude---(uml-drago) +1 clear wheel (a Assault)
-    expect(RODAS).toHaveLength(137 + CONTORNOS_DUMP_SOLTAS.length + CONTORNOS_THINGIVERSE.length + 21 + 3 + CONTORNOS_METAL_PECAS.length + 1);
-    // claude---(leva-evolution-ds) +14 rodas // claude---(juntar-6)
-    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(
-      50 + 14 + 1 + [...CONTORNOS_DUMP_SOLTAS, ...CONTORNOS_THINGIVERSE].filter((id) => id.startsWith('mw-')).length
-    );
-    // claude---(leva-evolution-ds) +5 anéis // claude---(juntar-6)
-    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(
-      53 + 5 + 1 + 1 + [...CONTORNOS_DUMP_SOLTAS, ...CONTORNOS_THINGIVERSE].filter((id) => id.startsWith('cw-')).length
-    );
+  // claude---(testes-invariantes) sem contagens por leva (183 peças, 72 rodas, 68 clear wheels, 38 tracks...): que o disco tem um contorno para cada peça que
+  // o pipeline mede, e só para elas, está em tests/content/dados-reais.test.ts (contornos em disco = a mesma regra sobre as FONTES). Os fundos 4D são os do
+  // sistema 4D, não de uma leva
+  it('os fundos 4D de fábrica são os 5 que têm contorno (o F:D, o X:D, o F:S, o BD e o DD)', () => {
     expect(RODAS.filter((f) => f.fundo4d).map((f) => f.id)).toEqual(['bo-f-d', 'bo-x-d', 'bo-f-s', 'bo-bd', 'bo-dd']); // claude---(integra-assets)
   });
 });
