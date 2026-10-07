@@ -1,5 +1,13 @@
 /* claude---(selecao-c) layout C: rodapé (revanche, última partida, OFICINA e JOGAR), janela dos estádios e a comparação Tab sobre a grade. */
-.sel-c .comp { left:24px; top:394px; width:1552px; height:408px; }
+.sel-c .comp { left:24px; top:394px; width:1552px; height:412px; padding:10px 20px 8px; }
+/* claude---(comparacao-rodape) o conteúdo (14 linhas + a nota) é mais alto que a caixa e vazava por baixo do rodapé (z-index 40): a caixa termina 10 px acima
+   dele, as linhas ficam mais compactas e o que ainda sobrar rola dentro dela (sem tocar no teclado: Tab segue abrindo e fechando) */
+.sel-c .comp { overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:var(--sel-borda) transparent; }
+.sel-c .comp h2 { margin:0 0 6px; }
+.sel-c .comp .fotos { gap:10px; } .sel-c .comp .fotos div { height:64px; } .sel-c .comp .fotos img { width:92px; }
+.sel-c .comp table { margin-top:4px; }
+.sel-c .comp td { padding:2px 6px; }
+.sel-c .comp .rodp { margin-top:6px; }
 .sel-c .sc-rod { position:absolute; left:0; top:816px; width:1600px; height:84px; padding:0 28px; display:flex; align-items:center; gap:16px; z-index:40;
   background:linear-gradient(0deg,rgba(0,0,0,.7),rgba(0,0,0,.2)); border-top:1px solid var(--sel-rodape-borda); }
 .sel-c .sc-rod .botoes { display:flex; flex-direction:column; gap:6px; width:340px; }
