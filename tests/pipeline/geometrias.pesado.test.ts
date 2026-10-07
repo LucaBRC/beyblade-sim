@@ -52,6 +52,7 @@ const TETO_DENSIDADE: Record<string, number> = {
   // só, cópia da MW_Fang do dump) tem ~15% menos volume que o zamak (~6,6 g/cm³) pede, como o Diablo (7,75); o sim usa a massa da Fandom e só
   // a forma, que é a da peça
   'mw-fang': 7.95,
+  'mw-fang-counter': 7.95, // claude---(modos-malhas) os mesmos triângulos, com o frame virado
 };
 
 /**

@@ -41,4 +41,5 @@ export const MASSA_G: Record<string, number> = {
   'mw-evil': 31.2, 'cw-befall': 2.9, 'fo-befall': 1.0, 'tr-uw145': 3.5, 'bo-ewd': 1.2,
   'mw-grand': 29.3, 'cw-cetus': 2.5, 'fo-cetus': 1.0, 'tr-wd145': 3.6, 'bo-rs': 0.8,
   'mw-fang': 39.2, 'cw-leone-ii': 3.0, 'fo-leone-ii': 1.0, 'tr-130': 1.3, 'bo-w2d': 0.8,
+  'mw-fang-counter': 39.2, // claude---(modos-malhas) a mesma roda na pose Counter
 };

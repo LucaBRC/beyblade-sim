@@ -18,4 +18,13 @@ export default bey({
   // o hR da montagem do STL: fundo da roda (borda r ≥ 16 mm) a 14,007 mm do fundo da ponta (acervo/modelagem/fang-leone-130w2d/montagem.json); a faixa é ±0,12
   alturaDaRoda: faixaMm(13.887, 14.127, fonte('stl', 'montagem do STL do dono (acervo/modelagem/fang-leone-130w2d/montagem.json)',
     'fundo do MW_Fang em z 15,247 e da ponta em 1,240: 14,007 mm')),
+  // claude---(modos-malhas) Defense (pose da malha) e Counter (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Fang: "in Defense Mode the hollow
+  // side of the Metal Frame faces downwards ... In Counter Mode, the hollow side faces up, revealing claws"). A malha é a Defense: por baixo, um vão
+  // anular em r 15–21 mm sob a laje de z 6,0–7,4, com a borda cheia em r 22–23 até z 0,25.
+  // aproximação: a roda é uma peça só (STL do dono e dump); a divisa frame × core é a parede interna da malha, r 14,21 mm (z 2,5–7,0). O frame
+  // gira 180° dentro da própria caixa (0–9,785 mm), então o fundo da roda e o hR não mudam
+  modos: [
+    { id: 'defesa', nome: 'Defesa' },
+    { id: 'counter', nome: 'Counter', geometriaDaRoda: 'mw-fang-counter' },
+  ],
 });

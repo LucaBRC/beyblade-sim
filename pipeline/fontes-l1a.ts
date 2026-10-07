@@ -23,6 +23,9 @@ export const FONTES_L1A: readonly Fonte[] = [
   peca('fo-leone-ii', 'fang-leone-130w2d', 'plastico'),
   peca('cw-leone-ii', 'fang-leone-130w2d', 'plastico'),
   peca('mw-fang', 'fang-leone-130w2d', 'metal'),
+  // claude---(modos-malhas) modo Counter: o frame virado 180° em x (lado oco para cima). Divisa frame × core estimada na parede interna da malha,
+  // r 14,21 mm (acervo/modelagem/fang-leone-130w2d/modos/fang_counter.py)
+  { id: 'mw-fang-counter', origem: 'modelagem/fisica/fang-leone-130w2d/mw-fang--counter--metal.stl' },
   peca('tr-130', 'fang-leone-130w2d', 'plastico'),
   peca('bo-w2d', 'fang-leone-130w2d', 'plastico'),
 ];

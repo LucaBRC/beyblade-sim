@@ -19,6 +19,8 @@ const CASOS = [
   ['death-quetzalcoatl-125rdf', 'ataque', 'defesa'],
   ['omega-dragonis-85xf', 'assault', 'barrage'],
   ['fusion-hades-ad145swd', 'balance', 'defesa'], // claude---(modos-malhas)
+  ['fang-leone-130w2d', 'defesa', 'counter'], // claude---(modos-malhas)
+  ['fang-leone-w105r2f', 'defesa', 'counter'], // claude---(modos-malhas)
 ] as const;
 
 /** claude---(modos-malhas) Altura média (m, acima do fundo da ponta) das amostras de borracha do contorno, e quantas são. */
