@@ -60,7 +60,7 @@ describe('T3: a compilação e o hash', () => {
     const r = v4(2, 0.5).regras;
     expect(r.equilibrio).toEqual({ recuo: 0, inclinacao: 2, elastico: 0, tetoElastico: 0 });
     expect(r.v4?.tombo).toEqual({ inclinacao: 2, kD: 0.5 });
-    expect(numerosTomboV4(r.v4!.tombo)).toEqual([-25, 2, 0.5]);
+    expect(numerosTomboV4(r.v4!.tombo!)).toEqual([-25, 2, 0.5]);
     expect(numerosV4(r.v4).slice(-3)).toEqual([-25, 2, 0.5]);
   });
   it('o padrão do tuning é o 1º da varredura (β_I 2, kD 0,5)', () => {
