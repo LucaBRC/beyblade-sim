@@ -91,7 +91,8 @@ describe('motor das direções', () => {
     expect(chamadas).toEqual(['voo', 'pouso']);
   });
   it('as direções existem (D = impacto, o padrão; A, B, C, M, CMF, FP, Q), e nenhuma pede tremor acima do teto da câmera (4 mm)', () => {
-    expect(DIRECOES.map((x) => x.sigla)).toEqual(['D', 'A', 'B', 'C', 'M', 'CMF', 'FP', 'Q', 'GM', 'EN']); // claude---(vfx-quarks) Q = Partículas (quarks); claude---(vfx-bonitos) GM, EN
+    // claude---(vfx-quarks) Q = Partículas (quarks); claude---(vfx-bonitos) GM, EN; claude---(vfx-arquitetura) comentário acima (teto de 160 colunas)
+    expect(DIRECOES.map((x) => x.sigla)).toEqual(['D', 'A', 'B', 'C', 'M', 'CMF', 'FP', 'Q', 'GM', 'EN']);
     const m = new MotorDirecoes(LIM, [[1, 0, 0], [0, 0, 1]], 10 * DT);
     for (const x of DIRECOES) {
       m.direcao = x;

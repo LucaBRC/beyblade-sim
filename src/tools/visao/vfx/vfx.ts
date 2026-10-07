@@ -21,9 +21,7 @@ import type { FonteRastro } from './rastro-fonte.ts';
 import { PosProcesso } from './posprocesso.ts';
 import { Sobreposicao } from './sobreposicao.ts';
 import { Tremor } from './tremor.ts';
-
-// claude---(vfx-gemini)
-import { Aura } from './aura.ts';
+import { Aura } from './aura.ts'; // claude---(vfx-gemini) claude---(vfx-arquitetura) o comentário veio para a linha (teto de 200)
 import { aquecerVfx } from './aquecer.ts'; // claude---(vfx-desempenho)
 import { INDICE_PADRAO } from './efeitos-lista.ts'; // claude---(ux-efeitos)
 import { DIRECOES } from './direcoes/index.ts'; // claude---(vfx-opus) as direções de arte entram depois dos 3 looks na tecla V
