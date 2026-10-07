@@ -1,8 +1,9 @@
 // claude---(infra-agentes)
 // Fila de medição entre worktrees: uma medida pesada (fidelidade, bench, calibração, oráculo) por vez
 // na máquina. Com 9 agentes medindo junto, teste estourava o tempo e a fidelidade passava de 10 min.
-// O cadeado é um diretório (mkdir é atômico), em D:\beyblade\wt\.fila-medicao, comum a todas as
-// worktrees. Dono morto (pid que não existe mais) libera o cadeado.
+// O cadeado é um diretório (mkdir é atômico), em D:\beyblade\sim\.fila-medicao (dirname do --git-common-dir, ou BEY_FILA),
+// comum a todas as worktrees. Dono morto (pid que não existe mais) libera o cadeado.
+// claude---(trilha-listar) só o comentário: dizia D:\beyblade\wt\.fila-medicao
 
 import { mkdirSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

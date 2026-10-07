@@ -1,15 +1,18 @@
 // claude---(infra-agentes)
 // npm run trilha -- nova <nome>   cria a worktree, a branch trilha/<nome> (a partir do master) e a
 //                                 junction do node_modules, e confere que a junction aponta certo.
-// npm run trilha -- fim <nome>    tira a junction (só o link, nunca o conteúdo), remove a worktree
-//                                 (recusa se houver mudança sem commit) e apaga a branch só se já
-//                                 estiver mergeada (git branch -d).
+// npm run trilha -- fim <nome>    move o _rascunho/ para rascunhos/<nome>/_rascunho (sem sobrescrever; confere arquivos e bytes
+//                                 antes de apagar a origem), tira a junction (só o link, nunca o conteúdo), remove a worktree
+//                                 (recusa se houver outro arquivo sujo) e apaga a branch só se já estiver mergeada (git branch -d).
+// npm run trilha -- listar        uma linha por worktree (branch, mergeada?, sujos, _rascunho/, idade) e o resumo; só lê.
 // Antes era à mão, e um erro de escape já criou a junction no lugar errado.
 
 import { execFileSync } from 'node:child_process';
 import { existsSync, lstatSync, readdirSync, symlinkSync, unlinkSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { trilhaDe } from './caminhos.ts';
+import { coletar, contarSujos, formatar } from './listar.ts'; // claude---(trilha-listar)
+import { prepararFim } from './rascunho.ts'; // claude---(trilha-listar)
 
 const [acao, nome] = process.argv.slice(2);
 const git = (args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim();
@@ -28,6 +31,10 @@ function nova(n: string): void {
 function fim(n: string): void {
   const t = trilhaDe(principal, n);
   if (!existsSync(t.pasta)) throw new Error(`não existe: ${t.pasta}`);
+  // claude---(trilha-listar) o _rascunho/ é movido antes de tudo; outro arquivo sujo barra o fim sem mexer na junction nem no rascunho
+  const status = execFileSync('git', ['-C', t.pasta, 'status', '--porcelain'], { encoding: 'utf8' }); // sem trim: a 1ª coluna pode ser espaço
+  const movido = prepararFim(t.pasta, join(dirname(principal), 'rascunhos'), n, contarSujos(status));
+  if (movido !== null) console.log(`rascunho movido para ${movido}`);
   const antes = readdirSync(t.alvo).length;
   if (existsSync(t.nodeModules)) {
     if (!lstatSync(t.nodeModules).isSymbolicLink()) throw new Error(`${t.nodeModules} não é junction: não mexo`);
@@ -46,7 +53,8 @@ function fim(n: string): void {
 try {
   if (acao === 'nova' && nome) nova(nome);
   else if (acao === 'fim' && nome) fim(nome);
-  else { console.error('uso: npm run trilha -- nova <nome> | fim <nome>'); process.exit(2); }
+  else if (acao === 'listar' && !nome) console.log(formatar(coletar(principal)));
+  else { console.error('uso: npm run trilha -- nova <nome> | fim <nome> | listar'); process.exit(2); }
 } catch (e) {
   console.error((e as Error).message);
   process.exit(1);
