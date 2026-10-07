@@ -13,6 +13,7 @@ import { compilarLancador, compilarForca } from './compilar-lancador.ts'; // cla
 import { compilarArcade, compilarParamsAtributos, ds3Ligado, oficinaLigada, partidaLigada } from './compilar-arcade.ts';
 import { comparacao3dLigada, paletaDoLayoutC, variacoesAgrupadas } from './selecao-ligada.ts'; // claude---(selecao-c-padrao)
 import { cenarioEscolhido, lancador3dLigado } from './visual-ligado.ts';
+import { cameraOrbitalLigada, efeitoEscolhido } from './efeito-ligado.ts'; // claude---(ux-efeitos)
 import { compilarControles } from './compilar-controles.ts'; // claude---(controles-manuais)
 import { compilarMateriais } from './compilar-materiais.ts';
 import { compilarEstadioLab } from './compilar-lab.ts'; // claude---(arena-lab)
@@ -40,6 +41,7 @@ function efetivosSemCache(dados: Dados): Map<string, number> {
     // // claude---(arcade-choque) claude---(arcade-regras) claude---(oficina-tela) o toggle da Oficina
     compilarArcade(dados); compilarParamsAtributos(dados); oficinaLigada(dados); partidaLigada(dados); ds3Ligado(dados); lancador3dLigado(dados);
     cenarioEscolhido(dados); /* claude---(batalha-serie-relogio) claude---(leva-efeitos-sons) claude---(leva-lancador-cenario) */
+    efeitoEscolhido(dados); cameraOrbitalLigada(dados); // claude---(ux-efeitos)
     paletaDoLayoutC(dados); comparacao3dLigada(dados); variacoesAgrupadas(dados); // claude---(selecao-c-padrao) (comparacao-3d) (variacoes-grade)
     } compilarControles(dados);
   } finally { observarResolucoes(null); }

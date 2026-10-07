@@ -14,4 +14,6 @@ export interface OpcoesImpacto {
   readonly enquadrar: () => void;
   /** true = tecla não é para cá (painel digitando, seleção aberta) */
   readonly ocupado: (e: KeyboardEvent) => boolean;
+  /** claude---(ux-efeitos) a câmera orbital (a viva) no painel: `ligada` lê o valor de agora; `gravar` guarda o que a tecla O escolheu e devolve o que ficou */
+  readonly cameraOrbital: { readonly ligada: () => boolean; readonly gravar: (ligada: boolean) => boolean };
 }

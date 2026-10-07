@@ -51,6 +51,8 @@ export function saidaMetal(p: Pincel, l: Lance): void {
 
 export const METAL: Direcao = {
   sigla: 'M', nome: 'Metal sob pressão',
+  titulo: 'Metal sob pressão', // claude---(ux-efeitos)
+  descricao: 'Estalo branco curto no choque forte, riscos de faísca no lançamento e poeira cinza no pouso e na saída; nada fica aceso.',
   palco: { fundo: 0x11151b, hemi: 1.1, sol: 1.55, bloom: null },
   fita: { aditiva: false, largura: 0.008, cauda: 0.001, vida: 0.12, vCheia: 0.5,
     alfa: 0.45, queda: 1.5, sobe: 0.001, cor: null, brilho: 1 }, fitaNoPiso: false,

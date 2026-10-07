@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **1216** parâmetros (beys 718, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 159).
+Total: **1218** parâmetros (beys 718, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 161).
 
 ## Beys e peças
 
@@ -1190,6 +1190,8 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.v4.choque.muRef` | 0.0219 | kg | 21.9 g [21.9–21.9] | [0.0219, 0.0219] | design: v4: μ_red de referência, a mediana medida (21,9 g; medida A no v3, cfdef915); congelado | `data/arcade.ts` | sim |
 | `arcade.v4.choque.vRef` | 0.252 | m/s | — | [0.252, 0.252] | design: v4: aproximação de referência e mínima do impacto, a mediana medida (0,252 m/s; medida A, cfdef915); congelado | `data/arcade.ts` | sim |
 | `arcade.vida.hp` | 1 | – | — | [1, 3] | design: arcade: mais HP para os beys (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
+| `arcade.visual.cameraOrbital` | 1 | 0/1 | — | [0, 1] | design: tela: a câmera orbital (a câmera viva da tecla O) dá a volta no estádio e segue os beys; 1 = ligada, como hoje; 0 = câmera parada | `data/arcade.ts` | sim, com tuning |
+| `arcade.visual.efeito` | 0 | 0 a 20 | — | [0, 20] | design: tela: o efeito visual da batalha; 0 = o padrão (impacto arena), 1 em diante = a lista da tecla V (vfx/efeitos-lista.ts) | `data/arcade.ts` | sim, com tuning |
 | `controles.barra.enchePorSegundo` | 0.3 | 1/s | — | [0.1, 0.4] | design: beyblade-arena: constants.ts METER_GAIN_PER_SECOND | `data/controles.ts` | sim, com tuning |
 | `controles.barra.inicial` | 0.7 | – | — | [0, 1] | design: escolha de design (04-10-2026): o arena começa com a barra vazia | `data/controles.ts` | sim, com tuning |
 | `controles.barra.porBatida` | 0.11 | – | — | [0.05, 0.2] | design: beyblade-arena: constants.ts METER_GAIN_PER_HIT | `data/controles.ts` | sim, com tuning |
@@ -1274,7 +1276,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (392).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (394).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -1589,6 +1591,8 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.v4.choque.muRef` | 0.0219 | kg | 21.9 g [21.9–21.9] | [0.0219, 0.0219] | design: v4: μ_red de referência, a mediana medida (21,9 g; medida A no v3, cfdef915); congelado | `data/arcade.ts` | sim |
 | `arcade.v4.choque.vRef` | 0.252 | m/s | — | [0.252, 0.252] | design: v4: aproximação de referência e mínima do impacto, a mediana medida (0,252 m/s; medida A, cfdef915); congelado | `data/arcade.ts` | sim |
 | `arcade.vida.hp` | 1 | – | — | [1, 3] | design: arcade: mais HP para os beys (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
+| `arcade.visual.cameraOrbital` | 1 | 0/1 | — | [0, 1] | design: tela: a câmera orbital (a câmera viva da tecla O) dá a volta no estádio e segue os beys; 1 = ligada, como hoje; 0 = câmera parada | `data/arcade.ts` | sim, com tuning |
+| `arcade.visual.efeito` | 0 | 0 a 20 | — | [0, 20] | design: tela: o efeito visual da batalha; 0 = o padrão (impacto arena), 1 em diante = a lista da tecla V (vfx/efeitos-lista.ts) | `data/arcade.ts` | sim, com tuning |
 | `controles.barra.enchePorSegundo` | 0.3 | 1/s | — | [0.1, 0.4] | design: beyblade-arena: constants.ts METER_GAIN_PER_SECOND | `data/controles.ts` | sim, com tuning |
 | `controles.barra.inicial` | 0.7 | – | — | [0, 1] | design: escolha de design (04-10-2026): o arena começa com a barra vazia | `data/controles.ts` | sim, com tuning |
 | `controles.barra.porBatida` | 0.11 | – | — | [0.05, 0.2] | design: beyblade-arena: constants.ts METER_GAIN_PER_HIT | `data/controles.ts` | sim, com tuning |

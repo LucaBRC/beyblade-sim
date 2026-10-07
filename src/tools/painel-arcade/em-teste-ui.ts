@@ -6,12 +6,19 @@
 import { comDica } from './dica.ts';
 import { el } from './dom.ts';
 import { EM_TESTE, GRUPOS_TESTE, anuladaPeloV3, avisoAnulada, ligadoEm } from './em-teste.ts'; // claude---(atributos-v4) avisoAnulada
-import type { ItemTeste } from './em-teste.ts';
+import type { ItemTeste, OpcaoTeste } from './em-teste.ts'; // claude---(ux-efeitos) OpcaoTeste
 import type { EstadoJanela } from './estado-janela.ts';
 import { LinhaSlider } from './linha-slider.ts';
 import { pedirEstado } from './protocolo.ts';
 import type { Mensagem } from './protocolo.ts';
 import { curtaDe, textoDe } from './textos.ts';
+
+/** claude---(ux-efeitos) uma linha da lista de opções: o nome em negrito e a frase dele */
+const linhaDaOpcao = (o: OpcaoTeste): HTMLElement => {
+  const l = el('div', 'muda');
+  l.append(el('b', '', o.nome), el('span', '', `: ${o.frase}`));
+  return l;
+};
 
 interface Linha {
   i: ItemTeste; raiz: HTMLElement; chave: HTMLInputElement | null; botoes: Map<number, HTMLButtonElement>; estado: HTMLElement; aviso: HTMLElement;
@@ -71,7 +78,8 @@ export class EmTeste {
         botoes.set(o.valor, b);
         grupo.append(b);
       }
-      texto.append(grupo, el('p', 'muda', i.opcoes.map((o) => `${o.valor} = ${o.nome.toLowerCase()}: ${o.frase}.`).join(' ')));
+      const paragrafo = el('p', 'muda', i.opcoes.map((o) => `${o.valor} = ${o.nome.toLowerCase()}: ${o.frase}.`).join(' '));
+      texto.append(grupo, ...(i.lista ? i.opcoes.map(linhaDaOpcao) : [paragrafo])); // claude---(ux-efeitos) a lista dos efeitos
     }
     bloco.append(linha);
     const numeros = this.numeros(i, e, enviar, tem, bloco);

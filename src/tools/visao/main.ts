@@ -67,7 +67,7 @@ function trocarEstadio(novo: EstadioVisao): void { // claude---(replay-visao) ta
   cena.add(...estadio.malhas);
 }
 if (!dados.vfx) throw new Error('data/vfx/impactos.ts não carregou: ' + dados.erros.join('; ')); // claude---(a1-colunas)
-const { quadroDepuracao, depuracao, vfx, impacto, metal, sfx, aquecida } = montarEfeitos({
+const { quadroDepuracao, depuracao, vfx, impacto, metal, sfx, aquecida, escolherPaleta } = montarEfeitos({
   palco, dados, cores: CORES, modelos, painel, raio: () => estadio.raio, enquadrar, bloqueado: () => ui.bloqueia // claude---(a1-colunas)
 });
 const ciclo = new Ciclo();
@@ -98,7 +98,7 @@ const irParaEstadio = (id: string): void => { modoEstadio = id; remontarEstadio(
 const ui = new InterfaceBatalha({ get dados() { return dadosAtuais; } /* claude---(atributos-v3) */, ids, indices, modos: modos4d,
   limiares: limiaresDe(dados.vfx), hudTexto: hud, estadioAtual: () => modoEstadio, rotuloEstadio: () => estadio.rotulo,
   // claude---(vfx-gemini-a) claude---(oficina-tela) // claude---(selecao-hud) claude---(preset-realista) o preset no HUD claude---(selecao-c) valorDe
-  segura: (): boolean => !impacto.fimLiberado,
+  segura: (): boolean => !impacto.fimLiberado, escolherPaleta, // claude---(ux-efeitos)
   metal: () => ({ ativo: metal.ativo, tick: vfx.nucleo.tickRender, vencedor: metal.vencedorLiberado, estado: vfx.ponte.motor.golpesMetal.estado }),
   irParaEstadio, lancar, replay: () => sessao !== null, digitando: (e) => painel.digitando(e), preset: () => canal.rotulo(), ajuste: ajustes,
   lookAtual: () => vfx.lookAtual().nome, oficinaLigada: () => (painel.valorDe('arcade.oficina.ligado') ?? 0) >= 0.5, valorDe: (k) => painel.valorDe(k),

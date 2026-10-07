@@ -190,16 +190,15 @@ voltam como eram (câmera fixa, tremor antigo).
 | `abalo.ts` | soco (raio −12%, FOV −3,6°, some em ~0,42 s) e tremor por roll + pitch (sen 47t, sen 31t, teto ~4,6°/1,8°) em todo choque, pelo impulso / forte arcade; puro |
 | `ondas.ts`, `tela-impacto.ts` | trem de frentes no piso (nasce a 22%, sen(π·t), 0,42 s) e a poça de luz (0,26 s); as malhas, aquecidas na carga |
 | `reacao.ts` | evento → abalo, ondas, luzes e clarão por nível (limiares arcade do som; a rajada vira uma onda só) |
-| `fim-rodada.ts` | blackout (−55% / −50%, 0,55 s) e câmera lenta só do render (0,35× por 1,15 s, rampa até 1,5× e alcança o sim: `vfx/relogio.ts`, `ritmo`) |
+| `fim-rodada.ts` | blackout (−55% / −50%, 0,55 s); <!-- claude---(ux-efeitos) --> a câmera lenta do KO saiu em 07-10-2026: o fim passa em velocidade normal |
 | `impacto.ts` | a fachada: luzes do `Palco` seguindo os beys (nenhuma luz nova), mouse e tecla **O** |
 
-- **O**: liga e desliga a câmera viva. Arrastar ou girar a roda pausa; ela volta 3 s depois de soltar, do ângulo onde ficou.
+- **O**: liga e desliga a câmera viva, a "câmera orbital" da J (`arcade.visual.cameraOrbital`, padrão ligada; a escolha fica no painel e a J a salva). Arrastar ou girar a roda pausa; ela volta 3 s depois de soltar, do ângulo onde ficou.
 - `?manga=1`: quadro de mangá (a sobreposição anime) no fortíssimo, no máximo 1 por rodada. `?limiares=a,b,c,d` troca os níveis.
-- <!-- claude---(fim-epico) --> `?fimEpico=1` (desligado; só o desenho, o sim e os replays não mudam): o fim de rodada encenado. Quando o render chega
-  ao fim, ele volta 0,15 s antes do choque mais forte do último 1,2 s (`impacto/golpe-final.ts`) e o repassa na câmera lenta do fim, com esse golpe
-  na reação do fortíssimo mesmo que tenha sido um toque (o que conta é a consequência); a faixa do resultado e o HUD só contam quem venceu depois que
-  o fim passa na tela (`impacto/fim-epico.ts`). Sem texto grande na tela (o anúncio "K.O.!"/"SLEEP OUT!" saiu a pedido do dono).
-  `?golpeFinal=1` liga só o replay. Por quê e números: `docs/agentes/diagnostico-batalhas.md`.
+- <!-- claude---(fim-epico) --> `?fimEpico=0` desliga a espera do fim (ligada por padrão; só o desenho, o sim e os replays não mudam): a faixa do resultado e
+  o HUD só contam quem venceu depois que o fim passa na tela e um respiro de 0,9 s (`impacto/fim-epico.ts`). Sem texto grande na tela (o anúncio
+  "K.O.!"/"SLEEP OUT!" saiu a pedido do dono). <!-- claude---(ux-efeitos) --> O replay do golpe decisivo em câmera lenta (`?golpeFinal=1`) e a câmera lenta
+  do KO saíram em 07-10-2026 a pedido do dono; o histórico e os números estão em `docs/agentes/diagnostico-batalhas.md`.
 - <!-- claude---(vfx-epico) --> `?epico=1` (desligado; só o desenho): o `?fimEpico=1` e as partículas na direção padrão (`vfx/direcoes/epico.ts`,
   mesma sigla D, então o look de impacto segue inteiro). Estrela dourada e flash nas cores dos dois beys em cada choque, faíscas laranja que caem e
   quicam, onda de choque e linhas de impacto no piso do forte para cima, jorro de faíscas no atrito e na parede, riscos de velocidade e rastro de

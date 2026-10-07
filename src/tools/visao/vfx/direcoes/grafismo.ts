@@ -44,6 +44,8 @@ function alvo(p: Pincel, o: Ponto, r: number, cor: Cor3, ticks: number, vida: nu
 export const GRAFISMO: Direcao = {
   sigla: 'C',
   nome: 'C · grafismo de transmissão',
+  titulo: 'Grafismo de transmissão', // claude---(ux-efeitos)
+  descricao: 'Desenhos chapados no piso, como a realidade aumentada do esporte: rastro em linha, alvo amarelo no choque e arco na parede.',
   palco: { fundo: 0x0b0e14, hemi: 1.25, sol: 1.5, bloom: null },
   fita: { aditiva: false, largura: 0.0032, cauda: 0.0008, vida: 0.9, vCheia: 0.3, alfa: 0.95, queda: 1, sobe: 0.0006, cor: null, brilho: 1 },
   fitaNoPiso: true,

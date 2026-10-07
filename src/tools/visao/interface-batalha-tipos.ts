@@ -31,5 +31,6 @@ export interface LigacaoInterface {
   lookAtual?(): string; // claude---(vfx-gemini-a)
   serieLigada?(): boolean; // claude---(batalha-serie-relogio) o toggle arcade.partida.serie (o F1 em vigor); ?serie=1 na URL também liga
   valorDe?(chave: string): number | undefined; // claude---(selecao-c-padrao) o F1 em vigor: arcade.selecao.paleta
+  escolherPaleta?(n: number): void; // claude---(ux-efeitos) a tecla C da seleção: muda e salva arcade.selecao.paleta (selecao/paleta.ts)
   oficinaLigada?(): boolean; // claude---(oficina-tela) o toggle arcade.oficina.ligado (o F1 em vigor); ?oficina=1 na URL também liga
 }

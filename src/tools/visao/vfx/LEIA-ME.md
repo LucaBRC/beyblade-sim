@@ -43,8 +43,8 @@ Ver: `npm run dev` → `/src/tools/visao/`. Teclas: **V** troca o look (1 realis
   Direção nova = um arquivo com a interface de `direcao.ts` + uma linha em `direcoes/index.ts`. `?limiares=a,b,c,d` troca só nas direções os limiares
   do impulso (prova da proposta, sem gravar `data/`). Demo e folhas: `../vfx-demo/` e `src/tools/diag/folhas/`.
 - <!-- claude---(impacto-arena) --> **Padrão: direção D "impacto (arena)"** (`direcoes/impacto.ts`, sem partícula): a tecla **V** vai de D para A, B, C e
-  depois para os 3 looks antigos. O efeito dela mora em `../impacto/` (ver `../LEIA-ME.md`). O `RelogioVisual` ganhou `ritmo` (câmera lenta só do
-  render no fim da rodada, ignorada acima de 1,5 s de atraso: o anel de poses guarda 2,048 s) e o `Palco` ganhou `escurecer`, `luzDeBey` e `luzDoImpacto`.
+  depois para os 3 looks antigos. O efeito dela mora em `../impacto/` (ver `../LEIA-ME.md`). O `RelogioVisual` teve um `ritmo` (câmera lenta só do
+  render no fim da rodada), **removido em 07-10-2026**: o KO não tem mais câmera lenta, nem no Metal. O `Palco` ganhou `escurecer`, `luzDeBey` e `luzDoImpacto`.
 <!-- claude---(leva-efeitos-sons) -->
 - **Efeitos do 3DS (opção, desligada):** `direcoes/ds3.ts` envolve a direção D (impacto, ou o épico) com a mesma sigla (a `ponte.ts` o faz ao ativar) e, com `arcade.ds3.efeitos` ligado (janela J > Em teste, ou `?efeitos3ds=1`), pede ao `ds3/` os 13 efeitos do jogo do 3DS. `catalogo.ts`: escala 45 mm × fator, fade e rolagem de UV à mão. `obj.ts`: leitor de OBJ+MTL de `public/vfx/3ds/modelos/`. `pool.ts`: vagas fixas, puro. `gatilhos.ts`: faíscas attack01-03 nos choques, onda impact01-03 no forte e no ring out, vento wind01-03 na ponta deslizando, na parede e no pouso, rastro boost01 na corrida e no voo, aura red/blue/gold em rajada presa ao bey. `camada.ts`: three; só baixa modelos e texturas na 1ª vez que liga. Desligada, a direção só repassa à de baixo. Vale na próxima rodada. Conversão: `python acervo/dump-3ds/_scripts/bcres2obj.py acervo/dump-3ds/romfs/beyeffect acervo/vfx/3ds`.
 

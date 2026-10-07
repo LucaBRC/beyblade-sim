@@ -34,6 +34,9 @@ export interface Direcao {
   // claude---(vfx-gemini-b) FP = Faísca e Poeira; claude---(impacto-arena) D = impacto (arena)
   readonly sigla: 'A' | 'B' | 'C' | 'D' | 'M' | 'CMF' | 'FP' | 'Q';
   readonly nome: string;
+  // claude---(ux-efeitos) como o dono vê o efeito (J e aviso do V): o título e uma linha do que se vê
+  readonly titulo: string;
+  readonly descricao: string;
   readonly palco: PalcoDirecao;
   readonly fita: EstiloFita | null;
   /** de onde sai a fita: centro do bey ou ponto da ponta no piso */

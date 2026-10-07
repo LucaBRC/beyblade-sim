@@ -6,6 +6,7 @@
 //   Tecla O: liga e desliga a câmera viva (órbita, seguir, abrir). Desligada, a câmera é a fixa de antes e o soco e o
 //   tremor continuam. Mouse: arrastar ou girar a roda pausa a câmera viva; ela retoma 3 s depois de soltar, a partir de
 //   onde o dono deixou (o ângulo dele fica).
+//   claude---(ux-efeitos) a câmera viva é a "câmera orbital" da J (arcade.visual.cameraOrbital, salva): a tecla O e a J mexem no mesmo interruptor.
 
 import type * as THREE from 'three';
 import { DT } from '../../../sim/mundo.ts';
@@ -19,8 +20,7 @@ import type { Ponto3 } from './camera-viva.ts';
 import { FimRodada } from './fim-rodada.ts';
 import { LIMIARES_ARCADE, Reacao } from './reacao.ts';
 import { TelaImpacto } from './tela-impacto.ts';
-import { GOLPE_MINIMO, golpeDecisivo, inicioDoReplay } from './golpe-final.ts'; // claude---(golpe-final)
-import { EsperaFim, REALCE, fimEpicoNaUrl } from './fim-epico.ts'; // claude---(fim-epico)
+import { EsperaFim, fimEpicoNaUrl } from './fim-epico.ts'; // claude---(fim-epico)
 import type { OpcoesImpacto } from './opcoes-impacto.ts'; // claude---(a1-colunas)
 export type { OpcoesImpacto } from './opcoes-impacto.ts';
 
@@ -52,9 +52,9 @@ export class Impacto {
   private fovSoco: number;
   /** tempo do render em que cada bey saiu do estádio (−1 = dentro) */
   private readonly saiu = [-1, -1];
-  /** claude---(golpe-final) ?golpeFinal=1: no fim, o render volta ao golpe que decidiu e o repassa na câmera lenta do fim (desligado) */
-  private readonly fimEpico = typeof location !== 'undefined' && fimEpicoNaUrl(location.search); // claude---(fim-epico) ?fimEpico=1 (inclui o golpeFinal)
-  private readonly golpeFinal = this.fimEpico || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('golpeFinal') === '1');
+  /** claude---(fim-epico) a faixa do resultado espera o fim passar na tela (?fimEpico=0 desliga a espera); claude---(ux-efeitos) sem o replay do golpe */
+  private readonly fimEpico = typeof location !== 'undefined' && fimEpicoNaUrl(location.search);
+  private orbitalVisto: boolean | null = null; // claude---(ux-efeitos) o último valor do painel: só uma mudança dele manda na câmera (a tecla O, no resto)
   readonly espera = new EsperaFim(); // claude---(fim-epico)
   /** claude---(fim-epico) a faixa do resultado (main.ts) espera o fim passar na tela */
   // o sim já decidiu e o render não chegou: segura
@@ -73,9 +73,23 @@ export class Impacto {
     o.controles.addEventListener('end', () => { this.mexendo = false; this.solto = 0; this.retomar = true; });
     window.addEventListener('keydown', (e) => {
       if (e.code !== 'KeyO' || e.repeat || o.ocupado(e)) return;
-      this.viva = !this.viva;
-      if (this.viva) this.retomar = true; else this.restaurar();
+      this.definirViva(!this.viva); // claude---(ux-efeitos) a escolha fica no painel (a J mostra e salva)
+      this.orbitalVisto = o.cameraOrbital.gravar(this.viva);
     });
+  }
+
+  /** claude---(ux-efeitos) liga ou desliga a câmera orbital (a viva): a tecla O e a J chegam aqui; só mexe na câmera quando o look de impacto está ligado */
+  private definirViva(v: boolean): void {
+    if (v === this.viva) return;
+    this.viva = v;
+    if (!this.ligado) return;
+    if (v) this.retomar = true; else this.restaurar();
+  }
+
+  private sincronizarOrbital(): void { // claude---(ux-efeitos) a J mudou o interruptor: a câmera acompanha na hora
+    const q = this.o.cameraOrbital.ligada();
+    if (q === this.orbitalVisto) return;
+    this.orbitalVisto = q; this.definirViva(q);
   }
 
   /** Para o aquecimento (vfx/aquecer.ts): as malhas das ondas desenhadas uma vez. */
@@ -98,6 +112,7 @@ export class Impacto {
   /** Um quadro, depois das poses e antes do render. `parada` = pausa ou seleção na frente (a órbita não anda). */
   quadro(dtReal: number, rodada: Rodada, parada: boolean): void {
     const { vfx, camera, controles } = this.o;
+    this.sincronizarOrbital(); // claude---(ux-efeitos)
     const ligar = vfx.look === LOOK_IMPACTO;
     if (ligar !== this.ligado) { this.ligado = ligar; if (ligar) this.retomar = true; else this.restaurar(); }
     if (rodada !== this.rodada) this.novaRodada(rodada);
@@ -109,7 +124,6 @@ export class Impacto {
     this.fim.passo(dtReal);
     this.verificarFim(rodada, tR);
     this.espera.passo(dtReal, vfx.nucleo.tickRender); // claude---(fim-epico)
-    vfx.nucleo.relogio.ritmo = this.fim.ritmo();
     const beys = this.beys(), r = this.reacao, a = r.abalo, palco = vfx.palco;
     palco.escurecer(this.fim.fatorHemi(), this.fim.fatorSol());
     beys.forEach((b, lado) => palco.luzDeBey(lado, b.x, b.y + LUZ.alturaBey, b.z, LUZ.bey * (r.luzes.bey[lado] ?? 0)));
@@ -140,22 +154,17 @@ export class Impacto {
     this.reacao.R = this.o.raio();
     this.fim.limpar();
     this.espera.limpar(); // claude---(fim-epico)
-    this.o.vfx.nucleo.relogio.ritmo = null;
     if (this.ligado && this.viva && !this.mexendo) { this.cam.entrar(this.o.raio(), this.o.camera.aspect); this.retomar = false; }
   }
 
-  /** Fim da rodada quando o RENDER chega no tick do resultado (na câmera lenta o sim já está ~1 s na frente). */
+  /** Fim da rodada quando o RENDER chega no tick do resultado (um pouco depois do sim; claude---(ux-efeitos) sem câmera lenta nem replay do golpe). */
   private verificarFim(rodada: Rodada, tR: number): void {
     const res = rodada.resultado;
     if (!res || this.fimFeito || tR + 1e-9 < res.tick * DT) return;
     this.fimFeito = true;
     const perdedor = res.vencedor === null ? null : this.beys()[1 - res.vencedor];
     this.reacao.fim(perdedor ? { x: perdedor.px, y: perdedor.py, z: perdedor.pz } : null);
-    const golpe = this.golpeFinal ? golpeDecisivo(rodada.fatos, res.tick, GOLPE_MINIMO) : null; // claude---(golpe-final)
-    // claude---(fim-epico) o golpe que decidiu volta como fortíssimo
-    const realce = golpe !== null && this.fimEpico ? { tick: golpe, minimo: REALCE } : undefined;
-    if (golpe !== null && this.o.vfx.nucleo.rebobinar(inicioDoReplay(golpe), realce)) this.tAnterior = this.o.vfx.nucleo.relogio.tRender;
-    if (this.fimEpico) this.espera.armar(res.tick);
+    if (this.fimEpico) this.espera.armar(res.tick); // claude---(fim-epico)
     this.fim.disparar();
   }
 
@@ -179,12 +188,11 @@ export class Impacto {
 
   /** De volta à câmera fixa de antes (O desligou ou o look mudou). */
   private restaurar(): void {
-    const { camera, controles, vfx } = this.o;
+    const { camera, controles } = this.o;
     this.definirFov(this.cam.fovBase);
     this.fovSoco = this.cam.fovBase;
     controles.target.set(CENTRO.x, CENTRO.y, CENTRO.z);
     this.o.enquadrar();
-    vfx.nucleo.relogio.ritmo = null;
     this.tela.esconder();
     camera.updateProjectionMatrix();
   }

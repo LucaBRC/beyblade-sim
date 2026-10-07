@@ -32,4 +32,6 @@ export interface LigacaoSelecao {
   readonly comparacao3d?: () => boolean;
   /** claude---(variacoes-grade) true = variações agrupadas por besta (o dropdown); false/ausente = soltas, um cartão por bey; lido a cada desenho */
   readonly variacoesAgrupadas?: () => boolean;
+  /** claude---(ux-efeitos) a tecla C / o botão giram a paleta: leva a escolha ao painel e salva (paleta.ts, guardarPaleta); ausente = só a tela troca */
+  readonly trocarPaleta?: (n: number) => void;
 }

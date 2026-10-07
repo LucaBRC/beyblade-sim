@@ -45,6 +45,8 @@ function pontoQuente(p: Pincel, l: Lance, r: number, fortissimo = false): void {
 export const FAISCA_POEIRA: Direcao = {
   sigla: 'FP',
   nome: 'Faísca e Poeira',
+  titulo: 'Faísca e poeira', // claude---(ux-efeitos)
+  descricao: 'Faíscas que esfriam do branco ao vermelho, poeira de piso e de borracha e detritos que quicam; ring-out violento, sleep-out calmo.',
   palco: { fundo: 0x0e1015, hemi: 1.15, sol: 1.55, bloom: null },
   fita: { aditiva: false, largura: 0.0024, cauda: 0.0012, vida: 1.5, vCheia: 0.5, alfa: 0.28, queda: 1.2, sobe: 0.0003, cor: [0.15, 0.15, 0.18], brilho: 1 },
   fitaNoPiso: true,

@@ -11,6 +11,13 @@
 .sel-palco .cfg { position:absolute; right:28px; top:12px; width:34px; height:34px; padding:0; border-radius:6px; background:#1d2234; border:1px solid #3a4160;
   color:#fff; font:400 20px/1 'Segoe UI Symbol',sans-serif; cursor:pointer; }
 .sel-palco .cfg:hover { border-color:#8aa0ff; }
+/* claude---(ux-efeitos) o botão das cores (tecla C): três bolinhas, a da paleta em vigor maior; discreto, ao lado do ⚙ */
+.sel-palco .pal { position:absolute; right:70px; top:12px; width:34px; height:34px; padding:0; border-radius:6px; background:var(--sel-tecla,#1d2234);
+  border:1px solid var(--sel-tecla-borda,#3a4160); display:flex; align-items:center; justify-content:center; gap:3px; cursor:pointer; opacity:.75; }
+.sel-palco .pal:hover { opacity:1; border-color:#8aa0ff; }
+.sel-palco .pal i { display:block; width:6px; height:6px; border-radius:50%; opacity:.5; }
+.sel-palco .pal[data-paleta="1"] i:nth-child(1), .sel-palco .pal[data-paleta="2"] i:nth-child(2), .sel-palco .pal[data-paleta="3"] i:nth-child(3) {
+  width:11px; height:11px; opacity:1; }
 .sel-palco kbd { font:700 11px Bahnschrift; background:#1d2234; border:1px solid #3a4160; border-bottom-width:3px; border-radius:3px; padding:0 5px; color:#fff; }
 .chips { display:flex; gap:6px; margin:8px 0; flex-wrap:wrap; }
 .chip { font:700 12px Bahnschrift; letter-spacing:1px; padding:4px 9px; border-radius:3px; background:rgba(255,255,255,.08); color:#dfe2ec; text-transform:uppercase; }

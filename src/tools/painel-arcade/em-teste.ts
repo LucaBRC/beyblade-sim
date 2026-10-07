@@ -6,6 +6,7 @@
 
 import { CENARIOS_3DS } from '../visao/cenario/lista.ts'; // claude---(leva-lancador-cenario)
 import { ITENS_ATRIBUTOS } from './em-teste-atributos.ts'; // claude---(atributos-v4)
+import { ITENS_EFEITOS_VISUAIS } from './efeitos-visuais.ts'; // claude---(ux-efeitos)
 
 export interface GrupoTeste { readonly id: string; readonly titulo: string; readonly sub: string }
 
@@ -37,6 +38,8 @@ export interface ItemTeste {
   readonly aviso?: string;
   /** em vez do interruptor, botões de escolha (0, 1, 2...) */
   readonly opcoes?: readonly OpcaoTeste[];
+  /** claude---(ux-efeitos) as opções como lista (nome em negrito + frase, uma por linha, na ordem dada) em vez do parágrafo "1 = nome: frase" */
+  readonly lista?: true;
   /** sem interruptor: a própria chave é um número (0 = desligado) */
   readonly soNumero?: true;
   /** chaves numéricas que ficam sob a linha (texto próprio em textos.ts) */
@@ -110,6 +113,7 @@ export const EM_TESTE: readonly ItemTeste[] = [
   { id: 'cenario-3ds', grupo: 'visual', nome: 'Cenário do 3DS em volta do estádio', chave: 'arcade.cenario.escolha', ligar: 1,
     frase: 'Escolha o fundo (bg1 a bg6 e o da demo do 3DS): chão, parede panorâmica e céu envolvem o estádio e a mesa. Vale na hora e não muda a física.',
     opcoes: [{ valor: 0, nome: 'Nenhum', frase: 'a cena de antes' }, ...CENARIOS_3DS.map((c) => ({ valor: c.valor, nome: c.nome, frase: c.frase }))] },
+  ...ITENS_EFEITOS_VISUAIS, // claude---(ux-efeitos) os efeitos visuais e a câmera orbital (efeitos-visuais.ts)
   { id: 'giro-parede', grupo: 'giro', nome: 'Giro perdido na parede', chave: 'arcade.giro.parede', ligar: 1, // claude---(perda-de-giro)
     frase: 'A roda raspando a parede do estádio perde giro com o mesmo desconto da ponta (fica 60% da perda). Hoje é o único contato sem desconto.' },
   { id: 'teto-devolucao', grupo: 'giro', nome: 'Giro nunca sobe sozinho', chave: 'arcade.giro.teto', ligar: 1, // claude---(teto-devolucao)

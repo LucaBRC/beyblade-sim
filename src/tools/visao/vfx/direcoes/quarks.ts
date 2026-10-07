@@ -11,6 +11,8 @@ const TREMOR = [0, 0, 0, 0.0012, 0.0028] as const;
 export const PARTICULAS_QUARKS: Direcao = {
   sigla: 'Q',
   nome: 'Partículas (quarks)',
+  titulo: 'Partículas (quarks)', // claude---(ux-efeitos)
+  descricao: 'Partículas com texturas prontas (pacote Kenney, via three.quarks) no choque, atrito, parede, voo e pouso; sem brilho.',
   palco: { fundo: 0x0e1015, hemi: 1.15, sol: 1.55, bloom: null },
   fita: {
     aditiva: false,

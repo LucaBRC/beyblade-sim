@@ -13,7 +13,7 @@ import { PainelGolpes } from './golpes-em-teste.ts'; // claude---(golpes-no-jogo
 import type { GolpesLigados } from '../controles/controlador.ts';
 import type { AcaoAtributo, Atributo } from './selecao/ajuste.ts'; // claude---(painel-j)
 import { Historico } from './selecao/historico.ts';
-import { criarTelaSelecao, opcoesDeTela, paletaDaSelecao } from './selecao/criar-tela.ts'; // claude---(selecao-c-padrao)
+import { criarTelaSelecao, opcoesDeTela, paletaDaSelecao, tuningDaTela } from './selecao/criar-tela.ts'; // claude---(selecao-c-padrao)
 import type { TelaDeSelecao } from './selecao/criar-tela.ts';
 import { Transicao } from './selecao/transicao.ts';
 import { PonteOficina } from './oficina/ponte.ts'; // claude---(oficina-tela)
@@ -128,9 +128,9 @@ export class InterfaceBatalha {
   private abrir(comparar = false): void {
     // claude---(oficina-tela) os combos salvos antes da 1ª seleção
     if (this.oficinaLigada() && !this.oficina.preparada) { void this.oficina.preparar().then(() => this.abrir(comparar)); return; }
-    const chave = `${this.oficinaLigada()}|${this.paleta()}|${this.oficina.versao}|${JSON.stringify(this.l.dados.tuning)}` /* claude---(atributos-v3) */;
+    const chave = `${this.oficinaLigada()}|${this.oficina.versao}|${tuningDaTela(this.l.dados.tuning)}` /* claude---(atributos-v3) (ux-efeitos) */;
     if (chave !== this.chaveTela) { this.tela?.raiz.remove(); this.tela = null; this.chaveTela = chave; } // claude---(oficina-tela)
-    this.tela ??= this.criarTela();
+    this.tela ??= this.criarTela(); this.tela.paleta.definir(this.paleta()); // claude---(ux-efeitos) a paleta do painel vale ao abrir
     document.body.append(this.tela.raiz);
     this.tela.abrir(this.par(), this.l.estadioAtual(), comparar); // lê `indices`: a janela J pode ter trocado o par
   }
@@ -142,7 +142,7 @@ export class InterfaceBatalha {
     // claude---(oficina-tela) os combos só com a Oficina ligada
     return criarTelaSelecao(this.paleta(), { dados: this.l.dados, ids: this.oficina.idsDaSelecao(), estadios,
       ...(this.oficinaLigada() ? { abrirOficina: () => this.abrirOficina() } : {}), modos: this.l.modos, historico: this.historico,
-      ...opcoesDeTela((k) => this.l.valorDe?.(k), this.busca), // claude---(comparacao-3d)
+      ...opcoesDeTela((k) => this.l.valorDe?.(k), this.busca, this.l.escolherPaleta), // claude---(comparacao-3d) claude---(ux-efeitos)
       ...( // claude---(painel-j)
         this.l.ajuste ? {
           ajuste: () => this.l.ajuste?.atual(),

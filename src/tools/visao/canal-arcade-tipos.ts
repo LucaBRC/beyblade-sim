@@ -14,7 +14,8 @@ export function abrirJanelaArcade(): void { window.open(urlDaJanela(), 'painel-a
 // claude---(selecao-c) e o toggle do layout C da seleção
 export const vaiAoF1 = (k: string): boolean => k === 'fisica.lancadorRpm' || k === 'arcade.oficina.ligado' || k.startsWith('arcade.selecao.') || k.startsWith(
   'arcade.partida.'
-) || k.startsWith('arcade.ds3.') || k === 'arcade.lancador3d.ligado' || k === 'arcade.cenario.escolha';
+) || k.startsWith('arcade.ds3.') || k === 'arcade.lancador3d.ligado' || k === 'arcade.cenario.escolha'
+  || k.startsWith('arcade.visual.'); // claude---(ux-efeitos) o efeito e a câmera orbital
 
 /** O que o canal usa do painel F1. */
 export type PainelDoCanal = Pick<Painel, 'mudar' | 'valorDe' | 'alterada' | 'salvar' | 'digitando'>

@@ -30,6 +30,7 @@ export function limiaresDaUrl(busca: string, base: LimiaresVfx): LimiaresVfx {
 /** O look que o palco e o bloom do vfx.ts entendem, a partir da direção (os campos de efeito antigo zerados). */
 export const lookDe = (d: Direcao): Look => ({
   ...LOOKS[0]!, nome: d.nome, fundo: d.palco.fundo, hemi: d.palco.hemi, sol: d.palco.sol, bloom: d.palco.bloom, luzes: 0, rastroGiro: 0, anime: false, aura: 0,
+  titulo: d.titulo, descricao: d.descricao, // claude---(ux-efeitos) o aviso do V lê o título e a descrição do look que entrou
 });
 
 export class PonteDirecoes {
