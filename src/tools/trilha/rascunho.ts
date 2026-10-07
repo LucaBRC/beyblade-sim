@@ -1,7 +1,8 @@
 // claude---(trilha-listar)
 // O `trilha fim` move o _rascunho/ (arquivo não rastreado da worktree) para rascunhos/<trilha>/_rascunho antes de remover a worktree: ignorar e remover
 // apagaria trabalho. Sem sobrescrever (se o destino já existe, sufixo de data e hora) e só apaga a origem depois de conferir que a cópia tem o mesmo número
-// de arquivos e de bytes. Outro arquivo sujo continua barrando o fim.
+// de arquivos e de bytes. Outro arquivo sujo continua barrando o fim. O mesmo vale para o que o git ignora e não se regenera (as medidas de
+// .fidelidade/): a remoção da worktree o apagaria em silêncio.
 
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -15,9 +16,9 @@ export function sufixoDeData(d: Date): string {
   return `${d.getFullYear()}${dois(d.getMonth() + 1)}${dois(d.getDate())}-${dois(d.getHours())}${dois(d.getMinutes())}${dois(d.getSeconds())}`;
 }
 
-/** rascunhos/<trilha>/_rascunho; se já existe, _rascunho-AAAAMMDD-HHMMSS (e -2, -3... no mesmo segundo). Nunca devolve um caminho que existe. */
-export function destinoRascunho(rascunhos: string, trilha: string, agora: Date, existe: (caminho: string) => boolean): string {
-  const base = join(rascunhos, trilha, '_rascunho');
+/** rascunhos/<trilha>/<item>; se já existe, <item>-AAAAMMDD-HHMMSS (e -2, -3... no mesmo segundo). Nunca devolve um caminho que existe. */
+export function destinoRascunho(rascunhos: string, trilha: string, agora: Date, existe: (caminho: string) => boolean, item = '_rascunho'): string {
+  const base = join(rascunhos, trilha, item);
   if (!existe(base)) return base;
   const datado = `${base}-${sufixoDeData(agora)}`;
   if (!existe(datado)) return datado;
@@ -66,4 +67,20 @@ export function prepararFim(pasta: string, rascunhos: string, nome: string, sujo
   const destino = destinoRascunho(rascunhos, nome, agora, existsSync);
   moverRascunho(origem, destino);
   return destino;
+}
+
+/** Ignorados pelo git que não se regeneram e que o `fim` move em vez de apagar. */
+export const GUARDAR_NO_FIM = ['.fidelidade'] as const;
+
+/** Move o que há de GUARDAR_NO_FIM na worktree para rascunhos/<trilha>/<item> (mesma conferência da cópia). Devolve os destinos. */
+export function guardarIgnorados(pasta: string, rascunhos: string, nome: string, agora: Date = new Date()): string[] {
+  const movidos: string[] = [];
+  for (const item of GUARDAR_NO_FIM) {
+    const origem = join(pasta, item);
+    if (!existsSync(origem)) continue;
+    const destino = destinoRascunho(rascunhos, nome, agora, existsSync, item);
+    moverRascunho(origem, destino);
+    movidos.push(destino);
+  }
+  return movidos;
 }

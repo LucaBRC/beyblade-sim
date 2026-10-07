@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { contar, destinoRascunho, moverRascunho, prepararFim, sufixoDeData } from '../../src/tools/trilha/rascunho.ts';
+import { contar, destinoRascunho, guardarIgnorados, moverRascunho, prepararFim, sufixoDeData } from '../../src/tools/trilha/rascunho.ts';
 
 describe('destinoRascunho: rascunhos/<trilha>/_rascunho, e com sufixo de data e hora se já existir', () => {
   const agora = new Date(2026, 9, 7, 9, 5, 3); // 07-10-2026 09:05:03 (hora local)
@@ -20,6 +20,11 @@ describe('destinoRascunho: rascunhos/<trilha>/_rascunho, e com sufixo de data e 
     const base = join('D:/r', 'j-dom', '_rascunho');
     const ocupados = new Set([base, `${base}-20261007-090503`, `${base}-20261007-090503-2`]);
     expect(destinoRascunho('D:/r', 'j-dom', agora, (p) => ocupados.has(p))).toBe(`${base}-20261007-090503-3`);
+  });
+  it('o item é parâmetro: o .fidelidade/ vai para rascunhos/<trilha>/.fidelidade, e com sufixo se já existe', () => {
+    expect(destinoRascunho('D:/r', 'j-dom', agora, () => false, '.fidelidade')).toBe(join('D:/r', 'j-dom', '.fidelidade'));
+    const base = join('D:/r', 'j-dom', '.fidelidade');
+    expect(destinoRascunho('D:/r', 'j-dom', agora, (p) => p === base, '.fidelidade')).toBe(`${base}-20261007-090503`);
   });
   it('sufixoDeData completa com zeros', () => expect(sufixoDeData(new Date(2026, 0, 2, 3, 4, 5))).toBe('20260102-030405'));
 });
@@ -100,6 +105,30 @@ describe('mover o rascunho (em diretório temporário)', () => {
       expect(destino).toBe(join(raiz, 'rascunhos', 'a', '_rascunho-20261007-120000'));
       expect(readFileSync(join(raiz, 'rascunhos', 'a', '_rascunho', 'velho.md'), 'utf8')).toBe('antigo');
       expect(readFileSync(join(destino!, 'novo.md'), 'utf8')).toBe('novo');
+    });
+  });
+  describe('guardarIgnorados: o .fidelidade/ (ignorado pelo git, não se regenera) é movido, não apagado', () => {
+    const agora = new Date(2026, 9, 7, 12, 0, 0);
+    it('move o .fidelidade/ para rascunhos/<trilha>/.fidelidade e apaga a origem', () => {
+      const pasta = join(raiz, 'wt', 'a');
+      criar(join(pasta, '.fidelidade'), { 'medida.json': '{"fid":1}', 'sub/outra.json': '[]' });
+      const movidos = guardarIgnorados(pasta, join(raiz, 'rascunhos'), 'a', agora);
+      expect(movidos).toEqual([join(raiz, 'rascunhos', 'a', '.fidelidade')]);
+      expect(readFileSync(join(movidos[0]!, 'medida.json'), 'utf8')).toBe('{"fid":1}');
+      expect(existsSync(join(pasta, '.fidelidade'))).toBe(false);
+    });
+    it('sem .fidelidade/: nada a mover', () => {
+      mkdirSync(join(raiz, 'wt', 'a'), { recursive: true });
+      expect(guardarIgnorados(join(raiz, 'wt', 'a'), join(raiz, 'rascunhos'), 'a', agora)).toEqual([]);
+      expect(existsSync(join(raiz, 'rascunhos'))).toBe(false);
+    });
+    it('já existe um .fidelidade/ guardado dessa trilha: o novo vai para o sufixo e o velho não é tocado', () => {
+      criar(join(raiz, 'rascunhos', 'a', '.fidelidade'), { 'velha.json': 'antiga' });
+      criar(join(raiz, 'wt', 'a', '.fidelidade'), { 'nova.json': 'nova' });
+      const [destino] = guardarIgnorados(join(raiz, 'wt', 'a'), join(raiz, 'rascunhos'), 'a', agora);
+      expect(destino).toBe(join(raiz, 'rascunhos', 'a', '.fidelidade-20261007-120000'));
+      expect(readFileSync(join(raiz, 'rascunhos', 'a', '.fidelidade', 'velha.json'), 'utf8')).toBe('antiga');
+      expect(readFileSync(join(destino!, 'nova.json'), 'utf8')).toBe('nova');
     });
   });
 });

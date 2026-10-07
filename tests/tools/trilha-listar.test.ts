@@ -1,7 +1,11 @@
 // claude---(trilha-listar)
 // `npm run trilha -- listar`: a parte que decide (parsear o git, contar sujos fora de _rascunho/, classificar, resumir) é pura.
 import { describe, expect, it } from 'vitest';
-import { contarSujos, formatar, idadeEmDias, parsearWorktrees, resumir, type Linha } from '../../src/tools/trilha/listar.ts';
+import {
+  contarSujos, formatar, idadeEmDias, ignoradosGuardaveis, parsearWorktrees, resumir, semTrabalho, type Linha,
+} from '../../src/tools/trilha/listar.ts';
+
+const LF = String.fromCharCode(10);
 
 const PORCELAIN = [
   'worktree D:/beyblade/sim', 'HEAD aaaa111', 'branch refs/heads/master', '',
@@ -41,6 +45,29 @@ describe('contarSujos: arquivos sujos fora de _rascunho/', () => {
   });
 });
 
+describe('contarSujos e os ignorados (git status --porcelain --ignored)', () => {
+  it('as linhas !! (ignorados) não são sujos', () => expect(contarSujos('!! node_modules/' + LF + '!! .fidelidade/' + LF + ' M a.ts' + LF)).toBe(1));
+  it('ignoradosGuardaveis tira o que se regenera (node_modules, dist, public, bytecode, logs, o cadeado) e fica com as medidas', () => {
+    const status = ['!! node_modules/', '!! dist/', '!! public/modelos/', '!! public/sfx/', '!! .claude/worktrees/x/node_modules/', '!! pipeline/__pycache__/',
+      '!! saida.log', '!! .fila-medicao/', '!! .fidelidade/', '!! .portao/', ' M a.ts', '?? _rascunho/'].join(LF);
+    expect(ignoradosGuardaveis(status)).toEqual(['.fidelidade/', '.portao/']);
+  });
+  it('sem ignorados: lista vazia', () => expect(ignoradosGuardaveis(' M a.ts' + LF)).toEqual([]));
+});
+
+describe('semTrabalho: o reflog da branch só com "Created from" e fast-forward (nunca teve commit)', () => {
+  it('recém-criada', () => expect(semTrabalho(['branch: Created from master'])).toBe(true));
+  it('criada e avançada por fast-forward (o master andou e a trilha seguiu): continua sem commit', () => {
+    expect(semTrabalho(['merge master: Fast-forward', 'branch: Created from master'])).toBe(true);
+  });
+  it('qualquer commit, rebase ou reset tira dela o "nova"', () => {
+    for (const a of ['commit: trabalho', 'commit (amend): x', 'rebase (finish): returning to refs/heads/x', 'reset: moving to HEAD~1']) {
+      expect(semTrabalho([a, 'branch: Created from master']), a).toBe(false);
+    }
+  });
+  it('reflog vazio (expirado ou ilegível): não afirma', () => expect(semTrabalho([])).toBe(false));
+});
+
 describe('idadeEmDias', () => {
   it('dias inteiros desde o último commit; nunca negativo', () => {
     expect(idadeEmDias(1_000_000, 1_000_000 + 3 * 86400 + 50)).toBe(3);
@@ -49,7 +76,10 @@ describe('idadeEmDias', () => {
   });
 });
 
-const base: Linha = { pasta: 'D:/w/a', hash: 'h', ramo: 'trilha/a', ausente: false, mergeada: true, sujos: 0, rascunho: false, idade: 2, principal: false };
+const base: Linha = {
+  pasta: 'D:/w/a', hash: 'h', ramo: 'trilha/a', ausente: false, mergeada: true, nova: false, sujos: 0, rascunho: false, ignorados: [],
+  idade: 2, principal: false,
+};
 
 describe('resumir: total, mergeadas e limpas (candidatas ao fim), sujas, destacadas', () => {
   const linhas: Linha[] = [
@@ -63,9 +93,14 @@ describe('resumir: total, mergeadas e limpas (candidatas ao fim), sujas, destaca
     { ...base, pasta: 'D:/w/sumiu', ausente: true, mergeada: null, idade: null },
   ];
   it('conta cada grupo; a principal e a ausente nunca são candidatas', () => {
-    expect(resumir(linhas)).toEqual({ total: 8, candidatas: ['D:/w/limpa-mergeada', 'D:/w/rev'], sujas: 2, destacadas: 2, ausentes: 1 });
+    expect(resumir(linhas)).toEqual({ total: 8, candidatas: ['D:/w/limpa-mergeada', 'D:/w/rev'], sujas: 2, novas: 0, destacadas: 2, ausentes: 1 });
   });
-  it('sem nada para limpar, a lista de candidatas é vazia', () => expect(resumir([base, { ...base, sujos: 1 }]).candidatas).toEqual(['D:/w/a']));
+  it('uma só candidata quando a outra está suja', () => expect(resumir([base, { ...base, sujos: 1 }]).candidatas).toEqual(['D:/w/a']));
+  it('a trilha nova (nunca teve commit) parece mergeada e limpa, mas não é candidata: conta em novas', () => {
+    const r = resumir([base, { ...base, pasta: 'D:/w/nova', ramo: 'trilha/nova', nova: true }]);
+    expect(r.candidatas).toEqual(['D:/w/a']);
+    expect(r.novas).toBe(1);
+  });
 });
 
 describe('formatar: uma linha por worktree, colunas alinhadas, e o resumo no fim', () => {
@@ -92,6 +127,17 @@ describe('formatar: uma linha por worktree, colunas alinhadas, e o resumo no fim
     expect(fim).toMatch(/sujas: 1/);
     expect(fim).toMatch(/destacadas: 1/);
     expect(fim).toMatch(/ausentes: 1/);
+  });
+  it('a trilha nova aparece como "nova (sem commit)", fica fora das candidatas e não ganha comando fim', () => {
+    const t = formatar([base, { ...base, pasta: 'D:/wt/recem', ramo: 'trilha/recem', nova: true }]);
+    expect(t).toMatch(/D:\/wt\/recem\s+trilha\/recem\s+nova \(sem commit\)/);
+    expect(t).toMatch(/novas \(sem commit\): 1/);
+    expect(t).not.toMatch(/fim recem/);
+  });
+  it('a coluna ignorados só aparece quando há medida ou saída que não se regenera', () => {
+    const t = formatar([{ ...base, pasta: 'D:/wt/a', ignorados: ['.fidelidade/', '.portao/'] }, { ...base, pasta: 'D:/wt/b' }]).split(LF);
+    expect(t[0]).toMatch(/ignorados \.fidelidade\/ \.portao\/$/);
+    expect(t[1]).not.toMatch(/ignorados/);
   });
   it('lista os nomes das candidatas ao fim, para colar no comando', () => {
     const t = formatar([{ ...base, pasta: 'D:/wt/velha', ramo: 'trilha/velha' }]);
