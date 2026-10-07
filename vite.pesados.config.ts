@@ -1,0 +1,13 @@
+// claude---(testes-camadas)
+// L2 (pesada): os *.pesado.test.ts, que o vitest comum (vite.config.ts) não roda. `npm run testes:pesados`; o portão roda os dois.
+// Mesmos tempos limite e workers do vite.config.ts; sem os plugins de servidor (os testes não os usam).
+import { defineConfig } from 'vitest/config';
+
+export default defineConfig({
+  test: {
+    maxWorkers: 4,
+    include: ['tests/**/*.pesado.test.ts'],
+    testTimeout: 600_000,
+    hookTimeout: 120_000,
+  },
+});

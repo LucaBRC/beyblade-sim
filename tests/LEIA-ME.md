@@ -1,5 +1,8 @@
 # tests
-Vitest, espelhando `src/` e `pipeline/`. `npm test` = tsc + vitest.
+Vitest, espelhando `src/` e `pipeline/`. `npm test` = tsc + vitest + testes pesados.
+<!-- claude---(testes-camadas) -->
+**Camada pesada (L2):** arquivo `*.pesado.test.ts` não roda no `vitest run` comum (`vite.config.ts` o exclui); roda por `npm run testes:pesados` (`vite.pesados.config.ts`).
+`npm test` e `npm run portao` rodam os dois. Teste só entra aqui se o custo vier da prova (batalha longa, acervo), não de uma fixture cara: nada fica sem dono.
 Os testes de `tests/sim/` com "Portão analítico" comparam a física com fórmulas fechadas: se falharem, pare e investigue; nunca alargue a tolerância.
 Testes com dados reais pulam sozinhos se o acervo não existir.
 <!-- claude---(a1-colunas) -->

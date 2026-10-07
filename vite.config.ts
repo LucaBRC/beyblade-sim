@@ -1,5 +1,5 @@
 // claude---(fundacao)
-import { defineConfig } from 'vitest/config';
+import { configDefaults, defineConfig } from 'vitest/config';
 import { painelSalvar } from './src/tools/painel/plugin-vite.ts'; // claude---(painel)
 import { createRequire } from 'node:module'; // claude---(oficina-tela)
 import { oficinaCombos } from './src/tools/oficina/plugin-combos.ts'; // claude---(oficina-tela)
@@ -22,6 +22,9 @@ export default defineConfig({
     // claude---(electron) evita saturar a máquina e expirar hooks de carga, sem mudar tolerâncias.
     maxWorkers: 4,
     include: ['tests/**/*.test.ts'],
+    // claude---(testes-camadas) L2: *.pesado.test.ts não roda no vitest comum;
+    // roda por `npm run testes:pesados` (vite.pesados.config.ts) e pelo portão
+    exclude: [...configDefaults.exclude, '**/*.pesado.test.ts'],
     testTimeout: 120_000,
     // claude---(juntar-8) o beforeAll que carrega todos os dados (21 testes) mede 9,5–11 s com a máquina livre (06-10-2026): o padrão de 10 s estoura
     hookTimeout: 120_000,

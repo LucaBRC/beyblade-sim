@@ -1,6 +1,6 @@
 // claude---(infra-agentes)
 // npm run portao: o que dá para checar por script, verde ou vermelho, antes de todo merge.
-//   1. tsc estrito  2. vitest (fronteiras, portões analíticos, replays = hash de determinismo)
+//   1. tsc estrito  2. vitest (fronteiras, portões analíticos, replays = hash de determinismo)  2b. vitest pesado (*.pesado.test.ts, L2)
 //   3. vazão ≥ PISO_TICKS_POR_S (só avisa; reprova com --vazao-estrita)
 // Grava .portao/ultimo.json com o carimbo do commit. Saída ≠ 0 se algo falhou.
 // Mudança sem commit: roda, mas o resultado avisa que não vale como evidência daquele commit.
@@ -26,6 +26,8 @@ function rodar(nome: string, bin: string, args: string[]): void {
 
 rodar('tsc', 'node_modules/typescript/bin/tsc', ['--noEmit']);
 rodar('vitest', 'node_modules/vitest/vitest.mjs', ['run']);
+// claude---(testes-camadas) L2: os *.pesado.test.ts (o vitest comum não os roda). Até o gatilho por diff (passo 5), o portão roda sempre os dois
+rodar('pesados', 'node_modules/vitest/vitest.mjs', ['run', '-c', 'vite.pesados.config.ts']);
 
 // A vazão cai pela metade com a máquina carregada, mesmo em tempo de CPU (núcleos lógicos divididos, clock).
 // Por isso, no portão ela só avisa; com --vazao-estrita (o medidor, pela fila, com a máquina parada) ela reprova.
