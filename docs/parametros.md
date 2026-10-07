@@ -1197,7 +1197,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.v4.coice.kR` | 0.5 | – | — | [0, 1] | design: v4: o rebote do ataque na defesa mediana, +12% (0,5) ou +23% (1); varredura {0,5, 1}; 0 = sem o rebote | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.notaKSta` | 0.1 | 1/nota | — | [0.1, 0.14] | design: v4: a STA dura mais; varredura {0,1, 0,14} | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.tombo.gMax` | 1.5 | – | — | [1, 2.24] | design: v4: o teto do g = fatorEquilibrio × fatorDefesa; 1,5 corta só a cauda; 2,24 = sem teto | `data/arcade.ts` | sim, com tuning |
-| `arcade.v4.tombo.inclinacao` | 2 | – | — | [0, 4] | design: v4: β_I, a mesma conta e faixa do arcade.equilibrio.inclinacao; varredura {2, 4} (spec §3.3) | `data/arcade.ts` | sim, com tuning |
+| `arcade.v4.tombo.inclinacao` | 1 | – | — | [0, 4] | design: v4: β_I, a mesma conta e faixa do arcade.equilibrio.inclinacao; 1 pela regra do β_I (REGRA-BETA.md) | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.tombo.kD` | 0.5 | – | — | [0, 0.5] | design: v4: quanto a DEF tira do tombo; 0,5 com a DEF mediana da defesa (1,231) dá −12% (spec §3.3); varredura {0,5, 0} | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.triangulo.desgaste` | 0.5 | – | — | [0.3, 0.5] | design: v4: o desgaste do contato lento; 0,3 medido na final (52,7%), 0,5 na triagem (70,8%); varredura {0,5, 0,3} | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.triangulo.ganho` | 0 | – | — | [0, 1.5] | design: v4: o ganho do dano pela velocidade; o T1 já põe a velocidade no jn (até 2,5×); varredura {0, 1,5} | `data/arcade.ts` | sim, com tuning |
@@ -1612,7 +1612,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.v4.coice.kR` | 0.5 | – | — | [0, 1] | design: v4: o rebote do ataque na defesa mediana, +12% (0,5) ou +23% (1); varredura {0,5, 1}; 0 = sem o rebote | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.notaKSta` | 0.1 | 1/nota | — | [0.1, 0.14] | design: v4: a STA dura mais; varredura {0,1, 0,14} | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.tombo.gMax` | 1.5 | – | — | [1, 2.24] | design: v4: o teto do g = fatorEquilibrio × fatorDefesa; 1,5 corta só a cauda; 2,24 = sem teto | `data/arcade.ts` | sim, com tuning |
-| `arcade.v4.tombo.inclinacao` | 2 | – | — | [0, 4] | design: v4: β_I, a mesma conta e faixa do arcade.equilibrio.inclinacao; varredura {2, 4} (spec §3.3) | `data/arcade.ts` | sim, com tuning |
+| `arcade.v4.tombo.inclinacao` | 1 | – | — | [0, 4] | design: v4: β_I, a mesma conta e faixa do arcade.equilibrio.inclinacao; 1 pela regra do β_I (REGRA-BETA.md) | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.tombo.kD` | 0.5 | – | — | [0, 0.5] | design: v4: quanto a DEF tira do tombo; 0,5 com a DEF mediana da defesa (1,231) dá −12% (spec §3.3); varredura {0,5, 0} | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.triangulo.desgaste` | 0.5 | – | — | [0.3, 0.5] | design: v4: o desgaste do contato lento; 0,3 medido na final (52,7%), 0,5 na triagem (70,8%); varredura {0,5, 0,3} | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.triangulo.ganho` | 0 | – | — | [0, 1.5] | design: v4: o ganho do dano pela velocidade; o T1 já põe a velocidade no jn (até 2,5×); varredura {0, 1,5} | `data/arcade.ts` | sim, com tuning |

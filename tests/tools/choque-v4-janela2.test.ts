@@ -30,7 +30,9 @@ describe('a energia do tombo', () => {
 describe('o g do T3 (2ª crítica da janela 2)', () => {
   it('é o fatorEquilibrio × fatorDefesa do equilibrar, o maior dos 2; sem o equilíbrio, 1', async () => {
     const d = await carregarDadosNode();
-    const r = { ...compilarArcade({ ...d, tuning: { ...d.tuning, 'arcade.atributos.modelo': 2 } }).regras, corpos: [{ atk: 1, def: 0.8, sta: 1 },
+    // claude---(atributos-v4) β_I 2 fixo aqui (o padrão virou 1): o caso do 1,76 cru
+    const t = { ...d.tuning, 'arcade.atributos.modelo': 2, 'arcade.v4.tombo.inclinacao': 2 };
+    const r = { ...compilarArcade({ ...d, tuning: t }).regras, corpos: [{ atk: 1, def: 0.8, sta: 1 },
       { atk: 1, def: 1.2, sta: 1 }] };
     const L = [{ x: 0, y: 3, z: 0 }, { x: 0, y: 1, z: 0 }];
     // corpo 0: 1 + 2·(3 − 1)/4 = 2 → preso 1,6; × (1 − 0,5·(0,8 − 1)) = 1,1 → 1,76 cru. O corpo 1: 0,4 (preso) × 0,9
