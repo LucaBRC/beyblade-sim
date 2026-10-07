@@ -2,7 +2,7 @@
 // μ_red·v_ap, presa em [fRef, fMax]; abertura e golpe por cima. Aqui, a função pura e o estado; as cenas (2 beys em linha) entram com a ligação nos ganchos.
 import { describe, it, expect } from 'vitest';
 import {
-  comGolpe, confirmarForca, forcaCandidata, forcaNatural, novoEstadoChoqueV4, numerosChoqueV4, PADRAO_CHOQUE_V4, rearmar, vAproximacao,
+  comGolpe, confirmarForca, forcaCandidata, forcaNatural, naAbertura, novoEstadoChoqueV4, numerosChoqueV4, PADRAO_CHOQUE_V4, rearmar, vAproximacao,
 } from '../../src/regras/arcade-v4-choque.ts';
 
 const P = PADRAO_CHOQUE_V4; // fRef 45 N, μRef 0,0216 kg, vRef = vmin 0,233 m/s, fMax 125 N, fAbertura 45 N
@@ -95,7 +95,21 @@ describe('T1: o hash e a aproximação', () => {
     const e = novoEstadoChoqueV4(2);
     expect(numerosChoqueV4(e)).toEqual([]);
     confirmarForca(e, 1, 80, true);
-    expect(numerosChoqueV4(e)).toEqual([-24, 0, 80, 0, 0]);
+    expect(numerosChoqueV4(e)).toEqual([-24, 0, 80, 0, 0, 0, 1, 0, 0]);
+    rearmar(e, [0, 0, 0, 0]); // o F some, o primeiroPar fica: o estado segue no hash
+    expect(numerosChoqueV4(e)).toEqual([-24, 0, 0, 0, 0, 0, 1, 0, 0]);
+  });
+  it('a abertura é por par: até o 1º disparo confirmado dele, ou antes de aberturaS; não volta com o rearme', () => {
+    const e = novoEstadoChoqueV4(2), P3 = { ...P, aberturaS: 3 };
+    expect(naAbertura(P, e, 1, 10)).toBe(true);
+    confirmarForca(e, 1, 45, false);
+    expect(naAbertura(P, e, 1, 10)).toBe(true);
+    confirmarForca(e, 1, 45, true);
+    expect(naAbertura(P, e, 1, 10)).toBe(false);
+    expect(naAbertura(P, e, 2, 10)).toBe(true); // o outro par segue na abertura
+    expect(naAbertura(P3, e, 1, 2.9)).toBe(true);
+    rearmar(e, [0, 0, 0, 0]);
+    expect(naAbertura(P, e, 1, 10)).toBe(false);
   });
   it('a aproximação é a componente da velocidade relativa na linha dos centros (positiva = se aproximando)', () => {
     const p0 = { x: 0, y: 0, z: 0 }, p1 = { x: 0.05, y: 0, z: 0 };
