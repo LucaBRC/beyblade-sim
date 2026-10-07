@@ -7,6 +7,8 @@ import { conferir } from './recursos.mjs';
 prepararAmbiente();
 const acao = process.argv[2];
 if (!['build', 'app', 'pacote'].includes(acao)) throw new Error('Use build, app ou pacote.');
+// claude---(slot-teste) o pacote pega os 2 slots de teste e o cadeado da medição (a pausa geral automática), e os solta ao sair
+if (acao === 'pacote') await (await import('../src/tools/fila/slot.ts')).pegarOuSair('pacote', 'app:pacote');
 await conferir('public');
 executar(process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit']);
 // claude---(testes-camadas) o pacote exige a camada pesada verde (pipeline, glb, acervo, batalha longa): o portão normal só a roda quando o gatilho pede.

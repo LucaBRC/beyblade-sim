@@ -20,6 +20,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { carimbar, rotulo } from '../carimbo/carimbo.ts';
 import { carregarDadosNode } from '../node/carregar-dados.ts';
+import { pegarOuSair } from '../fila/slot.ts'; // claude---(slot-teste)
 import { ARQUIVO_REPLAYS, FUMACA_REPLAYS, FUMACA_SIM, escolherTocados, veredito } from './camadas.ts';
 import { arquivosDoDiff, baseDoMaster, glbEmDesacordo, gravarRegistro, lerRegistro, situacaoAssets } from './diff.ts';
 import { fechoDosPesados } from './fecho.ts';
@@ -56,6 +57,10 @@ if (explicar) {
   process.exit(0);
 }
 
+// claude---(slot-teste) a trava de slot: o --rapido pega 1 slot; o normal e o --tudo, os 2 e o cadeado da medição (a pausa geral).
+// Só o --explicar, que não roda nada, não pega (ele saiu acima).
+await pegarOuSair(modo, `portao ${modo}`);
+
 const c = carimbar();
 const etapas: Etapa[] = [];
 
@@ -91,7 +96,8 @@ if (rapido) {
   const env = replaysInteiros ? undefined : { ...process.env, REPLAYS_SO: FUMACA_REPLAYS.join(',') };
   rodar('rapido', VITEST, ['run', ...new Set(['tests/arquitetura', ...FUMACA_SIM, ARQUIVO_REPLAYS, ...tocados]), ...workers], env);
 } else {
-  rodar('vitest', VITEST, ['run', ...workers]);
+  // claude---(slot-teste) o portão exige o que o pacote exige também no vitest comum (o ds3-sons lê public/sfx/manifesto.json): a falta falha
+  rodar('vitest', VITEST, ['run', ...workers], { ...process.env, PORTAO_EXIGE_ASSETS: '1' });
   const { d, s, diff } = decisao();
   const bloqueada = pesadosBloqueados(d, s);
   pesados = { roda: d.roda, motivos: d.motivos, bloqueada };

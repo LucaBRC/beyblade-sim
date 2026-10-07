@@ -20,7 +20,8 @@ export default defineConfig({
   plugins: [painelSalvar(), oficinaCombos(tratarCombos)], // claude---(oficina-tela) /__oficina/* grava em D:/beyblade/app/dados/combos-salvos.json // claude---(painel) só em `vite serve`: POST /__painel/salvar grava em data/tuning/
   test: {
     // claude---(electron) evita saturar a máquina e expirar hooks de carga, sem mudar tolerâncias.
-    maxWorkers: 4,
+    // claude---(slot-teste) 2 por padrão: 4 workers por agente, com 2 agentes, passavam a RAM; o portão do maestro passa --workers 4 explícito
+    maxWorkers: 2,
     include: ['tests/**/*.test.ts'],
     // claude---(testes-camadas) L2: *.pesado.test.ts não roda no vitest comum;
     // roda por `npm run testes:pesados` (vite.pesados.config.ts) e pelo portão

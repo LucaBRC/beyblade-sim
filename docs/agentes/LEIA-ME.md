@@ -56,8 +56,11 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido. <!-- cl
    da raiz. Marque todo trecho mexido com `// claude---(<assunto>)`. Identificadores em português.
 5. **TDD e commit cedo.** Na sua branch, commit `wip(<trilha>): …` sem rodar teste é permitido (o trabalho não fica
    fora do git numa queda de luz). **O commit que pede revisão** precisa de tsc limpo e dos testes dos arquivos
-   tocados verdes, com `--maxWorkers=2` e só com o slot liberado pelo Claude principal (depois do merge da
-   `testes-camadas`: `npm run portao -- --rapido`); o relatório cita esse hash. Teste editado, mesmo num `wip`,
+   tocados verdes, por **`npm run testar -- <arquivos>`** (tsc + vitest `--maxWorkers=2` nos arquivos dados) ou por
+   `npm run portao -- --rapido`; o relatório cita esse hash. Os dois pegam **1 slot de teste** na trava
+   (`src/tools/fila/slot.ts`): no máximo 2 slots na máquina, RAM livre ≥ 3000 MB, espera com teto de 30 min que
+   **reprova e sai** sem rodar (a pausa geral é o portão do maestro pegando os 2 slots). **Proibido `npx vitest` e
+   `npx tsc` direto**: passam por fora da trava (o `vite.config.ts` já limita `maxWorkers: 2`). Teste editado, mesmo num `wip`,
    só com motivo de comportamento. `npm test` e o portão inteiro são só do Claude principal. Mensagem terminando em
    `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Sem push. <!-- claude---(melhorias-swarm) -->
 6. **Replays:** mudou a física de propósito → `npm run replays:regerar` e commit junto. No merge, conflito
@@ -94,7 +97,9 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido. <!-- cl
   Relatório sem carimbo ou de outro commit não vale (um diagnóstico já foi enganado por um relatório
   gerado antes da correção).
 - **`npm run portao`:** tsc + vitest (fronteiras, portões, replays) + vazão. Verde ou vermelho, grava
-  `.portao/ultimo.json`. Quem roda é o Claude principal, antes de todo merge, com os agentes sem testar.
+  `.portao/ultimo.json`. Quem roda é o Claude principal, antes de todo merge, com os agentes sem testar: ele pega os **2 slots
+  de teste e o cadeado da medição** (a pausa geral, automática: os `testar` e `--rapido` dos agentes esperam) e passa `--workers 4`
+  explícito (o padrão do vitest aqui é 2). O `app:pacote` pega a mesma coisa.
   A vazão (piso 10 mil ticks/s de CPU) só avisa,
   porque cai pela metade com a máquina carregada; o medidor a faz valer com
   `npm run medir -- portao -- --vazao-estrita`, com a máquina parada.

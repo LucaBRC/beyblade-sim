@@ -40,6 +40,7 @@
     "testes:pesados": "vitest run -c vite.pesados.config.ts",
     "portao": "node src/tools/portao/portao.ts",
     "medir": "node src/tools/fila/medir.ts",
+    "testar": "node src/tools/fila/testar.ts",
     "trilha": "node src/tools/trilha/trilha.ts",
     "balanceamento-v3": "node src/tools/diag/balanceamento-v3/medir.ts",
     "oraculo": "node src/tools/oraculo/comparar.ts",
