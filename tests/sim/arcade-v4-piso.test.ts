@@ -43,10 +43,22 @@ describe('piso: a lei sem o clamp em fRef', () => {
   });
 });
 
+describe('piso: as faixas', () => {
+  // claude---(atributos-v4) (Crivo, 07-10) com fMin > fRef a compilação lança, e o choqueV4 é resolvido sempre (o catálogo): cairia o jogo inteiro
+  it('o topo da faixa do fMin não passa do fundo da faixa do fRef, e os extremos compilam no modelo 1 e no 2', () => {
+    const c = dados.arcade!.v4!.choque;
+    expect(c.fMin.max).toBeLessThanOrEqual(c.fRef.min);
+    for (const modelo of [1, 2]) {
+      const t = { 'arcade.atributos.modelo': modelo, 'arcade.v4.choque.fMin': c.fMin.max, 'arcade.v4.choque.fRef': c.fRef.min };
+      expect(() => compilarArcade({ ...dados, tuning: { ...dados.tuning, ...t } })).not.toThrow();
+    }
+  });
+});
+
 describe('piso: o hash', () => {
   it('com a chave em 0, o hash do modelo 2 é o de hoje (o fMin não entra); com 1, [−26, fMin] no fim', () => {
     const hoje = numerosArcade(regras({}));
-    expect(numerosArcade(regras({ 'arcade.v4.choque.fMin': 40 }))).toEqual(hoje);
+    expect(numerosArcade(regras({ 'arcade.v4.choque.fMin': 20 }))).toEqual(hoje); // dentro da faixa (5–30) e ≠ do padrão
     expect(numerosArcade(regras({ 'arcade.v4.choque.piso': 1, 'arcade.v4.choque.fMin': 30 }))).toEqual([...hoje, -26, 30]);
   });
   it('o padrão do tuning é desligado, com o fMin de 30 N (a segurança pela velocidade, ef730a19); o soPrimeiroTick saiu', () => {

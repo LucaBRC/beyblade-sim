@@ -1186,7 +1186,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.v4.choque.aberturaS` | 0 | s | — | [0, 3] | design: v4: s do começo da rodada em que todo choque fica em fAbertura (0 = só o 1º de cada par) | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.choque.fAbertura` | 45 | N | — | [30, 60] | design: v4: o teto no 1º impacto de cada par e antes de aberturaS (45 N: 8% de ring-out no 1º choque) | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.choque.fMax` | 125 | N | — | [100, 125] | design: v4: o teto do choque natural; a triagem escolhe entre 100 e 125 N (spec §3.1) | `data/arcade.ts` | sim, com tuning |
-| `arcade.v4.choque.fMin` | 30 | N | — | [5, 45] | design: v4: o mínimo de segurança do piso; 30 N, o menor que passou na segurança pela velocidade (seg-*, ef730a19) | `data/arcade.ts` | sim, com tuning |
+| `arcade.v4.choque.fMin` | 30 | N | — | [5, 30] | design: v4: o mínimo de segurança do piso; 30 N, o menor que passou na segurança pela velocidade (seg-*, ef730a19) | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.choque.fRef` | 45 | N | — | [30, 60] | design: v4: a força do choque de hoje (arcade.choque.forca, 45 N); também o piso: nenhum choque fica mais fraco | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.choque.muRef` | 0.0219 | kg | 21.9 g [21.9–21.9] | [0.0219, 0.0219] | design: v4: μ_red de referência, a mediana medida (21,9 g; medida A no v3, cfdef915); congelado | `data/arcade.ts` | sim |
 | `arcade.v4.choque.piso` | 0 | 0/1 | — | [0, 1] | design: v4: 1 = a lei do T1 também abaixo do fRef, presa em fMin; 0 = desligado (quebra "nenhum choque mais fraco") | `data/arcade.ts` | sim, com tuning |
@@ -1591,7 +1591,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.v4.choque.aberturaS` | 0 | s | — | [0, 3] | design: v4: s do começo da rodada em que todo choque fica em fAbertura (0 = só o 1º de cada par) | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.choque.fAbertura` | 45 | N | — | [30, 60] | design: v4: o teto no 1º impacto de cada par e antes de aberturaS (45 N: 8% de ring-out no 1º choque) | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.choque.fMax` | 125 | N | — | [100, 125] | design: v4: o teto do choque natural; a triagem escolhe entre 100 e 125 N (spec §3.1) | `data/arcade.ts` | sim, com tuning |
-| `arcade.v4.choque.fMin` | 30 | N | — | [5, 45] | design: v4: o mínimo de segurança do piso; 30 N, o menor que passou na segurança pela velocidade (seg-*, ef730a19) | `data/arcade.ts` | sim, com tuning |
+| `arcade.v4.choque.fMin` | 30 | N | — | [5, 30] | design: v4: o mínimo de segurança do piso; 30 N, o menor que passou na segurança pela velocidade (seg-*, ef730a19) | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.choque.fRef` | 45 | N | — | [30, 60] | design: v4: a força do choque de hoje (arcade.choque.forca, 45 N); também o piso: nenhum choque fica mais fraco | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.choque.muRef` | 0.0219 | kg | 21.9 g [21.9–21.9] | [0.0219, 0.0219] | design: v4: μ_red de referência, a mediana medida (21,9 g; medida A no v3, cfdef915); congelado | `data/arcade.ts` | sim |
 | `arcade.v4.choque.piso` | 0 | 0/1 | — | [0, 1] | design: v4: 1 = a lei do T1 também abaixo do fRef, presa em fMin; 0 = desligado (quebra "nenhum choque mais fraco") | `data/arcade.ts` | sim, com tuning |

@@ -20,7 +20,8 @@ export default {
       aberturaS: faixa(0, 3, fonte('design', 'v4: s do começo da rodada em que todo choque fica em fAbertura (0 = só o 1º de cada par)')),
       // claude---(atributos-v4) o piso proporcional (spec §3.1b): a lei sem o clamp em fRef; o fMin sai só da segurança (penetração, atravessou)
       piso: faixa(0, 1, fonte('design', 'v4: 1 = a lei do T1 também abaixo do fRef, presa em fMin; 0 = desligado (quebra "nenhum choque mais fraco")')),
-      fMin: faixa(5, 45, fonte('design', 'v4: o mínimo de segurança do piso; 30 N, o menor que passou na segurança pela velocidade (seg-*, ef730a19)')),
+      // claude---(atributos-v4) o topo da faixa é 30 = o fundo da faixa do fRef: com fMin > fRef a compilação cai, mesmo no modelo 1 (Crivo, 07-10)
+      fMin: faixa(5, 30, fonte('design', 'v4: o mínimo de segurança do piso; 30 N, o menor que passou na segurança pela velocidade (seg-*, ef730a19)')),
     },
     // claude---(atributos-v4) T3, o tombo protegido (src/regras/arcade-v4-tombo.ts): o ΔL horizontal do choque
     // × fatorEquilibrio(β_I) · clamp(1 − kD·(DEF − 1))
