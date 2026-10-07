@@ -95,6 +95,13 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido. <!-- cl
   A vazão (piso 10 mil ticks/s de CPU) só avisa,
   porque cai pela metade com a máquina carregada; o medidor a faz valer com
   `npm run medir -- portao -- --vazao-estrita`, com a máquina parada.
+<!-- claude---(testes-camadas) -->
+  **Camadas:** `npm run portao -- --rapido` (L0: tsc + arquitetura + `tests/sim` + os testes que o seu diff toca, sem pesados; é o comando do agente a cada
+  mudança; `--workers 2` quando outros testam junto); `npm run portao` (L1, antes de todo merge: o vitest comum inteiro, e a camada pesada
+  `*.pesado.test.ts` só se o gatilho pedir: o diff contra o master toca pipeline, geometrias, contornos, public, electron, configs do vite, package.json, dados,
+  física, regras ou o que a pilha lê, ou um glb de `public/modelos` não bate; ele **imprime por que rodou ou pulou**); `npm run portao -- --tudo` (comum +
+  pesados). `npm run app:pacote` roda os pesados antes de empacotar. Teste novo que lê o acervo ou leva mais de uns segundos por causa da prova (não da fixture)
+  vai para `*.pesado.test.ts`; fixture cara (catálogo, dados) se calcula uma vez por arquivo, não por teste.
 
 ## Relatórios (formato fixo)
 

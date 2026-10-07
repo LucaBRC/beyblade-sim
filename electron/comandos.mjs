@@ -9,6 +9,8 @@ const acao = process.argv[2];
 if (!['build', 'app', 'pacote'].includes(acao)) throw new Error('Use build, app ou pacote.');
 await conferir('public');
 executar(process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit']);
+// claude---(testes-camadas) o pacote exige a camada pesada verde (pipeline, glb, acervo, batalha longa): o portão normal só a roda quando o gatilho pede
+if (acao === 'pacote') executar(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '-c', 'vite.pesados.config.ts'], 1_800_000);
 executar(process.execPath, ['node_modules/vite/bin/vite.js', 'build']);
 // A batalha pode abrir replays por fetch, além dos JSON embutidos na página de determinismo.
 mkdirSync('dist/tests', { recursive: true });
