@@ -1,0 +1,40 @@
+// claude---(atributos-v4)
+// Medida A do Atributos v4 (spec rascunhos/relatorios/balanceamento-v4.md §5, passo 2): o choque por impacto nos 4 pares do diagnóstico, N sementes,
+// T segundos, BB-10, Arcade, sem golpes. Grava docs/medidas/choque-v4/<nome>.json e .md (com o carimbo). Pesada: pela fila, e na nuvem.
+//   npm run medir -- diag:choque-v4 -- --nome v3 --sementes 6 --segundos 12
+//   npm run medir -- diag:choque-v4 -- --nome v4-f100 --sementes 6 --segundos 12 --fmax 100 --tuning arcade.atributos.modelo=2,arcade.v4.choque.fMax=100
+//   npm run medir -- diag:choque-v4 -- --nome v4-f100-m3 --sementes 6 --segundos 12 --fmax 100 --tuning arcade.atributos.modelo=2,arcade.atributos.notaK=0
+// Opções: --nome · --sementes N · --segundos S · --fmax N (só a faixa linear da M1a no resumo) · --tuning chave=valor,... · --filhos N
+import { spawn } from 'node:child_process';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { carimbar, rotulo } from '../../carimbo/carimbo.ts';
+import { PADRAO_CHOQUE_V4 } from '../../../regras/arcade-v4-choque.ts';
+import { resumir } from './resumo.ts';
+import type { Impacto } from './trabalhador.ts';
+
+const args = process.argv.slice(2);
+const opcao = (n: string, p: string): string => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1]! : p; };
+const nome = opcao('nome', 'choque-v4'), sementes = opcao('sementes', '6'), segundos = opcao('segundos', '12'), sobre = opcao('tuning', '');
+const fMax = Number(opcao('fmax', String(PADRAO_CHOQUE_V4.fMax)));
+const filhos = Math.max(1, Math.min(Number(opcao('filhos', String(availableParallelism()))), 4 * Number(sementes)));
+const carimbo = carimbar(), t0 = performance.now();
+const roda = (k: number): Promise<Impacto[]> => new Promise((ok, erro) => {
+  const f = spawn(
+    process.execPath, [fileURLToPath(new URL('./trabalhador.ts', import.meta.url)), String(k), String(filhos), sementes, segundos, sobre],
+    { stdio: ['ignore', 'pipe', 'inherit'] }
+  );
+  const p: Buffer[] = [];
+  f.stdout.on('data', (b: Buffer) => p.push(b));
+  f.on('close', (c) => (c === 0 ? ok(JSON.parse(Buffer.concat(p).toString()) as Impacto[]) : erro(new Error(`filho ${k} saiu com ${c}`))));
+});
+const impactos = (await Promise.all(Array.from({ length: filhos }, (_, k) => roda(k)))).flat();
+const seg = (performance.now() - t0) / 1000;
+mkdirSync('docs/medidas/choque-v4', { recursive: true });
+const base = `docs/medidas/choque-v4/${nome}`;
+const titulo = `${nome} — ${rotulo(carimbo)} · ${sementes} sementes × ${segundos} s · tuning "${sobre || 'padrão'}"`
+  + ` · ${seg.toFixed(0)} s de relógio com ${filhos} filhos`;
+writeFileSync(`${base}.json`, JSON.stringify({ carimbo, sementes, segundos, sobre, fMax, segundosRelogio: seg, filhos, impactos }));
+writeFileSync(`${base}.md`, resumir(impactos, titulo, { ...PADRAO_CHOQUE_V4, fMax }));
+console.log(`[${rotulo(carimbo)}] ${impactos.length} impactos em ${seg.toFixed(0)} s → ${base}.md`);
