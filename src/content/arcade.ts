@@ -69,9 +69,14 @@ export interface Arcade {
    * claude---(batalha-serie-relogio) a partida ao vivo: série (toggle 0/1), tempo da rodada (s; 0 = sem relógio) e folga do desempate (fração da barra de giro)
    */
   readonly partida?: { readonly serie: Faixa; readonly relogioS: Faixa; readonly folgaGiro: Faixa };
+  /** claude---(atributos-v4) as regras do v4 (data/_arcade-v4.ts), por regra: o T1 (choque) */
+  readonly v4?: { readonly choque: Readonly<Record<(typeof CAMPOS_CHOQUE_V4)[number], Faixa>> };
   /** atributos ATK/DEF/STA das peças (src/content/atributos-arcade.ts) */
   readonly atributos?: Readonly<Record<(typeof CAMPOS_ATRIBUTOS)[number], Valor>>;
 }
+
+/** claude---(atributos-v4) os campos de arcade.v4.choque */
+export const CAMPOS_CHOQUE_V4 = ['fRef', 'muRef', 'vRef', 'fMax', 'fAbertura', 'aberturaS'] as const;
 
 /** claude---(arcade-regras) os campos do grupo `atributos` */
 export const CAMPOS_ATRIBUTOS = ['pisoAtributo', 'tetoAtributo', 'empurraoTipo', 'limiteMin', 'limiteMax', 'atkBase', 'atkTopo', 'defBase', 'defTopo',
@@ -120,6 +125,12 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   // claude---(leva-lancador-cenario)
   lancador3d: z.strictObject({ ligado: esquemaFaixa }).optional(), cenario: z.strictObject({ escolha: esquemaFaixa }).optional(),
   partida: z.strictObject({ serie: esquemaFaixa, relogioS: esquemaFaixa, folgaGiro: esquemaFaixa }).optional(), // claude---(batalha-serie-relogio)
+  // claude---(atributos-v4)
+  v4: z.strictObject({
+    choque: z.strictObject(
+      Object.fromEntries(CAMPOS_CHOQUE_V4.map((k) => [k, esquemaFaixa])) as Record<(typeof CAMPOS_CHOQUE_V4)[number], typeof esquemaFaixa>
+    ),
+  }).optional(),
   atributos: z.strictObject(
     Object.fromEntries(CAMPOS_ATRIBUTOS.map((k) => [k, esquemaValor])) as Record<(typeof CAMPOS_ATRIBUTOS)[number], typeof esquemaValor>
   ).optional(),

@@ -165,9 +165,13 @@ export function listarParametros(dados: Dados): Parametro[] {
       const x = dados.arcade.lancador[c]; if (x) add(`arcade.lancador.${c}`, x, 'arcade', 'data/arcade.ts', c);
     }
     // claude---(arcade-choque) claude---(arcade-feel) os botões da batalha (choque, giro, estabilidade...): arcade.<grupo>.<campo>
-    for (const [grupo, campos] of Object.entries(dados.arcade)) if (grupo !== 'lancador') for (const [campo, x] of Object.entries(campos ?? {})) if (x) add(
-      `arcade.${grupo}.${campo}`, x as Valor, 'arcade', 'data/arcade.ts', campo
-    );
+    for (const [grupo, campos] of Object.entries(dados.arcade)) if (grupo !== 'lancador') for (const [campo, x] of Object.entries(campos ?? {})) {
+      if (!x) continue;
+      // claude---(atributos-v4) um nível a mais (arcade.v4.<regra>.<campo>): o objeto sem `fonte` é uma subconfiguração, não um valor
+      if (!('fonte' in (x as object))) {
+        for (const [sub, y] of Object.entries(x as Record<string, Valor>)) add(`arcade.${grupo}.${campo}.${sub}`, y, 'arcade', 'data/arcade.ts', sub);
+      } else add(`arcade.${grupo}.${campo}`, x as Valor, 'arcade', 'data/arcade.ts', campo);
+    }
   }
   for (const [campo, v] of Object.entries(dados.regras ?? {})) addCru(`regras.${campo}`, v, 'regras', 'data/regras.ts', unidadeDe(campo), null);
   for (const [g, campos] of Object.entries(dados.controles ?? {})) for (const [campo, x] of Object.entries(campos)) add(

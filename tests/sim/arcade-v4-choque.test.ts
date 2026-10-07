@@ -5,12 +5,12 @@ import {
   comGolpe, confirmarForca, forcaCandidata, forcaNatural, naAbertura, novoEstadoChoqueV4, numerosChoqueV4, PADRAO_CHOQUE_V4, rearmar, vAproximacao,
 } from '../../src/regras/arcade-v4-choque.ts';
 
-const P = PADRAO_CHOQUE_V4; // fRef 45 N, μRef 0,0216 kg, vRef = vmin 0,233 m/s, fMax 125 N, fAbertura 45 N
-const M = 0.0432; // dois beys de 43,2 g: μ_red = 21,6 g = μRef
+const P = PADRAO_CHOQUE_V4; // fRef 45 N, μRef 0,0219 kg, vRef = vmin 0,252 m/s (medida A no v3, cfdef915), fMax 125 N, fAbertura 45 N
+const M = 0.0438; // dois beys de 43,8 g: μ_red = 21,9 g = μRef
 
 describe('T1: a força candidata do impacto', () => {
   it('(a) acima do vRef, 2× a velocidade dá ≥ 1,8× a força (até o teto)', () => {
-    const f1 = forcaCandidata(P, M, M, 0.25), f2 = forcaCandidata(P, M, M, 0.5);
+    const f1 = forcaCandidata(P, M, M, 0.3), f2 = forcaCandidata(P, M, M, 0.6);
     expect(f2 / f1).toBeGreaterThanOrEqual(1.8);
   });
   it('(b) o par pesado pede mais na mesma velocidade, na razão de μ_red (± 10%)', () => {
@@ -21,17 +21,17 @@ describe('T1: a força candidata do impacto', () => {
     expect(pesado / leve).toBeLessThan(esperado * 1.1);
   });
   it('(f) abaixo do vRef (e abaixo do vmin), F = fRef: igual a hoje', () => {
-    for (const v of [-0.3, 0, 0.1, 0.2, 0.232]) expect(forcaCandidata(P, M, M, v)).toBe(P.fRef);
+    for (const v of [-0.3, 0, 0.1, 0.2, 0.251]) expect(forcaCandidata(P, M, M, v)).toBe(P.fRef);
   });
   it('(f2) sem degrau no vRef: |ΔF| ≤ 1 N entre 0,99 e 1,01·vRef com μ = μRef', () => {
     const a = forcaCandidata(P, M, M, 0.99 * P.vRef), b = forcaCandidata(P, M, M, 1.01 * P.vRef);
     expect(Math.abs(b - a)).toBeLessThanOrEqual(1);
   });
-  it('o piso fRef: o par leve 37 × 37 g a 0,25 m/s (que daria ~41 N) fica em 45 N, nunca abaixo de hoje', () => {
-    const cru = (P.fRef * ((0.037 * 0.037) / 0.074 / P.muRef) * 0.25) / P.vRef;
+  it('o piso fRef: o par leve 37 × 37 g a 0,26 m/s (que daria ~39 N) fica em 45 N, nunca abaixo de hoje', () => {
+    const cru = (P.fRef * ((0.037 * 0.037) / 0.074 / P.muRef) * 0.26) / P.vRef;
     expect(cru).toBeLessThan(P.fRef);
-    expect(forcaCandidata(P, 0.037, 0.037, 0.25)).toBe(P.fRef);
-    for (const v of [0.233, 0.3, 0.5, 1, 3]) expect(forcaCandidata(P, 0.03, 0.03, v)).toBeGreaterThanOrEqual(P.fRef);
+    expect(forcaCandidata(P, 0.037, 0.037, 0.26)).toBe(P.fRef);
+    for (const v of [0.252, 0.3, 0.5, 1, 3]) expect(forcaCandidata(P, 0.03, 0.03, v)).toBeGreaterThanOrEqual(P.fRef);
   });
   it('o teto fMax segura o choque muito rápido', () => {
     expect(forcaCandidata(P, M, M, 3)).toBe(P.fMax);

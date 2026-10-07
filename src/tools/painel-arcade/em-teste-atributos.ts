@@ -40,10 +40,10 @@ const ANULADAS_PELO_V3: ReadonlySet<string> = new Set(['arcade.atributos.pisoAtr
 
 /**
  * claude---(atributos-v4) o que o v4 passa por cima (compilar-v4.ts: um dono por objeto): o do v3, o coice base e os grupos inteiros do triângulo e do
- * equilíbrio (as linhas com `conjunto` caem pela chave delas, que está no grupo). O `arcade.choque.forca` entra no passo 1b, com o T1
+ * equilíbrio (as linhas com `conjunto` caem pela chave delas, que está no grupo). O `arcade.choque.forca`: com o v4 o teto é o fRef do T1
  */
 const ANULADAS_PELO_V4: ReadonlySet<string> = new Set([
-  ...ANULADAS_PELO_V3, 'arcade.atributos.coiceBase', 'arcade.atributos.coiceRearme', 'arcade.atributos.coiceVmin',
+  ...ANULADAS_PELO_V3, 'arcade.atributos.coiceBase', 'arcade.atributos.coiceRearme', 'arcade.atributos.coiceVmin', 'arcade.choque.forca',
 ]);
 const GRUPOS_ANULADOS_PELO_V4: readonly string[] = ['arcade.triangulo.', 'arcade.equilibrio.'];
 

@@ -18,11 +18,13 @@ describe('passo 0b: o toggle do v4', () => {
     expect(compilarArcade(v3)).toEqual(compilarArcade(padrao));
     expect(numerosArcade(r)).not.toContain(-23);
   });
-  it('(b) com modelo = 2: o v3 ligado, o v4 presente e o hash = o do v3 + [−23, 4]', () => {
+  it('(b) com modelo = 2: o v3 ligado, o v4 presente e o hash = o do v3 + [−23, 4, os números do T1]', () => {
     const r = compilarArcade(v4).regras;
     expect(r.atributosV3).toBe(true);
-    expect(r.v4).toEqual({ versao: 4 });
-    expect(numerosArcade(r)).toEqual([...numerosArcade(compilarArcade(v3).regras), -23, 4]);
+    expect(r.v4?.versao).toBe(4);
+    expect(r.forcaChoque).toBe(compilarArcade(v3).regras.forcaChoque); // fRef = 45 = o arcade.choque.forca de hoje
+    const c = r.v4!.choque;
+    expect(numerosArcade(r)).toEqual([...numerosArcade(compilarArcade(v3).regras), -23, 4, c.fRef, c.muRef, c.vRef, c.vmin, c.fMax, c.fAbertura, c.aberturaS]);
   });
   it('(c) as notas dos beys iguais no v3 e no v4', () => {
     for (const id of padrao.beys.keys()) expect(atributosEfetivos(v4, id), id).toEqual(atributosEfetivos(v3, id));
@@ -38,7 +40,7 @@ describe('passo 0b: o toggle do v4', () => {
   it('(e) a J marca o que o v4 anula, e o v3 segue como antes', () => {
     const m = (x: number) => ({ 'arcade.atributos.modelo': x });
     for (const k of ['arcade.triangulo.ligado', 'arcade.triangulo.ganho', 'arcade.equilibrio.elastico', 'arcade.atributos.coiceBase',
-      'arcade.atributos.coiceVmin', 'arcade.atributos.pisoAtributo']) {
+      'arcade.atributos.coiceVmin', 'arcade.atributos.pisoAtributo', 'arcade.choque.forca']) {
       expect(anuladaPor(k, m(2)), k).toBe('v4');
       expect(avisoAnulada(k, m(2))).toMatch(/v4/);
     }

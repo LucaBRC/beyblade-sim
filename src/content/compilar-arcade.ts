@@ -103,7 +103,7 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
   const modelo = a.atributos ? resolver(a.atributos.modelo, 'arcade.atributos.modelo', dados.tuning) : 0;
   // resolvidas sempre (o catálogo marca a chave que a compilação não lê); com o v4, descartadas
   const eq = equilibrioDeMassa(dados), tri = triangulo(dados);
-  const doV3 = { ...coiceDaBase(dados), ...(eq ? { equilibrio: eq } : {}), ...(tri ? { triangulo: tri } : {}) };
+  const doV3 = { ...coiceDaBase(dados), ...(eq ? { equilibrio: eq } : {}), ...(tri ? { triangulo: tri } : {}) }, v4 = compilarV4(dados);
   return {
     regras: {
       forcaChoque: a.choque ? resolver(a.choque.forca, 'arcade.choque.forca', dados.tuning) : null,
@@ -122,7 +122,8 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       imaCentro: ima(dados), // claude---(ima-centro)
       ...(modelo >= 0.5 ? { atributosV3: true } : {}), // claude---(atributos-v3)
       // claude---(coice-base) claude---(balanceamento-v3) claude---(triangulo-tipos) só ligados; claude---(atributos-v4) com o v4, os do v4
-      ...(modelo >= 1.5 ? compilarV4(dados) : doV3),
+      // com o v4, também o forcaChoque (= fRef do T1), só se o grupo do choque existe (um preset sem ele fica sem teto)
+      ...(modelo >= 1.5 ? { ...v4, forcaChoque: a.choque ? v4.forcaChoque : null } : doV3),
       corpos: null,
       // claude---(perda-de-giro) toggle: só entra no objeto ligado
       ...(a.giro?.parede && resolver(a.giro.parede, 'arcade.giro.parede', dados.tuning) >= 0.5 ? { giroParede: true } : {}),

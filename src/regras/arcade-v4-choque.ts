@@ -16,9 +16,9 @@ import type { Vec3 } from '../core/vec3.ts';
 export interface ParamsChoqueV4 {
   /** N: a força de hoje; também o piso (nenhum choque fica mais fraco que hoje) */
   readonly fRef: number;
-  /** kg: μ_red de referência (o p50 medido, 21,6 g) */
+  /** kg: μ_red de referência (o p50 da medida A no v3, 21,9 g, cfdef915; congelado) */
   readonly muRef: number;
-  /** m/s: a aproximação de referência (o p50 medido, 0,233 m/s) */
+  /** m/s: a aproximação de referência (o p50 da medida A no v3, 0,252 m/s, cfdef915; congelado) */
   readonly vRef: number;
   /** m/s: abaixo disto não há impacto (= vRef: sem degrau na força) */
   readonly vmin: number;
@@ -30,16 +30,24 @@ export interface ParamsChoqueV4 {
   readonly aberturaS: number;
 }
 
-/** Os valores da spec (§3.1); a varredura muda fMax e aberturaS pelas chaves. */
-export const PADRAO_CHOQUE_V4: ParamsChoqueV4 = { fRef: 45, muRef: 0.0216, vRef: 0.233, vmin: 0.233, fMax: 125, fAbertura: 45, aberturaS: 0 };
+/**
+ * Os valores da spec (§3.1); a varredura muda fMax e aberturaS pelas chaves. muRef e vRef (= vmin, sem degrau) são as medianas da medida A no v3
+ * (docs/medidas/choque-v4/v3.md, carimbo cfdef915): CONGELADOS, nunca recalibrados com rodadas do v4 (seria ajustar a lei ao resultado).
+ */
+export const PADRAO_CHOQUE_V4: ParamsChoqueV4 = { fRef: 45, muRef: 0.0219, vRef: 0.252, vmin: 0.252, fMax: 125, fAbertura: 45, aberturaS: 0 };
 
 /**
  * Por par (i·n + j): o F guardado (0 = nenhum) e se o par já teve o 1º impacto confirmado (0/1; a abertura vale enquanto é 0). O `primeiroPar` não
  * rearma (o coiceTrava rearma, por isso não serve; o choqueFeito saiu com a opcoes-j). Entram no hash com −24 quando algum é ≠ 0.
  */
-export interface EstadoChoqueV4 { readonly forcaPar: number[]; readonly primeiroPar: number[] }
+export interface EstadoChoqueV4 {
+  readonly forcaPar: number[]; readonly primeiroPar: number[];
+  /** fora do hash, reescritos a cada parBeys: a força natural e o v_ap (m/s) do par neste tick (confirmarForca lê a força) */
+  readonly doTick: number[]; readonly vApTick: number[];
+}
 export const novoEstadoChoqueV4 = (n: number): EstadoChoqueV4 => ({
   forcaPar: new Array<number>(n * n).fill(0), primeiroPar: new Array<number>(n * n).fill(0),
+  doTick: new Array<number>(n * n).fill(0), vApTick: new Array<number>(n * n).fill(0),
 });
 
 /** A abertura do par: o 1º impacto dele ainda não foi confirmado, ou t (s) < aberturaS. */
