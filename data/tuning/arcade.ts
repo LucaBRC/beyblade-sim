@@ -38,9 +38,9 @@ export default {
   'arcade.partida.folgaGiro': 0.03, // claude---(batalha-serie-relogio) 3 pontos da barra de giro para o relógio dar vitória; abaixo, empate
   'arcade.lancador3d.ligado': 0, 'arcade.cenario.escolha': 0, // claude---(leva-lancador-cenario) toggles de tela: 0 = desligados (padrão até ele aprovar);
   // cenário 1 a 7 = bg1 a bg6 e o bg da demo
-  // claude---(ux-efeitos) só desenho: 0 = o efeito padrão da batalha (impacto arena, achado pela sigla D em vfx/efeitos-lista.ts);
-  // a câmera orbital fica ligada como hoje
-  'arcade.visual.efeito': 0, 'arcade.visual.cameraOrbital': 1,
+  // claude---(ux-efeitos) só desenho; uma chave por linha, senão o Salvar da J não a acha (painel/tuning-texto.ts)
+  'arcade.visual.efeito': 0, // 0 = o efeito padrão da batalha (impacto arena, achado pela sigla D em vfx/efeitos-lista.ts)
+  'arcade.visual.cameraOrbital': 1, // a câmera orbital fica ligada como hoje
   'arcade.selecao.variacoes': 0, // claude---(variacoes-grade) 0 = soltas (padrão do dono: sem dropdown), 1 = agrupadas por besta com o dropdown
   'arcade.selecao.comparacao3d': 0, // claude---(comparacao-3d) toggle de tela: 0 = a comparação do Tab como antes (padrão até ele aprovar), 1 = 3D de lado
   'arcade.selecao.paleta': 1, // claude---(selecao-c-padrao) a seleção é o layout C (única); paleta 1 = neon ciano, 2 = brasa, 3 = galáxia

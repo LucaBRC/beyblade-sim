@@ -38,7 +38,8 @@ export class AvisoCanto {
 
   private criar(): void {
     const caixa = document.createElement('div'), titulo = document.createElement('div'), linha = document.createElement('div');
-    caixa.style.cssText = 'position:fixed;left:18px;bottom:64px;max-width:380px;z-index:11;pointer-events:none;font:13px system-ui,sans-serif;color:#ddd;' +
+    caixa.style.cssText = 'position:fixed;left:18px;bottom:64px;z-index:11;pointer-events:none;font:13px system-ui,sans-serif;color:#ddd;' +
+      'box-sizing:border-box;max-width:min(380px,max(150px,calc(50vw - 262px)));' + // para antes da faixa do resultado (uns 464 px, no meio)
       'background:rgba(10,12,16,0.62);padding:9px 14px;border-radius:8px;border-left:3px solid #ffd35a;transition:opacity .3s;opacity:0';
     titulo.style.cssText = 'font-size:15px;font-weight:700;color:#fff;margin-bottom:2px';
     caixa.append(titulo, linha);

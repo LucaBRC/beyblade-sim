@@ -16,6 +16,7 @@ import { EFEITOS, INDICE_PADRAO, indiceDoValor } from '../../src/tools/visao/vfx
 import { rodarReplay, primeiraDivergencia } from '../../src/tools/replay.ts';
 import type { Replay } from '../../src/tools/replay.ts';
 import { readFileSync } from 'node:fs';
+import { reescreverTuning } from '../../src/tools/painel/tuning-texto.ts';
 import { fileURLToPath } from 'node:url';
 
 const dados = await carregarDadosNode();
@@ -31,6 +32,14 @@ describe('chaves de tela: efeito visual e câmera orbital', () => {
     expect(cameraOrbitalLigada(outras)).toBe(false);
     expect(efeitoEscolhido({ ...dados, arcade: null })).toBe(0);
     expect(cameraOrbitalLigada({ ...dados, arcade: null })).toBe(true);
+  });
+
+  it('o Salvar da J acha as duas chaves no arquivo de tuning (uma por linha: foi o que a prova no navegador pegou)', () => {
+    const texto = readFileSync(fileURLToPath(new URL('../../data/tuning/arcade.ts', import.meta.url)), 'utf8');
+    for (const chave of [CHAVE_EFEITO, CHAVE_CAMERA_ORBITAL]) {
+      const r = reescreverTuning(texto, chave, 0);
+      expect(r, chave).toMatchObject({ ok: true });
+    }
   });
 
   it('estão no catálogo (bloco arcade, usadas, no padrão) e a faixa do efeito cobre o registro inteiro', () => {
