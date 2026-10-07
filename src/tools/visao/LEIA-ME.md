@@ -245,9 +245,11 @@ Ligar na hora, para ver: janela J (**J**) → Em teste → Visual da batalha. Os
 
 Só desenho, em **Em teste → Visual da batalha** da janela J (vale no próximo Tab; `?comparacao3d=1` na URL força ligada para testar). Com ele ligado, a comparação
 do Tab mostra cada bey **de lado, o corpo inteiro** (face, clear wheel, metal wheel, track e ponta), girando devagar (16 s por volta, elevação de 12° para ver a
-ponta), a partir do glb real. É o `Giro3D` dos painéis do topo com outras opções (`c/giro-3d.ts`: `GIRO_DE_LADO`, `distanciaDaCamera` pura, `raioEmTornoDoEixo`);
-`selecao/comparacao-3d.ts` cuida do ciclo: cria a cena ao abrir o Tab, devolve os canvases aos retratos depois de cada reescrita do HTML e **solta a GPU ao fechar**
-(`liberar`: dispose + forceContextLoss). Bey sem glb fica com a imagem de hoje (a classe `.tem3d` só entra quando o modelo chega). CSS sob `.comp.c3d`.
+ponta), a partir do glb real. **Um contexto WebGL só**: o `Giro3D` dos painéis do topo (`c/giro-3d.ts`) desenha também essa vista (`vistaDeLado`, um viewport menor do
+mesmo renderer) com o mesmo `Modelos`, então abrir e fechar o Tab não cria nem solta GPU nem parseia glb de novo. `c/giro-vista.ts` guarda as opções, a conta do
+enquadramento (`distanciaDaCamera`, `raioEmTornoDoEixo`) e o bey de cada lado, sem WebGL (testável). `selecao/comparacao-3d.ts` cuida do ciclo: cada abertura do Tab é uma
+**geração**, e glb que chega depois de fechar ou reabrir é ignorado; os canvases voltam aos retratos depois de cada reescrita do HTML. Bey sem glb (ou enquanto carrega)
+fica com a imagem de hoje (`.tem3d` só entra quando o modelo chega). CSS sob `.comp.c3d`.
 
 ## Variações na grade (`arcade.selecao.variacoes`: 0 = Soltas, o padrão; 1 = Agrupadas) <!-- claude---(variacoes-grade) -->
 

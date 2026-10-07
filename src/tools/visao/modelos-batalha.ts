@@ -16,16 +16,18 @@ export type ModoVisual = 'modelo' | 'contorno';
 const INTENSIDADE_AMBIENTE = 1;
 
 export class Modelos {
-  private readonly carregador = new GLTFLoader();
-  private readonly ambiente: THREE.Texture;
+  private readonly carregador: Pick<GLTFLoader, 'loadAsync'>;
+  private readonly ambiente: THREE.Texture | null;
   private readonly cache = new Map<string, Promise<THREE.Object3D | null>>();
   /** claude---(vfx-desempenho) compila os shaders do glb antes de ele entrar na cena (Vfx.aquecer); o contorno cobre a espera */
   preparar: ((o: THREE.Object3D) => Promise<void>) | null = null;
   /** claude---(oficina-tela) combo da Oficina (id `combo-*`, sem glb próprio): montado das peças (oficina/modelo-combo.ts); a ponte liga */
   static montarCombo: ((id: string) => Promise<THREE.Object3D | null>) | null = null;
 
-  constructor(renderer: THREE.WebGLRenderer) {
-    this.ambiente = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+  /** claude---(comparacao-3d) `renderer` null e um `carregador` falso só nos testes (sem WebGL): o cache e a contagem de cargas são os mesmos */
+  constructor(renderer: THREE.WebGLRenderer | null, carregador: Pick<GLTFLoader, 'loadAsync'> = new GLTFLoader()) {
+    this.carregador = carregador;
+    this.ambiente = renderer ? new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture : null;
   }
 
   /** O glb do bey (uma vez só); null se faltar ou falhar, com aviso no console. */
@@ -41,7 +43,7 @@ export class Modelos {
         glb.scene.traverse((o) => {
           const m = o instanceof THREE.Mesh ? (o.material as THREE.Material | THREE.Material[]) : null;
           for (const x of Array.isArray(m) ? m : m ? [m] : []) {
-            if (x instanceof THREE.MeshStandardMaterial) { x.envMap = this.ambiente; x.envMapIntensity = INTENSIDADE_AMBIENTE; }
+            if (x instanceof THREE.MeshStandardMaterial && this.ambiente) { x.envMap = this.ambiente; x.envMapIntensity = INTENSIDADE_AMBIENTE; }
           }
         });
         if (this.preparar) await this.preparar(glb.scene); // claude---(vfx-desempenho) os clones dividem os materiais

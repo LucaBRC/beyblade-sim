@@ -61,7 +61,8 @@ export class TelaSelecaoC {
     this.estadios = new EstadioC(l.estadios);
     this.estadios.aoEscolher = (id) => { this.estadio = id; this.redesenhar(); };
     this.estadios.aoPasso = (p) => this.passarEstadio(p);
-    this.comp = new Comparacao(this.fichas.values(), l.comparacao3d ? new Vista3dDaComparacao(l.comparacao3d) : undefined); // claude---(comparacao-3d)
+    // claude---(comparacao-3d) a vista 3D da comparação divide o renderer e o Modelos do Giro3D do topo
+    this.comp = new Comparacao(this.fichas.values(), new Vista3dDaComparacao(l.comparacao3d ?? (() => false), this.giro.vistaDeLado));
     this.rodape = new RodapeC({
       revanche: () => { const r = l.historico.revanche(); if (r) this.repetir(r); },
       trocarLados: () => { this.par = trocarLados(this.par); this.redesenhar(); },

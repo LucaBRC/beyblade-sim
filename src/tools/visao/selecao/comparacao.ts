@@ -28,7 +28,7 @@ export class Comparacao {
   get aberta(): boolean { return this.raiz.classList.contains('on'); }
   alternar(on = !this.aberta): void {
     classe(this.raiz, 'on', on);
-    if (!on && this.vista3d) { this.vista3d.fechar(); this.chave = ''; } // claude---(comparacao-3d) solta a GPU; o próximo Tab redesenha com os canvases
+    if (!on && this.vista3d?.fechar()) this.chave = ''; // claude---(comparacao-3d) a vista 3D parou: o próximo Tab redesenha com os canvases
   }
 
   // claude---(selecao-atributos) `atr`: ATK/DEF/STA de cada lado (atributos.ts), lado a lado; entram na chave de redesenho
