@@ -3,8 +3,8 @@
 // claude---(integra-modelos)
 // Os glb feitos à mão no Blender (pipeline/modelos-prontos.ts) casados com a física: os nós raiz são as peças do
 // manifesto, cada um na translação da pilha (dyM), e o fundo da malha (com os nós-filhos) no yMin da geometria da peça.
-import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ACERVO, FONTES, deslocamentoYMm } from '../../pipeline/fontes.ts';
@@ -13,6 +13,7 @@ import { manifestoDoBey } from '../../pipeline/manifesto-bey.ts';
 import { MODELOS_PRONTOS, glbNaPilha } from '../../pipeline/modelos-prontos.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { TOL_FUNDO_BEY } from './tolerancias-assets.ts'; // claude---(integra-assets)
+import { ausentes, describeAssets, itAssets } from './exige-assets.ts';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const MM = 1e-3;
@@ -30,7 +31,7 @@ const TOL_FUNDO_PECA: Record<string, number> = {
 };
 
 for (const [bey, rel] of Object.entries(MODELOS_PRONTOS)) {
-  describe.skipIf(!existsSync(join(ACERVO, rel)))(`glb pronto: ${bey}`, () => {
+  describeAssets(`glb pronto: ${bey}`, ausentes(join(ACERVO, rel)), () => {
     it('nós raiz = peças do manifesto, na translação da pilha e com o fundo no yMin da física', async () => {
       const dados = await carregarDadosNode();
       const { json } = lerGlb(glbNaPilha(bey));
@@ -48,7 +49,7 @@ for (const [bey, rel] of Object.entries(MODELOS_PRONTOS)) {
     });
 
     const instalado = join(RAIZ, 'public/modelos', `${bey}.glb`);
-    it.skipIf(!existsSync(instalado))('o glb instalado em public/modelos está em dia com a pilha', () => {
+    itAssets('o glb instalado em public/modelos está em dia com a pilha', ausentes(instalado), () => {
       expect(readFileSync(instalado).equals(glbNaPilha(bey))).toBe(true);
     });
   });

@@ -1,10 +1,13 @@
-// claude---(testes-camadas) L2 (pesada): manifesto da pilha para todos os beys (acervo).
-// L2: não roda no vitest comum (vite.config.ts exclui *.pesado.test.ts); roda por npm run testes:pesados e pelo portão. Sintéticos: modelos-glb.test.ts.
+// claude---(testes-camadas) L2 (pesada): manifesto da pilha para todos os beys (acervo) e o glb instalado em public/modelos.
+// L2: não roda no vitest comum (vite.config.ts exclui *.pesado.test.ts); roda por npm run testes:pesados e pelo portão. Scripts presentes: modelos-glb.test.ts.
+// Falta de recurso: pula; com PORTAO_EXIGE_ASSETS=1 (o portão) falha, listando o que falta (exige-assets.ts).
 // claude---(modelos-glb)
-// Os modelos .glb: scripts presentes, pilha igual à da física e (se já gerado) o cabeçalho e os nós do glb.
-// Não exige o Blender: o glb só é conferido se existir.
+// Os modelos .glb: pilha igual à da física e (se já gerado) o cabeçalho e os nós do glb.
+// Não exige o Blender: o glb só é conferido se existir (ou falha, com PORTAO_EXIGE_ASSETS=1).
 import { describe, it, expect } from 'vitest';
-import { existsSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ACERVO, FONTES, carregarTriangulos, deslocamentoYMm } from '../../pipeline/fontes.ts'; // claude---(beys-lote-b)
 import { limites } from '../../pipeline/malha.ts'; // claude---(beys-lote-b)
 import { manifestoDoBey, idsDosBeys } from '../../pipeline/manifesto-bey.ts';
@@ -18,6 +21,7 @@ import { IDS_METAL_D } from '../ids-metal-d.ts'; // claude---(metal-d)
 import { IDS_UML_DRAGO } from '../ids-uml-drago.ts'; // claude---(uml-drago)
 import { IDS_METAL_B } from '../ids-metal-b.ts'; // claude---(metal-b)
 import { IDS_METAL_A } from '../ids-metal-a.ts'; // claude---(metal-a)
+import { ausentes, describeAssets, itAssets } from './exige-assets.ts';
 
 // claude---(leva-v2-a) os 8 beys v2 do STL do dono da leva 8a
 const V2A = [
@@ -31,9 +35,10 @@ const V2A = [
   'vulcan-horuseus-145d-v2',
 ];
 
-const temAcervo = existsSync(ACERVO);
+const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
+const GLB = join(RAIZ, 'public/modelos/storm-pegasus-105rf.glb');
 
-describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
+describeAssets('manifesto: a pilha é a da física', ausentes(ACERVO), () => {
   // claude---(pilha-assento) a altura esperada é a da pilha do content (pilhaDoBey), a mesma que compilarBey usa
   // claude---(juntar-6) claude---(leva-dump-combos) // claude---(integra-modelos) claude---(integra-stl) 24 // claude---(beys-lote-a) claude---(beys-lote-b)
   // claude---(sistema-4d)
@@ -78,7 +83,8 @@ describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
       const desloc = (pid: string): number => deslocamentoYMm(FONTES.find((f) => f.id === pid)!) / 1000;
       m.pecas.forEach((x, i) => expect(x.dyM, `${id} ${x.id}`).toBeCloseTo(esperado[i]![1] + desloc(x.id), 6));
     }
-  });
+    // claude---(testes-camadas) timeout só deste teste: ~90 s sozinho (--maxWorkers=2), 126 s com outros agentes testando; os 120 s do config não dão folga
+  }, 300_000);
 
   // claude---(beys-lote-b) a translação só em y do MW_Gravity não mexe nas outras peças nem em x e z
   // claude---(integra-assets)
@@ -102,7 +108,7 @@ describe.skipIf(!temAcervo)('manifesto: a pilha é a da física', () => {
 });
 
 // claude---(modelos-novos) o F:D é a malha do X:D escalada só na física: o manifesto leva a escala para o Blender
-describe.skipIf(!temAcervo)('manifesto: escala do F:D', () => {
+describeAssets('manifesto: escala do F:D', ausentes(ACERVO), () => {
   it('só o bo-f-d tem escala (27,78 mm de largura, 21,18 de altura) e não é recentrado', () => {
     const fd = manifestoDoBey('big-bang-pegasis-f-d').pecas.find((p) => p.id === 'bo-f-d')!;
     const f = FONTES.find((x) => x.id === 'bo-f-d')!;
@@ -113,5 +119,31 @@ describe.skipIf(!temAcervo)('manifesto: escala do F:D', () => {
     for (const id of idsDosBeys().filter((b) => b !== 'big-bang-pegasis-f-d')) {
       expect(manifestoDoBey(id).pecas.every((p) => p.escala === undefined), id).toBe(true);
     }
+    // claude---(testes-camadas) timeout só deste teste: o laço refaz o manifesto de todos os beys (~93 s com a máquina disputada); 120 s não dão folga
+  }, 300_000);
+});
+
+describe('glb gerado', () => {
+  itAssets('cabeçalho glTF binário válido, 5 nós nomeados e pilha em metros', ausentes(GLB), () => {
+    const b = readFileSync(GLB);
+    expect(b.toString('latin1', 0, 4)).toBe('glTF');
+    expect(b.readUInt32LE(4)).toBe(2);
+    expect(b.readUInt32LE(8)).toBe(statSync(GLB).size);
+    const n = b.readUInt32LE(12);
+    expect(b.readUInt32LE(16)).toBe(0x4e4f534a); // 'JSON'
+    const j = JSON.parse(b.toString('utf8', 20, 20 + n)) as {
+      nodes: { name: string; mesh?: number; translation?: number[] }[];
+      meshes: { primitives: { attributes: { POSITION: number } }[] }[];
+      accessors: { min: number[]; max: number[] }[];
+    };
+    expect(j.nodes.map((x) => x.name).sort()).toEqual(['bo-rf', 'cw-pegasus', 'fo-pegasus', 'mw-storm', 'tr-105']);
+    // y no mundo da roda de metal = translação do nó + faixa do POSITION: a borda em hR = 15 mm e o cubo (yMin) 0,50 mm
+    // abaixo, em 14,5 mm (claude---(pilha-assento): hR da fonte = fundo da borda); topo 8,12 mm acima do cubo.
+    const mw = j.nodes.find((x) => x.name === 'mw-storm')!;
+    const acc = j.meshes[mw.mesh!]!.primitives.map((p) => j.accessors[p.attributes.POSITION]!);
+    const y0 = Math.min(...acc.map((a) => a.min[1]!)) + (mw.translation?.[1] ?? 0);
+    const y1 = Math.max(...acc.map((a) => a.max[1]!)) + (mw.translation?.[1] ?? 0);
+    expect(y0).toBeCloseTo(0.0145, 5);
+    expect(y1).toBeCloseTo(0.0145 + 0.0081, 4);
   });
 });

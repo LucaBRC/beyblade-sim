@@ -1,8 +1,9 @@
+// claude---(testes-camadas) L2 (pesada): lê o acervo; roda por npm run testes:pesados e pelo portão, não no vitest comum (vite.config.ts).
 // claude---(integra-stl) As malhas do L-Drago Destroy F:S contra o acervo: o modo Absorção (o STL do frame girado) é o frame do
 // Ataque girado 180° (o que o content faz com o contorno), a borracha do core fica dentro do core, e o glb desmontado em
 // frame e core põe os dois a ~1,8 mm um do outro, como a pilha da física.
-import { describe, expect, it } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { contornoDe } from '../../pipeline/contorno.ts';
 import { ACERVO, FONTES, carregarBorracha, carregarTriangulos } from '../../pipeline/fontes.ts';
@@ -10,12 +11,13 @@ import { lerStl } from '../../pipeline/malha.ts';
 import { faixaY, lerGlb } from '../../pipeline/glb.ts';
 import { manifestoDoBey } from '../../pipeline/manifesto-bey.ts';
 import { MODELOS_PRONTOS } from '../../pipeline/modelos-prontos.ts';
+import { ausentes, describeAssets, itAssets } from './exige-assets.ts'; // claude---(testes-camadas)
 
 const mm = 1e-3;
 const PASTA = join(ACERVO, 'modelagem/fisica/l-drago-destroy-f-s');
 const emMetros = (t: Float64Array): Float64Array => t.map((x) => x * mm);
 
-describe.skipIf(!existsSync(PASTA))('L-Drago Destroy F:S (acervo)', () => {
+describeAssets('L-Drago Destroy F:S (acervo)', ausentes(PASTA), () => {
   it('o frame da Absorção é o do Ataque girado 180° no eixo (64 das 128 amostras)', () => {
     const ataque = contornoDe(emMetros(carregarTriangulos(FONTES.find((f) => f.id === 'mw-l-drago-destroy')!)), { n: 128, alturaFaixa: mm });
     const tri = lerStl(readFileSync(join(PASTA, 'mw-l-drago-destroy-frame-absorcao--metal.stl'))).triangulos;
@@ -47,7 +49,7 @@ describe.skipIf(!existsSync(PASTA))('L-Drago Destroy F:S (acervo)', () => {
   });
 
   const glb = join(ACERVO, MODELOS_PRONTOS['l-drago-destroy-f-s']!);
-  it.skipIf(!existsSync(glb))('no glb, o frame fica a 1,8 mm do core, como na pilha (diferença ≤ 0,05 mm)', () => {
+  itAssets('no glb, o frame fica a 1,8 mm do core, como na pilha (diferença ≤ 0,05 mm)', ausentes(glb), () => {
     const { json } = lerGlb(readFileSync(glb));
     const no = (nome: string) => json.nodes.find((n) => n.name === nome)!;
     const glbMm = (faixaY(json, no('mw-l-drago-destroy-frame'))[0] - faixaY(json, no('mw-l-drago-destroy-core'))[0]) / mm;

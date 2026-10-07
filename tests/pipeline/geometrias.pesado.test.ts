@@ -1,7 +1,7 @@
 // claude---(testes-camadas) L2 (pesada): geometrias do acervo. Roda por npm run testes:pesados e pelo portão, não no vitest comum.
+// A lista de peças × massas conhecidas (só a tabela, sem malha) está no geometrias.test.ts, da camada comum.
 // claude---(pipeline-malhas)
 import { describe, it, expect } from 'vitest';
-import { existsSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join, resolve } from 'node:path';
 import { ACERVO, FONTES, carregarTriangulos } from '../../pipeline/fontes.ts';
@@ -10,30 +10,14 @@ import { aberturaPercentual } from '../../pipeline/massa.ts'; // claude---(massa
 import { LIMIAR_ABERTURA_PERCENTUAL, PASSO_VOXEL_MM } from '../../pipeline/propriedades.ts'; // claude---(massa-aberta)
 import { propriedadesMassaVoxel } from '../../pipeline/massa-voxel.ts'; // claude---(massa-aberta)
 import type { Geometria } from '../../src/content/formatos-gerados.ts';
-import { MASSA_G as MASSA_BASE } from './massas.ts'; // claude---(integra-assets)
-import { MASSA_LEVA_DUMP_COMBOS, TETO_DENSIDADE_LEVA_DUMP_COMBOS } from './massas-leva-dump-combos.ts'; // claude---(leva-dump-combos)
-import { MASSA_ASSETS, PISO_DENSIDADE_ASSETS, TETO_DENSIDADE_ASSETS, TOLERANCIA_CENTRO_ASSETS } from './massas-assets.ts'; // claude---(integra-assets)
-import { MASSA_LEVA_REX_SERPENT, TOLERANCIA_CENTRO_LEVA_REX_SERPENT } from './massas-leva-rex-serpent.ts'; // claude---(leva-rex-serpent)
-import { MASSA_DUMP_SOLTAS } from './massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
-import { MASSA_THINGIVERSE, PISO_THINGIVERSE } from './massas-thingiverse.ts'; // claude---(leva-thingiverse)
-import { MASSA_METAL_PECAS } from './massas-metal-pecas.ts'; // claude---(metal-pecas)
+import { MASSA_G } from './massa-g.ts'; // claude---(testes-camadas)
+import { TETO_DENSIDADE_LEVA_DUMP_COMBOS } from './massas-leva-dump-combos.ts'; // claude---(leva-dump-combos)
+import { PISO_DENSIDADE_ASSETS, TETO_DENSIDADE_ASSETS, TOLERANCIA_CENTRO_ASSETS } from './massas-assets.ts'; // claude---(integra-assets)
+import { TOLERANCIA_CENTRO_LEVA_REX_SERPENT } from './massas-leva-rex-serpent.ts'; // claude---(leva-rex-serpent)
+import { PISO_THINGIVERSE } from './massas-thingiverse.ts'; // claude---(leva-thingiverse)
 // claude---(leva-evolution-ds)
-import { MASSA_LEVA_EVOLUTION_DS, TETO_DENSIDADE_LEVA_EVOLUTION_DS, TOLERANCIA_CENTRO_LEVA_EVOLUTION_DS } from './massas-leva-evolution-ds.ts';
-
-/** Massa real de cada peça, g (tests/pipeline/massas.ts, as dos assets do dono em massas-assets.ts). */ // claude---(integra-assets)
-// claude---(leva-v2-a) Storm Aquario v2: a massa e a fonte são as das peças da v1 (Fandom, wikitext; Beywiki confere)
-const MASSA_V2A: Record<string, number> = {
-  // as faces v2 que copiam o dump
-  'fo-pegasus-galaxy-v2': 1.0, 'fo-l-drago-meteo-v2': 1.0, 'fo-unicorno-v2': 1.0, 'fo-horuseus-v2': 1.11, 'fo-destroyer-v2': 1.0, 'fo-kerbecs-v2': 1.0,
-  'fo-capricorn-v2': 1.0,
-  'fo-aquario-v2': 1.0, 'cw-aquario-v2': 3.3, 'mw-storm-aquario-v2': 30.4, 'tr-100-aquario-v2': 1.0, 'bo-hf-s-v2': 0.9,
-};
-// claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent)
-const MASSA_G: Record<string, number> = {
-  ...MASSA_BASE, ...MASSA_ASSETS, ...MASSA_LEVA_DUMP_COMBOS, ...MASSA_LEVA_REX_SERPENT, ...MASSA_DUMP_SOLTAS, ...MASSA_THINGIVERSE, ...MASSA_LEVA_EVOLUTION_DS,
-  ...MASSA_V2A, ...MASSA_METAL_PECAS, // claude---(metal-pecas)
-  'cw-l-drago-assault': 4.8 // claude---(uml-drago) a massa do dado (Fandom/WBO 4,70 a 4,85 g); a malha do designer é maciça por baixo (6,1 g)
-};
+import { TETO_DENSIDADE_LEVA_EVOLUTION_DS, TOLERANCIA_CENTRO_LEVA_EVOLUTION_DS } from './massas-leva-evolution-ds.ts';
+import { ausentes, describeAssets } from './exige-assets.ts'; // claude---(testes-camadas)
 
 /**
  * claude---(sistema-4d) Exceções ao teto de densidade (7,5 no metal, 1,6 no plástico), só destas peças (regra 9 do
@@ -94,7 +78,6 @@ const TOLERANCIA_CENTRO: Record<string, number> = {
 // claude---(massa-aberta) Sem exceção para o MW_Storm: o centroide (-0,97, -0,52) mm vinha da divergência sobre
 // malha aberta; pelo voxel todos ficam a menos de 0,05 mm de x = z = 0, bem dentro dos 0,5 mm.
 
-const temAcervo = existsSync(ACERVO);
 const memo = new Map<string, Geometria>();
 // claude---(massa-aberta) peça de malha aberta vai por voxel (minutos no total): a verificação é pelo hash dos
 // triângulos de entrada contra o arquivo gerado; a divergência das fechadas continua recalculada aqui.
@@ -112,13 +95,7 @@ const medida = async (id: string): Promise<Geometria> => {
 const gerado = async (id: string): Promise<Geometria> =>
   (await import(pathToFileURL(resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'geometria', `${id}.gerado.ts`))).href)).default;
 
-describe.skipIf(!temAcervo)('geometrias geradas a partir do acervo', () => {
-  // claude---(juntar-6) claude---(leva-dump-combos) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d) claude---(integra-modelos)
-  // claude---(integra-stl) claude---(assets-l1a) claude---(modos-assets)
-  it('a lista cobre as 299 peças com massa conhecida', () => {
-    expect(FONTES.map((f) => f.id).sort()).toEqual(Object.keys(MASSA_G).sort());
-  });
-
+describeAssets('geometrias geradas a partir do acervo', ausentes(ACERVO), () => {
   for (const f of FONTES) {
     describe(f.id, () => {
       it('densidade plausível para o material', async () => { // claude---(massa-aberta)

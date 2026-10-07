@@ -33,9 +33,9 @@ const c = carimbar();
 const etapas: Etapa[] = [];
 const VITEST = 'node_modules/vitest/vitest.mjs';
 
-function rodar(nome: string, bin: string, a: string[]): boolean {
+function rodar(nome: string, bin: string, a: string[], env?: NodeJS.ProcessEnv): boolean {
   const t0 = performance.now();
-  const r = spawnSync(process.execPath, [bin, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const r = spawnSync(process.execPath, [bin, ...a], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, env });
   const saida = `${r.stdout ?? ''}${r.stderr ?? ''}`;
   const resumo = saida.split('\n').filter((l) => /Tests |Test Files|error TS|FAIL/.test(l)).slice(0, 12).join(' | ').trim();
   etapas.push({ nome, ok: r.status === 0, detalhe: resumo || (r.status === 0 ? 'ok' : saida.slice(-600)), segundos: (performance.now() - t0) / 1000 });
@@ -63,7 +63,9 @@ if (rapido) {
   const registro = lerRegistro(cwd);
   pesados = decidirPesados({ arquivos: arquivosDoDiff(cwd, base ?? baseDoMaster(cwd), registro?.commit), glbEmDesacordo: glbEmDesacordo(cwd, registro), tudo });
   console.log(`  pesados: ${pesados.roda ? 'RODAM' : 'pulados'}\n${pesados.motivos.map((m) => `    - ${m}`).join('\n')}`);
-  if (pesados.roda && rodar('pesados', VITEST, ['run', '-c', 'vite.pesados.config.ts', ...workers])) gravarRegistro(cwd, c);
+  // PORTAO_EXIGE_ASSETS=1: nos pesados, recurso que falta (acervo, public/modelos) falha em vez de pular (tests/pipeline/exige-assets.ts)
+  const exige = { ...process.env, PORTAO_EXIGE_ASSETS: '1' };
+  if (pesados.roda && rodar('pesados', VITEST, ['run', '-c', 'vite.pesados.config.ts', ...workers], exige)) gravarRegistro(cwd, c);
 }
 
 if (!rapido) {

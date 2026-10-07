@@ -2,16 +2,16 @@
 // L2: não roda no vitest comum (vite.config.ts exclui *.pesado.test.ts); roda por npm run testes:pesados e pelo portão. Sintéticos: thingiverse.test.ts.
 // claude---(leva-thingiverse)
 // As 16 peças do Thingiverse: a orientação (rotação própria, sem espelhar), o STL de física gravado no acervo e as medidas contra a Fandom.
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { expect, it } from 'vitest';
 import { ACERVO } from '../../pipeline/fontes.ts';
 import { lerStl, limites } from '../../pipeline/malha.ts';
 import { propriedadesMassa } from '../../pipeline/massa.ts';
 import { orientarPeca } from '../../pipeline/orientar-thingiverse.ts';
 import { PECAS_THINGIVERSE, arquivoFisica } from '../../pipeline/pecas-thingiverse.ts';
+import { ausentes, describeAssets, itAssets } from './exige-assets.ts';
 
-const temAcervo = existsSync(join(ACERVO, 'modelagem/fisica/thingiverse'));
 const peca = (id: string) => PECAS_THINGIVERSE.find((p) => p.id === id)!;
 const fisica = (id: string): Float64Array => lerStl(readFileSync(join(ACERVO, arquivoFisica(peca(id))))).triangulos;
 
@@ -22,7 +22,7 @@ function raioEntre(tri: Float64Array, y0: number, y1: number): number {
   return r;
 }
 
-describe.skipIf(!temAcervo)('STL de física das peças do Thingiverse (acervo/modelagem/fisica/thingiverse)', () => {
+describeAssets('STL de física das peças do Thingiverse (acervo/modelagem/fisica/thingiverse)', ausentes(join(ACERVO, 'modelagem/fisica/thingiverse')), () => {
   for (const p of PECAS_THINGIVERSE) {
     it(`${p.id}: o arquivo do acervo é a orientação de hoje da malha do autor, com volume positivo e fundo em y = 0`, () => {
       const gravado = fisica(p.id), novo = orientarPeca(p).total;

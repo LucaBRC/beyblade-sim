@@ -4,7 +4,7 @@
 // Um glb por peça de data/parts (public/modelos/pecas/<prefixo><id>.glb), pintado: o plano cobre toda peça, nenhuma sai com o material de
 // "sem cor" de reserva e o quadro do glb é o da geometria da física. O plano e o detector de cor de reserva rodam sempre; o conteúdo dos
 // glb só se o `npm run pipeline:modelos` já os gerou (como modelos-glb.test.ts: não exige o Blender).
-import { describe, it, expect } from 'vitest';
+import { it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,13 +16,13 @@ import { TIPOS, planoDasPecas, usuariosDasPecas } from '../../pipeline/pecas-pla
 import { beyNativo } from '../../src/core/peca-nativa.ts';
 import { pilhaDoBey } from '../../src/content/pilha-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
+import { ausentes, describeAssets, itAssets } from './exige-assets.ts';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const PASTA = join(RAIZ, 'public/modelos/pecas');
-const temAcervo = existsSync(ACERVO);
 const glbDe = (arquivo: string): Glb => lerGlb(readFileSync(join(PASTA, `${arquivo}.glb`)));
 
-describe.skipIf(!temAcervo)('plano dos glb de peça', () => {
+describeAssets('plano dos glb de peça', ausentes(ACERVO), () => {
   it('cobre toda peça de data/parts, com nome único e o nativo da tabela', async () => {
     const dados = await carregarDadosNode();
     const plano = planoDasPecas();
@@ -48,7 +48,7 @@ describe.skipIf(!temAcervo)('plano dos glb de peça', () => {
   });
 });
 
-describe.skipIf(!existsSync(PASTA))('glb gerados das peças', () => {
+describeAssets('glb gerados das peças', ausentes(PASTA), () => {
   it('toda peça de data/parts tem glb, com a raiz da geometria e nenhum material de reserva', () => {
     const faltam: string[] = [], semCor: string[] = [], semRaiz: string[] = [];
     for (const p of planoDasPecas()) {
@@ -71,7 +71,7 @@ describe.skipIf(!existsSync(PASTA))('glb gerados das peças', () => {
   });
 });
 
-describe.skipIf(!existsSync(PASTA) || !existsSync(join(RAIZ, 'public/modelos/rock-leone-145wb.glb')) || !temAcervo)('quadro do glb da peça', () => {
+describeAssets('quadro do glb da peça', ausentes(PASTA, join(RAIZ, 'public/modelos/rock-leone-145wb.glb'), ACERVO), () => {
   /** o fundo (y mínimo, m) do nó da peça no glb do bey, já com a translação da pilha dele */
   const fundoNoBey = (bey: string, geometria: string): number => {
     const g = lerGlb(readFileSync(join(RAIZ, `public/modelos/${bey}.glb`)));

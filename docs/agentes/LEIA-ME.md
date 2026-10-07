@@ -101,7 +101,9 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido. <!-- cl
   `*.pesado.test.ts` só se o gatilho pedir: o diff contra o master toca pipeline, geometrias, contornos, public, electron, configs do vite, package.json, dados,
   física, regras ou o que a pilha lê, ou um glb de `public/modelos` não bate; ele **imprime por que rodou ou pulou**); `npm run portao -- --tudo` (comum +
   pesados). `npm run app:pacote` roda os pesados antes de empacotar. Teste novo que lê o acervo ou leva mais de uns segundos por causa da prova (não da fixture)
-  vai para `*.pesado.test.ts`; fixture cara (catálogo, dados) se calcula uma vez por arquivo, não por teste.
+  vai para `*.pesado.test.ts`; fixture cara (catálogo, dados) se calcula uma vez por arquivo, não por teste. **Recurso que falta:** o teste pesado que lê o
+  acervo ou `public/modelos` usa `describeAssets`/`itAssets` (`tests/pipeline/exige-assets.ts`): sem o recurso ele **pula** (o agente na worktree), mas o portão e o
+  pacote rodam os pesados com `PORTAO_EXIGE_ASSETS=1`, e aí a falta **falha** listando o que falta. O agente nunca põe a variável.
 
 ## Relatórios (formato fixo)
 

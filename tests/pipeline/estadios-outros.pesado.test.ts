@@ -1,6 +1,6 @@
 // claude---(leva-estadios-outros)
-import { describe, it, expect } from 'vitest';
-import { existsSync } from 'node:fs';
+// claude---(testes-camadas) L2 (pesada): lê o acervo; roda por npm run testes:pesados e pelo portão, não no vitest comum (vite.config.ts).
+import { it, expect } from 'vitest';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ACERVO } from '../../pipeline/fontes.ts';
@@ -9,8 +9,9 @@ import { ESTADIOS_OUTROS } from '../../pipeline/estadios-outros-lista.ts';
 import { gerarAlturasOutros, triangulosDaFonte } from '../../pipeline/estadios-outros.ts';
 import type { EstadioOutros, FonteOutros } from '../../pipeline/estadios-outros.ts';
 import type { AlturasGeradas } from '../../src/content/formatos-gerados.ts';
+import { ausentes, describeAssets, itAssets } from './exige-assets.ts'; // claude---(testes-camadas)
 
-const temAcervo = ESTADIOS_OUTROS.every((e) => existsSync(join(ACERVO, e.fonte.arquivo)));
+const FONTES_OUTROS = ESTADIOS_OUTROS.map((e) => join(ACERVO, e.fonte.arquivo));
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const por = (id: string): EstadioOutros => ESTADIOS_OUTROS.find((e) => e.id === id)!;
 /** raio (mm) de cada vértice com y ≥ ymin */
@@ -21,7 +22,7 @@ const raios = (tri: Float64Array, ymin = -Infinity): number[] => {
 };
 const grade = { n: 431, passo: 1, origem: -215 };
 
-describe.skipIf(!temAcervo)('estádios do DS, do Thingiverse e do Tinkercad: pipeline', () => {
+describeAssets('estádios do DS, do Thingiverse e do Tinkercad: pipeline', ausentes(...FONTES_OUTROS), () => {
   it('os mapas gerados em data/ são os que o pipeline gera hoje (1 mm, σ 1,5 mm, 0,01 mm por unidade)', async () => {
     for (const e of ESTADIOS_OUTROS) {
       const arq = resolve(join(raiz, 'data', 'estadios', `${e.id}.alturas.gerado.ts`));

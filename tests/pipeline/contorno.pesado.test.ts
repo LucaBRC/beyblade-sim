@@ -1,16 +1,14 @@
-// claude---(testes-camadas) L2 (pesada): contorno das peças reais do acervo (STL).
+// claude---(testes-camadas) L2 (pesada): contorno das peças reais do acervo (STL). A contagem das peças com contorno (só a tabela) está no contorno.test.ts.
 // L2: não roda no vitest comum (vite.config.ts exclui *.pesado.test.ts); roda por npm run testes:pesados e pelo portão. Sintéticos: contorno.test.ts.
 // claude---(testes-contorno)
 // Contorno externo da peça em fatias: raio da amostra k = maior distância ao eixo Y dos pontos da
 // superfície com ângulo em [θk − Δ/2, θk + Δ/2), Δ = 2π/n, θk = kΔ (de +x para +z).
-import { describe, it, expect } from 'vitest';
-import { existsSync } from 'node:fs';
+import { it, expect } from 'vitest';
 import { contornoDe } from '../../pipeline/contorno.ts';
-import { ACERVO, FONTES, carregarTriangulos } from '../../pipeline/fontes.ts';
+import { ACERVO, carregarTriangulos } from '../../pipeline/fontes.ts';
 import { limites } from '../../pipeline/malha.ts'; // claude---(beys-novos)
-import { CONTORNOS_DUMP_SOLTAS } from './massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
-import { CONTORNOS_THINGIVERSE } from './massas-thingiverse.ts'; // claude---(leva-thingiverse)
-import { CONTORNOS_METAL_PECAS } from './massas-metal-pecas.ts'; // claude---(metal-pecas)
+import { RODAS } from './rodas-contorno.ts'; // claude---(testes-camadas)
+import { ausentes, describeAssets } from './exige-assets.ts'; // claude---(testes-camadas)
 
 const mm = 0.001;
 
@@ -29,28 +27,7 @@ function extensaoDa(tri: Float64Array): { yMin: number; yMax: number; raioMax: n
 /** O carregarTriangulos devolve mm; o contorno do jogo é em metros. */
 const emMetros = (tri: Float64Array): Float64Array => tri.map((x) => x * mm);
 
-const temAcervo = existsSync(ACERVO);
-const RODAS = FONTES.filter((f) => /^(mw|cw|tr)-/.test(f.id) || f.fundo4d === true); // claude---(sistema-4d) e o fundo 4D
-
-describe.skipIf(!temAcervo)('contorno (peças reais)', () => {
-  // claude---(juntar-6) claude---(leva-dump-combos) claude---(leva-rex-serpent) claude---(beys-lote-a) claude---(beys-lote-b) claude---(sistema-4d)
-  // claude---(integra-modelos) claude---(integra-stl) claude---(assets-l1a)
-  it('há 183 peças com contorno: 72 rodas de metal, 68 clear wheels, 38 tracks, 5 fundos 4D', () => {
-    // claude---(juntar-6) +3 do Storm Aquario v2 (leva-v2-a); 137 (dump-combos + rex-serpent) + 10 da leva-dump-soltas + 8 da leva-thingiverse + 21 da
-    // leva-evolution-ds // claude---(modos-assets) +6 rodas na pose do 2º modo
-    // claude---(metal-pecas) +3 tracks; claude---(uml-drago) +1 clear wheel (a Assault)
-    expect(RODAS).toHaveLength(137 + CONTORNOS_DUMP_SOLTAS.length + CONTORNOS_THINGIVERSE.length + 21 + 3 + CONTORNOS_METAL_PECAS.length + 1);
-    // claude---(leva-evolution-ds) +14 rodas // claude---(juntar-6)
-    expect(RODAS.filter((f) => f.id.startsWith('mw-'))).toHaveLength(
-      50 + 14 + 1 + [...CONTORNOS_DUMP_SOLTAS, ...CONTORNOS_THINGIVERSE].filter((id) => id.startsWith('mw-')).length
-    );
-    // claude---(leva-evolution-ds) +5 anéis // claude---(juntar-6)
-    expect(RODAS.filter((f) => f.id.startsWith('cw-'))).toHaveLength(
-      53 + 5 + 1 + 1 + [...CONTORNOS_DUMP_SOLTAS, ...CONTORNOS_THINGIVERSE].filter((id) => id.startsWith('cw-')).length
-    );
-    expect(RODAS.filter((f) => f.fundo4d).map((f) => f.id)).toEqual(['bo-f-d', 'bo-x-d', 'bo-f-s', 'bo-bd', 'bo-dd']); // claude---(integra-assets)
-  });
-
+describeAssets('contorno (peças reais)', ausentes(ACERVO), () => {
   for (const f of RODAS) {
     it(`${f.id}: o maior raio bate com o raioMax da geometria e as fatias cobrem a altura`, () => {
       const tri = carregarTriangulos(f);
