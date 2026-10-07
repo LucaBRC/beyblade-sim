@@ -9,6 +9,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import type { BeySpec } from '../../sim/bey-spec.ts';
 import { grupoBey } from './contorno-malha.ts';
+export { modelosDosLados } from './modelo-do-modo.ts'; // claude---(modos-malhas) junto do BeyVisual: o main.ts não tem linha para outro import
 
 export type ModoVisual = 'modelo' | 'contorno';
 
@@ -75,9 +76,15 @@ export class Modelos {
     this.ambiente = renderer ? new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture : null;
   }
 
-  /** O glb do bey (uma vez só); null se faltar ou falhar, com aviso no console. */
-  carregar(id: string): Promise<THREE.Object3D | null> {
+  /** O glb do bey (uma vez só); null se faltar ou falhar, com aviso no console. claude---(modos-malhas) Com `modelo` (o glb do modo escolhido,
+   *  modelo-do-modo.ts), pede só public/modelos/<modelo>.glb; faltou: o de fábrica, sem aviso (o glb de modo não é obrigatório no pacote). */
+  carregar(id: string, modelo: string | null = null): Promise<THREE.Object3D | null> {
     ESTATISTICA_MODELOS.chamadas++;
+    if (modelo !== null) { // claude---(modos-malhas)
+      let v = this.cache.get(modelo);
+      if (!v) { v = this.carregador.loadAsync(`/modelos/${modelo}.glb`).then((g) => this.vestir(g), () => this.carregar(id)); this.cache.set(modelo, v); }
+      return v;
+    }
     const combo = id.startsWith('combo-') && Modelos.montarCombo; // claude---(oficina-tela) sem cache: o combo salvo de novo troca as peças
     let p = combo ? undefined : this.cache.get(id);
     if (!p) {
@@ -86,22 +93,25 @@ export class Modelos {
         combo ? combo(id).then(
           (cena) => { if (!cena) throw new Error('nenhuma peça com malha'); return { scene: cena }; }
         ) : this.carregador.loadAsync(`/modelos/${id}.glb`)
-      ).then(async (glb) => {
-        glb.scene.traverse((o) => {
-          const m = o instanceof THREE.Mesh ? (o.material as THREE.Material | THREE.Material[]) : null;
-          for (const x of Array.isArray(m) ? m : m ? [m] : []) {
-            if (x instanceof THREE.MeshStandardMaterial && this.ambiente) { x.envMap = this.ambiente; x.envMapIntensity = INTENSIDADE_AMBIENTE; }
-          }
-        });
-        if (this.preparar) await this.preparar(glb.scene); // claude---(vfx-desempenho) os clones dividem os materiais
-        return glb.scene;
-      }).catch((e: unknown) => {
+      ).then((glb) => this.vestir(glb)).catch((e: unknown) => {
         console.warn(`modelo ${id}.glb indisponível (${e instanceof Error ? e.message : String(e)}); uso o contorno da física`);
         return null;
       });
       if (!combo) this.cache.set(id, p);
     }
     return p;
+  }
+
+  /** O reflexo do ambiente nos materiais do glb e os shaders compilados antes de ele entrar na cena. */
+  private async vestir(glb: { scene: THREE.Object3D }): Promise<THREE.Object3D> {
+    glb.scene.traverse((o) => {
+      const m = o instanceof THREE.Mesh ? (o.material as THREE.Material | THREE.Material[]) : null;
+      for (const x of Array.isArray(m) ? m : m ? [m] : []) {
+        if (x instanceof THREE.MeshStandardMaterial && this.ambiente) { x.envMap = this.ambiente; x.envMapIntensity = INTENSIDADE_AMBIENTE; }
+      }
+    });
+    if (this.preparar) await this.preparar(glb.scene); // claude---(vfx-desempenho) os clones dividem os materiais
+    return glb.scene;
   }
 }
 
@@ -112,12 +122,13 @@ export class BeyVisual {
   private modelo: THREE.Object3D | null = null;
   private modo: ModoVisual = 'modelo';
 
-  constructor(spec: BeySpec, id: string, cor: number, modelos: Modelos, modo: ModoVisual) {
+  /** claude---(modos-malhas) `modelo`: o glb do modo escolhido (modelo-do-modo.ts); null, o de fábrica */
+  constructor(spec: BeySpec, id: string, cor: number, modelos: Modelos, modo: ModoVisual, modelo: string | null = null) {
     this.contorno = grupoBey(spec, cor);
     this.raiz.add(this.contorno);
     this.modo = modo;
     this.aplicar();
-    void modelos.carregar(id).then((m) => {
+    void modelos.carregar(id, modelo).then((m) => {
       if (!m) return;
       this.modelo = m.clone(true); // geometria e materiais compartilhados
       this.modelo.position.y = -spec.l; // y = 0 do glb (fundo da ponta) cai em −l no quadro do corpo
