@@ -10,8 +10,11 @@ const ANTES = [
   'giro-parede', 'teto-devolucao', 'ima-centro', 'triangulo', 'atributos-v3', 'coice-base', 'equilibrio-massa', 'firmeza-cone',
 ];
 
+// claude---(ux-efeitos) linhas acrescentadas depois da extração: a conta é a das linhas que já existiam
+const NOVAS = ['efeito-visual', 'camera-orbital'];
+
 describe('passo 0a: a J igual depois da extração', () => {
-  it('as linhas da J na mesma ordem', () => { expect(EM_TESTE.map((i) => i.id)).toEqual(ANTES); });
+  it('as linhas da J na mesma ordem', () => { expect(EM_TESTE.map((i) => i.id).filter((id) => !NOVAS.includes(id))).toEqual(ANTES); });
   it('as de atributos são os mesmos objetos, no grupo Atributos', () => {
     expect(ITENS_ATRIBUTOS.map((i) => i.id)).toEqual(['triangulo', 'atributos-v3', 'coice-base', 'equilibrio-massa']);
     for (const i of ITENS_ATRIBUTOS) { expect(EM_TESTE).toContain(i); expect(i.grupo).toBe('atributos'); }
