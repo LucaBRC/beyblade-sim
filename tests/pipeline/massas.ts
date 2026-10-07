@@ -29,6 +29,7 @@ export const MASSA_G: Record<string, number> = {
   'cw-nemesis': 3.23, 'fo-nemesis': 1.0, 'bo-x-d': 7.2,
   // claude---(sistema-4d) do Big Bang Pegasis F:D (Fandom, as de data/parts)
   'mw-diablo': 51.4, // claude---(diablo) Fandom (Fusion Wheel - Diablo)
+  'mw-diablo-ub': 51.4, // claude---(modos-malhas) a mesma roda no Ultimate Balance
   'mw-cosmic': 41.8, 'cw-pegasus-iii': 3.2, 'fo-pegasus-iii': 1.0, 'bo-f-d': 5.9,
   // claude---(integra-modelos) do Sol Blaze V145AS (Fandom, as de data/parts; malhas feitas no Blender)
   // claude---(assets-l1b) Scythe Kronos, Spiral Lyre e Flame Byxis (Fandom, as de data/parts; peças do dump)

@@ -65,6 +65,24 @@ describe.skipIf(!prontas)('modos com a roda em outra pose', () => {
     expect(b.y - a.y).toBeLessThan(9e-3);
   });
 
+  // claude---(modos-malhas) Diablo no UB: o frame virado desce 3,214 mm abaixo do fundo do core (yMin < 0 na geometria). A pilha é a de fábrica
+  // (o hR é o do core), então a roda ganha fatias de metal embaixo; o ponto mais baixo do bey continua a ponta (y = 0)
+  it('Diablo no UB: fatias de metal novas embaixo (fundo a ~9,5 mm), mesma massa, nada abaixo da ponta', async () => {
+    const dados = await carregarDadosNode(raiz);
+    expect(dados.geometrias.get('mw-diablo-ub')!.yMin).toBeLessThan(-3e-3);
+    const a = compilarBey('diablo-nemesis-x-d', dados, 'ataque-xf'), b = compilarBey('diablo-nemesis-x-d', dados, 'ub');
+    expect(b.massa).toBe(a.massa);
+    const fundoDoMetal = (s: BeySpec): number => Math.min(...s.contorno.filter((f) => f.materiais.includes('metal')).map((f) => f.y0));
+    // fatias de 1 mm: o core (12,715 mm) cai na de 12–13 e o frame do UB (9,5 mm) na de 9–10
+    expect(fundoDoMetal(a)).toBeCloseTo(12e-3, 6);
+    expect(fundoDoMetal(b)).toBeCloseTo(9e-3, 6);
+    // as fatias do bey são as mesmas (o X:D já cobre essa altura); as de 9 a 12 mm passam a ter metal
+    const metalEntre = (s: BeySpec): number => s.contorno.filter((f) => f.y0 >= 8.9e-3 && f.y1 <= 12.1e-3 && f.materiais.includes('metal')).length;
+    expect(metalEntre(a)).toBe(0);
+    expect(metalEntre(b)).toBe(3);
+    for (const s of [a, b]) expect(Math.min(...s.contorno.map((f) => f.y0))).toBeGreaterThanOrEqual(0);
+  });
+
   it('geometria que não existe é erro com o bey e o modo', async () => {
     const dados = await carregarDadosNode(raiz);
     const bey = dados.beys.get('kreis-cygnus-145wd')!;
