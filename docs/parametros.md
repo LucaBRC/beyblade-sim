@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **1232** parâmetros (beys 719, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 174).
+Total: **1233** parâmetros (beys 719, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 175).
 
 ## Beys e peças
 
@@ -1178,6 +1178,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.selecao.comparacao3d` | 0 | 0/1 | — | [0, 1] | design: tela: na comparação do Tab, cada bey em vista de lado (corpo inteiro) girando, do glb real; 0 = desligado, a imagem de antes | `data/arcade.ts` | sim, com tuning |
 | `arcade.selecao.paleta` | 1 | 1 a 3 | — | [1, 3] | design: tela: as cores da tela de seleção (1 = neon ciano, 2 = brasa, 3 = galáxia) | `data/arcade.ts` | sim, com tuning |
 | `arcade.selecao.variacoes` | 0 | 0/1 | — | [0, 1] | design: tela: variações na grade da seleção: 0 = soltas (cada bey no seu cartão), 1 = agrupadas por besta com o dropdown | `data/arcade.ts` | sim, com tuning |
+| `arcade.som.banco` | 0 | 0 ou 1 | — | [0, 1] | design: som: o banco de sons da batalha; 0 = os de hoje, 1 = o banco CC0 da Kenney; só vale depois de npm run sfx | `data/arcade.ts` | sim, com tuning |
 | `arcade.triangulo.desgaste` | 0 | – | — | [0, 1] | design: triângulo: fração do dano de giro que o contato lento tira de cada lado × DEF própria; 0 = desligada | `data/arcade.ts` | sim, com tuning |
 | `arcade.triangulo.ganho` | 1 | – | — | [0, 4] | design: triângulo: quanto a velocidade de aproximação soma no dano de giro (0 = nada) | `data/arcade.ts` | sim, com tuning |
 | `arcade.triangulo.janela` | 1.5 | s | — | [0.3, 4] | design: triângulo: s em que um choque tomado ainda conta na pressão | `data/arcade.ts` | sim, com tuning |
@@ -1290,7 +1291,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (407).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (408).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -1592,6 +1593,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.selecao.comparacao3d` | 0 | 0/1 | — | [0, 1] | design: tela: na comparação do Tab, cada bey em vista de lado (corpo inteiro) girando, do glb real; 0 = desligado, a imagem de antes | `data/arcade.ts` | sim, com tuning |
 | `arcade.selecao.paleta` | 1 | 1 a 3 | — | [1, 3] | design: tela: as cores da tela de seleção (1 = neon ciano, 2 = brasa, 3 = galáxia) | `data/arcade.ts` | sim, com tuning |
 | `arcade.selecao.variacoes` | 0 | 0/1 | — | [0, 1] | design: tela: variações na grade da seleção: 0 = soltas (cada bey no seu cartão), 1 = agrupadas por besta com o dropdown | `data/arcade.ts` | sim, com tuning |
+| `arcade.som.banco` | 0 | 0 ou 1 | — | [0, 1] | design: som: o banco de sons da batalha; 0 = os de hoje, 1 = o banco CC0 da Kenney; só vale depois de npm run sfx | `data/arcade.ts` | sim, com tuning |
 | `arcade.triangulo.desgaste` | 0 | – | — | [0, 1] | design: triângulo: fração do dano de giro que o contato lento tira de cada lado × DEF própria; 0 = desligada | `data/arcade.ts` | sim, com tuning |
 | `arcade.triangulo.ganho` | 1 | – | — | [0, 4] | design: triângulo: quanto a velocidade de aproximação soma no dano de giro (0 = nada) | `data/arcade.ts` | sim, com tuning |
 | `arcade.triangulo.janela` | 1.5 | s | — | [0.3, 4] | design: triângulo: s em que um choque tomado ainda conta na pressão | `data/arcade.ts` | sim, com tuning |

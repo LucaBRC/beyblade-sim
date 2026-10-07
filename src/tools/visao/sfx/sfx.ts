@@ -11,9 +11,11 @@ import {
 } from './mapa.ts';
 import { atualizarParado, ESTADO_PARADO_INICIAL } from './parado.ts';
 import { COOLDOWN } from './config.ts';
-import { comFallback, uiDaTecla } from './extras-3ds.ts'; // claude---(leva-efeitos-sons)
+import type { Origem } from './extras-3ds.ts'; // claude---(leva-efeitos-sons)
 import type { Disparo } from './mapa.ts';
 import { opcoes3ds } from '../opcoes-3ds.ts';
+import { disparosFinais, uiFinal, type ModoSom } from './banco.ts'; // claude---(sfx-bonitos)
+import { bancoSom } from './banco-estado.ts';
 
 export class Sfx {
   private lim: LimiaresVfx;
@@ -24,6 +26,7 @@ export class Sfx {
   private rodadaRef: Rodada | null = null;
   private rodizioChoque = 0;
   private cursorFatos = 0;
+  private variacaoBanco = 0; // claude---(sfx-bonitos) escolhe a variação dos sons de nome único do banco CC0; não zera a cada rodada
   private jaLancou = false;
 
   private ultimoChoque: number | undefined;
@@ -34,18 +37,26 @@ export class Sfx {
     this.motor.instalarDesbloqueio(alvo);
     void this.motor.carregar();
     // claude---(leva-efeitos-sons) UI do 3DS: o keydown do main não entrega Espaço nem R aqui
-    alvo.addEventListener('keydown', (e) => { if (!e.repeat && opcoes3ds.sons) for (const d of uiDaTecla(e.code)) this.motor.tocar(d.nome, d); });
+    alvo.addEventListener('keydown', (e) => { if (!e.repeat) this.ui(e.code); }); // claude---(sfx-bonitos) a UI do 3DS ou a do banco CC0
     alvo.document.addEventListener('visibilitychange', () => {
       if (alvo.document.hidden) this.motor.suspender();
       else this.motor.retomar();
     });
   }
 
-  /** claude---(leva-efeitos-sons) com a opção "Sons do 3DS" ligada, o disparo vira o do conjunto do 3DS (extras-3ds.ts); desligada, é o de sempre */
-  private tocar(d: Disparo, origem: 'choque' | 'parede' | 'fato'): void {
-    if (!opcoes3ds.sons) { this.motor.tocar(d.nome, d); return; }
-    for (const x of comFallback(d, origem, (n) => this.motor.tem(n))) this.motor.tocar(x.nome, x);
+  /**
+   * claude---(leva-efeitos-sons) com a opção "Sons do 3DS" ligada, o disparo vira o do conjunto do 3DS (extras-3ds.ts); claude---(sfx-bonitos) senão,
+   * com o banco CC0 escolhido (banco.ts), o dele; com as duas desligadas, é o de sempre (o 3DS ganha do banco se as duas estiverem ligadas)
+   */
+  private tocar(d: Disparo, origem: Origem): void {
+    for (const x of disparosFinais(d, origem, this.variacaoBanco, (n) => this.motor.tem(n), this.modo())) this.motor.tocar(x.nome, x);
   }
+
+  private ui(code: string): void { // claude---(sfx-bonitos) o 3DS tem a sua UI; senão, a do banco CC0, se ele está ligado
+    for (const d of uiFinal(code, (n) => this.motor.tem(n), this.modo())) this.motor.tocar(d.nome, d);
+  }
+
+  private modo(): ModoSom { return { sons3ds: opcoes3ds.sons, cc0: bancoSom.cc0 }; } // claude---(sfx-bonitos)
 
   aoEvento(ev: Evento): void {
     const agora = ev.tick * DT;
@@ -98,6 +109,7 @@ export class Sfx {
     for (const f of res.novos) {
       const disparos = disparosDoFato(f, !this.jaLancou);
       for (const d of disparos) this.tocar(d, 'fato');
+      this.variacaoBanco++; // claude---(sfx-bonitos) uma variação por fato (o lançamento e a contagem dividem a mesma)
       if (f.tipo === 'lancou') this.jaLancou = true;
     }
   }

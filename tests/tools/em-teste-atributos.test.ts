@@ -11,7 +11,7 @@ const ANTES = [
 ];
 
 // claude---(ux-efeitos) linhas acrescentadas depois da extração: a conta é a das linhas que já existiam
-const NOVAS = ['efeito-visual', 'camera-orbital'];
+const NOVAS = ['efeito-visual', 'camera-orbital', 'banco-som']; // claude---(sfx-bonitos)
 
 describe('passo 0a: a J igual depois da extração', () => {
   it('as linhas da J na mesma ordem', () => { expect(EM_TESTE.map((i) => i.id).filter((id) => !NOVAS.includes(id))).toEqual(ANTES); });
