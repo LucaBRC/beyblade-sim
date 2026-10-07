@@ -14,7 +14,8 @@ export const ITENS_EFEITOS_VISUAIS: readonly ItemTeste[] = [
     frase: 'Como a batalha mostra choques, faíscas, ondas e poeira. Escolha um e ele vale na hora; a tecla V na batalha passa por todos, '
       + 'em ordem, e avisa o nome. Salve para ficar.',
     opcoes: EFEITOS.map((e) => ({
-      valor: valorDoIndice(e.indice), nome: e.indice === INDICE_PADRAO ? `${e.titulo} (padrão)` : e.titulo, frase: e.descricao,
+      valor: valorDoIndice(e.indice), nome: e.indice === INDICE_PADRAO ? `${e.titulo} (padrão)` : e.titulo,
+      frase: e.descricao.replace(/\.$/, ''), // a J põe o ponto depois da frase
     })),
   },
   {
