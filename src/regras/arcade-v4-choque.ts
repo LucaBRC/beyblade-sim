@@ -33,6 +33,13 @@ export interface ParamsChoqueV4 {
    * medida, não padrão às cegas). 0 = a moagem segue com o F guardado até o par rearmar
    */
   readonly soPrimeiroTick: number;
+  /**
+   * claude---(atributos-v4) 0/1, o piso proporcional (spec §3.1b; Crivo, 07-10): com 1, F = clamp(lei, fMin, fMax), sem o clamp em fRef, e a lei vale
+   * também onde hoje o T1 cai no fRef (o par armado com v_ap < vmin e o desarmado sem F guardado). O vmin e o disparo não mudam. 0 = o T1 de hoje
+   */
+  readonly piso: number;
+  /** claude---(atributos-v4) N: o mínimo de segurança do piso (só vale com piso = 1); sai da penetração medida, nunca da M2 */
+  readonly fMin: number;
 }
 
 /**
@@ -41,6 +48,7 @@ export interface ParamsChoqueV4 {
  */
 export const PADRAO_CHOQUE_V4: ParamsChoqueV4 = {
   fRef: 45, muRef: 0.0219, vRef: 0.252, vmin: 0.252, fMax: 125, fAbertura: 45, aberturaS: 0, soPrimeiroTick: 0,
+  piso: 0, fMin: 40, // claude---(atributos-v4) o piso desligado; 40 N é o 1º candidato (o piso histórico do arcade.choque.forca)
 };
 
 /**
@@ -68,9 +76,10 @@ export function vAproximacao(vi: Vec3, vj: Vec3, pi: Vec3, pj: Vec3): number {
 
 /** N: a força que o impacto pediria (antes da abertura e do golpe). */
 export function forcaCandidata(p: ParamsChoqueV4, mi: number, mj: number, vAp: number): number {
-  if (vAp < p.vmin) return p.fRef;
-  const f = (p.fRef * ((mi * mj) / (mi + mj) / p.muRef) * vAp) / p.vRef;
-  return f < p.fRef ? p.fRef : f > p.fMax ? p.fMax : f;
+  const piso = p.piso >= 0.5; // claude---(atributos-v4) o piso proporcional: a lei em qualquer v_ap, presa em [fMin, fMax]
+  if (vAp < p.vmin && !piso) return p.fRef;
+  const f = (p.fRef * ((mi * mj) / (mi + mj) / p.muRef) * vAp) / p.vRef, baixo = piso ? p.fMin : p.fRef;
+  return f < baixo ? baixo : f > p.fMax ? p.fMax : f;
 }
 
 /**
@@ -79,8 +88,9 @@ export function forcaCandidata(p: ParamsChoqueV4, mi: number, mj: number, vAp: n
  */
 export function forcaNatural(p: ParamsChoqueV4, e: EstadoChoqueV4, chave: number, armado: boolean, candidata: number, abertura: boolean): number {
   const guardada = e.forcaPar[chave] as number;
-  // claude---(atributos-v4) soPrimeiroTick: desarmado (a moagem) volta ao fRef, sem o F guardado
-  const f = armado ? candidata : guardada > 0 && !(p.soPrimeiroTick >= 0.5) ? guardada : p.fRef;
+  // claude---(atributos-v4) soPrimeiroTick: desarmado (a moagem) volta ao fRef, sem o F guardado. Piso: desarmado sem F guardado (o choque lento que
+  // não disparou, o contato encostado) segue a lei do tick, sem guardar (§3.1b; a trava desarma em qualquer toque, arcade-coice.ts)
+  const so = p.soPrimeiroTick >= 0.5, f = armado ? candidata : guardada > 0 && !so ? guardada : p.piso >= 0.5 && !so ? candidata : p.fRef;
   return abertura && f > p.fAbertura ? p.fAbertura : f;
 }
 

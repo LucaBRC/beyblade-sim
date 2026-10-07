@@ -42,7 +42,8 @@ export function aberturas(im: readonly Impacto[], p: ParamsChoqueV4): ReadonlySe
 
 /** `p`: os números do T1 (fMax da varredura) para a faixa linear da M1a */
 export function metricas(im: readonly Impacto[], p: ParamsChoqueV4 = PADRAO_CHOQUE_V4): Metricas {
-  const F = (i: Impacto): number => forcaCandidata(p, i.ma / 1000, i.mb / 1000, i.vAp);
+  // claude---(atributos-v4) a faixa da M1a continua F em (fRef, fMax) com o clamp em fRef, mesmo com o piso ligado (Crivo, condição 3)
+  const F = (i: Impacto): number => forcaCandidata({ ...p, piso: 0 }, i.ma / 1000, i.mb / 1000, i.vAp);
   const naFaixa = im.filter((i) => F(i) > p.fRef && F(i) < p.fMax);
   // claude---(atributos-v4) a M1a medida (pedido do revisor): o 1º tick chegou ao teto que a lei daria, j1 ≥ 0,95·F·dt.
   // A abertura sai do NUMERADOR (o denominador fica com todos): lá o teto é o fAbertura, o mesmo de hoje, e contar o impacto como "a lei segurou"

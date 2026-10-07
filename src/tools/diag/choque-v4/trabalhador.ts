@@ -17,6 +17,7 @@ import { lerTuning, segmentar } from './segmentar.ts';
 import { listarParametros } from '../../../content/parametros.ts';
 import { vAproximacao } from '../../../regras/arcade-v4-choque.ts';
 import type { Vec3 } from '../../../core/vec3.ts';
+import { cruzou, penetracoes, type Rodada } from './seguranca.ts'; // claude---(atributos-v4) a segurança do piso (§3.1b)
 
 /** os pares do diagnóstico do §1.1 da spec (massas diferentes; ataque, defesa, stamina, borracha) */
 export const PARES: readonly (readonly [string, string])[] = [
@@ -41,17 +42,22 @@ export interface Impacto {
   readonly cortado: boolean;
   /** o v_ap veio de g.antes (senão, das velocidades do começo do tick) */
   readonly vDeAntes: boolean;
+  /** claude---(atributos-v4) num tick do impacto, uma roda passou do centro da outra (seguranca.ts); ausente nos JSON de antes do piso */
+  readonly atravessou?: boolean;
 }
 
 const horiz = (a: Vec3, b: Vec3): number => Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2);
 
-export function medirPar(par: number, a: string, b: string, semente: number, segundos: number, sobre: Record<string, number>): Impacto[] {
+export function medirPar(
+  par: number, a: string, b: string, semente: number, segundos: number, sobre: Record<string, number>,
+): { impactos: Impacto[]; rodada: Rodada } {
   const dados = medirPar.dados!;
   const d = { ...dados, tuning: { ...dados.tuning, ...sobre } };
   const ctx = criarContexto(d, 'bb10'), r = novaRodada(ctx, a, b, semente * 7919, compilarArcade(d));
   const m = r.mundo, jns: number[] = [], antes: Vec3[][] = [], p0s: Vec3[][] = [], fim: Vec3[][] = [], deAntes: boolean[] = [];
   // g.antes só é reescrito a cada tick com o modelo de status ligado (arcade-contatos.ts:48; o v3 liga); sem ele, pode ser de um tick velho
   const comAntes = modeloStatus(m.arcade) > 0;
+  const profs: number[] = [], cruz: boolean[] = []; // claude---(atributos-v4) a segurança do piso, por tick
   while (!r.resultado && m.tick < segundos / DT) {
     const v0 = m.corpos.map((c) => c.v), p0 = m.corpos.map((c) => c.p);
     avancar(r, ctx);
@@ -60,6 +66,8 @@ export function medirPar(par: number, a: string, b: string, semente: number, seg
     if (up) for (const p of up.coleta.pares) for (let k = p.inicio; k < p.fim; k++) jn += up.impulsos[k] as number;
     const g = m.estadoArcade.golpes.antes, vale = comAntes && g[0] != null && g[1] != null; // as velocidades de antes do solver deste tick
     jns.push(jn); p0s.push(p0); fim.push(m.corpos.map((c) => c.v)); antes.push(vale ? [g[0]!, g[1]!] : v0); deAntes.push(vale);
+    if (up) profs.push(...penetracoes(up.coleta.contatos)); // claude---(atributos-v4)
+    cruz.push(cruzou(m.corpos[0]!.p, m.corpos[1]!.p, m.corpos[0]!.spec.roda.raio, m.corpos[1]!.spec.roda.raio));
   }
   const [ca, cb] = m.corpos, ma = ca!.spec.massa * 1000, mb = cb!.spec.massa * 1000;
   const saida = segmentar(jns, COICE_REARME).map((s): Impacto => {
@@ -70,9 +78,10 @@ export function medirPar(par: number, a: string, b: string, semente: number, seg
       par, semente, t: s.inicio * DT, ma, mb, vAp: vAproximacao(v[0]!, v[1]!, p[0]!, p[1]!), j1: jns[s.inicio]!, jResto, ticks: s.ticks,
       dva: horiz(fim[s.ultimo]![0]!, v[0]!), dvb: horiz(fim[s.ultimo]![1]!, v[1]!),
       dv1a: horiz(fim[s.inicio]![0]!, v[0]!), dv1b: horiz(fim[s.inicio]![1]!, v[1]!), cortado: s.cortado, vDeAntes: deAntes[s.inicio]!,
+      atravessou: cruz.slice(s.inicio, s.ultimo + 1).some((x) => x), // claude---(atributos-v4)
     };
   });
-  return saida;
+  return { impactos: saida, rodada: { par, semente, profs, ringOut: r.resultado?.finalizacao === 'ring-out' } }; // claude---(atributos-v4)
 }
 medirPar.dados = null as Awaited<ReturnType<typeof carregarDadosNode>> | null;
 
@@ -80,11 +89,15 @@ if (process.argv[1]?.endsWith('trabalhador.ts')) {
   const [fatia, fatias, sementes, segundos] = process.argv.slice(2, 6).map(Number) as [number, number, number, number];
   medirPar.dados = await carregarDadosNode();
   const sobre = lerTuning(process.argv[6] ?? '', listarParametros(medirPar.dados).map((p) => p.chave));
-  const saida: Impacto[] = [];
+  const saida: Impacto[] = [], rodadas: Rodada[] = [];
   let k = 0;
   PARES.forEach(([a, b], par) => {
-    for (let s = 1; s <= sementes; s++) if (k++ % fatias === fatia) saida.push(...medirPar(par, s % 2 ? a : b, s % 2 ? b : a, s, segundos, sobre));
+    for (let s = 1; s <= sementes; s++) {
+      if (k++ % fatias !== fatia) continue;
+      const x = medirPar(par, s % 2 ? a : b, s % 2 ? b : a, s, segundos, sobre);
+      saida.push(...x.impactos); rodadas.push(x.rodada);
+    }
   });
   // claude---(atributos-v4) o pico de RAM do filho (MB), para dimensionar os filhos das janelas de medida locais
-  process.stdout.write(JSON.stringify({ impactos: saida, rssMB: process.resourceUsage().maxRSS / 1024 }));
+  process.stdout.write(JSON.stringify({ impactos: saida, rodadas, rssMB: process.resourceUsage().maxRSS / 1024 }));
 }

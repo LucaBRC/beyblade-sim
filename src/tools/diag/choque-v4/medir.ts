@@ -19,6 +19,7 @@ import { carregarDadosNode } from '../../node/carregar-dados.ts';
 import { compilarArcade } from '../../../content/compilar-arcade.ts';
 import { listarParametros } from '../../../content/parametros.ts';
 import type { Impacto } from './trabalhador.ts';
+import { linhasSeguranca, seguranca, type Rodada } from './seguranca.ts'; // claude---(atributos-v4) a segurança do piso (§3.1b)
 
 const args = process.argv.slice(2);
 const opcao = (n: string, p: string): string => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1]! : p; };
@@ -30,7 +31,7 @@ const regrasV4 = 'v4' in compilarArcade({ ...dados, tuning }).regras;
 const fMax = Number(opcao('fmax', String(PADRAO_CHOQUE_V4.fMax)));
 const filhos = Math.max(1, Math.min(Number(opcao('filhos', String(availableParallelism()))), 4 * Number(sementes)));
 const carimbo = carimbar(), t0 = performance.now();
-type Saida = { impactos: Impacto[]; rssMB: number };
+type Saida = { impactos: Impacto[]; rodadas: Rodada[]; rssMB: number };
 const roda = (k: number): Promise<Saida> => new Promise((ok, erro) => {
   const f = spawn(
     process.execPath, [fileURLToPath(new URL('./trabalhador.ts', import.meta.url)), String(k), String(filhos), sementes, segundos, sobre],
@@ -41,13 +42,15 @@ const roda = (k: number): Promise<Saida> => new Promise((ok, erro) => {
   f.on('close', (c) => (c === 0 ? ok(JSON.parse(Buffer.concat(p).toString()) as Saida) : erro(new Error(`filho ${k} saiu com ${c}`))));
 });
 const saidas = await Promise.all(Array.from({ length: filhos }, (_, k) => roda(k)));
+const rodadas = saidas.flatMap((s) => s.rodadas); // claude---(atributos-v4)
 const impactos = saidas.flatMap((s) => s.impactos), rssMB = Math.max(...saidas.map((s) => s.rssMB)); // o pico do filho mais pesado
 const seg = (performance.now() - t0) / 1000;
 mkdirSync('docs/medidas/choque-v4', { recursive: true });
 const base = `docs/medidas/choque-v4/${nome}`;
 const titulo = `${nome} — ${rotulo(carimbo)} · ${sementes} sementes × ${segundos} s · tuning "${sobre || 'padrão'}" · regras.v4 ${regrasV4 ? 'sim' : 'não'}`
   + ` · ${seg.toFixed(0)} s de relógio com ${filhos} filhos (pico ${rssMB.toFixed(0)} MB por filho)`;
-writeFileSync(`${base}.json`, JSON.stringify({ carimbo, sementes, segundos, sobre, regrasV4, fMax, segundosRelogio: seg, filhos, rssMB, impactos }));
+writeFileSync(`${base}.json`, JSON.stringify({ carimbo, sementes, segundos, sobre, regrasV4, fMax, segundosRelogio: seg, filhos, rssMB, impactos, rodadas }));
 // claude---(atributos-v4) a M3 só vale com ATK = DEF = STA (notaK = 0); senão sai rotulada
-writeFileSync(`${base}.md`, resumir(impactos, titulo, { ...PADRAO_CHOQUE_V4, fMax }, tuning['arcade.atributos.notaK'] === 0));
+const seguro = linhasSeguranca(seguranca(rodadas, impactos.filter((i) => i.atravessou).length)).join('\n'); // claude---(atributos-v4)
+writeFileSync(`${base}.md`, resumir(impactos, titulo, { ...PADRAO_CHOQUE_V4, fMax }, tuning['arcade.atributos.notaK'] === 0) + '\n' + seguro);
 console.log(`[${rotulo(carimbo)}] ${impactos.length} impactos em ${seg.toFixed(0)} s → ${base}.md`);
