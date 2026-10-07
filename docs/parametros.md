@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **1231** parâmetros (beys 718, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 174).
+Total: **1232** parâmetros (beys 718, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 175).
 
 ## Beys e peças
 
@@ -1196,6 +1196,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.ponta.tracao` | 1 | – | — | [0.5, 2] | design: arcade: a ponta agarra mais o chão (pedido dele em 03-10-2026: anda devagar) | `data/arcade.ts` | sim, com tuning |
 | `arcade.selecao.comparacao3d` | 0 | 0/1 | — | [0, 1] | design: tela: na comparação do Tab, cada bey em vista de lado (corpo inteiro) girando, do glb real; 0 = desligado, a imagem de antes | `data/arcade.ts` | sim, com tuning |
 | `arcade.selecao.paleta` | 1 | 1 a 3 | — | [1, 3] | design: tela: as cores da tela de seleção (1 = neon ciano, 2 = brasa, 3 = galáxia) | `data/arcade.ts` | sim, com tuning |
+| `arcade.selecao.variacoes` | 0 | 0/1 | — | [0, 1] | design: tela: variações na grade da seleção: 0 = soltas (cada bey no seu cartão), 1 = agrupadas por besta com o dropdown | `data/arcade.ts` | sim, com tuning |
 | `arcade.status.handicapMassa` | 0 | – | — | [0, 4] | design: toggle em teste (04-10-2026): 0 = hoje; β > 0 faz o bey leve tomar menos dano de giro e o pesado mais | `data/arcade.ts` | sim, com tuning |
 | `arcade.status.modelo` | 0 | 0/1/2 | — | [0, 2] | design: toggle em teste (04-10-2026): 0 = hoje; 1 e 2 = os protótipos dos status | `data/arcade.ts` | sim, com tuning |
 | `arcade.triangulo.desgaste` | 0 | – | — | [0, 1] | design: triângulo: fração do dano de giro que o contato lento tira de cada lado × DEF própria; 0 = desligada | `data/arcade.ts` | sim, com tuning |
@@ -1289,7 +1290,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (407).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (408).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -1610,6 +1611,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.ponta.tracao` | 1 | – | — | [0.5, 2] | design: arcade: a ponta agarra mais o chão (pedido dele em 03-10-2026: anda devagar) | `data/arcade.ts` | sim, com tuning |
 | `arcade.selecao.comparacao3d` | 0 | 0/1 | — | [0, 1] | design: tela: na comparação do Tab, cada bey em vista de lado (corpo inteiro) girando, do glb real; 0 = desligado, a imagem de antes | `data/arcade.ts` | sim, com tuning |
 | `arcade.selecao.paleta` | 1 | 1 a 3 | — | [1, 3] | design: tela: as cores da tela de seleção (1 = neon ciano, 2 = brasa, 3 = galáxia) | `data/arcade.ts` | sim, com tuning |
+| `arcade.selecao.variacoes` | 0 | 0/1 | — | [0, 1] | design: tela: variações na grade da seleção: 0 = soltas (cada bey no seu cartão), 1 = agrupadas por besta com o dropdown | `data/arcade.ts` | sim, com tuning |
 | `arcade.status.handicapMassa` | 0 | – | — | [0, 4] | design: toggle em teste (04-10-2026): 0 = hoje; β > 0 faz o bey leve tomar menos dano de giro e o pesado mais | `data/arcade.ts` | sim, com tuning |
 | `arcade.status.modelo` | 0 | 0/1/2 | — | [0, 2] | design: toggle em teste (04-10-2026): 0 = hoje; 1 e 2 = os protótipos dos status | `data/arcade.ts` | sim, com tuning |
 | `arcade.triangulo.desgaste` | 0 | – | — | [0, 1] | design: triângulo: fração do dano de giro que o contato lento tira de cada lado × DEF própria; 0 = desligada | `data/arcade.ts` | sim, com tuning |

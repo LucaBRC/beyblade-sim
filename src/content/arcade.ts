@@ -60,7 +60,8 @@ export interface Arcade {
   /** claude---(oficina-tela) a Oficina de combos na seleção: toggle 0/1 (só a tela lê; nada da física) */
   readonly oficina?: { readonly ligado: Faixa };
   /** claude---(selecao-c-padrao) a paleta do layout C da tela de seleção (1 a 3; só a tela lê; nada da física). O layout C é a única tela: não há toggle */
-  readonly selecao?: { readonly paleta: Faixa; readonly comparacao3d?: Faixa }; // claude---(comparacao-3d) toggle 0/1: a vista 3D da comparação do Tab
+  // claude---(comparacao-3d) toggle 0/1: a vista 3D da comparação do Tab; claude---(variacoes-grade) 0 = variações soltas na grade, 1 = agrupadas
+  readonly selecao?: { readonly paleta: Faixa; readonly comparacao3d?: Faixa; readonly variacoes?: Faixa };
   /** claude---(leva-efeitos-sons) os efeitos e os sons do 3DS: toggles 0/1 (só a tela e o som leem; nada da física) */
   readonly ds3?: { readonly efeitos: Faixa; readonly sons: Faixa };
   /** claude---(leva-lancador-cenario) só desenho: o lançador 3D (toggle 0/1) e o cenário do 3DS em volta do estádio (0 = nenhum, 1 a 7); nada da física */
@@ -119,7 +120,8 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
     }
   ).optional(),
   oficina: z.strictObject({ ligado: esquemaFaixa }).optional(), // claude---(oficina-tela)
-  selecao: z.strictObject({ paleta: esquemaFaixa, comparacao3d: esquemaFaixa.optional() }).optional(), // claude---(selecao-c-padrao) claude---(comparacao-3d)
+  // claude---(selecao-c-padrao) claude---(comparacao-3d) claude---(variacoes-grade)
+  selecao: z.strictObject({ paleta: esquemaFaixa, comparacao3d: esquemaFaixa.optional(), variacoes: esquemaFaixa.optional() }).optional(),
   ds3: z.strictObject({ efeitos: esquemaFaixa, sons: esquemaFaixa }).optional(), // claude---(leva-efeitos-sons)
   // claude---(leva-lancador-cenario)
   lancador3d: z.strictObject({ ligado: esquemaFaixa }).optional(), cenario: z.strictObject({ escolha: esquemaFaixa }).optional(),

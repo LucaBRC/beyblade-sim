@@ -83,6 +83,9 @@ export const EM_TESTE: readonly ItemTeste[] = [
       { valor: 3, nome: 'Galáxia', frase: 'tons de espaço' },
     ],
     frase: 'As cores da tela de seleção (1P e 2P em cima, estádio no medalhão, grade com filtros e busca). Vale na próxima vez que a seleção abrir.' },
+  { id: 'variacoes-grade', grupo: 'partida', nome: 'Variações na grade', chave: 'arcade.selecao.variacoes', ligar: 1, // claude---(variacoes-grade)
+    opcoes: [{ valor: 0, nome: 'Soltas', frase: 'cada bey no seu cartão' }, { valor: 1, nome: 'Agrupadas', frase: 'um cartão por besta, com o dropdown' }],
+    frase: 'Soltas: cada bey no seu cartão da grade, sem dropdown (a tecla V não abre nada). Agrupadas: um cartão por besta e o dropdown das variações. Troca na hora; filtros, busca e Tab seguem iguais.' },
   // claude---(comparacao-3d) a comparação do Tab com cada bey de lado em 3D (glb real); desligada por padrão até ele aprovar
   { id: 'comparacao-3d', grupo: 'visual', nome: 'Comparação do Tab em 3D (cada bey de lado)', chave: 'arcade.selecao.comparacao3d', ligar: 1,
     frase: 'Com o Tab aberto na seleção, cada bey aparece de lado, o corpo inteiro (face, clear wheel, metal wheel, track e ponta), girando devagar. Bey sem modelo 3D fica com a imagem de sempre. Vale no próximo Tab.', aviso: 'só desenho' },

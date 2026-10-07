@@ -1,5 +1,6 @@
 // claude---(selecao-c)
-// A faixa de filtros, a busca e a grade larga (12 colunas) do layout C. Um cartão por BESTA (grupos-c.ts): o bey do cartão é o escolhido, se for do grupo,
+// A faixa de filtros, a busca e a grade larga (12 colunas) do layout C. claude---(variacoes-grade) Variações SOLTAS (padrão: um cartão por bey, sem dropdown)
+// ou AGRUPADAS (o que segue): um cartão por BESTA (grupos-c.ts): o bey do cartão é o escolhido, se for do grupo,
 // senão o representante; o número no canto é quantas variações passam nos filtros. Cada bey cabe inteiro no quadrado (retrato com margem, object-fit:
 // contain). Clique = 1P, botão direito = 2P: num grupo com mais de um bey o clique abre o dropdown das variações (variacoes-c.ts).
 import { classe, el, texto } from '../dom.ts';
@@ -9,7 +10,7 @@ import type { Ficha } from '../ficha.ts';
 import type { Retratos } from '../retratos.ts';
 import { contagens, ehComboDoDono, FILTRO_C_INICIAL, filtrarBeys } from './filtros-c.ts';
 import type { FiltroC } from './filtros-c.ts';
-import { rostoDoGrupo } from './grupos-c.ts';
+import { rostoDoGrupo, soltas } from './grupos-c.ts';
 import type { Grupo } from './grupos-c.ts';
 import { VariacoesC } from './variacoes-c.ts';
 
@@ -34,13 +35,15 @@ export class GradeC {
   private readonly grade: HTMLDivElement;
   private readonly variacoes: VariacoesC;
   private readonly ids: readonly string[];
+  private readonly grupos: readonly Grupo[]; // claude---(variacoes-grade)
+  private agrupadas: boolean; // claude---(variacoes-grade)
   private readonly fichas: ReadonlyMap<string, Ficha>;
   private readonly retratos: Retratos;
   private filtro: FiltroC = FILTRO_C_INICIAL;
   private par: readonly [string, string] = ['', ''];
 
-  constructor(ids: readonly string[], fichas: ReadonlyMap<string, Ficha>, retratos: Retratos, grupos: readonly Grupo[]) {
-    this.ids = ids; this.fichas = fichas; this.retratos = retratos;
+  constructor(ids: readonly string[], fichas: ReadonlyMap<string, Ficha>, retratos: Retratos, grupos: readonly Grupo[], agrupadas = false) {
+    this.ids = ids; this.fichas = fichas; this.retratos = retratos; this.grupos = grupos; this.agrupadas = agrupadas; // claude---(variacoes-grade)
     this.raiz = el('div', 'sc-gr');
     const n = contagens(ids, fichas);
     const fx = el('div', 'sc-fx'), tipos = el('div', 'sc-filtros'), outros = el('div', 'sc-filtros');
@@ -57,12 +60,27 @@ export class GradeC {
     this.contador = el('span', 'sc-cnt');
     fx.append(tipos, el('div', 'sc-sep'), outros, this.busca, this.contador);
     this.grade = el('div', 'sc-grade');
-    for (const g of grupos) this.grade.append(this.novoCartao(g));
-    this.grade.append(this.cartaoAleatorio());
     this.variacoes = new VariacoesC(fichas, retratos);
     this.variacoes.aoEscolher = (lado, id) => this.aoEscolher(lado, id);
+    this.montar();
     this.raiz.append(fx, this.grade, this.variacoes.raiz);
     this.atualizar();
+  }
+
+  /** claude---(variacoes-grade) Refaz os cartões: um por bey (soltas) ou um por besta (agrupadas), e o ALEATÓRIO no fim. */
+  private montar(): void {
+    this.cartoes.length = 0; this.porBey.clear();
+    this.grade.replaceChildren(...(this.agrupadas ? this.grupos : soltas(this.grupos)).map((g) => this.novoCartao(g)), this.cartaoAleatorio());
+  }
+
+  /** claude---(variacoes-grade) Troca soltas × agrupadas na hora; filtros, busca e a marcação 1P/2P ficam (só os cartões se refazem). */
+  usarAgrupadas(on: boolean): void {
+    if (on === this.agrupadas) return;
+    this.agrupadas = on;
+    this.variacoes.fechar();
+    this.montar();
+    this.atualizar();
+    for (const k of [0, 1] as const) this.porBey.get(this.par[k])?.el.scrollIntoView({ block: 'nearest' });
   }
 
   /** A tecla `/` põe o cursor na busca. */

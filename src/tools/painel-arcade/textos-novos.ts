@@ -74,6 +74,8 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
     descricao: 'Liga os 13 efeitos do jogo do 3DS por cima do look de impacto: faíscas nos choques, onda de choque no forte e no ring out, vento do giro, rastro da corrida e aura em rajada. 0 = como antes; 1 = ligado, a partir da próxima rodada.' },
   'arcade.ds3.sons': { nome: 'Sons do 3DS', // claude---(leva-efeitos-sons)
     descricao: 'Troca os sons da batalha pelos do jogo do 3DS (batidas, parede, lançamento, parou, ring out, torcida). 0 = os sons de hoje; 1 = os do 3DS, a partir da próxima rodada. Precisa de npm run sfx para gerar os arquivos.' },
+  'arcade.selecao.variacoes': { nome: 'Variações na grade da seleção', // claude---(variacoes-grade)
+    descricao: 'Como a grade da seleção mostra as variações da mesma besta. 0 = soltas: cada bey no seu cartão, sem dropdown (o padrão); 1 = agrupadas: um cartão por besta com o dropdown das variações. Vale na hora.' },
   'arcade.selecao.comparacao3d': { nome: 'Comparação do Tab em 3D', // claude---(comparacao-3d)
     descricao: 'Na comparação do Tab, mostra cada bey de lado em 3D (o glb real), o corpo inteiro girando devagar. 0 = a imagem de antes; 1 = a vista 3D, a partir do próximo Tab. Bey sem modelo fica com a imagem.' },
   'arcade.selecao.paleta': { nome: 'Cores da seleção no layout C', // claude---(selecao-c)

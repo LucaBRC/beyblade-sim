@@ -24,6 +24,14 @@ export default {
         'escolha de aparência: só desenho, sem física nem hash; mockups em renders/mockups/selecao-2026-10-06'
       )
     ),
+    // claude---(variacoes-grade) as variações dos beys na grade: 0 = soltas (um cartão por bey, o padrão do dono), 1 = agrupadas por besta (o dropdown)
+    variacoes: faixa(
+      0, 1,
+      fonte(
+        'design', 'tela: variações na grade da seleção: 0 = soltas (cada bey no seu cartão), 1 = agrupadas por besta com o dropdown',
+        'escolha de aparência: só desenho, sem física nem hash; padrão soltas porque o dono não gostou do dropdown (06-10-2026)'
+      )
+    ),
     // claude---(comparacao-3d) a comparação do Tab mostra cada bey de lado, em 3D (o glb real); 0 = desligado (padrão até ele aprovar)
     comparacao3d: faixa(
       0, 1,

@@ -248,3 +248,10 @@ do Tab mostra cada bey **de lado, o corpo inteiro** (face, clear wheel, metal wh
 ponta), a partir do glb real. É o `Giro3D` dos painéis do topo com outras opções (`c/giro-3d.ts`: `GIRO_DE_LADO`, `distanciaDaCamera` pura, `raioEmTornoDoEixo`);
 `selecao/comparacao-3d.ts` cuida do ciclo: cria a cena ao abrir o Tab, devolve os canvases aos retratos depois de cada reescrita do HTML e **solta a GPU ao fechar**
 (`liberar`: dispose + forceContextLoss). Bey sem glb fica com a imagem de hoje (a classe `.tem3d` só entra quando o modelo chega). CSS sob `.comp.c3d`.
+
+## Variações na grade (`arcade.selecao.variacoes`: 0 = Soltas, o padrão; 1 = Agrupadas) <!-- claude---(variacoes-grade) -->
+
+Escolha na janela J (**Em teste → Partida e telas → "Variações na grade"**); `?variacoes=agrupadas|soltas` na URL ganha. **Soltas**: um cartão por bey, na ordem da grade
+agrupada (besta, representante primeiro, depois o id), sem dropdown e sem a tecla V (a dica do topo some com o "V variações"). **Agrupadas**: o dropdown de antes (um cartão
+por besta, `grupos-c.ts` e `variacoes-c.ts`). Trocar a opção refaz só os cartões na hora (`GradeC.usarAgrupadas`; a tela confere ao abrir, a cada desenho e quando o mouse ou o
+foco voltam); filtros, busca, Tab e a marcação 1P/2P seguem nos dois modos.

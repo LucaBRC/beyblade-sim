@@ -30,4 +30,6 @@ export interface LigacaoSelecao {
   readonly abrirOficina?: () => void;
   /** claude---(comparacao-3d) a vista de lado do glb na comparação do Tab (`arcade.selecao.comparacao3d`), lida a cada desenho; ausente = desligada */
   readonly comparacao3d?: () => boolean;
+  /** claude---(variacoes-grade) true = variações agrupadas por besta (o dropdown); false/ausente = soltas, um cartão por bey; lido a cada desenho */
+  readonly variacoesAgrupadas?: () => boolean;
 }
