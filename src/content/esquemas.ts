@@ -55,8 +55,9 @@ const pecaBase = {
 
 export const esquemaTip: z.ZodType<Tip> = esquemaPonta(pecaBase, esquemaValor, medidaPositiva); // claude---(sistema-4d) esquema-ponta.ts
 // claude---(modos-motor) `faixaDeAltura`: até onde o track vai quando muda de altura; a de fábrica (`altura`) tem de estar dentro
-export const esquemaTrack: z.ZodType<Track> = z.strictObject({ ...pecaBase, altura: medidaPositiva('altura'), faixaDeAltura: esquemaFaixa.optional() })
-  .refine((t) => !t.faixaDeAltura || (t.faixaDeAltura.min <= t.altura.si && t.altura.si <= t.faixaDeAltura.max), {
+const faixaDeAltura = z.strictObject({ de: medidaPositiva('de'), ate: medidaPositiva('ate') });
+export const esquemaTrack: z.ZodType<Track> = z.strictObject({ ...pecaBase, altura: medidaPositiva('altura'), faixaDeAltura: faixaDeAltura.optional() })
+  .refine((t) => !t.faixaDeAltura || (t.faixaDeAltura.de.si <= t.altura.si && t.altura.si <= t.faixaDeAltura.ate.si), {
     message: 'a faixa de altura tem de conter a altura de fábrica', path: ['faixaDeAltura'],
   });
 const pecaComMaterial = { ...pecaBase, material: z.enum(['metal', 'plastico', 'borracha']).optional() }; // claude---(material-peca)

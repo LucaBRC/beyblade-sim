@@ -48,9 +48,10 @@ export interface Tip extends PecaBase, ContatoDaPonta {
 }
 export interface Track extends PecaBase {
   readonly altura: Medida;
-  /** claude---(modos-motor) até onde a peça vai quando ela muda de altura (TH170: 17,0 a 22,0 mm); a `altura` é a pose de fábrica e tem de estar dentro.
-   *  É o limite do `alturaDoTrack` de um modo; ausente: a peça tem uma altura só. */
-  readonly faixaDeAltura?: Faixa;
+  /** claude---(modos-motor) as alturas extremas da peça quando ela muda de altura (TH170: 17,0 e 22,0 mm); a `altura` é a pose de fábrica e tem de estar
+   *  entre elas. São dois fatos medidos (Medida, só leitura no catálogo), não uma faixa de tuning. É o limite do `alturaDoTrack` de um modo; ausente: a peça
+   *  tem uma altura só. */
+  readonly faixaDeAltura?: { readonly de: Medida; readonly ate: Medida }; // `de`/`ate`, não min/max: o catálogo toma {min, max} por uma Faixa de tuning
 }
 // claude---(material-peca) o do contorno desta peça (ausente: o do encaixe: metal na roda de metal, plástico na clear wheel)
 interface PecaComMaterial extends PecaBase { readonly material?: Material }

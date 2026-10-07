@@ -35,9 +35,9 @@ function errosDoModo(
     const id = bey.pecas.track as string, faixa = trilha(id)?.faixaDeAltura, v: Valor = m.alturaDoTrack;
     const [lo, hi] = 'si' in v ? [v.si, v.si] : [v.min, v.max];
     if (!faixa) erros.push([`modos.${i}.alturaDoTrack`, `o track '${id}' não declara faixa de altura (faixaDeAltura)`]);
-    else if (lo < faixa.min || hi > faixa.max) erros.push([
+    else if (lo < faixa.de.si || hi > faixa.ate.si) erros.push([
       `modos.${i}.alturaDoTrack`,
-      `${lo === hi ? emMm(lo) : `${emMm(lo)} a ${emMm(hi)}`} mm fora da faixa do track '${id}' (${emMm(faixa.min)} a ${emMm(faixa.max)} mm)`,
+      `${lo === hi ? emMm(lo) : `${emMm(lo)} a ${emMm(hi)}`} mm fora da faixa do track '${id}' (${emMm(faixa.de.si)} a ${emMm(faixa.ate.si)} mm)`,
     ]);
   }
   if (m.soComRoda !== undefined && m.soComRoda !== bey.pecas.metalWheel) erros.push(

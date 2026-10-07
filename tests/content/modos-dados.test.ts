@@ -70,7 +70,7 @@ describe('Beat Lynx TH170WD: as 3 alturas do track', () => {
   const ID = 'beat-lynx-th170wd';
   it('o track declara a faixa 17,0 a 22,0 mm, e a altura de fábrica (17,0) está nela', () => {
     const t = dados.tracks.get('th170')!;
-    expect([t.faixaDeAltura!.min * 1000, t.faixaDeAltura!.max * 1000]).toEqual([17, 22]);
+    expect([t.faixaDeAltura!.de.si * 1000, t.faixaDeAltura!.ate.si * 1000]).toEqual([17, 22]);
     expect(t.altura.si * 1000).toBe(17);
   });
   it('3 modos; o 17,0 é o jogo padrão; 19,5 e 22,0 sobem a roda 2,5 e 5,0 mm sobre a ponta', () => {

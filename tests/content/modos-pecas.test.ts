@@ -2,7 +2,6 @@
 // restrição de par `soComRoda`. Dados sintéticos (cilindros), para cada campo mudar a spec como deve e a carga recusar o dado errado.
 import { describe, expect, it } from 'vitest';
 import { bey, clearWheel, faixaMm, fonte, g, graus, mm, track } from '../../src/content/autoria.ts';
-import type { Faixa } from '../../src/content/autoria.ts';
 import { validarModulos } from '../../src/content/carregar.ts';
 import type { Dados } from '../../src/content/carregar.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
@@ -10,7 +9,7 @@ import { AMOSTRAS_CILINDRO } from '../../src/content/contorno-cilindro.ts';
 import { montarBey, montarCombo } from '../../src/content/oficina-combo.ts';
 import { validarEncaixe } from '../../src/content/oficina-encaixe.ts';
 import { errosDoBey } from '../../src/content/referencias-bey.ts';
-import type { Bey, ModoBey, Tip } from '../../src/content/tipos.ts';
+import type { Bey, ModoBey, Tip, Track } from '../../src/content/tipos.ts';
 import { CILINDROS, geometriaCilindro, modulosMinimos } from './fixtures.ts';
 
 const F = fonte('medicao', 'teste');
@@ -26,8 +25,11 @@ const contornoCw = {
 };
 const pecaBase = (id: string, c: { id: string; gramas: number }) => ({ id, nome: id, massa: g(c.gramas, F), geometria: c.id });
 
-function carregar(modos: ModoBey[], opcoes: { faixaDeAltura?: Faixa | null } = {}): Dados {
-  const faixaDeAltura = opcoes.faixaDeAltura === null ? undefined : (opcoes.faixaDeAltura ?? faixaMm(10.5, 16.0, F));
+type Extremos = NonNullable<Track['faixaDeAltura']>;
+const extremos = (de: number, ate: number): Extremos => ({ de: mm(de, F), ate: mm(ate, F) });
+
+function carregar(modos: ModoBey[], opcoes: { faixaDeAltura?: Extremos | null } = {}): Dados {
+  const faixaDeAltura = opcoes.faixaDeAltura === null ? undefined : (opcoes.faixaDeAltura ?? extremos(10.5, 16.0));
   const modulos: Record<string, unknown> = {
     ...modulosMinimos(),
     [`/data/geometria/${CW2.id}.gerado.ts`]: mod(geometriaCilindro(CW2)),
@@ -193,7 +195,7 @@ describe('alturaDoTrack', () => {
   });
   it('a faixa da peça tem de conter a altura de fábrica (esquema do track)', () => {
     // o track recusado sai do mapa, e o bey que o usa também (segundo erro): é a regra de carga de sempre
-    expect(carregar([PADRAO], { faixaDeAltura: faixaMm(11, 16, F) }).erros).toEqual([
+    expect(carregar([PADRAO], { faixaDeAltura: extremos(11, 16) }).erros).toEqual([
       expect.stringMatching(/data\/parts\/tracks\/t1\.ts → faixaDeAltura: a faixa de altura tem de conter a altura de fábrica/),
       expect.stringMatching(/data\/beys\/bp\.ts → pecas\.track: peça 't1' não existe/),
     ]);
