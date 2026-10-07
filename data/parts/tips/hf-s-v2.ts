@@ -1,5 +1,5 @@
 // claude---(leva-v2-a)
-import { faixa, faixaMm, fonte, g, tip } from '../../../src/content/autoria.ts';
+import { faixa, faixaMm, fonte, g, mm, tip } from '../../../src/content/autoria.ts';
 
 export default tip({
   id: 'hf-s-v2',
@@ -20,4 +20,18 @@ export default tip({
     'a malha não resolve o raio do ápice; a mesma faixa da S (data/parts/tips/s.ts)')),
   atrito: faixa(0.10, 0.45, fonte('literatura', 'POM × PA; ABS × aço')),
   raioGiro: faixaMm(0.01, 0.3, fonte('design', 'arcade: a ponta gasta menos giro', 'estimativa real: 0.05–0.3 mm')),
+  // claude---(modos-motor) o modo HF (Hole Flat) como variante do contato, para o modo `hf` do Storm Aquario 100HF/S v2 (a troca é entre batalhas: Fandom,
+  // Performance_Tip_-_Hole_Flat/Spike: "The tip can be changed in between battles, from Hole Flat to Spike"). Os números são os do `hf-s` (BO_HF_S_HF, o anel
+  // plano de r 1,55 a 2,19 mm), com a calibração da família `flatPlastico` dele (alvos-pontas.ts: `hf-s` no `storm-aquario-100hf-s`; o patch
+  // `tips.hf-s.raioGiro` é o meio da faixa, o mesmo valor que a variante usa sem patch).
+  // Limite do modelo: só o contato muda; o HF de verdade fica 1,03 mm mais baixo.
+  variantes: {
+    hf: {
+      forma: 'flat',
+      raio: mm(2.19, fonte('dump-3ds', 'BO_HF_S_HF',
+        'a_face: a face plana é o anel de r 1,55 a 2,19 em y 0,03 (de revolução); a mesma medida do `hf-s` (data/parts/tips/hf-s.ts)')),
+      atrito: faixa(0.10, 0.45, fonte('literatura', 'POM × PA; ABS × aço')),
+      raioGiro: faixaMm(0.02, 0.5, fonte('design', 'arcade: a ponta gasta menos giro', 'estimativa real: 0.1–0.5 mm')),
+    },
+  },
 });

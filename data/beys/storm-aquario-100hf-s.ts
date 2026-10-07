@@ -11,6 +11,9 @@ export default bey({
   tipo: 'ataque',
   fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Storm_Aquario_100HF/S', 'Type=Attack (infobox)'),
   pecas: { face: 'aquario', clearWheel: 'aquario', metalWheel: 'storm', track: '100', tip: 'hf-s' }, // HF/S no modo HF
+  // claude---(modos-motor) HF/S: o modo 0 é o Hole Flat (a malha BO_HF_S_HF); o Spike é a variante `s` da ponta (Fandom, Performance_Tip_-_Hole_Flat/Spike:
+  // "The tip can be changed in between battles, from Hole Flat to Spike")
+  modos: [{ id: 'hf', nome: 'Hole Flat' }, { id: 's', nome: 'Spike', ponta: 's' }],
   // sem STL do bey montado: o hR que põe a ponta dentro do track tanto quanto nos 3 beys com STL
   alturaDaRoda: faixaMm(14.98, 15.57, fonte('estimativa', 'encaixe ponta × track dos beys com STL',
     'folga crua ponta × track (a conta do tests/content/pilha-bey.test.ts) de −3,10 (Storm, hR 15,0) a −3,69 mm (Rock no 14,5 do STL; Flame −3,44 no 18,0): o hR que dá essa folga com as malhas deste bey (HF/S × 100: −3,67 mm no hR 15,0)')),
