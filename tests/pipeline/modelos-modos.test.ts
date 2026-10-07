@@ -12,6 +12,10 @@ import { trocarMalha } from '../../pipeline/glb-transplante.ts';
 import { MODELOS_PRONTOS, glbNaPilha } from '../../pipeline/modelos-prontos.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { glbsDosModos, modeloDoModo } from '../../src/tools/visao/modelo-do-modo.ts';
+import { idsDosGlbs } from './exige-assets.ts';
+// @ts-expect-error TS7016: electron/recursos.mjs é JavaScript sem .d.mts (como em pacote-recursos/sons.ts)
+import { idsDoPacote as idsDoPacoteJs } from '../../electron/recursos.mjs';
+const idsDoPacote = idsDoPacoteJs as (dados: unknown) => string[];
 
 describe('glb de modo: a tabela casa com os modos', () => {
   it('todo modo com malha própria tem o glb; toda entrada é um modo com malha própria de um bey com glb pronto', async () => {
@@ -40,6 +44,13 @@ describe('glb de modo: a tabela casa com os modos', () => {
     const dados = await carregarDadosNode();
     expect(glbsDeModo([...dados.beys.keys()]).sort()).toEqual(glbsDosModos(dados));
     expect(glbsDosModos(dados)).toContain('fang-leone-w105r2f--counter');
+  });
+
+  // claude---(modos-malhas) a lista que o app:pacote confere (electron/recursos.mjs) é a que o portão exige: tirar os modos de lá reprova
+  it('idsDoPacote do electron/recursos.mjs é o idsDosGlbs do portão (beys e glb de modo)', async () => {
+    const dados = await carregarDadosNode();
+    expect([...idsDoPacote(dados)].sort()).toEqual(idsDosGlbs().sort());
+    expect(idsDoPacote(dados)).toContain('diablo-nemesis-x-d--ub');
   });
 });
 

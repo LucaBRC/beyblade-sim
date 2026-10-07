@@ -9,11 +9,16 @@ import politica from './politica.cjs';
 // claude---(modos-malhas) o glb de cada modo com malha própria (TEM_MALHA) também é obrigatório: sem ele o exe mostrava o modo com o de fábrica
 import { glbsDosModos } from '../src/tools/visao/modelo-do-modo.ts';
 
+/** claude---(modos-malhas) os ids dos glb que o app:pacote exige: cada bey e cada modo com malha própria. Testado contra o idsDosGlbs dos testes do
+ *  portão (tests/pipeline/modelos-modos.test.ts): tirar os modos daqui reprova (mutação W1 da Lâmina). */
+export const idsDoPacote = (dados) => [...dados.beys.keys(), ...glbsDosModos(dados)];
+
 export async function conferir(pasta) {
   const dados = await carregarDadosNode();
   if (dados.erros.length) throw new Error(`Dados inválidos: ${dados.erros.join('; ')}`);
-  const modos = glbsDosModos(dados);
-  const resultado = politica.conferirRecursos(pasta, [...dados.beys.keys(), ...modos], SONS_OBRIGATORIOS);
-  console.log(`Recursos em ${pasta}: ${resultado.modelos} modelos GLB (${modos.length} de modo) e ${resultado.sons} sons WAV verificados.`);
+  const ids = idsDoPacote(dados);
+  const resultado = politica.conferirRecursos(pasta, ids, SONS_OBRIGATORIOS);
+  const deModo = ids.filter((i) => i.includes('--')).length;
+  console.log(`Recursos em ${pasta}: ${resultado.modelos} modelos GLB (${deModo} de modo) e ${resultado.sons} sons WAV verificados.`);
   return resultado;
 }
