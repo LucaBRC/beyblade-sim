@@ -21,7 +21,6 @@ export const GRUPOS_TESTE: readonly GrupoTeste[] = [
 ];
 
 export interface OpcaoTeste { readonly valor: number; readonly nome: string; readonly frase: string }
-
 export interface ItemTeste {
   readonly id: string;
   readonly nome: string;
