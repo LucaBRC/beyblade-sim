@@ -23,7 +23,7 @@ function rodarFixture(exige: boolean): Resultado {
     const herdadas = Object.entries(process.env).filter(([k]) => !k.startsWith('VITEST') && k !== 'PORTAO_EXIGE_ASSETS');
     const env: NodeJS.ProcessEnv = { ...Object.fromEntries(herdadas), ...(exige ? { PORTAO_EXIGE_ASSETS: '1' } : {}) };
     const args = [
-      join(RAIZ, 'node_modules/vitest/vitest.mjs'), 'run', '-c', 'tests/pipeline/exige-assets/vite.config.ts', '--maxWorkers=1',
+      join(RAIZ, 'node_modules/vitest/vitest.mjs'), 'run', '-c', 'tests/pipeline/exige-assets/contrato.config.ts', '--maxWorkers=1',
       '--reporter=json', `--outputFile=${saida}`,
     ];
     const r = spawnSync(process.execPath, args, { cwd: RAIZ, env, encoding: 'utf8' });
