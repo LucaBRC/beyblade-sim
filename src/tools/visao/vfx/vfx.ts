@@ -39,8 +39,7 @@ export interface OpcoesVfx {
 export class Vfx {
   readonly nucleo: NucleoVfx;
   readonly rastros: Rastro[];
-  look = INDICE_PADRAO; // claude---(impacto-arena) claude---(ux-efeitos) padrão: o impacto (arena), achado pela sigla; V passa pelos outros
-  aoLook: ((indice: number) => void) | null = null; // claude---(ux-efeitos) o V trocou o look (o aviso do canto); recebe o índice novo
+  look = INDICE_PADRAO; aoLook: ((indice: number) => void) | null = null; // claude---(impacto-arena) (ux-efeitos) padrão: impacto (arena); aoLook: o V trocou
   qualidade = 0;
   nivelTeste: Nivel = 0;
   fonte: FonteRastro = 'cm'; // claude---(rastro-visao)

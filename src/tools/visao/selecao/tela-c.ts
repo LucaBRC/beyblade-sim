@@ -81,8 +81,7 @@ export class TelaSelecaoC {
     this.palco = el('div', 'sel-palco');
     this.palco.append(topo, this.lados[0].raiz, this.estadios.medalhao, this.lados[1].raiz, this.grade.raiz, this.comp.raiz, this.rodape.raiz,
       this.estadios.janela);
-    this.raiz = el('div', 'sel-c'); this.raiz.id = 'selecao';
-    this.raiz.dataset['paleta'] = String(paleta);
+    this.raiz = el('div', 'sel-c'); this.raiz.id = 'selecao'; this.raiz.dataset['paleta'] = String(paleta);
     this.raiz.append(this.palco);
     this.raiz.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('resize', () => encaixar(this.palco));

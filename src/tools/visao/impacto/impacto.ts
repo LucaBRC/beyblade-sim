@@ -89,8 +89,7 @@ export class Impacto {
   private sincronizarOrbital(): void { // claude---(ux-efeitos) a J mudou o interruptor: a câmera acompanha na hora
     const q = this.o.cameraOrbital.ligada();
     if (q === this.orbitalVisto) return;
-    this.orbitalVisto = q;
-    this.definirViva(q);
+    this.orbitalVisto = q; this.definirViva(q);
   }
 
   /** Para o aquecimento (vfx/aquecer.ts): as malhas das ondas desenhadas uma vez. */
