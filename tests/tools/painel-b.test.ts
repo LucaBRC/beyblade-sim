@@ -65,6 +65,15 @@ describe('ajuste fino: controles nomeados', () => {
     expect(j.valores['arcade.jogo.velocidade']).toBe(1.5);
   });
 
+  // claude---(opcoes-j) a Força das batidas mostrava Normal = 75 N com o padrão em 45 N: a posição "Normal" de todo controle é o padrão do Arcade
+  it('a posição Normal de cada controle é o padrão do preset Arcade (Força das batidas: 45 N)', () => {
+    for (const c of CONTROLES) {
+      const normal = c.posicoes.find((p) => p.nome === 'Normal');
+      if (normal) expect(normal.valores, c.id).toEqual(c.chaves.map((k) => padroes.arcade[k]));
+    }
+    expect(CONTROLES.find((c) => c.id === 'forca')!.posicoes.find((p) => p.nome === 'Normal')!.valores).toEqual([45]);
+  });
+
   it('todo controle usa só chaves do catálogo, e a 1ª chave é monótona ao longo das posições', () => {
     for (const c of CONTROLES) {
       for (const k of c.chaves) expect(botoes.some((b) => b.chave === k), k).toBe(true);

@@ -83,7 +83,7 @@ estão em `src/regras/LEIA-ME.md`. Sem ganchos (`SEM_GANCHOS`), a física pura: 
 | `ponta` | `coletarContatos`, contato da ponta (depois da madeira) | tração da ponta |
 | `parBeys` | `coletarContatos`, cada par bey × bey | teto de força do choque (`tetoPar`) |
 | `ganchoDoSolver` | depois da coleta, antes do solver | `livres` (o impulso sem teto do fato `choque`) e a devolução do giro (`depois`) |
-| `depoisDoSolver` | depois dos fatos de choque (e de `emContato = agora`) | fecha o 1º choque e aplica o dano extra |
+| `depoisDoSolver` | depois dos fatos de choque (e de `emContato = agora`) | aplica o dano extra (o "só no 1º choque" saiu na trilha opcoes-j; `antes`/`agora` seguem no fim do solver) |
 | `depoisDosCorpos` | depois de integrar, antes da correção de posição | firmeza do eixo |
 | `numerosDoEstado`, `numerosDoCenario` | `hashMundo` (antes e depois do pós-rodada) | os números das regras e o estado delas; a crista |
 

@@ -7,7 +7,7 @@ import { limitarChoque, tracionarPonta, ganchosDeGiro } from './arcade-contatos.
 import { firmarEixos } from './arcade-estabilidade.ts';
 import { fotografar } from './arcade-equilibrio.ts';
 import { imaDoCentro } from './arcade-ima.ts';
-import { aplicarDano, atrair, fecharPrimeiroChoque, numerosEstadoArcade } from './arcade-jogo.ts';
+import { aplicarDano, atrair, numerosEstadoArcade } from './arcade-jogo.ts'; // claude---(opcoes-j) sem o fecharPrimeiroChoque
 import { fatoresDe, iniciarGolpe, prepararGolpes, validarGolpe } from './arcade-golpes.ts';
 import { numerosArcade } from './arcade.ts';
 import { numerosCrista, segurarNaCrista } from './crista-segura.ts';
@@ -23,14 +23,13 @@ export function ganchosDeJogo(m: MundoDeJogo): Ganchos {
       prepararGolpes(m.estadoArcade.golpes, m.corpos, m.tick); fotografar(m.arcade, m.corpos, m.estadoArcade.instantaneo);
     },
     ponta: (k, corpo) => { const g = m.estadoArcade.golpes; return tracionarPonta(k, m.arcade, g.usou ? fatoresDe(g, corpo, m.tick).atrito : 1); },
-    parBeys: (contatos, inicio, i, j, n) => {
+    parBeys: (contatos, inicio, i, j) => {
       const g = m.estadoArcade.golpes; // a estocada da Investida passa do teto (o maior dos dois lados)
       const tetoGolpe = g.usou ? Math.max(fatoresDe(g, i, m.tick).teto, fatoresDe(g, j, m.tick).teto) : 1;
-      limitarChoque(contatos, inicio, m.arcade, m.dt, tetoGolpe, m.estadoArcade.choqueFeito.includes(i * n + j));
+      limitarChoque(contatos, inicio, m.arcade, m.dt, tetoGolpe); // claude---(opcoes-j) sem o "só no 1º choque"
     },
     ganchoDoSolver: () => ({ livres: m.arcade.forcaChoque !== null, ...ganchosDeGiro(m.arcade, m.corpos, m.estadoArcade.golpes, m.tick) }),
-    depoisDoSolver: ({ antes, agora, pares, impulsos }) => {
-      fecharPrimeiroChoque(m.estadoArcade, m.arcade, antes, agora);
+    depoisDoSolver: ({ pares, impulsos }) => {
       aplicarDano(m.corpos, m.arcade, m.estadoArcade, pares, impulsos, m.tick, m.dt);
     },
     depoisDosCorpos: () => firmarEixos(m.corpos, m.arcade, m.dt),

@@ -10,46 +10,13 @@ export default {
   atributos: {
     modelo: faixa(0, 1, fonte('design', 'atributos v3: 0 = atual; 1 = notas das peças e aplicação corrigida')), // claude---(atributos-v3)
     notaK: faixa(0, 0.18, fonte('design', 'v3: mult = 1 + (nota - 5) × k; padrão 0,1, faixa mantém mult positivo')), // claude---(atributos-v3)
-    // claude---(coice-v3)
-    coice: faixa(0, 2, fonte('design', 'v3: intensidade do empurrão por ATK/DEF (ρ = 2·ATK/(ATK+DEF) em 1 + k·(ρ − 1)); 0 = desligado, só o empurrão físico')),
     // claude---(coice-base) ganho base do coice de todo choque bey × bey, uma vez por impacto (src/regras/arcade-coice.ts); 1 = desligado = o de hoje
     coiceBase: faixa(
-      1, 5, fonte('design', 'v3: ganho base g do coice: fator = clamp(g + k·(ρ − 1), max(0,5; g − 1), g + 1) no 1º passo do impacto; 1 = desligado')
+      1, 5, fonte('design', 'v3: ganho base g do coice: o Δv horizontal × g no 1º passo do impacto; 1 = desligado')
     ),
     coiceRearme: faixa(1, 60, fonte('design', 'v3: passos sem impulso para o par rearmar o coice base (6 passos = 3 ms a 2 kHz)')),
     coiceVmin: faixa(0, 3, fonte('design', 'v3: aproximação mínima (m/s) para o coice base disparar; abaixo, o contato não conta como impacto')),
-    // claude---(atributos-tipo) FÓRMULA NOVA (opção A do plano de gameplay v2, §5; decisão do dono em 04-10-2026), atrás do toggle
-    // `formulaTipo` (0 = a fórmula de hoje, o padrão; 1 = a nova, só depois do dono testar e aprovar): atributo = base do tipo
-    // oficial + amplitude · tanh((bruto − mediana)/escala), preso em [presaMin, presaMax]. Os brutos são os mesmos da fórmula
-    // de hoje. Bases, amplitude, faixa e âncoras são valores fixos (`fixo`, faixa de largura zero): sem tuning nem slider.
-    formulaTipo: faixa(
-      0, 1,
-      fonte(
-        'design', 'arcade: liga a fórmula de atributos por tipo (base do tipo + tanh das peças); 0 = a de hoje',
-        'toggle do dono, 04-10-2026: desligado até ele aprovar'
-      )
-    ),
-    amplitude: fixo(
-      0.2,
-      fonte(
-        'design', 'arcade: quanto as peças movem o atributo em volta da base do tipo (a tanh vai a ±1)',
-        'decisão do dono 04-10-2026, plano gameplay v2 §5 opção A'
-      )
-    ),
-    presaMin: fixo(0.7, fonte('design', 'arcade: o menor atributo da fórmula por tipo', 'decisão do dono 04-10-2026: faixa 0,70–1,50')),
-    presaMax: fixo(1.5, fonte('design', 'arcade: o maior atributo da fórmula por tipo', 'decisão do dono 04-10-2026: faixa 0,70–1,50')),
-    baseAtaqueAtk: fixo(1.3, fonte('design', 'arcade: base do tipo ataque', 'decisão do dono 04-10-2026')),
-    baseAtaqueDef: fixo(0.95, fonte('design', 'arcade: base do tipo ataque', 'decisão do dono 04-10-2026')),
-    baseAtaqueSta: fixo(0.9, fonte('design', 'arcade: base do tipo ataque', 'decisão do dono 04-10-2026')),
-    baseDefesaAtk: fixo(0.9, fonte('design', 'arcade: base do tipo defesa', 'decisão do dono 04-10-2026')),
-    baseDefesaDef: fixo(1.3, fonte('design', 'arcade: base do tipo defesa', 'decisão do dono 04-10-2026')),
-    baseDefesaSta: fixo(0.95, fonte('design', 'arcade: base do tipo defesa', 'decisão do dono 04-10-2026')),
-    baseStaminaAtk: fixo(0.95, fonte('design', 'arcade: base do tipo stamina', 'decisão do dono 04-10-2026')),
-    baseStaminaDef: fixo(0.9, fonte('design', 'arcade: base do tipo stamina', 'decisão do dono 04-10-2026')),
-    baseStaminaSta: fixo(1.3, fonte('design', 'arcade: base do tipo stamina', 'decisão do dono 04-10-2026')),
-    baseEquilibrioAtk: fixo(1.05, fonte('design', 'arcade: base do tipo equilíbrio', 'decisão do dono 04-10-2026')),
-    baseEquilibrioDef: fixo(1.05, fonte('design', 'arcade: base do tipo equilíbrio', 'decisão do dono 04-10-2026')),
-    baseEquilibrioSta: fixo(1.05, fonte('design', 'arcade: base do tipo equilíbrio', 'decisão do dono 04-10-2026')),
+    // claude---(opcoes-j) a fórmula por tipo (formulaTipo, amplitude, presaMin/Max e as 12 bases) e o coice por ATK/DEF (coice) saíram
     // Âncoras CONGELADAS do catálogo de 46 beys em 04-10-2026 (npm run arcade:ancoras). Beys novos não as mudam; para renormalizar, rode o script e cole.
     medianaAtk: fixo(0.7521, fonte('design', 'arcade: a mediana do ATK bruto, catálogo de 46 beys, 04-10-2026')),
     escalaAtk: fixo(0.4135, fonte('design', 'arcade: a escala (IQR/1,349) do ATK bruto, catálogo de 46 beys, 04-10-2026')),

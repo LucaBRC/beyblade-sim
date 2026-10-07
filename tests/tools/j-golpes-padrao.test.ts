@@ -97,7 +97,7 @@ describe('padrão dos golpes depois do Salvar', () => {
 
   it('a adoção vale uma vez: um estado depois, sem novo Salvar, não adota o que foi mexido a seguir', async () => {
     const t = await ligarESalvar(true);
-    const folga = EM_TESTE.find((i) => i.id === 'folga')!;
+    const folga = EM_TESTE.find((i) => i.id === 'giro-parede')!; // claude---(opcoes-j) a folga saiu; a parede é outro interruptor arcade 0/1
     await t.enviar(t.janela.alternarEmTeste(folga));
     await t.enviar([P.pedirEstado()]); // um estado qualquer, sem Salvar
     expect(t.janela.padroes[folga.chave]).not.toBe(t.janela.valores[folga.chave]);

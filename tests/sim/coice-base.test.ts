@@ -1,4 +1,5 @@
 // claude---(coice-base) ganho base do coice (arcade.atributos.coiceBase): uma vez por impacto, com rearme e velocidade mínima; g = 1 é o jogo de hoje
+// claude---(opcoes-j) o k por ATK/DEF (`coiceAtributos`) saiu: o fator do disparo é g exato e, fora dele, 1
 import { describe, it, expect } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarArcade } from '../../src/content/compilar-arcade.ts';
@@ -28,21 +29,17 @@ function passo(r: ReturnType<typeof regras>, e: ReturnType<typeof novoEstadoArca
 
 describe('coice base (g)', () => {
   it('g = 1 (ausente ou explícito) é o de hoje: o Δv do choque não muda, passo a passo', () => {
-    const a = regras({ coiceAtributos: 0 }), b = regras({ coiceAtributos: 0, coiceBase: 1, coiceRearme: 2, coiceVmin: 5 });
+    const a = regras({}), b = regras({ coiceBase: 1, coiceRearme: 2, coiceVmin: 5 });
     const ea = novoEstadoArcade(2), eb = novoEstadoArcade(2);
     for (let t = 0; t < 4; t++) expect(passo(b, eb, 1, 1)).toBe(passo(a, ea, 1, 1));
     expect(passo(a, novoEstadoArcade(2), 1, 1)).toBeCloseTo(0.8, 12);
     expect(numerosEstadoArcade(b, eb)).toEqual(numerosEstadoArcade(a, ea));
-    const k = regras({ coiceAtributos: 1, coiceBase: 1 }), k0 = regras({ coiceAtributos: 1 });
-    expect(coiceStatus(k, 1.4, 0.8)).toBe(coiceStatus(k0, 1.4, 0.8));
+    expect(coiceStatus(regras({ coiceBase: 1 }))).toBe(1);
   });
-  it('fator = clamp(g + k·(ρ − 1), max(0,5; g − 1), g + 1); k = 0 dá só g', () => {
-    const g2 = regras({ coiceBase: 2 }), rho = (2 * 1.4) / (1.4 + 0.8);
-    expect(coiceStatus(g2, 1.4, 0.8)).toBe(2);
-    expect(coiceStatus(regras({ coiceBase: 2, coiceAtributos: 1 }), 1.4, 0.8)).toBeCloseTo(2 + rho - 1, 12);
-    expect(coiceStatus(regras({ coiceBase: 2, coiceAtributos: 2 }), 3, 0.1)).toBe(3); // teto g + 1
-    expect(coiceStatus(regras({ coiceBase: 2, coiceAtributos: 2 }), 0.1, 3)).toBe(1); // piso g − 1
-    expect(coiceStatus(regras({ coiceBase: 1.2, coiceAtributos: 2 }), 0.1, 3)).toBe(0.5); // piso 0,5
+  it('fator no disparo = g exato (o clamp de antes, com k = 0, já dava g); sem o v3, 1', () => { // claude---(opcoes-j)
+    expect(coiceStatus(regras({ coiceBase: 2 }))).toBe(2);
+    expect(coiceStatus(regras({ coiceBase: 1.2 }))).toBe(1.2);
+    expect(coiceStatus(regrasArcade({ coiceBase: 2 }))).toBe(1);
   });
   it('g = 2: o fator vale só no 1º passo do contato; rearma depois de `coiceRearme` passos sem impulso', () => {
     const r = regras({ coiceBase: 2, coiceRearme: 3, coiceVmin: 0.3 }), e = novoEstadoArcade(2);
@@ -77,13 +74,10 @@ describe('coice base no laço principal (danoEscala ligado, o caminho do jogo)',
   });
 });
 
-describe('coice base: fora do disparo vale a fórmula do k de hoje', () => {
-  it('sem descontinuidade entre g = 1 e g = 1,01 (kA > 0 e kA = 0)', () => {
-    for (const k of [0, 1.5]) {
-      const hoje = coiceStatus(regras({ coiceAtributos: k }), 1.4, 0.8);
-      expect(coiceStatus(regras({ coiceAtributos: k, coiceBase: 2 }), 1.4, 0.8, false)).toBe(hoje);
-    }
-    expect(coiceStatus(regras({ coiceAtributos: 1 }), 1.4, 0.8)).toBeGreaterThan(1);
+describe('coice base: fora do disparo vale 1', () => { // claude---(opcoes-j) sem o kA
+  it('sem descontinuidade entre g = 1 e g = 1,01', () => {
+    expect(coiceStatus(regras({ coiceBase: 2 }), false)).toBe(coiceStatus(regras({})));
+    expect(coiceStatus(regras({ coiceBase: 1.01 }), false)).toBe(1);
   });
 });
 

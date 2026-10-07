@@ -26,7 +26,8 @@ export function tabela(pontos: readonly (readonly [number, number])[], x: number
 export const RINGOUT_POR_FORCA: readonly (readonly [number, number])[] = [[50, 13], [75, 20], [100, 36], [125, 46]];
 // data/arcade.ts, estabilidade.amortecimento: ângulo eixo × giro p50 (Storm 105RF e Galaxy W105R2F)
 export const CAMBALEIO_POR_AMORTECIMENTO: readonly (readonly [number, number])[] = [[0, 3.6], [30, 0.25], [100, 0.1], [300, 0.05]];
-// data/tuning/arcade.ts, estabilidade.firmeza: inclinação p50 sem firmeza e com 3 (L-Drago Destroy e Meteo, 4 pares)
+// data/tuning/arcade.ts, estabilidade.firmeza: inclinação p50 sem firmeza e com 3 (L-Drago Destroy e Meteo, 4 pares); claude---(opcoes-j) fora do
+// Ajuste fino desde que o ring-out mexe só na atração: fica como registro da medida
 export const INCLINACAO_POR_FIRMEZA: readonly (readonly [number, number])[] = [[0, 6.6], [3, 4.5]];
 
 const BASE_S = 15; // rodada p50 14–16 s no padrão do Arcade (data/tuning/arcade.ts, escalaDano)
@@ -64,10 +65,7 @@ export function leitura(c: Controle, v: Valores, padrao: Valores, desligados: Re
       return { valor: `dano ×${num(g('arcade.dano.escalaDano') / ref, 1)}` };
     }
     case 'gasto': return { valor: `ponta gasta ${num(g('arcade.giro.ponta') * 100, 0)}% · pancada ${num(g('arcade.giro.pancada') * 100, 0)}%` };
-    case 'ringout': {
-      const f = g('arcade.estabilidade.firmeza');
-      return { valor: `firmeza ${num(f, 1)}/s`, estimativa: `inclinação ~${num(tabela(INCLINACAO_POR_FIRMEZA, f), 1)}° (medido só até 3)` };
-    }
+    case 'ringout': return { valor: `atração ${num(g('arcade.atracao.forca'), 2)} N` }; // claude---(opcoes-j) só a atração; sem curva medida
     case 'cambaleio': return {
       valor: `eixo firme ${num(g('arcade.estabilidade.amortecimento'), 0)}/s`,
       estimativa: `cambaleio ~${num(tabela(CAMBALEIO_POR_AMORTECIMENTO, g('arcade.estabilidade.amortecimento')), 2)}°`

@@ -10,7 +10,8 @@ const mediana = (x: number[]) => { const s = [...x].sort((a, b) => a - b); retur
 function razoes(staRelativa: number): number[] {
   const dados = { ...base, tuning: { ...base.tuning, 'arcade.atributos.staRelativa': staRelativa } };
   const k = compilarParamsAtributos(dados)!;
-  return [...dados.beys.keys()].map((id) => { const a = atributosDoModelo(dados, id, k, 2); return (a.pas ?? 1) * a.sta; });
+  // claude---(opcoes-j) sem o argumento do modelo (era 2; o v3 é o único)
+  return [...dados.beys.keys()].map((id) => { const a = atributosDoModelo(dados, id, k); return (a.pas ?? 1) * a.sta; });
 }
 
 describe('G2: a vida de referência da perda passiva', () => {

@@ -3,7 +3,6 @@
 // não chamam isto: rodam a física pura (decisão de 03-10-2026; senão a calibração reajustaria o ar e desfaria o botão).
 // O sim valida as regras no criarMundo (src/regras/arcade.ts); aqui só os números.
 import { resolver } from './carregar.ts';
-import { sen } from '../core/trig/index.ts';
 import type { Dados } from './carregar.ts';
 import type { BeySpec } from '../sim/bey-spec.ts';
 import { compilarForca, type ForcaDoLancamento } from './compilar-lancador.ts'; // claude---(lancamento-forca)
@@ -34,9 +33,6 @@ export interface ArcadeDaBatalha {
 
 export const ARCADE_NEUTRO: ArcadeDaBatalha = { regras: SEM_ARCADE, escalaAr: 1, velocidade: 1 }; // claude---(arcade-feel) claude---(arcade-regras) SEM_ARCADE
 
-/** claude---(cambaleio-folga) a folga do tuning está em graus; o sim usa o seno (0 = sem folga). */
-const senDosGraus = (g: number): number => (g > 0 ? sen(g * Math.PI / 180) : 0);
-
 /** claude---(ima-centro) o ímã do centro: só com o toggle `arcade.imaCentro.ligado` em 1 (0 = desligado, o jogo de antes); sem o grupo, null */
 function ima(dados: Dados): ImaCentro | null {
   const g = dados.arcade?.imaCentro;
@@ -51,35 +47,9 @@ function ima(dados: Dados): ImaCentro | null {
   return ligado ? regra : null;
 }
 
-/**
- * claude---(teto-primeiro-choque) toggle `arcade.choque.soPrimeiro` (0/1): o teto do choque vale só no 1º choque de cada par. Resolve a chave mesmo desligado
- * (o catálogo)
- */
-function soPrimeiro(dados: Dados): boolean {
-  const g = dados.arcade?.choque?.soPrimeiro;
-  return g ? resolver(g, 'arcade.choque.soPrimeiro', dados.tuning) >= 0.5 : false;
-}
-
-/**
- * claude---(arcade-status) toggle `arcade.status.modelo` (0, 1 ou 2): o modelo dos status. Resolve a chave mesmo desligado (o catálogo); 0 = ausente no objeto
- * das regras
- */
-function modeloDosStatus(dados: Dados): number {
-  const g = dados.arcade?.status?.modelo;
-  return g ? Math.round(resolver(g, 'arcade.status.modelo', dados.tuning)) : 0;
-}
-
-/** claude---(balanceamento-diag) toggle `arcade.status.handicapMassa` (β em [0, 4]): o handicap de massa no dano. 0 = ausente no objeto das regras */
-function handicapDeMassa(dados: Dados): number {
-  const g = dados.arcade?.status?.handicapMassa;
-  return g ? resolver(g, 'arcade.status.handicapMassa', dados.tuning) : 0;
-}
-
-/** claude---(coice-v3) `arcade.atributos.coice` (k em [0, 2]): o empurrão do v3 por ATK/DEF; resolvida mesmo desligada (o catálogo). 0 = ausente nas regras */
-function coiceAtributos(dados: Dados): number {
-  const c = dados.arcade?.atributos?.coice;
-  return c ? resolver(c, 'arcade.atributos.coice', dados.tuning) : 0;
-}
+// claude---(opcoes-j) saíram da compilação (e do data, do schema e do tuning) `arcade.choque.soPrimeiro`, `arcade.status.modelo`,
+// `arcade.status.handicapMassa`, `arcade.atributos.coice`, `arcade.giro.conservar` e `arcade.estabilidade.folga`: desligadas no padrão, nenhuma
+// entrava no objeto das regras, então o jogo padrão e o hash não mudam
 
 /**
  * claude---(coice-base) `arcade.atributos.coiceBase` (g em [1, 5]), `.coiceRearme` (passos, [1, 60]) e `.coiceVmin` (m/s, [0, 3]): o ganho base do
@@ -145,22 +115,14 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       atracao: a.atracao ? resolver(a.atracao.forca, 'arcade.atracao.forca', dados.tuning) : null,
       imaCentro: ima(dados), // claude---(ima-centro)
       ...(a.atributos && resolver(a.atributos.modelo, 'arcade.atributos.modelo', dados.tuning) >= 0.5 ? { atributosV3: true } : {}), // claude---(atributos-v3)
-      ...(coiceAtributos(dados) > 0 ? { coiceAtributos: coiceAtributos(dados) } : {}), // claude---(coice-v3) só ligado
       ...coiceDaBase(dados), // claude---(coice-base) só ligado (g > 1)
-      ...(modeloDosStatus(dados) > 0 ? { statusModelo: modeloDosStatus(dados) } : {}), // claude---(arcade-status) só ligado: desligado, o objeto é o de antes
-      ...(handicapDeMassa(dados) > 0 ? { handicapMassa: handicapDeMassa(dados) } : {}), // claude---(balanceamento-diag) só ligado
       ...(equilibrioDeMassa(dados) ? { equilibrio: equilibrioDeMassa(dados)! } : {}), // claude---(balanceamento-v3) só ligado
-      ...(soPrimeiro(dados) ? { soPrimeiroChoque: true } : {}), // claude---(teto-primeiro-choque) só ligado: desligado, o objeto é o de antes
       ...(triangulo(dados) ? { triangulo: triangulo(dados)! } : {}), // claude---(triangulo-tipos) só ligado
       corpos: null,
       // claude---(perda-de-giro) toggle: só entra no objeto ligado
       ...(a.giro?.parede && resolver(a.giro.parede, 'arcade.giro.parede', dados.tuning) >= 0.5 ? { giroParede: true } : {}),
-      // claude---(ganho-giro) toggle: só entra no objeto ligado
-      ...(a.giro?.conservar && resolver(a.giro.conservar, 'arcade.giro.conservar', dados.tuning) >= 0.5 ? { conservarEnergia: true } : {}),
       // claude---(teto-devolucao) toggle: só entra no objeto ligado
       ...(a.giro?.teto && resolver(a.giro.teto, 'arcade.giro.teto', dados.tuning) >= 0.5 ? { tetoDevolucao: true } : {}),
-      // claude---(cambaleio-folga) só com a regra no data
-      ...(a.estabilidade?.folga ? { senFolga: senDosGraus(resolver(a.estabilidade.folga, 'arcade.estabilidade.folga', dados.tuning)) } : {}),
     },
     escalaAr: a.giro ? resolver(a.giro.ar, 'arcade.giro.ar', dados.tuning) : 1,
     velocidade: a.jogo ? resolver(a.jogo.velocidade, 'arcade.jogo.velocidade', dados.tuning) : 1, // claude---(arcade-feel)

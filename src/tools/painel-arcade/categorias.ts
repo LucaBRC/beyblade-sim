@@ -3,7 +3,7 @@
 // claude---(painel-j-limpeza) antes o prefixo da chave decidia e toda chave nova caía aqui; agora a lista é escrita: o que não está nela
 // (fórmulas cruas dos atributos, faixas do lançador, o resto do catálogo) fica só no F1. Cada chave precisa de texto em textos.ts.
 // Também não entram: o que já é interruptor ou número do Em teste, e as chaves de um controle do Ajuste fino que mexe só nelas (choque,
-// cambaleio, velocidade) ou que já são interruptor do Em teste (firmeza). Puro.
+// cambaleio, velocidade, e a atração desde a trilha opcoes-j) ou que já são interruptor do Em teste (firmeza). Puro.
 import type { Slider } from './modelo.ts';
 
 export interface GrupoAvancado { readonly titulo: string; readonly chaves: readonly string[] }
@@ -11,7 +11,7 @@ export interface GrupoAvancado { readonly titulo: string; readonly chaves: reado
 export const GRUPOS_AVANCADO: readonly GrupoAvancado[] = [
   { titulo: 'Giro e duração', chaves: ['arcade.giro.ar', 'arcade.giro.ponta', 'arcade.giro.pancada', 'arcade.vida.hp'] },
   { titulo: 'Dano da batida', chaves: ['arcade.dano.escalaDano', 'arcade.dano.tetoDano', 'arcade.dano.rampa'] },
-  { titulo: 'Ponta, atração e lançador', chaves: ['arcade.ponta.tracao', 'arcade.atracao.forca', 'fisica.lancadorRpm'] },
+  { titulo: 'Ponta e lançador', chaves: ['arcade.ponta.tracao', 'fisica.lancadorRpm'] }, // claude---(opcoes-j) a atração é a Facilidade de ring-out
   { titulo: 'Atributos (fórmula de hoje)', chaves: ['arcade.atributos.pisoAtributo', 'arcade.atributos.tetoAtributo'] },
 ];
 

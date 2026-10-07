@@ -4,7 +4,7 @@
 // do slider (controles de posições nomeadas) ou o valor em unidade de jogo. Puro: o desenho está em grafico-svg.ts.
 import type { Controle } from '../controles-nomeados.ts';
 import { posicaoDe, valoresEm } from '../controles-nomeados.ts';
-import { CAMBALEIO_POR_AMORTECIMENTO, INCLINACAO_POR_FIRMEZA, RINGOUT_POR_FORCA, duracaoEstimada, num, tabela } from '../estimativas.ts';
+import { CAMBALEIO_POR_AMORTECIMENTO, RINGOUT_POR_FORCA, duracaoEstimada, num, tabela } from '../estimativas.ts';
 import type { Valores } from '../estimativas.ts';
 
 export interface Grafico {
@@ -24,7 +24,8 @@ export interface Grafico {
 
 const MEXE: Readonly<Record<string, string>> = {
   duracao: 'resistência do ar (giro) e Vida (HP)', forca: 'força das batidas (N)', dano: 'dano extra por batida e limite do dano extra',
-  gasto: 'atrito da ponta e perda por pancada', ringout: 'firmeza do bey e atração entre os beys', cambaleio: 'eixo firme (amortecimento)',
+  gasto: 'atrito da ponta e perda por pancada', ringout: 'atração entre os beys (N)', // claude---(opcoes-j) sem a firmeza
+  cambaleio: 'eixo firme (amortecimento)',
   velocidade: 'velocidade do jogo',
 };
 const ESTIMATIVA = 'estimativa do jogo, não medida';
@@ -58,10 +59,7 @@ export function graficoDe(c: Controle, v: Valores, padroes: Valores, desligados:
         eixoY: 'ring-out no 1º choque (%)', eixoX: 'força em N', fmt: (y) => `${num(y, 0)}%`,
         ticks: [[40, '40 N'], [75, '75'], [100, '100'], [125, '125 N']],
       }),
-    ringout: () => direto('arcade.estabilidade.firmeza', [0, 6], (x) => tabela(INCLINACAO_POR_FIRMEZA, x), {
-      eixoY: 'inclinação do bey (°)', eixoX: 'firmeza (1/s)', nota: 'medido só até 3 (o resto, tracejado)', fmt: (y) => `${num(y, 1)}°`,
-      ticks: [[0, '0'], [3, '3'], [6, '6 /s']], medidoAte: 3,
-    }),
+    // claude---(opcoes-j) o ring-out mexe só na atração, que não tem curva medida: cai no gráfico por posição (a duração estimada)
     cambaleio: () => direto('arcade.estabilidade.amortecimento', [0, 300], (x) => tabela(CAMBALEIO_POR_AMORTECIMENTO, x),
       { eixoY: 'cambaleio do eixo (°)', eixoX: 'eixo firme (1/s)', fmt: (y) => `${num(y, 2)}°`, ticks: [[0, '0'], [100, '100'], [300, '300 /s']] }),
     velocidade: () => direto('arcade.jogo.velocidade', [1, 1.5], (x) => duracaoEstimada({ ...v, 'arcade.jogo.velocidade': x }),

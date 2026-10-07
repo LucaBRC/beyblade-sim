@@ -21,16 +21,17 @@ const com = (r: Record<string, unknown>): ArcadeDaBatalha => ({ ...base, regras:
 const TRI = { ganho: 0.5, vRef: 1, pressao: 0.3, janela: 0.5, desgaste: 0.2 };
 const EQ = { recuo: 1, inclinacao: 1, elastico: 5, tetoElastico: 0.5 };
 const IMA = { aceleracao: 6, inicio: 0.4, vReferencia: 1 };
+// claude---(opcoes-j) saíram as cenas status1, status2 e v3 (o statusModelo; o v3 já está no padrão), conservar, primeiro e massa, com as regras;
+// amort, todos e cristaTodos perderam os campos que saíram (senFolga, statusModelo, conservarEnergia, soPrimeiroChoque, handicapMassa,
+// coiceAtributos) e foram regravadas. As outras cenas ficaram com o hash de antes, byte a byte
 const TODOS = {
-  statusModelo: 2, conservarEnergia: true, tetoDevolucao: true, giroParede: true, soPrimeiroChoque: true, imaCentro: IMA, triangulo: TRI, equilibrio: EQ,
-  handicapMassa: 1, coiceAtributos: 0.5, amortecimento: 20, senFolga: 0.1, firmeza: 5, atracao: 0.5
+  tetoDevolucao: true, giroParede: true, imaCentro: IMA, triangulo: TRI, equilibrio: EQ, amortecimento: 20, firmeza: 5, atracao: 0.5
 };
 const CENAS: Record<string, ArcadeDaBatalha> = {
-  padrao: base, status1: com({ statusModelo: 1 }), status2: com({ statusModelo: 2 }), v3: com({ atributosV3: true, statusModelo: 2 }),
-  conservar: com({ conservarEnergia: true }),
-  teto: com({ tetoDevolucao: true }), parede: com({ giroParede: true }), primeiro: com({ soPrimeiroChoque: true }), ima: com({ imaCentro: IMA }),
-  triangulo: com({ triangulo: TRI }), equilibrio: com({ equilibrio: EQ }), massa: com({ handicapMassa: 1 }),
-  amort: com({ amortecimento: 20, senFolga: 0.1, firmeza: 5 }),
+  padrao: base,
+  teto: com({ tetoDevolucao: true }), parede: com({ giroParede: true }), ima: com({ imaCentro: IMA }),
+  triangulo: com({ triangulo: TRI }), equilibrio: com({ equilibrio: EQ }),
+  amort: com({ amortecimento: 20, firmeza: 5 }),
   busca: com({ atracao: 1, buscaPorCorpo: [1.5, 0.5] }),
   fisica: { ...base, regras: { ...base.regras, forcaChoque: null, giroPonta: null, giroPancada: null, danoEscala: null, hp: null, corpos: null } },
   todos: com(TODOS),
@@ -52,8 +53,8 @@ describe('trava dos ganchos (hash de batalhas inteiras, antes = depois)', () => 
   if (process.env['TRAVA_GERAR']) writeFileSync(ARQUIVO, JSON.stringify(obtido, null, 1) + '\n');
   const gravado = existsSync(ARQUIVO) ? (JSON.parse(readFileSync(ARQUIVO, 'utf8')) as Record<string, string[]>) : {};
   for (const chave of Object.keys(obtido)) it(`${chave}`, () => expect(obtido[chave]).toEqual(gravado[chave]));
-  it('as 18 cenas × 2 sementes estão gravadas, e há cenas que diferem do padrão', () => {
-    expect(Object.keys(gravado).length).toBe(36);
-    expect(new Set(Object.values(gravado).map((h) => h[2])).size).toBeGreaterThan(24);
+  it('as 12 cenas × 2 sementes estão gravadas, e há cenas que diferem do padrão', () => { // claude---(opcoes-j) eram 18 cenas
+    expect(Object.keys(gravado).length).toBe(24);
+    expect(new Set(Object.values(gravado).map((h) => h[2])).size).toBeGreaterThan(16); // claude---(opcoes-j) 2/3 da matriz, como os 24 de 36
   });
 });

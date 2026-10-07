@@ -6,7 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { atributosDoBey, brutos, brutosAtributos, compilarParamsAtributos } from '../../src/content/atributos-arcade.ts';
-import { ancoraDe } from '../../src/content/atributos-ancoras.ts';
+import { ancoraDe, quantil } from '../../src/content/atributos-ancoras.ts'; // claude---(opcoes-j) quantil
 
 const padrao = await carregarDadosNode();
 const dados = { ...padrao, tuning: { ...padrao.tuning, 'arcade.atributos.modelo': 0 } };
@@ -40,5 +40,15 @@ describe('âncoras congeladas de data/arcade.ts x o elenco de hoje (modelo 0)', 
     expect(sta.filter((x) => x >= k.teto).length).toBeLessThan(ids.length / 2);
     const bruto = ancoraDe(specs.map((s) => brutosAtributos(s, k).sta));
     expect(Math.abs(bruto.mediana - k.ancora.sta.mediana)).toBeLessThanOrEqual(MEIA_ESCALA * k.ancora.sta.escala);
+  });
+  // claude---(opcoes-j) vieram de atributos-tipo.test.ts (saiu com a fórmula por tipo): não dependiam dela
+  it('a fórmula do modelo 0 segue com a faixa de 0,60 a 1,60', () => {
+    expect([k.piso, k.teto]).toEqual([0.6, 1.6]);
+  });
+  it('âncoras: ancoraDe recalcula (mediana, IQR/1,349), o congelado não', () => {
+    expect(quantil([1, 2, 3, 4], 0.5)).toBe(2.5);
+    expect(ancoraDe([1, 2, 3, 4, 5]).escala).toBeCloseTo(2 / 1.349, 12);
+    expect(ancoraDe([3, 3, 3, 3, 9]).escala).toBeGreaterThanOrEqual(0);
+    expect(ancoraDe([1, 2, 3, 1000]).mediana).not.toBe(ancoraDe([1, 2, 3]).mediana);
   });
 });

@@ -21,14 +21,14 @@ export function atributosEfetivos(dados: Dados, id: string, modo?: string, ajust
 export function arcadeDaRodada(
   dados: Dados, base: ArcadeDaBatalha, beys: readonly string[], modos: readonly (string | undefined)[] = [], ajuste?: AjusteAtributos,
 ): ArcadeDaBatalha {
-  const modelo = base.regras.statusModelo ?? 0; // claude---(atributos-v3) v3 também precisa de pas e da conversão nota → mult
-  const k = modelo > 0 || base.regras.atributosV3 ? compilarParamsAtributos(dados) : null;
+  // claude---(atributos-v3) o v3 precisa de pas e da conversão nota → mult claude---(opcoes-j) o statusModelo saiu: só o v3
+  const k = base.regras.atributosV3 ? compilarParamsAtributos(dados) : null;
   const busca = base.buscaFamilia ? { buscaPorCorpo: pesosDeBusca(dados, beys, modos) } : {}; // claude---(busca-familia) só com o toggle
   return {
     ...base,
     regras: {
       ...base.regras,
-      corpos: beys.map((id, i) => (k ? atributosDoModelo(dados, id, k, modelo, modos[i], ajuste) : atributosEfetivos(dados, id, modos[i], ajuste))), ...busca
+      corpos: beys.map((id, i) => (k ? atributosDoModelo(dados, id, k, modos[i], ajuste) : atributosEfetivos(dados, id, modos[i], ajuste))), ...busca
     }
   };
 }

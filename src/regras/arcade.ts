@@ -14,7 +14,6 @@
 // claude---(arcade-feel) e uma de estabilidade (onde entra: arcade-estabilidade.ts):
 // - firmeza (1/s): depois de cada passo, o L de cada bey gira para a vertical a essa taxa (× |giro|/ω_ref, até 1).
 // - amortecimento (1/s): claude---(firmeza-eixo) depois do passo, o eixo do corpo gira para a direção do L (o L fica).
-// - senFolga: claude---(cambaleio-folga) o amortecimento só age no excesso acima dessa folga de cambaleio (sen do ângulo); null/0 = sempre.
 // - tracaoPonta: multiplica o limite do atrito de translação da ponta (μ·jn·F̂ de Contensou); o atrito de giro fica.
 
 import { validarJogo } from './arcade-validar.ts'; // claude---(a1-colunas)
@@ -24,11 +23,6 @@ export { perdaPassiva } from './arcade-perda.ts'; // claude---(a1-colunas)
 export interface RegrasArcade {
   /** N: força normal máxima do par bey × bey; null = sem teto (a física pura) */
   readonly forcaChoque: number | null;
-  /**
-   * claude---(teto-primeiro-choque) o teto de forcaChoque vale só no 1º choque de cada par (a abertura); depois o empurrão segue a velocidade real. Opcional:
-   * os replays gravados antes não têm o campo
-   */
-  readonly soPrimeiroChoque?: boolean;
   /** fração do giro tirado pelo contato da ponta que fica (1 = todo, a física); null = 1 */
   readonly giroPonta: number | null;
   /** fração da perda de giro por batida bey × bey que fica (1 = toda, a física); null = 1 */
@@ -37,13 +31,8 @@ export interface RegrasArcade {
   readonly firmeza: number | null;
   /** claude---(firmeza-eixo) 1/s: taxa com que o eixo vai para a direção do L (amortece a nutação; o L fica); null = sem */
   readonly amortecimento: number | null;
-  /** claude---(cambaleio-folga) sen da folga (ângulo eixo × L) abaixo da qual o amortecimento não age; null ou 0 = sem folga (age sempre, como antes) */
-  readonly senFolga?: number | null; // opcional: os replays gravados antes não têm o campo
-  /**
-   * claude---(ganho-giro) true: a devolução do giro bey × bey só vale até a energia do par voltar à de antes do solver (arcade-conservar.ts); ausente ou false
-   * = como antes
-   */
-  readonly conservarEnergia?: boolean; // opcional: os replays gravados antes não têm o campo
+  // claude---(opcoes-j) saíram soPrimeiroChoque, senFolga, conservarEnergia, statusModelo, coiceAtributos e handicapMassa (desligadas no padrão, sem
+  // medida que as sustentasse); um replay antigo que ainda traga o campo roda igual: ninguém o lê e o hash já o ignorava desligado
   /**
    * claude---(teto-devolucao) true: nenhuma devolução (ponta, parede, batida) deixa o |L| de um bey passar do que era no começo do passo (arcade-conservar.ts,
    * limitarGiro); ausente ou false = como antes
@@ -72,13 +61,6 @@ export interface RegrasArcade {
   /** claude---(ima-centro) força horizontal que puxa cada bey para o centro do estádio, só perto da parede (arcade-ima.ts); null = sem */
   readonly imaCentro: ImaCentro | null;
   /**
-   * claude---(arcade-status) modelo dos status (arcade-status.ts): 0 ou ausente = hoje; 1 = razão única; 2 = parcela do impulso. Opcional: os replays gravados
-   * antes não têm o campo
-   */
-  readonly statusModelo?: number;
-  /** claude---(coice-v3) k do empurrão por ATK/DEF com o v3 (arcade-status.ts coiceStatus): ausente ou 0 = o empurrão físico de hoje */
-  readonly coiceAtributos?: number;
-  /**
    * claude---(coice-base) ganho base g do coice de todo choque bey × bey (arcade-coice.ts), uma vez por impacto; ausente ou 1 = hoje. Com g > 1:
    * `coiceRearme` = passos sem impulso para rearmar o par (padrão 6) e `coiceVmin` = m/s de aproximação mínima (padrão 0,3)
    */
@@ -91,8 +73,6 @@ export interface RegrasArcade {
    * simétrica)
    */
   readonly buscaPorCorpo?: readonly number[];
-  /** claude---(balanceamento-diag) β do handicap de massa (arcade-handicap.ts): 0 ou ausente = hoje. Opcional: os replays gravados antes não têm o campo */
-  readonly handicapMassa?: number;
   /**
    * claude---(balanceamento-v3) recuo e inclinação do equilíbrio (arcade-equilibrio.ts) e o elástico (κ em 1/s, em [0, 50]; teto da vantagem em [0, 1]);
    * ausente = hoje. Opcional: os replays gravados antes não têm o campo
@@ -119,8 +99,8 @@ export interface ImaCentro {
 /** claude---(arcade-regras) ATK, DEF, STA de um bey (adimensionais, ~0,6–1,6; 1 = neutro). Saem do content (atributos-arcade.ts). */
 export interface AtributosArcade { readonly atk: number; readonly def: number; readonly sta: number }
 /**
- * claude---(arcade-status) os atributos de um corpo no mundo: + SPD (0,6–1,6, pela ponta) e o fator da perda passiva já calculado pelo content; só com
- * `statusModelo` > 0
+ * claude---(arcade-status) os atributos de um corpo no mundo: + SPD (neutro, 1, desde o v3) e o fator da perda passiva já calculado pelo content; só com
+ * `atributosV3` claude---(opcoes-j)
  */
 export interface AtributosCorpo extends AtributosArcade { readonly spd?: number; readonly pas?: number }
 
@@ -146,9 +126,6 @@ export function regrasArcade(sobre: Partial<RegrasArcade> = {}): RegrasArcade {
   }
   if (r.amortecimento !== null && !(r.amortecimento >= 0 && Number.isFinite(r.amortecimento))) { // claude---(firmeza-eixo)
     throw new Error(`amortecimento ${r.amortecimento}: tem de ser ≥ 0 e finito (ou null, a física pura)`);
-  }
-  if (r.senFolga != null && !(r.senFolga >= 0 && r.senFolga < 1)) { // claude---(cambaleio-folga)
-    throw new Error(`senFolga ${r.senFolga}: tem de estar em [0, 1) (ou null, sem folga)`);
   }
   if (r.tracaoPonta !== null && !(r.tracaoPonta > 0 && Number.isFinite(r.tracaoPonta))) { // claude---(arcade-feel)
     throw new Error(`tracaoPonta ${r.tracaoPonta}: tem de ser > 0 e finita (ou null, a física pura)`);

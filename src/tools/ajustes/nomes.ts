@@ -123,7 +123,6 @@ export function nomear(chave: string, nomes: NomesDoJogo): { contexto: string; n
 
 // claude---(ima-centro) texto por chave inteira quando o último campo já existe em outro assunto (vReferencia é do contato macio)
 const DESCRICAO_DA_CHAVE: Readonly<Record<string, string>> = {
-  'arcade.choque.soPrimeiro': 'Teto só no 1º choque: 0 = o teto de força vale em todo choque, o jogo de antes; 1 = vale só no 1º choque de cada par e depois o empurrão segue a velocidade real. Só vira padrão depois que você testar e aprovar.', // claude---(teto-primeiro-choque)
   'arcade.imaCentro.ligado':
     'Liga o ímã do centro (queixa do L-Drago correndo na borda): 0 = desligado, o jogo de antes; 1 = ligado. Só vira padrão depois que você testar e aprovar.',
   'arcade.imaCentro.aceleracao': 'Puxão para o centro (m/s²) com o bey na parede e sem correr em volta. Cresce com o quadrado da distância além do início.',

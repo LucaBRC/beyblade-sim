@@ -42,15 +42,6 @@ export default {
         'medida: 50 N → 13% de ring out no 1º choque; 75 N → 20%; 100 N → 36%; sem teto → 67%'
       )
     ),
-    // claude---(teto-primeiro-choque) TOGGLE em teste: 0 = desligado, o teto vale em todo choque (achata a dependência da velocidade no
-    // empurrão); 1 = o teto vale só no 1º choque de cada par (o de abertura, que dava ring out na hora) e depois o empurrão segue a velocidade real.
-    soPrimeiro: faixa(
-      0, 1,
-      fonte(
-        'design', 'toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = o teto só no 1º choque do par',
-        'medida: ver docs/agentes/nuvem/teto-primeiro-choque.md'
-      )
-    ),
   },
   giro: {
     // Multiplica o arrasto do ar de cada bey (1 = a física calibrada; menor = o giro dura mais). O ar é a maior parte da
@@ -77,8 +68,7 @@ export default {
       0, 1,
       fonte('design', 'arcade: as batidas drenam menos giro (pedido dele em 03-10-2026)', 'só devolve giro ao longo do eixo; empurrão e recuo ficam físicos')
     ),
-    // claude---(ganho-giro) TOGGLE (04-10-2026), desligado: 1 = a devolução da batida só até a energia do par voltar à de antes do solver
-    // (src/regras/arcade-conservar.ts; sem ele, em giros opostos, até +0,03 J por choque). claude---(teto-devolucao) teto: TOGGLE, desligado.
+    // claude---(teto-devolucao) teto: TOGGLE, desligado (src/regras/arcade-conservar.ts). claude---(opcoes-j) o `conservar` saiu: o teto o cobre.
     // claude---(perda-de-giro) TOGGLE em teste (04-10-2026), desligado: 1 = o contato roda × tigela (o talude do BB-10) devolve (1 − giro.ponta) do giro que
     // tirou,
     // como a ponta e a batida; a parede era o único contato sem desconto (src/regras/arcade-contatos.ts, giroParede).
@@ -86,12 +76,6 @@ export default {
       0, 1,
       fonte(
         'design', 'arcade: a raspada da roda no talude drena menos giro (0 = desligado, como antes)', 'toggle: desligado, o jogo é o de antes (mesmos hashes)'
-      )
-    ),
-    conservar: faixa(
-      0, 1,
-      fonte(
-        'design', 'arcade: a devolução do giro da batida não cria energia (0 = desligado, como antes)', 'toggle: desligado, o jogo é o de antes (mesmos hashes)'
       )
     ),
     teto: faixa(

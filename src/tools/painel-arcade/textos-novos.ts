@@ -15,8 +15,6 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
     descricao:
       'Segundos, contados do 1º choque, para o dano extra subir de 0 a 100%. Mais curto: o 1º choque já machuca; mais longo: o 1º choque não decide a rodada.'
     },
-  'arcade.giro.conservar': { nome: 'Giro conservado na batida',
-    descricao: 'Liga a regra que impede a batida de criar giro: quando um bey perde giro e o outro ganha (giros opostos, como L-Drago contra Pegasus), o ganho não passa do que o outro perdeu. 0 = como antes; 1 = ligado.' },
   'arcade.giro.teto': { nome: 'Giro nunca sobe sozinho',
     descricao:
       'Liga a regra que impede o desconto do Arcade (ponta, parede e batida) de fazer o giro subir: ele só repõe o que o bey perdeu. 0 = como antes; 1 = ligado.' },
@@ -27,21 +25,15 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
   'arcade.atributos.tetoAtributo': { nome: 'Atributo máximo (fórmula de hoje)',
     descricao: 'O maior valor que ATK, DEF ou STA pode ter na fórmula de hoje (1 = neutro). Mais alto: os beys fortes ficam mais fortes. Não vale com o Atributos v3 ligado.' },
   'arcade.atributos.modelo': { nome: 'Atributos v3 (notas de 0 a 10)',
-    descricao: '0 = atributos de hoje; 1 = nota de 0 a 10 por peça, ajuste por bey em nota, dano moderado e perda de giro parada normalizada. Com ele ligado, valem o ATK e a DEF das notas e não valem os atributos pelo tipo, o piso, o teto nem o modelo dos status.' },
+    descricao: '0 = atributos de hoje; 1 = nota de 0 a 10 por peça, ajuste por bey em nota, dano moderado e perda de giro parada normalizada. Com ele ligado, valem o ATK e a DEF das notas e não valem o piso nem o teto.' }, // claude---(opcoes-j)
   'arcade.atributos.notaK': { nome: 'Força das notas',
     descricao: 'Quanto cada ponto de nota pesa: efeito = 1 + (nota − 5) × este número. Com 0,1: nota 0 vale 0,5; nota 5 vale 1; nota 10 vale 1,5. 0 = as notas não mudam nada. Só vale com o Atributos v3 ligado.' },
-  'arcade.atributos.coice': { nome: 'Empurrão por ATK e DEF', // claude---(coice-v3)
-    descricao: 'Com o Atributos v3 ligado: o ataque joga o outro mais longe no choque e a defesa segura o bey no lugar. 0 = desligado, 1 = normal, 2 = o dobro. Só vale com o Atributos v3 ligado.' },
-  'arcade.atributos.coiceBase': { nome: 'Coice base do choque', // claude---(coice-base)
-    descricao: 'Ganho de todo choque entre beys: o empurrão do 1º instante do choque é multiplicado por este número (ATK e DEF ainda somam por cima). Vale uma vez por impacto, não a cada passo. 1 = desligado, como hoje; 2 = o dobro; 5 = o máximo. Só vale com o Atributos v3 ligado.' },
+  'arcade.atributos.coiceBase': { nome: 'Coice base do choque', // claude---(coice-base) claude---(opcoes-j) sem o ATK/DEF por cima
+    descricao: 'Ganho de todo choque entre beys: o empurrão do 1º instante do choque é multiplicado por este número. Vale uma vez por impacto, não a cada passo. 1 = desligado, como hoje; 2 = o dobro; 5 = o máximo. Só vale com o Atributos v3 ligado.' },
   'arcade.atributos.coiceRearme': { nome: 'Tempo para o coice rearmar', // claude---(coice-base)
     descricao: 'Quantos passos (a 2 mil por segundo) o par precisa ficar sem se tocar para o coice base valer de novo. Maior: encostar e soltar rápido não repete o empurrão. Só vale com o Coice base ligado.' },
   'arcade.atributos.coiceVmin': { nome: 'Velocidade mínima do coice', // claude---(coice-base)
     descricao: 'Em m/s: o coice base só dispara se os beys se aproximavam pelo menos nesta velocidade. Menor: até o roçar empurra; maior: só a batida de frente. Só vale com o Coice base ligado.' },
-  'arcade.status.modelo': { nome: 'Modelo dos status',
-    descricao: '0 = como hoje. 1 = conserto mínimo: o dano extra usa uma razão só, ATK ÷ DEF, sem contar duas vezes. 2 = parcela do impulso: o dano divide o impulso entre os dois (2·ATK ÷ (ATK+DEF)), STA vira os segundos de vida e SPD vem da ponta. Não vale com o Atributos v3 ligado (ele já usa o 2).' },
-  'arcade.status.handicapMassa': { nome: 'Handicap de massa',
-    descricao: 'O bey leve toma menos dano de giro e o pesado toma mais, conforme a diferença de massa entre os dois. 0 = desligado, como hoje; 4 = o máximo (o leve toma até 60% menos, o pesado até 60% mais). Vale por cima de qualquer modelo.' },
   'arcade.equilibrio.recuo': { nome: 'Recuo por massa', // claude---(balanceamento-v3)
     descricao: 'O choque joga o bey leve menos longe e o pesado mais, conforme a diferença de massa (até 60% a menos ou a mais). 0 = desligado; 2 = o valor medido; 4 = o máximo.' },
   'arcade.equilibrio.inclinacao': { nome: 'Inclinação por massa', // claude---(balanceamento-v3)
@@ -58,6 +50,8 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
     descricao: 'A distância do centro, como fração do raio do estádio, a partir da qual o ímã passa a puxar. 0,6 = nos 40% de fora; de lá para dentro não há força, então quem luta no meio não é freado.' },
   'arcade.imaCentro.vReferencia': { nome: 'Ímã mais forte em quem corre na borda',
     descricao: 'A velocidade em volta do centro (m/s) que dobra o puxão do ímã: quem corre colado na borda é segurado com força, quem está parado quase não é freado. Menor: o ímã reage a qualquer corrida.' },
+  'arcade.triangulo.ganho': { nome: 'Força do triângulo', // claude---(opcoes-j) agora é um número sob a linha do Triângulo
+    descricao: 'Quanto o choque de quem vem correndo tira a mais: o dano é multiplicado por 1 + este número × a velocidade de chegada (até o dobro da de referência). 3 = o valor medido.' },
   'arcade.triangulo.pressao': { nome: 'Pressão por choques repetidos', // claude---(triangulo-tipos-2)
     descricao: 'Cada choque que o bey tomou há pouco soma dano no próximo: 0,4 = +40% por choque recente, até 3 choques. 0 = desligado.' },
   'arcade.triangulo.janela': { nome: 'Quanto tempo um choque conta na pressão', // claude---(triangulo-tipos-2)

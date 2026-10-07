@@ -23,7 +23,7 @@ describe('batalha: atributos do arcade', () => {
     const dados = await carregarDadosNode(), ctx = criarContexto(dados), k = compilarParamsAtributos(dados)!;
     const r = novaRodada(ctx, 'galaxy-pegasus-w105r2f', 'flame-libra-t125es', 1);
     expect(r.mundo.arcade.corpos).toEqual(
-      ['galaxy-pegasus-w105r2f', 'flame-libra-t125es'].map((id) => atributosDoModelo(dados, id, k, r.mundo.arcade.statusModelo ?? 0, undefined, undefined))
+      ['galaxy-pegasus-w105r2f', 'flame-libra-t125es'].map((id) => atributosDoModelo(dados, id, k, undefined, undefined)) // claude---(opcoes-j)
     );
     expect(r.mundo.arcade.corpos![0]!.atk).toBeGreaterThan(r.mundo.arcade.corpos![1]!.atk);
   });

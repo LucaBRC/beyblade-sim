@@ -21,8 +21,9 @@ export const CONTROLES: readonly Controle[] = [
       { nome: 'Curta', valores: [1, 1] }, { nome: 'Normal', valores: [0.6, 1] }, { nome: 'Longa', valores: [0.4, 1.5] }, { nome: 'Maratona', valores: [0.2, 3] }
     ],
     muda: 'Quanto tempo os beys ficam girando: o ar freia menos e a barra de vida (HP) rende mais. Mais longa = mais chance de a stamina ganhar.' },
+  // claude---(opcoes-j) Normal = 45 N, o padrão do tuning (a etiqueta dizia 75, o padrão de antes do modo Arcade)
   { id: 'forca', nome: 'Força das batidas', chaves: ['arcade.choque.forca'],
-    posicoes: [{ nome: 'Macia', valores: [40] }, { nome: 'Normal', valores: [75] }, { nome: 'Forte', valores: [100] }, { nome: 'Brutal', valores: [125] }],
+    posicoes: [{ nome: 'Macia', valores: [40] }, { nome: 'Normal', valores: [45] }, { nome: 'Forte', valores: [100] }, { nome: 'Brutal', valores: [125] }],
     muda: 'O teto da força do choque entre os dois beys. Mais forte: o 1º choque joga longe e há mais ring-out cedo; mais macia, as batidas só empurram.' },
   { id: 'dano', nome: 'Dano por batida', chaves: ['arcade.dano.escalaDano', 'arcade.dano.tetoDano'],
     posicoes: [
@@ -37,12 +38,12 @@ export const CONTROLES: readonly Controle[] = [
       { nome: 'Real', valores: [1, 1] }
     ],
     muda: 'Quanto giro a ponta no chão e as pancadas gastam. Menos gasto: as pontas de ataque (RF, R2F) e as batidas não matam o bey cedo.' },
-  { id: 'ringout', nome: 'Facilidade de ring-out', chaves: ['arcade.estabilidade.firmeza', 'arcade.atracao.forca'],
+  // claude---(opcoes-j) só a atração, com as mesmas posições de antes; a firmeza ficou só na linha própria do Em teste (o dono, 58a1e18)
+  { id: 'ringout', nome: 'Facilidade de ring-out', chaves: ['arcade.atracao.forca'],
     posicoes: [
-      { nome: 'Muito fácil', valores: [0, 0.05] }, { nome: 'Fácil', valores: [1.5, 0.03] }, { nome: 'Normal', valores: [3, 0.02] },
-      { nome: 'Difícil', valores: [6, 0] }
+      { nome: 'Muito fácil', valores: [0.05] }, { nome: 'Fácil', valores: [0.03] }, { nome: 'Normal', valores: [0.02] }, { nome: 'Difícil', valores: [0] }
     ],
-    muda: 'Mais firmeza deixa o bey em pé e perto do centro (difícil sair); menos, ele balança e anda mais. A atração, quando existe, junta os dois.' },
+    muda: 'Quanto um bey é puxado para o outro. Mais atração: mais choques e mais ring-out; sem ela, cada um anda sozinho. A firmeza fica no Em teste.' },
   { id: 'cambaleio', nome: 'Cambaleio', chaves: ['arcade.estabilidade.amortecimento'],
     posicoes: [{ nome: 'Natural', valores: [0] }, { nome: 'Leve', valores: [30] }, { nome: 'Firme', valores: [100] }, { nome: 'Travado', valores: [300] }],
     muda: 'O tremor rápido do eixo da ponta plana. Natural: os Pegasus tremem; Firme: o eixo acompanha o giro. Não muda o giro nem a inclinação média.' },

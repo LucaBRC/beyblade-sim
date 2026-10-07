@@ -1,8 +1,8 @@
 // claude---(batalha-ativa)
 // Status por golpe (arcade-ativo-resultado.md §3): só o `impulso` da Investida (ATK) e a `preparação` (SPD) escalam, e a força do Inclinar (SPD).
 // Tempo e alcance, nunca dano extra: a curva M do dano já comprime o ATK. Escala `1 + k·(atributo − 1)`, atributo preso em 0,7–1,5, k ≤ 0,25.
-// Com `investida.statusGolpe` desligado (o padrão) tudo vale 1, e o golpe sai igual para todo bey. O SPD só existe com `arcade.statusModelo` > 0
-// (senão a foto não traz e vale 1); o ATK vem de `arcade.corpos` (a batalha ao vivo). Só + − × ÷ (determinismo).
+// Com `investida.statusGolpe` desligado (o padrão) tudo vale 1, e o golpe sai igual para todo bey. O SPD hoje é sempre 1 (claude---(opcoes-j) o
+// `arcade.status.modelo`, que o fazia variar, saiu; o v3 o deixa neutro); o ATK vem de `arcade.corpos` (a batalha ao vivo). Só + − × ÷ (determinismo).
 import type { CorpoFoto, ParamsControles } from './controles-tipos.ts';
 
 const prende = (x: number): number => Math.min(1.5, Math.max(0.7, x));

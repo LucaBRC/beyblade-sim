@@ -44,7 +44,7 @@ export function relatorio(dados: Dados, linhas: LinhaV3[], carimbo: string, cpu:
     texto.push(`| ${b.nome} | ${a.atk.toFixed(2)} | ${a.def.toFixed(2)} | ${a.sta.toFixed(2)} |`);
   }
   texto.push('', '## Decisões e limites', '',
-    '- Toggle desligado por padrão; v3 prevalece sobre formulaTipo/status.modelo. SPD neutro e recuo físico (sem introduzir outro canal ATK/DEF).',
+    '- Toggle desligado por padrão; v3 prevalece sobre a fórmula antiga. SPD neutro e recuo físico (sem introduzir outro canal ATK/DEF).',
     '- k ajustável em [0; 0,18], padrão 0,1: mantém multiplicadores positivos inclusive nas notas manuais 0 e 10.',
     '- Ajustes separados no localStorage (`beyblade.ajuste-atributos-v3`), sem migrar silenciosamente multiplicadores antigos para notas. Passo manual preservado em 0,05.',
     '- Perda passiva usa vida/(33,0682 × multSTA), a referência congelada existente. É aproximação instantânea, não garantia de duração solo proporcional; não calibrei tolerâncias nem resultados.',
