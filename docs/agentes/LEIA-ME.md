@@ -21,6 +21,8 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido. <!-- cl
   (veredito por item, evidência com linha). Se ele não puder ler o repo, fica como pendência no relatório de merge.
 - **Família no cabeçalho:** toda crítica diz quem a fez, por exemplo `família: Claude (fallback; Codex sem cota)`.
 - **Crítico e revisor falam só com o Claude principal**, nunca direto com o agente que fez a trilha.
+- **Impasse:** se o Claude principal e um crítico não concordam, o outro crítico (Lâmina ↔ Crivo) desempata; se ainda
+  ficar dividido, quem decide é o dono.
 
 ### Nomes no Maestri (canônicos)
 
