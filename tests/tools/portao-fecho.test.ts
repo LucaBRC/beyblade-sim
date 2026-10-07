@@ -96,7 +96,10 @@ describe('o gatilho dos pesados cobre o fecho de imports dos *.pesado.test.ts', 
     const faltam = [...FECHO.arquivos].filter((f) => !DO_PORTAO.has(f));
     expect(faltam, 'o fecho do portão não tem estes arquivos').toEqual([]);
     // diff.ts faz createRequire(import.meta.url)('…/politica.cjs'): o callee não é o identificador `require`, e o dependenciasDe não o vê
-    expect([...DO_PORTAO.keys()].filter((f) => !FECHO.arquivos.has(f))).toEqual(['electron/politica.cjs']);
+    // claude---(pacote-no-portao) o pacote-recursos.pesado importa electron/recursos.mjs, que importa o politica.cjs por `import`: o AST já o alcança, então o
+    // portão só pode ter a mais o alvo do createRequire (hoje ele já vem pelo AST e a lista a mais fica vazia), e o portão continua tendo o arquivo
+    expect(DO_PORTAO.has('electron/politica.cjs')).toBe(true);
+    expect([...DO_PORTAO.keys()].filter((f) => !FECHO.arquivos.has(f) && f !== 'electron/politica.cjs')).toEqual([]);
   });
 
   it('o motivo nomeia o teste pesado que importa o arquivo, e interface e docs não rodam os pesados', () => {

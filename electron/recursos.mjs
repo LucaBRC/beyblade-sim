@@ -2,7 +2,8 @@
 import { carregarDadosNode } from '../src/tools/node/carregar-dados.ts';
 // claude---(sfx-gemini) os sons obrigatórios saem do mapa que o jogo toca hoje, não da lista antiga (sy_*)
 import { SFX_CHOQUE, SFX_BORRACHA, SEQUENCIA_CONTAGEM } from '../src/tools/visao/sfx/config.ts';
-const SONS_OBRIGATORIOS = [...Object.values(SFX_CHOQUE).flat(), ...Object.values(SFX_BORRACHA).flat(),
+// claude---(pacote-no-portao) exportada: o teste do pacote (tests/pipeline/pacote-recursos.ts) confere os mesmos nomes
+export const SONS_OBRIGATORIOS = [...Object.values(SFX_CHOQUE).flat(), ...Object.values(SFX_BORRACHA).flat(),
   SEQUENCIA_CONTAGEM.preLancamento, SEQUENCIA_CONTAGEM.lancamento, 'lancamento', 'ringout', 'parou'];
 import politica from './politica.cjs';
 

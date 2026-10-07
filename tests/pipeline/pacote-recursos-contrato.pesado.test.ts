@@ -1,7 +1,7 @@
 // claude---(pacote-no-portao) L2 (pesada): o contrato do pacote no portão, de ponta a ponta. Roda o vitest de verdade sobre a fixture
 // (pacote-recursos/pacote.fixture.ts), numa CÓPIA TEMPORÁRIA do pacote (nunca o public/ real): com PORTAO_EXIGE_ASSETS=1, apagar o glb de um bey (ou o
-// manifesto, ou um bey novo sem glb, o caso do Counter Tempo 130RS) fica vermelho e lista o que falta; um glb que existe mas é inválido também; sem a
-// variável, pula, com o motivo no nome.
+// manifesto, ou um bey novo sem glb, o caso do Counter Tempo 130RS) fica vermelho e lista o que falta; um glb que existe mas é inválido também, e um
+// nome de som fora do manifesto; sem a variável, pula, com o motivo no nome.
 import { describe, it, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { montarPacoteFalso } from './pacote-recursos/pacote-falso.ts';
+import { SONS_OBRIGATORIOS } from './pacote-recursos/sons.ts';
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 
@@ -75,6 +76,19 @@ describe('o pacote no portão, de ponta a ponta (vitest filho sobre uma cópia t
     expect(r.codigo).not.toBe(0);
     expect(r).toMatchObject({ falhou: 1 });
     expect(r.mensagens).toMatch(/GLB inválido/);
+  });
+
+  it('com a variável, um som que o jogo toca e que não está no manifesto reprova (o nome, não o arquivo: o wav do manifesto continua lá)', () => {
+    const nome = SONS_OBRIGATORIOS.at(-1)!;
+    const r = rodar(true, (pacote) => {
+      const arq = join(pacote, 'public/sfx/manifesto.json');
+      const manifesto = JSON.parse(readFileSync(arq, 'utf8')) as Record<string, unknown>;
+      delete manifesto[nome];
+      writeFileSync(arq, JSON.stringify(manifesto));
+    });
+    expect(r.codigo).not.toBe(0);
+    expect(r).toMatchObject({ falhou: 1 });
+    expect(r.mensagens).toContain(`Som obrigatório ausente no manifesto: ${nome}`);
   });
 
   it('sem a variável (agente na worktree): o glb apagado pula, com o motivo no nome, e o vitest sai verde', () => {
