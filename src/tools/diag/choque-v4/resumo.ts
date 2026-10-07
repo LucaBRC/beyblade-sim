@@ -42,11 +42,15 @@ export function aberturas(im: readonly Impacto[], p: ParamsChoqueV4): ReadonlySe
   return abertura;
 }
 
-/** claude---(atributos-v4) a meta da energia do T2 (Crivo, 07-10): p99 do eRazao com o T2 ÷ p99 com kE = kR = 0 (mesmas sementes e commit) ≤ 1,5.
- * O choque deste sim já converte giro em translação (eRazao ≫ 1 sem o T2), então o alvo absoluto não serve. NaN sem dado */
-export function energiaRelativa(com: readonly Impacto[], sem: readonly Impacto[]): number {
-  const p99 = (im: readonly Impacto[]): number => q(im.flatMap((i) => (i.eRazao === undefined ? [] : [i.eRazao])), 0.99);
-  return p99(com) / p99(sem);
+/** claude---(atributos-v4) a meta da energia do T2 (Crivo, 07-10): o quantil `f` (p99; o p95 só confirma) do eRazao com o T2 ÷ o mesmo com
+ * kE = kR = 0 (mesmas sementes e commit) ≤ 1,5, só onde o T2 age: v_ap ≥ vmin e fora da abertura (2ª crítica da janela 2). O choque deste sim já
+ * converte giro em translação (eRazao ≫ 1 sem o T2), e abaixo do vmin a energia de antes é ~0 (o p99 de todos era um atípico). NaN sem dado */
+export function energiaRelativa(com: readonly Impacto[], sem: readonly Impacto[], p: ParamsChoqueV4 = PADRAO_CHOQUE_V4, f = 0.99): number {
+  const quantil = (im: readonly Impacto[]): number => {
+    const ab = aberturas(im, p);
+    return q(im.flatMap((i) => (i.eRazao === undefined || i.vAp < p.vmin || ab.has(i) || i.t < p.aberturaS ? [] : [i.eRazao])), f);
+  };
+  return quantil(com) / quantil(sem);
 }
 
 /** `p`: os números do T1 (fMax da varredura) para a faixa linear da M1a */
@@ -113,7 +117,8 @@ export function resumir(
     // claude---(atributos-v4) a medida de energia do T2 (spec §6, passo 4, (g); pedido da Lâmina): se o p99 passar de ~1,5, prender f·r
     `| energia: E_trans horizontal depois/antes no 1º tick, p50 / p99 (informação; > 1 sem o T2, o giro vira translação) | ${n2(k.energia[0])}`
       + ` / ${n2(k.energia[1])} | — |`,
-    `| **energia do T2**: p99 com o T2 ÷ p99 com kE = kR = 0 (--ref) | ${ref ? n2(energiaRelativa(im, ref)) : '— (sem --ref)'} | **≤ 1,5** |`, '',
+    `| **energia do T2**: p99 (p95) com o T2 ÷ com kE = kR = 0 (--ref), v_ap ≥ vmin e fora da abertura | ${
+      ref ? `${n2(energiaRelativa(im, ref, p))} (${n2(energiaRelativa(im, ref, p, 0.95))})` : '— (sem --ref)'} | **≤ 1,5** |`, '',
     // claude---(atributos-v4) (Crivo, 07-10) o "segurou" por faixa de v_ap: o teto segura nos rápidos? Se não, fMax e k > 1 são alavancas mortas
     '| aproximação (m/s) | impactos | J p50 (mN·s) | segurou: j1 ≥ 0,95·F·dt, fora da abertura |', '|---|--:|--:|--:|',
     ...faixas.map(([a, b]) => {

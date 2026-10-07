@@ -79,10 +79,11 @@ describe('T2: o coice por tipo e o rebote', () => {
     expect(v0).toBe(0.2); // sem f·r: o aplicarCoice do golpe reescala depois, sozinho
     expect(v1).toBeCloseTo(fatorTipo(1, a!.atk, d!.def) * 0.3, 12);
   });
-  it('(i) a meta da energia é relativa: p99 com o T2 ÷ p99 com kE = kR = 0', () => {
-    const imp = (e: number): Impacto => ({ par: 0, semente: 1, t: 0, ma: 40, mb: 40, vAp: 0.4, j1: 0.02, jResto: 0, ticks: 1, dva: 0, dvb: 0,
-      dv1a: 0, dv1b: 0, cortado: false, vDeAntes: true, eRazao: e });
-    expect(energiaRelativa([imp(3), imp(6)], [imp(2), imp(4)])).toBe(1.5);
+  it('(i) a meta da energia é relativa (p99 com o T2 ÷ com kE = kR = 0), só com v_ap ≥ vmin e fora da abertura (2ª crítica da janela 2)', () => {
+    const imp = (e: number, t = 1, vAp = 0.4): Impacto => ({ par: 0, semente: 1, t, ma: 40, mb: 40, vAp, j1: 0.02, jResto: 0, ticks: 1,
+      dva: 0, dvb: 0, dv1a: 0, dv1b: 0, cortado: false, vDeAntes: true, eRazao: e });
+    // o 1º impacto com v_ap ≥ vmin (t 0) é a abertura e sai; o lento (0,1 < vmin) sai: ficam o 3 e o 2
+    expect(energiaRelativa([imp(99, 0), imp(3), imp(50, 2, 0.1)], [imp(7, 0), imp(2), imp(80, 2, 0.1)])).toBe(1.5);
   });
   it('(j) kE = kR = 0 compila (as faixas com o 0) e deixa o T2 neutro', () => {
     const t = { ...dados.tuning, 'arcade.atributos.modelo': 2, 'arcade.v4.coice.kE': 0, 'arcade.v4.coice.kR': 0 };

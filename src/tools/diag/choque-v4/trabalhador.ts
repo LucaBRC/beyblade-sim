@@ -18,7 +18,7 @@ import { listarParametros } from '../../../content/parametros.ts';
 import { vAproximacao } from '../../../regras/arcade-v4-choque.ts';
 import type { Vec3 } from '../../../core/vec3.ts';
 import { cruzou, penetracoes, projecaoDoTick, type Rodada } from './seguranca.ts'; // claude---(atributos-v4) a segurança do piso (§3.1b)
-import { tomboDoTick } from './abertura-tombo.ts'; // claude---(atributos-v4) a energia do tombo (janela 2)
+import { gDoTick, tomboDoTick } from './abertura-tombo.ts'; // claude---(atributos-v4) a energia do tombo (janela 2)
 
 /** os pares do diagnóstico do §1.1 da spec (massas diferentes; ataque, defesa, stamina, borracha) */
 export const PARES: readonly (readonly [string, string])[] = [
@@ -51,6 +51,8 @@ export interface Impacto {
   readonly eRazao?: number;
   /** claude---(atributos-v4) o tombo do 1º tick (abertura-tombo.ts): θ = |ΔL_h|/|L| (rad) e |L| depois/antes, o maior dos 2 corpos */
   readonly tombo?: number; readonly lRazao?: number;
+  /** claude---(atributos-v4) o g do T3 aplicado no 1º tick (fatorEquilibrio × fatorDefesa), o maior dos 2 corpos; 1 sem o equilíbrio (Crivo) */
+  readonly g?: number;
 }
 
 const horiz = (a: Vec3, b: Vec3): number => Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2);
@@ -67,12 +69,12 @@ export function medirPar(
   // g.antes só é reescrito a cada tick com o modelo de status ligado (arcade-contatos.ts:48; o v3 liga); sem ele, pode ser de um tick velho
   const comAntes = modeloStatus(m.arcade) > 0;
   // claude---(atributos-v4) a segurança do piso, por tick: penetração, cruzou, a projeção e o v_ap depois do solver (só nos ticks com impulso)
-  const profs: number[] = [], cruz: boolean[] = [], proj: number[] = [], vDepois: number[] = [], L0s: Vec3[][] = [], L1s: Vec3[][] = [];
+  const profs: number[] = [], cruz: boolean[] = [], proj: number[] = [], vDepois: number[] = [], L0s: Vec3[][] = [], L1s: Vec3[][] = [], gs: number[] = [];
   while (!r.resultado && m.tick < segundos / DT) {
     const v0 = m.corpos.map((c) => c.v), p0 = m.corpos.map((c) => c.p);
     L0s.push(m.corpos.map((c) => c.L)); // claude---(atributos-v4) o tombo
     avancar(r, ctx);
-    L1s.push(m.corpos.map((c) => c.L));
+    L1s.push(m.corpos.map((c) => c.L)); gs.push(gDoTick(m.arcade, m.estadoArcade.instantaneo.L, L0s[L0s.length - 1]!));
     let jn = 0;
     const up = m.ultimoPasso;
     if (up) for (const p of up.coleta.pares) for (let k = p.inicio; k < p.fim; k++) jn += up.impulsos[k] as number;
@@ -95,7 +97,7 @@ export function medirPar(
       atravessou: cruz.slice(s.inicio, s.ultimo + 1).some((x) => x), // claude---(atributos-v4)
       projecao: proj.slice(s.inicio, s.ultimo + 1).reduce((x, y) => x + y, 0),
       eRazao: energiaH(fim[s.inicio]!, ma, mb) / Math.max(1e-12, energiaH(v, ma, mb)), // claude---(atributos-v4) T2
-      ...tomboDoTick(L0s[s.inicio]!, L1s[s.inicio]!), // claude---(atributos-v4) o tombo
+      ...tomboDoTick(L0s[s.inicio]!, L1s[s.inicio]!), g: gs[s.inicio]!, // claude---(atributos-v4) o tombo
     };
   });
   // claude---(atributos-v4) tFim: o fim da rodada (s), ausente se os segundos da medida a cortaram (a A2)

@@ -1,6 +1,7 @@
 // claude---(atributos-v4) as ferramentas da janela 2: a A2 (ring-out na abertura), a energia do tombo e a guarda do --tuning nas outras diags
 import { describe, it, expect } from 'vitest';
-import { abertura, linhasAberturaTombo, tomboDoTick } from '../../src/tools/diag/choque-v4/abertura-tombo.ts';
+import { abertura, gDoTick, linhasAberturaTombo, tomboDoTick } from '../../src/tools/diag/choque-v4/abertura-tombo.ts';
+import { compilarArcade } from '../../src/content/compilar-arcade.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { medirPar } from '../../src/tools/diag/choque-v4/trabalhador.ts';
 
@@ -26,12 +27,24 @@ describe('a energia do tombo', () => {
   });
 });
 
+describe('o g do T3 (2ª crítica da janela 2)', () => {
+  it('é o fatorEquilibrio × fatorDefesa do equilibrar, o maior dos 2; sem o equilíbrio, 1', async () => {
+    const d = await carregarDadosNode();
+    const r = { ...compilarArcade({ ...d, tuning: { ...d.tuning, 'arcade.atributos.modelo': 2 } }).regras, corpos: [{ atk: 1, def: 0.8, sta: 1 },
+      { atk: 1, def: 1.2, sta: 1 }] };
+    const L = [{ x: 0, y: 3, z: 0 }, { x: 0, y: 1, z: 0 }];
+    // corpo 0: 1 + 2·(3 − 1)/4 = 2 → preso 1,6; × (1 − 0,5·(0,8 − 1)) = 1,1 → 1,76. O corpo 1: 0,4 (preso) × 0,9
+    expect(gDoTick(r, [null, null], L)).toBeCloseTo(1.76, 12);
+    expect(gDoTick({ ...r, equilibrio: undefined }, [null, null], L)).toBe(1);
+  });
+});
+
 describe('o trabalhador grava o que a janela 2 lê', () => {
   it('tFim só na rodada que acabou; tombo e lRazao por impacto', async () => {
     medirPar.dados = await carregarDadosNode();
     const x = medirPar(0, 'storm-pegasus-105rf', 'rock-leone-145wb', 1, 1, { 'arcade.atributos.modelo': 2 });
     expect(x.rodada.tFim === undefined || x.rodada.tFim <= 1).toBe(true);
     expect(x.impactos.length).toBeGreaterThan(0);
-    for (const i of x.impactos) { expect(i.tombo).toBeGreaterThanOrEqual(0); expect(i.lRazao).toBeGreaterThan(0); }
+    for (const i of x.impactos) { expect(i.tombo).toBeGreaterThanOrEqual(0); expect(i.lRazao).toBeGreaterThan(0); expect(i.g).toBeGreaterThan(0); }
   });
 });
