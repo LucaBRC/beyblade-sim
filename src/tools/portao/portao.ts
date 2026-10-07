@@ -1,12 +1,16 @@
 // claude---(infra-agentes)
 // npm run portao: o que dá para checar por script, verde ou vermelho, antes de todo merge. claude---(testes-camadas) Em camadas:
-//   --rapido (L0, o comando dos agentes): tsc + tests/arquitetura + tests/sim + os testes que o diff contra o master toca (vitest --changed),
-//     sem pesados e sem vazão.
-//   (sem opção, L1, antes de todo merge): tsc + o vitest comum inteiro (fronteiras, portões analíticos, replays = hash de determinismo) + a camada pesada
-//     (*.pesado.test.ts, vite.pesados.config.ts) SÓ se o gatilho pedir (gatilho.ts: o diff toca algo de que ela depende, glb em desacordo, diff incalculável)
-//     + vazão ≥ PISO_TICKS_POR_S (só avisa; reprova com --vazao-estrita).
+//   --rapido (L0, o comando dos agentes, alvo ≤ 3 min): tsc + tests/arquitetura + a fumaça fixa (camadas.ts: as invariantes de energia de tests/sim e 2 replays
+//     curtos) + os testes que o diff contra o master toca (vitest --changed; no máximo 20 arquivos, senão só a fumaça: --todos-tocados roda todos), sem
+//     pesados e sem vazão. O tests/sim e os replays inteiros são do L1.
+//   (sem opção, L1, antes de todo merge, rodado pelo maestro no checkout principal): tsc + o vitest comum inteiro (fronteiras, portões analíticos, tests/sim,
+//     replays = hash de determinismo) + a camada pesada (*.pesado.test.ts, vite.pesados.config.ts) SÓ se o gatilho pedir (gatilho.ts: o diff toca algo de que
+//     ela depende, glb em desacordo, diff incalculável) + vazão ≥ PISO_TICKS_POR_S (só avisa; reprova com --vazao-estrita).
 //   --tudo (L1 + L2): o comum e os pesados, sempre. O app:pacote roda os pesados por conta própria (electron/comandos.mjs).
+//   --explicar: só imprime a decisão do gatilho (por que os pesados rodariam ou pulariam e o estado dos assets); não roda tsc nem teste, não grava nada.
 //   --workers N: vitest --maxWorkers=N (quando outros agentes testam junto). --base <ref>: o diff é contra <ref> (padrão: o merge-base com o master).
+// Os pesados rodam com PORTAO_EXIGE_ASSETS=1 (recurso exigido que falta falha em vez de pular) e precisam de public/modelos: numa worktree sem a pasta o portão
+// avisa 'sem public/modelos: os pesados exigem o checkout principal' (e, se o gatilho mandou rodá-los, marca a etapa como falha, sem gastar a máquina).
 // Imprime por que rodou ou pulou os pesados e grava .portao/ultimo.json (carimbo, modo, pesados e etapas). Saída ≠ 0 se algo falhou.
 // Mudança sem commit: roda, mas o resultado avisa que não vale como evidência daquele commit.
 
@@ -14,24 +18,43 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { carimbar, rotulo } from '../carimbo/carimbo.ts';
 import { carregarDadosNode } from '../node/carregar-dados.ts';
-import { arquivosDoDiff, baseDoMaster, glbEmDesacordo, gravarRegistro, lerRegistro } from './diff.ts';
-import { decidirPesados } from './gatilho.ts';
+import { ARQUIVO_REPLAYS, FUMACA_REPLAYS, FUMACA_SIM, escolherTocados } from './camadas.ts';
+import { arquivosDoDiff, baseDoMaster, glbEmDesacordo, gravarRegistro, lerRegistro, situacaoAssets } from './diff.ts';
+import { SEM_PUBLIC, decidirPesados, pesadosBloqueados, relatorioDoGatilho } from './gatilho.ts';
 import { medirVazao, PISO_TICKS_POR_S } from './vazao.ts';
 
 interface Etapa { nome: string; ok: boolean; detalhe: string; segundos: number }
 
 const args = process.argv.slice(2);
 const opcao = (n: string): string | undefined => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
-const rapido = args.includes('--rapido'), tudo = args.includes('--tudo');
+const rapido = args.includes('--rapido'), tudo = args.includes('--tudo'), explicar = args.includes('--explicar');
 if (rapido && tudo) throw new Error('--rapido e --tudo não combinam');
 const workers = opcao('workers') ? [`--maxWorkers=${opcao('workers')}`] : [];
 const base = opcao('base');
 const modo = rapido ? 'rapido' : tudo ? 'tudo' : 'normal';
 
 const cwd = process.cwd();
+const VITEST = 'node_modules/vitest/vitest.mjs';
+
+/** A decisão do gatilho dos pesados e o estado dos assets (sem rodar nada): a mesma para o portão e para o --explicar. */
+function decisao(): { d: ReturnType<typeof decidirPesados>; s: ReturnType<typeof situacaoAssets>; diff: string } {
+  const registro = lerRegistro(cwd);
+  const ref = base ?? baseDoMaster(cwd);
+  const arquivos = arquivosDoDiff(cwd, ref, registro?.commit);
+  const d = decidirPesados({ arquivos, glbEmDesacordo: glbEmDesacordo(cwd, registro), tudo });
+  return { d, s: situacaoAssets(cwd), diff: arquivos === null ? 'diff incalculável' : `diff contra ${ref?.slice(0, 7)}: ${arquivos.length} arquivo(s)` };
+}
+const imprimir = (linhas: string[]): void => console.log(linhas.map((l) => `  ${l}`).join('\n'));
+
+if (explicar) {
+  const { d, s, diff } = decisao();
+  console.log(`gatilho dos pesados (${diff}${tudo ? ', --tudo' : ''}):`);
+  imprimir(relatorioDoGatilho(d, s));
+  process.exit(0);
+}
+
 const c = carimbar();
 const etapas: Etapa[] = [];
-const VITEST = 'node_modules/vitest/vitest.mjs';
 
 function rodar(nome: string, bin: string, a: string[], env?: NodeJS.ProcessEnv): boolean {
   const t0 = performance.now();
@@ -51,21 +74,30 @@ function testesTocados(base: string | null): string[] | null {
 }
 
 rodar('tsc', 'node_modules/typescript/bin/tsc', ['--noEmit']);
-let pesados: { roda: boolean; motivos: readonly string[] } | null = null;
+let pesados: { roda: boolean; motivos: readonly string[]; bloqueada: boolean } | null = null;
 
 if (rapido) {
-  const tocados = testesTocados(base ?? baseDoMaster(cwd));
-  if (tocados === null) console.log('  aviso: não deu para listar os testes que o diff toca; rodo só arquitetura e sim');
-  else console.log(`  rápido: ${tocados.length} arquivo(s) de teste tocados pelo diff contra o master (config/package.json mudado = o vitest pega todos)`);
-  rodar('rapido', VITEST, ['run', 'tests/arquitetura', 'tests/sim', ...(tocados ?? []), ...workers]);
+  const listados = testesTocados(base ?? baseDoMaster(cwd));
+  const { rodar: tocados, aviso } = escolherTocados(listados, args.includes('--todos-tocados'));
+  console.log(`  rápido: fumaça fixa + ${tocados.length} arquivo(s) de teste tocados pelo diff (${listados?.length ?? '?'} listados)`);
+  if (aviso) console.log(`  aviso: ${aviso}`);
+  // os replays curtos vão na mesma chamada (uma partida só do vitest): REPLAYS_SO estreita o replays.test.ts, salvo se o diff o toca (aí rodam todos)
+  const replaysInteiros = tocados.includes(ARQUIVO_REPLAYS);
+  const env = replaysInteiros ? undefined : { ...process.env, REPLAYS_SO: FUMACA_REPLAYS.join(',') };
+  rodar('rapido', VITEST, ['run', ...new Set(['tests/arquitetura', ...FUMACA_SIM, ARQUIVO_REPLAYS, ...tocados]), ...workers], env);
 } else {
   rodar('vitest', VITEST, ['run', ...workers]);
-  const registro = lerRegistro(cwd);
-  pesados = decidirPesados({ arquivos: arquivosDoDiff(cwd, base ?? baseDoMaster(cwd), registro?.commit), glbEmDesacordo: glbEmDesacordo(cwd, registro), tudo });
-  console.log(`  pesados: ${pesados.roda ? 'RODAM' : 'pulados'}\n${pesados.motivos.map((m) => `    - ${m}`).join('\n')}`);
-  // PORTAO_EXIGE_ASSETS=1: nos pesados, recurso que falta (acervo, public/modelos) falha em vez de pular (tests/pipeline/exige-assets.ts)
-  const exige = { ...process.env, PORTAO_EXIGE_ASSETS: '1' };
-  if (pesados.roda && rodar('pesados', VITEST, ['run', '-c', 'vite.pesados.config.ts', ...workers], exige)) gravarRegistro(cwd, c);
+  const { d, s, diff } = decisao();
+  const bloqueada = pesadosBloqueados(d, s);
+  pesados = { roda: d.roda, motivos: d.motivos, bloqueada };
+  console.log(`  gatilho dos pesados (${diff}):`);
+  imprimir(relatorioDoGatilho(d, s));
+  if (bloqueada) etapas.push({ nome: 'pesados', ok: false, detalhe: `${SEM_PUBLIC}; o gatilho mandou rodá-los, rode o portão no principal`, segundos: 0 });
+  else if (d.roda) {
+    // PORTAO_EXIGE_ASSETS=1: nos pesados, recurso exigido que falta (acervo, glb de bey) falha em vez de pular (tests/pipeline/exige-assets.ts)
+    const exige = { ...process.env, PORTAO_EXIGE_ASSETS: '1' };
+    if (rodar('pesados', VITEST, ['run', '-c', 'vite.pesados.config.ts', ...workers], exige)) gravarRegistro(cwd, c);
+  }
 }
 
 if (!rapido) {

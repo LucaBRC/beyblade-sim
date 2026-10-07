@@ -45,14 +45,20 @@ function lerObrigatorio(arquivo) {
   } catch { throw new Error(`Recurso obrigatório ausente ou vazio: ${arquivo}. Copie os modelos e sons para public/ e refaça o build.`); }
 }
 
+// claude---(testes-camadas) a lista dos recursos que o pacote exige, a mesma que o PORTAO_EXIGE_ASSETS dos testes pesados usa (tests/pipeline/exige-assets.ts)
+const arquivoDoModelo = (id) => `modelos/${id}.glb`;
+const MANIFESTO_SONS = 'sfx/manifesto.json';
+/** Os recursos (relativos à pasta public/) sem os quais o pacote não sai: um glb por bey e o manifesto de sons (os wav saem do manifesto). */
+const recursosObrigatorios = (ids) => [...ids.map(arquivoDoModelo), MANIFESTO_SONS];
+
 function conferirRecursos(raiz, ids, sonsObrigatorios) {
   for (const id of ids) {
-    const arquivo = join(raiz, 'modelos', `${id}.glb`);
+    const arquivo = join(raiz, arquivoDoModelo(id));
     const glb = lerObrigatorio(arquivo);
     if (glb.length < 12 || glb.toString('ascii', 0, 4) !== 'glTF' ||
       glb.readUInt32LE(4) !== 2 || glb.readUInt32LE(8) !== glb.length) throw new Error(`GLB inválido: ${arquivo}`);
   }
-  const manifesto = JSON.parse(lerObrigatorio(join(raiz, 'sfx/manifesto.json')).toString());
+  const manifesto = JSON.parse(lerObrigatorio(join(raiz, MANIFESTO_SONS)).toString());
   for (const nome of sonsObrigatorios) {
     if (!manifesto[nome]) throw new Error(`Som obrigatório ausente no manifesto: ${nome}`);
   }
@@ -70,4 +76,4 @@ function conferirRecursos(raiz, ids, sonsObrigatorios) {
   return { modelos: ids.length, sons: sons.length };
 }
 
-module.exports = { ORIGEM, PAGINAS, caminhoLocal, paginaPermitida, requisicaoPermitida, conferirRecursos };
+module.exports = { ORIGEM, PAGINAS, caminhoLocal, paginaPermitida, requisicaoPermitida, conferirRecursos, recursosObrigatorios };

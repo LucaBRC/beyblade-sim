@@ -3,8 +3,8 @@
 // dependem (pipeline, geometrias, contornos, public, electron, configs do vite, package.json, a lista de glb prontos, o que as batalhas e a pilha leem),
 // quando os glb de public/modelos (ignorado pelo git) não batem com data/beys ou com o registro da última pesada verde, ou quando não deu para calcular o diff.
 import { describe, expect, it } from 'vitest';
-import { compararGlb, decidirPesados } from '../../src/tools/portao/gatilho.ts';
-import type { GlbAtual } from '../../src/tools/portao/gatilho.ts';
+import { SEM_PUBLIC, compararGlb, decidirPesados, pesadosBloqueados, relatorioDoGatilho } from '../../src/tools/portao/gatilho.ts';
+import type { GlbAtual, SituacaoAssets } from '../../src/tools/portao/gatilho.ts';
 
 const decide = (arquivos: string[] | null, extra: { glb?: string[]; tudo?: boolean } = {}) =>
   decidirPesados({ arquivos, glbEmDesacordo: extra.glb ?? [], tudo: extra.tudo ?? false });
@@ -87,5 +87,41 @@ describe('gatilho dos testes pesados: os glb de public/modelos (ignorado pelo gi
     const atual = new Map([['a', ok('1')], ['b', ok('2')], ['velho', ok('3')]]);
     expect(compararGlb(ids, atual, { a: '1', b: '2' })).toEqual([]);
     expect(compararGlb(['a', 'b', 'c'], new Map([...atual, ['c', ok('4')]]), { a: '1', b: '2' }).join(' ')).toMatch(/mudou.*c/);
+  });
+});
+
+describe('gatilho dos testes pesados: o que o portão (e o --explicar) imprimem, e a worktree sem public/modelos', () => {
+  const principal: SituacaoAssets = { temPublic: true, presentes: 157, total: 158, pecas: false };
+  const worktree: SituacaoAssets = { temPublic: false, presentes: 0, total: 158, pecas: false };
+  const roda = decide(['src/sim/mundo.ts']), pula = decide(['docs/a.md']);
+
+  it('a primeira linha diz RODAM ou pulados, e cada motivo vem em seguida', () => {
+    const r = relatorioDoGatilho(roda, principal);
+    expect(r[0]).toBe('pesados: RODAM');
+    expect(r[1]).toMatch(/^ {2}- src\/sim\/mundo\.ts/);
+    expect(relatorioDoGatilho(pula, principal)[0]).toBe('pesados: pulados');
+  });
+
+  it('sem public/modelos (worktree): diz que os pesados exigem o checkout principal, sem contar glb em desacordo', () => {
+    for (const d of [roda, pula]) expect(relatorioDoGatilho(d, worktree).join('\n')).toContain(SEM_PUBLIC);
+    expect(SEM_PUBLIC).toBe('sem public/modelos: os pesados exigem o checkout principal');
+    expect(relatorioDoGatilho(roda, worktree).join('\n')).not.toMatch(/recursos que o pacote exige/);
+    expect(decide(['docs/a.md'], { glb: [] }).roda).toBe(false); // o desacordo de glb vem do compararGlb, que sem a pasta devolve []
+  });
+
+  it('com public/modelos: diz quantos recursos do pacote existem e que a pasta de peças (fora do pacote) falta', () => {
+    const r = relatorioDoGatilho(pula, principal).join('\n');
+    expect(r).toContain('recursos que o pacote exige em public/: 157/158 (com PORTAO_EXIGE_ASSETS=1, a falta falha)');
+    expect(r).toContain('public/modelos/pecas ausente');
+    const completo = relatorioDoGatilho(pula, { temPublic: true, presentes: 158, total: 158, pecas: true }).join('\n');
+    expect(completo).toContain('158/158');
+    expect(completo).not.toMatch(/pecas ausente|PORTAO_EXIGE_ASSETS/);
+  });
+
+  it('os pesados só ficam bloqueados quando o gatilho manda rodar e a pasta não existe', () => {
+    expect(pesadosBloqueados(roda, worktree)).toBe(true);
+    expect(pesadosBloqueados(pula, worktree)).toBe(false);
+    expect(pesadosBloqueados(roda, principal)).toBe(false);
+    expect(pesadosBloqueados(decide([], { tudo: true }), worktree)).toBe(true);
   });
 });

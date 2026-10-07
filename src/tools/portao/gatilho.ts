@@ -75,3 +75,27 @@ export function compararGlb(
   if (registro === null) out.push('sem registro da última pesada verde nesta worktree (.portao/pesados-ok.json)');
   return out;
 }
+
+export const SEM_PUBLIC = 'sem public/modelos: os pesados exigem o checkout principal';
+
+/** O estado dos assets nesta máquina: public/modelos, os recursos que o pacote exige (electron/politica.cjs) e a pasta de peças (fora do pacote). */
+export interface SituacaoAssets { readonly temPublic: boolean; readonly presentes: number; readonly total: number; readonly pecas: boolean }
+
+/**
+ * As linhas que o portão (e o --explicar) imprimem sobre a decisão: por que os pesados rodam ou pulam e o estado dos assets. Puro.
+ * Sem public/modelos (worktree) não há desacordo de glb a contar: o portão só avisa que os pesados exigem o checkout principal.
+ */
+export function relatorioDoGatilho(d: Decisao, s: SituacaoAssets): string[] {
+  const linhas = [`pesados: ${d.roda ? 'RODAM' : 'pulados'}`, ...d.motivos.map((m) => `  - ${m}`)];
+  if (!s.temPublic) {
+    linhas.push(`  ${SEM_PUBLIC}${d.roda ? ' (aqui eles não rodam: use o portão no principal)' : ''}`);
+    return linhas;
+  }
+  const falta = s.presentes < s.total ? ' (com PORTAO_EXIGE_ASSETS=1, a falta falha)' : '';
+  linhas.push(`  recursos que o pacote exige em public/: ${s.presentes}/${s.total}${falta}`);
+  if (!s.pecas) linhas.push('  fora do pacote (a Oficina tem fallback): public/modelos/pecas ausente; os testes de glb de peça (pecas-glb) pulam');
+  return linhas;
+}
+
+/** Os pesados rodam por decisão do gatilho, mas sem public/modelos não há como: o portão marca a etapa como falha, sem gastar a máquina. */
+export const pesadosBloqueados = (d: Decisao, s: SituacaoAssets): boolean => d.roda && !s.temPublic;

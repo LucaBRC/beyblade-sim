@@ -4,10 +4,11 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import type { Carimbo } from '../carimbo/carimbo.ts';
 import { compararGlb } from './gatilho.ts';
-import type { GlbAtual } from './gatilho.ts';
+import type { GlbAtual, SituacaoAssets } from './gatilho.ts';
 
 const git = (args: string[], cwd: string): string => execFileSync(
   'git', ['-c', 'core.quotepath=off', ...args], { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 * 1024 * 1024 },
@@ -75,4 +76,16 @@ export function gravarRegistro(cwd: string, c: Carimbo): void {
   const glb = Object.fromEntries([...(atual ?? new Map<string, GlbAtual>())].map(([id, g]) => [id, g.hash]));
   mkdirSync(join(cwd, '.portao'), { recursive: true });
   writeFileSync(join(cwd, REGISTRO), JSON.stringify({ commit: c.commit, quando: c.quando, sujo: c.sujo, glb } satisfies Registro, null, 2));
+}
+
+/** O estado dos assets: a lista do pacote (recursosObrigatorios de electron/politica.cjs, a mesma do PORTAO_EXIGE_ASSETS) contra public/ desta máquina. */
+export function situacaoAssets(cwd: string): SituacaoAssets {
+  const { recursosObrigatorios } = createRequire(import.meta.url)('../../../electron/politica.cjs') as { recursosObrigatorios: (ids: string[]) => string[] };
+  const exigidos = recursosObrigatorios(idsDosBeys(cwd));
+  return {
+    temPublic: existsSync(join(cwd, 'public/modelos')),
+    presentes: exigidos.filter((r) => existsSync(join(cwd, 'public', r))).length,
+    total: exigidos.length,
+    pecas: existsSync(join(cwd, 'public/modelos/pecas')),
+  };
 }

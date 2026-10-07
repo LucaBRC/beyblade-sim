@@ -96,14 +96,19 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido. <!-- cl
   porque cai pela metade com a máquina carregada; o medidor a faz valer com
   `npm run medir -- portao -- --vazao-estrita`, com a máquina parada.
 <!-- claude---(testes-camadas) -->
-  **Camadas:** `npm run portao -- --rapido` (L0: tsc + arquitetura + `tests/sim` + os testes que o seu diff toca, sem pesados; é o comando do agente a cada
-  mudança; `--workers 2` quando outros testam junto); `npm run portao` (L1, antes de todo merge: o vitest comum inteiro, e a camada pesada
+  **Camadas:** `npm run portao -- --rapido` (L0, alvo ≤ 3 min: tsc + arquitetura + uma fumaça fixa (as invariantes de energia de `tests/sim` e 2 replays curtos,
+  `src/tools/portao/camadas.ts`) + os testes que o seu diff toca, sem pesados; **é o único comando de portão do agente, na worktree**, a cada mudança;
+  `--workers 2` quando outros testam junto; o `tests/sim` e os replays inteiros são do L1); `npm run portao -- --explicar` (só imprime a decisão do gatilho dos
+  pesados, sem rodar nada); `npm run portao` (L1, antes de todo merge, **rodado pelo maestro no checkout principal**: o vitest comum inteiro, e a camada pesada
   `*.pesado.test.ts` só se o gatilho pedir: o diff contra o master toca pipeline, geometrias, contornos, public, electron, configs do vite, package.json, dados,
   física, regras ou o que a pilha lê, ou um glb de `public/modelos` não bate; ele **imprime por que rodou ou pulou**); `npm run portao -- --tudo` (comum +
   pesados). `npm run app:pacote` roda os pesados antes de empacotar. Teste novo que lê o acervo ou leva mais de uns segundos por causa da prova (não da fixture)
   vai para `*.pesado.test.ts`; fixture cara (catálogo, dados) se calcula uma vez por arquivo, não por teste. **Recurso que falta:** o teste pesado que lê o
   acervo ou `public/modelos` usa `describeAssets`/`itAssets` (`tests/pipeline/exige-assets.ts`): sem o recurso ele **pula** (o agente na worktree), mas o portão e o
-  pacote rodam os pesados com `PORTAO_EXIGE_ASSETS=1`, e aí a falta **falha** listando o que falta. O agente nunca põe a variável.
+  pacote rodam os pesados com `PORTAO_EXIGE_ASSETS=1`, e aí a falta **falha** listando o que falta. O agente nunca põe a variável. O que a variável exige é
+  o que o `app:pacote` exige (`recursosObrigatorios` em `electron/politica.cjs`: um glb por bey e o manifesto de sons) mais o acervo; o resto de `public/` (os glb
+  de peça, que a Oficina troca pelo glb do bey nativo) continua pulando, com o motivo impresso. Sem `public/modelos` (worktree) o portão avisa 'sem public/modelos:
+  os pesados exigem o checkout principal' e, se o gatilho mandou rodá-los, marca a etapa como falha sem rodar.
 
 ## Relatórios (formato fixo)
 

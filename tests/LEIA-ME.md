@@ -5,7 +5,9 @@ Vitest, espelhando `src/` e `pipeline/`. `npm test` = tsc + vitest + testes pesa
 `npm test` e `npm run portao` rodam os dois. Teste só entra aqui se o custo vier da prova (batalha longa, acervo), não de uma fixture cara: nada fica sem dono.
 Os testes de `tests/sim/` com "Portão analítico" comparam a física com fórmulas fechadas: se falharem, pare e investigue; nunca alargue a tolerância.
 Testes com dados reais (acervo, `public/modelos`) pulam sozinhos se o recurso não existir, **menos** quando o portão ou o pacote rodam os pesados: eles passam
-`PORTAO_EXIGE_ASSETS=1` e a falta vira falha, com a lista do que falta. O teste usa `describeAssets`/`itAssets` de `tests/pipeline/exige-assets.ts`, não `skipIf`.
+`PORTAO_EXIGE_ASSETS=1` e a falta de um recurso **exigido** vira falha, com a lista do que falta. Exigido = o que o `app:pacote` exige (`recursosObrigatorios` de
+`electron/politica.cjs`: um glb por bey e o manifesto de sons) mais o acervo; o glb de peça (`public/modelos/pecas`, a Oficina tem fallback) continua pulando, com o
+motivo impresso. O teste usa `describeAssets`/`itAssets` de `tests/pipeline/exige-assets.ts`, não `skipIf`.
 O contrato é provado de ponta a ponta em `tests/pipeline/exige-assets.pesado.test.ts` (vitest filho sobre `exige-assets/contrato.fixture.ts`).
 <!-- claude---(a1-colunas) -->
 `tests/arquitetura/colunas.test.ts`: nenhuma linha acima de 160 colunas nos `.ts`/`.cjs`/`.mjs` escritos à mão de `src/`, `tests/`, `data/`, `pipeline/` e
