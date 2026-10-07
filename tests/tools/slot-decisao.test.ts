@@ -21,16 +21,17 @@ describe('slots por comando', () => {
 
   it('o portão normal, o --tudo e o app:pacote pegam todos os slots e o cadeado da medição (a pausa geral automática)', () => {
     for (const m of ['normal', 'tudo', 'pacote'] as const) {
-      expect(slotsDoModo(m), m).toBe(2);
+      expect(slotsDoModo(m), m).toBe(SLOTS_MAX);
       expect(pegaTodos(m), m).toBe(true);
       expect(pegaMedicao(m), m).toBe(true);
     }
   });
 
-  it('"todos" acompanha o total da máquina: com 3 slots o portão pega 3 e o --rapido continua com 1', () => {
-    expect(slotsDoModo('normal', 3)).toBe(3);
-    expect(slotsDoModo('pacote', 1)).toBe(1);
-    expect(slotsDoModo('rapido', 3)).toBe(1);
+  it('quem pega todos pega sempre os SLOTS_MAX (3), qualquer que seja o BEY_SLOTS; o total só vale para o --rapido e o testar', () => {
+    expect(SLOTS_MAX).toBe(3);
+    expect(slotsDoModo('normal')).toBe(3);
+    expect(slotsDoModo('pacote')).toBe(3);
+    expect(slotsDoModo('rapido')).toBe(1);
   });
 });
 

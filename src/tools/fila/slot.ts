@@ -10,7 +10,9 @@
 // - quem tem todos os slots roda com 4 workers (WORKERS_COM_TODOS: com a exclusividade é seguro); os outros ficam com o padrão, 2.
 // Ordem de aquisição de quem quer todos (sem deadlock): medição, depois os slots do último ao primeiro. Ele segura o que já pegou enquanto espera o resto,
 // e por isso nenhum --rapido que chega depois passa à frente dele. O --rapido tenta do primeiro ao último e só segura um.
-// A máquina tem 2 slots; BEY_SLOTS (1 a 3) muda isso, e só o maestro o usa (valor inválido para o comando com erro, não vira o padrão calado).
+// Quem pega todos pega SEMPRE os SLOTS_MAX (3) cadeados, qualquer que seja o BEY_SLOTS do ambiente dele: senão um portão sem a variável deixaria um agente
+// com BEY_SLOTS=3 segurar o slot 3 junto com ele, e a pausa geral deixaria de ser geral. O BEY_SLOTS (1 a 3, padrão 2, só o maestro o usa) decide só quantos
+// slots o --rapido e o testar podem usar; valor inválido para o comando com erro, não vira o padrão calado. O .slot-teste-3 vazio não custa nada.
 import { execFileSync } from 'node:child_process';
 import { freemem } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -18,7 +20,7 @@ import { soltar, tentar } from './fila.ts';
 import type { Dono } from './fila.ts';
 
 export type ModoDeTeste = 'rapido' | 'testar' | 'normal' | 'tudo' | 'pacote';
-/** Quantos slots a máquina tem por padrão (BEY_SLOTS muda, de 1 a SLOTS_MAX). */
+/** Quantos slots o --rapido e o testar usam por padrão (BEY_SLOTS muda, de 1 a SLOTS_MAX). Quem pega todos pega SLOTS_MAX sempre. */
 export const TOTAL_SLOTS = 2;
 export const SLOTS_MAX = 3;
 /** RAM livre mínima, MB, para qualquer modo, conferida depois de ter os cadeados. */
@@ -35,7 +37,7 @@ export function totalDeSlots(valor: string | undefined): number {
 }
 
 export const pegaTodos = (m: ModoDeTeste): boolean => m === 'normal' || m === 'tudo' || m === 'pacote';
-export const slotsDoModo = (m: ModoDeTeste, total = TOTAL_SLOTS): number => (pegaTodos(m) ? total : 1);
+export const slotsDoModo = (m: ModoDeTeste): number => (pegaTodos(m) ? SLOTS_MAX : 1);
 /** Quem tem todos os slots tem também o cadeado da medição (a pausa geral). */
 export const pegaMedicao = (m: ModoDeTeste): boolean => pegaTodos(m);
 /** Workers do vitest de quem tem todos os slots; null = o padrão do vite.config.ts (2). */
@@ -55,7 +57,7 @@ export interface Pedido {
   /** a RAM livre em MB; os testes injetam o valor */
   readonly ramLivreMB?: () => number;
   readonly avisar?: (mensagem: string) => void;
-  /** quantos slots há (padrão TOTAL_SLOTS) */
+  /** quantos slots o --rapido e o testar podem usar (padrão TOTAL_SLOTS; BEY_SLOTS); quem pega todos pega SLOTS_MAX, sempre */
   readonly nSlots?: number;
 }
 export interface Posse { readonly cadeados: readonly string[]; liberar(): void }
@@ -70,7 +72,7 @@ export async function pegarSlots(p: Pedido): Promise<Resultado> {
   const ram = p.ramLivreMB ?? ((): number => freemem() / MB);
   const todos = pegaTodos(p.modo);
   const pool = caminhosDosSlots(p.raiz, nSlots);
-  const ordem = todos ? [...(pegaMedicao(p.modo) ? [cadeadoDaMedicao(p.raiz)] : []), ...[...pool].reverse()] : [];
+  const ordem = todos ? [...(pegaMedicao(p.modo) ? [cadeadoDaMedicao(p.raiz)] : []), ...caminhosDosSlots(p.raiz, SLOTS_MAX).reverse()] : [];
   const meus: string[] = [];
   const liberar = (): void => { for (const c of [...meus].reverse()) soltar(c, p.dono.pid); meus.length = 0; };
 

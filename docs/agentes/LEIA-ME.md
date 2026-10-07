@@ -98,8 +98,8 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido. <!-- cl
   Relatório sem carimbo ou de outro commit não vale (um diagnóstico já foi enganado por um relatório
   gerado antes da correção).
 - **`npm run portao`:** tsc + vitest (fronteiras, portões, replays) + vazão. Verde ou vermelho, grava
-  `.portao/ultimo.json`. Quem roda é o Claude principal, antes de todo merge, com os agentes sem testar: ele pega os **2 slots
-  de teste e o cadeado da medição** (a pausa geral, automática: os `testar` e `--rapido` dos agentes esperam, e nenhum entra na
+  `.portao/ultimo.json`. Quem roda é o Claude principal, antes de todo merge, com os agentes sem testar: ele pega **todos os slots
+  de teste (os 3 cadeados, qualquer que seja o `BEY_SLOTS` do ambiente dele) e o cadeado da medição** (a pausa geral, automática: os `testar` e `--rapido` dos agentes esperam, e nenhum entra na
   frente dele enquanto ele espera a RAM) e roda com **4 workers** por padrão (`--workers N` manda; o padrão do vitest aqui é 2).
   O `app:pacote` pega a mesma coisa. O piso de RAM é o mesmo, 3000 MB, conferido **depois** de ter todos os slots; o portão grava
   a RAM livre mínima da rodada em `.portao/ultimo.json` (`ramMinMB`) para calibrar esse piso.

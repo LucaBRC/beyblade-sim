@@ -35,7 +35,7 @@ describe('quem pega slot', () => {
     expect(vitest).toBeGreaterThan(pega);
   });
 
-  it('o app:pacote pega os 2 slots e a medição antes do tsc', () => {
+  it('o app:pacote pega todos os slots e a medição antes do tsc', () => {
     const t = ler('electron/comandos.mjs');
     const pega = t.indexOf("pegarOuSair('pacote'");
     expect(pega).toBeGreaterThan(-1);

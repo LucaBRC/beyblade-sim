@@ -23,6 +23,8 @@ const dono = (oque: string): Dono => ({ pid: process.pid, onde: raiz, oque, desd
 const pedido = (modo: ModoDeTeste, extra: Partial<Pedido> = {}): Pedido =>
   ({ raiz, modo, dono: dono(modo), tetoMs: 300, intervaloMs: 20, ramLivreMB: () => 99_999, ...extra });
 const nomes = (cadeados: readonly string[]): string[] => cadeados.map((c) => c.split(/[\\/]/).pop()!);
+/** O que o portão (e o pacote) seguram: a medição e os SLOTS_MAX cadeados, qualquer que seja o BEY_SLOTS. */
+const TUDO = ['.fila-medicao', '.slot-teste-1', '.slot-teste-2', '.slot-teste-3'];
 const dorme = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
 const pega = async (modo: ModoDeTeste, extra: Partial<Pedido> = {}) => {
   const r = await pegarSlots(pedido(modo, extra));
@@ -49,9 +51,9 @@ describe('dois pegam e o terceiro espera', () => {
     expect(readdirSync(raiz)).toEqual([]);
   });
 
-  it('o portão normal pega a medição e os 2 slots: o --rapido espera, e o medir.ts não entra', async () => {
+  it('o portão normal pega a medição e todos os slots (os 3 cadeados): o --rapido espera, e o medir.ts não entra', async () => {
     const n = await pega('normal');
-    expect(nomes(n.cadeados).sort()).toEqual(['.fila-medicao', '.slot-teste-1', '.slot-teste-2']);
+    expect(nomes(n.cadeados).sort()).toEqual(TUDO);
     expect((await pegarSlots(pedido('rapido'))).ok).toBe(false);
     expect(tentar(join(raiz, '.fila-medicao'), dono('medir'))?.oque).toBe('normal');
     n.liberar();
@@ -59,11 +61,11 @@ describe('dois pegam e o terceiro espera', () => {
     (await pega('rapido')).liberar();
   });
 
-  it('o portão normal que espera segura a medição e o slot 2: o --rapido que chega depois não passa à frente', async () => {
+  it('o portão normal que espera segura a medição e os slots livres: o --rapido que chega depois não passa à frente', async () => {
     const a = await pega('rapido'); // pegou o slot 1
     const normal = pegarSlots(pedido('normal', { tetoMs: 5000 }));
     await dorme(150);
-    expect(readdirSync(raiz).sort()).toEqual(['.fila-medicao', '.slot-teste-1', '.slot-teste-2']); // o slot 1 é do rapido, o resto é dele
+    expect(readdirSync(raiz).sort()).toEqual(TUDO); // o slot 1 é do rapido, o resto é dele
     expect((await pegarSlots(pedido('rapido'))).ok).toBe(false);
     a.liberar();
     const r = await normal;
@@ -180,10 +182,10 @@ describe('RAM livre: primeiro a exclusividade, depois a RAM, com os cadeados na 
     expect(avisos).toHaveLength(1);
   });
 
-  it('RAM baixa até o teto com o portão normal: pega a medição e os 2 slots mesmo assim, espera segurando e solta TUDO no teto', async () => {
+  it('RAM baixa até o teto com o portão normal: pega a medição e todos os slots mesmo assim, espera segurando e solta TUDO no teto', async () => {
     const r = await pegarSlots(pedido('normal', { ramLivreMB: () => 1000 }));
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.motivo).toMatch(/RAM livre 1000 MB, o modo normal pede 3000 MB; segurando \.fila-medicao \+ \.slot-teste-2 \+ \.slot-teste-1/);
+    if (!r.ok) expect(r.motivo).toContain('o modo normal pede 3000 MB; segurando .fila-medicao + .slot-teste-3 + .slot-teste-2 + .slot-teste-1');
     expect(readdirSync(raiz)).toEqual([]);
   });
 
@@ -191,7 +193,7 @@ describe('RAM livre: primeiro a exclusividade, depois a RAM, com os cadeados na 
     let ram = 1000;
     const p = pegarSlots(pedido('normal', { tetoMs: 5000, ramLivreMB: () => ram }));
     await dorme(150);
-    expect(readdirSync(raiz).sort()).toEqual(['.fila-medicao', '.slot-teste-1', '.slot-teste-2']);
+    expect(readdirSync(raiz).sort()).toEqual(TUDO);
     expect((await pegarSlots(pedido('rapido'))).ok).toBe(false); // mesmo com RAM de sobra para ele
     ram = 4000;
     const r = await p;
@@ -205,16 +207,16 @@ describe('RAM livre: primeiro a exclusividade, depois a RAM, com os cadeados na 
     const a = await pega('rapido'); // entrou antes, com RAM
     const portao = pegarSlots(pedido('normal', { tetoMs: 8000, ramLivreMB: () => ram }));
     await dorme(150);
-    expect(readdirSync(raiz).sort()).toEqual(['.fila-medicao', '.slot-teste-1', '.slot-teste-2']); // o slot 1 é do rapido, o resto é do portão
+    expect(readdirSync(raiz).sort()).toEqual(TUDO); // o slot 1 é do rapido, o resto é do portão
     expect((await pegarSlots(pedido('rapido'))).ok).toBe(false); // o 2º --rapido, com RAM de sobra, não passa à frente
     a.liberar();
     await dorme(150);
-    expect(readdirSync(raiz).sort()).toEqual(['.fila-medicao', '.slot-teste-1', '.slot-teste-2']); // agora o slot 1 também é do portão, que ainda espera a RAM
+    expect(readdirSync(raiz).sort()).toEqual(TUDO); // agora o slot 1 também é do portão, que ainda espera a RAM
     expect((await pegarSlots(pedido('rapido'))).ok).toBe(false);
     ram = 4000;
     const r = await portao;
     expect(r.ok).toBe(true);
-    if (r.ok) { expect(nomes(r.posse.cadeados).sort()).toEqual(['.fila-medicao', '.slot-teste-1', '.slot-teste-2']); r.posse.liberar(); }
+    if (r.ok) { expect(nomes(r.posse.cadeados).sort()).toEqual(TUDO); r.posse.liberar(); }
   });
 
   it('a RAM sobe no meio da espera: passa', async () => {
@@ -248,8 +250,21 @@ describe('3 slots (BEY_SLOTS=3, só o maestro)', () => {
     expect((await pegarSlots(pedido('rapido', { nSlots: 3 }))).ok).toBe(false);
     for (const p of tres) p.liberar();
     const n = await pega('normal', { nSlots: 3 });
-    expect(nomes(n.cadeados).sort()).toEqual(['.fila-medicao', '.slot-teste-1', '.slot-teste-2', '.slot-teste-3']);
+    expect(nomes(n.cadeados).sort()).toEqual(TUDO);
     n.liberar();
+    expect(readdirSync(raiz)).toEqual([]);
+  });
+
+  it('quem pega todos pega SEMPRE os 3, mesmo sem BEY_SLOTS: o --rapido de BEY_SLOTS=3 segura o slot 3 e o portão espera por ele', async () => {
+    const [a, b, c] = [await pega('rapido', { nSlots: 3 }), await pega('rapido', { nSlots: 3 }), await pega('rapido', { nSlots: 3 })];
+    expect(nomes(c.cadeados)).toEqual(['.slot-teste-3']);
+    a.liberar(); b.liberar();
+    const portao = await pegarSlots(pedido('normal')); // o ambiente dele não tem BEY_SLOTS: o padrão (2) valeria só para o --rapido
+    expect(portao.ok).toBe(false);
+    if (!portao.ok) expect(portao.motivo).toContain('esperando .slot-teste-3');
+    expect(readdirSync(raiz)).toEqual(['.slot-teste-3']); // vencido o teto, o portão soltou a medição; o slot do agente continua dele
+    c.liberar();
+    (await pega('normal')).liberar();
     expect(readdirSync(raiz)).toEqual([]);
   });
 });
