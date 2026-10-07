@@ -1,5 +1,5 @@
 // claude---(vfx-astra)
-// Câmera e chamada do look. Remove o próprio deslocamento antes dos controles: não acumula deriva.
+// Câmera e chamada do look. Remove o próprio deslocamento antes dos controles: não acumula deriva. Sem câmera lenta no KO (ux-efeitos).
 import * as THREE from 'three';
 import type { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { Vfx } from '../vfx.ts';
@@ -48,7 +48,6 @@ export class MetalTela {
       this.call.textContent = ''; this.call.style.opacity = '0'; this.estava = ativo;
       this.cameraSerial = -1; this.serial = -1;
       this.fimChamou = false;
-      if (!ativo) n.relogio.ritmo = null;
     }
     if (!ativo) return;
     // Trocar V depois do resultado não reencena a saída nem oculta o vencedor já conhecido.
@@ -58,7 +57,7 @@ export class MetalTela {
     const passo = parado ? 0 : dt;
     this.solto += dt; this.idade += passo; this.chamadaIdade += passo;
     if (m.fim) this.fimIdade += passo;
-    n.relogio.ritmo = m.fim?.tipo === 'saiu' && this.fimIdade < 0.45 ? 0.55 : null;
+    // claude---(ux-efeitos) sem câmera lenta no KO (07-10-2026): o relógio do render não recebe mais `ritmo` deste look
     if (m.acento && m.acento.serial !== this.cameraSerial) {
       this.cameraSerial = m.acento.serial;
       if (this.idade >= 0.25) {
