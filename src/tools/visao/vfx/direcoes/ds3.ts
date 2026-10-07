@@ -13,6 +13,7 @@ export function comEfeitos3ds(base: Direcao): Direcao {
   return {
     sigla: base.sigla,
     get nome() { return liga() ? `${base.nome} + 3DS` : base.nome; },
+    get titulo() { return liga() ? `${base.titulo} + 3DS` : base.titulo; }, descricao: base.descricao, // claude---(ux-efeitos)
     palco: base.palco, fita: base.fita, fitaNoPiso: base.fitaNoPiso,
     choque(p, l, n) { if (liga()) g.choque(l, n); return base.choque(p, l, n); },
     atrito(p, l, dt) { if (liga()) g.atrito(l); base.atrito(p, l, dt); },

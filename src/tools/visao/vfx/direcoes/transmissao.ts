@@ -37,6 +37,8 @@ function pontoQuente(p: Pincel, l: Lance, r: number): void {
 export const TRANSMISSAO: Direcao = {
   sigla: 'B',
   nome: 'B · transmissão realista',
+  titulo: 'Transmissão realista', // claude---(ux-efeitos)
+  descricao: 'O que uma câmera de TV pegaria: riscos finos de faísca que caem e quicam, pó escuro e marcas de raspão no piso.',
   palco: { fundo: 0x0e1014, hemi: 1.15, sol: 1.6, bloom: null },
   fita: { aditiva: false, largura: 0.0026, cauda: 0.0012, vida: 1.8, vCheia: 0.5, alfa: 0.32, queda: 1.2, sobe: 0.0003, cor: [0.16, 0.16, 0.19], brilho: 1 },
   fitaNoPiso: true,

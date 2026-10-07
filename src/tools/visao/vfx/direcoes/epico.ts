@@ -62,6 +62,8 @@ function ondaNoPiso(p: Pincel, l: Lance, n: number): void {
 export const EPICO: Direcao = {
   sigla: 'D',
   nome: 'impacto épico',
+  titulo: 'Impacto épico', // claude---(ux-efeitos)
+  descricao: 'O impacto da arena com matéria por cima: estrela dourada, faíscas que quicam, onda no piso e detritos nos choques fortes.',
   palco: { fundo: 0x15171c, hemi: 1.2, sol: 1.5, bloom: null }, // o do impacto (D): só as partículas mudam
   fita: { aditiva: false, largura: 0.012, cauda: 0.0008, vida: 0.35, vCheia: 0.45, alfa: 0.8, queda: 1.3, sobe: 0.001, cor: null, brilho: 1 },
   fitaNoPiso: false,

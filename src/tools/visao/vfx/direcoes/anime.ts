@@ -36,6 +36,8 @@ function linhas(p: Pincel, o: { x: number; y: number; z: number }, n: number, r0
 export const ANIME: Direcao = {
   sigla: 'A',
   nome: 'A · anime limpo (cel)',
+  titulo: 'Anime limpo', // claude---(ux-efeitos)
+  descricao: 'Pintura de anime: estrela dourada no choque, linhas de impacto em tinta nos fortes, nuvens de duas cores; nada fica aceso.',
   palco: { fundo: 0x10152a, hemi: 1.3, sol: 1.5, bloom: null },
   fita: { aditiva: false, largura: 0.012, cauda: 0.0008, vida: 0.4, vCheia: 0.4, alfa: 0.8, queda: 1.3, sobe: 0, cor: null, brilho: 1 },
   fitaNoPiso: false,

@@ -46,6 +46,8 @@ function linhasContato(p: Pincel, o: { x: number; y: number; z: number }, q: num
 export const CORTE_METAL_FIGHT: Direcao = {
   sigla: 'CMF',
   nome: 'Corte Metal Fight',
+  titulo: 'Corte Metal Fight', // claude---(ux-efeitos)
+  descricao: 'Anime chapado: cortes brancos de borda escura e lâminas em leque nas rupturas; ring-out com poeira densa e clarão na borda.',
   palco: { fundo: 0x0c0f1e, hemi: 1.35, sol: 1.5, bloom: null },
   fita: { aditiva: false, largura: 0.013, cauda: 0.001, vida: 0.28, vCheia: 0.45, alfa: 0.85, queda: 1.4, sobe: 0.001, cor: null, brilho: 1 },
   fitaNoPiso: false,

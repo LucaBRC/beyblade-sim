@@ -11,6 +11,8 @@ const nada = (): number => 0;
 export const IMPACTO: Direcao = {
   sigla: 'D',
   nome: 'impacto (arena)',
+  titulo: 'Impacto (arena)', // claude---(ux-efeitos)
+  descricao: 'O padrão: sem faíscas. O choque aparece no soco e no tremor da câmera, em ondas e poças no piso e em luzes.',
   palco: { fundo: 0x15171c, hemi: 1.2, sol: 1.5, bloom: null },
   fita: null,
   fitaNoPiso: false,
