@@ -57,7 +57,7 @@ describe('chaves de tela: efeito visual e câmera orbital', () => {
     for (const o of item.opcoes!) {
       const e = EFEITOS[indiceDoValor(o.valor)]!;
       expect(o.nome, e.titulo).toContain(e.titulo);
-      expect(o.frase).toBe(e.descricao.replace(/\.$/, ''));
+      expect(o.frase).toBe(e.descricao);
     }
     expect(item.opcoes!.find((o) => o.valor === 0)!.nome).toContain(EFEITOS[INDICE_PADRAO]!.titulo);
     expect(new Set(item.opcoes!.map((o) => o.valor)).size).toBe(EFEITOS.length);

@@ -38,6 +38,8 @@ export interface ItemTeste {
   readonly aviso?: string;
   /** em vez do interruptor, botões de escolha (0, 1, 2...) */
   readonly opcoes?: readonly OpcaoTeste[];
+  /** claude---(ux-efeitos) as opções como lista (nome em negrito + frase, uma por linha, na ordem dada) em vez do parágrafo "1 = nome: frase" */
+  readonly lista?: true;
   /** sem interruptor: a própria chave é um número (0 = desligado) */
   readonly soNumero?: true;
   /** chaves numéricas que ficam sob a linha (texto próprio em textos.ts) */
