@@ -240,3 +240,20 @@ Duas opções de **só desenho** na seção **Em teste → Visual da batalha** d
 
 Ligar na hora, para ver: janela J (**J**) → Em teste → Visual da batalha. Os glb não são versionados: `npm run pipeline:cena` (Blender sem janela, 1 min) os faz no acervo e já os copia para `public/modelos/`; `npm run pipeline:cena -- --so instalar` só copia (é o passo de quem já tem os glb no acervo: não precisa do Blender nem dos 46 beys do `pipeline:modelos`, que também os copia; `pipeline/modelos-cena.ts`). Sem o glb a opção não faz nada (aviso no console). Testes:
 `tests/tools/lancador-cenario-opcoes.test.ts`, `lancador-3d-pose.test.ts`, `tests/pipeline/cena-glb.test.ts`.
+
+## Comparação do Tab em 3D (`arcade.selecao.comparacao3d`, desligada por padrão) <!-- claude---(comparacao-3d) -->
+
+Só desenho, em **Em teste → Visual da batalha** da janela J (vale no próximo Tab; `?comparacao3d=1` na URL força ligada para testar). Com ele ligado, a comparação
+do Tab mostra cada bey **de lado, o corpo inteiro** (face, clear wheel, metal wheel, track e ponta), girando devagar (16 s por volta, elevação de 12° para ver a
+ponta), a partir do glb real. **Um contexto WebGL só**: o `Giro3D` dos painéis do topo (`c/giro-3d.ts`) desenha também essa vista (`vistaDeLado`, um viewport menor do
+mesmo renderer) com o mesmo `Modelos`, então abrir e fechar o Tab não cria nem solta GPU nem parseia glb de novo. `c/giro-vista.ts` guarda as opções, a conta do
+enquadramento (`distanciaDaCamera`, `raioEmTornoDoEixo`) e o bey de cada lado, sem WebGL (testável). `selecao/comparacao-3d.ts` cuida do ciclo: cada abertura do Tab é uma
+**geração**, e glb que chega depois de fechar ou reabrir é ignorado; os canvases voltam aos retratos depois de cada reescrita do HTML. Bey sem glb (ou enquanto carrega)
+fica com a imagem de hoje (`.tem3d` só entra quando o modelo chega). CSS sob `.comp.c3d`.
+
+## Variações na grade (`arcade.selecao.variacoes`: 0 = Soltas, o padrão; 1 = Agrupadas) <!-- claude---(variacoes-grade) -->
+
+Escolha na janela J (**Em teste → Partida e telas → "Variações na grade"**); `?variacoes=agrupadas|soltas` na URL ganha. **Soltas**: um cartão por bey, na ordem da grade
+agrupada (besta, representante primeiro, depois o id), sem dropdown e sem a tecla V (a dica do topo some com o "V variações"). **Agrupadas**: o dropdown de antes (um cartão
+por besta, `grupos-c.ts` e `variacoes-c.ts`). Trocar a opção refaz só os cartões na hora (`GradeC.usarAgrupadas`; a tela confere ao abrir, a cada desenho e quando o mouse ou o
+foco voltam); filtros, busca, Tab e a marcação 1P/2P seguem nos dois modos.

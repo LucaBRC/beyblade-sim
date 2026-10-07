@@ -4,8 +4,9 @@
 import { abrirJanelaArcade } from '../canal-arcade-tipos.ts';
 import { el } from './dom.ts';
 
-export const DICA_TECLAS =
-  '<kbd>Tab</kbd> compara 1P × 2P · <kbd>Enter</kbd> lança · <kbd>/</kbd> busca<br><kbd>V</kbd> variações · <kbd>Esc</kbd> volta';
+// claude---(variacoes-grade) a parte do V (`.dica-v`) some em Soltas, onde a tecla não abre nada
+export const DICA_TECLAS = '<kbd>Tab</kbd> compara 1P × 2P · <kbd>Enter</kbd> lança · <kbd>/</kbd> busca<br>'
+  + '<span class="dica-v"><kbd>V</kbd> variações · </span><kbd>Esc</kbd> volta';
 
 /** O botão ⚙ (canto superior direito do topo): abre a janela J como a tecla J. `abrir` só muda nos testes. */
 export function botaoConfiguracoes(abrir: () => void = abrirJanelaArcade): HTMLButtonElement {

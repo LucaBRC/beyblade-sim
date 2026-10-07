@@ -7,13 +7,18 @@ import type { AtributosDaFicha } from './atributos.ts'; // claude---(selecao-atr
 import { NOME_TIPO, num } from './ficha.ts';
 import type { Ficha } from './ficha.ts';
 import type { Retratos } from './retratos.ts';
+import type { Vista3dDaComparacao } from './comparacao-3d.ts'; // claude---(comparacao-3d)
 
 export class Comparacao {
   readonly raiz: HTMLDivElement;
   private readonly maisPesado: number;
   private chave = '';
 
-  constructor(fichas: Iterable<Ficha>) {
+  // claude---(comparacao-3d) `vista3d`: a vista de lado do glb (toggle arcade.selecao.comparacao3d); ausente ou desligada, a comparação é a de sempre
+  private readonly vista3d: Vista3dDaComparacao | undefined;
+
+  constructor(fichas: Iterable<Ficha>, vista3d?: Vista3dDaComparacao) {
+    this.vista3d = vista3d;
     this.raiz = el('div', 'comp');
     let m = 0;
     for (const f of fichas) m = Math.max(m, f.massaG);
@@ -21,13 +26,17 @@ export class Comparacao {
   }
 
   get aberta(): boolean { return this.raiz.classList.contains('on'); }
-  alternar(on = !this.aberta): void { classe(this.raiz, 'on', on); }
+  alternar(on = !this.aberta): void {
+    classe(this.raiz, 'on', on);
+    if (!on && this.vista3d?.fechar()) this.chave = ''; // claude---(comparacao-3d) a vista 3D parou: o próximo Tab redesenha com os canvases
+  }
 
   // claude---(selecao-atributos) `atr`: ATK/DEF/STA de cada lado (atributos.ts), lado a lado; entram na chave de redesenho
   mostrar(
     a: Ficha, b: Ficha, r: Retratos, modos: readonly [string, string], atr: readonly [AtributosDaFicha | null, AtributosDaFicha | null] = [null, null]
   ): void {
-    const chave = `${a.id}|${b.id}|${modos.join('|')}|${r.temFoto(a.id)}|${r.temFoto(b.id)}|${atr.map(chaveAtributos).join('|')}`;
+    const chave = `${a.id}|${b.id}|${modos.join('|')}|${r.temFoto(a.id)}|${r.temFoto(b.id)}|${atr.map(chaveAtributos).join('|')}` // claude---(comparacao-3d)
+      + `|${this.vista3d?.ativa ?? false}`;
     if (chave === this.chave) return;
     this.chave = chave;
     const linha = (rot: string, f: (x: Ficha, lado: 0 | 1) => string): string => `<tr><td>${rot}</td><td>${f(a, 0)}</td><td>${f(b, 1)}</td></tr>`;
@@ -63,5 +72,6 @@ export class Comparacao {
       </table>
       <div class="rodp">Barra de massa na escala do mais pesado do jogo (${num(this.maisPesado)} g). Massa = soma das peças; a altura da roda é a
       da base da roda de metal acima do fundo da ponta. Bey com modos troca com K / Shift+K ou clicando no painel do lado.${escalaAtr}</div>`;
+    this.vista3d?.aoDesenhar(this.raiz, [a.id, b.id]); // claude---(comparacao-3d) os canvases voltam aos retratos (o innerHTML os soltou)
   }
 }

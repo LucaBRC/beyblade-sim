@@ -40,6 +40,11 @@ export function agruparPorLinhagem(ids: readonly string[], dado: (id: string) =>
   return grupos.sort((a, b) => (semAcento(a.nome) < semAcento(b.nome) ? -1 : semAcento(a.nome) > semAcento(b.nome) ? 1 : 0));
 }
 
+/** claude---(variacoes-grade) "Soltas": cada bey no seu cartão (grupo de um só), na ordem da grade agrupada (besta, representante primeiro, depois o id). */
+export const soltas = (grupos: readonly Grupo[]): Grupo[] => (
+  grupos.flatMap((g) => g.ids.map((id): Grupo => ({ chave: `${g.chave}:${id}`, nome: g.nome, ids: [id] })))
+);
+
 /**
  * Quem aparece no cartão: o bey escolhido (1P ou 2P) se está no grupo e passa nos filtros; senão o representante, se passa; senão o primeiro que passa.
  * `passam` são os membros que passam nos filtros e na busca; vazio = o grupo está escondido (devolve undefined).

@@ -8,6 +8,7 @@ import { marcasDeTroca } from '../hud/marcas.ts';
 import { ehCombo } from '../oficina/combos-no-jogo.ts';
 import { atributosDaFicha } from './atributos.ts';
 import { Comparacao } from './comparacao.ts';
+import { Vista3dDaComparacao } from './comparacao-3d.ts'; // claude---(comparacao-3d)
 import { EstadioC } from './c/estadio-c.ts';
 import { GradeC } from './c/grade-c.ts';
 import { agruparPorLinhagem } from './c/grupos-c.ts';
@@ -49,7 +50,7 @@ export class TelaSelecaoC {
     this.retratos = new Retratos(this.fichas, FOLGA_RETRATO);
     this.par = [l.ids[0]!, l.ids[Math.min(1, l.ids.length - 1)]!];
     const grupos = agruparPorLinhagem(l.ids, (id) => ({ face: l.dados.beys.get(id)?.pecas.face, nome: this.fichas.get(id)?.nome ?? id }));
-    this.grade = new GradeC(l.ids, this.fichas, this.retratos, grupos);
+    this.grade = new GradeC(l.ids, this.fichas, this.retratos, grupos, l.variacoesAgrupadas); // claude---(variacoes-grade)
     this.grade.aoEscolher = (lado, id) => this.escolher(lado, id);
     this.lados = [new PainelC(0, this.giro.canvases[0]), new PainelC(1, this.giro.canvases[1])];
     this.giro.aoPronto = (lado, id, ok) => this.lados[lado].definir3d(id, ok);
@@ -60,7 +61,8 @@ export class TelaSelecaoC {
     this.estadios = new EstadioC(l.estadios);
     this.estadios.aoEscolher = (id) => { this.estadio = id; this.redesenhar(); };
     this.estadios.aoPasso = (p) => this.passarEstadio(p);
-    this.comp = new Comparacao(this.fichas.values());
+    // claude---(comparacao-3d) a vista 3D da comparação divide o renderer e o Modelos do Giro3D do topo
+    this.comp = new Comparacao(this.fichas.values(), new Vista3dDaComparacao(l.comparacao3d ?? (() => false), this.giro.vistaDeLado));
     this.rodape = new RodapeC({
       revanche: () => { const r = l.historico.revanche(); if (r) this.repetir(r); },
       trocarLados: () => { this.par = trocarLados(this.par); this.redesenhar(); },
@@ -82,6 +84,16 @@ export class TelaSelecaoC {
     this.raiz.append(this.palco);
     this.raiz.addEventListener('contextmenu', (e) => e.preventDefault());
     window.addEventListener('resize', () => encaixar(this.palco));
+    // claude---(variacoes-grade)
+    this.aplicarVariacoes();
+    this.raiz.addEventListener('pointerenter', () => this.aplicarVariacoes());
+    window.addEventListener('focus', () => this.aplicarVariacoes());
+  }
+
+  /** claude---(variacoes-grade) a opção da J (Soltas × Agrupadas) vale na hora: confere ao abrir, a cada desenho e quando o mouse ou o foco voltam à tela */
+  private aplicarVariacoes(): void {
+    this.grade.conferir();
+    this.raiz.dataset['variacoes'] = this.grade.emGrupos ? 'agrupadas' : 'soltas'; // o CSS esconde "V variações" da dica quando a tecla não faz nada
   }
 
   get aberta(): boolean { return this.raiz.classList.contains('aberta'); }
@@ -171,6 +183,7 @@ export class TelaSelecaoC {
   }
 
   private redesenhar(): void {
+    this.aplicarVariacoes();
     const [a, b] = [this.fichaNoModo(0), this.fichaNoModo(1)];
     const modos = this.l.modos.para(this.par), ajuste = this.l.ajuste?.();
     const atr = [atributosDaFicha(this.l.dados, a.id, modos[0], ajuste), atributosDaFicha(this.l.dados, b.id, modos[1], ajuste)] as const;
