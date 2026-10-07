@@ -61,6 +61,7 @@ export function motivoCurto(dados: Dados, erro: string): string {
   const bloq = /é do (.+), que não mistura/.exec(erro); // claude---(oficina-regras)
   if (bloq) return `${bloq[1]!.split(' ').slice(0, -1).join(' ') || bloq[1]} não mistura`;
   if (/giro esquerdo só com giro esquerdo/.test(erro)) return 'giro esquerdo só com esquerdo';
+  if (/\(par exclusivo da Hasbro\)/.test(erro)) return 'par exclusivo'; // claude---(hybrid-regra)
   if (/é um fundo 4D \(inclui o track\)/.test(erro)) return 'fundo 4D: sem track';
   if (/precisa ser um fundo 4D/.test(erro)) return 'precisa de track';
   if (/não existe/.test(erro)) return 'peça não existe';

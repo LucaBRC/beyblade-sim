@@ -1,14 +1,26 @@
 # claude---(metal-d)
-# Cor de arte dos 8 beys oficiais da trilha metal-d (os combos Hybrid Wheel System que a metal-b deixou de fora, com peças que o jogo já tinha). Fonte de cada cor: a foto
+# Cor de arte dos 8 beys oficiais da trilha metal-d e do Counter Tempo 130RS (hybrid-regra): os combos Hybrid Wheel System que a metal-b deixou de fora, com peças que o jogo já tinha. Fonte de cada cor: a foto
 # de produto da página do bey na Fandom (beyblade.fandom.com, lida pela API do MediaWiki em 06-10-2026; o arquivo vem citado em cada bey) e a foto da peça na mesma página.
 # As faces e clear wheels do dump trazem textura (recoloração A; `textura` troca a letra; `fundo` leva o fundo do adesivo a outra cor, ver paleta.py). A roda Grand já cai
 # sozinha em RODAS_PRATA (paleta_combos_extras.py); a Poison e a Evil (a Killer da Takara) são zinco nas fotos e ganham a prata aqui.
-from paleta_metal_c import FACE_PEGASUS_VERMELHA, PRETO
+from paleta_metal_c import AZUL_TEMPO, FACE_PEGASUS_VERMELHA, PRETO
 
 PRATA_POISON = {"cor": (0.66, 0.68, 0.71), "rug": 0.25}  # Poison_Virgo_ED145ES.jpg, Poison_Phoenix_WA130SD.jpg: roda de zinco com as 15 lâminas cromadas
 PRATA_EVIL = {"cor": (0.68, 0.69, 0.72), "rug": 0.22}    # KILLER.jpg e Incompetent_fools.jpg: roda de zinco prata
 
+AZUL_EMBLEMA_TEMPO = (0.04, 0.12, 0.55)  # CounterTempoFacebolt.jpg: o emblema azul escuro sobre a prata holográfica
+AZUL_ALGARISMOS_TEMPO = (0.25, 0.60, 0.88)  # CounterTempoOverall.jpg: os algarismos romanos azul-claros do anel
+
 PALETA = {
+    # claude---(hybrid-regra) CounterTempoOverall.jpg, CounterTempoFacebolt.jpg e BefallRipper2PackContents.jpg (Hasbro B-165): face de prata holográfica com o emblema
+    # azul e a moldura azul translúcida (a A do dump: emblema preto levado ao azul pelo `fundo`), Energy Ring preto-violeta translúcido com os algarismos azul-claros
+    # (a estampa cinza do dump levada ao azul pelo `fundo`), roda de zinco fosco (Counter-CounterTempo.jpg) e track azul-claro opaco (130-CounterTempo.jpg)
+    "counter-tempo-130rs": {
+        "fo-tempo": {"cor": AZUL_TEMPO, "fundo": ((35 / 255, 31 / 255, 32 / 255), AZUL_EMBLEMA_TEMPO)},
+        "cw-tempo": {"cor": (0.05, 0.03, 0.10), "transl": True, "fundo": ((223 / 255, 223 / 255, 223 / 255), AZUL_ALGARISMOS_TEMPO)},
+        "mw-counter": {"cor": (0.58, 0.60, 0.62), "rug": 0.40},
+        "tr-130": {"cor": (0.10, 0.52, 0.82)},
+    },
     # Spin_prod_747709212.jpeg (Rex Wreck Attack 2-Pack): face e Energy Ring verde-azulados, o emblema do Kerbecs preto (a B do dump, fundo amarelo levado ao verde-azulado)
     "evil-kerbecs-230xf": {
         "mw-evil": PRATA_EVIL,

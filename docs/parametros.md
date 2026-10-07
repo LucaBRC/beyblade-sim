@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **1230** parâmetros (beys 718, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 173).
+Total: **1231** parâmetros (beys 719, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 173).
 
 ## Beys e peças
 
@@ -101,6 +101,7 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `counter-leone-145d.alturaDaRoda` | 0.014735 | m | 14.735 mm [14.44–15.03] | [0.01444, 0.01503] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/counter-leone-145d.ts` | sim |
 | `counter-leone-d125b.alturaDaRoda` | 0.012485 | m | 12.485 mm [12.19–12.78] | [0.01219, 0.01278] | estimativa: encaixe ponta × track dos beys do dump | `data/beys/counter-leone-d125b.ts` | sim |
 | `counter-scorpio-145d.alturaDaRoda` | 0.014735 | m | 14.735 mm [14.44–15.03] | [0.01444, 0.01503] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/counter-scorpio-145d.ts` | sim |
+| `counter-tempo-130rs.alturaDaRoda` | 0.01599 | m | 15.99 mm [15.69–16.29] | [0.01569, 0.01629] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/counter-tempo-130rs.ts` | sim |
 | `cyber-aquario-105rf.alturaDaRoda` | 0.016845 | m | 16.845 mm [16.55–17.14] | [0.01655, 0.01714] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/cyber-aquario-105rf.ts` | sim |
 | `cyber-pegasus-100hf.alturaDaRoda` | 0.014195 | m | 14.195 mm [13.9–14.49] | [0.0139, 0.01449] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/cyber-pegasus-100hf.ts` | sim |
 | `cyber-pegasus-105f.alturaDaRoda` | 0.014835 | m | 14.835 mm [14.54–15.13] | [0.01454, 0.01513] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/cyber-pegasus-105f.ts` | sim |
