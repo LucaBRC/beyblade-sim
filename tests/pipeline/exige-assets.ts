@@ -1,6 +1,7 @@
 // claude---(testes-camadas) Contrato dos assets dos testes pesados: o que lê o acervo ou public/modelos PULA quando o recurso falta (worktree, nuvem).
 // Com PORTAO_EXIGE_ASSETS=1 (o portão, quando roda os pesados, e o app:pacote) a falta de um recurso EXIGIDO vira FALHA, com a lista do que falta.
-// Exigido = o que o app:pacote exige (electron/politica.cjs: um glb por bey e o manifesto de sons) mais tudo o que fica fora de public/ (o acervo).
+// Exigido = o que o app:pacote exige (electron/politica.cjs: um glb por bey e por modo com malha, e o manifesto de sons)
+// mais tudo o que fica fora de public/ (o acervo).
 // O resto de public/ (os glb de peça, que a Oficina troca pelo glb do bey nativo) continua pulando, com o motivo impresso.
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -8,6 +9,7 @@ import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'vitest';
 import { idsDosBeys } from '../../src/tools/portao/diff.ts';
+import { glbsDeModo } from '../../pipeline/modelos-modos-tabela.ts'; // claude---(modos-malhas)
 
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 const { recursosObrigatorios } = createRequire(import.meta.url)('../../electron/politica.cjs') as {
@@ -23,8 +25,12 @@ export type Destino = 'roda' | 'pula' | 'falha';
 export const destinoDoAsset = (f: Faltas, exige: boolean): Destino =>
   f.exigidas.length + f.opcionais.length === 0 ? 'roda' : exige && f.exigidas.length > 0 ? 'falha' : 'pula';
 
-/** Os recursos de public/ (relativos a ela) que o pacote exige, para os beys de data/beys: a lista do electron/politica.cjs, sem cópia. */
-export const obrigatoriosDoPacote = (raiz = RAIZ): ReadonlySet<string> => new Set(recursosObrigatorios(idsDosBeys(raiz)));
+/** claude---(modos-malhas) os ids dos glb que o pacote exige: cada bey de data/beys e cada glb de modo deles (`<bey>--<modo>`, pela tabela do pipeline,
+ *  que tests/pipeline/modelos-modos.test.ts amarra ao TEM_MALHA que o electron/recursos.mjs usa) */
+export const idsDosGlbs = (raiz = RAIZ): string[] => { const beys = idsDosBeys(raiz); return [...beys, ...glbsDeModo(beys)]; };
+
+/** Os recursos de public/ (relativos a ela) que o pacote exige, para os beys de data/beys e os modos deles: a lista do electron/politica.cjs, sem cópia. */
+export const obrigatoriosDoPacote = (raiz = RAIZ): ReadonlySet<string> => new Set(recursosObrigatorios(idsDosGlbs(raiz)));
 
 /** Os caminhos que não existem, separados em exigidos e opcionais (`obrigatorios`: o que o pacote exige dentro de public/ da `raiz`). */
 export function ausentesEm(raiz: string, obrigatorios: ReadonlySet<string>, ...caminhos: string[]): Faltas {

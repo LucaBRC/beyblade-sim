@@ -5,8 +5,7 @@
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { expect } from 'vitest';
-import { idsDosBeys } from '../../src/tools/portao/diff.ts';
-import { faltasDoPacote, itAssets } from './exige-assets.ts';
+import { faltasDoPacote, idsDosGlbs, itAssets } from './exige-assets.ts'; // claude---(modos-malhas) idsDosGlbs: os beys e os glb de modo
 import { SONS_OBRIGATORIOS } from './pacote-recursos/sons.ts';
 
 const { conferirRecursos } = createRequire(import.meta.url)('../../electron/politica.cjs') as {
@@ -18,8 +17,8 @@ export function testePacote(raiz: string): void {
   const motivo = f.exigidas.length > 0 ? ` [pula sem PORTAO_EXIGE_ASSETS=1: faltam ${f.exigidas.length} recurso(s) do pacote em public/]` : '';
   // o que existe também tem de valer: a mesma conferência do app:pacote (glb com cabeçalho e tamanho certos, o manifesto com cada nome de som que o
   // jogo toca, cada wav)
-  itAssets(`o pacote tem os recursos que exige: um glb válido por bey, o manifesto e os sons${motivo}`, f, () => {
-    const ids = idsDosBeys(raiz);
+  itAssets(`o pacote tem os recursos que exige: um glb válido por bey e por modo com malha, o manifesto e os sons${motivo}`, f, () => {
+    const ids = idsDosGlbs(raiz);
     expect(conferirRecursos(join(raiz, 'public'), ids, SONS_OBRIGATORIOS).modelos).toBe(ids.length);
   });
 }

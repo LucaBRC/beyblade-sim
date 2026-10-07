@@ -14,6 +14,10 @@ export function modeloDoModo(dados: Pick<Dados, 'beys'>, id: string | undefined,
   return m && TEM_MALHA(m) ? `${id}--${m.id}` : null;
 }
 
+/** claude---(modos-malhas) o nome de todo glb de modo (`<bey>--<modo>`, cada modo com TEM_MALHA): o pacote exige cada um (electron/recursos.mjs) */
+export const glbsDosModos = (dados: Pick<Dados, 'beys'>): string[] =>
+  [...dados.beys].flatMap(([id, b]) => (b.modos ?? []).filter(TEM_MALHA).map((m) => `${id}--${m.id}`)).sort();
+
 /** O glb do modo de cada lado (o do K na batalha, ou o gravado no replay). */
 export const modelosDosLados = (
   dados: Pick<Dados, 'beys'>, ids: readonly (string | undefined)[], modos: readonly (string | null | undefined)[] | undefined,
