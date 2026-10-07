@@ -8,7 +8,12 @@ const fixo = (x: number, f: ReturnType<typeof fonte>) => faixa(x, x, f);
 export default {
   // claude---(atributos-v3) ATK/DEF/STA: modelo 0 mantém as âncoras antigas; modelo 1 usa notas 0–10 das peças.
   atributos: {
-    modelo: faixa(0, 1, fonte('design', 'atributos v3: 0 = atual; 1 = notas das peças e aplicação corrigida')), // claude---(atributos-v3)
+    // claude---(atributos-v3) claude---(atributos-v4) 2 = v4 (o v3 mais as regras do v4, com as subconfigurações próprias em arcade.v4.*)
+    modelo: faixa(0, 2, fonte(
+      'design',
+      'atributos: 0 = atual; 1 = v3 (notas das peças e aplicação corrigida); '
+        + '2 = v4: v3 + choque dinâmico, coice por tipo, tombo protegido e triângulo v4'
+    )),
     notaK: faixa(0, 0.18, fonte('design', 'v3: mult = 1 + (nota - 5) × k; padrão 0,1, faixa mantém mult positivo')), // claude---(atributos-v3)
     // claude---(coice-base) ganho base do coice de todo choque bey × bey, uma vez por impacto (src/regras/arcade-coice.ts); 1 = desligado = o de hoje
     coiceBase: faixa(

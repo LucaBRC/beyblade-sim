@@ -4,7 +4,7 @@
 // Chave desligada no preset: travada, "não existe neste modo"; chave que o Atributos v3 anula: apagada, "não vale com Atributos v3 ligado".
 import { comDica } from './dica.ts';
 import { el, sobreTrilho } from './dom.ts';
-import { anuladaPeloV3 } from './em-teste.ts';
+import { anuladaPeloV3, avisoAnulada } from './em-teste.ts'; // claude---(atributos-v4) avisoAnulada
 import type { EstadoJanela } from './estado-janela.ts';
 import { foraDaMedida } from '../painel/faixa-ui.ts'; // claude---(configs-livres)
 import { formatar, siDe } from './modelo.ts';
@@ -64,7 +64,7 @@ export class LinhaSlider {
     this.volta.disabled = off || !e.mudouDoPadrao(s.chave);
     const fora = v !== undefined && foraDaMedida(v, s.minSi, s.maxSi), medida = `faixa medida ${formatar(s, s.minSi)} a ${formatar(s, s.maxSi)}`;
     this.raiz.classList.toggle('fora', !off && fora); // claude---(configs-livres)
-    this.aviso.textContent = off ? 'não existe neste modo' : anulada ? 'não vale com Atributos v3 ligado' : fora ? `fora da faixa medida (${medida})`
+    this.aviso.textContent = off ? 'não existe neste modo' : anulada ? avisoAnulada(s.chave, e.valores) : fora ? `fora da faixa medida (${medida})`
       : !s.salva ? 'não salvo pela janela' : s.uiMin === s.min && s.uiMax === s.max ? '' : medida;
     if (v !== undefined && !e.arrastando) this.entrada.value = String(v * s.fator);
     if (v !== undefined && document.activeElement !== this.campo) this.campo.value = String(+(v * s.fator).toPrecision(6));

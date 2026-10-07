@@ -1130,7 +1130,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.atributos.medianaAtk` | 0.7521 | – | — | [0.7521, 0.7521] | design: arcade: a mediana do ATK bruto, catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
 | `arcade.atributos.medianaDef` | 1.1338 | – | — | [1.1338, 1.1338] | design: arcade: a mediana do DEF bruto, catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
 | `arcade.atributos.medianaSta` | 33.0682 | s | — | [33.0682, 33.0682] | design: arcade: a mediana do STA bruto (vida em s), catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
-| `arcade.atributos.modelo` | 1 | 0/1/2 | — | [0, 1] | design: atributos v3: 0 = atual; 1 = notas das peças e aplicação corrigida | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.modelo` | 1 | 0/1/2 | — | [0, 2] | design: atributos: 0 = atual; 1 = v3 (notas das peças e aplicação corrigida); 2 = v4: v3 + choque dinâmico, coice por tipo, tombo protegido e triângulo v4 | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.notaK` | 0.1 | 1/nota | — | [0, 0.18] | design: v3: mult = 1 + (nota - 5) × k; padrão 0,1, faixa mantém mult positivo | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.pesoBorracha` | 1 | – | — | [0, 2] | design: arcade: a borracha do contorno absorve a batida | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.pesoForma` | 0.2 | – | — | [0, 0.5] | design: arcade: a ponta de bola segura o centro; a afiada cede | `data/arcade.ts` | sim, com tuning |
@@ -1523,7 +1523,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.atributos.medianaAtk` | 0.7521 | – | — | [0.7521, 0.7521] | design: arcade: a mediana do ATK bruto, catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
 | `arcade.atributos.medianaDef` | 1.1338 | – | — | [1.1338, 1.1338] | design: arcade: a mediana do DEF bruto, catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
 | `arcade.atributos.medianaSta` | 33.0682 | s | — | [33.0682, 33.0682] | design: arcade: a mediana do STA bruto (vida em s), catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
-| `arcade.atributos.modelo` | 1 | 0/1/2 | — | [0, 1] | design: atributos v3: 0 = atual; 1 = notas das peças e aplicação corrigida | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.modelo` | 1 | 0/1/2 | — | [0, 2] | design: atributos: 0 = atual; 1 = v3 (notas das peças e aplicação corrigida); 2 = v4: v3 + choque dinâmico, coice por tipo, tombo protegido e triângulo v4 | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.notaK` | 0.1 | 1/nota | — | [0, 0.18] | design: v3: mult = 1 + (nota - 5) × k; padrão 0,1, faixa mantém mult positivo | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.pesoBorracha` | 1 | – | — | [0, 2] | design: arcade: a borracha do contorno absorve a batida | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.pesoForma` | 0.2 | – | — | [0, 0.5] | design: arcade: a ponta de bola segura o centro; a afiada cede | `data/arcade.ts` | sim, com tuning |
