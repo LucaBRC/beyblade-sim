@@ -42,6 +42,13 @@ export function aberturas(im: readonly Impacto[], p: ParamsChoqueV4): ReadonlySe
   return abertura;
 }
 
+/** claude---(atributos-v4) a meta da energia do T2 (Crivo, 07-10): p99 do eRazao com o T2 ÷ p99 com kE = kR = 0 (mesmas sementes e commit) ≤ 1,5.
+ * O choque deste sim já converte giro em translação (eRazao ≫ 1 sem o T2), então o alvo absoluto não serve. NaN sem dado */
+export function energiaRelativa(com: readonly Impacto[], sem: readonly Impacto[]): number {
+  const p99 = (im: readonly Impacto[]): number => q(im.flatMap((i) => (i.eRazao === undefined ? [] : [i.eRazao])), 0.99);
+  return p99(com) / p99(sem);
+}
+
 /** `p`: os números do T1 (fMax da varredura) para a faixa linear da M1a */
 export function metricas(im: readonly Impacto[], p: ParamsChoqueV4 = PADRAO_CHOQUE_V4): Metricas {
   // claude---(atributos-v4) a faixa da M1a continua F em (fRef, fMax) com o clamp em fRef, mesmo com o piso ligado (Crivo, condição 3)
@@ -77,7 +84,10 @@ export function metricas(im: readonly Impacto[], p: ParamsChoqueV4 = PADRAO_CHOQ
 }
 
 /** `m3Vale`: a rodada teve ATK = DEF = STA (`arcade.atributos.notaK` = 0); sem isso a M3 sai rotulada, não como a métrica */
-export function resumir(im: readonly Impacto[], titulo: string, p: ParamsChoqueV4 = PADRAO_CHOQUE_V4, m3Vale = false): string {
+// claude---(atributos-v4) `ref`: os impactos da mesma medida com kE = kR = 0 (--ref), para a meta relativa da energia
+export function resumir(
+  im: readonly Impacto[], titulo: string, p: ParamsChoqueV4 = PADRAO_CHOQUE_V4, m3Vale = false, ref?: readonly Impacto[],
+): string {
   const k = metricas(im, p);
   const faixas: [number, number][] = [[-9, 0.2], [0.2, 0.5], [0.5, 1], [1, 9]];
   return [
@@ -101,7 +111,9 @@ export function resumir(im: readonly Impacto[], titulo: string, p: ParamsChoqueV
     `| ticks máximos num impacto; fração do J em impactos > 6 ticks (o choque encostado) | ${k.ticksMax}; ${(100 * k.jLongos).toFixed(1)}% | informação |`,
     `| M2 fora da abertura: j1 p90/p50 sem a abertura | ${n2(k.m2ForaAbertura)} | informação (a meta é sobre todos) |`,
     // claude---(atributos-v4) a medida de energia do T2 (spec §6, passo 4, (g); pedido da Lâmina): se o p99 passar de ~1,5, prender f·r
-    `| energia do T2: E_trans horizontal depois/antes no 1º tick, p50 / p99 | ${n2(k.energia[0])} / ${n2(k.energia[1])} | p99 ≤ ~1,5 |`, '',
+    `| energia: E_trans horizontal depois/antes no 1º tick, p50 / p99 (informação; > 1 sem o T2, o giro vira translação) | ${n2(k.energia[0])}`
+      + ` / ${n2(k.energia[1])} | — |`,
+    `| **energia do T2**: p99 com o T2 ÷ p99 com kE = kR = 0 (--ref) | ${ref ? n2(energiaRelativa(im, ref)) : '— (sem --ref)'} | **≤ 1,5** |`, '',
     // claude---(atributos-v4) (Crivo, 07-10) o "segurou" por faixa de v_ap: o teto segura nos rápidos? Se não, fMax e k > 1 são alavancas mortas
     '| aproximação (m/s) | impactos | J p50 (mN·s) | segurou: j1 ≥ 0,95·F·dt, fora da abertura |', '|---|--:|--:|--:|',
     ...faixas.map(([a, b]) => {

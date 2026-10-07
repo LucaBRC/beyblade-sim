@@ -97,7 +97,7 @@ export function aplicarDano(
 ): void {
   equilibrar(corpos, r, e.instantaneo, pares, impulsos); elastico(corpos, r, dt); // claude---(balanceamento-v3) sem a regra, nada
   const disp = disparosCoice(r, e.golpes, corpos, pares, impulsos); // claude---(coice-base) null com o ganho base desligado (e sem o v4)
-  coiceV4(corpos, r, e, disp, tick * dt); // claude---(atributos-v4) T2: antes de confirmar (o primeiroPar ainda diz se é a abertura)
+  coiceV4(corpos, r, e, disp, tick * dt, tick); // claude---(atributos-v4) T2: antes de confirmar (o primeiroPar ainda diz se é a abertura)
   confirmarV4(r, e, disp); // claude---(atributos-v4) a ordem: disparos → (T2) → confirmar → rearmar
   // claude---(arcade-status) o recuo dos status vale sem o dano extra
   if (r.danoEscala === null) { if (modeloStatus(r) > 0) recuarSemDano(corpos, r, e.golpes, pares, impulsos, disp); return; }

@@ -6,12 +6,14 @@
 //   rebote de quem bateu:   r_i = clamp(1 + kR·(D_j − 1)·s_i, 1, 1,5),  s_i = clamp(c_i/vRef, 0, 1), c_i = a velocidade de i (antes do solver)
 //                           na direção de j (a conta do fatorImpacto, arcade-triangulo.ts; vRef = o do triângulo)
 //   Δv_i horizontal (do g.antes ao fim do solver) × f_i·r_i, uma vez por corpo no passo (o 1º par dele que dispara).
+// Quem está numa janela de golpe com coice ≠ 1 fica fora (o golpe manda no empurrão; sem empilhar coice × f·r até 2,7; Crivo e maestro, 07-10).
 // Roda no aplicarDano entre o disparosCoice e o confirmarV4 (antes de confirmar, o primeiroPar ainda diz se é a abertura). Só + − × ÷ e sqrt (regra 7).
 import { v } from '../core/vec3.ts';
 import type { Corpo } from '../sim/corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
 import type { EstadoArcade } from './arcade-jogo.ts';
 import { naAbertura } from './arcade-v4-choque.ts';
+import { fatoresDe } from './arcade-golpes.ts';
 
 /** As chaves do T2 (arcade.v4.coice.*). */
 export interface ParamsCoiceV4 { readonly kE: number; readonly kR: number }
@@ -32,8 +34,11 @@ function rumo(a: { x: number; z: number } | null | undefined, pi: Corpo, pj: Cor
   return !a || d === 0 ? 0 : (a.x * dx + a.z * dz) / d;
 }
 
-/** Depois do disparosCoice, antes do confirmarV4: o f·r no Δv horizontal de cada corpo dos pares que disparam. Sem o v4 ou sem disparos, nada. */
-export function coiceV4(corpos: readonly Corpo[], r: RegrasArcade, e: EstadoArcade, disparos: ReadonlySet<number> | null, t: number): void {
+/** Depois do disparosCoice, antes do confirmarV4: o f·r no Δv horizontal de cada corpo dos pares que disparam. Sem o v4 ou sem disparos, nada.
+ * `tick`: o do passo, para a janela de golpe (sem ele, o tick 0) */
+export function coiceV4(
+  corpos: readonly Corpo[], r: RegrasArcade, e: EstadoArcade, disparos: ReadonlySet<number> | null, t: number, tick = 0,
+): void {
   const c4 = r.v4?.coice;
   if (!c4 || !disparos || disparos.size === 0) return;
   const n = corpos.length, g = e.golpes, vRef = r.triangulo?.vRef ?? 0.5, feito = new Set<number>();
@@ -44,6 +49,7 @@ export function coiceV4(corpos: readonly Corpo[], r: RegrasArcade, e: EstadoArca
       const ci = corpos[i] as Corpo, cj = corpos[j] as Corpo, v0 = g.antes[i];
       if (feito.has(i) || !v0) continue;
       feito.add(i);
+      if (fatoresDe(g, i, tick).coice !== 1) continue; // o golpe com coice manda
       const atkJ = r.corpos?.[j]?.atk ?? 1, defI = r.corpos?.[i]?.def ?? 1, defJ = r.corpos?.[j]?.def ?? 1;
       const k = fatorTipo(c4.kE, atkJ, defI) * fatorRebote(c4.kR, defJ, rumo(v0, ci, cj), vRef);
       if (k !== 1) ci.v = v(v0.x + k * (ci.v.x - v0.x), ci.v.y, v0.z + k * (ci.v.z - v0.z));

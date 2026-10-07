@@ -5,7 +5,7 @@ import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { compilarArcade } from '../../src/content/compilar-arcade.ts';
 import { novoEstadoArcade } from '../../src/regras/arcade-jogo.ts';
 import { coiceV4, fatorRebote, fatorTipo } from '../../src/regras/arcade-v4-coice.ts';
-import { metricas } from '../../src/tools/diag/choque-v4/resumo.ts';
+import { energiaRelativa, metricas } from '../../src/tools/diag/choque-v4/resumo.ts';
 import { textoDe } from '../../src/tools/painel-arcade/textos.ts';
 import type { AtributosCorpo, RegrasArcade } from '../../src/regras/arcade.ts';
 import type { Corpo } from '../../src/sim/corpo.ts';
@@ -16,13 +16,14 @@ const V4 = compilarArcade({ ...dados, tuning: { ...dados.tuning, 'arcade.atribut
 const MED = { ataque: { atk: 1.297, def: 0.789 }, defesa: { atk: 0.832, def: 1.231 }, stamina: { atk: 0.904, def: 0.934 } }; // as medianas do §3.2
 
 /** o corpo 0 vem a 0,5 m/s contra o 1 parado; depois do "solver", o 0 ficou a 0,2 e o 1 a 0,3 (o Δv que o T2 reescala) */
-function cena(atrib: AtributosCorpo[], primeiro = 1, disparos: ReadonlySet<number> | null = new Set([1])) {
+function cena(atrib: AtributosCorpo[], primeiro = 1, disparos: ReadonlySet<number> | null = new Set([1]), coiceGolpe0 = 1) {
   const corpo = (x: number, vx: number) => ({ ativo: true, p: { x, y: 0, z: 0 }, v: { x: vx, y: 0, z: 0 }, spec: { massa: 0.04 } });
   const cs = [corpo(0, 0.2), corpo(0.04, 0.3)] as unknown as Corpo[];
   const e = novoEstadoArcade(2), r: RegrasArcade = { ...V4, corpos: atrib };
   e.golpes.antes[0] = { x: 0.5, y: 0, z: 0 }; e.golpes.antes[1] = { x: 0, y: 0, z: 0 };
   e.choqueV4.primeiroPar[1] = primeiro;
-  coiceV4(cs, r, e, disparos, 10);
+  if (coiceGolpe0 !== 1) e.golpes.janelas[0] = { coice: coiceGolpe0, inicio: 0, fim: 100 } as never; // claude---(atributos-v4) (h)
+  coiceV4(cs, r, e, disparos, 10, 50);
   return cs.map((c) => c.v.x);
 }
 const um = { atk: 1, def: 1, sta: 1 };
@@ -71,6 +72,22 @@ describe('T2: o coice por tipo e o rebote', () => {
     const k = metricas([imp(0.5), imp(0.8), imp(1.6)]);
     expect(k.energia[0]).toBe(0.8);
     expect(k.energia[1]).toBe(1.6);
+  });
+  it('(h) quem está numa janela de golpe com coice ≠ 1 fica sem o T2 (o golpe manda; o outro lado segue com o T2)', () => {
+    const [a, d] = [MED.ataque, MED.defesa].map((x) => ({ ...x, sta: 1 }));
+    const [v0, v1] = cena([a!, d!], 1, new Set([1]), 1.5);
+    expect(v0).toBe(0.2); // sem f·r: o aplicarCoice do golpe reescala depois, sozinho
+    expect(v1).toBeCloseTo(fatorTipo(1, a!.atk, d!.def) * 0.3, 12);
+  });
+  it('(i) a meta da energia é relativa: p99 com o T2 ÷ p99 com kE = kR = 0', () => {
+    const imp = (e: number): Impacto => ({ par: 0, semente: 1, t: 0, ma: 40, mb: 40, vAp: 0.4, j1: 0.02, jResto: 0, ticks: 1, dva: 0, dvb: 0,
+      dv1a: 0, dv1b: 0, cortado: false, vDeAntes: true, eRazao: e });
+    expect(energiaRelativa([imp(3), imp(6)], [imp(2), imp(4)])).toBe(1.5);
+  });
+  it('(j) kE = kR = 0 compila (as faixas com o 0) e deixa o T2 neutro', () => {
+    const t = { ...dados.tuning, 'arcade.atributos.modelo': 2, 'arcade.v4.coice.kE': 0, 'arcade.v4.coice.kR': 0 };
+    expect(compilarArcade({ ...dados, tuning: t }).regras.v4?.coice).toEqual({ kE: 0, kR: 0 });
+    expect(fatorTipo(0, 3, 0.1)).toBe(1); expect(fatorRebote(0, 3, 1, 0.5)).toBe(1);
   });
   it('compilação e hash: com o v4, o coice do v4 (kE 1, kR 0,5) entra com −28', () => {
     expect(V4.v4?.coice).toEqual({ kE: 1, kR: 0.5 });

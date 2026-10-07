@@ -1191,8 +1191,8 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.v4.choque.muRef` | 0.0219 | kg | 21.9 g [21.9–21.9] | [0.0219, 0.0219] | design: v4: μ_red de referência, a mediana medida (21,9 g; medida A no v3, cfdef915); congelado | `data/arcade.ts` | sim |
 | `arcade.v4.choque.piso` | 0 | 0/1 | — | [0, 1] | design: v4: 1 = a lei do T1 também abaixo do fRef, presa em fMin; 0 = desligado (quebra "nenhum choque mais fraco") | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.choque.vRef` | 0.252 | m/s | — | [0.252, 0.252] | design: v4: aproximação de referência e mínima do impacto, a mediana medida (0,252 m/s; medida A, cfdef915); congelado | `data/arcade.ts` | sim |
-| `arcade.v4.coice.kE` | 1 | – | — | [1, 2] | design: v4: ataque → stamina +16% (1) ou +33% (2): os ±10–20% do triângulo do Fire Emblem; varredura {1, 2} | `data/arcade.ts` | sim, com tuning |
-| `arcade.v4.coice.kR` | 0.5 | – | — | [0.5, 1] | design: v4: o rebote do ataque na defesa mediana, +12% (0,5) ou +23% (1); a triagem decide; varredura {0,5, 1} | `data/arcade.ts` | sim, com tuning |
+| `arcade.v4.coice.kE` | 1 | – | — | [0, 2] | design: v4: ataque → stamina +16% (1) ou +33% (2): os ±10–20% do triângulo do Fire Emblem; varredura {1, 2}; 0 = sem o T2 | `data/arcade.ts` | sim, com tuning |
+| `arcade.v4.coice.kR` | 0.5 | – | — | [0, 1] | design: v4: o rebote do ataque na defesa mediana, +12% (0,5) ou +23% (1); varredura {0,5, 1}; 0 = sem o rebote | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.notaKSta` | 0.1 | 1/nota | — | [0.1, 0.14] | design: v4: a STA dura mais; varredura {0,1, 0,14} | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.tombo.inclinacao` | 2 | – | — | [0, 4] | design: v4: β_I, a mesma conta e faixa do arcade.equilibrio.inclinacao; varredura {2, 4} (spec §3.3) | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.tombo.kD` | 0.5 | – | — | [0, 0.5] | design: v4: quanto a DEF tira do tombo; 0,5 com a DEF mediana da defesa (1,231) dá −12% (spec §3.3); varredura {0,5, 0} | `data/arcade.ts` | sim, com tuning |
@@ -1604,8 +1604,8 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.v4.choque.muRef` | 0.0219 | kg | 21.9 g [21.9–21.9] | [0.0219, 0.0219] | design: v4: μ_red de referência, a mediana medida (21,9 g; medida A no v3, cfdef915); congelado | `data/arcade.ts` | sim |
 | `arcade.v4.choque.piso` | 0 | 0/1 | — | [0, 1] | design: v4: 1 = a lei do T1 também abaixo do fRef, presa em fMin; 0 = desligado (quebra "nenhum choque mais fraco") | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.choque.vRef` | 0.252 | m/s | — | [0.252, 0.252] | design: v4: aproximação de referência e mínima do impacto, a mediana medida (0,252 m/s; medida A, cfdef915); congelado | `data/arcade.ts` | sim |
-| `arcade.v4.coice.kE` | 1 | – | — | [1, 2] | design: v4: ataque → stamina +16% (1) ou +33% (2): os ±10–20% do triângulo do Fire Emblem; varredura {1, 2} | `data/arcade.ts` | sim, com tuning |
-| `arcade.v4.coice.kR` | 0.5 | – | — | [0.5, 1] | design: v4: o rebote do ataque na defesa mediana, +12% (0,5) ou +23% (1); a triagem decide; varredura {0,5, 1} | `data/arcade.ts` | sim, com tuning |
+| `arcade.v4.coice.kE` | 1 | – | — | [0, 2] | design: v4: ataque → stamina +16% (1) ou +33% (2): os ±10–20% do triângulo do Fire Emblem; varredura {1, 2}; 0 = sem o T2 | `data/arcade.ts` | sim, com tuning |
+| `arcade.v4.coice.kR` | 0.5 | – | — | [0, 1] | design: v4: o rebote do ataque na defesa mediana, +12% (0,5) ou +23% (1); varredura {0,5, 1}; 0 = sem o rebote | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.notaKSta` | 0.1 | 1/nota | — | [0.1, 0.14] | design: v4: a STA dura mais; varredura {0,1, 0,14} | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.tombo.inclinacao` | 2 | – | — | [0, 4] | design: v4: β_I, a mesma conta e faixa do arcade.equilibrio.inclinacao; varredura {2, 4} (spec §3.3) | `data/arcade.ts` | sim, com tuning |
 | `arcade.v4.tombo.kD` | 0.5 | – | — | [0, 0.5] | design: v4: quanto a DEF tira do tombo; 0,5 com a DEF mediana da defesa (1,231) dá −12% (spec §3.3); varredura {0,5, 0} | `data/arcade.ts` | sim, com tuning |
