@@ -22,7 +22,24 @@ export interface EstadioCompilado {
   normalExata?: true;
 }
 
+// claude---(desempenho-boot) o catálogo (efetivosDasCompilacoes) compila a arena E a mesa de cada estádio, e as duas só LEEM a grade: dentro do escopo
+// a grade sai uma vez por estádio. Fora do escopo (batalha, replay, bancada) nada muda: cada chamada devolve uma grade nova.
+let ESCOPO: { readonly dados: Dados; readonly grades: Map<string, EstadioCompilado> } | null = null;
+
+export function comGradesEmEscopo<T>(dados: Dados, f: () => T): T {
+  const antes = ESCOPO;
+  ESCOPO = { dados, grades: new Map() };
+  try { return f(); } finally { ESCOPO = antes; }
+}
+
 export function compilarEstadio(id: string, dados: Dados): EstadioCompilado {
+  if (ESCOPO?.dados !== dados) return compilarEstadioNovo(id, dados);
+  let g = ESCOPO.grades.get(id);
+  if (!g) { g = compilarEstadioNovo(id, dados); ESCOPO.grades.set(id, g); }
+  return g;
+}
+
+function compilarEstadioNovo(id: string, dados: Dados): EstadioCompilado {
   const estadio = dados.estadios.get(id);
   if (!estadio) throw new Error(`estádio '${id}' não existe (ou foi recusado; ver Dados.erros)`);
   const grade = dados.alturas.get(estadio.alturas);

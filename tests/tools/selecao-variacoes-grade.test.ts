@@ -13,7 +13,7 @@ import { TelaSelecaoC } from '../../src/tools/visao/selecao/tela-c.ts';
 import { achar, instalarDomFalso, NoFalso } from './dom-falso.ts';
 
 // a ficha sai das peças de data/ e da compilação do bey; aqui os beys são de mentira (3 beastas: Pegasus ×3, L-Drago ×2, Leone ×1)
-vi.mock('../../src/content/compilar-bey.ts', async (original) => ({ ...(await original<object>()), compilarBey: () => ({}) }));
+vi.mock('../../src/content/compilar-bey.ts', async (original) => ({ ...(await original<object>()), compilarPontaDoBey: () => ({}) }));
 vi.mock('../../src/tools/visao/hud/marcas.ts', async (original) => ({ ...(await original<object>()), marcasDeTroca: () => [] }));
 
 const BEYS = [

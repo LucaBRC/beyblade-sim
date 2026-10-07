@@ -2,7 +2,7 @@
 // Empilha as 5 peças de um bey no quadro do bey (y = 0 no fundo da ponta) e produz o BeySpec.
 // claude---(pilha-assento) a pilha vem de pilha-bey.ts (assento por célula)
 // claude---(sistema-4d) bey de fundo 4D: 4 peças (a ponta faz o papel do track, na massa e no contorno acima do corte)
-import type { BeySpec } from '../sim/bey-spec.ts';
+import type { BeySpec, PontaSpec } from '../sim/bey-spec.ts';
 import type { Medida } from './autoria.ts';
 import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
@@ -12,7 +12,7 @@ import { arFormato, coeficienteDoAr } from './arrasto-ar.ts'; // claude---(ar-ge
 import { pilhaDasGeometrias } from './pilha-bey.ts'; // claude---(pilha-assento)
 import { compilarContatoPonta } from './compilar-ponta.ts'; // claude---(sistema-4d)
 import { modoDoBey } from './modos-bey.ts'; // claude---(sistema-4d)
-import type { Fisica } from './tipos.ts'; // claude---(calibrar-pontas)
+import type { Fisica, ModoBey, Tip } from './tipos.ts'; // claude---(calibrar-pontas)
 
 interface Contribuicao { m: number; yc: number; I3: number; I1: number }
 
@@ -26,6 +26,29 @@ function contribuicao(massa: Medida, geo: Geometria, dy: number): Contribuicao {
   const densidade = m / geo.volume;
   const { xx, yy, zz } = geo.inerciaPorDensidade;
   return { m, yc: geo.centro.y + dy, I3: densidade * yy, I1: (densidade * (xx + zz)) / 2 };
+}
+
+/** claude---(sistema-4d) a ponta do bey no modo: a variante da peça (modo 4D) ou a peça; a conta de `compilar-ponta.ts` */
+function pontaDoModo(tip: Tip, m: ModoBey | null, id: string, fisica: Fisica, tuning: Record<string, number>): PontaSpec {
+  const variante = m?.ponta !== undefined ? tip.variantes?.[m.ponta] : undefined;
+  if (m?.ponta !== undefined && !variante) throw new Error(`bey '${id}', modo '${m.id}': a ponta '${tip.id}' não tem a variante '${m.ponta}'`);
+  return variante && m?.ponta !== undefined
+    ? compilarContatoPonta(variante, `tips.${tip.id}.variantes.${m.ponta}`, fisica, tuning)
+    : compilarContatoPonta(tip, `tips.${tip.id}`, fisica, tuning);
+}
+
+/**
+ * claude---(desempenho-boot) SÓ a ponta de `compilarBey(id, dados, modo)`: o mesmo valor, sem empilhar as peças nem medir o contorno. A ficha da seleção
+ * lê só a cadeia de troca de ponta (marcas do giro); compilar o bey inteiro 157 vezes custava 1,4 s no 1º quadro. Objeto novo a cada chamada, sem cache.
+ */
+export function compilarPontaDoBey(id: string, dados: Dados, modo?: string): PontaSpec {
+  const bey = dados.beys.get(id);
+  if (!bey) throw new Error(`bey '${id}' não existe (ou foi recusado; ver Dados.erros)`);
+  const fisica = dados.fisica;
+  if (!fisica) throw new Error('data/fisica.ts ausente ou inválido (ver Dados.erros)');
+  const tip = dados.tips.get(bey.pecas.tip);
+  if (!tip) throw new Error(`bey '${id}': peça '${bey.pecas.tip}' não existe`);
+  return pontaDoModo(tip, modoDoBey(bey, modo), id, fisica, dados.tuning);
 }
 
 /** claude---(sistema-4d) `modo`: um dos `modos` do bey (modos-bey.ts); ausente, o primeiro. Bey sem modos: a spec de sempre. */
@@ -97,11 +120,7 @@ export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
 
   // claude---(sistema-4d) o modo troca o sentido, a ponta (uma variante da peça; massa e malha ficam) e o frame livre
   const sentido = m?.sentido ?? bey.sentido;
-  const variante = m?.ponta !== undefined ? tip.p.variantes?.[m.ponta] : undefined;
-  if (m?.ponta !== undefined && !variante) throw new Error(`bey '${id}', modo '${m.id}': a ponta '${tip.p.id}' não tem a variante '${m.ponta}'`);
-  const ponta = variante && m?.ponta !== undefined
-    ? compilarContatoPonta(variante, `tips.${tip.p.id}.variantes.${m.ponta}`, fisica, tuning)
-    : compilarContatoPonta(tip.p, `tips.${tip.p.id}`, fisica, tuning); // claude---(sistema-4d) compilar-ponta.ts
+  const ponta = pontaDoModo(tip.p, m, id, fisica, tuning); // claude---(desempenho-boot) a mesma conta de antes, agora também chamável sozinha
   return {
     id: bey.id,
     nome: bey.nome,

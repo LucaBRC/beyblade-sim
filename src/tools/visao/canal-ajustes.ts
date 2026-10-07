@@ -5,7 +5,7 @@
 // não o leva para data/tuning/). O replay (?replay=) não usa o painel: lá o perfil nunca entra.
 // Tecla F2: abre a janela (sempre a mesma aba, pelo nome). Relançar, par e física pura passam pelo canal da janela J.
 import type { Dados } from '../../content/carregar.ts';
-import { listarParametros } from '../../content/parametros.ts';
+import { catalogoDe } from './catalogo-unico.ts'; // claude---(desempenho-boot)
 import { perfilAtivoDe } from '../../content/perfis.ts';
 import { CANAL_AJUSTES, TECLAS, estado, lerMensagem, salvou } from '../ajustes/protocolo.ts';
 import type { Mensagem } from '../ajustes/protocolo.ts';
@@ -34,7 +34,7 @@ export class CanalAjustes {
   constructor(painel: PainelDoAjustes, dados: Dados, replay: () => boolean,
     canal: CanalMinimo = new BroadcastChannel(CANAL_AJUSTES) as unknown as CanalMinimo, apertar: (code: string) => void = apertarNoWindow) {
     this.painel = painel; this.replay = replay; this.canal = canal; this.apertar = apertar;
-    this.chaves = new Set(listarParametros(dados).filter((p) => p.calibravel).map((p) => p.chave));
+    this.chaves = new Set(catalogoDe(dados).filter((p) => p.calibravel).map((p) => p.chave));
     if (dados.perfilAtivo) painel.definirPerfil(dados.perfilAtivo, perfilAtivoDe(dados));
     canal.onmessage = (e) => { const m = lerMensagem(e.data); if (m) void this.tratar(m); };
     if (typeof window === 'undefined') return;

@@ -3,6 +3,7 @@
 // offscreen (vista 3/4 de cima, fundo transparente) e guardado como dataURL. Um contexto WebGL só, descartado no fim,
 // em vez de 10 contextos vivos. Mora em visao/ porque usa three (a pasta painel-arcade/ não tem pacote).
 import * as THREE from 'three';
+import { cederQuandoEstourar } from './ceder-vez.ts'; // claude---(desempenho-boot)
 import { Modelos } from './modelos-batalha.ts';
 
 /** Elevação da câmera (rad): 3/4 de cima. */
@@ -32,7 +33,9 @@ export async function fotografarBeys(
     sol.position.set(0.3, 1, 0.4);
     cena.add(sol);
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.001, 5);
+    const ceder = cederQuandoEstourar(8); // claude---(desempenho-boot) um bey por tarefa: o jogo pinta entre as fotos
     for (const id of ids) {
+      await ceder();
       const glb = await modelos.carregar(id);
       if (!glb) { aoFoto(id, null); continue; }
       const obj = glb.clone(true);
@@ -47,6 +50,7 @@ export async function fotografarBeys(
       );
       camera.lookAt(esfera.center);
       camera.updateProjectionMatrix();
+      await renderer.compileAsync(obj, camera, cena); // claude---(desempenho-boot) o shader novo compila fora da thread (medido: 1,7 s parado num glb)
       renderer.render(cena, camera);
       aoFoto(id, renderer.domElement.toDataURL('image/png'));
       cena.remove(obj);

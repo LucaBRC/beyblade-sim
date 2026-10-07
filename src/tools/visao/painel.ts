@@ -4,7 +4,7 @@
 // "Salvar" manda cada alteração para a rota local do Vite (src/tools/painel/plugin-vite.ts), que grava em data/tuning/.
 import { Pane } from 'tweakpane';
 import type { Dados } from '../../content/carregar.ts';
-import { listarParametros } from '../../content/parametros.ts';
+import { catalogoDe } from './catalogo-unico.ts'; // claude---(desempenho-boot)
 import { EstadoPainel } from '../painel/estado.ts';
 import { contarControles, fmt, montarPastas } from '../painel/modelo.ts';
 import type { Pasta } from '../painel/modelo.ts';
@@ -29,7 +29,7 @@ export class Painel {
 
   constructor(dados: Dados, abrir = false) {
     this.dados = dados;
-    const catalogo = listarParametros(dados);
+    const catalogo = catalogoDe(dados); // claude---(desempenho-boot)
     this.estado = new EstadoPainel(catalogo, dados.tuning);
     this.pastas = montarPastas(catalogo);
     window.addEventListener('keydown', (e) => {
