@@ -24,7 +24,7 @@ export default bey({
     { id: 'ataque-s2d', nome: 'Ataque · S²D', ponta: 's2d', descricao: 'Frame no Ataque, ponta X:D em S²D; neste modo a X:D só muda de posição à mão.' },
     {
       id: 'ub', nome: 'Ultimate Balance', ponta: 'ub',
-      descricao: 'Frame de cabeça para baixo e solto, Energy Ring à mostra; a X:D troca sozinha. Gira livre: passa menos tranco nos choques.',
+      descricao: 'Frame de cabeça para baixo e solto, Energy Ring à mostra; a X:D troca sozinha. Na peça real: menos ataque.',
       frameLivre: faixa(0.1, 0.5, fonte('design', 'frame que gira solto (Beywiki: "decreased attack power due to the free-spinning nature of the Metal Frame")',
         'o frame gira com a batida em vez de passar o tranco tangente')), // claude---(modos-malhas) a pose dele agora tem malha própria (abaixo)
       // claude---(modos-malhas) Fandom (https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Diablo): "the Metal Frame is upside down and the Energy Ring is

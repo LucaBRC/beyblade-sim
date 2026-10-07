@@ -28,6 +28,6 @@ export default bey({
   modos: [
     { id: 'balance', nome: 'Balance', descricao: 'Frame de metal redondo em cima, frame de borracha embaixo.' },
     { id: 'defesa', nome: 'Defesa', geometriaDaRoda: 'mw-fusion-defesa',
-      descricao: 'Frames trocados, borracha em cima: mais contato de borracha e absorção de choque.' },
+      descricao: 'Frames trocados, borracha em cima: mais contato de borracha. Na peça real: absorção de choque.' },
   ],
 });

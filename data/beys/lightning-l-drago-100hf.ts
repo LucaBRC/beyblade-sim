@@ -19,10 +19,10 @@ export default bey({
   // STL não tem foto (ficha.json): o Upper é o arquivo upper.stl, o primeiro e o padrão
   // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
   modos: [
-    { id: 'upper', nome: 'Upper', descricao: 'Energy Ring com as 3 rampas grandes à mostra, para batidas Smash.' },
+    { id: 'upper', nome: 'Upper', descricao: 'Energy Ring com as 3 rampas grandes à mostra. Na peça real: batidas Smash.' },
     {
       id: 'rapid-hit', nome: 'Rapid-Hit',
-      descricao: 'Energy Ring girado 180°: lâminas pequenas à mostra, ataque rápido.',
+      descricao: 'Energy Ring girado 180°: lâminas pequenas à mostra. Na peça real: ataque rápido.',
       giroDaRoda: graus(180, fonte('fandom', 'Fusion Wheel - Lightning: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Lightning',
         'a Energy Ring solta e girada 60° (180° no STL) cobre as outras 3 saliências; a roda gira contra a ring, o mesmo giro relativo')),
     },
