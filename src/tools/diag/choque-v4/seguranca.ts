@@ -19,6 +19,8 @@ export interface Rodada {
   /** m/s: o v_ap depois do solver em cada tick com impulso no par */
   readonly vDepois?: readonly number[];
   readonly ringOut: boolean;
+  /** s: o fim da rodada; ausente se os segundos da medida a cortaram (abertura-tombo.ts, a A2) */
+  readonly tFim?: number;
 }
 
 interface ContatoLido { readonly b?: unknown; readonly correcaoNaPosicao?: unknown; readonly macio?: unknown; readonly profundidade: number }

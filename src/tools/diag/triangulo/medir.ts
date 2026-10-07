@@ -10,12 +10,19 @@ import { availableParallelism } from 'node:os';
 import { carimbar, rotulo } from '../../carimbo/carimbo.ts';
 import { resumir } from './resumo.ts';
 import type { Duelo } from './trabalhador.ts';
+// claude---(atributos-v4) a guarda do --tuning antes de abrir os filhos e o registro de que o v4 ligou (regrasV4 no JSON)
+import { carregarDadosNode } from '../../node/carregar-dados.ts';
+import { compilarArcade } from '../../../content/compilar-arcade.ts';
+import { listarParametros } from '../../../content/parametros.ts';
+import { lerTuning } from '../choque-v4/segmentar.ts';
 
 const args = process.argv.slice(2);
 const opcao = (n: string, p: string): string => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1]! : p; };
 const nome = opcao('nome', 'triangulo'), sementes = opcao('sementes', '6'), eq = opcao('equilibrio', '0'), sobre = opcao('tuning', ''),
 passo = opcao('passo', '1');
 const filhos = Number(opcao('filhos', String(availableParallelism())));
+const dados = await carregarDadosNode(); // claude---(atributos-v4)
+const regrasV4 = 'v4' in compilarArcade({ ...dados, tuning: { ...dados.tuning, ...lerTuning(sobre, listarParametros(dados).map((p) => p.chave)) } }).regras;
 const carimbo = carimbar(), t0 = performance.now();
 const roda = (k: number): Promise<Duelo[]> => new Promise((ok, erro) => {
   const f = spawn(
@@ -32,7 +39,7 @@ mkdirSync('docs/medidas/triangulo', { recursive: true });
 const base = `docs/medidas/triangulo/${nome}`;
 const titulo = `${nome} — ${rotulo(carimbo)} · ${sementes} sementes · tuning "${
   sobre || 'padrão'
-}" · passo ${passo} · ${seg.toFixed(0)} s de relógio com ${filhos} filhos`;
-writeFileSync(`${base}.json`, JSON.stringify({ carimbo, sementes, sobre, segundos: seg, filhos, duelos }));
+}" · regras.v4 ${regrasV4 ? 'sim' : 'não'} · passo ${passo} · ${seg.toFixed(0)} s de relógio com ${filhos} filhos`;
+writeFileSync(`${base}.json`, JSON.stringify({ carimbo, sementes, sobre, regrasV4, segundos: seg, filhos, duelos }));
 writeFileSync(`${base}.md`, resumir(duelos, titulo));
 console.log(`[${rotulo(carimbo)}] ${duelos.length} duelos em ${seg.toFixed(0)} s → ${base}.md`);
