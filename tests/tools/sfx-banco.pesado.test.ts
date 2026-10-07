@@ -5,7 +5,7 @@
 // Escolha deliberada: o bloco do acervo usa `skipIf` (como o ds3-sons), não `describeAssets`: o banco é opcional (fora de SONS_OBRIGATORIOS, com fallback
 // para os sons de hoje), então a falta dele no acervo pula em vez de reprovar o portão com PORTAO_EXIGE_ASSETS=1; o aviso do pulo sai impresso.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { DIR_BANCO_CC0 } from '../../pipeline/sfx-banco.ts';
@@ -95,6 +95,9 @@ describe.skipIf(!temAcervo)('banco CC0: os WAV do acervo', () => {
 });
 
 const MANIFESTO = fileURLToPath(new URL('../../public/sfx/manifesto.json', import.meta.url));
+// claude---(sfx-fecho) pasta public/, tirada do caminho literal acima: `new URL` com caminho calculado (template) o fecho de imports do portão não lê
+// (src/tools/portao/fecho.ts só segue texto literal ./ ou ../) e o tests/tools/portao-fecho.test.ts reprova; não volte a calculá-lo com new URL
+const PUBLIC = dirname(dirname(MANIFESTO));
 const faltaManifesto = ausentes(MANIFESTO);
 if (faltaManifesto.exigidas.length > 0 && !EXIGE_ASSETS) console.warn(`[sfx-banco] pulo o teste do manifesto gerado: falta ${MANIFESTO} (npm run sfx)`);
 
@@ -102,7 +105,7 @@ itAssets('o manifesto gerado: toda chave cc0_ aponta para um WAV que existe e as
   const m = JSON.parse(readFileSync(MANIFESTO, 'utf8')) as Record<string, { url: string; pitch: number; loop: boolean }>;
   for (const [k, s] of Object.entries(m)) {
     if (!k.startsWith(PREFIXO_BANCO)) { expect(s.url.startsWith('/sfx/cc0/'), k).toBe(false); continue; }
-    const arquivo = fileURLToPath(new URL(`../../public${s.url}`, import.meta.url));
+    const arquivo = join(PUBLIC, s.url); // claude---(sfx-fecho) sem new URL calculado
     expect(NOMES_BANCO, k).toContain(k.slice(PREFIXO_BANCO.length));
     expect(s.url, k).toBe(`/sfx/cc0/${k.slice(PREFIXO_BANCO.length)}.wav`);
     expect(existsSync(arquivo) && statSync(arquivo).size > 44, k).toBe(true);
