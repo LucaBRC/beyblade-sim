@@ -42,7 +42,9 @@ export class TelaDirecoes {
     this.esconder();
   }
 
-  limpar(): void { for (const f of this.fitas) f.limpar(); this.quarks.limpar(); this.ds3.limpar(); this.folhas.limpar(); } // claude---(vfx-quarks) claude---(leva-efeitos-sons)
+  limpar(): void { // claude---(vfx-quarks) claude---(leva-efeitos-sons) claude---(vfx-bonitos)
+    for (const f of this.fitas) f.limpar(); this.quarks.limpar(); this.ds3.limpar(); this.folhas.limpar();
+  }
 
   /** Sem direção ativa: nada desenha (as malhas ficam na cena para o aquecimento). */
   esconder(): void {
@@ -93,6 +95,7 @@ export class TelaDirecoes {
   /** Para o aquecimento (aquecer.ts): cada malha com algo para desenhar, inclusive os dois materiais da fita. */
   preparar(): THREE.Mesh[] {
     this.luz.preparar(); this.materia.preparar(); this.frente.preparar();
-    return [this.luz.malha, this.materia.malha, this.frente.malha, ...this.extras, ...this.ds3.preparar(), ...this.folhas.preparar()]; // claude---(leva-efeitos-sons) claude---(vfx-bonitos)
+    // claude---(leva-efeitos-sons) claude---(vfx-bonitos)
+    return [this.luz.malha, this.materia.malha, this.frente.malha, ...this.extras, ...this.ds3.preparar(), ...this.folhas.preparar()];
   }
 }

@@ -40,7 +40,8 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-interface Malha { readonly malha: THREE.Mesh; readonly geo: THREE.InstancedBufferGeometry; readonly at: Record<'aPos' | 'aDir' | 'aCor' | 'aQuadro', THREE.InstancedBufferAttribute> }
+type Atributos = Record<'aPos' | 'aDir' | 'aCor' | 'aQuadro', THREE.InstancedBufferAttribute>;
+interface Malha { readonly malha: THREE.Mesh; readonly geo: THREE.InstancedBufferGeometry; readonly at: Atributos }
 
 export class CamadaFolhas {
   readonly raiz = new THREE.Group();
