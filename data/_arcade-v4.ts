@@ -38,6 +38,11 @@ export default {
       janela: fixo(1.5, fonte('design', 'v4: s da janela da pressão, a medida (triangulo-tipos-2-resultado.md)')),
       desgaste: faixa(0.3, 0.5, fonte('design', 'v4: o desgaste do contato lento; 0,3 medido na final (52,7%), 0,5 na triagem (70,8%); varredura {0,5, 0,3}')),
     },
+    // claude---(atributos-v4) T2 (spec §3.2): o coice por tipo (kE, no disparo, quem apanha) e o rebote (kR, quem bateu numa DEF alta)
+    coice: {
+      kE: faixa(1, 2, fonte('design', 'v4: ataque → stamina +16% (1) ou +33% (2): os ±10–20% do triângulo do Fire Emblem; varredura {1, 2}')),
+      kR: faixa(0.5, 1, fonte('design', 'v4: o rebote do ataque na defesa mediana, +12% (0,5) ou +23% (1); a triagem decide; varredura {0,5, 1}')),
+    },
     // claude---(atributos-v4) T5 (spec §3.5): o k da nota → multiplicador só da STA; 0,1 = hoje; 0,14 dá 0,3–1,7 nos extremos (faixa segura 0–0,18)
     notaKSta: faixa(0.1, 0.14, fonte('design', 'v4: a STA dura mais; varredura {0,1, 0,14}')),
   },

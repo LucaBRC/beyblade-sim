@@ -22,6 +22,7 @@ import { esfriar, fatorPressao, lentidao, novoEstadoPressao, numerosPressao, reg
 import { coiceStatus, modeloStatus, razaoDano } from './arcade-status.ts'; // claude---(arcade-status) claude---(opcoes-j) sem a marchar
 import { disparosCoice, dispara, numerosCoice } from './arcade-coice.ts'; // claude---(coice-base)
 import { confirmarV4 } from './arcade-v4-ligacao.ts'; // claude---(atributos-v4)
+import { coiceV4 } from './arcade-v4-coice.ts'; // claude---(atributos-v4) T2
 import { novoEstadoChoqueV4, numerosChoqueV4, type EstadoChoqueV4 } from './arcade-v4-choque.ts'; // claude---(atributos-v4)
 // claude---(controles-manuais)
 import { aplicarCoice, fatoresDe, novoEstadoGolpes, numerosGolpes, parcelaAgressor, type EstadoGolpes } from './arcade-golpes.ts';
@@ -96,7 +97,8 @@ export function aplicarDano(
 ): void {
   equilibrar(corpos, r, e.instantaneo, pares, impulsos); elastico(corpos, r, dt); // claude---(balanceamento-v3) sem a regra, nada
   const disp = disparosCoice(r, e.golpes, corpos, pares, impulsos); // claude---(coice-base) null com o ganho base desligado (e sem o v4)
-  confirmarV4(r, e, disp); // claude---(atributos-v4) a ordem: disparos → confirmar → rearmar
+  coiceV4(corpos, r, e, disp, tick * dt); // claude---(atributos-v4) T2: antes de confirmar (o primeiroPar ainda diz se é a abertura)
+  confirmarV4(r, e, disp); // claude---(atributos-v4) a ordem: disparos → (T2) → confirmar → rearmar
   // claude---(arcade-status) o recuo dos status vale sem o dano extra
   if (r.danoEscala === null) { if (modeloStatus(r) > 0) recuarSemDano(corpos, r, e.golpes, pares, impulsos, disp); return; }
   corpos.forEach((c, i) => { if (c.ativo && e.lancamento[i] === 0) e.lancamento[i] = Math.abs(giro(c)); });

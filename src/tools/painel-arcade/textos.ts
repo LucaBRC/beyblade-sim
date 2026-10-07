@@ -2,6 +2,7 @@
 // Os textos da janela arcade num lugar só (o dono revisa os números aqui): nome legível e descrição do hover de cada
 // botão do catálogo, e a dica dos botões de ação. Chave sem texto aparece com o nome da chave e "sem descrição ainda".
 import { CURTAS, TEXTOS_NOVOS } from './textos-novos.ts'; // claude---(painel-j-limpeza)
+import { TEXTOS_V4 } from './textos-v4.ts'; // claude---(atributos-v4)
 
 export interface Texto { readonly nome: string; readonly descricao: string }
 
@@ -54,7 +55,7 @@ const TEXTOS_BASE: Readonly<Record<string, Texto>> = {
 };
 
 /** claude---(painel-j-limpeza) o texto completo é o do hover; os grupos novos (textos-novos.ts) entram depois dos primeiros */
-export const TEXTOS: Readonly<Record<string, Texto>> = { ...TEXTOS_BASE, ...TEXTOS_NOVOS };
+export const TEXTOS: Readonly<Record<string, Texto>> = { ...TEXTOS_BASE, ...TEXTOS_NOVOS, ...TEXTOS_V4 }; // claude---(atributos-v4) TEXTOS_V4
 
 /** claude---(painel-j-limpeza) a linha curta que a janela mostra sob o nome (uma ou duas frases); sem ela, a descrição inteira */
 export const curtaDe = (chave: string): string => CURTAS[chave] ?? textoDe(chave).descricao;

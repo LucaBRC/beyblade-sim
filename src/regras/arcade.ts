@@ -21,6 +21,7 @@ import type { RegrasV4 } from './arcade-v4.ts'; // claude---(atributos-v4)
 // claude---(atributos-v4) o content só importa o contrato daqui (fronteiras): os padrões do T1 passam por este arquivo
 export { PADRAO_CHOQUE_V4, type ParamsChoqueV4 } from './arcade-v4-choque.ts';
 export { PADRAO_TOMBO_V4, type ParamsTomboV4 } from './arcade-v4-tombo.ts'; // claude---(atributos-v4) T3
+export { PADRAO_COICE_V4, type ParamsCoiceV4 } from './arcade-v4-coice.ts'; // claude---(atributos-v4) T2
 export { numerosArcade } from './arcade-numeros.ts'; // claude---(a1-colunas)
 export { perdaPassiva } from './arcade-perda.ts'; // claude---(a1-colunas)
 

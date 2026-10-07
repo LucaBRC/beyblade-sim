@@ -5,7 +5,10 @@
 // As chaves são resolvidas sempre (o catálogo marca como morta a chave que a compilação não lê); compilarArcade só usa o resultado com o v4.
 import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
-import { PADRAO_CHOQUE_V4, PADRAO_TOMBO_V4, type ParamsChoqueV4, type ParamsTomboV4, type RegrasArcade } from '../regras/arcade.ts';
+// claude---(atributos-v4) T2: PADRAO_COICE_V4, ParamsCoiceV4
+import {
+  PADRAO_CHOQUE_V4, PADRAO_COICE_V4, PADRAO_TOMBO_V4, type ParamsChoqueV4, type ParamsCoiceV4, type ParamsTomboV4, type RegrasArcade,
+} from '../regras/arcade.ts';
 
 /** O que o v4 põe nas regras no lugar do que o v3 põe (o triângulo e o coice base ficam de fora até o v4 ter os seus). claude---(atributos-v4) T3: o
  * equilíbrio é o do v4, sempre presente (o `fotografar` só roda com ele; a foto serve ao T2 e ao T3) */
@@ -46,11 +49,22 @@ function trianguloV4(dados: Dados): NonNullable<RegrasArcade['triangulo']> {
   return { ganho: k('ganho'), vRef: k('vRef'), pressao: k('pressao'), janela: k('janela'), desgaste: k('desgaste') };
 }
 
+// claude---(atributos-v4) T2: kE em [0, 2] e kR em [0, 1] (o preso de f e r na regra segura os extremos)
+function coiceV4(dados: Dados): ParamsCoiceV4 {
+  const c = dados.arcade?.v4?.coice;
+  if (!c) return PADRAO_COICE_V4;
+  const p = { kE: resolver(c.kE, 'arcade.v4.coice.kE', dados.tuning), kR: resolver(c.kR, 'arcade.v4.coice.kR', dados.tuning) };
+  if (!(p.kE >= 0 && p.kR >= 0)) throw new Error(`arcade.v4.coice: kE e kR ≥ 0 (${JSON.stringify(p)})`);
+  return p;
+}
+
 export function compilarV4(dados: Dados): ParteV4 {
   const choque = choqueV4(dados), tombo = tomboV4(dados); // claude---(atributos-v4) T3
   // claude---(atributos-v4) T3: o recuo (Δv) fica físico (β_r = 0) e o elástico fica de fora (o dono não aprovou "achatar quem joga melhor")
   const equilibrio = { recuo: 0, inclinacao: tombo.inclinacao, elastico: 0, tetoElastico: 0 };
   // claude---(atributos-v4) T5: o k da STA (sem a chave, o de hoje: 0,1)
   const sta = dados.arcade?.v4?.notaKSta, notaKSta = sta ? resolver(sta, 'arcade.v4.notaKSta', dados.tuning) : 0.1;
-  return { v4: { versao: 4, choque, tombo, notaKSta }, forcaChoque: choque.fRef, equilibrio, triangulo: trianguloV4(dados) };
+  return {
+    v4: { versao: 4, choque, tombo, notaKSta, coice: coiceV4(dados) }, // claude---(atributos-v4) T2
+    forcaChoque: choque.fRef, equilibrio, triangulo: trianguloV4(dados) };
 }
