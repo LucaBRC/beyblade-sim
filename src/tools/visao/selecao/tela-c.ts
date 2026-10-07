@@ -2,7 +2,7 @@
 // A tela de seleção (layout C, mockup selecao-C-duelo, aprovado em 06-10-2026; única desde que o dono aposentou a de antes): 1P e 2P em cima com o
 // bey inteiro em 3D, o estádio no medalhão entre os dois, filtros e busca, grade larga de 12 colunas, OFICINA e JOGAR sempre à vista. Estado do par,
 // do estádio e dos modos, teclado e mouse; produz um par de `Escolha` (escolha.ts) e o estádio; quem lança é a interface da batalha.
-import { compilarBey } from '../../../content/compilar-bey.ts';
+import { compilarPontaDoBey } from '../../../content/compilar-bey.ts'; // claude---(desempenho-boot)
 import { proximoEstadio } from '../ciclo-estadio.ts';
 import { marcasDeTroca } from '../hud/marcas.ts';
 import { ehCombo } from '../oficina/combos-no-jogo.ts';
@@ -179,7 +179,7 @@ export class TelaSelecaoC {
   private fichaNoModo(lado: 0 | 1): Ficha {
     const f = this.fichas.get(this.par[lado])!;
     const modo = this.l.modos.para(this.par)[lado];
-    return modo === undefined ? f : { ...f, trocaRpm: marcasDeTroca(compilarBey(f.id, this.l.dados, modo)) };
+    return modo === undefined ? f : { ...f, trocaRpm: marcasDeTroca({ ponta: compilarPontaDoBey(f.id, this.l.dados, modo) }) };
   }
 
   private redesenhar(): void {

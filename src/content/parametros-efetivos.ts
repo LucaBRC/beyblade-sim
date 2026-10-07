@@ -1,9 +1,11 @@
 // claude---(a1-colunas)
 // Valor efetivo de cada chave que as compilações resolvem (saiu de parametros.ts pelo limite de 200 linhas).
+import { comCacheDeMapas } from '../core/assento.ts'; // claude---(desempenho-boot)
 import { observarResolucoes } from './carregar.ts';
 import type { Dados } from './carregar.ts';
 import { compilarArena } from './compilar-arena.ts';
 import { compilarMesa } from './compilar-mesa.ts'; // claude---(pos-rodada)
+import { comGradesEmEscopo } from './compilar-estadio.ts'; // claude---(desempenho-boot)
 import { compilarBey } from './compilar-bey.ts';
 import { compilarLancador, compilarForca } from './compilar-lancador.ts'; // claude---(lancamento-forca) compilarForca
 // claude---(leva-lancador-cenario) claude---(leva-efeitos-sons) ds3Ligado claude---(batalha-serie-relogio) partidaLigada claude---(arcade-choque)
@@ -17,7 +19,12 @@ import { compilarEstadioLab } from './compilar-lab.ts'; // claude---(arena-lab)
 import { modosParaCompilar } from './modos-bey.ts'; // claude---(sistema-4d)
 
 /** Valor efetivo de cada chave que as compilações resolvem (todos os beys, estádios, materiais e o lançador). */
+// claude---(desempenho-boot) com os caches de geometria e de grade valendo só durante esta chamada (compilar-estadio.ts, core/assento.ts)
 export function efetivosDasCompilacoes(dados: Dados): Map<string, number> {
+  return comCacheDeMapas(() => comGradesEmEscopo(dados, () => efetivosSemCache(dados)));
+}
+
+function efetivosSemCache(dados: Dados): Map<string, number> {
   const vistos = new Map<string, number>();
   observarResolucoes((chave, v) => vistos.set(chave, v));
   try {

@@ -8,8 +8,8 @@
 import type { Dados } from '../../content/carregar.ts';
 import { ARCADE_NEUTRO } from '../../content/compilar-arcade.ts';
 import type { ArcadeDaBatalha } from '../../content/compilar-arcade.ts';
-import { listarParametros } from '../../content/parametros.ts';
 import type { Parametro } from '../../content/parametros.ts'; // claude---(testes-camadas)
+import { catalogoDe } from './catalogo-unico.ts'; // claude---(desempenho-boot)
 import { arcadeDoPreset } from '../../content/presets-arcade.ts'; // claude---(preset-realista)
 import { salvarCustom } from './custom-guardado.ts'; // claude---(realista-custom)
 import { PerfilDoPreset } from './perfil-canal.ts'; // claude---(configs-livres)
@@ -41,7 +41,7 @@ export class CanalArcade {
 
   constructor(
     b: LigacaoBatalha, dados: Dados, canal: CanalMinimo = new BroadcastChannel(CANAL_ARCADE) as unknown as CanalMinimo,
-    guarda: Guarda | null = guardaDoNavegador(), catalogo: readonly Parametro[] = listarParametros(dados) // claude---(testes-camadas) testes: catálogo pronto
+    guarda: Guarda | null = guardaDoNavegador(), catalogo: readonly Parametro[] = catalogoDe(dados) // claude---(testes-camadas) testes: catálogo pronto
   ) {
     this.b = b;
     this.janela = new GolpesDaJanela(b); // claude---(a1-colunas)

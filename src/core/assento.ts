@@ -49,7 +49,27 @@ function decodificarCanal(b64: string, n: number, base: number, unidade: number,
   return out;
 }
 
+let EROSOES: WeakMap<MapaDeAltura, Map<number, MapaDeAltura>> | null = null;
+let DECODIFICADOS: WeakMap<PerfilCodificado, MapaDeAltura> | null = null;
+/**
+ * claude---(desempenho-boot) Enquanto roda `f`, o mesmo perfil decodifica uma vez e a mesma erosão sai uma vez (o catálogo compila 157 beys com peças
+ * repetidas); no fim o cache some. Fora daqui nada é guardado.
+ */
+export function comCacheDeMapas<T>(f: () => T): T {
+  const antes = [DECODIFICADOS, EROSOES] as const;
+  DECODIFICADOS = antes[0] ?? new WeakMap(); EROSOES = antes[1] ?? new WeakMap();
+  try { return f(); } finally { DECODIFICADOS = antes[0]; EROSOES = antes[1]; }
+}
+
 export function decodificarPerfil(p: PerfilCodificado): MapaDeAltura {
+  const feito = DECODIFICADOS?.get(p);
+  if (feito) return feito;
+  const mapa = decodificarPerfilSemCache(p);
+  DECODIFICADOS?.set(p, mapa);
+  return mapa;
+}
+
+function decodificarPerfilSemCache(p: PerfilCodificado): MapaDeAltura {
   const n = p.nx * p.nz;
   return {
     passoMm: p.passoMm, i0: p.i0, j0: p.j0, nx: p.nx, nz: p.nz,
@@ -78,6 +98,14 @@ export function mapaDeCilindro(raioMm: number, yMinMm: number, yMaxMm: number, p
  */
 export function erodir(m: MapaDeAltura, k: number): MapaDeAltura {
   if (k === 0) return m;
+  const guardado = EROSOES?.get(m)?.get(k);
+  if (guardado) return guardado;
+  const novo = erodirSemCache(m, k);
+  if (EROSOES) { const porK = EROSOES.get(m) ?? new Map<number, MapaDeAltura>(); porK.set(k, novo); EROSOES.set(m, porK); }
+  return novo;
+}
+
+function erodirSemCache(m: MapaDeAltura, k: number): MapaDeAltura {
   const topo = new Float64Array(m.nx * m.nz), fundo = new Float64Array(m.nx * m.nz);
   for (let a = 0; a < m.nx; a++) {
     for (let b = 0; b < m.nz; b++) {

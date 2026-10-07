@@ -2,7 +2,7 @@
 // A ficha de um bey para o cartão, o painel do lado e a comparação (Tab): números reais de data/ (massa das peças,
 // altura da roda, tipo, giro, modos, troca de ponta). Puro: sem DOM.
 import type { Dados } from '../../../content/carregar.ts';
-import { compilarBey } from '../../../content/compilar-bey.ts';
+import { compilarPontaDoBey } from '../../../content/compilar-bey.ts'; // claude---(desempenho-boot) só a ponta, sem compilar o bey inteiro
 import type { Valor } from '../../../content/autoria.ts';
 import type { TipoBey } from '../../../content/tipos.ts';
 import { marcasDeTroca } from '../hud/marcas.ts';
@@ -67,7 +67,7 @@ export function fichaDoBey(dados: Dados, id: string): Ficha {
     alturaDaRodaMm: meio(b.alturaDaRoda) * 1000,
     quatroD: tip?.fundo4d !== undefined,
     modos: (b.modos ?? []).map((m) => m.nome),
-    trocaRpm: marcasDeTroca(compilarBey(id, dados)),
+    trocaRpm: marcasDeTroca({ ponta: compilarPontaDoBey(id, dados) }),
   };
 }
 
