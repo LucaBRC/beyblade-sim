@@ -52,3 +52,16 @@ describe('J: a lista dos efeitos visuais', () => {
     expect(paragrafos).toHaveLength(1);
   });
 });
+
+// claude---(ux-efeitos) pedido da Lâmina: a posição das duas linhas novas na J fica fixada (logo depois do cenário 3DS, no fim do bloco de tela, antes do
+// giro na parede). O teste da Bússola (em-teste-atributos.test.ts) ignora estas duas ids de propósito; este é o que as segura no lugar.
+describe('J: onde ficam as linhas dos efeitos visuais', () => {
+  it('efeito-visual e camera-orbital vêm juntas, nessa ordem, logo depois do cenario-3ds e antes do giro-parede, no grupo visual', () => {
+    const ids = EM_TESTE.map((i) => i.id);
+    const de = ids.indexOf('cenario-3ds');
+    expect(de).toBeGreaterThan(-1);
+    expect(ids.slice(de, de + 4)).toEqual(['cenario-3ds', 'efeito-visual', 'camera-orbital', 'giro-parede']);
+    for (const id of ['efeito-visual', 'camera-orbital']) expect(EM_TESTE.find((i) => i.id === id)!.grupo, id).toBe('visual');
+    expect(ids.filter((id) => id === 'efeito-visual' || id === 'camera-orbital')).toHaveLength(2); // sem repetir
+  });
+});

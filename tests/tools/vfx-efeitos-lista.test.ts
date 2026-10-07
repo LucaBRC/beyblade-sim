@@ -61,3 +61,36 @@ describe('o valor guardado em arcade.visual.efeito', () => {
     expect(EFEITOS.length - 1).toBeLessThanOrEqual(20);
   });
 });
+
+// claude---(ux-efeitos) pedido da Lâmina (critica-ux-efeitos.md): o valor guardado em arcade.visual.efeito é POSICIONAL. O que o dono salvou hoje tem que
+// continuar sendo o mesmo efeito quando entrar look novo: o look novo entra NO FIM de DIRECOES (efeitos-lista.ts) e ganha uma linha no fim desta tabela;
+// nunca no meio, nunca trocando a ordem. Se este teste falha depois de mexer na ordem, os valores já salvos passaram a abrir outro efeito.
+describe('o valor guardado → o efeito (fixado: o valor é posicional)', () => {
+  /** [valor guardado, sigla da direção ou título do look antigo] — os 11 de hoje */
+  const SALVO: ReadonlyArray<readonly [number, string]> = [
+    [0, 'D'], [1, 'Realista contido'], [2, 'Transmissão'], [3, 'Transmissão + anime'],
+    [4, 'A'], [5, 'B'], [6, 'C'], [7, 'M'], [8, 'CMF'], [9, 'FP'], [10, 'Q'],
+  ];
+  const quem = (indice: number): string => EFEITOS[indice]!.sigla ?? EFEITOS[indice]!.titulo;
+
+  it('cada valor de hoje abre o mesmo efeito de sempre, e o índice do V devolve o mesmo valor', () => {
+    for (const [valor, esperado] of SALVO) {
+      expect(quem(indiceDoValor(valor)), `valor ${valor}`).toBe(esperado);
+      expect(valorDoIndice(indiceDoValor(valor)), `volta de ${esperado}`).toBe(valor);
+    }
+  });
+
+  it('look novo só entra depois dos 11 de hoje: os primeiros efeitos do registro, na ordem do V, seguem sendo estes', () => {
+    expect(EFEITOS.length).toBeGreaterThanOrEqual(SALVO.length);
+    const ordemDoV = EFEITOS.map((e) => e.sigla ?? e.titulo);
+    const ordemSalva = [...SALVO].sort(([a], [b]) => indiceDeValor(a) - indiceDeValor(b)).map(([, q]) => q);
+    expect(ordemDoV.slice(0, SALVO.length)).toEqual(ordemSalva);
+    for (const e of EFEITOS.slice(SALVO.length)) expect(valorDoIndice(e.indice), e.titulo).toBeGreaterThanOrEqual(SALVO.length); // os novos: valores novos
+  });
+
+  /** o índice do V que o valor ocupa hoje (a conta inversa de `valorDoIndice`, escrita à mão para o teste não usar a função que confere) */
+  function indiceDeValor(valor: number): number {
+    const p = LOOKS.length; // o padrão (D) é a 1ª direção: índice 3
+    return valor === 0 ? p : valor <= p ? valor - 1 : valor;
+  }
+});
