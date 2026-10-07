@@ -108,7 +108,7 @@ describe('direção "impacto + 3DS": desligada nada muda', () => {
 
   it('a lista de direções não ganhou nada (a tecla V é a de antes) e a envolvida tem a mesma sigla e o mesmo palco', () => {
     expect(DIRECOES[0]).toBe(IMPACTO);
-    expect(DIRECOES).toHaveLength(8);
+    expect(DIRECOES).toHaveLength(10); // claude---(vfx-bonitos) looks novos entram no registro (GM, EN)
     expect(D.sigla).toBe(IMPACTO.sigla);
     expect(D.palco).toBe(IMPACTO.palco);
     expect(D.fita).toBe(IMPACTO.fita);

@@ -15,6 +15,9 @@ import type { Direcao } from './direcao.ts';
 
 import { METAL } from './metal.ts'; // claude---(vfx-astra)
 import { PARTICULAS_QUARKS } from './quarks.ts'; // claude---(vfx-quarks)
+import { GOLPE_MANGA } from './golpe-manga.ts'; // claude---(vfx-bonitos)
+import { ENERGIA } from './energia.ts'; // claude---(vfx-bonitos)
 
 // claude---(vfx-quarks)
-export const DIRECOES: readonly Direcao[] = [D, ANIME, TRANSMISSAO, GRAFISMO, METAL, CORTE_METAL_FIGHT, FAISCA_POEIRA, PARTICULAS_QUARKS];
+export const DIRECOES: readonly Direcao[] = [D, ANIME, TRANSMISSAO, GRAFISMO, METAL, CORTE_METAL_FIGHT, FAISCA_POEIRA, PARTICULAS_QUARKS,
+  GOLPE_MANGA, ENERGIA]; // claude---(vfx-bonitos) os looks novos entram no fim: o padrão (D) não muda
