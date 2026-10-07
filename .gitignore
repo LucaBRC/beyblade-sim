@@ -4,8 +4,7 @@ dist/
 .fidelidade/
 .portao/
 .fila-medicao/
-.slot-teste-1/
-.slot-teste-2/
+.slot-teste-*
 # claude---(oraculo-mujoco) o oráculo em Python não deixa bytecode na worktree
 __pycache__/
 # claude---(modelos-glb) os .glb são gerados (npm run pipeline:modelos), não versionados

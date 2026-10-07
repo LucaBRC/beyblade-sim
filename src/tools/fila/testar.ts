@@ -12,7 +12,10 @@ const entrada = process.argv.slice(2);
 const ehOpcaoDeWorkers = (a: string): boolean => /^--(maxWorkers|max-workers|minWorkers|min-workers)(=|$)/.test(a);
 const arquivos = entrada.filter((a) => !a.startsWith('-'));
 if (arquivos.length === 0) {
-  console.error('uso: npm run testar -- <arquivo de teste> [outros arquivos] [opções do vitest]\n(tsc + vitest --maxWorkers=2, pegando 1 slot de teste)');
+  console.error(
+    'uso: npm run testar -- <arquivo de teste> [outros arquivos] [--opção=valor do vitest]\n'
+    + '(tsc + vitest --maxWorkers=2, pegando 1 slot de teste; opção só na forma --opção=valor: um valor solto vira "arquivo")'
+  );
   process.exit(2);
 }
 const opcoes = entrada.filter((a) => a.startsWith('-') && !ehOpcaoDeWorkers(a));
