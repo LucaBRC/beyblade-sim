@@ -62,6 +62,8 @@ export interface Arcade {
   readonly selecao?: { readonly paleta: Faixa; readonly comparacao3d?: Faixa; readonly variacoes?: Faixa };
   /** claude---(leva-efeitos-sons) os efeitos e os sons do 3DS: toggles 0/1 (só a tela e o som leem; nada da física) */
   readonly ds3?: { readonly efeitos: Faixa; readonly sons: Faixa };
+  /** claude---(sfx-bonitos) só o som: o banco de sons da batalha (0 = os de hoje, 1 = o banco CC0); nada da física */
+  readonly som?: { readonly banco: Faixa };
   /** claude---(ux-efeitos) só desenho: o efeito da batalha (0 = o padrão, n = o n-ésimo da lista do V) e a câmera orbital (0/1); nada da física */
   readonly visual?: { readonly efeito: Faixa; readonly cameraOrbital: Faixa };
   /** claude---(leva-lancador-cenario) só desenho: o lançador 3D (toggle 0/1) e o cenário do 3DS em volta do estádio (0 = nenhum, 1 a 7); nada da física */
@@ -133,6 +135,7 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   selecao: z.strictObject({ paleta: esquemaFaixa, comparacao3d: esquemaFaixa.optional(), variacoes: esquemaFaixa.optional() }).optional(),
   ds3: z.strictObject({ efeitos: esquemaFaixa, sons: esquemaFaixa }).optional(), // claude---(leva-efeitos-sons)
   visual: z.strictObject({ efeito: esquemaFaixa, cameraOrbital: esquemaFaixa }).optional(), // claude---(ux-efeitos)
+  som: z.strictObject({ banco: esquemaFaixa }).optional(), // claude---(sfx-bonitos)
   // claude---(leva-lancador-cenario)
   lancador3d: z.strictObject({ ligado: esquemaFaixa }).optional(), cenario: z.strictObject({ escolha: esquemaFaixa }).optional(),
   partida: z.strictObject({ serie: esquemaFaixa, relogioS: esquemaFaixa, folgaGiro: esquemaFaixa }).optional(), // claude---(batalha-serie-relogio)

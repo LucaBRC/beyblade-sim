@@ -4,6 +4,7 @@
 // O F1 usa estes mesmos nomes (src/tools/ajustes/nomes.ts lê TEXTOS). Puro.
 import type { Texto } from './textos.ts';
 import { TEXTOS_EFEITOS_VISUAIS } from './efeitos-visuais.ts'; // claude---(ux-efeitos)
+import { TEXTOS_BANCO_SOM } from './banco-som.ts'; // claude---(sfx-bonitos)
 
 export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
   'arcade.vida.hp': { nome: 'Vida (HP) da batalha',
@@ -76,6 +77,7 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
   'arcade.selecao.paleta': { nome: 'Cores da seleção no layout C', // claude---(selecao-c)
     descricao: 'As cores da tela de seleção nova: 1 = neon ciano (a de hoje); 2 = brasa; 3 = galáxia. Só vale com a Seleção no layout C ligada.' },
   ...TEXTOS_EFEITOS_VISUAIS, // claude---(ux-efeitos)
+  ...TEXTOS_BANCO_SOM, // claude---(sfx-bonitos)
   'controles.cpu.nivel': { nome: 'Nível da CPU',
     descricao: '0 = a CPU de hoje; 1 = fácil; 2 = média; 3 = difícil (erra menos, reage mais rápido e escolhe a força do lançamento melhor). Só vale com a CPU usando golpes ligada.' },
 };

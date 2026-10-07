@@ -78,6 +78,16 @@ export default {
       )
     )
   },
+  // claude---(sfx-bonitos) só o som: qual banco de sons a batalha toca; 0 = os de hoje (padrão até ele aprovar), 1 = o banco CC0 (Kenney)
+  som: {
+    banco: faixa(
+      0, 1,
+      fonte(
+        'design', 'som: o banco de sons da batalha; 0 = os de hoje, 1 = o banco CC0 da Kenney; só vale depois de npm run sfx',
+        'escolha de som: só áudio, sem física nem hash; só vira padrão depois que ele aprovar'
+      )
+    )
+  },
   // claude---(ux-efeitos) só desenho: o efeito da batalha (tecla V) e a câmera orbital (tecla O); a J guarda a escolha, nada da física nem do hash
   visual: {
     efeito: faixa(

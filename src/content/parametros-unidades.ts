@@ -42,6 +42,7 @@ const UNIDADES: Record<string, string> = {
   // claude---(pos-rodada) mesa
   E: 'Pa', escolha: '0 a 7', nu: '1', vReferencia: 'm/s', massaReferencia: 'kg', raioBorracha: 'm', largura: 'm', profundidade: 'm', queda: 'm', efeitos: '0/1',
   efeito: '0 a 20', cameraOrbital: '0/1', // claude---(ux-efeitos)
+  banco: '0 ou 1', // claude---(sfx-bonitos) o banco de sons: 0 = os de hoje, 1 = o banco CC0
   sons: '0/1', paleta: '1 a 3', comparacao3d: '0/1', variacoes: '0/1', // claude---(selecao-c-padrao) claude---(comparacao-3d) claude---(variacoes-grade)
 };
 export function unidadeDe(campo: string): string {

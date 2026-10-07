@@ -45,6 +45,7 @@ export default {
   'arcade.lancador3d.ligado': 0, 'arcade.cenario.escolha': 0, // claude---(leva-lancador-cenario) toggles de tela: 0 = desligados (padrão até ele aprovar);
   // cenário 1 a 7 = bg1 a bg6 e o bg da demo
   // claude---(ux-efeitos) só desenho; uma chave por linha, senão o Salvar da J não a acha (painel/tuning-texto.ts)
+  'arcade.som.banco': 0, // claude---(sfx-bonitos) 0 = os sons de hoje (padrão até ele aprovar), 1 = o banco CC0 da Kenney (public/sfx/cc0/, npm run sfx)
   'arcade.visual.efeito': 0, // 0 = o efeito padrão da batalha (impacto arena, achado pela sigla D em vfx/efeitos-lista.ts)
   'arcade.visual.cameraOrbital': 1, // a câmera orbital fica ligada como hoje
   'arcade.selecao.variacoes': 0, // claude---(variacoes-grade) 0 = soltas (padrão do dono: sem dropdown), 1 = agrupadas por besta com o dropdown

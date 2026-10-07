@@ -7,6 +7,7 @@
 import { CENARIOS_3DS } from '../visao/cenario/lista.ts'; // claude---(leva-lancador-cenario)
 import { ITENS_ATRIBUTOS } from './em-teste-atributos.ts'; // claude---(atributos-v4)
 import { ITENS_EFEITOS_VISUAIS } from './efeitos-visuais.ts'; // claude---(ux-efeitos)
+import { GRUPO_SOM, ITENS_BANCO_SOM } from './banco-som.ts'; // claude---(sfx-bonitos)
 
 export interface GrupoTeste { readonly id: string; readonly titulo: string; readonly sub: string }
 
@@ -15,6 +16,7 @@ export const GRUPOS_TESTE: readonly GrupoTeste[] = [
   { id: 'partida', titulo: 'Partida e telas', sub: 'série de rodadas, relógio, oficina' },
   { id: 'lancamento', titulo: 'Lançamento', sub: 'a força do puxão' },
   { id: 'visual', titulo: 'Visual da batalha', sub: 'só desenho: não muda a física nem o replay' }, // claude---(leva-lancador-cenario)
+  GRUPO_SOM, // claude---(sfx-bonitos) o banco de sons (banco-som.ts)
   { id: 'giro', titulo: 'Giro e batidas', sub: 'onde o bey perde ou ganha giro' },
   { id: 'ima', titulo: 'Ímã do centro', sub: 'puxa quem corre colado na borda' },
   { id: 'atributos', titulo: 'Atributos e dano', sub: 'como ATK, DEF e STA mexem na batalha' },
@@ -102,6 +104,7 @@ export const EM_TESTE: readonly ItemTeste[] = [
   { id: 'sons-3ds', grupo: 'ds3', nome: 'Sons do 3DS', chave: 'arcade.ds3.sons', ligar: 1, // claude---(leva-efeitos-sons)
     frase: 'Troca os sons da batalha pelos do jogo do 3DS: batidas por força, parede, lançamento, parou, ring out e torcida. O zumbido do giro e a música de vitória ficam de fora. Precisa de npm run sfx uma vez.',
     aviso: 'a torcida no fim pode ser parte do que você cortou em 03-10 (música de vitória com torcida)' },
+  ...ITENS_BANCO_SOM, // claude---(sfx-bonitos) o banco de sons CC0 (banco-som.ts)
   // claude---(lancamento-forca)
   { id: 'lancador-forca', grupo: 'lancamento', nome: 'Força do lançamento', chave: 'arcade.lancador.ligado', ligar: 1,
     numeros: ['arcade.lancador.forcaJogador'],
