@@ -17,6 +17,9 @@
 // Imprime por que rodou ou pulou os pesados e grava .portao/ultimo.json (carimbo, modo, pesados, etapas e a RAM livre mínima da rodada, ramMinMB).
 // Saída ≠ 0 se algo falhou.
 // Mudança sem commit: roda, mas o resultado avisa que não vale como evidência daquele commit.
+// claude---(portao-parecer) O L1 e o --tudo reprovam (etapa 'parecer') se um commit que mexe em teste desde a marca do último portão verde
+// (.portao/verde.json) não tem linha de OK num critica-*.md (parecer.ts; PORTAO_PARECERES troca a pasta). Sem marca, reprova (falha fechado):
+//   --marcar <hash>: o maestro grava a base uma vez (ancestral do HEAD) e sai.
 
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -27,6 +30,7 @@ import { RAM_MIN_MB, pegarOuSair, workersDoModo } from '../fila/slot.ts'; // cla
 import { ARQUIVO_REPLAYS, FUMACA_REPLAYS, FUMACA_SIM, escolherTocados, veredito } from './camadas.ts';
 import { arquivosDoDiff, baseDoMaster, glbEmDesacordo, gravarRegistro, lerRegistro, situacaoAssets } from './diff.ts';
 import { fechoDosPesados } from './fecho.ts';
+import { PASTA_PARECERES, conferirPareceres, gravarMarca } from './parecer.ts'; // claude---(portao-parecer)
 import { SEM_PUBLIC, decidirPesados, pesadosBloqueados, relatorioDoGatilho } from './gatilho.ts';
 import { medirVazao, PISO_TICKS_POR_S } from './vazao.ts';
 
@@ -54,6 +58,14 @@ function decisao(): { d: ReturnType<typeof decidirPesados>; s: ReturnType<typeof
   return { d, s: situacaoAssets(cwd), diff: arquivos === null ? 'diff incalculável' : `diff contra ${ref?.slice(0, 7)}: ${arquivos.length} arquivo(s)` };
 }
 const imprimir = (linhas: string[]): void => console.log(linhas.map((l) => `  ${l}`).join('\n'));
+
+// claude---(portao-parecer) --marcar <hash>: o maestro grava a base da conferência dos pareceres (uma vez; tem de ser ancestral do HEAD) e sai
+const marcar = opcao('marcar');
+if (marcar !== undefined) {
+  const m = gravarMarca(cwd, marcar);
+  console.log(`marca do portão gravada: ${m.commit} (${m.quando}); a etapa 'parecer' confere os commits a partir dela`);
+  process.exit(0);
+}
 
 if (explicar) {
   const { d, s, diff } = decisao();
@@ -103,6 +115,9 @@ if (rapido) {
   const env = replaysInteiros ? undefined : { ...process.env, REPLAYS_SO: FUMACA_REPLAYS.join(',') };
   rodar('rapido', VITEST, ['run', ...new Set(['tests/arquitetura', ...FUMACA_SIM, ARQUIVO_REPLAYS, ...tocados]), ...workers], env);
 } else {
+  // claude---(portao-parecer) regra do dono: commit que muda tests/ desde o último portão verde precisa de parecer de crítico citando o hash
+  const t0 = performance.now(), p = conferirPareceres(cwd, process.env.PORTAO_PARECERES ?? PASTA_PARECERES);
+  etapas.push({ nome: 'parecer', ok: p.ok, detalhe: p.detalhe, segundos: (performance.now() - t0) / 1000 });
   // claude---(slot-teste) o portão exige o que o pacote exige também no vitest comum (o ds3-sons lê public/sfx/manifesto.json): a falta falha
   rodar('vitest', VITEST, ['run', ...workers], { ...process.env, PORTAO_EXIGE_ASSETS: '1' });
   const { d, s, diff } = decisao();
@@ -146,5 +161,7 @@ console.log(`\n${veredito(modo, ok, parcial)} · ${rotulo(c)} · ramo ${c.ramo} 
 for (const e of etapas) console.log(`  ${e.ok ? 'ok   ' : 'FALHA'} ${e.nome.padEnd(7)} ${e.segundos.toFixed(0).padStart(4)} s  ${e.detalhe}`);
 if (c.sujo) console.log('  AVISO: há mudança sem commit; o resultado não vale como evidência do commit');
 console.log(`  RAM livre mínima na rodada: ${ramMinMB === null ? '?' : ramMinMB} MB (piso da trava: ${RAM_MIN_MB} MB)`);
+// claude---(portao-parecer) a marca do último portão verde (L1 ou --tudo, commit limpo): o próximo confere os pareceres a partir dela
+if (ok && !rapido && !c.sujo) gravarMarca(cwd, c.commit);
 writeFileSync('.portao/ultimo.json', JSON.stringify({ carimbo: c, modo, ok, parcial, pesados, etapas, ramMinMB }, null, 2));
 process.exit(ok ? 0 : 1);
