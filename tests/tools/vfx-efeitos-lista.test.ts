@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { DIRECOES } from '../../src/tools/visao/vfx/direcoes/index.ts';
 import { lookDe } from '../../src/tools/visao/vfx/direcoes/ponte.ts';
-import { EFEITOS, INDICE_PADRAO, SIGLA_PADRAO } from '../../src/tools/visao/vfx/efeitos-lista.ts';
+import { EFEITOS, INDICE_PADRAO, SIGLA_PADRAO, indiceDoValor, valorDoIndice } from '../../src/tools/visao/vfx/efeitos-lista.ts';
 import { LOOKS } from '../../src/tools/visao/vfx/looks.ts';
 
 describe('lista de efeitos (tecla V)', () => {
@@ -39,5 +39,25 @@ describe('lista de efeitos (tecla V)', () => {
     expect(SIGLA_PADRAO).toBe('D');
     expect(INDICE_PADRAO).toBe(LOOKS.length + DIRECOES.findIndex((d) => d.sigla === 'D'));
     expect(EFEITOS[INDICE_PADRAO]!.sigla).toBe('D');
+  });
+});
+
+describe('o valor guardado em arcade.visual.efeito', () => {
+  it('0 é o padrão (a sigla D); os outros seguem a ordem do V com números colados (1, 2, 3...), sem buraco nem repetição', () => {
+    expect(valorDoIndice(INDICE_PADRAO)).toBe(0);
+    expect(indiceDoValor(0)).toBe(INDICE_PADRAO);
+    for (const e of EFEITOS) expect(indiceDoValor(valorDoIndice(e.indice)), e.titulo).toBe(e.indice);
+    const valores = EFEITOS.map((e) => valorDoIndice(e.indice)).sort((a, b) => a - b);
+    expect(valores).toEqual(EFEITOS.map((_, i) => i)); // 0 a N − 1, cada um uma vez
+  });
+
+  it('valor fora do registro (a faixa tem folga até 20), negativo ou quebrado vira o padrão; decimal arredonda', () => {
+    for (const v of [-1, EFEITOS.length, 20, 99, Number.NaN, Infinity, -Infinity]) expect(indiceDoValor(v), String(v)).toBe(INDICE_PADRAO);
+    expect(indiceDoValor(1.4)).toBe(indiceDoValor(1));
+    expect(indiceDoValor(1.6)).toBe(indiceDoValor(2));
+  });
+
+  it('o maior número guardado cabe na faixa de data/ (0 a 20): efeito novo demais pede faixa maior', () => {
+    expect(EFEITOS.length - 1).toBeLessThanOrEqual(20);
   });
 });

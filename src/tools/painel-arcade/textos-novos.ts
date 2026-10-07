@@ -3,6 +3,7 @@
 // aparecia no lugar), mais a linha curta (`CURTAS`) dos textos longos de textos.ts. A descrição é o hover; a curta é o que fica sob o nome.
 // O F1 usa estes mesmos nomes (src/tools/ajustes/nomes.ts lê TEXTOS). Puro.
 import type { Texto } from './textos.ts';
+import { TEXTOS_EFEITOS_VISUAIS } from './efeitos-visuais.ts'; // claude---(ux-efeitos)
 
 export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
   'arcade.vida.hp': { nome: 'Vida (HP) da batalha',
@@ -74,6 +75,7 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
     descricao: 'Na comparação do Tab, mostra cada bey de lado em 3D (o glb real), o corpo inteiro girando devagar. 0 = a imagem de antes; 1 = a vista 3D, a partir do próximo Tab. Bey sem modelo fica com a imagem.' },
   'arcade.selecao.paleta': { nome: 'Cores da seleção no layout C', // claude---(selecao-c)
     descricao: 'As cores da tela de seleção nova: 1 = neon ciano (a de hoje); 2 = brasa; 3 = galáxia. Só vale com a Seleção no layout C ligada.' },
+  ...TEXTOS_EFEITOS_VISUAIS, // claude---(ux-efeitos)
   'controles.cpu.nivel': { nome: 'Nível da CPU',
     descricao: '0 = a CPU de hoje; 1 = fácil; 2 = média; 3 = difícil (erra menos, reage mais rápido e escolhe a força do lançamento melhor). Só vale com a CPU usando golpes ligada.' },
 };

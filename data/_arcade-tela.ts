@@ -78,6 +78,23 @@ export default {
       )
     )
   },
+  // claude---(ux-efeitos) só desenho: o efeito da batalha (tecla V) e a câmera orbital (tecla O); a J guarda a escolha, nada da física nem do hash
+  visual: {
+    efeito: faixa(
+      0, 20,
+      fonte(
+        'design', 'tela: o efeito visual da batalha; 0 = o padrão (impacto arena), 1 em diante = a lista da tecla V (vfx/efeitos-lista.ts)',
+        'escolha de aparência: só desenho, sem física nem hash; a faixa tem folga para os efeitos que entrarem'
+      )
+    ),
+    cameraOrbital: faixa(
+      0, 1,
+      fonte(
+        'design', 'tela: a câmera orbital (a câmera viva da tecla O) dá a volta no estádio e segue os beys; 1 = ligada, como hoje; 0 = câmera parada',
+        'toggle: ligada como era; só desenho, sem física nem hash'
+      )
+    )
+  },
   // claude---(batalha-serie-relogio) a partida ao vivo: série (F1) e relógio da rodada (F2). Só a tela e o placar leem (nada da física nem do hash); DESLIGADOS
   // por padrão (regra do dono: função nova só vira padrão depois que ele aprovar). Fonte: docs/agentes/nuvem/arcade-batalha-resultado.md §3.
   partida: {

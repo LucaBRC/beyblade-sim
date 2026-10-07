@@ -23,3 +23,16 @@ export const EFEITOS: readonly Efeito[] = [
 /** o look de hoje: o impacto (arena), a primeira direção D */
 export const SIGLA_PADRAO = 'D';
 export const INDICE_PADRAO: number = EFEITOS.findIndex((e) => e.sigla === SIGLA_PADRAO);
+
+/**
+ * O número que a chave `arcade.visual.efeito` guarda (data/tuning/arcade.ts, faixa 0 a 20): 0 = o padrão do jogo (a sigla D, resolvida aqui, então não
+ * muda quando entra look novo); os outros efeitos seguem a ordem do V com números colados, de 1 em diante, pulando o padrão.
+ */
+export const valorDoIndice = (indice: number): number => (indice === INDICE_PADRAO ? 0 : indice < INDICE_PADRAO ? indice + 1 : indice);
+
+/** O índice do V que o número guardado manda mostrar; 0, negativo, quebrado ou além do registro (a faixa tem folga) volta ao padrão. */
+export function indiceDoValor(valor: number): number {
+  const n = Math.round(valor);
+  if (!(n >= 1) || n >= EFEITOS.length) return INDICE_PADRAO;
+  return n <= INDICE_PADRAO ? n - 1 : n;
+}

@@ -25,6 +25,7 @@ import { Tremor } from './tremor.ts';
 // claude---(vfx-gemini)
 import { Aura } from './aura.ts';
 import { aquecerVfx } from './aquecer.ts'; // claude---(vfx-desempenho)
+import { INDICE_PADRAO } from './efeitos-lista.ts'; // claude---(ux-efeitos)
 import { DIRECOES } from './direcoes/index.ts'; // claude---(vfx-opus) as direções de arte entram depois dos 3 looks na tecla V
 import { PonteDirecoes, lookDe } from './direcoes/ponte.ts';
 import type { Look } from './looks.ts';
@@ -38,7 +39,8 @@ export interface OpcoesVfx {
 export class Vfx {
   readonly nucleo: NucleoVfx;
   readonly rastros: Rastro[];
-  look = LOOKS.length; // claude---(impacto-arena) padrão: a 1ª direção, impacto (arena); V passa pelas outras e pelos 3 looks antigos
+  look = INDICE_PADRAO; // claude---(impacto-arena) claude---(ux-efeitos) padrão: o impacto (arena), achado pela sigla; V passa pelos outros
+  aoLook: ((indice: number) => void) | null = null; // claude---(ux-efeitos) o V trocou o look (o aviso do canto); recebe o índice novo
   qualidade = 0;
   nivelTeste: Nivel = 0;
   fonte: FonteRastro = 'cm'; // claude---(rastro-visao)
@@ -99,7 +101,8 @@ export class Vfx {
     this.pos.configurar(q.bloom ? l.bloom : null);
   }
 
-  proximoLook(): void { this.look = (this.look + 1) % (LOOKS.length + DIRECOES.length); this.aplicarLook(); } // claude---(vfx-opus)
+  proximoLook(): void { this.escolherLook((this.look + 1) % (LOOKS.length + DIRECOES.length)); this.aoLook?.(this.look); } // claude---(vfx-opus) (ux-efeitos)
+  escolherLook(i: number): void { if (i !== this.look) { this.look = i; this.aplicarLook(); } } // claude---(ux-efeitos) a J escolhe pelo índice do V
 
   proximaQualidade(): void {
     this.qualidade = (this.qualidade + 1) % QUALIDADES.length;

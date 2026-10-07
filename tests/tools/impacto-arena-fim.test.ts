@@ -1,5 +1,5 @@
 // claude---(a1-colunas)
-// O fim da rodada do Impacto (blackout e câmera lenta), à parte de impacto-arena.test.ts pelo limite de 200 linhas.
+// O fim da rodada do Impacto (só o blackout: a câmera lenta saiu em 07-10-2026), à parte de impacto-arena.test.ts pelo limite de 200 linhas.
 import { describe, expect, it } from 'vitest';
 import { FIM, FimRodada } from '../../src/tools/visao/impacto/fim-rodada.ts';
 import { RelogioVisual, TAXA_ALCANCE } from '../../src/tools/visao/vfx/relogio.ts';
@@ -13,35 +13,18 @@ describe('fim da rodada', () => {
     f.passo(FIM.blackout);
     expect(f.fatorHemi()).toBe(1); expect(f.fatorSol()).toBe(1);
   });
-  it('câmera lenta só do render: 0,35× por 1,15 s, depois acelera sem salto e alcança o sim', () => {
-    const rel = new RelogioVisual(), f = new FimRodada(), dt = 1 / 60;
-    let tSim = 2, ritmo = 0;
-    rel.tRender = tSim;
+  it('sem câmera lenta (07-10-2026): o fim só escurece; não há ritmo do render nem as constantes da câmera lenta e do replay', () => {
+    const f = new FimRodada();
     f.disparar();
-    let maxVel = 0, minVel = 9, anterior = rel.tRender, alcancou = -1, salto = 0, velAnt = 1;
-    for (let q = 0; q < 60 * 8; q++) {
-      rel.ritmo = f.ritmo();
-      tSim += dt; // o sim anda no ritmo de sempre
-      rel.avancar(dt, 1, tSim);
-      f.passo(dt);
-      const vel = (rel.tRender - anterior) / dt;
-      if (q < 60) { maxVel = Math.max(maxVel, vel); minVel = Math.min(minVel, vel); }
-      if (q > 0 && alcancou < 0 && tSim - rel.tRender > 1e-6) salto = Math.max(salto, Math.abs(vel - velAnt));
-      velAnt = vel; anterior = rel.tRender;
-      if (alcancou < 0 && rel.ritmo === null && tSim - rel.tRender < 1e-9) alcancou = q * dt;
-      ritmo = Math.max(ritmo, tSim - rel.tRender);
-    }
-    expect(minVel).toBeCloseTo(FIM.lento, 9); expect(maxVel).toBeCloseTo(FIM.lento, 9);
-    expect(ritmo).toBeLessThan(1); // atraso máximo ~0,9 s de sim: dentro do anel de poses (2 s)
-    expect(salto).toBeLessThan(0.1); // até alcançar, a velocidade do render muda aos poucos (a rampa); ao encostar, volta a 1×
-    expect(alcancou).toBeGreaterThan(FIM.segura);
-    expect(alcancou).toBeLessThan(5);
-    expect(rel.tRender).toBeCloseTo(tSim, 9);
+    expect(Object.keys(FIM).sort()).toEqual(['blackout', 'hemi', 'sol']);
+    expect((f as unknown as { ritmo?: unknown }).ritmo).toBeUndefined();
+    f.passo(10); // muito depois: o blackout acabou e nada mais mexe nas luzes
+    expect([f.fatorHemi(), f.fatorSol()]).toEqual([1, 1]);
   });
-  it('sem fim, o ritmo é nulo e o relógio acompanha o sim como antes (até 1,5× para alcançar)', () => {
+  it('o relógio do render, sem ritmo pedido, acompanha o sim como antes (até 1,5× para alcançar)', () => {
     const rel = new RelogioVisual();
-    expect(new FimRodada().ritmo()).toBeNull();
     rel.tRender = 0;
+    expect(rel.ritmo).toBeNull();
     expect(rel.avancar(0.1, 1, 1)).toBeCloseTo(0.1 * TAXA_ALCANCE, 12);
   });
 });
