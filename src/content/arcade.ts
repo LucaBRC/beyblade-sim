@@ -78,6 +78,7 @@ export interface Arcade {
     // claude---(atributos-v4) T4 e T5
     readonly triangulo?: { readonly ganho: Faixa; readonly vRef: Faixa; readonly pressao: Faixa; readonly janela: Faixa; readonly desgaste: Faixa };
     readonly notaKSta?: Faixa;
+    readonly coice?: { readonly kE: Faixa; readonly kR: Faixa }; // claude---(atributos-v4) T2
   };
   /** atributos ATK/DEF/STA das peças (src/content/atributos-arcade.ts) */
   readonly atributos?: Readonly<Record<(typeof CAMPOS_ATRIBUTOS)[number], Valor>>;
@@ -146,6 +147,7 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
       { ganho: esquemaFaixa, vRef: esquemaFaixa, pressao: esquemaFaixa, janela: esquemaFaixa, desgaste: esquemaFaixa },
     ).optional(),
     notaKSta: esquemaFaixa.optional(),
+    coice: z.strictObject({ kE: esquemaFaixa, kR: esquemaFaixa }).optional(), // claude---(atributos-v4) T2
   }).optional(),
   atributos: z.strictObject(
     Object.fromEntries(CAMPOS_ATRIBUTOS.map((k) => [k, esquemaValor])) as Record<(typeof CAMPOS_ATRIBUTOS)[number], typeof esquemaValor>

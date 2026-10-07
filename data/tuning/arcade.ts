@@ -35,6 +35,7 @@ export default {
   'arcade.v4.choque.piso': 0, 'arcade.v4.choque.fMin': 30, // claude---(atributos-v4) o piso: desligado (decisão do dono); 30 N pela segurança
   // claude---(atributos-v4) T4 e T5 (só valem com modelo 2): o 1º de cada varredura da spec (§3.4, §3.5)
   'arcade.v4.triangulo.ganho': 0, 'arcade.v4.triangulo.desgaste': 0.5, 'arcade.v4.notaKSta': 0.1,
+  'arcade.v4.coice.kE': 1, 'arcade.v4.coice.kR': 0.5, // claude---(atributos-v4) T2 (só vale com modelo 2): o 1º de cada varredura (§3.2)
   'arcade.v4.tombo.inclinacao': 2, 'arcade.v4.tombo.kD': 0.5, // claude---(atributos-v4) T3 (só vale com modelo 2): o 1º de cada varredura da spec
   'arcade.atributos.notaK': 0.1, // claude---(atributos-v3) multiplicador por ponto acima/abaixo de 5
   'arcade.partida.serie': 0, // claude---(batalha-serie-relogio) toggle: 0 = uma rodada e R recomeça (padrão até ele aprovar), 1 = série ao vivo

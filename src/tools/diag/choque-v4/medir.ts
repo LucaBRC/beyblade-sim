@@ -7,8 +7,9 @@
 // O v4 só roda depois do passo 1b (a ligação do T1): chave fora de listarParametros é recusada, e o JSON grava `regrasV4` (se compilarArcade deu
 // regras.v4); um JSON v4 com regrasV4 = false mediu o v3 e não vale.
 // Opções: --nome · --sementes N · --segundos S · --fmax N (só a faixa linear da M1a no resumo) · --tuning chave=valor,... · --filhos N
+//   · --ref <json> (claude---(atributos-v4) a mesma medida com kE = kR = 0: a meta relativa da energia do T2)
 import { spawn } from 'node:child_process';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { carimbar, rotulo } from '../../carimbo/carimbo.ts';
@@ -52,5 +53,6 @@ const titulo = `${nome} — ${rotulo(carimbo)} · ${sementes} sementes × ${segu
 writeFileSync(`${base}.json`, JSON.stringify({ carimbo, sementes, segundos, sobre, regrasV4, fMax, segundosRelogio: seg, filhos, rssMB, impactos, rodadas }));
 // claude---(atributos-v4) a M3 só vale com ATK = DEF = STA (notaK = 0); senão sai rotulada
 const seguro = linhasSeguranca(seguranca(rodadas, impactos)).join('\n'); // claude---(atributos-v4)
-writeFileSync(`${base}.md`, resumir(impactos, titulo, { ...PADRAO_CHOQUE_V4, fMax }, tuning['arcade.atributos.notaK'] === 0) + '\n' + seguro);
+const arqRef = opcao('ref', ''), ref = arqRef ? (JSON.parse(readFileSync(arqRef, 'utf8')) as { impactos: Impacto[] }).impactos : undefined;
+writeFileSync(`${base}.md`, resumir(impactos, titulo, { ...PADRAO_CHOQUE_V4, fMax }, tuning['arcade.atributos.notaK'] === 0, ref) + '\n' + seguro);
 console.log(`[${rotulo(carimbo)}] ${impactos.length} impactos em ${seg.toFixed(0)} s → ${base}.md`);

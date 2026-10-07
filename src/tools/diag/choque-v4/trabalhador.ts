@@ -46,9 +46,13 @@ export interface Impacto {
   readonly atravessou?: boolean;
   /** claude---(atributos-v4) mm: a projeção do corrigirPosicoes somada nos ticks do impacto (seguranca.ts); ausente antes da métrica da velocidade */
   readonly projecao?: number;
+  /** claude---(atributos-v4) a energia de translação horizontal do par no fim do 1º tick ÷ a de antes do solver (o T2: se o p99 passar de ~1,5, prender f·r) */
+  readonly eRazao?: number;
 }
 
 const horiz = (a: Vec3, b: Vec3): number => Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2);
+/** claude---(atributos-v4) 2 × a energia de translação horizontal do par (g·m²/s²; a razão não liga para a escala) */
+const energiaH = (vs: readonly Vec3[], ma: number, mb: number): number => ma * (vs[0]!.x ** 2 + vs[0]!.z ** 2) + mb * (vs[1]!.x ** 2 + vs[1]!.z ** 2);
 
 export function medirPar(
   par: number, a: string, b: string, semente: number, segundos: number, sobre: Record<string, number>,
@@ -85,6 +89,7 @@ export function medirPar(
       dv1a: horiz(fim[s.inicio]![0]!, v[0]!), dv1b: horiz(fim[s.inicio]![1]!, v[1]!), cortado: s.cortado, vDeAntes: deAntes[s.inicio]!,
       atravessou: cruz.slice(s.inicio, s.ultimo + 1).some((x) => x), // claude---(atributos-v4)
       projecao: proj.slice(s.inicio, s.ultimo + 1).reduce((x, y) => x + y, 0),
+      eRazao: energiaH(fim[s.inicio]!, ma, mb) / Math.max(1e-12, energiaH(v, ma, mb)), // claude---(atributos-v4) T2
     };
   });
   return { impactos: saida, rodada: { par, semente, profs, vDepois, ringOut: r.resultado?.finalizacao === 'ring-out' } }; // claude---(atributos-v4)
