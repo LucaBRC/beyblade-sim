@@ -11,7 +11,9 @@ import { PALETAS, PaletaDaTela, guardarPaleta, paletaValida, proximaPaleta } fro
 import { TelaSelecaoC } from '../../src/tools/visao/selecao/tela-c.ts';
 import { achar, instalarDomFalso, NoFalso } from './dom-falso.ts';
 
-vi.mock('../../src/content/compilar-bey.ts', async (original) => ({ ...(await original<object>()), compilarBey: () => ({}) }));
+vi.mock('../../src/content/compilar-bey.ts', async (original) => ({
+  ...(await original<object>()), compilarBey: () => ({}), compilarPontaDoBey: () => ({}), // a ficha usa a ponta desde o desempenho-boot
+}));
 vi.mock('../../src/tools/visao/hud/marcas.ts', async (original) => ({ ...(await original<object>()), marcasDeTroca: () => [] }));
 
 const tecla = (code: string, extra: object = {}): KeyboardEvent =>
