@@ -1,15 +1,20 @@
 // claude---(atributos-v4)
 // Filho do medir.ts: node trabalhador.ts <fatia> <fatias> <sementes> <segundos> <chave=valor,...>. Duela a fatia dos pares pelo caminho da batalha ao vivo
 // (novaRodada + avancar, Arcade, BB-10, sem golpes nem CPU) e imprime um JSON com UM registro por IMPACTO do par bey × bey.
-// Impacto = a definição do arcade-coice.ts: começa no 1º tick com impulso normal do par > 0 depois de o par ficar REARME ticks seguidos sem impulso, e
-// acaba quando o par volta a ficar REARME ticks sem impulso. Por impacto: a aproximação dos centros e as velocidades de ANTES do 1º tick (o fim do tick
-// anterior), as massas, o J do 1º tick e o J dos ticks seguintes (Σ jn do par, N·s), os ticks com impulso e o Δv horizontal de cada lado ao fim.
-// Só lê o mundo (m.ultimoPasso, as velocidades): não muda regra nem dado. O 5º argumento sobrepõe chaves do tuning só nesta medida.
+// Impacto = a definição do arcade-coice.ts (segmentar.ts): começa no 1º tick com impulso normal do par > 0 com o par armado (REARME ticks seguidos sem
+// impulso) e acaba quando o par volta a ficar REARME ticks sem impulso; o que a rodada corta no meio sai com `cortado`. Por impacto: a aproximação dos
+// centros no 1º tick, com as velocidades de antes do solver (g.antes, como o T1 e o coice; sem elas, as do começo do tick) e as posições do começo do
+// tick; as massas; o J do 1º tick e o dos seguintes (Σ jn do par, N·s); os ticks com impulso; o Δv horizontal de cada lado no 1º tick (a M3) e até o
+// último tick com impulso.
+// Só lê o mundo (m.ultimoPasso, as velocidades): não muda regra nem dado. O 5º argumento sobrepõe chaves do tuning (o medir.ts já recusou as de fora).
 import { carregarDadosNode } from '../../node/carregar-dados.ts';
 import { compilarArcade } from '../../../content/compilar-arcade.ts';
 import { DT } from '../../../sim/mundo.ts';
 import { avancar, criarContexto, novaRodada } from '../../visao/batalha.ts';
 import { COICE_REARME } from '../../../regras/arcade-coice.ts';
+import { modeloStatus } from '../../../regras/arcade-status.ts';
+import { lerTuning, segmentar } from './segmentar.ts';
+import { listarParametros } from '../../../content/parametros.ts';
 import { vAproximacao } from '../../../regras/arcade-v4-choque.ts';
 import type { Vec3 } from '../../../core/vec3.ts';
 
@@ -28,8 +33,14 @@ export interface Impacto {
   /** N·s: o 1º tick e a soma dos seguintes */
   readonly j1: number; readonly jResto: number;
   readonly ticks: number;
-  /** m/s: |Δv| horizontal de cada lado entre antes do 1º tick e o fim do impacto */
+  /** m/s: |Δv| horizontal de cada lado entre antes do 1º tick e o fim do último tick com impulso */
   readonly dva: number; readonly dvb: number;
+  /** m/s: |Δv| horizontal de cada lado no 1º tick (antes do solver → fim do tick): a parte do choque, para a M3 */
+  readonly dv1a: number; readonly dv1b: number;
+  /** a rodada acabou com o impacto aberto */
+  readonly cortado: boolean;
+  /** o v_ap veio de g.antes (senão, das velocidades do começo do tick) */
+  readonly vDeAntes: boolean;
 }
 
 const horiz = (a: Vec3, b: Vec3): number => Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2);
@@ -38,36 +49,37 @@ export function medirPar(par: number, a: string, b: string, semente: number, seg
   const dados = medirPar.dados!;
   const d = { ...dados, tuning: { ...dados.tuning, ...sobre } };
   const ctx = criarContexto(d, 'bb10'), r = novaRodada(ctx, a, b, semente * 7919, compilarArcade(d));
-  const m = r.mundo, saida: Impacto[] = [];
-  let sem = COICE_REARME, aberto: { t: number; vAp: number; v0: Vec3[]; j1: number; jResto: number; ticks: number } | null = null;
+  const m = r.mundo, jns: number[] = [], antes: Vec3[][] = [], p0s: Vec3[][] = [], fim: Vec3[][] = [], deAntes: boolean[] = [];
+  // g.antes só é reescrito a cada tick com o modelo de status ligado (arcade-contatos.ts:48; o v3 liga); sem ele, pode ser de um tick velho
+  const comAntes = modeloStatus(m.arcade) > 0;
   while (!r.resultado && m.tick < segundos / DT) {
     const v0 = m.corpos.map((c) => c.v), p0 = m.corpos.map((c) => c.p);
     avancar(r, ctx);
     let jn = 0;
     const up = m.ultimoPasso;
     if (up) for (const p of up.coleta.pares) for (let k = p.inicio; k < p.fim; k++) jn += up.impulsos[k] as number;
-    if (jn > 0) {
-      if (!aberto && sem >= COICE_REARME) {
-        aberto = { t: (m.tick - 1) * DT, vAp: vAproximacao(v0[0]!, v0[1]!, p0[0]!, p0[1]!), v0, j1: jn, jResto: 0, ticks: 1 };
-      } else if (aberto) { aberto.jResto += jn; aberto.ticks++; }
-      sem = 0;
-    } else if (++sem >= COICE_REARME && aberto) {
-      const [ca, cb] = m.corpos;
-      saida.push({
-        par, semente, t: aberto.t, ma: ca!.spec.massa * 1000, mb: cb!.spec.massa * 1000, vAp: aberto.vAp, j1: aberto.j1, jResto: aberto.jResto,
-        ticks: aberto.ticks, dva: horiz(ca!.v, aberto.v0[0]!), dvb: horiz(cb!.v, aberto.v0[1]!),
-      });
-      aberto = null;
-    }
+    const g = m.estadoArcade.golpes.antes, vale = comAntes && g[0] != null && g[1] != null; // as velocidades de antes do solver deste tick
+    jns.push(jn); p0s.push(p0); fim.push(m.corpos.map((c) => c.v)); antes.push(vale ? [g[0]!, g[1]!] : v0); deAntes.push(vale);
   }
+  const [ca, cb] = m.corpos, ma = ca!.spec.massa * 1000, mb = cb!.spec.massa * 1000;
+  const saida = segmentar(jns, COICE_REARME).map((s): Impacto => {
+    const v = antes[s.inicio]!, p = p0s[s.inicio]!;
+    let jResto = 0;
+    for (let t = s.inicio + 1; t <= s.ultimo; t++) jResto += jns[t]!;
+    return {
+      par, semente, t: s.inicio * DT, ma, mb, vAp: vAproximacao(v[0]!, v[1]!, p[0]!, p[1]!), j1: jns[s.inicio]!, jResto, ticks: s.ticks,
+      dva: horiz(fim[s.ultimo]![0]!, v[0]!), dvb: horiz(fim[s.ultimo]![1]!, v[1]!),
+      dv1a: horiz(fim[s.inicio]![0]!, v[0]!), dv1b: horiz(fim[s.inicio]![1]!, v[1]!), cortado: s.cortado, vDeAntes: deAntes[s.inicio]!,
+    };
+  });
   return saida;
 }
 medirPar.dados = null as Awaited<ReturnType<typeof carregarDadosNode>> | null;
 
 if (process.argv[1]?.endsWith('trabalhador.ts')) {
   const [fatia, fatias, sementes, segundos] = process.argv.slice(2, 6).map(Number) as [number, number, number, number];
-  const sobre = Object.fromEntries((process.argv[6] ?? '').split(',').filter(Boolean).map((kv) => [kv.split('=')[0]!, Number(kv.split('=')[1])]));
   medirPar.dados = await carregarDadosNode();
+  const sobre = lerTuning(process.argv[6] ?? '', listarParametros(medirPar.dados).map((p) => p.chave));
   const saida: Impacto[] = [];
   let k = 0;
   PARES.forEach(([a, b], par) => {
