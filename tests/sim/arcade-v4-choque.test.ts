@@ -2,7 +2,7 @@
 // μ_red·v_ap, presa em [fRef, fMax]; abertura e golpe por cima. Aqui, a função pura e o estado; as cenas (2 beys em linha) entram com a ligação nos ganchos.
 import { describe, it, expect } from 'vitest';
 import {
-  confirmarForca, forcaCandidata, forcaDoPar, novoEstadoChoqueV4, numerosChoqueV4, PADRAO_CHOQUE_V4, rearmar, vAproximacao,
+  comGolpe, confirmarForca, forcaCandidata, forcaNatural, novoEstadoChoqueV4, numerosChoqueV4, PADRAO_CHOQUE_V4, rearmar, vAproximacao,
 } from '../../src/regras/arcade-v4-choque.ts';
 
 const P = PADRAO_CHOQUE_V4; // fRef 45 N, μRef 0,0216 kg, vRef = vmin 0,233 m/s, fMax 125 N, fAbertura 45 N
@@ -27,6 +27,12 @@ describe('T1: a força candidata do impacto', () => {
     const a = forcaCandidata(P, M, M, 0.99 * P.vRef), b = forcaCandidata(P, M, M, 1.01 * P.vRef);
     expect(Math.abs(b - a)).toBeLessThanOrEqual(1);
   });
+  it('o piso fRef: o par leve 37 × 37 g a 0,25 m/s (que daria ~41 N) fica em 45 N, nunca abaixo de hoje', () => {
+    const cru = (P.fRef * ((0.037 * 0.037) / 0.074 / P.muRef) * 0.25) / P.vRef;
+    expect(cru).toBeLessThan(P.fRef);
+    expect(forcaCandidata(P, 0.037, 0.037, 0.25)).toBe(P.fRef);
+    for (const v of [0.233, 0.3, 0.5, 1, 3]) expect(forcaCandidata(P, 0.03, 0.03, v)).toBeGreaterThanOrEqual(P.fRef);
+  });
   it('o teto fMax segura o choque muito rápido', () => {
     expect(forcaCandidata(P, M, M, 3)).toBe(P.fMax);
   });
@@ -37,26 +43,44 @@ describe('T1: a força do par no tick (estado, abertura, golpe)', () => {
   it('(c) abertura: no 1º choque do par, ou antes de aberturaS, F ≤ fAbertura', () => {
     const e = novoEstadoChoqueV4(n), cand = forcaCandidata(P, M, M, 0.6);
     expect(cand).toBeGreaterThan(P.fAbertura);
-    expect(forcaDoPar(P, e, chave, true, cand, true, 1)).toBe(P.fAbertura);
-    expect(forcaDoPar(P, e, chave, true, cand, false, 1)).toBe(cand);
+    expect(forcaNatural(P, e, chave, true, cand, true)).toBe(P.fAbertura);
+    expect(forcaNatural(P, e, chave, true, cand, false)).toBe(cand);
   });
   it('(e) golpe: F = max(F, fRef·tetoGolpe), sem multiplicar duas vezes', () => {
     const e = novoEstadoChoqueV4(n), cand = forcaCandidata(P, M, M, 0.6);
-    expect(forcaDoPar(P, e, chave, true, cand, false, 3)).toBe(Math.max(cand, P.fRef * 3));
-    expect(forcaDoPar(P, e, chave, true, P.fRef, false, 5)).toBe(P.fRef * 5);
+    expect(comGolpe(P, forcaNatural(P, e, chave, true, cand, false), 3)).toBe(Math.max(cand, P.fRef * 3));
+    expect(comGolpe(P, P.fRef, 5)).toBe(P.fRef * 5);
+    expect(comGolpe(P, 80, 1)).toBe(80);
   });
   it('(d2) um candidato sem disparo confirmado não fica guardado: o tick seguinte (desarmado) volta a fRef', () => {
     const e = novoEstadoChoqueV4(n), cand = forcaCandidata(P, M, M, 0.6);
-    forcaDoPar(P, e, chave, true, cand, false, 1);
+    forcaNatural(P, e, chave, true, cand, false);
     confirmarForca(e, chave, cand, false);
-    expect(forcaDoPar(P, e, chave, false, forcaCandidata(P, M, M, 0.1), false, 1)).toBe(P.fRef);
+    expect(forcaNatural(P, e, chave, false, forcaCandidata(P, M, M, 0.1), false)).toBe(P.fRef);
   });
   it('(d) com o disparo confirmado, a moagem (desarmada) usa o F guardado e não recalcula; rearmar apaga', () => {
     const e = novoEstadoChoqueV4(n), cand = forcaCandidata(P, M, M, 0.6);
     confirmarForca(e, chave, cand, true);
-    for (let t = 0; t < 10; t++) expect(forcaDoPar(P, e, chave, false, forcaCandidata(P, M, M, 0.05), false, 1)).toBe(cand);
+    for (let t = 0; t < 10; t++) expect(forcaNatural(P, e, chave, false, forcaCandidata(P, M, M, 0.05), false)).toBe(cand);
     rearmar(e, [0, 0, 0, 0]); // todos os pares armados de novo (coiceTrava = 0)
-    expect(forcaDoPar(P, e, chave, false, P.fRef, false, 1)).toBe(P.fRef);
+    expect(forcaNatural(P, e, chave, false, P.fRef, false)).toBe(P.fRef);
+  });
+  it('moagem depois da abertura: guardar a força natural mantém fAbertura (o choqueFeito fechado não libera a moagem a 125 N)', () => {
+    const e = novoEstadoChoqueV4(n), cand = forcaCandidata(P, M, M, 1);
+    expect(cand).toBe(P.fMax);
+    const natural = forcaNatural(P, e, chave, true, cand, true); // 1º choque do par
+    confirmarForca(e, chave, natural, true);
+    // ticks seguintes: desarmado e já fora da abertura (choqueFeito fechou)
+    for (let t = 0; t < 5; t++) expect(forcaNatural(P, e, chave, false, cand, false)).toBe(P.fAbertura);
+  });
+  it('moagem depois de uma Investida: o F guardado é o natural, sem o golpe (não segue a 135 N)', () => {
+    const e = novoEstadoChoqueV4(n), cand = forcaCandidata(P, M, M, 0.4);
+    const natural = forcaNatural(P, e, chave, true, cand, false), teto = comGolpe(P, natural, 3);
+    expect(teto).toBe(P.fRef * 3);
+    confirmarForca(e, chave, natural, true);
+    // a janela da Investida acabou: tetoGolpe 1
+    expect(comGolpe(P, forcaNatural(P, e, chave, false, cand, false), 1)).toBe(cand);
+    expect(cand).toBeLessThan(P.fRef * 3);
   });
   it('rearmar só apaga os pares armados', () => {
     const e = novoEstadoChoqueV4(n);

@@ -5,6 +5,7 @@
 //   F = clamp(fRef · (μ_red/μRef) · (v_ap/vRef), fRef, fMax)   se v_ap ≥ vmin (= vRef: sem degrau); senão fRef (o de hoje)
 //   abertura (1º choque do par ou t < aberturaS):  F ← min(F, fAbertura)
 //   golpe (tetoGolpe > 1):                         F ← max(F, fRef·tetoGolpe)   (o golpe garante a força de hoje; não multiplica duas vezes)
+// O que se guarda é a força natural (com a abertura, sem o golpe): a moagem não fura a abertura nem herda a Investida.
 // "Impacto novo" é a definição do arcade-coice.ts (o par armado em coiceTrava). O F candidato vale como teto no tick; só fica guardado no estado do par
 // quando, depois do solver, o disparo do par é confirmado (confirmarForca). Desarmado (a moagem), vale o F guardado até o par rearmar; sem F guardado, fRef.
 // Só + − × ÷ e sqrt (regra 7).
@@ -49,20 +50,23 @@ export function forcaCandidata(p: ParamsChoqueV4, mi: number, mj: number, vAp: n
 }
 
 /**
- * N: a força máxima do par neste tick. `armado`: o par está armado (impacto novo possível). `candidata`: forcaCandidata deste tick. `abertura`: 1º choque
- * do par ou t < aberturaS. `tetoGolpe`: o maior teto das janelas de golpe do par (1 sem golpe).
+ * N: a força NATURAL do par neste tick, já com a abertura e sem o golpe (é o que confirmarForca guarda: a moagem não herda o golpe nem fura a
+ * abertura). `armado`: o par está armado (impacto novo possível). `candidata`: forcaCandidata deste tick. `abertura`: 1º choque do par ou t < aberturaS.
  */
-export function forcaDoPar(
-  p: ParamsChoqueV4, e: EstadoChoqueV4, chave: number, armado: boolean, candidata: number, abertura: boolean, tetoGolpe: number
-): number {
+export function forcaNatural(p: ParamsChoqueV4, e: EstadoChoqueV4, chave: number, armado: boolean, candidata: number, abertura: boolean): number {
   const guardada = e.forcaPar[chave] as number;
-  let f = armado ? candidata : guardada > 0 ? guardada : p.fRef;
-  if (abertura && f > p.fAbertura) f = p.fAbertura;
-  const golpe = p.fRef * tetoGolpe;
-  return tetoGolpe > 1 && golpe > f ? golpe : f;
+  const f = armado ? candidata : guardada > 0 ? guardada : p.fRef;
+  return abertura && f > p.fAbertura ? p.fAbertura : f;
 }
 
-/** Depois do solver: guarda o F do par só se o disparo foi confirmado neste tick (jn > 0 e aproximação ≥ vmin, arcade-coice.ts). */
+/** N: o teto do tick = a força natural com o golpe por cima (`tetoGolpe`: o maior teto das janelas de golpe do par; 1 sem golpe). */
+export function comGolpe(p: ParamsChoqueV4, natural: number, tetoGolpe: number): number {
+  const golpe = p.fRef * tetoGolpe;
+  return tetoGolpe > 1 && golpe > natural ? golpe : natural;
+}
+
+/** Depois do solver: guarda a força NATURAL do par (forcaNatural, nunca a com golpe) só se o disparo foi confirmado neste tick (jn > 0 e aproximação ≥ vmin,
+ * arcade-coice.ts). Ordem no passo: disparosCoice → confirmarForca → rearmar. */
 export function confirmarForca(e: EstadoChoqueV4, chave: number, forca: number, disparou: boolean): void {
   if (disparou) e.forcaPar[chave] = forca;
 }
