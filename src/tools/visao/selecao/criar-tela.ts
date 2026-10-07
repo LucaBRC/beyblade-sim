@@ -43,6 +43,12 @@ export function variacoesAgrupadasDaSelecao(valorDe: (chave: string) => number |
   return url !== null ? url === 'agrupadas' : (valorDe('arcade.selecao.variacoes') ?? 0) >= 0.5;
 }
 
+/** claude---(ux-efeitos) O tuning que decide se a tela se recria: sem as chaves que só desenham e valem ao vivo (a paleta, o efeito e a câmera orbital), para
+ * C, V e O não custarem uma seleção nova (157 fichas e retratos) na próxima abertura. */
+export const tuningDaTela = (tuning: Readonly<Record<string, number>>): string => JSON.stringify(
+  Object.entries(tuning).filter(([k]) => k !== 'arcade.selecao.paleta' && !k.startsWith('arcade.visual.'))
+);
+
 /** A paleta 1–3 do layout C: `?paleta=N` na URL ganha; senão `arcade.selecao.paleta` do F1/J; senão 1. */
 export function paletaDaSelecao(valorDe: (chave: string) => number | undefined, busca: URLSearchParams): number {
   const n = Math.round(Number(busca.get('paleta') ?? valorDe('arcade.selecao.paleta') ?? 1));

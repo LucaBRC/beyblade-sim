@@ -3,6 +3,7 @@
 // (o CSS lê `data-paleta` da raiz) e a escolha vai para o painel pelo mesmo caminho do Salvar da J: muda `arcade.selecao.paleta` e salva só ela
 // (POST /__painel/salvar no dev, ajustes salvos no app). Sem a ligação (testes, replay) a tela gira do mesmo jeito e nada é guardado.
 import { CHAVE_PALETA_SELECAO } from '../../../content/selecao-ligada.ts';
+import { guardarNoPainel } from '../painel-guardar.ts';
 import type { Painel } from '../painel.ts';
 import { el } from './dom.ts';
 
@@ -17,11 +18,8 @@ export const paletaValida = (n: number): number => (Number.isFinite(n) ? Math.mi
 export const proximaPaleta = (n: number): number => (paletaValida(n) % PALETAS.length) + 1;
 
 /** O que a tela chama ao girar: muda a chave no painel e salva só ela (o Salvar da J). */
-export function guardarPaleta(painel: Pick<Painel, 'mudar' | 'salvar'>): (n: number) => void {
-  return (n) => {
-    painel.mudar(CHAVE_PALETA_SELECAO, n);
-    void painel.salvar((k) => k === CHAVE_PALETA_SELECAO);
-  };
+export function guardarPaleta(painel: Pick<Painel, 'mudar' | 'valorDe' | 'salvar'>): (n: number) => void {
+  return (n) => { guardarNoPainel(painel, CHAVE_PALETA_SELECAO, n, true); };
 }
 
 export class PaletaDaTela {

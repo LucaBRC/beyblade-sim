@@ -16,6 +16,7 @@ import type { Painel } from './painel.ts';
 import { Sfx } from './sfx/sfx.ts';
 import { MetalTela } from './vfx/direcoes/metal-tela.ts'; // claude---(vfx-astra)
 import { guardarPaleta } from './selecao/paleta.ts'; // claude---(ux-efeitos)
+import { guardarNoPainel } from './painel-guardar.ts'; // claude---(ux-efeitos)
 import { EFEITOS, indiceDoValor, valorDoIndice } from './vfx/efeitos-lista.ts'; // claude---(ux-efeitos)
 import { limiaresDe } from './vfx/niveis.ts';
 import { fonteDaUrl } from './vfx/rastro-fonte.ts'; // claude---(rastro-visao)
@@ -41,10 +42,9 @@ export function montarEfeitos({ palco, dados, cores, modelos, painel, raio, enqu
   // claude---(ux-efeitos) o efeito (V) e a câmera orbital (O) ficam no painel: a J os mostra e salva, e a tela segue o que a J mudar na hora;
   // o aviso do canto diz o nome
   const aviso = new AvisoCanto(), agora = (): number => performance.now() / 1000;
-  const noPainel = (chave: string, v: number): number => { painel.mudar(chave, v); return painel.valorDe(chave) ?? v; }; // devolve o que ficou
   let efeitoVisto: number | undefined;
   vfx.aoLook = (i) => { // o V trocou o look: o painel acompanha e o aviso diz qual entrou
-    efeitoVisto = noPainel(CHAVE_EFEITO, valorDoIndice(i));
+    efeitoVisto = guardarNoPainel(painel, CHAVE_EFEITO, valorDoIndice(i), false); // a J salva (o V só mostra)
     aviso.mostrar({ titulo: EFEITOS[i]!.titulo, linha: EFEITOS[i]!.descricao }, agora());
   };
   const efeitoDaJ = (): void => { // a J (ou o disco) mudou o número: a tela troca na hora
@@ -56,9 +56,9 @@ export function montarEfeitos({ palco, dados, cores, modelos, painel, raio, enqu
   const cameraOrbital = {
     ligada: (): boolean => (painel.valorDe(CHAVE_CAMERA_ORBITAL) ?? 1) >= 0.5,
     gravar: (ligada: boolean): boolean => {
-      const ficou = noPainel(CHAVE_CAMERA_ORBITAL, ligada ? 1 : 0) >= 0.5;
+      const ficou = guardarNoPainel(painel, CHAVE_CAMERA_ORBITAL, ligada ? 1 : 0, true) >= 0.5; // a tecla O salva, como a paleta
       const titulo = `Câmera orbital ${ficou ? 'ligada' : 'desligada'}`;
-      aviso.mostrar({ titulo, linha: 'A tecla O liga e desliga; na J (Visual da batalha) a escolha fica salva.' }, agora());
+      aviso.mostrar({ titulo, linha: 'A tecla O liga e desliga; a escolha fica salva (e aparece na J, em Visual da batalha).' }, agora());
       return ficou;
     },
   };

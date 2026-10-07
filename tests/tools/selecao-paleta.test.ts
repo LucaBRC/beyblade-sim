@@ -5,6 +5,8 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Dados } from '../../src/content/carregar.ts';
 import { CHAVE_PALETA_SELECAO } from '../../src/content/selecao-ligada.ts';
+import { guardarNoPainel } from '../../src/tools/visao/painel-guardar.ts';
+import { tuningDaTela } from '../../src/tools/visao/selecao/criar-tela.ts';
 import { PALETAS, PaletaDaTela, guardarPaleta, paletaValida, proximaPaleta } from '../../src/tools/visao/selecao/paleta.ts';
 import { TelaSelecaoC } from '../../src/tools/visao/selecao/tela-c.ts';
 import { achar, instalarDomFalso, NoFalso } from './dom-falso.ts';
@@ -12,7 +14,8 @@ import { achar, instalarDomFalso, NoFalso } from './dom-falso.ts';
 vi.mock('../../src/content/compilar-bey.ts', async (original) => ({ ...(await original<object>()), compilarBey: () => ({}) }));
 vi.mock('../../src/tools/visao/hud/marcas.ts', async (original) => ({ ...(await original<object>()), marcasDeTroca: () => [] }));
 
-const tecla = (code: string, extra: object = {}): KeyboardEvent => ({ code, repeat: false, shiftKey: false, preventDefault: () => {}, ...extra }) as unknown as KeyboardEvent;
+const tecla = (code: string, extra: object = {}): KeyboardEvent =>
+  ({ code, repeat: false, shiftKey: false, preventDefault: () => {}, ...extra }) as unknown as KeyboardEvent;
 
 describe('o ciclo das paletas (puro)', () => {
   it('1 → 2 → 3 → 1; valor quebrado ou fora vira a paleta mais perto (ou a 1)', () => {
@@ -32,14 +35,55 @@ describe('o ciclo das paletas (puro)', () => {
     const chamadas: string[] = [];
     const salvos: string[] = [];
     const painel = {
-      mudar: (k: string, v: number) => { chamadas.push(`${k}=${v}`); return true; },
-      salvar: async (filtro?: (k: string) => boolean) => { for (const k of ['arcade.selecao.paleta', 'arcade.ds3.efeitos', 'fisica.x']) if (filtro?.(k)) salvos.push(k); return ''; },
+      mudar: (k: string, v: number) => { chamadas.push(`${k}=${v}`); return true; }, valorDe: () => 3,
+      salvar: async (filtro?: (k: string) => boolean) => {
+        for (const k of ['arcade.selecao.paleta', 'arcade.ds3.efeitos', 'fisica.x']) if (filtro?.(k)) salvos.push(k);
+        return '';
+      },
     };
     guardarPaleta(painel)(3);
     await Promise.resolve();
     expect(CHAVE_PALETA_SELECAO).toBe('arcade.selecao.paleta');
     expect(chamadas).toEqual(['arcade.selecao.paleta=3']);
     expect(salvos).toEqual(['arcade.selecao.paleta']);
+  });
+});
+
+describe('guardarNoPainel (o caminho comum de C, V e O)', () => {
+  const falso = (conhece: boolean) => {
+    const feito: string[] = [], salvos: string[] = [];
+    const painel = {
+      mudar: (k: string, v: number) => { feito.push(`${k}=${v}`); return true; },
+      valorDe: (k: string) => (conhece ? Number(feito.at(-1)?.split('=')[1]) : (k.length < 0 ? 1 : undefined)),
+      salvar: async (filtro?: (k: string) => boolean) => { for (const k of ['a.x', 'a.y']) if (filtro?.(k)) salvos.push(k); return ''; },
+    };
+    return { painel, feito, salvos };
+  };
+
+  it('muda a chave e devolve o valor que ficou; salvar: true também salva só ela, false não salva', () => {
+    const a = falso(true);
+    expect(guardarNoPainel(a.painel, 'a.x', 4, true)).toBe(4);
+    expect([a.feito, a.salvos]).toEqual([['a.x=4'], ['a.x']]);
+    const b = falso(true);
+    expect(guardarNoPainel(b.painel, 'a.y', 2, false)).toBe(2);
+    expect([b.feito, b.salvos]).toEqual([['a.y=2'], []]);
+  });
+
+  it('chave que o painel não conhece (valorDe sem valor): devolve o que foi pedido, sem quebrar', () => {
+    const a = falso(false);
+    expect(guardarNoPainel(a.painel, 'a.x', 5, true)).toBe(5);
+  });
+});
+
+describe('tuningDaTela (o que recria a seleção)', () => {
+  const base = { 'fisica.x': 1, 'arcade.selecao.paleta': 1, 'arcade.visual.efeito': 0, 'arcade.visual.cameraOrbital': 1, 'arcade.selecao.variacoes': 0 };
+
+  it('a paleta, o efeito e a câmera orbital não mudam a chave (C, V e O não recriam a tela); qualquer outra chave muda', () => {
+    const k = tuningDaTela(base);
+    expect(tuningDaTela({ ...base, 'arcade.selecao.paleta': 3, 'arcade.visual.efeito': 7, 'arcade.visual.cameraOrbital': 0 })).toBe(k);
+    expect(tuningDaTela({ ...base, 'fisica.x': 2 })).not.toBe(k);
+    expect(tuningDaTela({ ...base, 'arcade.selecao.variacoes': 1 })).not.toBe(k);
+    expect(tuningDaTela({ ...base, 'arcade.visual.novo': 1 })).toBe(k); // o grupo visual inteiro só desenha
   });
 });
 
