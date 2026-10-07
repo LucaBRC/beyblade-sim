@@ -7,13 +7,18 @@ import { conferir } from './recursos.mjs';
 prepararAmbiente();
 const acao = process.argv[2];
 if (!['build', 'app', 'pacote'].includes(acao)) throw new Error('Use build, app ou pacote.');
+// claude---(slot-teste) o pacote pega todos os slots de teste e o cadeado da medição (a pausa geral automática), e os solta ao sair
+const slot = acao === 'pacote' ? await import('../src/tools/fila/slot.ts') : null;
+if (slot) await slot.pegarOuSair('pacote', 'app:pacote');
 await conferir('public');
 executar(process.execPath, ['node_modules/typescript/bin/tsc', '--noEmit']);
 // claude---(testes-camadas) o pacote exige a camada pesada verde (pipeline, glb, acervo, batalha longa): o portão normal só a roda quando o gatilho pede.
 // PORTAO_EXIGE_ASSETS=1: glb ou acervo que falta falha em vez de pular (a segunda trava, depois do 'Recurso obrigatório ausente' do conferir)
-if (acao === 'pacote') {
+if (slot) {
   const exige = { ...process.env, PORTAO_EXIGE_ASSETS: '1' };
-  executar(process.execPath, ['node_modules/vitest/vitest.mjs', 'run', '-c', 'vite.pesados.config.ts'], 1_800_000, exige);
+  // claude---(slot-teste) com todos os slots na mão (a exclusividade) o pacote roda os pesados com 4 workers, não com os 2 do vite.pesados.config.ts
+  const vitest = ['node_modules/vitest/vitest.mjs', 'run', '-c', 'vite.pesados.config.ts', `--maxWorkers=${slot.WORKERS_COM_TODOS}`];
+  executar(process.execPath, vitest, 1_800_000, exige);
 }
 executar(process.execPath, ['node_modules/vite/bin/vite.js', 'build']);
 // A batalha pode abrir replays por fetch, além dos JSON embutidos na página de determinismo.

@@ -1,5 +1,10 @@
 # tests
-Vitest, espelhando `src/` e `pipeline/`. `npm test` = tsc + vitest + testes pesados.
+Vitest, espelhando `src/` e `pipeline/`. `npm test` = tsc + vitest + testes pesados (só do Claude principal).
+<!-- claude---(slot-teste) -->
+**Rodar testes (agente):** `npm run testar -- <arquivos>` (tsc + vitest `--maxWorkers=2` nos arquivos dados; `*.pesado.test.ts` entra pela configuração pesada)
+ou `npm run portao -- --rapido`. Os dois pegam 1 slot de teste (no máximo 2 por vez na máquina; depois do slot, RAM livre ≥ 3000 MB; teto de espera de 30 min, que solta tudo, reprova e sai).
+**Nunca `npx vitest` nem `npx tsc` direto:** passam por fora da trava; o `maxWorkers` padrão do `vite.config.ts` é 2 (o portão do maestro, com todos os slots, roda com 4).
+Opção do vitest só na forma `--opção=valor` (um valor solto vira "arquivo").
 <!-- claude---(testes-camadas) -->
 **Camada pesada (L2):** arquivo `*.pesado.test.ts` não roda no `vitest run` comum (`vite.config.ts` o exclui); roda por `npm run testes:pesados` (`vite.pesados.config.ts`).
 `npm test` e `npm run portao` rodam os dois. Teste só entra aqui se o custo vier da prova (batalha longa, acervo), não de uma fixture cara: nada fica sem dono.

@@ -10,16 +10,20 @@
 //     (só avisa; reprova com --vazao-estrita).
 //   --tudo (L1 + L2): o comum e os pesados, sempre. O app:pacote roda os pesados por conta própria (electron/comandos.mjs).
 //   --explicar: só imprime a decisão do gatilho (por que os pesados rodariam ou pulariam e o estado dos assets); não roda tsc nem teste, não grava nada.
-//   --workers N: vitest --maxWorkers=N (quando outros agentes testam junto). --base <ref>: o diff é contra <ref> (padrão: o merge-base com o master).
+//   --workers N: vitest --maxWorkers=N (o normal e o --tudo, que têm todos os slots de teste, rodam com 4 por padrão; o --rapido, com o 2 do vite.config.ts).
+//   --base <ref>: o diff é contra <ref> (padrão: o merge-base com o master).
 // Os pesados rodam com PORTAO_EXIGE_ASSETS=1 (recurso exigido que falta falha em vez de pular) e precisam de public/modelos: numa worktree sem a pasta o portão
 // avisa 'sem public/modelos: os pesados exigem o checkout principal' (e, se o gatilho mandou rodá-los, marca a etapa como falha, sem gastar a máquina).
-// Imprime por que rodou ou pulou os pesados e grava .portao/ultimo.json (carimbo, modo, pesados e etapas). Saída ≠ 0 se algo falhou.
+// Imprime por que rodou ou pulou os pesados e grava .portao/ultimo.json (carimbo, modo, pesados, etapas e a RAM livre mínima da rodada, ramMinMB).
+// Saída ≠ 0 se algo falhou.
 // Mudança sem commit: roda, mas o resultado avisa que não vale como evidência daquele commit.
 
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { carimbar, rotulo } from '../carimbo/carimbo.ts';
 import { carregarDadosNode } from '../node/carregar-dados.ts';
+import { amostrarRam } from '../fila/ram-min.ts'; // claude---(slot-teste)
+import { RAM_MIN_MB, pegarOuSair, workersDoModo } from '../fila/slot.ts'; // claude---(slot-teste)
 import { ARQUIVO_REPLAYS, FUMACA_REPLAYS, FUMACA_SIM, escolherTocados, veredito } from './camadas.ts';
 import { arquivosDoDiff, baseDoMaster, glbEmDesacordo, gravarRegistro, lerRegistro, situacaoAssets } from './diff.ts';
 import { fechoDosPesados } from './fecho.ts';
@@ -32,9 +36,11 @@ const args = process.argv.slice(2);
 const opcao = (n: string): string | undefined => { const i = args.indexOf(`--${n}`); return i >= 0 ? args[i + 1] : undefined; };
 const rapido = args.includes('--rapido'), tudo = args.includes('--tudo'), explicar = args.includes('--explicar');
 if (rapido && tudo) throw new Error('--rapido e --tudo não combinam');
-const workers = opcao('workers') ? [`--maxWorkers=${opcao('workers')}`] : [];
 const base = opcao('base');
 const modo = rapido ? 'rapido' : tudo ? 'tudo' : 'normal';
+// claude---(slot-teste) quem tem todos os slots (o normal e o --tudo) roda com 4 workers, a menos que --workers diga outro; o --rapido fica com o padrão (2)
+const nWorkers = opcao('workers') ?? workersDoModo(modo);
+const workers = nWorkers ? [`--maxWorkers=${nWorkers}`] : [];
 
 const cwd = process.cwd();
 const VITEST = 'node_modules/vitest/vitest.mjs';
@@ -55,6 +61,12 @@ if (explicar) {
   imprimir(relatorioDoGatilho(d, s));
   process.exit(0);
 }
+
+// claude---(slot-teste) a trava de slot: o --rapido pega 1 slot; o normal e o --tudo, todos e o cadeado da medição (a pausa geral).
+// Só o --explicar, que não roda nada, não pega (ele saiu acima). A RAM livre mínima da rodada vai para o ultimo.json (calibra o piso da trava).
+await pegarOuSair(modo, `portao ${modo}`);
+mkdirSync('.portao', { recursive: true });
+const ram = amostrarRam('.portao/ram-amostra.txt');
 
 const c = carimbar();
 const etapas: Etapa[] = [];
@@ -91,7 +103,8 @@ if (rapido) {
   const env = replaysInteiros ? undefined : { ...process.env, REPLAYS_SO: FUMACA_REPLAYS.join(',') };
   rodar('rapido', VITEST, ['run', ...new Set(['tests/arquitetura', ...FUMACA_SIM, ARQUIVO_REPLAYS, ...tocados]), ...workers], env);
 } else {
-  rodar('vitest', VITEST, ['run', ...workers]);
+  // claude---(slot-teste) o portão exige o que o pacote exige também no vitest comum (o ds3-sons lê public/sfx/manifesto.json): a falta falha
+  rodar('vitest', VITEST, ['run', ...workers], { ...process.env, PORTAO_EXIGE_ASSETS: '1' });
   const { d, s, diff } = decisao();
   const bloqueada = pesadosBloqueados(d, s);
   pesados = { roda: d.roda, motivos: d.motivos, bloqueada };
@@ -127,10 +140,11 @@ if (!rapido) {
   });
 }
 
+const ramMinMB = ram.parar(); // claude---(slot-teste)
 const ok = etapas.every((e) => e.ok);
 console.log(`\n${veredito(modo, ok, parcial)} · ${rotulo(c)} · ramo ${c.ramo} · ${c.quando}`);
 for (const e of etapas) console.log(`  ${e.ok ? 'ok   ' : 'FALHA'} ${e.nome.padEnd(7)} ${e.segundos.toFixed(0).padStart(4)} s  ${e.detalhe}`);
 if (c.sujo) console.log('  AVISO: há mudança sem commit; o resultado não vale como evidência do commit');
-mkdirSync('.portao', { recursive: true });
-writeFileSync('.portao/ultimo.json', JSON.stringify({ carimbo: c, modo, ok, parcial, pesados, etapas }, null, 2));
+console.log(`  RAM livre mínima na rodada: ${ramMinMB === null ? '?' : ramMinMB} MB (piso da trava: ${RAM_MIN_MB} MB)`);
+writeFileSync('.portao/ultimo.json', JSON.stringify({ carimbo: c, modo, ok, parcial, pesados, etapas, ramMinMB }, null, 2));
 process.exit(ok ? 0 : 1);

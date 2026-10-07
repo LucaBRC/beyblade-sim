@@ -3,6 +3,7 @@
 // do conjunto padrão, nenhum gatilho chama o zumbido do giro nem a música (cortados pelo dono em 03-10-2026), o roteamento é o do
 // mapa.ts com o prefixo `ds3_` e as chaves do catálogo (desligadas, no Em teste, indo ao F1 em qualquer preset) estão em dia.
 import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { ARQUIVOS_3DS, CONJUNTO_3DS, DIR_JOGO_3DS, PREFIXO_3DS, manifesto3ds } from '../../pipeline/sfx-3ds.ts';
 import { listarParametros } from '../../src/content/parametros.ts';
@@ -14,10 +15,18 @@ import { CanalArcade } from '../../src/tools/visao/canal-arcade.ts';
 import type { PainelDoCanal } from '../../src/tools/visao/canal-arcade.ts';
 import { SEQUENCIA_CONTAGEM, SFX_BORRACHA, SFX_CHOQUE } from '../../src/tools/visao/sfx/config.ts';
 import { comFallback, disparosDo3ds, uiDaTecla } from '../../src/tools/visao/sfx/extras-3ds.ts';
+import { EXIGE_ASSETS, ausentes, itAssets } from '../pipeline/exige-assets.ts'; // claude---(slot-teste)
 
 const dados = await carregarDadosNode();
 const catalogo = listarParametros(dados); // claude---(testes-camadas) o catálogo uma vez por arquivo (compilar os beys custa ~3 s)
 const temAcervo = existsSync(`${DIR_JOGO_3DS}\\indice.csv`);
+// claude---(slot-teste) o manifesto de sons é exigido pelo pacote (electron/politica.cjs): com PORTAO_EXIGE_ASSETS=1 a falta FALHA;
+// sem a variável, o teste pula e o motivo sai impresso
+const MANIFESTO = fileURLToPath(new URL('../../public/sfx/manifesto.json', import.meta.url));
+const faltaManifesto = ausentes(MANIFESTO);
+if (faltaManifesto.exigidas.length > 0 && !EXIGE_ASSETS) {
+  console.warn(`[ds3-sons] pulo o teste do manifesto gerado: falta ${MANIFESTO} (npm run sfx); com PORTAO_EXIGE_ASSETS=1 (o portão e o pacote) a falta falha`);
+}
 const nomesDoPadrao = [
   ...Object.values(SFX_CHOQUE).flat(), ...Object.values(SFX_BORRACHA).flat(), SEQUENCIA_CONTAGEM.preLancamento, SEQUENCIA_CONTAGEM.lancamento, 'lancamento',
   'parou', 'ringout'
@@ -48,10 +57,8 @@ describe('sons do 3DS: o conjunto', () => {
     expect(m['ds3_giro_loop']?.loop).toBe(true); // disponível, mas nada o chama (abaixo)
   });
 
-  it('o manifesto gerado em public/sfx (npm run sfx), quando existe, aponta para arquivos que existem', () => {
-    const arq = new URL('../../public/sfx/manifesto.json', import.meta.url);
-    if (!existsSync(arq)) return; // public/sfx não é versionado: sem o npm run sfx, não há o que conferir
-    const m = JSON.parse(readFileSync(arq, 'utf8')) as Record<string, { url: string }>;
+  itAssets('o manifesto gerado em public/sfx (npm run sfx) existe e aponta para arquivos que existem', faltaManifesto, () => {
+    const m = JSON.parse(readFileSync(MANIFESTO, 'utf8')) as Record<string, { url: string }>;
     const dos3ds = Object.entries(m).filter(([k]) => k.startsWith(PREFIXO_3DS));
     for (const [k, s] of dos3ds) expect(existsSync(new URL(`../../public${s.url}`, import.meta.url)), k).toBe(true);
     // o conjunto padrão segue o dele

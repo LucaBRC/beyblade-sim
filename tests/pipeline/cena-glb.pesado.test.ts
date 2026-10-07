@@ -5,7 +5,7 @@
 // têm malha, e os cenários levam a textura de cor; as medidas são as que a tela espera (raio da parede ≈ 1 m, gramado em y = 0; lançador
 // com a origem no alto do bey). Pula sem o acervo. O glb instalado em public/modelos (não versionado), se existir, é cópia do acervo.
 import { it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ACERVO } from '../../pipeline/fontes.ts';
@@ -67,9 +67,10 @@ for (const c of CENARIOS) {
       expect(b.max[1]!).toBeGreaterThan(1.2); // a cúpula do céu acima da parede
     });
 
-    it('o glb instalado em public/modelos, se existir, é a cópia do acervo', () => {
-      const instalado = join(RAIZ, 'public/modelos', `${c.id}.glb`);
-      if (!existsSync(instalado)) return;
+    // claude---(slot-teste) antes, um return calado quando o glb não estava instalado passava sem conferir nada.
+    // O glb de cenário está fora do pacote (recursosObrigatorios): é opcional, e sem ele o teste pula com o motivo impresso (sob o portão), e não falha.
+    const instalado = join(RAIZ, 'public/modelos', `${c.id}.glb`);
+    itAssets('o glb instalado em public/modelos, se existir, é a cópia do acervo', ausentes(instalado), () => {
       expect(readFileSync(instalado).equals(readFileSync(join(ACERVO, MODELOS_CENA[c.id]!)))).toBe(true);
     });
   });
