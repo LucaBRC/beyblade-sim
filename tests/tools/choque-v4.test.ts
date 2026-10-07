@@ -7,7 +7,8 @@ import { DT } from '../../src/sim/mundo.ts';
 import { lerTuning } from '../../src/tools/diag/choque-v4/segmentar.ts';
 
 const imp = (vAp: number, j1: number, jResto = 0, ma = 43.2, mb = 43.2, dv1a = 0.5, dv1b = 0.5): Impacto => (
-  { par: 0, semente: 1, t: 0, ma, mb, vAp, j1, jResto, ticks: 1 + (jResto > 0 ? 1 : 0), dva: 9, dvb: 1, dv1a, dv1b, cortado: false, vDeAntes: true }
+  { par: 0, semente: 1, t: 0, ma, mb, vAp, j1, jResto, ticks: 1 + (jResto > 0 ? 1 : 0), dva: 9, dvb: 1, dv1a, dv1b, cortado: false, vDeAntes: true,
+    primeiro: false }
 );
 
 describe('medida A: as contas', () => {
@@ -37,6 +38,12 @@ describe('medida A: as contas', () => {
     const k = metricas([imp(0.4, 0.95 * F * DT), imp(0.4, 0.9 * F * DT), imp(0.1, 1)]);
     expect(k.m1a).toBeCloseTo(2 / 3, 10);
     expect(k.m1aSegurou).toBeCloseTo(1 / 3, 10);
+  });
+  it('M1a medida: o 1º choque do par conta com o F da abertura, min(F, fAbertura) (nota 7b)', () => {
+    const F = forcaCandidata(PADRAO_CHOQUE_V4, 0.0432, 0.0432, 0.4), fa = PADRAO_CHOQUE_V4.fAbertura;
+    expect(F).toBeGreaterThan(fa);
+    const k = metricas([{ ...imp(0.4, 0.95 * fa * DT), primeiro: true }, imp(0.4, 0.95 * fa * DT)]);
+    expect(k.m1aSegurou).toBeCloseTo(1 / 2, 10);
   });
   it('os impactos cortados pelo fim da rodada entram e são contados', () => {
     const k = metricas([{ ...imp(0.4, 0.02), cortado: true }, imp(0.4, 0.02)]);

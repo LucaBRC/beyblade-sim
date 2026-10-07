@@ -33,7 +33,9 @@ export function metricas(im: readonly Impacto[], p: ParamsChoqueV4 = PADRAO_CHOQ
   const F = (i: Impacto): number => forcaCandidata(p, i.ma / 1000, i.mb / 1000, i.vAp);
   const naFaixa = im.filter((i) => F(i) > p.fRef && F(i) < p.fMax);
   // claude---(atributos-v4) a M1a medida (pedido do revisor): o 1º tick chegou ao teto que a lei daria, j1 ≥ 0,95·F·dt
-  const segurou = naFaixa.filter((i) => i.j1 >= 0.95 * F(i) * DT).length;
+  // (nota 7b) com o F que o T1 usa de fato: na abertura (1º choque do par ou t < aberturaS), min(F, fAbertura)
+  const usado = (i: Impacto): number => (i.primeiro || i.t < p.aberturaS ? Math.min(F(i), p.fAbertura) : F(i));
+  const segurou = naFaixa.filter((i) => i.j1 >= 0.95 * usado(i) * DT).length;
   const m1b = ajusteLog(im.filter((i) => i.vAp > 0.05).map((i) => [muRed(i) * i.vAp, jTotal(i)] as const));
   const js = im.map(jTotal);
   // claude---(atributos-v4) a M3 com o Δv do 1º tick (pedido do revisor): o do impacto inteiro leva o declive e a ponta, que puxam a razão para 1
