@@ -2,6 +2,8 @@
 // O banco de sons CC0 no disco (lê o acervo, por isso é pesado): cada som da lista existe em D:\beyblade\acervo\sfx\banco-cc0\wav como WAV mono de 16 bits
 // a 44,1 kHz, curto, sem silêncio no começo, sem estourar, e o nível sobe com a força (leve < médio < forte < fortíssimo); os pacotes de origem têm a
 // licença CC0 anotada. E, com `npm run sfx` rodado, todo `cc0_*` do manifesto gerado aponta para um WAV que existe (o do banco ser antigo não reprova).
+// Escolha deliberada: o bloco do acervo usa `skipIf` (como o ds3-sons), não `describeAssets`: o banco é opcional (fora de SONS_OBRIGATORIOS, com fallback
+// para os sons de hoje), então a falta dele no acervo pula em vez de reprovar o portão com PORTAO_EXIGE_ASSETS=1; o aviso do pulo sai impresso.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
