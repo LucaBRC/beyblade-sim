@@ -24,6 +24,7 @@ import type { Partida } from './historico.ts';
 import { Retratos } from './retratos.ts';
 import type { LigacaoSelecao } from './ligacao.ts';
 import { botaoConfiguracoes, DICA_TECLAS } from './topo.ts'; // claude---(selecao-teclas)
+import { PaletaDaTela } from './paleta.ts'; // claude---(ux-efeitos)
 
 const COLUNAS = 12; // igual ao repeat(12, 1fr) da .sc-grade
 const FOLGA_RETRATO = 1.1; // o bey inteiro no quadrado da grade, com margem (fotos-beys.ts)
@@ -32,6 +33,7 @@ export class TelaSelecaoC {
   readonly raiz: HTMLDivElement;
   readonly fichas: ReadonlyMap<string, Ficha>;
   readonly retratos: Retratos;
+  readonly paleta: PaletaDaTela; // claude---(ux-efeitos) a tecla C e o botão trocam as cores na hora e guardam a escolha
   private readonly palco: HTMLDivElement;
   private readonly grade: GradeC;
   private readonly lados: [PainelC, PainelC];
@@ -71,15 +73,15 @@ export class TelaSelecaoC {
     });
     this.rodape.usarNomes((id) => this.fichas.get(id)?.nome ?? id);
     this.retratos.aoMudar = (id) => { this.grade.atualizarFoto(id); this.redesenhar(); };
+    this.paleta = new PaletaDaTela(paleta, l.trocarPaleta, (n) => { this.raiz.dataset['paleta'] = String(n); }); // claude---(ux-efeitos)
     const topo = el('div', 'sc-topo');
     topo.innerHTML = `<h1>ESCOLHA SEU BEYBLADE</h1><div class="sub">METAL FIGHT · ${l.ids.length} BEYS · ${l.estadios.length} ESTÁDIOS</div>
       <div class="teclas">${DICA_TECLAS}</div>`; // claude---(selecao-teclas)
-    topo.append(botaoConfiguracoes()); // claude---(selecao-teclas)
+    topo.append(botaoConfiguracoes(), this.paleta.botao); // claude---(selecao-teclas) claude---(ux-efeitos)
     this.palco = el('div', 'sel-palco');
     this.palco.append(topo, this.lados[0].raiz, this.estadios.medalhao, this.lados[1].raiz, this.grade.raiz, this.comp.raiz, this.rodape.raiz,
       this.estadios.janela);
-    this.raiz = el('div', 'sel-c');
-    this.raiz.id = 'selecao';
+    this.raiz = el('div', 'sel-c'); this.raiz.id = 'selecao';
     this.raiz.dataset['paleta'] = String(paleta);
     this.raiz.append(this.palco);
     this.raiz.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -113,7 +115,7 @@ export class TelaSelecaoC {
 
   /** Teclado com a tela aberta (a interface da batalha encaminha tudo para cá): `/` foca a busca. */
   tecla(e: KeyboardEvent): void {
-    if (this.estadios.tecla(e) || this.grade.tecla(e)) return;
+    if (this.estadios.tecla(e) || this.grade.tecla(e) || this.paleta.tecla(e)) return; // claude---(ux-efeitos) C: as cores
     const c = e.code, lado: 0 | 1 = e.shiftKey ? 1 : 0;
     const mover: Readonly<Record<string, [0 | 1, number]>> = {
       KeyA: [0, -1], KeyD: [0, 1], KeyW: [0, -COLUNAS], KeyS: [0, COLUNAS],

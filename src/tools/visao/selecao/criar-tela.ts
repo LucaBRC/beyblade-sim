@@ -9,6 +9,8 @@ export interface TelaDeSelecao {
   readonly raiz: HTMLDivElement;
   readonly fichas: ReadonlyMap<string, Ficha>;
   readonly aberta: boolean;
+  /** claude---(ux-efeitos) as cores: a seleção reaberta aplica a paleta do painel (`definir`) sem recriar a tela */
+  readonly paleta: { definir(n: number): void };
   abrir(par: readonly [string, string], estadio: string, comparar?: boolean): void;
   fechar(): void;
   tecla(e: KeyboardEvent): void;
@@ -27,10 +29,11 @@ export function comparacao3dDaSelecao(valorDe: (chave: string) => number | undef
 
 /** claude---(comparacao-3d) o que a interface da batalha passa à tela além dos dados: opções de aparência lidas ao vivo do F1/J (ou da URL). */
 export const opcoesDeTela = (
-  valorDe: (chave: string) => number | undefined, busca: URLSearchParams
-): Pick<LigacaoSelecao, 'comparacao3d' | 'variacoesAgrupadas'> => ({
+  valorDe: (chave: string) => number | undefined, busca: URLSearchParams, trocarPaleta?: (n: number) => void // claude---(ux-efeitos)
+): Pick<LigacaoSelecao, 'comparacao3d' | 'variacoesAgrupadas' | 'trocarPaleta'> => ({
   comparacao3d: () => comparacao3dDaSelecao(valorDe, busca),
   variacoesAgrupadas: () => variacoesAgrupadasDaSelecao(valorDe, busca), // claude---(variacoes-grade)
+  ...(trocarPaleta ? { trocarPaleta } : {}), // claude---(ux-efeitos)
 });
 
 /** claude---(variacoes-grade) Variações na grade: `?variacoes=agrupadas` (ou `soltas`) na URL ganha; senão `arcade.selecao.variacoes` do F1/J

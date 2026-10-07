@@ -15,6 +15,7 @@ import type { PalcoBatalha } from './palco-batalha.ts';
 import type { Painel } from './painel.ts';
 import { Sfx } from './sfx/sfx.ts';
 import { MetalTela } from './vfx/direcoes/metal-tela.ts'; // claude---(vfx-astra)
+import { guardarPaleta } from './selecao/paleta.ts'; // claude---(ux-efeitos)
 import { EFEITOS, indiceDoValor, valorDoIndice } from './vfx/efeitos-lista.ts'; // claude---(ux-efeitos)
 import { limiaresDe } from './vfx/niveis.ts';
 import { fonteDaUrl } from './vfx/rastro-fonte.ts'; // claude---(rastro-visao)
@@ -96,5 +97,5 @@ export function montarEfeitos({ palco, dados, cores, modelos, painel, raio, enqu
     depuracao.quadro(vfx.nucleo.tickRender, beys, rodada.mundo.corpos); // claude---(debug-c)
     vfx.rastros.forEach((r) => { r.linha.visible = depuracao.ligado; }); // claude---(debug-c) rastro da trajetória só no C
   };
-  return { quadroDepuracao, depuracao, vfx, impacto, metal, sfx, aquecida };
+  return { quadroDepuracao, depuracao, vfx, impacto, metal, sfx, aquecida, escolherPaleta: guardarPaleta(painel) }; // claude---(ux-efeitos)
 }
