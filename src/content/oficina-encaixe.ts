@@ -117,9 +117,12 @@ export function montagemFixa(b: Bey): boolean {
  */
 export function validarEncaixe(dados: Dados, pecas: PecasDoCombo, modos: Bey['modos'] = [], sistemaEstrito = false): Encaixe {
   const erros: string[] = [], avisos: string[] = [];
-  const mapas = { faces: dados.faces, clearWheels: dados.clearWheels, metalWheels: dados.metalWheels, tracks: dados.tracks, tips: dados.tips };
+  const mapas = {
+    faces: dados.faces, clearWheels: dados.clearWheels, metalWheels: dados.metalWheels, tracks: dados.tracks, tips: dados.tips,
+    geometrias: dados.geometrias, // claude---(modos-motor) a malha que o modo troca
+  };
   const sinteticoSemModos = { id: 'combo', nome: 'combo', pecas, modos } as Bey;
-  for (const [campo, msg] of errosDoBey(sinteticoSemModos, (mapa, id) => mapas[mapa].has(id), (id) => dados.tips.get(id))) {
+  for (const [campo, msg] of errosDoBey(sinteticoSemModos, (mapa, id) => mapas[mapa].has(id), (id) => dados.tips.get(id), (id) => dados.tracks.get(id))) {
     const slot = NOME_DO_CAMPO[campo.split('.').pop() ?? ''] ?? campo;
     erros.push(campo.startsWith('modos.') ? `modo ${campo.split('.')[1]}: ${msg}` : `${slot}: ${msg}`);
   }

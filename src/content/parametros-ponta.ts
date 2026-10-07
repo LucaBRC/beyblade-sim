@@ -28,7 +28,7 @@ export function folhasDoContato(base: string, t: ContatoDaPonta, add: AdicionarF
   }
 }
 
-/** As folhas dos modos de um bey (hoje só o frame livre; a chave é a que compilar-bey.ts resolve). */
+/** As folhas dos modos de um bey (o frame livre, o giro do frame e da clear wheel, a altura do track; a chave é a que compilar-bey.ts resolve). */
 export function folhasDosModos(beyId: string, b: Bey, add: AdicionarFolha): void {
   if (b.clearWheelSobARoda) add(`${beyId}.clearWheelSobARoda`, b.clearWheelSobARoda, 'clearWheelSobARoda'); // claude---(integra-stl) roda 4D em duas peças
   if (b.trackSobARoda) add(`${beyId}.trackSobARoda`, b.trackSobARoda, 'trackSobARoda'); // claude---(integra-assets)
@@ -36,6 +36,8 @@ export function folhasDosModos(beyId: string, b: Bey, add: AdicionarFolha): void
   for (const m of b.modos ?? []) {
     if (m.frameLivre) add(`${beyId}.modos.${m.id}.frameLivre`, m.frameLivre, 'frameLivre', '1');
     if (m.giroDaRoda) add(`${beyId}.modos.${m.id}.giroDaRoda`, m.giroDaRoda, 'giroDaRoda', 'rad'); // claude---(integra-stl)
+    if (m.giroDaClear) add(`${beyId}.modos.${m.id}.giroDaClear`, m.giroDaClear, 'giroDaClear', 'rad'); // claude---(modos-motor)
+    if (m.alturaDoTrack) add(`${beyId}.modos.${m.id}.alturaDoTrack`, m.alturaDoTrack, 'alturaDoTrack', 'm'); // claude---(modos-motor)
   }
 }
 

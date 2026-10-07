@@ -12,6 +12,7 @@ import { arFormato, coeficienteDoAr } from './arrasto-ar.ts'; // claude---(ar-ge
 import { pilhaDasGeometrias } from './pilha-bey.ts'; // claude---(pilha-assento)
 import { compilarContatoPonta } from './compilar-ponta.ts'; // claude---(sistema-4d)
 import { modoDoBey } from './modos-bey.ts'; // claude---(sistema-4d)
+import { malhaDoModo, subidaDoTrack } from './pecas-do-modo.ts'; // claude---(modos-motor)
 import type { Fisica, ModoBey, Tip } from './tipos.ts'; // claude---(calibrar-pontas)
 
 interface Contribuicao { m: number; yc: number; I3: number; I1: number }
@@ -69,15 +70,16 @@ export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
   const tip = peca(dados.tips, bey.pecas.tip);
   const track = bey.pecas.track !== undefined ? peca(dados.tracks, bey.pecas.track) : null; // claude---(sistema-4d)
   const base = peca(dados.metalWheels, bey.pecas.metalWheel);
-  // claude---(modos-assets) o modo pode pôr a roda em outra pose: mesma peça e massa, outra malha
-  const geoModo = m?.geometriaDaRoda !== undefined ? dados.geometrias.get(m.geometriaDaRoda) : undefined;
-  if (m?.geometriaDaRoda !== undefined && !geoModo) throw new Error(`bey '${id}', modo '${m.id}': geometria '${m.geometriaDaRoda}' não existe`);
-  const mw = geoModo && m?.geometriaDaRoda !== undefined ? { p: { ...base.p, geometria: m.geometriaDaRoda }, geo: geoModo } : base;
   const cw = peca(dados.clearWheels, bey.pecas.clearWheel);
+  // claude---(modos-assets) claude---(modos-motor) o modo pode pôr a roda, a clear wheel e o track em outra pose: mesma peça e massa, outra malha
+  const onde = `bey '${id}', modo '${m?.id}'`;
+  const mw = malhaDoModo(base, m?.geometriaDaRoda, dados, onde), cwM = malhaDoModo(cw, m?.geometriaDaClear, dados, onde);
+  const trM = track ? malhaDoModo(track, m?.geometriaDoTrack, dados, onde) : null;
   const face = peca(dados.faces, bey.pecas.face);
 
   const tuning = dados.tuning;
-  const hR = resolver(bey.alturaDaRoda, `${bey.id}.alturaDaRoda`, tuning);
+  // claude---(modos-motor) o track mais alto do modo (TH170) sobe a roda sobre a ponta; sem `alturaDoTrack` a soma é 0 e o hR é o de sempre
+  const hR = resolver(bey.alturaDaRoda, `${bey.id}.alturaDaRoda`, tuning) + subidaDoTrack(id, m, track?.p, tuning);
   // claude---(pilha-assento) pilha por assento (core/pilha-do-bey.ts): ponta no chão, roda no hR, track sobe até a
   // roda, clear wheel e face descem até encostar
   const sob = bey.clearWheelSobARoda ? resolver(bey.clearWheelSobARoda, `${bey.id}.clearWheelSobARoda`, tuning) : undefined; // claude---(integra-stl)
@@ -90,9 +92,9 @@ export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
   }, sob, fixos); // claude---(integra-assets) claude---(modos-assets) a pilha é a da pose de fábrica: clear wheel e face apoiam no core, que o modo não mexe
   const partes = [
     contribuicao(tip.p.massa, tip.geo, dy.ponta),
-    ...(track ? [contribuicao(track.p.massa, track.geo, dy.track as number)] : []),
+    ...(trM ? [contribuicao(trM.p.massa, trM.geo, dy.track as number)] : []), // claude---(modos-motor) a malha do modo, a posição da pilha
     contribuicao(mw.p.massa, mw.geo, dy.roda),
-    contribuicao(cw.p.massa, cw.geo, dy.clearWheel),
+    contribuicao(cwM.p.massa, cwM.geo, dy.clearWheel),
     contribuicao(face.p.massa, face.geo, dy.face),
   ];
 
@@ -105,13 +107,17 @@ export function compilarBey(id: string, dados: Dados, modo?: string): BeySpec {
   const corte = tip.p.fundo4d; // claude---(sistema-4d)
   const contorno = contornoDoBey(
     {
-      ...(track ? { track: { id: track.p.geometria, geo: track.geo } } : {}),
+      ...(trM ? { track: { id: trM.p.geometria, geo: trM.geo } } : {}), // claude---(modos-motor)
       // claude---(integra-stl) frame girado no modo claude---(material-peca)
       roda: {
         id: mw.p.geometria, geo: mw.geo, ...(m?.giroDaRoda ? { giro: resolver(m.giroDaRoda, `${bey.id}.modos.${m.id}.giroDaRoda`, tuning) } : {}),
         ...(mw.p.material ? { material: mw.p.material } : {})
       },
-      clearWheel: { id: cw.p.geometria, geo: cw.geo, ...(cw.p.material ? { material: cw.p.material } : {}) }, // claude---(material-peca)
+      // claude---(material-peca) claude---(modos-motor) a clear wheel na malha do modo e girada no eixo (Destroyer sobre a Gravity)
+      clearWheel: {
+        id: cwM.p.geometria, geo: cwM.geo, ...(m?.giroDaClear ? { giro: resolver(m.giroDaClear, `${bey.id}.modos.${m.id}.giroDaClear`, tuning) } : {}),
+        ...(cw.p.material ? { material: cw.p.material } : {}),
+      },
       ...(corte ? { fundo4d: { id: tip.p.geometria, geo: tip.geo, acimaDe: corte.contornoAcimaDe.si } } : {}),
     },
     { roda: dy.roda, clearWheel: dy.clearWheel, ...(track ? { track: dy.track as number } : {}), fundo4d: dy.ponta }, // claude---(pilha-assento)

@@ -14,6 +14,12 @@ export function esquemaModos(valor: z.ZodType<Valor>) {
     frameLivre: valor.optional(),
     giroDaRoda: valor.optional(), // claude---(integra-stl)
     geometriaDaRoda: z.string().min(1).optional(), // claude---(modos-assets)
+    // claude---(modos-motor) a clear wheel e o track em outra pose, a altura do track e a restrição de par
+    geometriaDaClear: z.string().min(1).optional(),
+    giroDaClear: valor.optional(),
+    geometriaDoTrack: z.string().min(1).optional(),
+    alturaDoTrack: valor.optional(),
+    soComRoda: z.string().min(1).optional(),
   });
   return z.array(modo).min(1)
     .refine((ms) => new Set(ms.map((m) => m.id)).size === ms.length, { message: 'ids de modo repetidos' })
