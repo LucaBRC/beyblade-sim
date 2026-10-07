@@ -29,11 +29,7 @@ export function validarJogo(r: RegrasArcade): void {
   if (r.buscaPorCorpo && !r.buscaPorCorpo.every((w) => w >= 0 && w <= 2)) throw new Error(
     `buscaPorCorpo ${JSON.stringify(r.buscaPorCorpo)}: cada peso em [0, 2]`
   );
-  const m = r.statusModelo; // claude---(arcade-status) só 0, 1 e 2 têm protótipo; 3 e 4 existem só no documento
-  // claude---(balanceamento-diag)
-  if (
-    r.handicapMassa !== undefined && !(r.handicapMassa >= 0 && r.handicapMassa <= 4)
-  ) throw new Error(`handicapMassa ${r.handicapMassa}: tem de estar em [0, 4]`);
+  // claude---(opcoes-j) statusModelo e handicapMassa saíram (com as regras)
   const q = r.equilibrio; // claude---(balanceamento-v3)
   // claude---(balanceamento-v3)
   if (
@@ -54,5 +50,4 @@ export function validarJogo(r: RegrasArcade): void {
       )
     )
   ) throw new Error(`triangulo ${JSON.stringify(tri)}: pressao e desgaste ≥ 0 e finitos; com pressao > 0, janela > 0 e finita`);
-  if (m !== undefined && ![0, 1, 2].includes(m)) throw new Error(`statusModelo ${m}: só 0 (hoje), 1 e 2 (protótipos) existem`);
 }

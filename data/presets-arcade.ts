@@ -23,7 +23,7 @@ export default {
       'arcade.jogo.velocidade': 1, // claude---(padroes-dono) 1× também no Realista
     },
     // o modo Arcade (hp, dano, atração, atributos) não existia em f80447b (git show f80447b:data/arcade.ts)
-    // claude---(ima-centro) imaCentro claude---(arcade-status) status: o Realista não tem o modelo dos status
-    sem: ['vida', 'dano', 'atracao', 'imaCentro', 'status', 'atributos'],
+    // claude---(ima-centro) imaCentro claude---(opcoes-j) o grupo `status` saiu do data
+    sem: ['vida', 'dano', 'atracao', 'imaCentro', 'atributos'],
   },
 };

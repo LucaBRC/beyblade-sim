@@ -19,7 +19,7 @@ export interface Arcade {
   };
   // claude---(arcade-choque) só a batalha aplica (compilar-arcade.ts); ausente = a física pura
   /** choque bey × bey: força normal máxima do par, N (src/regras/arcade.ts) */
-  readonly choque?: { readonly forca: Faixa; readonly soPrimeiro?: Faixa }; // claude---(teto-primeiro-choque) soPrimeiro;
+  readonly choque?: { readonly forca: Faixa }; // claude---(opcoes-j) o soPrimeiro saiu
   /** giro: multiplicador do arrasto do ar de cada bey, adimensional (1 = a física; menor = o giro dura mais) */
   readonly giro?: {
     readonly ar: Faixa;
@@ -27,12 +27,11 @@ export interface Arcade {
     readonly ponta?: Faixa;
     /** fração da perda de giro por batida bey × bey que fica */
     readonly pancada?: Faixa;
-    readonly conservar?: Faixa; // claude---(ganho-giro)
     readonly teto?: Faixa; // claude---(teto-devolucao)
     readonly parede?: Faixa; // claude---(perda-de-giro)
   };
   /** claude---(arcade-feel) estabilidade: taxa com que o L vai para a vertical no giro alto, 1/s (src/regras/arcade-estabilidade.ts) */
-  readonly estabilidade?: { readonly firmeza: Faixa; readonly amortecimento?: Faixa; readonly folga?: Faixa }; // claude---(firmeza-eixo) amortecimento
+  readonly estabilidade?: { readonly firmeza: Faixa; readonly amortecimento?: Faixa }; // claude---(firmeza-eixo) amortecimento claude---(opcoes-j) sem a folga
   /** claude---(arcade-feel) ponta: multiplicador do atrito de translação da ponta no chão, adimensional */
   readonly ponta?: { readonly tracao: Faixa };
   /** claude---(arcade-feel) jogo: segundos de sim por segundo real na batalha, adimensional (não é física) */
@@ -46,8 +45,7 @@ export interface Arcade {
   readonly atracao?: { readonly forca: Faixa; readonly familia?: Faixa }; // claude---(busca-familia) familia
   /** claude---(ima-centro) ímã do centro: toggle 0/1, aceleração (m/s²), início (fração do raio), velocidade de referência (m/s) */
   readonly imaCentro?: { readonly ligado: Faixa; readonly aceleracao: Faixa; readonly inicio: Faixa; readonly vReferencia: Faixa };
-  /** claude---(arcade-status) modelo dos status: toggle 0 (hoje), 1 ou 2 (os protótipos de docs/agentes/nuvem/arcade-status-resultado.md) */
-  readonly status?: { readonly modelo: Faixa; readonly handicapMassa?: Faixa }; // claude---(balanceamento-diag) handicapMassa
+  // claude---(opcoes-j) o grupo `status` (modelo dos status e handicap de massa) saiu
   /**
    * claude---(balanceamento-v3) equilíbrio de massa no choque: recuo e inclinação (β de 0 a 4 cada), elástico (κ, 1/s) e o teto dele (fração); tudo em 0 = hoje
    */
@@ -77,11 +75,9 @@ export interface Arcade {
 /** claude---(arcade-regras) os campos do grupo `atributos` */
 export const CAMPOS_ATRIBUTOS = ['pisoAtributo', 'tetoAtributo', 'empurraoTipo', 'limiteMin', 'limiteMax', 'atkBase', 'atkTopo', 'defBase', 'defTopo',
   'staBase', 'staTopo', 'pesoSmash', 'pesoRedonda', 'pesoForma', 'pesoBorracha',
-  // claude---(atributos-tipo) fórmula por tipo: toggle, amplitude, faixa, base por tipo (12) e âncoras congeladas (6)
-  'modelo', 'notaK', 'coice' /* claude---(coice-v3) */, 'formulaTipo', 'amplitude', 'presaMin', 'presaMax', // claude---(atributos-v3)
+  // claude---(opcoes-j) a fórmula por tipo (formulaTipo, amplitude, presaMin/Max, base por tipo) e o coice por ATK/DEF saíram; as âncoras ficam
+  'modelo', 'notaK', // claude---(atributos-v3)
   'coiceBase', 'coiceRearme', 'coiceVmin', // claude---(coice-base)
-  'baseAtaqueAtk', 'baseAtaqueDef', 'baseAtaqueSta', 'baseDefesaAtk', 'baseDefesaDef', 'baseDefesaSta',
-  'baseStaminaAtk', 'baseStaminaDef', 'baseStaminaSta', 'baseEquilibrioAtk', 'baseEquilibrioDef', 'baseEquilibrioSta',
   'medianaAtk', 'escalaAtk', 'medianaDef', 'escalaDef', 'medianaSta', 'escalaSta',
   'staRelativa' /* claude---(sta-relativa) */] as const;
 
@@ -90,17 +86,16 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   lancador: z.strictObject(
     { rpmMax: esquemaValor, forcaMin: esquemaFaixa, forcaMax: esquemaFaixa, ligado: esquemaFaixa.optional(), forcaJogador: esquemaFaixa.optional() }
   ),
-  // claude---(arcade-choque) claude---(teto-primeiro-choque) soPrimeiro
-  choque: z.strictObject({ forca: esquemaFaixa, soPrimeiro: esquemaFaixa.optional() }).optional(),
+  choque: z.strictObject({ forca: esquemaFaixa }).optional(), // claude---(arcade-choque) claude---(opcoes-j)
   // claude---(arcade-choque)
   giro: z.strictObject(
     {
-      ar: esquemaFaixa, ponta: esquemaFaixa.optional(), pancada: esquemaFaixa.optional(), conservar: esquemaFaixa.optional() /* claude---(ganho-giro) */,
+      ar: esquemaFaixa, ponta: esquemaFaixa.optional(), pancada: esquemaFaixa.optional(),
       teto: esquemaFaixa.optional() /* claude---(teto-devolucao) */, parede: esquemaFaixa.optional()
     }
   ).optional(),
   // claude---(firmeza-eixo) // claude---(arcade-feel)
-  estabilidade: z.strictObject({ firmeza: esquemaFaixa, amortecimento: esquemaFaixa.optional(), folga: esquemaFaixa.optional() }).optional(),
+  estabilidade: z.strictObject({ firmeza: esquemaFaixa, amortecimento: esquemaFaixa.optional() }).optional(), // claude---(opcoes-j)
   ponta: z.strictObject({ tracao: esquemaFaixa }).optional(), // claude---(arcade-feel)
   jogo: z.strictObject({ velocidade: esquemaFaixa }).optional(), // claude---(arcade-feel)
   vida: z.strictObject({ hp: esquemaFaixa }).optional(), // claude---(arcade-regras)
@@ -108,7 +103,6 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
   atracao: z.strictObject({ forca: esquemaFaixa, familia: esquemaFaixa.optional() }).optional(), // claude---(busca-familia)
   // claude---(ima-centro)
   imaCentro: z.strictObject({ ligado: esquemaFaixa, aceleracao: esquemaFaixa, inicio: esquemaFaixa, vReferencia: esquemaFaixa }).optional(),
-  status: z.strictObject({ modelo: esquemaFaixa, handicapMassa: esquemaFaixa.optional() }).optional(), // claude---(arcade-status)
   // claude---(balanceamento-v3)
   equilibrio: z.strictObject({ recuo: esquemaFaixa, inclinacao: esquemaFaixa, elastico: esquemaFaixa, tetoElastico: esquemaFaixa }).optional(),
   // claude---(triangulo-tipos) claude---(triangulo-tipos-2)
@@ -131,8 +125,8 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
 
 // claude---(preset-realista) presets da batalha (data/presets-arcade.ts): valores por cima do tuning e os grupos desligados
 /** Os grupos opcionais de data/arcade.ts (um preset pode desligar qualquer um: fica null, como em SEM_ARCADE). */
-// claude---(ima-centro) imaCentro claude---(arcade-status) status
-export const GRUPOS_OPCIONAIS = ['choque', 'giro', 'estabilidade', 'ponta', 'jogo', 'vida', 'dano', 'atracao', 'imaCentro', 'status', 'atributos'] as const;
+// claude---(ima-centro) imaCentro claude---(opcoes-j) o `status` saiu com o grupo
+export const GRUPOS_OPCIONAIS = ['choque', 'giro', 'estabilidade', 'ponta', 'jogo', 'vida', 'dano', 'atracao', 'imaCentro', 'atributos'] as const;
 export type GrupoOpcional = (typeof GRUPOS_OPCIONAIS)[number];
 
 export interface PresetArcade {

@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **1230** parâmetros (beys 718, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 173).
+Total: **1208** parâmetros (beys 718, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 151).
 
 ## Beys e peças
 
@@ -1114,23 +1114,9 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 |---|---|---|---|---|---|---|---|
 | `arcade.atracao.familia` | 0 | – | — | [0, 1] | design: claude---(busca-familia) toggle: 1 = cada bey busca o outro pelo peso da forma da ponta (ataque busca, stamina e defesa quase não; src/content/busca-familia.ts); 0 = a atração de hoje, igual nos dois | `data/arcade.ts` | sim, com tuning |
 | `arcade.atracao.forca` | 0.02 | N | — | [0, 0.1] | design: arcade: os beys se atraem sempre um pouco (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
-| `arcade.atributos.amplitude` | 0.2 | – | — | [0.2, 0.2] | design: arcade: quanto as peças movem o atributo em volta da base do tipo (a tanh vai a ±1) | `data/arcade.ts` | sim |
 | `arcade.atributos.atkBase` | 0.1 | – | — | [0, 0.5] | design: arcade: ATK bruto que vira o piso | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.atkTopo` | 2.3 | – | — | [1.2, 3] | design: arcade: ATK bruto que vira o teto | `data/arcade.ts` | sim, com tuning |
-| `arcade.atributos.baseAtaqueAtk` | 1.3 | – | — | [1.3, 1.3] | design: arcade: base do tipo ataque | `data/arcade.ts` | sim |
-| `arcade.atributos.baseAtaqueDef` | 0.95 | – | — | [0.95, 0.95] | design: arcade: base do tipo ataque | `data/arcade.ts` | sim |
-| `arcade.atributos.baseAtaqueSta` | 0.9 | – | — | [0.9, 0.9] | design: arcade: base do tipo ataque | `data/arcade.ts` | sim |
-| `arcade.atributos.baseDefesaAtk` | 0.9 | – | — | [0.9, 0.9] | design: arcade: base do tipo defesa | `data/arcade.ts` | sim |
-| `arcade.atributos.baseDefesaDef` | 1.3 | – | — | [1.3, 1.3] | design: arcade: base do tipo defesa | `data/arcade.ts` | sim |
-| `arcade.atributos.baseDefesaSta` | 0.95 | – | — | [0.95, 0.95] | design: arcade: base do tipo defesa | `data/arcade.ts` | sim |
-| `arcade.atributos.baseEquilibrioAtk` | 1.05 | – | — | [1.05, 1.05] | design: arcade: base do tipo equilíbrio | `data/arcade.ts` | sim |
-| `arcade.atributos.baseEquilibrioDef` | 1.05 | – | — | [1.05, 1.05] | design: arcade: base do tipo equilíbrio | `data/arcade.ts` | sim |
-| `arcade.atributos.baseEquilibrioSta` | 1.05 | – | — | [1.05, 1.05] | design: arcade: base do tipo equilíbrio | `data/arcade.ts` | sim |
-| `arcade.atributos.baseStaminaAtk` | 0.95 | – | — | [0.95, 0.95] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
-| `arcade.atributos.baseStaminaDef` | 0.9 | – | — | [0.9, 0.9] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
-| `arcade.atributos.baseStaminaSta` | 1.3 | – | — | [1.3, 1.3] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
-| `arcade.atributos.coice` | 0 | – | — | [0, 2] | design: v3: intensidade do empurrão por ATK/DEF (ρ = 2·ATK/(ATK+DEF) em 1 + k·(ρ − 1)); 0 = desligado, só o empurrão físico | `data/arcade.ts` | sim, com tuning |
-| `arcade.atributos.coiceBase` | 1 | – | — | [1, 5] | design: v3: ganho base g do coice: fator = clamp(g + k·(ρ − 1), max(0,5; g − 1), g + 1) no 1º passo do impacto; 1 = desligado | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.coiceBase` | 1 | – | — | [1, 5] | design: v3: ganho base g do coice: o Δv horizontal × g no 1º passo do impacto; 1 = desligado | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.coiceRearme` | 6 | passos | — | [1, 60] | design: v3: passos sem impulso para o par rearmar o coice base (6 passos = 3 ms a 2 kHz) | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.coiceVmin` | 0.3 | m/s | — | [0, 3] | design: v3: aproximação mínima (m/s) para o coice base disparar; abaixo, o contato não conta como impacto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.defBase` | 0.75 | – | — | [0.6, 1] | design: arcade: DEF bruto que vira o piso | `data/arcade.ts` | sim, com tuning |
@@ -1139,7 +1125,6 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.atributos.escalaAtk` | 0.4135 | – | — | [0.4135, 0.4135] | design: arcade: a escala (IQR/1,349) do ATK bruto, catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
 | `arcade.atributos.escalaDef` | 0.3044 | – | — | [0.3044, 0.3044] | design: arcade: a escala (IQR/1,349) do DEF bruto, catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
 | `arcade.atributos.escalaSta` | 4.7025 | s | — | [4.7025, 4.7025] | design: arcade: a escala (IQR/1,349) do STA bruto (vida em s), catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
-| `arcade.atributos.formulaTipo` | 0 | – | — | [0, 1] | design: arcade: liga a fórmula de atributos por tipo (base do tipo + tanh das peças); 0 = a de hoje | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.limiteMax` | 3 | – | — | [2, 4] | design: arcade: o maior valor que o ajuste do dono aceita | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.limiteMin` | 0.3 | – | — | [0.2, 0.6] | design: arcade: o menor valor que o ajuste do dono aceita | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.medianaAtk` | 0.7521 | – | — | [0.7521, 0.7521] | design: arcade: a mediana do ATK bruto, catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
@@ -1152,15 +1137,12 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.atributos.pesoRedonda` | 0.3 | – | — | [0, 1] | design: arcade: quanto a ponta de bola ou afiada conta como agressão | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.pesoSmash` | 3 | – | — | [0, 10] | design: arcade: quanto os dentes da roda somam no ATK | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.pisoAtributo` | 0.6 | – | — | [0.5, 0.8] | design: arcade: o menor atributo | `data/arcade.ts` | sim, com tuning |
-| `arcade.atributos.presaMax` | 1.5 | – | — | [1.5, 1.5] | design: arcade: o maior atributo da fórmula por tipo | `data/arcade.ts` | sim |
-| `arcade.atributos.presaMin` | 0.7 | – | — | [0.7, 0.7] | design: arcade: o menor atributo da fórmula por tipo | `data/arcade.ts` | sim |
 | `arcade.atributos.staBase` | 25 | s | — | [20, 30] | design: arcade: vida (s) que vira o piso | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.staRelativa` | 0 | – | — | [0, 1] | design: claude---(sta-relativa) arcade: STA relativo ao elenco, independente da calibração (src/content/atributos-arcade.ts) (decisão do dono, 05-10-2026: "STA relativo ao elenco") | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.staTopo` | 45 | s | — | [40, 50] | design: arcade: vida (s) que vira o teto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.tetoAtributo` | 1.6 | – | — | [1.4, 2] | design: arcade: o maior atributo | `data/arcade.ts` | sim, com tuning |
 | `arcade.cenario.escolha` | 0 | 0 a 7 | — | [0, 7] | design: tela: cenário bg1 a bg6 ou o bg da demo do 3DS em volta do estádio; 0 = nenhum, 1 a 7 = o cenário | `data/arcade.ts` | sim, com tuning |
 | `arcade.choque.forca` | 45 | N | — | [40, 125] | design: arcade: a porrada do 1º choque (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
-| `arcade.choque.soPrimeiro` | 0 | 0/1 | — | [0, 1] | design: toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = o teto só no 1º choque do par | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.escalaDano` | 500 | rad/s/(N·s) | — | [0, 6000] | design: arcade: o ataque tira mais giro do que leva (pedido dele em 03-10-2026: "o libra vai tomar mais") | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.rampa` | 1.25 | s | — | [0.5, 2] | design: arcade: o 1º choque não decide a rodada | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.tetoDano` | 0.2 | – | — | [0.1, 0.3] | design: arcade: ninguém morre numa batida só | `data/arcade.ts` | sim, com tuning |
@@ -1172,9 +1154,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.equilibrio.tetoElastico` | 0.1 | – | — | [0, 1] | design: fração acima do giro médio dos outros a partir da qual o elástico age | `data/arcade.ts` | sim, com tuning |
 | `arcade.estabilidade.amortecimento` | 100 | 1/s | — | [0, 300] | design: arcade: o bey não cambaleia (pedido dele em 04-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `arcade.estabilidade.firmeza` | 3 | 1/s | — | [0, 6] | design: arcade: o bey inclina e balança menos (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
-| `arcade.estabilidade.folga` | 0 | ° | — | [0, 3] | design: toggle em teste do dono (04-10-2026): 0 = desligado, como antes; 1° = só tira o cambaleio grande | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.ar` | 0.6 | – | — | [0.2, 1] | design: arcade: o giro dura mais (pedido dele em 03-10-2026: "o rpm cai muito rápido") | `data/arcade.ts` | sim, com tuning |
-| `arcade.giro.conservar` | 0 | – | — | [0, 1] | design: arcade: a devolução do giro da batida não cria energia (0 = desligado, como antes) | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.pancada` | 0.6 | – | — | [0, 1] | design: arcade: as batidas drenam menos giro (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.parede` | 0 | – | — | [0, 1] | design: arcade: a raspada da roda no talude drena menos giro (0 = desligado, como antes) | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.ponta` | 0.6 | – | — | [0.2, 1] | design: arcade: a ponta gasta menos giro (pedido dele em 03-10-2026: o Galaxy de ponta de borracha morre rápido) | `data/arcade.ts` | sim, com tuning |
@@ -1195,8 +1175,6 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 | `arcade.partida.serie` | 0 | 0/1 | — | [0, 1] | design: tela: a batalha vira série (placar entre rodadas, fim da série, revanche); 0 = uma rodada e R recomeça, como antes | `data/arcade.ts` | sim, com tuning |
 | `arcade.ponta.tracao` | 1 | – | — | [0.5, 2] | design: arcade: a ponta agarra mais o chão (pedido dele em 03-10-2026: anda devagar) | `data/arcade.ts` | sim, com tuning |
 | `arcade.selecao.paleta` | 1 | 1 a 3 | — | [1, 3] | design: tela: as cores da tela de seleção (1 = neon ciano, 2 = brasa, 3 = galáxia) | `data/arcade.ts` | sim, com tuning |
-| `arcade.status.handicapMassa` | 0 | – | — | [0, 4] | design: toggle em teste (04-10-2026): 0 = hoje; β > 0 faz o bey leve tomar menos dano de giro e o pesado mais | `data/arcade.ts` | sim, com tuning |
-| `arcade.status.modelo` | 0 | 0/1/2 | — | [0, 2] | design: toggle em teste (04-10-2026): 0 = hoje; 1 e 2 = os protótipos dos status | `data/arcade.ts` | sim, com tuning |
 | `arcade.triangulo.desgaste` | 0 | – | — | [0, 1] | design: triângulo: fração do dano de giro que o contato lento tira de cada lado × DEF própria; 0 = desligada | `data/arcade.ts` | sim, com tuning |
 | `arcade.triangulo.ganho` | 1 | – | — | [0, 4] | design: triângulo: quanto a velocidade de aproximação soma no dano de giro (0 = nada) | `data/arcade.ts` | sim, com tuning |
 | `arcade.triangulo.janela` | 1.5 | s | — | [0.3, 4] | design: triângulo: s em que um choque tomado ainda conta na pressão | `data/arcade.ts` | sim, com tuning |
@@ -1288,7 +1266,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (406).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (384).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -1527,23 +1505,9 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `vfx.impulsoBeyBey.medio` | 0.04567 | N·s | — | — | design: src/tools/diag/impactos-vfx.ts | `data/vfx/impactos.ts` | não |
 | `arcade.atracao.familia` | 0 | – | — | [0, 1] | design: claude---(busca-familia) toggle: 1 = cada bey busca o outro pelo peso da forma da ponta (ataque busca, stamina e defesa quase não; src/content/busca-familia.ts); 0 = a atração de hoje, igual nos dois | `data/arcade.ts` | sim, com tuning |
 | `arcade.atracao.forca` | 0.02 | N | — | [0, 0.1] | design: arcade: os beys se atraem sempre um pouco (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
-| `arcade.atributos.amplitude` | 0.2 | – | — | [0.2, 0.2] | design: arcade: quanto as peças movem o atributo em volta da base do tipo (a tanh vai a ±1) | `data/arcade.ts` | sim |
 | `arcade.atributos.atkBase` | 0.1 | – | — | [0, 0.5] | design: arcade: ATK bruto que vira o piso | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.atkTopo` | 2.3 | – | — | [1.2, 3] | design: arcade: ATK bruto que vira o teto | `data/arcade.ts` | sim, com tuning |
-| `arcade.atributos.baseAtaqueAtk` | 1.3 | – | — | [1.3, 1.3] | design: arcade: base do tipo ataque | `data/arcade.ts` | sim |
-| `arcade.atributos.baseAtaqueDef` | 0.95 | – | — | [0.95, 0.95] | design: arcade: base do tipo ataque | `data/arcade.ts` | sim |
-| `arcade.atributos.baseAtaqueSta` | 0.9 | – | — | [0.9, 0.9] | design: arcade: base do tipo ataque | `data/arcade.ts` | sim |
-| `arcade.atributos.baseDefesaAtk` | 0.9 | – | — | [0.9, 0.9] | design: arcade: base do tipo defesa | `data/arcade.ts` | sim |
-| `arcade.atributos.baseDefesaDef` | 1.3 | – | — | [1.3, 1.3] | design: arcade: base do tipo defesa | `data/arcade.ts` | sim |
-| `arcade.atributos.baseDefesaSta` | 0.95 | – | — | [0.95, 0.95] | design: arcade: base do tipo defesa | `data/arcade.ts` | sim |
-| `arcade.atributos.baseEquilibrioAtk` | 1.05 | – | — | [1.05, 1.05] | design: arcade: base do tipo equilíbrio | `data/arcade.ts` | sim |
-| `arcade.atributos.baseEquilibrioDef` | 1.05 | – | — | [1.05, 1.05] | design: arcade: base do tipo equilíbrio | `data/arcade.ts` | sim |
-| `arcade.atributos.baseEquilibrioSta` | 1.05 | – | — | [1.05, 1.05] | design: arcade: base do tipo equilíbrio | `data/arcade.ts` | sim |
-| `arcade.atributos.baseStaminaAtk` | 0.95 | – | — | [0.95, 0.95] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
-| `arcade.atributos.baseStaminaDef` | 0.9 | – | — | [0.9, 0.9] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
-| `arcade.atributos.baseStaminaSta` | 1.3 | – | — | [1.3, 1.3] | design: arcade: base do tipo stamina | `data/arcade.ts` | sim |
-| `arcade.atributos.coice` | 0 | – | — | [0, 2] | design: v3: intensidade do empurrão por ATK/DEF (ρ = 2·ATK/(ATK+DEF) em 1 + k·(ρ − 1)); 0 = desligado, só o empurrão físico | `data/arcade.ts` | sim, com tuning |
-| `arcade.atributos.coiceBase` | 1 | – | — | [1, 5] | design: v3: ganho base g do coice: fator = clamp(g + k·(ρ − 1), max(0,5; g − 1), g + 1) no 1º passo do impacto; 1 = desligado | `data/arcade.ts` | sim, com tuning |
+| `arcade.atributos.coiceBase` | 1 | – | — | [1, 5] | design: v3: ganho base g do coice: o Δv horizontal × g no 1º passo do impacto; 1 = desligado | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.coiceRearme` | 6 | passos | — | [1, 60] | design: v3: passos sem impulso para o par rearmar o coice base (6 passos = 3 ms a 2 kHz) | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.coiceVmin` | 0.3 | m/s | — | [0, 3] | design: v3: aproximação mínima (m/s) para o coice base disparar; abaixo, o contato não conta como impacto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.defBase` | 0.75 | – | — | [0.6, 1] | design: arcade: DEF bruto que vira o piso | `data/arcade.ts` | sim, com tuning |
@@ -1552,7 +1516,6 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.atributos.escalaAtk` | 0.4135 | – | — | [0.4135, 0.4135] | design: arcade: a escala (IQR/1,349) do ATK bruto, catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
 | `arcade.atributos.escalaDef` | 0.3044 | – | — | [0.3044, 0.3044] | design: arcade: a escala (IQR/1,349) do DEF bruto, catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
 | `arcade.atributos.escalaSta` | 4.7025 | s | — | [4.7025, 4.7025] | design: arcade: a escala (IQR/1,349) do STA bruto (vida em s), catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
-| `arcade.atributos.formulaTipo` | 0 | – | — | [0, 1] | design: arcade: liga a fórmula de atributos por tipo (base do tipo + tanh das peças); 0 = a de hoje | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.limiteMax` | 3 | – | — | [2, 4] | design: arcade: o maior valor que o ajuste do dono aceita | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.limiteMin` | 0.3 | – | — | [0.2, 0.6] | design: arcade: o menor valor que o ajuste do dono aceita | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.medianaAtk` | 0.7521 | – | — | [0.7521, 0.7521] | design: arcade: a mediana do ATK bruto, catálogo de 46 beys, 04-10-2026 | `data/arcade.ts` | sim |
@@ -1565,15 +1528,12 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.atributos.pesoRedonda` | 0.3 | – | — | [0, 1] | design: arcade: quanto a ponta de bola ou afiada conta como agressão | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.pesoSmash` | 3 | – | — | [0, 10] | design: arcade: quanto os dentes da roda somam no ATK | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.pisoAtributo` | 0.6 | – | — | [0.5, 0.8] | design: arcade: o menor atributo | `data/arcade.ts` | sim, com tuning |
-| `arcade.atributos.presaMax` | 1.5 | – | — | [1.5, 1.5] | design: arcade: o maior atributo da fórmula por tipo | `data/arcade.ts` | sim |
-| `arcade.atributos.presaMin` | 0.7 | – | — | [0.7, 0.7] | design: arcade: o menor atributo da fórmula por tipo | `data/arcade.ts` | sim |
 | `arcade.atributos.staBase` | 25 | s | — | [20, 30] | design: arcade: vida (s) que vira o piso | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.staRelativa` | 0 | – | — | [0, 1] | design: claude---(sta-relativa) arcade: STA relativo ao elenco, independente da calibração (src/content/atributos-arcade.ts) (decisão do dono, 05-10-2026: "STA relativo ao elenco") | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.staTopo` | 45 | s | — | [40, 50] | design: arcade: vida (s) que vira o teto | `data/arcade.ts` | sim, com tuning |
 | `arcade.atributos.tetoAtributo` | 1.6 | – | — | [1.4, 2] | design: arcade: o maior atributo | `data/arcade.ts` | sim, com tuning |
 | `arcade.cenario.escolha` | 0 | 0 a 7 | — | [0, 7] | design: tela: cenário bg1 a bg6 ou o bg da demo do 3DS em volta do estádio; 0 = nenhum, 1 a 7 = o cenário | `data/arcade.ts` | sim, com tuning |
 | `arcade.choque.forca` | 45 | N | — | [40, 125] | design: arcade: a porrada do 1º choque (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
-| `arcade.choque.soPrimeiro` | 0 | 0/1 | — | [0, 1] | design: toggle em teste (04-10-2026): 0 = desligado, como antes; 1 = o teto só no 1º choque do par | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.escalaDano` | 500 | rad/s/(N·s) | — | [0, 6000] | design: arcade: o ataque tira mais giro do que leva (pedido dele em 03-10-2026: "o libra vai tomar mais") | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.rampa` | 1.25 | s | — | [0.5, 2] | design: arcade: o 1º choque não decide a rodada | `data/arcade.ts` | sim, com tuning |
 | `arcade.dano.tetoDano` | 0.2 | – | — | [0.1, 0.3] | design: arcade: ninguém morre numa batida só | `data/arcade.ts` | sim, com tuning |
@@ -1585,9 +1545,7 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.equilibrio.tetoElastico` | 0.1 | – | — | [0, 1] | design: fração acima do giro médio dos outros a partir da qual o elástico age | `data/arcade.ts` | sim, com tuning |
 | `arcade.estabilidade.amortecimento` | 100 | 1/s | — | [0, 300] | design: arcade: o bey não cambaleia (pedido dele em 04-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `arcade.estabilidade.firmeza` | 3 | 1/s | — | [0, 6] | design: arcade: o bey inclina e balança menos (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
-| `arcade.estabilidade.folga` | 0 | ° | — | [0, 3] | design: toggle em teste do dono (04-10-2026): 0 = desligado, como antes; 1° = só tira o cambaleio grande | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.ar` | 0.6 | – | — | [0.2, 1] | design: arcade: o giro dura mais (pedido dele em 03-10-2026: "o rpm cai muito rápido") | `data/arcade.ts` | sim, com tuning |
-| `arcade.giro.conservar` | 0 | – | — | [0, 1] | design: arcade: a devolução do giro da batida não cria energia (0 = desligado, como antes) | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.pancada` | 0.6 | – | — | [0, 1] | design: arcade: as batidas drenam menos giro (pedido dele em 03-10-2026) | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.parede` | 0 | – | — | [0, 1] | design: arcade: a raspada da roda no talude drena menos giro (0 = desligado, como antes) | `data/arcade.ts` | sim, com tuning |
 | `arcade.giro.ponta` | 0.6 | – | — | [0.2, 1] | design: arcade: a ponta gasta menos giro (pedido dele em 03-10-2026: o Galaxy de ponta de borracha morre rápido) | `data/arcade.ts` | sim, com tuning |
@@ -1608,8 +1566,6 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `arcade.partida.serie` | 0 | 0/1 | — | [0, 1] | design: tela: a batalha vira série (placar entre rodadas, fim da série, revanche); 0 = uma rodada e R recomeça, como antes | `data/arcade.ts` | sim, com tuning |
 | `arcade.ponta.tracao` | 1 | – | — | [0.5, 2] | design: arcade: a ponta agarra mais o chão (pedido dele em 03-10-2026: anda devagar) | `data/arcade.ts` | sim, com tuning |
 | `arcade.selecao.paleta` | 1 | 1 a 3 | — | [1, 3] | design: tela: as cores da tela de seleção (1 = neon ciano, 2 = brasa, 3 = galáxia) | `data/arcade.ts` | sim, com tuning |
-| `arcade.status.handicapMassa` | 0 | – | — | [0, 4] | design: toggle em teste (04-10-2026): 0 = hoje; β > 0 faz o bey leve tomar menos dano de giro e o pesado mais | `data/arcade.ts` | sim, com tuning |
-| `arcade.status.modelo` | 0 | 0/1/2 | — | [0, 2] | design: toggle em teste (04-10-2026): 0 = hoje; 1 e 2 = os protótipos dos status | `data/arcade.ts` | sim, com tuning |
 | `arcade.triangulo.desgaste` | 0 | – | — | [0, 1] | design: triângulo: fração do dano de giro que o contato lento tira de cada lado × DEF própria; 0 = desligada | `data/arcade.ts` | sim, com tuning |
 | `arcade.triangulo.ganho` | 1 | – | — | [0, 4] | design: triângulo: quanto a velocidade de aproximação soma no dano de giro (0 = nada) | `data/arcade.ts` | sim, com tuning |
 | `arcade.triangulo.janela` | 1.5 | s | — | [0.3, 4] | design: triângulo: s em que um choque tomado ainda conta na pressão | `data/arcade.ts` | sim, com tuning |

@@ -29,7 +29,7 @@ it('v3 usa parcela no dano, batida sem atributos, recuo físico e perda normaliz
   const r = regrasArcade({ atributosV3: true, hp: 2, corpos: [{ atk: 1.5, def: 0.5, sta: 1.5, pas: 0.8 }] });
   expect(modeloStatus(r)).toBe(2); // ativa o caminho sem ATK/DEF no giroPancada
   expect(razaoDano(r, 1.5, 0.5)).toBe(1.5);
-  expect(coiceStatus(r, 1.5, 0.5)).toBe(1);
+  expect(coiceStatus(r)).toBe(1); // claude---(opcoes-j) sem o ATK e a DEF no recuo
   expect(perdaPassiva(r, 0)).toBe(0.4);
   expect(numerosArcade(r).slice(-3)).toEqual([-12, 1, 0.4]);
   expect(numerosArcade(regrasArcade({ atributosV3: true }))).toContain(-12);

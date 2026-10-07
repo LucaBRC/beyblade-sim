@@ -109,12 +109,10 @@ describe('textos do hover', () => {
   });
 
   it('os textos do dono continuam e vêm primeiro; os dos números novos (painel-j-limpeza) entram depois', () => { // claude---(painel-j-limpeza)
-    expect(Object.keys(TEXTOS).slice(0, 11)).toEqual(['arcade.choque.forca', 'arcade.giro.ar', 'arcade.giro.ponta', 'arcade.giro.pancada',
-      'arcade.jogo.velocidade', 'arcade.estabilidade.firmeza', 'arcade.estabilidade.amortecimento', 'arcade.estabilidade.folga', 'arcade.atributos.formulaTipo',
-      'arcade.ponta.tracao', 'fisica.lancadorRpm']);
-    expect(Object.keys(TEXTOS)).toEqual(
-      expect.arrayContaining(['arcade.atributos.modelo', 'arcade.atributos.notaK', 'arcade.status.modelo', 'controles.cpu.nivel'])
-    );
+    // claude---(opcoes-j) sem a folga, a formulaTipo e o status.modelo (saíram)
+    expect(Object.keys(TEXTOS).slice(0, 9)).toEqual(['arcade.choque.forca', 'arcade.giro.ar', 'arcade.giro.ponta', 'arcade.giro.pancada',
+      'arcade.jogo.velocidade', 'arcade.estabilidade.firmeza', 'arcade.estabilidade.amortecimento', 'arcade.ponta.tracao', 'fisica.lancadorRpm']);
+    expect(Object.keys(TEXTOS)).toEqual(expect.arrayContaining(['arcade.atributos.modelo', 'arcade.atributos.notaK', 'controles.cpu.nivel']));
     expect(TEXTOS['arcade.choque.forca']!.nome).toBe('Porrada do choque');
     expect(TEXTOS['arcade.giro.pancada']!.descricao).toMatch(/^Quanto do giro que um bey perde numa batida/);
     expect(DICAS_BOTOES.relancar).toBe('mesmos beys, semente nova');

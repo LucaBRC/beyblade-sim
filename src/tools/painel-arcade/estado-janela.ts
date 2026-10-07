@@ -65,7 +65,8 @@ export class EstadoJanela {
   private semSensacao(): Set<string> {
     return new Set(
       [
-        ...this.desligados, ...EM_TESTE.filter((i) => !ligadoEm(i, this.valores[i.chave])).map((i) => i.chave),
+        // claude---(opcoes-j) o conjunto de uma linha desligada também fica fora da sensação
+        ...this.desligados, ...EM_TESTE.filter((i) => !ligadoEm(i, this.valores[i.chave])).flatMap((i) => [i.chave, ...Object.keys(i.conjunto ?? {})]),
         ...SENSACAO_SO_SE_LIGADAS.filter((k) => !((this.valores[k] ?? 0) > 0))
       ]
     );
@@ -82,11 +83,15 @@ export class EstadoJanela {
     return [P.mudar(chave, v)];
   }
 
-  /** Interruptor da seção Em teste: liga (o valor de `valorLigado`) ou desliga (0) a chave e pede o estado de volta. */
+  /**
+   * Interruptor da seção Em teste: liga (o valor de `valorLigado`) ou desliga (0) a chave e pede o estado de volta.
+   * claude---(opcoes-j) com `conjunto`, as outras chaves vão juntas: ao ligar, o valor do conjunto; ao desligar, o padrão do preset (sem padrão, 0)
+   */
   alternarEmTeste(i: ItemTeste): Mensagem[] {
     const ligado = ligadoEm(i, this.valores[i.chave]);
     const alvo = ligado ? (i.desligadoEm ?? 0) : valorLigado(i, this.padroesPreset.arcade[i.chave]); // claude---(janela-j) o coice base desliga em 1, não em 0
-    return [...this.fixar(i.chave, alvo), P.pedirEstado()]; // claude---(painel-b)
+    const junto = Object.entries(i.conjunto ?? {}).flatMap(([k, v]) => this.fixar(k, ligado ? (this.padroesPreset.arcade[k] ?? 0) : v));
+    return [...this.fixar(i.chave, alvo), ...junto, P.pedirEstado()]; // claude---(painel-b)
   }
 
   /** Slider técnico do Avançado. */

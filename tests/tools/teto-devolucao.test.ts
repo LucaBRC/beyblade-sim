@@ -14,21 +14,23 @@ import { v } from '../../src/core/vec3.ts';
 
 const base = await carregarDadosNode();
 // os ajustes do dono no painel quando viu o ganho (05-10-2026): Maratona (ar 0,2, HP ×3), choque 45 N, sem dano extra, gasto mínimo
-// (ponta e pancada 0,3), ring-out muito fácil (firmeza 0), cambaleio leve (eixo firme 31/s), parede e conservar ligados, empurrão 1
+// (ponta e pancada 0,3), ring-out muito fácil (firmeza 0), cambaleio leve (eixo firme 31/s), parede ligada. claude---(opcoes-j) o conservar e o
+// empurrão por ATK/DEF (1) que ele tinha ligados saíram do jogo: a trajetória até t0 muda, a propriedade (algum tick sozinho sobe sem o teto) não
 const DONO = {
   'arcade.giro.ar': 0.2, 'arcade.vida.hp': 3, 'arcade.choque.forca': 45, 'arcade.dano.escalaDano': 0, 'arcade.dano.tetoDano': 0.1,
   'arcade.estabilidade.firmeza': 0, 'arcade.atracao.forca': 0, 'arcade.estabilidade.amortecimento': 31, 'arcade.giro.ponta': 0.3,
-  'arcade.giro.pancada': 0.3, 'arcade.giro.parede': 1, 'arcade.giro.conservar': 1, 'arcade.atributos.coice': 1,
+  'arcade.giro.pancada': 0.3, 'arcade.giro.parede': 1,
 };
 const nL = (c: Corpo): number => Math.hypot(c.L.x, c.L.y, c.L.z);
 
 /** claude---(juntar-nuvem) revisão total §2.7: a PROPRIEDADE, não o tamanho do bug numa trajetória caótica. Storm Pegasus v2 entre
  * t0 e t1 (s), sem bey × bey: a maior subida relativa do |L| num tick (o teto ligado a partir de t0, o mesmo estado em t0). */
-function maiorSubida(teto: boolean, s = 8, t0 = 22.6, t1 = 23.6): number {
+// claude---(opcoes-j) sem o conservar a semente 8 acaba em 1,8 s: a janela nova (semente 2, 9 → 10 s) achada por varredura
+function maiorSubida(teto: boolean, s = 2, t0 = 9, t1 = 10): number {
   const dados = { ...base, tuning: { ...base.tuning, ...DONO } };
   const ctx = criarContexto(dados);
   const r = novaRodada(ctx, 'rock-leone-145wb', 'storm-pegasus-105rf-v2', s);
-  while (r.mundo.tick * DT < t0) avancar(r, ctx);
+  while (r.mundo.tick * DT < t0 && !r.resultado) avancar(r, ctx);
   if (teto) (r.mundo as { arcade: RegrasArcade }).arcade = { ...r.mundo.arcade, tetoDevolucao: true };
   const c = r.mundo.corpos[1] as Corpo;
   let maior = -Infinity;
@@ -65,6 +67,7 @@ describe('a devolução do Arcade nunca faz o giro subir (arcade.giro.teto)', ()
 
   // Medido (diag/diagnostico-batalhas/ganho-ponta.ts troca, semente 8, 22,6 → 23,6 s): sem o teto +4,23% (antes da calibração das
   // pontas; +0,47% depois); com ele −0,17%. claude---(juntar-nuvem) a regra: sem o teto algum tick sozinho sobe; com ele, nenhum.
+  // claude---(opcoes-j) semente 2, 9 → 10 s, sem o conservar: +2,9e-5 sem o teto; −3,6e-7 com ele.
   it('o caso do dono: sem o teto o Storm sozinho ganha giro num tick; com o teto, nunca', () => {
     expect(maiorSubida(false)).toBeGreaterThan(0);
     expect(maiorSubida(true)).toBeLessThanOrEqual(1e-12);

@@ -13,14 +13,13 @@ const BASE = 'arcade.atributos.coiceBase', VMIN = 'arcade.atributos.coiceVmin', 
 const item = EM_TESTE.find((i) => i.chave === BASE)!;
 
 describe('coice base no Em teste', () => {
-  it('é uma entrada só-número do grupo "atributos", como a do coice por ATK e DEF, com a velocidade mínima e o rearme ao lado', () => {
+  // claude---(opcoes-j) a linha irmã (o coice por ATK e DEF) saiu: o coice base fica sozinho
+  it('é uma entrada só-número do grupo "atributos", com a velocidade mínima e o rearme ao lado', () => {
     expect(item).toBeDefined();
     expect(item.soNumero).toBe(true);
     expect(item.grupo).toBe('atributos');
     expect(item.numeros).toEqual([VMIN, REARME]);
-    const irma = EM_TESTE.find((i) => i.id === 'coice-atributos')!;
-    expect(irma.soNumero).toBe(true);
-    expect(EM_TESTE.findIndex((i) => i.id === 'coice-base')).toBe(EM_TESTE.findIndex((i) => i.id === 'coice-atributos') + 1);
+    expect(EM_TESTE.some((i) => i.id === 'coice-atributos')).toBe(false);
   });
 
   it('o texto para o dono diz "mais alto = mais ring-out" e que 1 é desligado', () => {
@@ -66,7 +65,8 @@ describe('coice base no Em teste', () => {
   });
 
   it('a regra de antes segue igual para os outros itens (interruptor 0/1 e graduado)', () => {
-    const investida = EM_TESTE.find((i) => i.id === 'investida')!, irma = EM_TESTE.find((i) => i.id === 'coice-atributos')!;
+    // claude---(opcoes-j) o graduado de exemplo era o coice por ATK e DEF (saiu); o Equilíbrio (liga em 20) faz o mesmo papel
+    const investida = EM_TESTE.find((i) => i.id === 'investida')!, irma = EM_TESTE.find((i) => i.id === 'equilibrio-massa')!;
     expect([ligadoEm(investida, 0), ligadoEm(investida, 1), ligadoEm(irma, 0), ligadoEm(irma, 0.5)]).toEqual([false, true, false, true]);
   });
 

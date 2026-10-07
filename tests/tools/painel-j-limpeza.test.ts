@@ -11,7 +11,7 @@ import { SEM_DESCRICAO, TEXTOS, curtaDe, textoDe } from '../../src/tools/painel-
 import { botoes, montar } from './painel-b-base.ts';
 
 const chavesAvancado = GRUPOS_AVANCADO.flatMap((g) => g.chaves);
-const chavesEmTeste = new Set(EM_TESTE.flatMap((i) => [i.chave, ...(i.numeros ?? [])]));
+const chavesEmTeste = new Set(EM_TESTE.flatMap((i) => [i.chave, ...(i.numeros ?? []), ...Object.keys(i.conjunto ?? {})])); // claude---(opcoes-j) conjunto
 /** o jargão que o dono não lê: chave crua, "toggle", "protótipo", "tanh", fonte do catálogo */
 const JARGAO = /arcade\.[a-z]|controles\.[a-z]|toggle|protótipo|tanh|formulaTipo|status\.modelo|design:|\.md\b/i;
 
@@ -41,12 +41,7 @@ describe('texto de todo item visível', () => {
     }
   });
 
-  it('o modelo dos status diz o que é cada número (só 0 e 2 na janela)', () => {
-    const m = EM_TESTE.find((i) => i.id === 'status-modelo')!;
-    // claude---(j-ajustes) sem o 1 (o dono não o entende e o v3 não o usa); o catálogo e a faixa seguem 0 a 2
-    expect(m.opcoes!.map((o) => o.valor)).toEqual([0, 2]);
-    for (const o of m.opcoes!) expect(o.nome.length + (o.frase?.length ?? 0), String(o.valor)).toBeGreaterThan(10);
-  });
+  // claude---(opcoes-j) o teste das opções do modelo dos status saiu com ele
 });
 
 describe('o que cada lugar da janela mostra', () => {
@@ -73,8 +68,8 @@ describe('o que cada lugar da janela mostra', () => {
     const por = (id: string) => EM_TESTE.find((i) => i.id === id);
     const esperado: Record<string, string> = {
       'lancador-forca': 'arcade.lancador.ligado', serie: 'arcade.partida.serie', relogio: 'arcade.partida.relogioS', 'giro-parede': 'arcade.giro.parede',
-      'status-modelo': 'arcade.status.modelo', 'handicap-massa': 'arcade.status.handicapMassa', 'atributos-v3': 'arcade.atributos.modelo',
-      conservar: 'arcade.giro.conservar',
+      'atributos-v3': 'arcade.atributos.modelo', // claude---(opcoes-j) sem status-modelo, handicap-massa e conservar; com as linhas juntas
+      triangulo: 'arcade.triangulo.ligado', 'equilibrio-massa': 'arcade.equilibrio.elastico',
       'duas-fases': 'controles.investida.duasFases', 'barra-vazia': 'controles.barra.vazia', 'status-golpe': 'controles.investida.statusGolpe',
       inclinar: 'controles.orbita.ligado',
       especial: 'controles.especial.ligado', cpu: 'controles.cpu.ligado', 'ima-centro': 'arcade.imaCentro.ligado',
@@ -101,22 +96,24 @@ describe('o que cada lugar da janela mostra', () => {
 });
 
 describe('o que o Atributos v3 anula', () => {
-  it('formulaTipo, o modelo dos status e o piso e o teto não valem com o v3 ligado; o handicap vale', () => {
+  // claude---(opcoes-j) a formulaTipo, o modelo dos status e o handicap saíram: sobram o piso e o teto
+  it('o piso e o teto não valem com o v3 ligado; o resto vale', () => {
     const ligado = { 'arcade.atributos.modelo': 1 }, desligado = { 'arcade.atributos.modelo': 0 };
-    for (const k of ['arcade.atributos.formulaTipo', 'arcade.status.modelo', 'arcade.atributos.tetoAtributo', 'arcade.atributos.pisoAtributo']) {
+    for (const k of ['arcade.atributos.tetoAtributo', 'arcade.atributos.pisoAtributo']) {
       expect(anuladaPeloV3(k, ligado), k).toBe(true);
       expect(anuladaPeloV3(k, desligado), k).toBe(false);
     }
-    expect(anuladaPeloV3('arcade.status.handicapMassa', ligado)).toBe(false);
+    expect(anuladaPeloV3('arcade.equilibrio.recuo', ligado)).toBe(false);
   });
 });
 
 describe('o canal com os números novos', () => {
-  it('o nível da CPU vai ao valor do painel (tuning da próxima rodada) e não liga a CPU; o modelo dos status também', async () => {
+  // claude---(opcoes-j) o modelo dos status e o handicap saíram; o recuo por massa faz o papel do número arcade
+  it('o nível da CPU vai ao valor do painel (tuning da próxima rodada) e não liga a CPU; o recuo por massa também', async () => {
     const t = montar();
-    await t.enviar([P.mudar('controles.cpu.nivel', 2), P.mudar('arcade.status.modelo', 2), P.mudar('arcade.status.handicapMassa', 2)]);
+    await t.enviar([P.mudar('controles.cpu.nivel', 2), P.mudar('arcade.equilibrio.recuo', 2)]);
     expect(t.f1.valorDe('controles.cpu.nivel')).toBe(2);
-    expect(t.f1.valorDe('arcade.status.modelo')).toBe(2);
+    expect(t.f1.valorDe('arcade.equilibrio.recuo')).toBe(2);
     // nada virou interruptor de golpe: a CPU segue como o painel F a deixou
     expect(t.c.golpes()).toEqual({ investida: false, bloqueio: false, desvio: false, cpu: false });
     expect(t.janela.valores['controles.cpu.nivel']).toBe(2);

@@ -26,10 +26,10 @@ bloco os implementa e os registra: `ganchos-jogo.ts` monta o objeto de ganchos e
 | Arquivo | O que faz |
 |---|---|
 | `arcade.ts` | o contrato `RegrasArcade`, `SEM_ARCADE`, `regrasArcade`, `perdaPassiva`, `numerosArcade` (hash) <!-- claude---(a1-colunas) -->; a validação, a perda passiva e o hash moram em `arcade-validar.ts`, `arcade-perda.ts` e `arcade-numeros.ts` (reexportados por `arcade.ts`) |
-| `arcade-jogo.ts` | estado (`EstadoArcade`), atração, dano extra, 1º choque, hash do estado |
+| `arcade-jogo.ts` | estado (`EstadoArcade`), atração, dano extra, hash do estado |
 | `arcade-contatos.ts` | teto de força do par (`limitarChoque`), tração da ponta, devolução do giro (`ganchosDeGiro`) |
 | `arcade-golpes.ts` | as janelas dos golpes manuais (Investida, Bloqueio, Desvio) |
-| `arcade-conservar.ts`, `arcade-estabilidade.ts`, `arcade-ima.ts`, `arcade-equilibrio.ts`, `arcade-handicap.ts`, `arcade-status.ts`, `arcade-triangulo.ts`, `arcade-pressao.ts` | conservar energia e teto de devolução, firmeza do eixo, ímã do centro, equilíbrio/elástico, handicap de massa, modelos de status, dano por velocidade, pressão por choques repetidos |
+| `arcade-conservar.ts`, `arcade-estabilidade.ts`, `arcade-ima.ts`, `arcade-equilibrio.ts`, `arcade-status.ts`, `arcade-triangulo.ts`, `arcade-pressao.ts` | teto de devolução, firmeza do eixo, ímã do centro, equilíbrio/elástico, status do v3, dano por velocidade, pressão por choques repetidos |
 | `crista-segura.ts` | a crista que segura (regra de jogo, `Arena.cristaSegura`) |
 | `ganchos-jogo.ts`, `mundo.ts` | o registro nos ganchos do sim e `criarMundoDeJogo` |
 
@@ -42,7 +42,6 @@ fidelidade e os replays rodam sem. Com regras, os números entram no `hashMundo`
 | Campo de `RegrasArcade` | Padrão | O que faz |
 |---|---|---|
 | `forcaChoque` | `null` | N: o impulso normal do par bey × bey num passo fica ≤ F·dt (dividido igual pelos pontos, campo `tetoNormal` do contato, aplicado na passada normal). Atrito, Δv e ΔL saem do mesmo jn; o choque dura ~J/F e o ponto sai do flanco do dente |
-| `soPrimeiroChoque` | ausente (`false`) | <!-- claude---(teto-primeiro-choque) --> toggle: o teto de `forcaChoque` vale só no 1º choque de cada par (até a chave sair de `emContato`; `EstadoArcade.choqueFeito`, `fecharPrimeiroChoque`); depois o empurrão segue a velocidade real. Hash: marcadores −6 (regra) e −7 (pares feitos) |
 | `firmeza` | `null` | <!-- claude---(arcade-feel) --> 1/s: depois do passo, o L de cada bey ativo gira para a vertical (s·|L|·ŷ, s = sinal de L·ŷ) à taxa f·min(1, \|giro\|/300 rad/s), com \|L\| fixo (`arcade-estabilidade.ts`) |
 | `tracaoPonta` | `null` | <!-- claude---(arcade-feel) --> multiplica o F̂ de Contensou do contato da ponta (campo `tracao` do contato, `tracionarPonta` em `arcade-contatos.ts`, lido no `preparar`): só o limite da translação; o atrito de giro (a·M̂) fica |
 | `hp` | `null` | <!-- claude---(arcade-regras) --> divide a perda passiva (ar + ponta) de todos; com `corpos`, a de cada um é 1/(hp·STA) (`perdaPassiva`): a ponta no gancho de giro (`arcade-contatos.ts`), o ar no `spec.ar.c` (o content, `comArcade(spec, a, corpo)`) |

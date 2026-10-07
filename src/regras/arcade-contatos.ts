@@ -7,15 +7,15 @@ import type { Corpo } from '../sim/corpo.ts';
 import { eixo } from '../sim/corpo.ts';
 import type { ContatoImpulso, GanchosLaco } from '../sim/impulsos.ts';
 import { perdaPassiva, type RegrasArcade } from './arcade.ts'; // claude---(arcade-regras) perdaPassiva
-import { energiaTotal, limitarDevolucao, limitarGiro } from './arcade-conservar.ts'; // claude---(ganho-giro) claude---(teto-devolucao)
+import { limitarGiro } from './arcade-conservar.ts'; // claude---(teto-devolucao) claude---(opcoes-j) o conservar saiu
 import { fatoresDe, NEUTRO, type EstadoGolpes } from './arcade-golpes.ts'; // claude---(controles-manuais)
 import { modeloStatus } from './arcade-status.ts'; // claude---(arcade-status)
 
 /** Força do choque: os pontos do par [inicio, fim da lista) dividem um orçamento de F·dt no passo (o objeto `tetoPar`
  * é o mesmo para todos; cada ponto só pega o que os outros deixaram, na passada normal de impulsos.ts). */
-// claude---(golpes-patch) golpe: o maior `teto` das janelas do par claude---(teto-primeiro-choque) choqueFeito: o 1º choque do par já passou
-export function limitarChoque(contatos: ContatoImpulso[], inicio: number, regras: RegrasArcade, dt: number, golpe = 1, choqueFeito = false): void {
-  if (regras.forcaChoque === null || contatos.length <= inicio || (choqueFeito && regras.soPrimeiroChoque)) return;
+// claude---(golpes-patch) golpe: o maior `teto` das janelas do par claude---(opcoes-j) o "só no 1º choque" saiu
+export function limitarChoque(contatos: ContatoImpulso[], inicio: number, regras: RegrasArcade, dt: number, golpe = 1): void {
+  if (regras.forcaChoque === null || contatos.length <= inicio) return;
   const tetoPar = { teto: regras.forcaChoque * golpe * dt };
   for (let i = inicio; i < contatos.length; i++) contatos[i] = { ...(contatos[i] as ContatoImpulso), tetoPar };
 }
@@ -63,9 +63,6 @@ export function ganchosDeGiro(regras: RegrasArcade, corpos: readonly Corpo[] = [
     const a = at?.[corpos.indexOf(outro)], d = at?.[corpos.indexOf(c)]; // claude---(controles-manuais) o ATK e a DEF do golpe
     return Math.min(1, ((pancada ?? 1) * (a?.atk ?? 1) * fator(outro).ataque) / ((d?.def ?? 1) * fator(c).defesa));
   };
-  // claude---(ganho-giro) toggle (arcade.giro.conservar): este gancho nasce antes do solver, então a energia de agora é a de ANTES dele
-  const conservar = regras.conservarEnergia === true;
-  const orcamento = conservar ? energiaTotal(corpos) : 0;
   const inicio = regras.tetoDevolucao ? corpos.map((c) => c.L) : null; // claude---(teto-devolucao) o L de antes do solver (este gancho nasce antes dele)
   const aplicar = (p: Parameters<NonNullable<GanchosLaco['depois']>>[0][number]): void => {
     // claude---(perda-de-giro) parede: a roda no talude, o mesmo desconto da ponta
@@ -78,20 +75,10 @@ export function ganchosDeGiro(regras: RegrasArcade, corpos: readonly Corpo[] = [
   return {
     depois: (ps) => {
       const sem = inicio ? corpos.map((c) => c.L) : null; // claude---(teto-devolucao) o L que o solver deixou, antes das devoluções
-      devolverTudo(ps);
+      for (const p of ps) aplicar(p); // claude---(opcoes-j) o caminho do conservar (a batida depois da ponta, com orçamento de energia) saiu
       if (inicio && sem) limitarGiro(corpos, inicio, sem);
     },
   };
-  function devolverTudo(ps: Parameters<NonNullable<GanchosLaco['depois']>>[0]): void {
-      if (conservar) { // claude---(ganho-giro) a ponta devolve como sempre; a batida só até a energia voltar à de antes do solver
-        for (const p of ps) if (!p.k.b) aplicar(p);
-        const antes = corpos.map((c) => c.L);
-        for (const p of ps) if (p.k.b) aplicar(p);
-        if (ps.some((p) => p.k.b)) limitarDevolucao(corpos, antes, orcamento);
-        return;
-      }
-      for (const p of ps) aplicar(p);
-  }
 }
 
 function devolver(c: Corpo, dL: Vec3, fator: number): void {

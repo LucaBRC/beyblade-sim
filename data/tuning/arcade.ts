@@ -4,17 +4,14 @@
 export default {
   'arcade.choque.forca': 45, // N: claude---(arcade-regras) era 75 (20% de ring out no 1º choque); com o dano e a atração do modo Arcade, 45 N dá 5/64 = 8% (4
   // pares × 16 sementes, alvo ≤ 10%; 75 N dava 7/48)
-  'arcade.choque.soPrimeiro': 0, // claude---(teto-primeiro-choque) toggle: 0 = o teto vale em todo choque (padrão), 1 = só no 1º choque de cada par
   'arcade.giro.ar': 0.6, // o ar gasta 60% do que a física calibrada gasta
   'arcade.giro.ponta': 0.6, // a ponta gasta 60% do giro que gastaria no chão
-  'arcade.giro.conservar': 0, // claude---(ganho-giro) toggle: 0 = desligado (como antes), 1 = a devolução da batida não cria energia
   'arcade.giro.teto': 0, // claude---(teto-devolucao) toggle: 0 = desligado (como antes), 1 = a devolução nunca faz o giro subir
   'arcade.giro.parede': 0, // claude---(perda-de-giro) toggle: 0 = desligado (como antes), 1 = a roda no talude devolve o mesmo desconto da ponta
   'arcade.giro.pancada': 0.6, // de cada perda de giro numa batida, 60% fica e 40% volta
   'arcade.estabilidade.firmeza': 3, // 1/s: claude---(firmeza-cone) só puxa o excesso acima do cone da ponta (θ* + 3°): não estaciona. Medido (L-Drago Destroy e
   // Meteo, 4 pares): inclinação p50 6,6° → 4,5°, velocidade média 0,29 → 0,27–0,33 m/s
   'arcade.estabilidade.amortecimento': 100, // 1/s: claude---(firmeza-eixo) ângulo eixo × L p50 3,2° → 0,1° (Storm), 4,1° → 0,1° (Galaxy)
-  'arcade.estabilidade.folga': 0, // graus: claude---(cambaleio-folga) toggle em teste, desligado (1 = só tira o cambaleio acima de 1°)
   'arcade.ponta.tracao': 1, // claude---(arcade-feel) a física: mais tração não acelerou nenhum bey na medida e custa giro
   'arcade.jogo.velocidade': 1, // claude---(arcade-feel) claude---(padroes-dono) 1 s de batalha por segundo na tela (decisão do dono, 04-10-2026; era 1,25)
   // claude---(arcade-regras) o modo Arcade (data/arcade.ts: vida, dano, atracao, atributos)
@@ -24,16 +21,12 @@ export default {
   'arcade.dano.rampa': 1.25,
   'arcade.atracao.familia': 0, // claude---(busca-familia) toggle: 1 = a atração pelo peso da forma da ponta de cada bey (desligado)
   'arcade.atracao.forca': 0.02, // N: ~0,5 m/s² num bey de 40 g; 0 e 0,02 deram o mesmo ring out no 1º choque (3/32)
-  'arcade.status.modelo': 0, // claude---(arcade-status) toggle: 0 = hoje (padrão), 1 = razão única, 2 = parcela do impulso
   'arcade.equilibrio.recuo': 0, // claude---(balanceamento-v3) toggle: β do recuo por massa no choque (0 = hoje, padrão)
   'arcade.equilibrio.elastico': 0, // claude---(balanceamento-v3) toggle: κ (1/s) do teto de vantagem de giro (0 = hoje, padrão)
   'arcade.equilibrio.tetoElastico': 0.1, // claude---(balanceamento-v3) o teto: fração acima do giro médio dos outros a partir da qual o elástico age (só vale
   // com κ > 0)
   'arcade.equilibrio.inclinacao': 0, // claude---(balanceamento-v3) toggle: β da inclinação por |L| no choque (0 = hoje, padrão)
-  'arcade.status.handicapMassa': 0, // claude---(balanceamento-diag) toggle: β do handicap de massa no dano (0 = hoje, padrão)
-  'arcade.atributos.formulaTipo': 0, // claude---(atributos-tipo) toggle: 0 = fórmula de hoje, 1 = base do tipo + tanh (desligado até o dono aprovar)
   'arcade.atributos.modelo': 1, // claude---(atributos-v3) claude---(padroes-dono) ligado: notas 0–10 (o dono pediu a escala até 10, 04-10-2026)
-  'arcade.atributos.coice': 0, // claude---(coice-v3) toggle: 0 = o empurrão do v3 é só físico; k > 0 = o ATK empurra mais e a DEF segura
   'arcade.atributos.coiceBase': 1, // claude---(coice-base) toggle: 1 = desligado (o coice de hoje); g > 1 = ganho base do choque, 1 vez por impacto
   'arcade.atributos.coiceRearme': 6, // passos: claude---(coice-base) sem impulso por tantos passos, o par rearma o coice base
   'arcade.atributos.coiceVmin': 0.3, // m/s: claude---(coice-base) aproximação mínima dos centros (antes do solver) para o coice base disparar

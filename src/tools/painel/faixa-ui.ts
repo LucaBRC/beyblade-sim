@@ -6,7 +6,7 @@
 import { foraDaFaixaPermitido } from '../../content/carregar.ts';
 import type { Parametro } from '../../content/parametros.ts';
 
-const SELETORES: ReadonlySet<string> = new Set(['arcade.atracao.familia', 'arcade.atributos.formulaTipo', 'controles.cpu.nivel']);
+const SELETORES: ReadonlySet<string> = new Set(['arcade.atracao.familia', 'controles.cpu.nivel']); // claude---(opcoes-j) sem a formulaTipo
 const UNIDADES_DE_SELETOR: ReadonlySet<string> = new Set(['0/1', '0/1/2', '0 a 7']);
 
 /** A faixa editável (mesma unidade da entrada) de um parâmetro com faixa [min, max]. */

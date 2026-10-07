@@ -17,7 +17,8 @@ import { graficoDe } from './graficos.ts';
 
 /** a unidade do campo de cada controle (a da chave principal, em palavras de jogo) */
 const UNIDADE: Readonly<Record<string, string>> = {
-  duracao: '× giro', forca: 'N', dano: '', gasto: '× ponta', ringout: 'firmeza /s', cambaleio: 'eixo /s', velocidade: '×',
+  duracao: '× giro', forca: 'N', dano: '', gasto: '× ponta', ringout: 'atração N', // claude---(opcoes-j)
+  cambaleio: 'eixo /s', velocidade: '×',
 };
 const CASAS: Readonly<Record<string, number>> = { forca: 0, dano: 0, cambaleio: 0 };
 

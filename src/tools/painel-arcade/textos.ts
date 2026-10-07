@@ -42,16 +42,7 @@ const TEXTOS_BASE: Readonly<Record<string, Texto>> = {
     nome: 'Sem cambaleio (eixo firme)',
     descricao: 'Quão rápido o eixo do bey acompanha o giro. Tira o cambaleio rápido da ponta plana (o eixo rodando em volta do giro, ~135 vezes por segundo). 0 = a física: os Pegasus cambaleiam 3–4°. 30: 0,3°. 100: 0,1°. Não muda o giro nem a inclinação média; a energia só cai.',
   },
-  // claude---(cambaleio-folga) toggle em teste (04-10-2026)
-  'arcade.estabilidade.folga': {
-    nome: 'EM TESTE · Folga do "sem cambaleio" (°)',
-    descricao: 'Zona morta do eixo firme: abaixo deste ângulo de cambaleio ele não age; acima, corrige só o excesso. 0 = como hoje (apaga todo balanço, os beys ficam "duros"). 1° = tira o cambaleio grande (3–4° dos Pegasus) e deixa o balanço natural. Só vale com "Sem cambaleio" acima de 0.',
-  },
-  // claude---(atributos-tipo) toggle em teste (04-10-2026)
-  'arcade.atributos.formulaTipo': {
-    nome: 'EM TESTE · Atributos pelo tipo (0 = hoje, 1 = novo)',
-    descricao: 'Liga a fórmula nova de ATK/DEF/STA: a base vem do tipo oficial (ataque 1,30 de ATK, defesa 1,30 de DEF, stamina 1,30 de STA, equilíbrio 1,05 em tudo) e as peças variam ±0,20 em volta dela. 0 = a fórmula de hoje. Vale a partir da próxima rodada; a seleção mostra os números.',
-  },
+  // claude---(opcoes-j) saíram a folga do eixo firme e os atributos pelo tipo
   'arcade.ponta.tracao': {
     nome: 'Tração da ponta',
     descricao: 'Quanto a ponta agarra o chão para andar. 1 = a física. Medido: mais tração não acelerou nenhum bey (em pé, girando rápido, a ponta agarrando mais freia mais) e custa giro (Storm aos 10 s: 282 → 184 rad/s com 2).',

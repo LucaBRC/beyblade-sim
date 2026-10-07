@@ -44,12 +44,9 @@ describe('graficoDe: os 7 controles do Ajuste fino', () => {
     }
   });
 
-  it('o aviso diz que é estimativa; o do ring-out diz até onde foi medido', () => {
-    for (const c of CONTROLES) {
-      const g = graficoDe(c, doArcade, doArcade);
-      if (c.id === 'ringout') expect(g.nota).toMatch(/medido só até 3/);
-      else expect(g.nota, c.id).toBe('estimativa do jogo, não medida');
-    }
+  // claude---(opcoes-j) o ring-out mexe só na atração, sem curva medida: o aviso dele virou o de todos
+  it('o aviso diz que é estimativa', () => {
+    for (const c of CONTROLES) expect(graficoDe(c, doArcade, doArcade).nota, c.id).toBe('estimativa do jogo, não medida');
   });
 
   it('Força das batidas: o ponto de agora cai na tabela de ring-out (100 N = 36%)', () => {
@@ -66,11 +63,15 @@ describe('graficoDe: os 7 controles do Ajuste fino', () => {
     expect(g.fmt(g.yAtual)).toBe('0,10°');
   });
 
-  it('Facilidade de ring-out: firmeza 3 = 4,5°, e só a curva até 3 é medida', () => {
-    const g = graficoDe(controle('ringout'), com({ 'arcade.estabilidade.firmeza': 3 }), doArcade);
-    expect(g.yAtual).toBeCloseTo(4.5, 9);
-    expect(g.medidoAte).toBe(3);
-    expect(graficoDe(controle('forca'), doArcade, doArcade).medidoAte).toBeUndefined();
+  // claude---(opcoes-j) era "firmeza 3 = 4,5°": o controle não mexe mais na firmeza (ela só tem a linha do Em teste)
+  it('Facilidade de ring-out: só a atração, no gráfico por posição (Normal = 0,02 N, a posição 2)', () => {
+    const c = controle('ringout');
+    expect(c.chaves).toEqual(['arcade.atracao.forca']);
+    expect(c.posicoes.map((p) => p.valores[0])).toEqual([0.05, 0.03, 0.02, 0]);
+    const g = graficoDe(c, doArcade, doArcade);
+    expect(g.eixoX).toBe('posição do ajuste');
+    expect(g.xAtual).toBeCloseTo(2, 9);
+    expect(g.medidoAte).toBeUndefined();
   });
 
   it('Duração: o ponto de agora é a duracaoEstimada dos valores de agora (a mesma do texto "~N s")', () => {

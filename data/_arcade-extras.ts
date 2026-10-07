@@ -1,5 +1,5 @@
 // claude---(a1-colunas)
-// Camada arcade, parte 3: ímã do centro, status, equilíbrio de massa e triângulo de tipos (o resto está em data/arcade.ts).
+// Camada arcade, parte 3: ímã do centro, equilíbrio de massa e triângulo de tipos (o resto está em data/arcade.ts).
 import { faixa, fonte } from '../src/content/autoria.ts';
 
 export default {
@@ -29,23 +29,7 @@ export default {
     // m/s: velocidade tangencial que dobra a força (o que segura o bey correndo na borda sem frear quem está no meio).
     vReferencia: faixa(0.3, 3, fonte('design', 'arcade: a força cresce com a velocidade em volta do centro', 'o L-Drago corre a 1,4–1,9 m/s na borda')),
   },
-  // claude---(arcade-status) TOGGLE em teste (04-10-2026), desligado: o modelo dos status ATK/DEF/STA/SPD (src/regras/arcade-status.ts). 0 = hoje; 1 = razão
-  // ATK/DEF contada uma vez (dano e recuo), STA só pelo ajuste do dono; 2 = parcela do impulso 2·ATK/(ATK+DEF), STA = a vida em s, ATK sem o termo da ponta. Em
-  // 1 e 2 o SPD (da ponta) liga a marcha. 3 e 4 existem só no documento.
-  status: {
-    modelo: faixa(
-      0, 2, fonte('design', 'toggle em teste (04-10-2026): 0 = hoje; 1 e 2 = os protótipos dos status', 'medida: docs/agentes/nuvem/arcade-status-resultado.md')
-    ),
-    // claude---(balanceamento-diag) TOGGLE em teste, desligado (0): handicap de massa no dano, f = 1 + β·(m_i − m_j)/(m_i + m_j)
-    // (src/regras/arcade-handicap.ts)
-    handicapMassa: faixa(
-      0, 4,
-      fonte(
-        'design', 'toggle em teste (04-10-2026): 0 = hoje; β > 0 faz o bey leve tomar menos dano de giro e o pesado mais',
-        'medida: docs/agentes/nuvem/balanceamento-diag-resultado.md'
-      )
-    ),
-  },
+  // claude---(opcoes-j) o grupo `status` (modelo dos status e handicap de massa) saiu: as medidas deles mostraram que não resolviam
   // claude---(balanceamento-v3) TOGGLE em teste, desligado (0): equilibrio de massa no choque (src/regras/arcade-equilibrio.ts); o leve toma menos recuo e
   // menos inclinação, o pesado mais (por massa e |L|, sem nome de bey)
   equilibrio: { recuo: faixa(

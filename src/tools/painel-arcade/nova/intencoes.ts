@@ -26,9 +26,10 @@ export interface Intencao {
 const k = (v: Valores, chave: string): number => v[chave] ?? 0;
 
 export const INTENCOES: readonly Intencao[] = [
-  { id: 'ringout', nome: 'Mais ring-out', frase: 'Os beys saem mais da arena: batida forte, coice no choque, menos firmeza.', tags: 'sair borda arena coice',
-    menos: { 'arcade.estabilidade.firmeza': 6, 'arcade.atracao.forca': 0, 'arcade.choque.forca': 40, 'arcade.atributos.coiceBase': 1 },
-    mais: { 'arcade.estabilidade.firmeza': 1.5, 'arcade.atracao.forca': 0.03, 'arcade.choque.forca': 100, 'arcade.atributos.coiceBase': 3 },
+  // claude---(opcoes-j) sem a firmeza: ela só tem a linha própria no Em teste (o dono, 58a1e18)
+  { id: 'ringout', nome: 'Mais ring-out', frase: 'Os beys saem mais da arena: batida forte, coice no choque, mais atração.', tags: 'sair borda arena coice',
+    menos: { 'arcade.atracao.forca': 0, 'arcade.choque.forca': 40, 'arcade.atributos.coiceBase': 1 },
+    mais: { 'arcade.atracao.forca': 0.03, 'arcade.choque.forca': 100, 'arcade.atributos.coiceBase': 3 },
     efeito: (v) => `~${num(tabela(RINGOUT_POR_FORCA, k(v, 'arcade.choque.forca')), 0)}% de ring-out no 1º choque`, estimativa: true },
   { id: 'longas', nome: 'Lutas mais longas', frase: 'O giro dura mais: o ar freia menos e o HP rende mais.', tags: 'duracao tempo stamina',
     menos: { 'arcade.giro.ar': 1, 'arcade.vida.hp': 1 }, mais: { 'arcade.giro.ar': 0.4, 'arcade.vida.hp': 1.5 },
@@ -37,9 +38,10 @@ export const INTENCOES: readonly Intencao[] = [
     menos: { 'arcade.dano.escalaDano': 250, 'arcade.dano.tetoDano': 0.15 }, mais: { 'arcade.dano.escalaDano': 1000, 'arcade.dano.tetoDano': 0.25 },
     efeito: (v) => `dano ×${num(k(v, 'arcade.dano.escalaDano') / 500, 1)} · teto ${num(k(v, 'arcade.dano.tetoDano'), 2)}` },
   { id: 'parelho', nome: 'Mais parelho', frase: 'O leve sofre menos, o pesado mais; quem lidera perde giro.', tags: 'massa equilibrio', teste: true,
-    menos: { 'arcade.status.handicapMassa': 0, 'arcade.equilibrio.recuo': 0, 'arcade.equilibrio.inclinacao': 0, 'arcade.equilibrio.elastico': 0 },
-    mais: { 'arcade.status.handicapMassa': 4, 'arcade.equilibrio.recuo': 2, 'arcade.equilibrio.inclinacao': 2, 'arcade.equilibrio.elastico': 20 },
-    efeito: (v) => `handicap ${num(k(v, 'arcade.status.handicapMassa'), 1)} · recuo ${num(k(v, 'arcade.equilibrio.recuo'), 1)}` },
+    // claude---(opcoes-j) sem o handicap de massa (saiu); o Mais é o conjunto medido da linha Equilíbrio entre beys
+    menos: { 'arcade.equilibrio.recuo': 0, 'arcade.equilibrio.inclinacao': 0, 'arcade.equilibrio.elastico': 0 },
+    mais: { 'arcade.equilibrio.recuo': 2, 'arcade.equilibrio.inclinacao': 2, 'arcade.equilibrio.elastico': 20 },
+    efeito: (v) => `recuo ${num(k(v, 'arcade.equilibrio.recuo'), 1)} · elástico ${num(k(v, 'arcade.equilibrio.elastico'), 0)}/s` },
   { id: 'firme', nome: 'Menos cambaleio', frase: 'O eixo acompanha o giro: o tremor da ponta plana some.', tags: 'tremor eixo estabilidade',
     menos: { 'arcade.estabilidade.amortecimento': 0 }, mais: { 'arcade.estabilidade.amortecimento': 300 },
     efeito: (v) => `cambaleio ~${num(tabela(CAMBALEIO_POR_AMORTECIMENTO, k(v, 'arcade.estabilidade.amortecimento')), 2)}°`, estimativa: true },

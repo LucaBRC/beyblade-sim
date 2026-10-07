@@ -46,6 +46,6 @@ export const intencoesQueCasam = (busca: string): Intencao[] => INTENCOES.filter
 
 /** Sinônimos que o texto do item não tem (o mockup B: "Ímã do centro" aparece em "ring-out"), por chave. */
 export const SINONIMOS: Readonly<Record<string, string>> = {
-  'arcade.imaCentro.ligado': 'ring-out borda parede', 'arcade.estabilidade.firmeza': 'ring-out', 'arcade.choque.soPrimeiro': 'ring-out choque',
+  'arcade.imaCentro.ligado': 'ring-out borda parede', 'arcade.estabilidade.firmeza': 'ring-out', // claude---(opcoes-j) sem o soPrimeiro
   'arcade.giro.parede': 'parede', 'arcade.choque.forca': 'ring-out',
 };

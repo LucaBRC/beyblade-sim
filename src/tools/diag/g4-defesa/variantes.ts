@@ -8,8 +8,8 @@ import type { OpcoesG4, Transformar } from './rodada.ts';
 /** A configuração do exe novo (briefing): por cima do tuning do repositório */
 export const BASE_EXE: Readonly<Record<string, number>> = {
   'fisica.choqueFechamentoGeometrico': 1, 'fisica.correcaoChaoMaxima': 0.05, 'fisica.normalGradienteExato': 1, 'fisica.arSoNoEixo': 1,
-  'arcade.atributos.staRelativa': 1, 'arcade.giro.teto': 1, 'arcade.giro.conservar': 1, 'arcade.atracao.familia': 1,
-};
+  'arcade.atributos.staRelativa': 1, 'arcade.giro.teto': 1, 'arcade.atracao.familia': 1,
+}; // claude---(opcoes-j) sem o `arcade.giro.conservar` (saiu; o teto o cobre): uma medida nova desta base não repete a de antes bit a bit
 
 /** papel: 'D' = defesa, 'S' = stamina */
 export type Papel = 'D' | 'S';

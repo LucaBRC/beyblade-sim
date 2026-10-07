@@ -61,8 +61,9 @@ describe('v3: notas das peças', () => {
     for (const at of ['A', 'D', 'E'] as const) expect(m[at]).toBeCloseTo(0.75 * a[at] + 0.25 * b[at], 14);
   });
 
-  it('rodada converte após ajuste, preserva ATK e normaliza perda sem SPD, mesmo com os outros toggles', () => {
-    const d = { ...ligado, tuning: { ...ligado.tuning, 'arcade.status.modelo': 2, 'arcade.atributos.formulaTipo': 1 } };
+  // claude---(opcoes-j) "mesmo com os outros toggles" (status.modelo 2 e formulaTipo 1) saiu: os dois toggles não existem mais
+  it('rodada converte após ajuste, preserva ATK e normaliza perda sem SPD', () => {
+    const d = ligado;
     const a = arcadeDaRodada(d, compilarArcade(d), [P], [], { [P]: { atk: { valor: 10 } } }).regras.corpos![0]!;
     const mult = multiplicadoresV3(notaSemId(P), k.notaK);
     expect(a.atk).toBe(1.5); expect(a.def).toBe(mult.def); expect(a.sta).toBe(mult.sta); expect(a.spd).toBe(1);

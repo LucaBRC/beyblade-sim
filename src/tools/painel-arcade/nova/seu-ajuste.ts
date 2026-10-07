@@ -15,7 +15,7 @@ export type Onde = 'Ajuste fino' | 'Extras' | 'Em teste' | 'Dev';
 export interface Mudanca { readonly chave: string; readonly nome: string; readonly onde: Onde; readonly de: string; readonly para: string }
 
 const EM_TESTE_POR_CHAVE = new Map(EM_TESTE.map((i) => [i.chave, i]));
-const CHAVES_EM_TESTE = new Set(EM_TESTE.flatMap((i) => (i.numeros ?? [])));
+const CHAVES_EM_TESTE = new Set(EM_TESTE.flatMap((i) => [...(i.numeros ?? []), ...Object.keys(i.conjunto ?? {})])); // claude---(opcoes-j) o conjunto
 const CHAVES_FINO = new Set(CONTROLES.flatMap((c) => c.chaves));
 /** as chaves com escolha nomeada (a paleta da seleção, o cenário): a lista mostra o nome ("Brasa"), não o número */
 const ESCOLHAS = new Map(EM_TESTE.flatMap((i) => (i.opcoes ? [[i.chave, i.opcoes] as const] : [])));

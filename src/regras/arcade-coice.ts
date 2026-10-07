@@ -1,12 +1,12 @@
 // claude---(coice-base)
 // Ganho base do coice (`arcade.atributos.coiceBase` = g; 1 ou ausente = desligado = o jogo de hoje, e então NADA aqui roda; só vale com o v3).
-// Com g > 1, todo choque bey × bey multiplica o Δv horizontal do bey por um fator (coiceStatus em arcade-status.ts):
-//   f = clamp(g + kA·(ρ − 1), max(0,5; g − 1), g + 1), ρ = 2·ATK/(ATK+DEF) e kA = `arcade.atributos.coice` (0 = só g).
+// Com g > 1, todo choque bey × bey multiplica o Δv horizontal do bey por g (coiceStatus em arcade-status.ts). claude---(opcoes-j) o kA por ATK/DEF
+// (`arcade.atributos.coice`) saiu: era f = clamp(g + kA·(ρ − 1), max(0,5; g − 1), g + 1), e com kA = 0 (o padrão) já dava g.
 // O fator vale UMA vez por impacto, não a cada passo de contato (a moagem não empurra de novo): só no 1º passo em que o par tem impulso
 // normal > 0. O par rearma depois de `coiceRearme` passos seguidos sem impulso. Só dispara se a velocidade relativa horizontal de
 // aproximação dos centros, ANTES do solver, for ≥ `coiceVmin` (m/s). O 1º passo de um impacto lento gasta o disparo sem efeito: o
 // contato lento não "guarda" o coice para depois. Estado por par (i·n + j), em EstadoGolpes.coiceTrava (0 = armado; k > 0 = k − 1 passos
-// sem impulso desde o último com impulso). Fora do disparo, o fator é o do kA de hoje (sem salto entre g = 1 e g = 1,01). Só + − × ÷ e sqrt (regra 7).
+// sem impulso desde o último com impulso). Fora do disparo, o fator é 1 (sem salto entre g = 1 e g = 1,01). Só + − × ÷ e sqrt (regra 7).
 import type { Corpo } from '../sim/corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
 import type { EstadoGolpes } from './arcade-golpes.ts';
