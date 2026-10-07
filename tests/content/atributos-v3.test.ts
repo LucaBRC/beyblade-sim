@@ -1,7 +1,6 @@
 // claude---(atributos-v3)
 import { describe, expect, it } from 'vitest';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
-import { BEYS_DUMP_SOLTAS } from '../pipeline/massas-dump-soltas.ts'; // claude---(leva-dump-soltas)
 import { atributosEfetivos, arcadeDaRodada } from '../../src/content/atributos-rodada.ts';
 import { brutos, compilarParamsAtributos } from '../../src/content/atributos-arcade.ts';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
@@ -10,13 +9,6 @@ import { apoioV3, multiplicadoresV3 } from '../../src/content/atributos-v3.ts';
 import { validarAjuste } from '../../src/content/ajuste-atributos.ts';
 import { atributosDaFicha } from '../../src/tools/visao/selecao/atributos.ts';
 import { AjusteDoDono, CHAVE_AJUSTE, CHAVE_AJUSTE_V3, PASSO_NOTA } from '../../src/tools/visao/selecao/ajuste.ts';
-import { IDS_V2B } from '../ids-v2b.ts'; // claude---(leva-v2-b)
-import { IDS_COMBOS_EXTRAS } from '../ids-combos-extras.ts'; // claude---(combos-extras)
-import { IDS_METAL_C } from '../ids-metal-c.ts'; // claude---(metal-c)
-import { IDS_METAL_D } from '../ids-metal-d.ts'; // claude---(metal-d)
-import { IDS_UML_DRAGO } from '../ids-uml-drago.ts'; // claude---(uml-drago)
-import { IDS_METAL_B } from '../ids-metal-b.ts'; // claude---(metal-b)
-import { IDS_METAL_A } from '../ids-metal-a.ts'; // claude---(metal-a)
 
 const padrao = await carregarDadosNode();
 // claude---(j-ajustes) o v3 virou o padrão: `dados` aqui é o modelo antigo (desligado)
@@ -28,17 +20,23 @@ const elenco = [...dados.beys.keys()].map((id) => ({ id, ...atributosEfetivos(li
 const nota = (id: string) => elenco.find((x) => x.id === id)!;
 
 describe('v3: notas das peças', () => {
-  it('as cinco sanidades nos 74 beys, sem nenhum atributo saturado', () => {
-    // claude---(juntar-6) 59 + 7 v2 da leva 8b (66) + 8 v2 da leva 8a (leva-v2-a); claude---(combos-extras) +21
-    // claude---(metal-a) +16; claude---(metal-b) +13; claude---(metal-c) +22; claude---(metal-d) +8; claude---(uml-drago) +3
-    expect(elenco).toHaveLength(53 + BEYS_DUMP_SOLTAS.length + IDS_V2B.length + 8 + IDS_COMBOS_EXTRAS.length
-      + IDS_METAL_A.length + IDS_METAL_B.length + IDS_METAL_C.length + IDS_METAL_D.length + IDS_UML_DRAGO.length);
+  it('as cinco sanidades em todos os beys, sem nenhum atributo saturado', () => {
     expect(nota(P).atk).toBeGreaterThan(nota(L).atk);
     expect(nota(L).def).toBeGreaterThan(nota(P).def);
-    // claude---(leva-v2-a) o Hades v2 empata com o v1 (mesmas peças e hR)
-    // claude---(metal-b) o Hell Kerbecs BD145EWD (Stamina oficial: a roda e o track do Hades Kerbecs com a ponta EWD) passa a ser o 1º em stamina, 9,09
-    // contra 8,98 do Phantom Orion; o Hades Kerbecs (8,90) cai para 3º. O ranking vem da fórmula do v3 sobre as peças, não de dado ajustado
-    expect([...elenco].sort((a, b) => b.sta - a.sta).slice(0, 2).map((x) => x.id.replace(/-v2$/, ''))).toEqual(['hell-kerbecs-bd145ewd', 'phantom-orion-b-d']);
+    // claude---(testes-invariantes) o ranking vem da fórmula do v3 sobre as peças, não de dado ajustado: o tipo oficial de cada bey (data/beys, da Fandom)
+    // deve ir para o atributo dele. A média de cada atributo é a maior no tipo certo, e os topos de Stamina, Ataque e Defesa são todos do tipo certo (era um
+    // top-2 por id, que uma leva de beys de Stamina trocava de lugar: metal-b)
+    const media = (tipo: string, at: 'atk' | 'def' | 'sta') => {
+      const xs = elenco.filter((x) => dados.beys.get(x.id)!.tipo === tipo);
+      return xs.reduce((s, x) => s + x[at], 0) / xs.length;
+    };
+    for (const [tipo, at] of [['ataque', 'atk'], ['defesa', 'def'], ['stamina', 'sta']] as const) {
+      for (const outro of ['ataque', 'defesa', 'stamina', 'equilibrio'].filter((t) => t !== tipo)) {
+        expect(media(tipo, at), `${at}: ${tipo} × ${outro}`).toBeGreaterThan(media(outro, at));
+      }
+      const topo = [...elenco].sort((a, b) => b[at] - a[at]).slice(0, 3);
+      for (const x of topo) expect(dados.beys.get(x.id)!.tipo, `${at}: ${x.id}`).toBe(tipo);
+    }
     expect(nota('grand-cetus-wd145rs').def).toBeGreaterThan(elenco.reduce((s, x) => s + x.def, 0) / elenco.length);
     expect(elenco.filter((x) => x.atk > 8 && x.def > 8 && x.sta > 8)).toHaveLength(0);
     for (const x of elenco) for (const at of ['atk', 'def', 'sta'] as const) {

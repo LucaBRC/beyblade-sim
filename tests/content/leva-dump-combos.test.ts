@@ -1,10 +1,9 @@
 // claude---(leva-dump-combos)
 // Samurai Ifrit W145CF, Bakushin Susanow 90WF e Counter Leone D125B: a massa do bey é a soma publicada (Fandom), o tipo é o oficial, e as
-// peças sem bey (Jade Jupiter, Dark Gasher, Earth Virgo) carregam com a massa publicada e sem bey de origem.
+// peças dos combos que não fecharam (Jade Jupiter, Dark Gasher, Earth Virgo) carregam com a massa publicada.
 import { describe, expect, it } from 'vitest';
 import { compilarBey } from '../../src/content/compilar-bey.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
-import { SEM_BEY_LEVA_DUMP_COMBOS } from './pecas-sem-bey.ts';
 
 const dados = await carregarDadosNode();
 
@@ -33,35 +32,20 @@ describe('leva dump-combos: os 3 beys', () => {
   });
 });
 
-describe('leva dump-combos: peças sem bey', () => {
+describe('leva dump-combos: massa publicada das peças dos combos que não fecharam', () => {
+  // claude---(testes-invariantes) sem a lista de "peças sem bey" por leva (o que nenhum bey usa muda a cada trilha; a Oficina monta peça sem bey e a regra
+  // está em oficina-pecas.test.ts, e a faixa sem uso do catálogo é derivada dos dados em catalogo.test.ts): fica só o fato da leva, a massa da Fandom de
+  // cada peça
   const massas: Record<string, Record<string, number>> = {
-    face: { jupiter: 1 },
-    clearWheel: { jupiter: 3.1 },
-    metalWheel: { jade: 39.2 },
-    track: {},
-    tip: {},
-  };
-  // claude---(metal-c) as peças do dump-combos que as trilhas metal-a e metal-c juntaram em beys (Earth Virgo T125ES, Earth Cancer DF145ES, Rock Gasher
-  // DF145WB, Spiral Herculeo/Tempo S130, Rock Aquario 125SF)
-  const juntadas: Record<string, Record<string, number>> = {
-    face: { gasher: 1, virgo: 1 }, clearWheel: { gasher: 3.1, virgo: 2.8 }, track: { s130: 3.3 }, tip: { sf: 0.6 },
+    face: { jupiter: 1, gasher: 1, virgo: 1 }, clearWheel: { jupiter: 3.1, gasher: 3.1, virgo: 2.8 }, metalWheel: { jade: 39.2 }, track: { s130: 3.3 },
+    tip: { sf: 0.6 },
   };
   const mapas = { face: dados.faces, clearWheel: dados.clearWheels, metalWheel: dados.metalWheels, track: dados.tracks, tip: dados.tips } as const;
   for (const encaixe of Object.keys(massas) as (keyof typeof mapas)[]) {
-    it(`${encaixe}: a lista de peças sem bey é a que carrega, com a massa da Fandom, e nenhum bey de fábrica a usa`, () => {
-      expect([...SEM_BEY_LEVA_DUMP_COMBOS[encaixe]].sort()).toEqual(Object.keys(massas[encaixe]!).sort());
-      for (const [id, g] of Object.entries(massas[encaixe]!)) {
-        expect(mapas[encaixe].get(id)!.massa.si * 1000, id).toBeCloseTo(g, 6);
-        expect([...dados.beys.values()].filter((b) => b.pecas[encaixe] === id), id).toEqual([]);
-      }
+    it(`${encaixe}: as peças carregam com a massa da Fandom`, () => {
+      for (const [id, g] of Object.entries(massas[encaixe]!)) expect(mapas[encaixe].get(id)!.massa.si * 1000, id).toBeCloseTo(g, 6);
     });
   }
-
-  it('as peças que viraram bey (metal-c) mantêm a massa da Fandom', () => { // claude---(metal-c)
-    const mapa = { face: dados.faces, clearWheel: dados.clearWheels, track: dados.tracks, tip: dados.tips } as const;
-    for (const [encaixe, pecas] of Object.entries(juntadas) as [keyof typeof mapa, Record<string, number>][])
-      for (const [id, g] of Object.entries(pecas)) expect(mapa[encaixe].get(id)!.massa.si * 1000, id).toBeCloseTo(g, 6);
-  });
 
   it('a SF é plana de r ≈ 1 mm (a face da BO_SF, a mesma da F:D) e o S130 tem 13 mm de altura', () => {
     const sf = dados.tips.get('sf')!;
