@@ -30,7 +30,8 @@ export default bey({
       // do core: a roda ganha fatias embaixo, o hR segue o do core).
       // aproximação: as malhas imprimíveis não encaixam limpo nessa pose. Sobreposição medida em colunas (r, θ): a saia do core (r 19–23 mm) entra
       // no frame com mediana de 1,2–2,5 mm e máximo de 4 mm, e o X:D até 1,7 mm; a montagem do Ataque, pelo mesmo método, já sobrepõe 2,22 mm
-      // (acervo/modelagem/diablo-stl/modos/diablo_ub.py)
+      // (acervo/modelagem/diablo-stl/modos/diablo_ub.py). A malha é a SOMA das duas cascas (core + frame), não a união: a sobreposição conta nas
+      // duas peças, como no brinquedo; a união perdia a saia do core e 3% do I3 (tests/content/modos-inercia.test.ts)
       geometriaDaRoda: 'mw-diablo-ub',
     },
   ],

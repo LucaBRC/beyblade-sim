@@ -34,7 +34,8 @@ export const FONTES_MODELAGEM: readonly Fonte[] = [
   // frame + core (a roda única do jogo), o bo-x-d está na ponta XF
   modelagem('mw-diablo', 'diablo-nemesis-x-d', 'mw-diablo--metal'),
   // claude---(modos-malhas) Ultimate Balance: o frame virado entre o core e o X:D, 3,214 mm abaixo do fundo do core (yMin < 0 no quadro do
-  // mw-diablo: o hR segue o do core). Pose e sobreposição medida em acervo/modelagem/diablo-stl/modos/diablo_ub.py
+  // mw-diablo: o hR segue o do core). Pose e sobreposição medida em acervo/modelagem/diablo-stl/modos/diablo_ub.py;
+  // a malha é a soma das cascas do core e do frame (sem booleana), para o volume e o I3 serem os das peças
   modelagem('mw-diablo-ub', 'diablo-nemesis-x-d', 'mw-diablo--ub--metal'),
   modelagem('cw-nemesis', 'diablo-nemesis-x-d', 'cw-nemesis--plastico'),
   modelagem('fo-nemesis', 'diablo-nemesis-x-d', 'fo-nemesis--plastico'),
