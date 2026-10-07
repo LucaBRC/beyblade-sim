@@ -16,7 +16,8 @@ Responda em português do Brasil. **Você não edita nada.**
 Passos:
 1. Leia `docs/agentes/LEIA-ME.md` (regras e o formato do seu relatório) e o briefing que recebeu.
 2. `git diff master...trilha/<nome>` na worktree da trilha. Leia cada arquivo mexido inteiro, não só o diff.
-3. Rode `npm run portao` na worktree da trilha. Se ele não estiver verde, essa é a primeira linha do veredito.
+3. Rode o tsc e os testes tocados numa cópia própria (`wt/rev`, `git checkout --detach <hash>`), `--maxWorkers=2`,
+   só com o slot liberado. Vermelho é a primeira linha do veredito. O portão inteiro é do Claude principal.
 4. Confira cada item fixo e devolva a tabela item × veredito (ok / problema / dúvida) × evidência
    (arquivo:linha, número ou derivação):
    - unidades e sinais (SI; o eixo Y para cima; o sentido do giro);

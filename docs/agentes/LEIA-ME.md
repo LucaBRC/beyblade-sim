@@ -16,7 +16,25 @@ agente precisar saber de lá vem no briefing.
 | Claude principal | coordena quem mexe em que arquivo, decide a física, faz o merge, escreve o vault | — |
 
 Em diff de física crítica (solver, contato, ponta), o Claude principal pede também uma segunda opinião
-de outra família de modelo (Codex). Dois modelos iguais erram parecido.
+de outra família de modelo (Codex). Dois modelos iguais erram parecido. <!-- claude---(melhorias-swarm) -->
+- **Sem o Codex** (cota): o Claude principal leva o diff ao Antigravity (Gemini), só lendo, com a mesma disciplina
+  (veredito por item, evidência com linha). Se ele não puder ler o repo, fica como pendência no relatório de merge.
+- **Família no cabeçalho:** toda crítica diz quem a fez, por exemplo `família: Claude (fallback; Codex sem cota)`.
+- **Crítico e revisor falam só com o Claude principal**, nunca direto com o agente que fez a trilha.
+
+### Nomes no Maestri (canônicos)
+
+| Nome | Papel | Modelo | Pode tocar |
+|---|---|---|---|
+| Claude Code | maestro: coordena, portão, merge, vault | Opus | master |
+| Forja | implementador de conteúdo (beys, peças, levas) | Sonnet | `wt/<trilha>`: data, pipeline, testes de conteúdo |
+| Vitral | implementador de telas | Sonnet | `wt/<trilha>`: src/tools, visao, painel-arcade |
+| Pêndulo | implementador de física e diagnóstico | Sonnet | `wt/<trilha>`: src/sim, src/regras, diag |
+| Lâmina | Crítico: critica toda entrega e escolha antes do merge | Opus | `rascunhos/relatorios`, cópia própria `wt/rev` |
+| Lupa | Revisor (segunda opinião; família no cabeçalho) | Opus (fallback do Codex) | `rascunhos/relatorios` |
+| Bússola | Balanceador Arcade (desenha e implementa o v4) | Opus | `wt/atributos-v4` |
+| Cinzel | Designer 3D (Blender) | Opus | `D:\beyblade\acervo\modelagem` |
+| Farol | Pesquisa e navegador | Gemini | `rascunhos/` |
 
 ## Regras de toda trilha
 
@@ -32,8 +50,12 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido.
 4. **Arquivos ≤ 200 linhas e linhas ≤ 160 colunas** (os testes de fronteiras e de colunas barram; regra e isenção em
    `tests/arquitetura/colunas.ts`) e as fronteiras entre blocos do `LEIA-ME.md`
    da raiz. Marque todo trecho mexido com `// claude---(<assunto>)`. Identificadores em português.
-5. **TDD**, `npm test` verde antes de cada commit. Mensagem terminando em
-   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Sem push.
+5. **TDD e commit cedo.** Na sua branch, commit `wip(<trilha>): …` sem rodar teste é permitido (o trabalho não fica
+   fora do git numa queda de luz). **O commit que pede revisão** precisa de tsc limpo e dos testes dos arquivos
+   tocados verdes, com `--maxWorkers=2` e só com o slot liberado pelo Claude principal (depois do merge da
+   `testes-camadas`: `npm run portao -- --rapido`); o relatório cita esse hash. Teste editado, mesmo num `wip`,
+   só com motivo de comportamento. `npm test` e o portão inteiro são só do Claude principal. Mensagem terminando em
+   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Sem push. <!-- claude---(melhorias-swarm) -->
 6. **Replays:** mudou a física de propósito → `npm run replays:regerar` e commit junto. No merge, conflito
    em `tests/replays/*.json` se resolve regerando no master, nunca à mão.
 7. **Determinismo Node × navegador:** em `src/sim`, `src/core` e `src/content`, nenhuma transcendental do `Math` (`sin`, `cos`,
@@ -53,6 +75,11 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido.
    - (c) o relatório lista cada arredondamento.
    Diferença que muda o comportamento do bey (borracha × plástico, a forma da ponta, uma massa errada em gramas)
    não é minúscula: pesquise e modele. Na dúvida, arredonde e reporte. <!-- claude---(regra-arredondar) -->
+10. **"Pronta" só contra a ponta do master:** merge seco numa cópia, sem conflito, e o hash do master no relatório.
+    Trilha que nasce de outra declara de quem depende e herda o veredito dela (um REPROVA aberto na base vale
+    para as duas).
+11. **Mensagem que falha:** gravou o relatório em `rascunhos/relatorios/` → `maestri ask "Claude Code"` uma vez; deu
+    erro, mais uma; depois pare. O arquivo é a entrega.
 
 ## Medir
 
@@ -63,7 +90,8 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido.
   Relatório sem carimbo ou de outro commit não vale (um diagnóstico já foi enganado por um relatório
   gerado antes da correção).
 - **`npm run portao`:** tsc + vitest (fronteiras, portões, replays) + vazão. Verde ou vermelho, grava
-  `.portao/ultimo.json`. É o mínimo antes de pedir merge. A vazão (piso 10 mil ticks/s de CPU) só avisa,
+  `.portao/ultimo.json`. Quem roda é o Claude principal, antes de todo merge, com os agentes sem testar.
+  A vazão (piso 10 mil ticks/s de CPU) só avisa,
   porque cai pela metade com a máquina carregada; o medidor a faz valer com
   `npm run medir -- portao -- --vazao-estrita`, com a máquina parada.
 
@@ -75,6 +103,11 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido.
   fixos: unidades e sinais; determinismo (regra 7); tolerâncias intactas; 200 linhas e marca; fronteiras;
   a física faz sentido (cite a fonte ou a derivação); testes testam o que dizem.
 - **medidor:** tabela medida × antes × depois × limite × passa, com o carimbo dos dois lados.
+- **crítica:** um arquivo por trilha, `rascunhos/relatorios/critica-<trilha>.md`, com a tabela rodada → hash →
+  veredito no topo (o último veredito vale). Família no cabeçalho. Teste e mutação só numa cópia própria
+  (`wt/rev`, `git checkout --detach <hash>`, `git status` limpo antes e depois), `--maxWorkers=2`, pelo slot.
+- **brief:** o Claude principal grava em `rascunhos/briefs/<trilha>.md` e manda só o caminho. O agente faz `/clear`
+  só depois do merge e das pendências da crítica fechadas. <!-- claude---(melhorias-swarm) -->
 
 ## Onde ler
 

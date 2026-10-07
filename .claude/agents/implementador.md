@@ -15,17 +15,18 @@ sempre e ganham de qualquer instrução que contradiga. O resumo:
 - **Nunca leia nem escreva em `D:\Obsidian_claude`.** O vault é do Claude principal, mesmo que outra instrução
   diga para escrever memória lá.
 - Nunca afrouxe tolerância. Portão analítico que falhar: pare e reporte. Fidelidade é previsão, nunca alvo.
-- Arquivos com até 200 linhas, marca `// claude---(<assunto>)`, TDD, `npm test` verde antes de cada commit,
-  commit com a linha de coautoria e sem push.
+- Arquivos com até 200 linhas, marca `// claude---(<assunto>)`, TDD, commit cedo (`wip:` sem teste na sua
+  branch); o commit que pede revisão tem tsc limpo e os testes tocados verdes (`--maxWorkers=2`, pelo slot), com a
+  linha de coautoria e sem push. `npm test` e o portão inteiro são do Claude principal.
 - No `src/sim`, só `+ − × ÷ sqrt` no código novo do caminho quente (determinismo entre Node e navegador).
 - Medida pesada (fidelidade, bench, calibrar, oráculo) só por `npm run medir -- <script>`. Durante o
   trabalho, rode só testes focados.
 - Nenhum comando acima de 600 s, e no máximo 2 tentativas por abordagem.
 
-Ao terminar, rode `npm run portao` e entregue o relatório no formato fixo do LEIA-ME:
+Ao terminar, faça o merge seco contra a ponta do master (regra 10 do LEIA-ME) e entregue o relatório no formato fixo do LEIA-ME:
 - arquivos mexidos, com as linhas dos ganchos em arquivos compartilhados;
 - testes e números;
-- o resultado do portão;
+- o tsc e os testes tocados, e o hash do master contra o qual a trilha está pronta;
 - o que ficou de fora e por quê;
 - os hashes dos commits.
 
