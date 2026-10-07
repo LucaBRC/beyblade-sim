@@ -14,13 +14,23 @@ const NOME_DO_CAMPO: Record<string, string> = {
 };
 
 /**
- * Rodas Hybrid Wheel System: as dos beys que a Beywiki/Fandom marcam assim (comentário de cada arquivo de `data/beys/`).
- * Neles a clear wheel e a roda de metal são um conjunto (a clear wheel de cada um está em `CLEAR_HYBRID`).
- * claude---(oficina-sem-hybrid) A Oficina NÃO avisa mais do par Hybrid (pedido do dono em 06-10-2026: "pode tirar o aviso do hybrid, depois eu decido
- * quais encaixam e quais não encaixam"). As duas listas ficam, sem uso, para essa decisão do dono sobre quais encaixam.
+ * claude---(hybrid-regra) Par exclusivo (decisão do Crivo sobre a Beywiki, delegada pelo dono em 07-10-2026): a roda de metal só monta com esta clear wheel
+ * e a clear wheel só com esta roda (a Hasbro fez o par junto). Toda outra roda × clear wheel do sistema pré-4D encaixa, sem aviso.
  */
-export const RODAS_HYBRID: readonly string[] = ['mercury', 'proto', 'twisted', 'evil', 'grand'];
-export const CLEAR_HYBRID: readonly string[] = ['anubius', 'nemesis-x', 'tempo', 'befall', 'cetus'];
+export const PARES_EXCLUSIVOS: readonly { metalWheel: string; clearWheel: string }[] = [{ metalWheel: 'proto', clearWheel: 'nemesis-x' }];
+
+/** Erro de cada par exclusivo em que o combo tem só um dos lados (o outro lado, ou qualquer outra peça, não serve). */
+function errosDosPares(pecas: PecasDoCombo): string[] {
+  const erros: string[] = [];
+  for (const { metalWheel, clearWheel } of PARES_EXCLUSIVOS) {
+    const roda = pecas.metalWheel === metalWheel, clear = pecas.clearWheel === clearWheel;
+    if (roda === clear) continue;
+    erros.push(roda
+      ? `roda '${metalWheel}' e clear wheel '${pecas.clearWheel}': a ${metalWheel} só monta com a ${clearWheel} (par exclusivo da Hasbro)`
+      : `clear wheel '${clearWheel}' e roda '${pecas.metalWheel}': a ${clearWheel} só monta com a ${metalWheel} (par exclusivo da Hasbro)`);
+  }
+  return erros;
+}
 
 /** Roda 4D: toda roda de beys de fundo 4D (nenhum bey comum a usa). Derivada dos beys de fábrica, sem lista à mão. */
 export function rodasDe4D(dados: Pick<Dados, 'beys' | 'tips'>): Set<string> {
@@ -115,6 +125,7 @@ export function validarEncaixe(dados: Dados, pecas: PecasDoCombo, modos: Bey['mo
   }
   if (erros.length > 0) return { erros, avisos };
   erros.push(...errosDasRegras(dados, pecas)); // claude---(oficina-regras)
+  erros.push(...errosDosPares(pecas)); // claude---(hybrid-regra)
   if (erros.length > 0) return { erros, avisos };
 
   const quatroD = dados.tips.get(pecas.tip)?.fundo4d !== undefined;
@@ -126,6 +137,5 @@ export function validarEncaixe(dados: Dados, pecas: PecasDoCombo, modos: Bey['mo
     }' é 4D (só existe com fundo 4D) e a ponta '${pecas.tip}' é comum: o cubo do core 4D foi feito para o fundo 4D, e essa montagem não foi medida`
   );
   if (!roda4D && quatroD) aviso(`o fundo 4D '${pecas.tip}' entra no core de uma roda 4D, e '${pecas.metalWheel}' é roda comum: essa montagem não foi medida`);
-  // claude---(oficina-sem-hybrid) o aviso do par Hybrid (roda × clear wheel) saiu: ver RODAS_HYBRID/CLEAR_HYBRID acima
   return { erros, avisos };
 }
