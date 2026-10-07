@@ -28,4 +28,6 @@ export interface LigacaoSelecao {
   readonly avisar?: (texto: string) => void;
   /** claude---(oficina-tela) tecla O / botão Oficina; ausente = a Oficina desligada (nem tecla nem botão) */
   readonly abrirOficina?: () => void;
+  /** claude---(comparacao-3d) a vista de lado do glb na comparação do Tab (`arcade.selecao.comparacao3d`), lida a cada desenho; ausente = desligada */
+  readonly comparacao3d?: () => boolean;
 }

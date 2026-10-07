@@ -52,3 +52,8 @@
 .sel-c .pop .det p { font:13px/1.5 Bahnschrift; color:var(--sel-mudo); margin:8px 0 14px; }
 .sel-c .pop .det .usar { font:800 18px Impact; font-style:italic; letter-spacing:2px; padding:10px 26px; transform:skewX(-10deg); cursor:pointer;
   background:var(--sel-destaque); color:var(--sel-destaque-texto); }
+/* claude---(comparacao-3d) só com o toggle ligado (classe .c3d, posta pelo comparacao-3d.ts): a vista de lado de cada bey ocupa a linha das fotos, por cima do
+   retrato, que só some quando o modelo chega (.tem3d); sem a classe, nada disto vale e a comparação é a de sempre */
+.sel-c .comp.c3d .fotos div { height:140px; }
+.sel-c .comp .fotos canvas { display:none; position:absolute; left:0; top:0; width:100%; height:100%; }
+.sel-c .comp .fotos .tem3d canvas { display:block; } .sel-c .comp .fotos .tem3d img { display:none; }

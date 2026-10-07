@@ -13,7 +13,7 @@ import { PainelGolpes } from './golpes-em-teste.ts'; // claude---(golpes-no-jogo
 import type { GolpesLigados } from '../controles/controlador.ts';
 import type { AcaoAtributo, Atributo } from './selecao/ajuste.ts'; // claude---(painel-j)
 import { Historico } from './selecao/historico.ts';
-import { criarTelaSelecao, paletaDaSelecao } from './selecao/criar-tela.ts'; // claude---(selecao-c-padrao)
+import { criarTelaSelecao, opcoesDeTela, paletaDaSelecao } from './selecao/criar-tela.ts'; // claude---(selecao-c-padrao)
 import type { TelaDeSelecao } from './selecao/criar-tela.ts';
 import { Transicao } from './selecao/transicao.ts';
 import { PonteOficina } from './oficina/ponte.ts'; // claude---(oficina-tela)
@@ -142,8 +142,8 @@ export class InterfaceBatalha {
     // claude---(oficina-tela) os combos só com a Oficina ligada
     return criarTelaSelecao(this.paleta(), { dados: this.l.dados, ids: this.oficina.idsDaSelecao(), estadios,
       ...(this.oficinaLigada() ? { abrirOficina: () => this.abrirOficina() } : {}), modos: this.l.modos, historico: this.historico,
-      // claude---(painel-j)
-      ...(
+      ...opcoesDeTela((k) => this.l.valorDe?.(k), this.busca), // claude---(comparacao-3d)
+      ...( // claude---(painel-j)
         this.l.ajuste ? {
           ajuste: () => this.l.ajuste?.atual(),
           ajustar: (id: string, modo: string | undefined, chave: Atributo, acao: AcaoAtributo) => { this.l.ajuste?.mudar(id, modo, chave, acao); }

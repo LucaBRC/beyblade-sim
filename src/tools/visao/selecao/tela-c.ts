@@ -8,6 +8,7 @@ import { marcasDeTroca } from '../hud/marcas.ts';
 import { ehCombo } from '../oficina/combos-no-jogo.ts';
 import { atributosDaFicha } from './atributos.ts';
 import { Comparacao } from './comparacao.ts';
+import { Vista3dDaComparacao } from './comparacao-3d.ts'; // claude---(comparacao-3d)
 import { EstadioC } from './c/estadio-c.ts';
 import { GradeC } from './c/grade-c.ts';
 import { agruparPorLinhagem } from './c/grupos-c.ts';
@@ -60,7 +61,7 @@ export class TelaSelecaoC {
     this.estadios = new EstadioC(l.estadios);
     this.estadios.aoEscolher = (id) => { this.estadio = id; this.redesenhar(); };
     this.estadios.aoPasso = (p) => this.passarEstadio(p);
-    this.comp = new Comparacao(this.fichas.values());
+    this.comp = new Comparacao(this.fichas.values(), l.comparacao3d ? new Vista3dDaComparacao(l.comparacao3d) : undefined); // claude---(comparacao-3d)
     this.rodape = new RodapeC({
       revanche: () => { const r = l.historico.revanche(); if (r) this.repetir(r); },
       trocarLados: () => { this.par = trocarLados(this.par); this.redesenhar(); },

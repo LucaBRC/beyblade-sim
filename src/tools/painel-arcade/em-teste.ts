@@ -1,10 +1,8 @@
 // claude---(painel-b)
-// A lista da seção "Em teste" (regra do dono, 04-10-2026: função nova entra atrás de um toggle desligado e só vira padrão quando ele
-// aprovar). Acrescentar uma novidade = uma linha aqui; a janela desenha o interruptor, trava no modo que não a tem e liga/desliga
-// pela chave. "Desligado = como era antes" vale para todas. As `controles.*` não são do arcade: o canal as leva ao F1 em qualquer
-// preset (a batalha compila os golpes do tuning dele na rodada seguinte) e as trava fora do Arcade. Puro.
-// claude---(painel-j-limpeza) agora em grupos com título, nome e frase em português corrido, e os números de cada novidade (o nível da
-// CPU, a força do jogador, o ímã...) ao lado do interruptor dela em vez de soltos no Avançado.
+// A lista da seção "Em teste" (regra do dono, 04-10-2026: função nova entra atrás de um toggle desligado e só vira padrão quando ele aprovar).
+// Uma novidade = uma linha aqui; a janela desenha o interruptor, trava no modo que não a tem e liga/desliga pela chave. "Desligado = como era antes".
+// As `controles.*` não são do arcade: o canal as leva ao F1 em qualquer preset e as trava fora do Arcade. Puro. claude---(painel-j-limpeza) em grupos
+// com título, nome e frase em português corrido, e os números de cada novidade ao lado do interruptor dela em vez de soltos no Avançado.
 
 import { CENARIOS_3DS } from '../visao/cenario/lista.ts'; // claude---(leva-lancador-cenario)
 
@@ -85,6 +83,9 @@ export const EM_TESTE: readonly ItemTeste[] = [
       { valor: 3, nome: 'Galáxia', frase: 'tons de espaço' },
     ],
     frase: 'As cores da tela de seleção (1P e 2P em cima, estádio no medalhão, grade com filtros e busca). Vale na próxima vez que a seleção abrir.' },
+  // claude---(comparacao-3d) a comparação do Tab com cada bey de lado em 3D (glb real); desligada por padrão até ele aprovar
+  { id: 'comparacao-3d', grupo: 'visual', nome: 'Comparação do Tab em 3D (cada bey de lado)', chave: 'arcade.selecao.comparacao3d', ligar: 1,
+    frase: 'Com o Tab aberto na seleção, cada bey aparece de lado, o corpo inteiro (face, clear wheel, metal wheel, track e ponta), girando devagar. Bey sem modelo 3D fica com a imagem de sempre. Vale no próximo Tab.', aviso: 'só desenho' },
   { id: 'efeitos-3ds', grupo: 'ds3', nome: 'Efeitos do 3DS', chave: 'arcade.ds3.efeitos', ligar: 1, // claude---(leva-efeitos-sons)
     frase: 'Os 13 efeitos do jogo do 3DS por cima do look de impacto: faíscas nos choques, onda de choque no forte e no ring out, vento do giro, rastro da corrida e aura em rajada. Só enfeita: a física é a mesma. Desligado, o visual é o de antes.' },
   { id: 'sons-3ds', grupo: 'ds3', nome: 'Sons do 3DS', chave: 'arcade.ds3.sons', ligar: 1, // claude---(leva-efeitos-sons)

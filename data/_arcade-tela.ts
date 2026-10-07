@@ -23,6 +23,14 @@ export default {
         'design', 'tela: as cores da tela de seleção (1 = neon ciano, 2 = brasa, 3 = galáxia)',
         'escolha de aparência: só desenho, sem física nem hash; mockups em renders/mockups/selecao-2026-10-06'
       )
+    ),
+    // claude---(comparacao-3d) a comparação do Tab mostra cada bey de lado, em 3D (o glb real); 0 = desligado (padrão até ele aprovar)
+    comparacao3d: faixa(
+      0, 1,
+      fonte(
+        'design', 'tela: na comparação do Tab, cada bey em vista de lado (corpo inteiro) girando, do glb real; 0 = desligado, a imagem de antes',
+        'toggle: desligado, a tela é a de antes; só desenho, sem física nem hash'
+      )
     )
   },
   // claude---(leva-efeitos-sons) só a tela e o som leem (nada da física nem do hash)

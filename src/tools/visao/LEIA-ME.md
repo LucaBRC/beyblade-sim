@@ -240,3 +240,11 @@ Duas opções de **só desenho** na seção **Em teste → Visual da batalha** d
 
 Ligar na hora, para ver: janela J (**J**) → Em teste → Visual da batalha. Os glb não são versionados: `npm run pipeline:cena` (Blender sem janela, 1 min) os faz no acervo e já os copia para `public/modelos/`; `npm run pipeline:cena -- --so instalar` só copia (é o passo de quem já tem os glb no acervo: não precisa do Blender nem dos 46 beys do `pipeline:modelos`, que também os copia; `pipeline/modelos-cena.ts`). Sem o glb a opção não faz nada (aviso no console). Testes:
 `tests/tools/lancador-cenario-opcoes.test.ts`, `lancador-3d-pose.test.ts`, `tests/pipeline/cena-glb.test.ts`.
+
+## Comparação do Tab em 3D (`arcade.selecao.comparacao3d`, desligada por padrão) <!-- claude---(comparacao-3d) -->
+
+Só desenho, em **Em teste → Visual da batalha** da janela J (vale no próximo Tab; `?comparacao3d=1` na URL força ligada para testar). Com ele ligado, a comparação
+do Tab mostra cada bey **de lado, o corpo inteiro** (face, clear wheel, metal wheel, track e ponta), girando devagar (16 s por volta, elevação de 12° para ver a
+ponta), a partir do glb real. É o `Giro3D` dos painéis do topo com outras opções (`c/giro-3d.ts`: `GIRO_DE_LADO`, `distanciaDaCamera` pura, `raioEmTornoDoEixo`);
+`selecao/comparacao-3d.ts` cuida do ciclo: cria a cena ao abrir o Tab, devolve os canvases aos retratos depois de cada reescrita do HTML e **solta a GPU ao fechar**
+(`liberar`: dispose + forceContextLoss). Bey sem glb fica com a imagem de hoje (a classe `.tem3d` só entra quando o modelo chega). CSS sob `.comp.c3d`.

@@ -18,6 +18,18 @@ export interface TelaDeSelecao {
 /** `paleta`: 1 a 3 (1 neon ciano, 2 brasa, 3 galáxia). */
 export const criarTelaSelecao = (paleta: number, l: LigacaoSelecao): TelaDeSelecao => new TelaSelecaoC(l, paleta);
 
+/** claude---(comparacao-3d) A vista de lado do glb na comparação do Tab: `?comparacao3d=1` (ou 0) na URL ganha; senão `arcade.selecao.comparacao3d`
+ * do F1/J (≥ 0,5); senão desligada. */
+export function comparacao3dDaSelecao(valorDe: (chave: string) => number | undefined, busca: URLSearchParams): boolean {
+  const url = busca.get('comparacao3d');
+  return url !== null ? url === '1' : (valorDe('arcade.selecao.comparacao3d') ?? 0) >= 0.5;
+}
+
+/** claude---(comparacao-3d) o que a interface da batalha passa à tela além dos dados: opções de aparência lidas ao vivo do F1/J (ou da URL). */
+export const opcoesDeTela = (valorDe: (chave: string) => number | undefined, busca: URLSearchParams): Pick<LigacaoSelecao, 'comparacao3d'> => ({
+  comparacao3d: () => comparacao3dDaSelecao(valorDe, busca),
+});
+
 /** A paleta 1–3 do layout C: `?paleta=N` na URL ganha; senão `arcade.selecao.paleta` do F1/J; senão 1. */
 export function paletaDaSelecao(valorDe: (chave: string) => number | undefined, busca: URLSearchParams): number {
   const n = Math.round(Number(busca.get('paleta') ?? valorDe('arcade.selecao.paleta') ?? 1));

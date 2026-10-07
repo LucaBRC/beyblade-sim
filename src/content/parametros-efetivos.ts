@@ -9,7 +9,7 @@ import { compilarLancador, compilarForca } from './compilar-lancador.ts'; // cla
 // claude---(leva-lancador-cenario) claude---(leva-efeitos-sons) ds3Ligado claude---(batalha-serie-relogio) partidaLigada claude---(arcade-choque)
 // claude---(arcade-regras) claude---(oficina-tela) oficinaLigada
 import { compilarArcade, compilarParamsAtributos, ds3Ligado, oficinaLigada, partidaLigada } from './compilar-arcade.ts';
-import { paletaDoLayoutC } from './selecao-ligada.ts'; // claude---(selecao-c-padrao)
+import { comparacao3dLigada, paletaDoLayoutC } from './selecao-ligada.ts'; // claude---(selecao-c-padrao)
 import { cenarioEscolhido, lancador3dLigado } from './visual-ligado.ts';
 import { compilarControles } from './compilar-controles.ts'; // claude---(controles-manuais)
 import { compilarMateriais } from './compilar-materiais.ts';
@@ -33,7 +33,7 @@ export function efetivosDasCompilacoes(dados: Dados): Map<string, number> {
     // // claude---(arcade-choque) claude---(arcade-regras) claude---(oficina-tela) o toggle da Oficina
     compilarArcade(dados); compilarParamsAtributos(dados); oficinaLigada(dados); partidaLigada(dados); ds3Ligado(dados); lancador3dLigado(dados);
     cenarioEscolhido(dados); /* claude---(batalha-serie-relogio) claude---(leva-efeitos-sons) claude---(leva-lancador-cenario) */
-    paletaDoLayoutC(dados); /* claude---(selecao-c-padrao) */ } compilarControles(dados);
+    paletaDoLayoutC(dados); comparacao3dLigada(dados); /* claude---(selecao-c-padrao) claude---(comparacao-3d) */ } compilarControles(dados);
   } finally { observarResolucoes(null); }
   return vistos;
 }
