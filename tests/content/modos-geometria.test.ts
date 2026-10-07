@@ -18,7 +18,15 @@ const CASOS = [
   ['duo-uranus-230wd', 'stamina', 'ataque'],
   ['death-quetzalcoatl-125rdf', 'ataque', 'defesa'],
   ['omega-dragonis-85xf', 'assault', 'barrage'],
+  ['fusion-hades-ad145swd', 'balance', 'defesa'], // claude---(modos-malhas)
 ] as const;
+
+/** claude---(modos-malhas) Altura média (m, acima do fundo da ponta) das amostras de borracha do contorno, e quantas são. */
+function borracha(b: BeySpec): { y: number; n: number } {
+  let s = 0, n = 0;
+  for (const f of b.contorno) for (const m of f.materiais) if (m === 'borracha') { s += (f.y0 + f.y1) / 2; n++; }
+  return { y: n > 0 ? s / n : 0, n };
+}
 
 /** Fração das células (faixa × ângulo) em que o raio muda mais de 0,1 mm: o frame virado muda a altura do perfil, não só o de fora. */
 function celulasQueMudam(a: BeySpec, b: BeySpec): number {
@@ -41,6 +49,18 @@ describe.skipIf(!prontas)('modos com a roda em outra pose', () => {
     // a pose nova muda o contorno (o Duo, o menor: ~10% das células); a pilha é a mesma, então as faixas casam
     expect(b.contorno.map((f) => f.y0)).toEqual(a.contorno.map((f) => f.y0));
     expect(celulasQueMudam(a, b)).toBeGreaterThan(0.05);
+  });
+
+  // claude---(modos-malhas) Fandom (Fusion_Wheel_-_Fusion): "In Defense Mode, the Rubber Frame is positioned on top". A borracha do contorno sobe a altura
+  // do frame de metal (7,511 mm) e continua do mesmo tamanho; sem a borrachaStl própria, a Defesa sairia toda de metal
+  it('Fusion na Defesa: a borracha do contorno sobe ~7,5 mm, do mesmo tamanho', async () => {
+    const dados = await carregarDadosNode(raiz);
+    const a = borracha(compilarBey('fusion-hades-ad145swd', dados, 'balance')), b = borracha(compilarBey('fusion-hades-ad145swd', dados, 'defesa'));
+    expect(a.n).toBeGreaterThan(0);
+    expect(b.n / a.n).toBeGreaterThan(0.8);
+    expect(b.n / a.n).toBeLessThan(1.25);
+    expect(b.y - a.y).toBeGreaterThan(6e-3);
+    expect(b.y - a.y).toBeLessThan(9e-3);
   });
 
   it('geometria que não existe é erro com o bey e o modo', async () => {

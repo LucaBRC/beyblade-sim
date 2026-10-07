@@ -29,5 +29,10 @@ export const FONTES_M3: readonly Fonte[] = [
     // o frame de borracha, num STL à parte, é a peça mais baixa da roda (14,491 na montagem): o fundo dele é o da roda, dyMm 0
     borrachaStl: { origem: 'modelagem/fisica/fusion-hades-ad145swd/mw-fusion-borracha--balance--borracha.stl', dyMm: 0 },
   },
+  { // claude---(modos-malhas) modo Defesa: os frames trocam de lugar, borracha em cima (Fandom, Fusion_Wheel_-_Fusion). O frame de metal desce ao fundo da
+    // roda e a mesma borracha sobe a altura dele, 7,511 mm (a malha da Defesa no acervo é essa união: _m3/receita "uniao", mediana 0,06 mm)
+    ...stl('mw-fusion-defesa', 'fusion-hades-ad145swd', 'mw-fusion--defesa--metal-e-borracha'),
+    borrachaStl: { origem: 'modelagem/fisica/fusion-hades-ad145swd/mw-fusion-borracha--balance--borracha.stl', dyMm: 7.511 },
+  },
   stl('bo-swd', 'fusion-hades-ad145swd', 'bo-swd--plastico'),
 ];
