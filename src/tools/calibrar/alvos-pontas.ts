@@ -25,8 +25,9 @@ export const PONTAS: Readonly<Record<string, { familia: Familia; bey: string }>>
   r2f: { familia: 'flatBorracha', bey: 'fang-leone-w105r2f' }, // claude---(metal-b) o primeiro em ordem alfabetica mudou
   rsf: { familia: 'flatBorracha', bey: 'blitz-striker-100rsf' },
   rdf: { familia: 'flatBorracha', bey: 'death-quetzalcoatl-125rdf' },
-  // claude---(hybrid-regra) referência fixa: o counter-tempo-130rs entrou e viria primeiro em ordem alfabética, mas a calibração da RS não muda por tabela
-  // (ele é estimado, hR ±0,3 mm, sem STL); a RS segue medida no grand-cetus-t125rs, e o patch dela fica como está
+  // claude---(hybrid-regra) referência fixa: o counter-tempo-130rs entrou e viria primeiro em ordem alfabética, mas um bey novo não move a calibração de uma
+  // ponta (o patch da RS teria de ser reconferido pelo medidor); a RS segue medida no grand-cetus-t125rs. claude---(pacote-no-portao) o motivo dado antes,
+  // "o novo é estimado", não distinguia os dois: o grand-cetus-t125rs também é estimado (±0,3 mm, sem STL)
   rs: { familia: 'afiadaBorracha', bey: 'grand-cetus-t125rs' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
   cs: { familia: 'afiadaBorracha', bey: 'galaxy-sagittario-145cs' }, // claude---(metal-b) idem
   lf: { familia: 'flatPlastico', bey: 'meteo-l-drago-lw105lf' },

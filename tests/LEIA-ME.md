@@ -16,6 +16,10 @@ Testes com dados reais (acervo, `public/modelos`) pulam sozinhos se o recurso n�
 `electron/politica.cjs`: um glb por bey e o manifesto de sons) mais o acervo; o glb de peça (`public/modelos/pecas`, a Oficina tem fallback) continua pulando, com o
 motivo impresso. O teste usa `describeAssets`/`itAssets` de `tests/pipeline/exige-assets.ts`, não `skipIf`.
 O contrato é provado de ponta a ponta em `tests/pipeline/exige-assets.pesado.test.ts` (vitest filho sobre `exige-assets/contrato.fixture.ts`).
+<!-- claude---(pacote-no-portao) -->
+O pacote inteiro (um glb válido por bey de `data/beys` e o manifesto de sons) é conferido por `tests/pipeline/pacote-recursos.pesado.test.ts`: com a variável, o glb que falta de
+qualquer bey reprova o portão (antes ele só imprimia N-1/N e o `app:pacote` quebrava depois). A prova do vermelho, numa cópia temporária do pacote e nunca no `public/`
+real, é `tests/pipeline/pacote-recursos-contrato.pesado.test.ts`.
 <!-- claude---(a1-colunas) -->
 `tests/arquitetura/colunas.test.ts`: nenhuma linha acima de 160 colunas nos `.ts`/`.cjs`/`.mjs` escritos à mão de `src/`, `tests/`, `data/`, `pipeline/` e
 `electron/` (fora: `*.gerado.ts`, `.json`, `.md`, `docs/`, `public/`). Linha que passa só por causa de um literal que não dá para quebrar (string, pedaço de

@@ -16,7 +16,8 @@ describe('calibração: alvos por ponta', async () => {
 
   it('o bey de cada ponta é o de referência ou o primeiro em ordem alfabética', () => {
     // claude---(metal-d) storm-aquario-m145q: referência fixa da Q (o poison-scorpio-m145q, primeiro em ordem alfabética, tem hR ±1,0 mm)
-    // claude---(hybrid-regra) grand-cetus-t125rs: referência fixa da RS (o counter-tempo-130rs, primeiro em ordem alfabética, é estimado e não entra no patch)
+    // claude---(hybrid-regra) grand-cetus-t125rs: referência fixa da RS (o counter-tempo-130rs, primeiro em ordem alfabética, entrou depois: um bey novo não
+    // move a calibração de uma ponta). claude---(pacote-no-portao) não é por ser estimado: o grand-cetus-t125rs também é
     const referencia = new Set([
       'storm-pegasus-105rf', 'meteo-l-drago-lw105lf', 'rock-leone-145wb', 'flame-libra-t125es', 'storm-aquario-m145q', 'grand-cetus-t125rs',
     ]);

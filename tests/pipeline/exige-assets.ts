@@ -4,7 +4,7 @@
 // O resto de public/ (os glb de peça, que a Oficina troca pelo glb do bey nativo) continua pulando, com o motivo impresso.
 import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, it } from 'vitest';
 import { idsDosBeys } from '../../src/tools/portao/diff.ts';
@@ -35,6 +35,12 @@ export function ausentesEm(raiz: string, obrigatorios: ReadonlySet<string>, ...c
     (dentro && !obrigatorios.has(rel.split(sep).join('/')) ? opcionais : exigidas).push(c);
   }
   return { exigidas, opcionais };
+}
+
+/** claude---(pacote-no-portao) O que o pacote exige e falta em `<raiz>/public` (um glb por bey de `<raiz>/data/beys` e o manifesto de sons), como `Faltas`. */
+export function faltasDoPacote(raiz = RAIZ): Faltas {
+  const obrigatorios = obrigatoriosDoPacote(raiz);
+  return ausentesEm(raiz, obrigatorios, ...[...obrigatorios].map((rel) => join(raiz, 'public', rel)));
 }
 
 let memo: ReadonlySet<string> | undefined;
