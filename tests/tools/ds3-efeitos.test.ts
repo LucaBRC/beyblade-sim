@@ -106,9 +106,11 @@ describe('efeitos do 3DS: fade, crescimento e pool', () => {
 describe('direção "impacto + 3DS": desligada nada muda', () => {
   const D = comEfeitos3ds(IMPACTO);
 
-  it('a lista de direções não ganhou nada (a tecla V é a de antes) e a envolvida tem a mesma sigla e o mesmo palco', () => {
+  // claude---(vfx-bonitos) o título e a contagem por invariante (pedido da Lâmina): o 3DS não põe entrada no V, qualquer que seja o tamanho da lista
+  it('o 3DS não acrescenta entrada na tecla V (um só D, siglas sem repetir) e a envolvida tem a mesma sigla e o mesmo palco', () => {
     expect(DIRECOES[0]).toBe(IMPACTO);
-    expect(DIRECOES).toHaveLength(8);
+    expect(DIRECOES.filter((d) => d.sigla === 'D')).toHaveLength(1);
+    expect(new Set(DIRECOES.map((d) => d.sigla)).size).toBe(DIRECOES.length);
     expect(D.sigla).toBe(IMPACTO.sigla);
     expect(D.palco).toBe(IMPACTO.palco);
     expect(D.fita).toBe(IMPACTO.fita);

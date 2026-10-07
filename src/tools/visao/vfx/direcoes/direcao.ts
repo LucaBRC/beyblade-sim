@@ -32,7 +32,8 @@ export interface PalcoDirecao {
 export interface Direcao {
   // claude---(vfx-quarks) Q = Partículas (quarks); claude---(vfx-astra) M = Metal sob pressão; claude---(vfx-gemini-a) CMF = Corte Metal Fight;
   // claude---(vfx-gemini-b) FP = Faísca e Poeira; claude---(impacto-arena) D = impacto (arena)
-  readonly sigla: 'A' | 'B' | 'C' | 'D' | 'M' | 'CMF' | 'FP' | 'Q';
+  // claude---(vfx-bonitos) GM = Golpe Mangá; EN = Choque de Energia
+  readonly sigla: 'A' | 'B' | 'C' | 'D' | 'M' | 'CMF' | 'FP' | 'Q' | 'GM' | 'EN';
   readonly nome: string;
   // claude---(ux-efeitos) como o dono vê o efeito (J e aviso do V): o título e uma linha do que se vê
   readonly titulo: string;

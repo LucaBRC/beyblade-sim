@@ -1,0 +1,7 @@
+Pacote: Hit Animation 2 | Frame by frame
+Autor: Sinestesia (OpenGameArt)
+URL: https://opengameart.org/content/hit-animation-2-frame-by-frame
+Licença: CC0 1.0 (domínio público), conforme a página do pacote
+Baixado em: 07-10-2026, com autorização do dono
+Original: D:/beyblade/acervo/vfx/hit-animation-2/Hit-Yellow.png (4096², 4x4 quadros de 1024)
+Aqui: folha.png (4x4 quadros de 512, 2048²), reduzida por D:/beyblade/acervo/vfx/_scripts/preparar.py
