@@ -33,6 +33,8 @@ function estrela(p: { alea(): number }, l: Lance, n: Nivel, sinal: number, cor: 
 export const ENERGIA: Direcao = {
   sigla: 'EN',
   nome: 'Choque de Energia',
+  titulo: 'Choque de Energia',
+  descricao: 'Estrelas de impacto nas cores dos dois beys e faíscas coloridas; o forte abre onda de choque na tela; o fortíssimo e o ring-out explodem.',
   palco: { fundo: 0x0b0d16, hemi: 1.1, sol: 1.45, bloom: comOnda({ forca: 0.4, raio: 0.45, limiar: 1.05 }) },
   fita: { aditiva: true, largura: 0.009, cauda: 0.0008, vida: 0.3, vCheia: 0.6, alfa: 0.55, queda: 1.5, sobe: 0, cor: null, brilho: 1.6 },
   fitaNoPiso: false,

@@ -29,7 +29,13 @@ describe('registro dos looks novos', () => {
     const siglas = DIRECOES.map((d) => d.sigla), nomes = DIRECOES.map((d) => d.nome);
     expect(new Set(siglas).size).toBe(siglas.length);
     expect(new Set(nomes).size).toBe(nomes.length);
-    for (const d of NOVAS) expect(d.nome.trim().length).toBeGreaterThan(3);
+    for (const d of NOVAS) {
+      expect(d.nome.trim().length).toBeGreaterThan(3);
+      expect(d.titulo.trim().length).toBeGreaterThan(3);
+      expect(d.descricao.trim().length).toBeGreaterThan(20);
+      expect(d.descricao.length).toBeLessThanOrEqual(150);
+    }
+    expect(DIRECOES.slice(-2).map((d) => d.sigla)).toEqual(['GM', 'EN']); // no FIM: o valor salvo na J é posicional
   });
   it('cada folha tem a textura e a licença em public/vfx, e a grade cobre os quadros usados', () => {
     for (const n of NOMES_FOLHA) {

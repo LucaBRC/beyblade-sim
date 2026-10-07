@@ -31,6 +31,8 @@ function golpe(l: Lance, n: Nivel, sinal: number, cor: Cor3, tinta: number, esca
 export const GOLPE_MANGA: Direcao = {
   sigla: 'GM',
   nome: 'Golpe Mangá',
+  titulo: 'Golpe Mangá',
+  descricao: 'Golpe desenhado quadro a quadro no choque, virado para onde a batida empurra, com faíscas douradas; o forte abre onda de choque na tela.',
   palco: { fundo: 0x10131d, hemi: 1.2, sol: 1.5, bloom: comOnda({ forca: 0.3, raio: 0.35, limiar: 1.05 }) },
   fita: { aditiva: true, largura: 0.007, cauda: 0.0006, vida: 0.22, vCheia: 0.6, alfa: 0.45, queda: 1.6, sobe: 0, cor: null, brilho: 1.3 },
   fitaNoPiso: false,
