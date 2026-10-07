@@ -25,6 +25,8 @@ export const PONTAS: Readonly<Record<string, { familia: Familia; bey: string }>>
   r2f: { familia: 'flatBorracha', bey: 'fang-leone-w105r2f' }, // claude---(metal-b) o primeiro em ordem alfabetica mudou
   rsf: { familia: 'flatBorracha', bey: 'blitz-striker-100rsf' },
   rdf: { familia: 'flatBorracha', bey: 'death-quetzalcoatl-125rdf' },
+  // claude---(hybrid-regra) referência fixa: o counter-tempo-130rs entrou e viria primeiro em ordem alfabética, mas a calibração da RS não muda por tabela
+  // (ele é estimado, hR ±0,3 mm, sem STL); a RS segue medida no grand-cetus-t125rs, e o patch dela fica como está
   rs: { familia: 'afiadaBorracha', bey: 'grand-cetus-t125rs' }, // claude---(combos-extras) o primeiro em ordem alfabetica mudou
   cs: { familia: 'afiadaBorracha', bey: 'galaxy-sagittario-145cs' }, // claude---(metal-b) idem
   lf: { familia: 'flatPlastico', bey: 'meteo-l-drago-lw105lf' },
