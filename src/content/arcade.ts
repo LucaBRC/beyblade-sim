@@ -78,7 +78,7 @@ export interface Arcade {
 }
 
 /** claude---(atributos-v4) os campos de arcade.v4.choque */
-export const CAMPOS_CHOQUE_V4 = ['fRef', 'muRef', 'vRef', 'fMax', 'fAbertura', 'aberturaS'] as const;
+export const CAMPOS_CHOQUE_V4 = ['fRef', 'muRef', 'vRef', 'fMax', 'fAbertura', 'aberturaS', 'soPrimeiroTick'] as const;
 
 /** claude---(arcade-regras) os campos do grupo `atributos` */
 export const CAMPOS_ATRIBUTOS = ['pisoAtributo', 'tetoAtributo', 'empurraoTipo', 'limiteMin', 'limiteMax', 'atkBase', 'atkTopo', 'defBase', 'defTopo',

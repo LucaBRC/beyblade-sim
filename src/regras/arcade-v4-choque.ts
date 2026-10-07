@@ -28,13 +28,20 @@ export interface ParamsChoqueV4 {
   readonly fAbertura: number;
   /** s: a janela do começo da rodada em que todo choque fica em fAbertura (0 = só o 1º choque de cada par) */
   readonly aberturaS: number;
+  /**
+   * claude---(atributos-v4) 0/1: com 1, o F do T1 vale só no 1º tick do impacto e a moagem volta ao fRef (a proposta da Lâmina; Crivo, 07-10: chave
+   * medida, não padrão às cegas). 0 = a moagem segue com o F guardado até o par rearmar
+   */
+  readonly soPrimeiroTick: number;
 }
 
 /**
  * Os valores da spec (§3.1); a varredura muda fMax e aberturaS pelas chaves. muRef e vRef (= vmin, sem degrau) são as medianas da medida A no v3
  * (docs/medidas/choque-v4/v3.md, carimbo cfdef915): CONGELADOS, nunca recalibrados com rodadas do v4 (seria ajustar a lei ao resultado).
  */
-export const PADRAO_CHOQUE_V4: ParamsChoqueV4 = { fRef: 45, muRef: 0.0219, vRef: 0.252, vmin: 0.252, fMax: 125, fAbertura: 45, aberturaS: 0 };
+export const PADRAO_CHOQUE_V4: ParamsChoqueV4 = {
+  fRef: 45, muRef: 0.0219, vRef: 0.252, vmin: 0.252, fMax: 125, fAbertura: 45, aberturaS: 0, soPrimeiroTick: 0,
+};
 
 /**
  * Por par (i·n + j): o F guardado (0 = nenhum) e se o par já teve o 1º impacto confirmado (0/1; a abertura vale enquanto é 0). O `primeiroPar` não
@@ -72,7 +79,8 @@ export function forcaCandidata(p: ParamsChoqueV4, mi: number, mj: number, vAp: n
  */
 export function forcaNatural(p: ParamsChoqueV4, e: EstadoChoqueV4, chave: number, armado: boolean, candidata: number, abertura: boolean): number {
   const guardada = e.forcaPar[chave] as number;
-  const f = armado ? candidata : guardada > 0 ? guardada : p.fRef;
+  // claude---(atributos-v4) soPrimeiroTick: desarmado (a moagem) volta ao fRef, sem o F guardado
+  const f = armado ? candidata : guardada > 0 && !(p.soPrimeiroTick >= 0.5) ? guardada : p.fRef;
   return abertura && f > p.fAbertura ? p.fAbertura : f;
 }
 

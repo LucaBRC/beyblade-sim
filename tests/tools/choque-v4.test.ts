@@ -1,6 +1,6 @@
 // claude---(atributos-v4) as contas da medida A (src/tools/diag/choque-v4/resumo.ts): o ajuste log-log e as métricas M1a, M1b, M2, M3 e o J do 2º tick
 import { describe, it, expect } from 'vitest';
-import { ajusteLog, metricas } from '../../src/tools/diag/choque-v4/resumo.ts';
+import { ajusteLog, metricas, resumir } from '../../src/tools/diag/choque-v4/resumo.ts';
 import type { Impacto } from '../../src/tools/diag/choque-v4/trabalhador.ts';
 import { forcaCandidata, PADRAO_CHOQUE_V4 } from '../../src/regras/arcade-v4-choque.ts';
 import { DT } from '../../src/sim/mundo.ts';
@@ -56,6 +56,21 @@ describe('medida A: as contas', () => {
     expect(metricas([...r1, { ...imp(0.4, segura), semente: 2, t: 5 }]).m1aSegurou).toBeCloseTo(1 / 4, 10);
     // com aberturaS = 3 s, o que vem antes de 3 s também sai do numerador
     expect(metricas(r1, { ...P, aberturaS: 3 }).m1aSegurou).toBe(0);
+  });
+  it('informação: ticks máximos, J em impactos > 6 ticks e a M2 fora da abertura', () => {
+    const q = 0.0225;
+    const im = [{ ...imp(0.5, q), ticks: 9, jResto: 3 * q }, { ...imp(0.3, q), t: 1 }, { ...imp(0.3, 2 * q), t: 2 }, { ...imp(0.3, q), t: 3 }];
+    const k = metricas(im);
+    expect(k.ticksMax).toBe(9);
+    expect(k.jLongos).toBeCloseTo(4 / 8, 10); // 4q de 8q
+    expect(k.m2ForaAbertura).toBeCloseTo(2, 10); // sem a abertura: q, 2q, q → p90/p50 = 2
+  });
+  it('o resumo traz o segurou por faixa e a tabela por par', () => {
+    const md = resumir([imp(0.5, 1), { ...imp(0.6, 1), t: 1 }, { ...imp(0.1, 0.01), t: 2, par: 1 }], 'teste');
+    expect(md).toContain('segurou: j1 ≥ 0,95·F·dt');
+    expect(md).toContain('| 0.5–1 | 2 |');
+    expect(md).toContain('100% de 1');
+    expect(md).toContain('| par (informação) |');
   });
   it('os impactos cortados pelo fim da rodada entram e são contados', () => {
     const k = metricas([{ ...imp(0.4, 0.02), cortado: true }, imp(0.4, 0.02)]);

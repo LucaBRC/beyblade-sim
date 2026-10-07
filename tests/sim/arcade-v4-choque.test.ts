@@ -82,6 +82,13 @@ describe('T1: a força do par no tick (estado, abertura, golpe)', () => {
     expect(comGolpe(P, forcaNatural(P, e, chave, false, cand, false), 1)).toBe(cand);
     expect(cand).toBeLessThan(P.fRef * 3);
   });
+  it('soPrimeiroTick = 1: o F vale só no 1º tick do impacto; a moagem volta ao fRef mesmo com o F guardado', () => {
+    const P1 = { ...P, soPrimeiroTick: 1 }, e = novoEstadoChoqueV4(n), cand = forcaCandidata(P1, M, M, 0.6);
+    expect(forcaNatural(P1, e, chave, true, cand, false)).toBe(cand);
+    confirmarForca(e, chave, cand, true);
+    expect(forcaNatural(P1, e, chave, false, cand, false)).toBe(P1.fRef);
+    expect(forcaNatural(P, e, chave, false, cand, false)).toBe(cand); // desligado: a moagem segue com o guardado
+  });
   it('rearmar só apaga os pares armados', () => {
     const e = novoEstadoChoqueV4(n);
     confirmarForca(e, chave, 80, true);

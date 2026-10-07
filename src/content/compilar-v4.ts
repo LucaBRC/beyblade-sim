@@ -14,7 +14,10 @@ function choqueV4(dados: Dados): ParamsChoqueV4 {
   const c = dados.arcade?.v4?.choque;
   if (!c) return PADRAO_CHOQUE_V4;
   const k = (campo: keyof typeof c): number => resolver(c[campo], `arcade.v4.choque.${campo}`, dados.tuning);
-  const vRef = k('vRef'), p = { fRef: k('fRef'), muRef: k('muRef'), vRef, vmin: vRef, fMax: k('fMax'), fAbertura: k('fAbertura'), aberturaS: k('aberturaS') };
+  const vRef = k('vRef'), p = {
+    fRef: k('fRef'), muRef: k('muRef'), vRef, vmin: vRef, fMax: k('fMax'), fAbertura: k('fAbertura'), aberturaS: k('aberturaS'),
+    soPrimeiroTick: k('soPrimeiroTick') >= 0.5 ? 1 : 0, // claude---(atributos-v4) 0/1
+  };
   if (!(p.fRef > 0 && p.fMax >= p.fRef && p.muRef > 0 && p.vRef > 0 && p.fAbertura > 0 && p.aberturaS >= 0)) {
     throw new Error(`arcade.v4.choque: fRef > 0, fMax ≥ fRef, muRef, vRef e fAbertura > 0, aberturaS ≥ 0 (${JSON.stringify(p)})`);
   }

@@ -24,7 +24,8 @@ describe('passo 0b: o toggle do v4', () => {
     expect(r.v4?.versao).toBe(4);
     expect(r.forcaChoque).toBe(compilarArcade(v3).regras.forcaChoque); // fRef = 45 = o arcade.choque.forca de hoje
     const c = r.v4!.choque;
-    expect(numerosArcade(r)).toEqual([...numerosArcade(compilarArcade(v3).regras), -23, 4, c.fRef, c.muRef, c.vRef, c.vmin, c.fMax, c.fAbertura, c.aberturaS]);
+    const doV4 = [-23, 4, c.fRef, c.muRef, c.vRef, c.vmin, c.fMax, c.fAbertura, c.aberturaS, c.soPrimeiroTick];
+    expect(numerosArcade(r)).toEqual([...numerosArcade(compilarArcade(v3).regras), ...doV4]);
   });
   it('(c) as notas dos beys iguais no v3 e no v4', () => {
     for (const id of padrao.beys.keys()) expect(atributosEfetivos(v4, id), id).toEqual(atributosEfetivos(v3, id));

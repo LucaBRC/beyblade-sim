@@ -18,6 +18,7 @@ export default {
       fMax: faixa(100, 125, fonte('design', 'v4: o teto do choque natural; a triagem escolhe entre 100 e 125 N (spec §3.1)')),
       fAbertura: faixa(30, 60, fonte('design', 'v4: o teto no 1º impacto de cada par e antes de aberturaS (45 N: 8% de ring-out no 1º choque)')),
       aberturaS: faixa(0, 3, fonte('design', 'v4: s do começo da rodada em que todo choque fica em fAbertura (0 = só o 1º de cada par)')),
+      soPrimeiroTick: faixa(0, 1, fonte('design', 'v4: 1 = o F do T1 só no 1º tick do impacto, a moagem volta ao fRef; 0 = desligado (medido na medida A)')),
     },
   },
 };

@@ -17,5 +17,5 @@ export interface RegrasV4 {
 export const numerosV4 = (v4: RegrasV4 | undefined): number[] => {
   if (!v4) return [];
   const c = v4.choque;
-  return [-23, v4.versao, c.fRef, c.muRef, c.vRef, c.vmin, c.fMax, c.fAbertura, c.aberturaS];
+  return [-23, v4.versao, c.fRef, c.muRef, c.vRef, c.vmin, c.fMax, c.fAbertura, c.aberturaS, c.soPrimeiroTick]; // claude---(atributos-v4) soPrimeiroTick
 };
