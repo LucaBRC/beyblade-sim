@@ -16,9 +16,11 @@ import { CartoesSensacao } from './cartoes-sensacao.ts';
 import { EstadoJanela } from './estado-janela.ts';
 import { agruparPorTipo, botoesArcade } from './modelo.ts';
 import * as P from './protocolo.ts';
-import type { Mensagem, PresetBatalha } from './protocolo.ts';
+import type { PresetBatalha } from './protocolo.ts';
 import { DICAS_BOTOES } from './textos.ts';
 import { linhaJanelaNova } from './nova/toggle-ui.ts'; // claude---(janela-j)
+import { ligarCanalJanela } from './ligacao-canal.ts'; // claude---(j-dom)
+import type { CanalJanela } from './ligacao-canal.ts';
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 const dados = carregarDadosNavegador();
@@ -28,7 +30,6 @@ const ids = [...dados.beys.keys()].sort();
 
 ligarDicas($('dica'));
 const canal = new BroadcastChannel(P.CANAL_ARCADE);
-const enviar = (m: Mensagem): void => canal.postMessage(m);
 const status = $('status');
 const conexao = $('conexao');
 const dizer = (texto: string): void => { status.textContent = texto; };
@@ -39,11 +40,30 @@ const doArcade = Object.fromEntries(botoes.map((s) => [s.chave, s.valorSi]));
 // claude---(realista-custom) o custom parte dos valores do Realista
 const estado = new EstadoJanela(botoes, { arcade: doArcade, realista: { ...doArcade, ...dados.presetsArcade.get('realista')?.tuning }, pura: doArcade });
 const desenhar = (): void => { emTeste.atualizar(estado); cartoesSensacao.atualizar(estado); ajuste.atualizar(estado); avancado.atualizar(estado); };
-const mandar = (ms: Mensagem[]): void => {
-  if (ms.some((m) => m.tipo === 'mudar')) dizer('vale na próxima rodada: Relançar ou Repetir semente');
-  for (const m of ms) enviar(m);
-  desenhar();
-};
+// claude---(j-dom) a ligação com o canal (enviar, mandar, o Salvar com a espera de 8 s, o que chega, o pedido de estado) mora em ligacao-canal.ts, que o teste
+// da costura chama também; aqui ficam só os callbacks que mexem em tela
+const relogio = { agendar: (f: () => void, ms: number): unknown => setTimeout(f, ms), cancelar: (id: unknown): void => clearTimeout(id as number | undefined) };
+const ligacao = ligarCanalJanela({
+  canal: canal as unknown as CanalJanela, estado, relogio, dizer, desenhar,
+  antesDoEstado: (m) => { replay = m.replay; par[0] = m.vermelho; par[1] = m.azul; cartoes.marcar(m.vermelho, m.azul); },
+  depoisDoEstado: (m) => {
+    preset = estado.preset; // claude---(preset-realista)
+    marcarPreset();
+    desenhar();
+    conexao.className = 'conexao ok';
+    conexao.textContent = m.replay
+      ? `batalha em replay (semente ${m.semente}): par e preset não valem`
+      // claude---(preset-realista)
+      : `batalha conectada · ${nomeDe(m.vermelho)} × ${nomeDe(m.azul)} · semente ${m.semente} · ${
+        P.ROTULOS_PRESET[m.presetNaRodada ?? (m.fisicaPuraNaRodada ? 'pura' : 'arcade')]
+      } nesta rodada`;
+  },
+  semBatalha: () => {
+    conexao.className = 'conexao fora';
+    conexao.textContent = 'batalha não está aberta: abra /src/tools/visao/ no mesmo endereço (npm run dev) e aperte J';
+  },
+});
+const { enviar, mandar } = ligacao;
 document.addEventListener('pointerup', () => { estado.arrastando = false; });
 const emTeste = new EmTeste($('em-teste'), estado, mandar); // claude---(painel-b)
 linhaJanelaNova($('em-teste')); // claude---(janela-j) a linha "J nova" do Em teste liga o toggle visao.janelaJ.nova
@@ -71,17 +91,7 @@ const botao = (id: string, dica: string, acao: () => void): HTMLButtonElement =>
 };
 botao('relancar', DICAS_BOTOES.relancar, () => enviar(P.relancar()));
 botao('repetir', DICAS_BOTOES.repetir, () => enviar(P.repetir()));
-// claude---(janela-arcade) sem batalha conectada não manda; sem resposta em 8 s, diz em vez de ficar em "salvando…"
-let esperaSalvar: ReturnType<typeof setTimeout> | undefined;
-botao('salvar', DICAS_BOTOES.salvar, () => {
-  if (!conectada) return dizer('não salvou: a batalha não está conectada (abra /src/tools/visao/ no mesmo endereço e aperte J)');
-  dizer('salvando…');
-  enviar(P.salvar());
-  clearTimeout(esperaSalvar);
-  esperaSalvar = setTimeout(
-    () => dizer('a batalha não respondeu em 8 s: confira se a janela da batalha está aberta' /* claude---(salvar-j) vale no app e no dev */), 8000
-  );
-});
+botao('salvar', DICAS_BOTOES.salvar, ligacao.salvar); // claude---(j-dom) o Salvar (conexão e espera de 8 s) está em ligacao-canal.ts
 // claude---(preset-realista) o seletor de preset (era o botão Física pura): vale na próxima rodada, e a batalha lembra
 // claude---(realista-custom) o Restaurar padrão só com o custom ativo
 const marcarPreset = (): void => {
@@ -116,35 +126,7 @@ botao('padrao-perfil', DICAS_BOTOES.padraoPerfil, () => {
   if (confirm(`Apagar o que foi salvo no perfil ${P.ROTULOS_PRESET[preset]} e voltar aos valores de fábrica dele?`)) enviar(P.padraoPerfil());
 });
 
-let conectada = false;
-canal.onmessage = (e: MessageEvent) => {
-  const m = P.lerMensagem(e.data);
-  if (!m) return;
-  if (m.tipo === 'salvou') { clearTimeout(esperaSalvar); return dizer(m.texto); } // claude---(janela-arcade)
-  if (m.tipo !== 'estado') return;
-  conectada = true;
-  replay = m.replay;
-  par[0] = m.vermelho; par[1] = m.azul;
-  cartoes.marcar(m.vermelho, m.azul);
-  estado.receber(m); // claude---(painel-b)
-  preset = estado.preset; // claude---(preset-realista)
-  marcarPreset();
-  desenhar();
-  conexao.className = 'conexao ok';
-  conexao.textContent = m.replay
-    ? `batalha em replay (semente ${m.semente}): par e preset não valem`
-    // claude---(preset-realista)
-    : `batalha conectada · ${nomeDe(m.vermelho)} × ${nomeDe(m.azul)} · semente ${m.semente} · ${
-      P.ROTULOS_PRESET[m.presetNaRodada ?? (m.fisicaPuraNaRodada ? 'pura' : 'arcade')]
-    } nesta rodada`;
-};
-
-enviar(P.pedirEstado());
-setTimeout(() => {
-  if (conectada) return;
-  conexao.className = 'conexao fora';
-  conexao.textContent = 'batalha não está aberta: abra /src/tools/visao/ no mesmo endereço (npm run dev) e aperte J';
-}, 1200);
+ligacao.iniciar(); // claude---(j-dom) pede o estado e, em 1200 ms sem batalha, avisa
 
 // as fotos depois que a tela já está de pé: um renderer só, um bey por vez
 void fotografarBeys(ids, (id, url) => cartoes.foto(id, url)).catch((e: unknown) => {
