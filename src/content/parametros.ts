@@ -66,6 +66,8 @@ export function listarParametros(dados: Dados): Parametro[] {
       const arq = `data/parts/${PASTA_PECA[nome]}/${id}.ts`;
       add(`${nome}.${id}.massa`, p.massa, 'beys', arq, 'massa');
       if (nome === 'tracks') add(`tracks.${id}.altura`, dados.tracks.get(id)!.altura, 'beys', arq, 'altura');
+      const ext = nome === 'tracks' ? dados.tracks.get(id)!.faixaDeAltura : undefined; // claude---(modos-motor) os limites do alturaDoTrack
+      if (ext) for (const k of ['de', 'ate'] as const) add(`tracks.${id}.faixaDeAltura.${k}`, ext[k], 'beys', arq, 'altura');
     }
   }
   // claude---(sistema-4d) contato, troca, variantes e fundo 4D em parametros-ponta.ts

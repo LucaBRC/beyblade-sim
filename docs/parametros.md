@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **1238** parâmetros (beys 724, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 175).
+Total: **1252** parâmetros (beys 738, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 175).
 
 ## Beys e peças
 
@@ -19,6 +19,8 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `beat-lynx-th170wd.alturaDaRoda` | 0.019249 | m | 19.249 mm [19.129–19.369] | [0.019129, 0.019369] | stl: montagem do STL do dono (acervo/modelagem/beat-lynx-th170wd/ficha.json, hR_mm) | `data/beys/beat-lynx-th170wd.ts` | sim |
 | `beat-lynx-th170wd.clearWheelSobARoda` | -0.001704 | m | -1.704 mm | — | stl: montagem do STL do dono (acervo/modelagem/beat-lynx-th170wd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/beat-lynx-th170wd.ts` | não |
 | `beat-lynx-th170wd.faceSobARoda` | 0.002317 | m | 2.317 mm | — | stl: montagem do STL do dono (acervo/modelagem/beat-lynx-th170wd), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/beat-lynx-th170wd.ts` | não |
+| `beat-lynx-th170wd.modos.altura-195.alturaDoTrack` | 0.0195 | m | 19.5 mm | — | fandom: https://beyblade.fandom.com/wiki/Beat_Lynx_TH170WD | `data/beys/beat-lynx-th170wd.ts` | não |
+| `beat-lynx-th170wd.modos.altura-220.alturaDoTrack` | 0.022 | m | 22 mm | — | fandom: https://beyblade.fandom.com/wiki/Beat_Lynx_TH170WD | `data/beys/beat-lynx-th170wd.ts` | não |
 | `big-bang-pegasis-f-d.alturaDaRoda` | 0.01613 | m | 16.13 mm [16.01–16.25] | [0.01601, 0.01625] | estimativa: encaixe F:D × Cosmic pela pilha (src/core/pilha-do-bey.ts) | `data/beys/big-bang-pegasis-f-d.ts` | sim |
 | `blitz-striker-100rsf.alturaDaRoda` | 0.011016 | m | 11.016 mm [10.896–11.136] | [0.010896, 0.011136] | stl: montagem do STL do dono (acervo/modelagem/blitz-striker-100rsf/ficha.json, hR_mm) | `data/beys/blitz-striker-100rsf.ts` | sim |
 | `burn-escolpio-100rf.alturaDaRoda` | 0.013205 | m | 13.205 mm [12.91–13.5] | [0.01291, 0.0135] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/burn-escolpio-100rf.ts` | sim |
@@ -228,7 +230,11 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `grand-cetus-t125rs.alturaDaRoda` | 0.015675 | m | 15.675 mm [15.38–15.97] | [0.01538, 0.01597] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/grand-cetus-t125rs.ts` | sim |
 | `grand-cetus-wd145rs.alturaDaRoda` | 0.017954 | m | 17.954 mm [17.834–18.074] | [0.017834, 0.018074] | stl: montagem do STL do dono (acervo/modelagem/grand-cetus-wd145rs/montagem.json) | `data/beys/grand-cetus-wd145rs.ts` | sim |
 | `gravity-destroyer-ad145wd-v2.alturaDaRoda` | 0.013813 | m | 13.813 mm [13.693–13.933] | [0.013693, 0.013933] | stl: montagem do STL do dono (acervo/modelagem/gravity-destroyer-ad145wd-v2/medidas-montagem.json) | `data/beys/gravity-destroyer-ad145wd-v2.ts` | sim |
+| `gravity-destroyer-ad145wd-v2.modos.direita-defense.giroDaClear` | 3.14159 | rad | 180 ° | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Gravity | `data/beys/gravity-destroyer-ad145wd-v2.ts` | não |
+| `gravity-destroyer-ad145wd-v2.modos.esquerda-defense.giroDaClear` | 3.14159 | rad | 180 ° | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Gravity | `data/beys/gravity-destroyer-ad145wd-v2.ts` | não |
 | `gravity-destroyer-ad145wd.alturaDaRoda` | 0.013215 | m | 13.215 mm [12.92–13.51] | [0.01292, 0.01351] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/gravity-destroyer-ad145wd.ts` | sim |
+| `gravity-destroyer-ad145wd.modos.direita-defense.giroDaClear` | 3.14159 | rad | 180 ° | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Gravity | `data/beys/gravity-destroyer-ad145wd.ts` | não |
+| `gravity-destroyer-ad145wd.modos.esquerda-defense.giroDaClear` | 3.14159 | rad | 180 ° | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Gravity | `data/beys/gravity-destroyer-ad145wd.ts` | não |
 | `hades-gil-100r2f.alturaDaRoda` | 0.014615 | m | 14.615 mm [14.32–14.91] | [0.01432, 0.01491] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/hades-gil-100r2f.ts` | sim |
 | `hades-kerbecs-bd145ds-v2.alturaDaRoda` | 0.016415 | m | 16.415 mm [16.12–16.71] | [0.01612, 0.01671] | estimativa: encaixe ponta × track dos beys com STL, com o BD145 na altura publicada | `data/beys/hades-kerbecs-bd145ds-v2.ts` | sim |
 | `hades-kerbecs-bd145ds.alturaDaRoda` | 0.016415 | m | 16.415 mm [16.12–16.71] | [0.01612, 0.01671] | estimativa: encaixe ponta × track dos beys com STL, com o BD145 na altura publicada | `data/beys/hades-kerbecs-bd145ds.ts` | sim |
@@ -501,10 +507,16 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tips.hf-s-v2.massa` | 0.0009 | kg | 0.9 g | — | fandom: Performance Tip - Hole Flat/Spike: https://beyblade.fandom.com/wiki/Performance_Tip_-_Hole_Flat/Spike | `data/parts/tips/hf-s-v2.ts` | não |
 | `tips.hf-s-v2.raio` | 0.00075 | m | 0.75 mm [0.5–1] | [0.0005, 0.001] | estimativa: perfil do STL do dono (bo-hf-s-v2--plastico.stl): cone de meio-ângulo ~69° (z 0,17 a r 0,5; 0,38 a r 1,0; 0,57 a r 1,5) com o ápice arredondado | `data/parts/tips/hf-s-v2.ts` | sim |
 | `tips.hf-s-v2.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/hf-s-v2.ts` | sim |
+| `tips.hf-s-v2.variantes.hf.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/hf-s-v2.ts` | sim |
+| `tips.hf-s-v2.variantes.hf.raio` | 0.00219 | m | 2.19 mm | — | dump-3ds: BO_HF_S_HF | `data/parts/tips/hf-s-v2.ts` | não |
+| `tips.hf-s-v2.variantes.hf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/hf-s-v2.ts` | sim |
 | `tips.hf-s.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/hf-s.ts` | sim |
 | `tips.hf-s.massa` | 0.0009 | kg | 0.9 g | — | fandom: Performance Tip - Hole Flat/Spike: https://beyblade.fandom.com/wiki/Performance_Tip_-_Hole_Flat/Spike | `data/parts/tips/hf-s.ts` | não |
 | `tips.hf-s.raio` | 0.00219 | m | 2.19 mm | — | dump-3ds: BO_HF_S_HF | `data/parts/tips/hf-s.ts` | não |
 | `tips.hf-s.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/hf-s.ts` | sim, com tuning |
+| `tips.hf-s.variantes.s.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/hf-s.ts` | sim |
+| `tips.hf-s.variantes.s.raio` | 0.00075 | m | 0.75 mm [0.5–1] | [0.0005, 0.001] | estimativa: perfil do STL do dono (bo-hf-s-v2--plastico.stl): cone de meio-ângulo ~69° com o ápice arredondado; a malha BO_HF_S_S do dump tem a mesma afiada | `data/parts/tips/hf-s.ts` | sim |
+| `tips.hf-s.variantes.s.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/hf-s.ts` | sim |
 | `tips.hf.atrito` | 0.275 | – | — | [0.1, 0.45] | literatura: POM × PA; ABS × aço | `data/parts/tips/hf.ts` | sim |
 | `tips.hf.massa` | 0.0006 | kg | 0.6 g | — | fandom: Performance Tip - Hole Flat: https://beyblade.fandom.com/wiki/Performance_Tip_-_Hole_Flat | `data/parts/tips/hf.ts` | não |
 | `tips.hf.raio` | 0.0018 | m | 1.8 mm | — | dump-3ds: BO_HF | `data/parts/tips/hf.ts` | não |
@@ -705,6 +717,8 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `tracks.t125.altura` | 0.0125 | m | 12.5 mm | — | dump-3ds: TR_T125 | `data/parts/tracks/t125.ts` | não |
 | `tracks.t125.massa` | 0.0017 | kg | 1.7 g | — | fandom: Spin Track Tornado 125: https://beyblade.fandom.com/wiki/Spin_Track_-_Tornado_125 | `data/parts/tracks/t125.ts` | não |
 | `tracks.th170.altura` | 0.017 | m | 17 mm | — | fandom: https://beyblade.fandom.com/wiki/Spin_Track_-_Triple_Height_170 | `data/parts/tracks/th170.ts` | não |
+| `tracks.th170.faixaDeAltura.ate` | 0.022 | m | 22 mm | — | fandom: https://beyblade.fandom.com/wiki/Beat_Lynx_TH170WD | `data/parts/tracks/th170.ts` | não |
+| `tracks.th170.faixaDeAltura.de` | 0.017 | m | 17 mm | — | fandom: https://beyblade.fandom.com/wiki/Beat_Lynx_TH170WD | `data/parts/tracks/th170.ts` | não |
 | `tracks.th170.massa` | 0.0044 | kg | 4.4 g | — | fandom: https://beyblade.fandom.com/wiki/Spin_Track_-_Triple_Height_170 | `data/parts/tracks/th170.ts` | não |
 | `tracks.tr145.altura` | 0.0145 | m | 14.5 mm | — | dump-3ds: TR_TR145 | `data/parts/tracks/tr145.ts` | não |
 | `tracks.tr145.massa` | 0.0035 | kg | 3.5 g | — | fandom: Spin Track - Triple Roller 145: https://beyblade.fandom.com/wiki/Spin_Track_-_Triple_Roller_145 | `data/parts/tracks/tr145.ts` | não |
@@ -1296,7 +1310,7 @@ Botões de jogo reunidos em `data/arcade.ts` (o sim não sabe que o arquivo exis
 
 ## Botões de jogo (fonte `design` ou em `data/arcade.ts`)
 
-Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (408).
+Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só os junta (410).
 
 | Chave | Valor (SI) | Unidade | Em unidade humana | Faixa (SI) | Fonte | Origem | Calibrável |
 |---|---|---|---|---|---|---|---|
@@ -1336,7 +1350,9 @@ Escolhas de jogo, não medidas. Moram nos arquivos de origem; esta seção só o
 | `tips.fs.raioGiro` | 0.0000245884 | m | 0.0245884 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/fs.ts` | sim, com tuning |
 | `tips.gf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/gf.ts` | sim, sem uso (chave morta) |
 | `tips.hf-s-v2.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/hf-s-v2.ts` | sim |
+| `tips.hf-s-v2.variantes.hf.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/hf-s-v2.ts` | sim |
 | `tips.hf-s.raioGiro` | 0.00026 | m | 0.26 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/hf-s.ts` | sim, com tuning |
+| `tips.hf-s.variantes.s.raioGiro` | 0.000155 | m | 0.155 mm [0.01–0.3] | [0.00001, 0.0003] | design: arcade: a ponta gasta menos giro | `data/parts/tips/hf-s.ts` | sim |
 | `tips.hf.raioGiro` | 0.0005 | m | 0.5 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/hf.ts` | sim, com tuning |
 | `tips.jb.raioGiro` | 0.00017 | m | 0.17 mm [0.02–1] | [0.00002, 0.001] | design: arcade: a ponta gasta menos giro | `data/parts/tips/jb.ts` | sim, com tuning |
 | `tips.lf.raioGiro` | 0.0003 | m | 0.3 mm [0.02–0.5] | [0.00002, 0.0005] | design: arcade: a ponta gasta menos giro | `data/parts/tips/lf.ts` | sim, com tuning |

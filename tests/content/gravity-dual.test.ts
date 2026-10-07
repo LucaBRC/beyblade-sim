@@ -9,7 +9,8 @@ const ID = 'gravity-destroyer-ad145wd';
 
 describe('Gravity Destroyer dual-spin', () => {
   it('direita e esquerda compilam com o giro de sinal oposto e o resto igual', () => {
-    expect(dados.beys.get(ID)?.modos?.map((m) => m.id)).toEqual(['direita', 'esquerda']);
+    // claude---(modos-motor) os dois lados do Counter (a pose da malha) vêm primeiro; os modos Defense (o anel girado 180°) acompanham em modos-dados.test.ts
+    expect(dados.beys.get(ID)?.modos?.map((m) => m.id).slice(0, 2)).toEqual(['direita', 'esquerda']);
     const d = compilarBey(ID, dados, 'direita'), e = compilarBey(ID, dados, 'esquerda');
     expect([compilarBey(ID, dados).sentido, d.sentido, e.sentido]).toEqual([1, 1, -1]);
     expect({ ...e, sentido: 1 }).toEqual(d);

@@ -146,7 +146,8 @@ function conferirReferencias(a: Achados, erros: string[]): void {
     a.estadios.delete(id);
   }
   for (const [id, { arquivo, valor }] of a.beys) { // claude---(sistema-4d) as regras em referencias-bey.ts
-    const quebras = errosDoBey(valor, (mapa, pid) => a[mapa].has(pid), (pid) => a.tips.get(pid)?.valor);
+    // claude---(modos-motor) o track entra para a altura do modo
+    const quebras = errosDoBey(valor, (mapa, pid) => a[mapa].has(pid), (pid) => a.tips.get(pid)?.valor, (pid) => a.tracks.get(pid)?.valor);
     for (const [campo, msg] of quebras) erros.push(formatar(arquivo, campo, msg));
     if (quebras.length > 0) a.beys.delete(id);
   }

@@ -14,6 +14,7 @@ import type { AjusteAtributos } from './ajuste-atributos.ts';
 import { resolver } from './carregar.ts';
 import type { Dados } from './carregar.ts';
 import { compilarBey } from './compilar-bey.ts';
+import { motivoDoDescarte } from './modos-do-combo.ts'; // claude---(modos-motor)
 import { beysDaRoda, montagemFixa, validarEncaixe } from './oficina-encaixe.ts';
 import type { PecasDoCombo } from './oficina-encaixe.ts';
 import { geometriasDoBey, mapaDaPeca, pilhaDoBey } from './pilha-bey.ts';
@@ -127,11 +128,12 @@ export function montarBey(dados: Dados, p: PecasDoCombo, o: OpcoesCombo = {}): {
     avisos.push(`alturaDaRoda estimada pelo cubo da roda no lugar do de '${fundo.id}'`);
   }
   // modos: os da roda do bey modelo; a variante de ponta tem de existir na ponta escolhida
-  const tip = dados.tips.get(p.tip)!, variantes = tip.variantes ?? {};
+  // claude---(modos-motor) e o modo que muda a clear wheel ou o track só vale com a clear wheel e o track do modelo (modos-do-combo.ts)
+  const tip = dados.tips.get(p.tip)!;
   const modos = (modelo?.modos ?? []).filter((m) => {
-    const fica = m.ponta === undefined || Object.hasOwn(variantes, m.ponta);
-    if (!fica) avisos.push(`modo '${m.id}' descartado: a ponta '${p.tip}' não tem a variante '${m.ponta}'`);
-    return fica;
+    const motivo = motivoDoDescarte(m, p, modelo?.pecas, tip);
+    if (motivo !== null) avisos.push(`modo '${m.id}' descartado: ${motivo}`);
+    return motivo === null;
   });
   return {
     avisos,
@@ -157,6 +159,9 @@ export function montarCombo(dados: Dados, pecas: PecasDoCombo, o: OpcoesCombo = 
   const montado = montarBey(dados, pecas, o);
   if ('erro' in montado) return { ok: false, erros: [montado.erro], avisos: enc.avisos };
   const { bey } = montado, avisos = [...enc.avisos, ...montado.avisos];
+  // claude---(modos-motor) o modo pedido que o combo descartou (o track ou a clear wheel não é a do modelo) é erro com o motivo, não "o modo não existe"
+  const descartado = o.modo === undefined ? undefined : montado.avisos.find((a) => a.startsWith(`modo '${o.modo}' descartado:`));
+  if (descartado) return { ok: false, erros: [descartado], avisos: enc.avisos };
   const copia: Dados = { ...dados, beys: new Map(dados.beys).set(bey.id, bey) };
   try {
     const spec = compilarBey(bey.id, copia, o.modo);

@@ -13,6 +13,13 @@ export default bey({
   tipo: 'ataque',
   fonteTipo: fonte('fandom', 'https://beyblade.fandom.com/wiki/Storm_Aquario_100HF/S', 'Type=Attack (infobox)'),
   pecas: { face: 'aquario-v2', clearWheel: 'aquario-v2', metalWheel: 'storm-aquario-v2', track: '100-aquario-v2', tip: 'hf-s-v2' },
+  // claude---(modos-motor) HF/S: o modo 0 é o Spike (o STL do dono está no modo S); o Hole Flat é a variante `hf` da ponta (Fandom,
+  // Performance_Tip_-_Hole_Flat/Spike: "The tip can be changed in between battles, from Hole Flat to Spike")
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
+  modos: [
+    { id: 's', nome: 'Spike', descricao: 'Ponta Spike, afiada. Na peça real: mais stamina (4) e defesa (2) que ataque (1).' },
+    { id: 'hf', nome: 'Hole Flat', ponta: 'hf', descricao: 'Ponta Hole Flat, plana. Na peça real: mais ataque (4) que stamina (3).' },
+  ],
   alturaDaRoda: faixaMm(15.427, 15.667, fonte('stl', 'montagem do STL do dono (acervo/modelagem/storm-aquario-100hf-s-v2/medidas-montagem.json)',
     'menor fundo da roda a r ≥ 16 mm a 15,547 mm do fundo da ponta; a faixa é ±0,12 (a v1 usava a estimativa 14,98 a 15,57)')),
 });

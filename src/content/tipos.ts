@@ -46,7 +46,13 @@ export interface Tip extends PecaBase, ContatoDaPonta {
   /** claude---(sistema-4d) contatos alternativos da mesma peça (a escolha é do modo do bey; massa e malha não mudam) */
   readonly variantes?: Readonly<Record<string, ContatoDaPonta>>;
 }
-export interface Track extends PecaBase { readonly altura: Medida }
+export interface Track extends PecaBase {
+  readonly altura: Medida;
+  /** claude---(modos-motor) as alturas extremas da peça quando ela muda de altura (TH170: 17,0 e 22,0 mm); a `altura` é a pose de fábrica e tem de estar
+   *  entre elas. São dois fatos medidos (Medida, só leitura no catálogo), não uma faixa de tuning. É o limite do `alturaDoTrack` de um modo; ausente: a peça
+   *  tem uma altura só. */
+  readonly faixaDeAltura?: { readonly de: Medida; readonly ate: Medida }; // `de`/`ate`, não min/max: o catálogo toma {min, max} por uma Faixa de tuning
+}
 // claude---(material-peca) o do contorno desta peça (ausente: o do encaixe: metal na roda de metal, plástico na clear wheel)
 interface PecaComMaterial extends PecaBase { readonly material?: Material }
 /**
@@ -102,6 +108,21 @@ export interface ModoBey {
   /** claude---(modos-assets) frame em outra pose (virado, girado sobre o core, trocado): a malha da roda neste modo, id de data/geometria.
    *  A massa e a pilha (clear wheel e face sobre o core) são as da peça; inércia, contorno e raio vêm desta malha. */
   readonly geometriaDaRoda?: string;
+  /** claude---(modos-motor) a clear wheel em outra pose (virada, trocada): a malha dela neste modo, id de data/geometria. Mesma regra da `geometriaDaRoda`:
+   *  massa e pilha são as da peça (a pose de fábrica); inércia e contorno vêm desta malha. */
+  readonly geometriaDaClear?: string;
+  /** claude---(modos-motor) a clear wheel girada no eixo (Destroyer sobre a Gravity, 180°), rad no sentido de θ do contorno; múltiplo de 2π/n.
+   *  Gira só o contorno da clear wheel: massa e inércia não mudam (o sim trata o bey como corpo de revolução) */
+  readonly giroDaClear?: Valor;
+  /** claude---(modos-motor) o track em outra pose (asas viradas, disco virado): a malha dele neste modo, id de data/geometria.
+   *  Mesma regra da `geometriaDaRoda` */
+  readonly geometriaDoTrack?: string;
+  /** claude---(modos-motor) a altura do track neste modo (TH170: 17,0 / 19,5 / 22,0 mm), dentro da `faixaDeAltura` da peça. A roda, a clear wheel e a face
+   *  sobem `alturaDoTrack − track.altura` sobre a ponta (hR); o track sobe junto com a roda (aproximação: o trecho que a peça estica por baixo não entra) */
+  readonly alturaDoTrack?: Valor;
+  /** claude---(modos-motor) restrição de par: o modo só existe com esta roda de metal (o Boost do BD145 só funciona com a Hades). A carga recusa o bey
+   *  com outra roda e a Oficina não monta o combo com ela (mesmo caminho do `PARES_EXCLUSIVOS`) */
+  readonly soComRoda?: string;
 }
 
 /** Tornado Ridge: crista anelar em ressalto, subida curta por dentro e descida longa por fora (ver crista.ts). */
