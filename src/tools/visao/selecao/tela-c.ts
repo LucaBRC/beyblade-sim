@@ -50,7 +50,7 @@ export class TelaSelecaoC {
     this.retratos = new Retratos(this.fichas, FOLGA_RETRATO);
     this.par = [l.ids[0]!, l.ids[Math.min(1, l.ids.length - 1)]!];
     const grupos = agruparPorLinhagem(l.ids, (id) => ({ face: l.dados.beys.get(id)?.pecas.face, nome: this.fichas.get(id)?.nome ?? id }));
-    this.grade = new GradeC(l.ids, this.fichas, this.retratos, grupos, l.variacoesAgrupadas?.() ?? false); // claude---(variacoes-grade)
+    this.grade = new GradeC(l.ids, this.fichas, this.retratos, grupos, l.variacoesAgrupadas); // claude---(variacoes-grade)
     this.grade.aoEscolher = (lado, id) => this.escolher(lado, id);
     this.lados = [new PainelC(0, this.giro.canvases[0]), new PainelC(1, this.giro.canvases[1])];
     this.giro.aoPronto = (lado, id, ok) => this.lados[lado].definir3d(id, ok);
@@ -92,9 +92,8 @@ export class TelaSelecaoC {
 
   /** claude---(variacoes-grade) a opção da J (Soltas × Agrupadas) vale na hora: confere ao abrir, a cada desenho e quando o mouse ou o foco voltam à tela */
   private aplicarVariacoes(): void {
-    const agrupadas = this.l.variacoesAgrupadas?.() ?? false;
-    this.grade.usarAgrupadas(agrupadas);
-    this.raiz.dataset['variacoes'] = agrupadas ? 'agrupadas' : 'soltas'; // o CSS esconde "V variações" da dica quando a tecla não faz nada
+    this.grade.conferir();
+    this.raiz.dataset['variacoes'] = this.grade.emGrupos ? 'agrupadas' : 'soltas'; // o CSS esconde "V variações" da dica quando a tecla não faz nada
   }
 
   get aberta(): boolean { return this.raiz.classList.contains('aberta'); }

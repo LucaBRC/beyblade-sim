@@ -9,6 +9,18 @@ import { Modelos } from '../../modelos-batalha.ts';
 import { FOV, GIRO_DE_LADO, GIRO_DO_TOPO, VistaGiro } from './giro-vista.ts';
 import type { FonteDeLado } from './giro-vista.ts';
 
+/** claude---(comparacao-3d) o que o Giro3D cria de fora (canvas, renderer WebGL e o `Modelos`); os testes trocam por falsos, sem GPU nem DOM. */
+export interface Fabricas {
+  readonly canvas: (largura: number, altura: number) => HTMLCanvasElement;
+  readonly renderer: () => THREE.WebGLRenderer;
+  readonly modelos: (renderer: THREE.WebGLRenderer) => Modelos;
+}
+const FABRICAS_REAIS: Fabricas = {
+  canvas: (largura, altura) => Object.assign(document.createElement('canvas'), { width: largura, height: altura }),
+  renderer: () => new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }),
+  modelos: (r) => new Modelos(r),
+};
+
 export class Giro3D {
   readonly canvases: readonly [HTMLCanvasElement, HTMLCanvasElement];
   /** o modelo de `id` no `lado` chegou (ok) ou não existe (!ok) */
@@ -19,11 +31,15 @@ export class Giro3D {
   private modelos: Modelos | null = null;
   private readonly cena = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(FOV, 1, 0.001, 5);
-  private readonly topo = new VistaGiro(GIRO_DO_TOPO);
-  private readonly lado = new VistaGiro(GIRO_DE_LADO, false);
+  private readonly topo: VistaGiro;
+  private readonly lado: VistaGiro;
+  private readonly fabricas: Fabricas;
   private ativo = false;
 
-  constructor() {
+  constructor(fabricas: Partial<Fabricas> = {}) {
+    this.fabricas = { ...FABRICAS_REAIS, ...fabricas };
+    this.topo = new VistaGiro(GIRO_DO_TOPO, true, this.fabricas.canvas);
+    this.lado = new VistaGiro(GIRO_DE_LADO, false, this.fabricas.canvas);
     this.canvases = this.topo.canvases;
     this.topo.aoPronto = (lado, id, ok) => this.aoPronto(lado, id, ok);
     const lado = this.lado;
@@ -42,14 +58,14 @@ export class Giro3D {
   /** O renderer tem o tamanho da maior vista; cada vista desenha no seu viewport (canto de baixo) e o quadro é copiado dali. */
   private garantir(): { renderer: THREE.WebGLRenderer; modelos: Modelos } {
     if (!this.renderer || !this.modelos) {
-      const r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      const r = this.fabricas.renderer();
       r.setPixelRatio(1);
       r.setSize(Math.max(GIRO_DO_TOPO.largura, GIRO_DE_LADO.largura), Math.max(GIRO_DO_TOPO.altura, GIRO_DE_LADO.altura), false);
       r.setScissorTest(true);
       r.toneMapping = THREE.ACESFilmicToneMapping;
       r.setClearColor(0x000000, 0);
       this.renderer = r;
-      this.modelos = new Modelos(r);
+      this.modelos = this.fabricas.modelos(r);
     }
     return { renderer: this.renderer, modelos: this.modelos };
   }

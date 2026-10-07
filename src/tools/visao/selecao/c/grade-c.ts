@@ -37,13 +37,14 @@ export class GradeC {
   private readonly ids: readonly string[];
   private readonly grupos: readonly Grupo[]; // claude---(variacoes-grade)
   private agrupadas: boolean; // claude---(variacoes-grade)
-  private readonly fichas: ReadonlyMap<string, Ficha>;
-  private readonly retratos: Retratos;
+  private readonly lerAgrupadas: (() => boolean) | undefined;
+  private readonly fichas: ReadonlyMap<string, Ficha>; private readonly retratos: Retratos;
   private filtro: FiltroC = FILTRO_C_INICIAL;
   private par: readonly [string, string] = ['', ''];
 
-  constructor(ids: readonly string[], fichas: ReadonlyMap<string, Ficha>, retratos: Retratos, grupos: readonly Grupo[], agrupadas = false) {
-    this.ids = ids; this.fichas = fichas; this.retratos = retratos; this.grupos = grupos; this.agrupadas = agrupadas; // claude---(variacoes-grade)
+  constructor(ids: readonly string[], fichas: ReadonlyMap<string, Ficha>, retratos: Retratos, grupos: readonly Grupo[], lerAgrupadas?: () => boolean) {
+    this.ids = ids; this.fichas = fichas; this.retratos = retratos; this.grupos = grupos;
+    this.lerAgrupadas = lerAgrupadas; this.agrupadas = lerAgrupadas?.() ?? false; // claude---(variacoes-grade) a opção da J (sem ela: soltas)
     this.raiz = el('div', 'sc-gr');
     const n = contagens(ids, fichas);
     const fx = el('div', 'sc-fx'), tipos = el('div', 'sc-filtros'), outros = el('div', 'sc-filtros');
@@ -73,8 +74,10 @@ export class GradeC {
     this.grade.replaceChildren(...(this.agrupadas ? this.grupos : soltas(this.grupos)).map((g) => this.novoCartao(g)), this.cartaoAleatorio());
   }
 
-  /** claude---(variacoes-grade) Troca soltas × agrupadas na hora; filtros, busca e a marcação 1P/2P ficam (só os cartões se refazem). */
-  usarAgrupadas(on: boolean): void {
+  /** claude---(variacoes-grade) Lê a opção da J (Soltas × Agrupadas) e, se mudou, refaz só os cartões (filtros, busca e 1P/2P ficam). A tela chama ao abrir,
+   *  a cada desenho e quando o mouse ou o foco voltam. */
+  conferir(): void {
+    const on = this.lerAgrupadas?.() ?? false;
     if (on === this.agrupadas) return;
     this.agrupadas = on;
     this.variacoes.fechar();
@@ -82,6 +85,7 @@ export class GradeC {
     this.atualizar();
     for (const k of [0, 1] as const) this.porBey.get(this.par[k])?.el.scrollIntoView({ block: 'nearest' });
   }
+  get emGrupos(): boolean { return this.agrupadas; }
 
   /** A tecla `/` põe o cursor na busca. */
   focarBusca(): void { this.busca.focus(); this.busca.select(); }
