@@ -127,7 +127,7 @@ describe('os looks novos crescem com o nível do choque', () => {
 
 describe('as folhas 2048² só baixam quando GM ou EN entram (pedido da Lâmina: o boot e o D não pagam)', () => {
   it('boot, aquecimento e o D não pedem textura; a 1ª entrada do GM pede as 3 uma vez; chegando, sobem num quadro de alfa zero', async () => {
-    const baixar = vi.spyOn(THREE.TextureLoader.prototype, 'loadAsync').mockImplementation(async () => Object.assign(new THREE.Texture(), { name: 'baixada' }));
+    const baixar = vi.spyOn(THREE.TextureLoader.prototype, 'loadAsync').mockImplementation(async () => Object.assign(new THREE.Texture<HTMLImageElement>(), { name: 'baixada' }));
     try {
       const lim = { impulsoBeyBey: { leve: 0.01, medio: 0.05, forte: 0.1, fortissimo: 0.2 },
         forcaEstadio: { leve: 0.4, medio: 3, forte: 10, fortissimo: 40 }, deslizamentoMinimo: 0.4 };
