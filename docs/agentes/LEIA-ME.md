@@ -31,6 +31,7 @@ de outra família de modelo (Codex). Dois modelos iguais erram parecido. <!-- cl
 | Vitral | implementador de telas | Sonnet | `wt/<trilha>`: src/tools, visao, painel-arcade |
 | Pêndulo | implementador de física e diagnóstico | Sonnet | `wt/<trilha>`: src/sim, src/regras, diag |
 | Lâmina | Crítico: critica toda entrega e escolha antes do merge | Opus | `rascunhos/relatorios`, cópia própria `wt/rev` |
+| Crivo | Crítico (o segundo; divide as trilhas com a Lâmina) | Opus | `rascunhos/relatorios`, cópia própria `wt/rev` |
 | Lupa | Revisor (segunda opinião; família no cabeçalho) | Opus (fallback do Codex) | `rascunhos/relatorios` |
 | Bússola | Balanceador Arcade (desenha e implementa o v4) | Opus | `wt/atributos-v4` |
 | Cinzel | Designer 3D (Blender) | Opus | `D:\beyblade\acervo\modelagem` |
