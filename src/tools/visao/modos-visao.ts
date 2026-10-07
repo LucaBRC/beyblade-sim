@@ -3,7 +3,13 @@
 // o do azul, antes do lançamento (relança com a mesma semente). Trocar de bey volta ao modo padrão dele.
 // As contas são as funções puras de content/modos-bey.ts (as mesmas que a janela arcade usa).
 import type { Dados } from '../../content/carregar.ts';
-import { nomeDoModo, proximoModo } from '../../content/modos-bey.ts';
+import { descricaoDoModo, nomeDoModo, proximoModo } from '../../content/modos-bey.ts';
+import type { TextoAviso } from './aviso-canto.ts'; // claude---(modos-ui)
+
+/** claude---(modos-ui) O aviso do canto para o modo `modo` do `lado` (0 vermelho, 1 azul): o lado e o nome no título, a descrição na linha ('' sem texto). */
+export function textoDoModo(lado: 0 | 1, dados: Pick<Dados, 'beys'>, id: string, modo?: string): TextoAviso {
+  return { titulo: `${lado === 0 ? 'Vermelho' : 'Azul'}: modo ${nomeDoModo(dados, id, modo)}`, linha: descricaoDoModo(dados, id, modo) };
+}
 
 export class ModosDaBatalha {
   private readonly ids: [string | undefined, string | undefined] = [undefined, undefined];
@@ -23,6 +29,13 @@ export class ModosDaBatalha {
     const prox = proximoModo(dados, id, this.modos[lado]);
     if (prox === undefined) return false;
     this.modos[lado] = prox;
+    return true;
+  }
+
+  /** claude---(modos-ui) O K da batalha: como `ciclar`, e diz no aviso do canto qual modo entrou. A seleção usa `ciclar` (sem aviso). */
+  trocar(lado: 0 | 1, dados: Pick<Dados, 'beys'>, id: string, avisar: (t: TextoAviso) => void): boolean {
+    if (!this.ciclar(lado, dados, id)) return false;
+    avisar(textoDoModo(lado, dados, id, this.modos[lado]));
     return true;
   }
 

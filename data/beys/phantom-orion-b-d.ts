@@ -15,8 +15,10 @@ export default bey({
   // claude---(modos-assets) Stamina e Ataque (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Phantom): o frame virado de cabeça para baixo (contorno
   // hexagonal, com dentes).
   // aproximação: a pose do Ataque é o frame do STL virado (ficha.json), sem foto da altura
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
   modos: [
-    { id: 'stamina', nome: 'Stamina' },
-    { id: 'ataque', nome: 'Ataque', geometriaDaRoda: 'mw-phantom-ataque' },
+    { id: 'stamina', nome: 'Stamina', descricao: 'Frame na pose de fábrica. Na peça real, é o modo recomendado.' },
+    { id: 'ataque', nome: 'Ataque', geometriaDaRoda: 'mw-phantom-ataque',
+      descricao: 'Frame virado de cabeça para baixo, pontas à mostra. Na peça real: mais recuo.' },
   ],
 });

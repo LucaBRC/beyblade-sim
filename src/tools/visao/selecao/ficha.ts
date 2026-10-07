@@ -29,6 +29,8 @@ export interface Ficha {
   readonly quatroD: boolean;
   /** nomes dos modos (K); vazio se não tem */
   readonly modos: readonly string[];
+  /** claude---(modos-ui) a descrição de cada modo, na mesma ordem de `modos` ('' quando o modo não tem texto; `fichaDoBey` sempre põe) */
+  readonly descricoesDosModos?: readonly string[];
   /** rpm da troca de ponta no modo padrão, de cima para baixo */
   readonly trocaRpm: readonly number[];
 }
@@ -67,6 +69,7 @@ export function fichaDoBey(dados: Dados, id: string): Ficha {
     alturaDaRodaMm: meio(b.alturaDaRoda) * 1000,
     quatroD: tip?.fundo4d !== undefined,
     modos: (b.modos ?? []).map((m) => m.nome),
+    descricoesDosModos: (b.modos ?? []).map((m) => m.descricao ?? ''), // claude---(modos-ui)
     trocaRpm: marcasDeTroca({ ponta: compilarPontaDoBey(id, dados) }),
   };
 }

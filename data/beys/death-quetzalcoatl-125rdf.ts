@@ -18,8 +18,10 @@ export default bey({
   // claude---(modos-assets) Ataque e Defesa (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Death): o frame virado 180° sobre o core, escamas para
   // cima.
   // aproximação: a altura do frame no Defesa é estimativa da ficha (a Beywiki não dá); o hR é o do Ataque
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
   modos: [
-    { id: 'ataque', nome: 'Ataque' },
-    { id: 'defesa', nome: 'Defesa', geometriaDaRoda: 'mw-death-defesa' },
+    { id: 'ataque', nome: 'Ataque', descricao: 'Frame com as cabeças de serpente para cima. Na peça real: mais recuo nas batidas.' },
+    { id: 'defesa', nome: 'Defesa', geometriaDaRoda: 'mw-death-defesa',
+      descricao: 'Frame virado 180°, de rampas suaves por cima. Na peça real: muito menos recuo.' },
   ],
 });

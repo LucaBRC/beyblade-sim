@@ -20,12 +20,19 @@ export default bey({
   // dual-spin (Fandom, Variares_D:D: SpinDirection dual): o lado se escolhe antes do lançamento (tecla K), como o Gravity Destroyer. A ponta também (Fandom,
   // Performance Tip - Delta Drive): Wide Ball (Defesa, a malha do STL), Flat (Ataque) e Sharp (Stamina). 3 pontas × 2 lados = 6 modos. As asas de PC que recuam
   // pelo giro (Fandom, Fusion Wheel - Variares: giro alto = Ataque) não entram: o jogo não troca o contorno da roda pelo giro
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
   modos: [
-    { id: 'wide-ball-direita', nome: 'Wide Ball · giro à direita', sentido: 'direita' },
-    { id: 'wide-ball-esquerda', nome: 'Wide Ball · giro à esquerda', sentido: 'esquerda' },
-    { id: 'flat-direita', nome: 'Flat · giro à direita', ponta: 'flat', sentido: 'direita' },
-    { id: 'flat-esquerda', nome: 'Flat · giro à esquerda', ponta: 'flat', sentido: 'esquerda' },
-    { id: 'sharp-direita', nome: 'Sharp · giro à direita', ponta: 'sharp', sentido: 'direita' },
-    { id: 'sharp-esquerda', nome: 'Sharp · giro à esquerda', ponta: 'sharp', sentido: 'esquerda' },
+    { id: 'wide-ball-direita', nome: 'Wide Ball · giro à direita', sentido: 'direita',
+      descricao: 'Ponta Wide Ball (a de defesa); roda dual-spin lançada girando para a direita.' },
+    { id: 'wide-ball-esquerda', nome: 'Wide Ball · giro à esquerda', sentido: 'esquerda',
+      descricao: 'Ponta Wide Ball (a de defesa); roda dual-spin lançada girando para a esquerda.' },
+    { id: 'flat-direita', nome: 'Flat · giro à direita', ponta: 'flat', sentido: 'direita',
+      descricao: 'Ponta Flat (a de ataque); roda dual-spin lançada girando para a direita.' },
+    { id: 'flat-esquerda', nome: 'Flat · giro à esquerda', ponta: 'flat', sentido: 'esquerda',
+      descricao: 'Ponta Flat (a de ataque); roda dual-spin lançada girando para a esquerda.' },
+    { id: 'sharp-direita', nome: 'Sharp · giro à direita', ponta: 'sharp', sentido: 'direita',
+      descricao: 'Ponta Sharp (a de stamina); roda dual-spin lançada girando para a direita.' },
+    { id: 'sharp-esquerda', nome: 'Sharp · giro à esquerda', ponta: 'sharp', sentido: 'esquerda',
+      descricao: 'Ponta Sharp (a de stamina); roda dual-spin lançada girando para a esquerda.' },
   ],
 });

@@ -67,7 +67,7 @@ function trocarEstadio(novo: EstadioVisao): void { // claude---(replay-visao) ta
   cena.add(...estadio.malhas);
 }
 if (!dados.vfx) throw new Error('data/vfx/impactos.ts não carregou: ' + dados.erros.join('; ')); // claude---(a1-colunas)
-const { quadroDepuracao, depuracao, vfx, impacto, metal, sfx, aquecida, escolherPaleta } = montarEfeitos({
+const { quadroDepuracao, depuracao, vfx, impacto, metal, sfx, aquecida, escolherPaleta, avisar } = montarEfeitos({
   palco, dados, cores: CORES, modelos, painel, raio: () => estadio.raio, enquadrar, bloqueado: () => ui.bloqueia // claude---(a1-colunas)
 });
 const ciclo = new Ciclo();
@@ -149,8 +149,8 @@ window.addEventListener('keydown', (e) => {
   else if (e.code === 'KeyM') { modo = modo === 'modelo' ? 'contorno' : 'modelo'; for (const v of visuais) v.definirModo(modo); } // claude---(visao-glb)
   else if (e.code === 'KeyC') depuracao.alternar(); // claude---(debug-c)
   else if (e.code === 'KeyG') giroVisual.ligado = !giroVisual.ligado; // claude---(giro-visual)
-  // claude---(sistema-4d)
-  else if (e.code === 'KeyK' && !sessao) { const lado = e.shiftKey ? 1 : 0; if (modos4d.ciclar(lado, dadosAtuais, idsDaRodada()[lado])) lancar(true); }
+  // claude---(sistema-4d) claude---(modos-ui) o K avisa no canto qual modo entrou (a mesma caixa do V)
+  else if (e.code === 'KeyK' && !sessao) { const lado = e.shiftKey ? 1 : 0; if (modos4d.trocar(lado, dadosAtuais, idsDaRodada()[lado], avisar)) lancar(true); }
   // claude---(batalha-lab) claude---(replay-visao) E e números não valem no replay claude---(selecao-hud) irParaEstadio
   else if (e.code === 'KeyE' && !sessao) { irParaEstadio(proximoEstadio(modoEstadio, idsDosEstadios(dadosAtuais))); lancar(true); }
   // claude---(sem-troca-numeros) os números não trocam mais de bey na batalha (pedido do dono, 04-10-2026): a troca é pela seleção (S)

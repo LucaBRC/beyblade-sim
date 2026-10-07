@@ -6,6 +6,7 @@ import type { AtributosDaFicha } from '../atributos.ts';
 import { classe, el } from '../dom.ts';
 import { NOME_TIPO, num } from '../ficha.ts';
 import type { Ficha } from '../ficha.ts';
+import { htmlModos } from './modos-c.ts'; // claude---(modos-ui)
 
 const LADO = [{ tag: '1P', cor: 'VERMELHO' }, { tag: '2P', cor: 'AZUL' }] as const;
 
@@ -56,8 +57,7 @@ export class PainelC {
     if (this.lado === 1) chips.reverse();
     const pecas = f.pecas.map((p) => `<div title="${p.nome === null ? '' : `${num(p.massaG)} g`}"><span>${
       p.rotulo === 'clear wheel' ? 'clear' : p.rotulo === 'metal wheel' ? 'metal' : p.rotulo}</span><span>${p.nome ?? '—'}</span></div>`).join('');
-    const botaoModo = (m: string, i: number): string => `<div data-modo="${i}" class="${i === modo ? 'on' : ''}">${m}</div>`;
-    const modos = f.modos.length === 0 ? '' : `<div class="sc-modos">${f.modos.map(botaoModo).join('')}</div>`;
+    const modos = htmlModos(f, this.lado, modo); // claude---(modos-ui) rótulo da tecla e a descrição no title de cada chip
     this.massa.innerHTML = `<b>${num(f.massaG)}<small> g</small></b><i>soma das peças · roda ${num(f.alturaDaRodaMm)} mm</i>`;
     this.tx.innerHTML = `<div class="sc-tag">${tag}</div><div class="sc-nome">${f.nome}<span>${f.combo}</span></div><div class="chips">${chips.join('')}</div>`
       + `${htmlAtributos(atr, true)}<div class="sc-pc">${pecas}</div>${modos}`;

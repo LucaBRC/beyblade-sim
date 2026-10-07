@@ -5,7 +5,7 @@
 import type { Dados } from './carregar.ts';
 import type { Bey, ModoBey } from './tipos.ts';
 
-export interface ModoListado { readonly id: string; readonly nome: string }
+export interface ModoListado { readonly id: string; readonly nome: string; readonly descricao?: string } // claude---(modos-ui)
 
 /** O modo pedido, ou o primeiro (o padrão); null se o bey não tem modos. Modo que não existe é erro. */
 export function modoDoBey(bey: Bey, modo?: string): ModoBey | null {
@@ -21,7 +21,7 @@ export function modoDoBey(bey: Bey, modo?: string): ModoBey | null {
 
 /** Os modos do bey (vazio se não tem, ou se o bey não existe). */
 export function modosDoBey(dados: Pick<Dados, 'beys'>, id: string): ModoListado[] {
-  return (dados.beys.get(id)?.modos ?? []).map((m) => ({ id: m.id, nome: m.nome }));
+  return (dados.beys.get(id)?.modos ?? []).map((m) => ({ id: m.id, nome: m.nome, ...(m.descricao === undefined ? {} : { descricao: m.descricao }) }));
 }
 
 /** O modo seguinte ao `atual` (o padrão quando ausente), dando a volta; undefined se o bey não tem modos. */
@@ -36,6 +36,12 @@ export function proximoModo(dados: Pick<Dados, 'beys'>, id: string, atual?: stri
 export function nomeDoModo(dados: Pick<Dados, 'beys'>, id: string, modo?: string): string {
   const bey = dados.beys.get(id);
   return bey ? (modoDoBey(bey, modo)?.nome ?? '') : '';
+}
+
+/** claude---(modos-ui) A descrição do modo (o padrão quando ausente); '' se o bey não existe, não tem modos ou o modo não tem texto. */
+export function descricaoDoModo(dados: Pick<Dados, 'beys'>, id: string, modo?: string): string {
+  const bey = dados.beys.get(id);
+  return bey ? (modoDoBey(bey, modo)?.descricao ?? '') : '';
 }
 
 /** Todos os modos a compilar de um bey (o catálogo vê as chaves de cada um): os ids, ou [undefined] sem modos. */

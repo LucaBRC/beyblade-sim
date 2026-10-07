@@ -17,12 +17,14 @@ export default bey({
     'nó mw-diablo a 12,714 mm, com o fundo da borda 0,001 acima do fundo da peça; folga 0 com o X:D: 14,605 mm')),
   // Attack Mode: frame em cima, ponta escolhida na mão (a Beywiki só cita XF e S no Attack; a S²D entra a pedido do dono).
   // Ultimate Balance: frame invertido embaixo do core, gira solto, e a ponta troca sozinha (variante 'ub' do X:D)
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
   modos: [
-    { id: 'ataque-xf', nome: 'Ataque · XF' },
-    { id: 'ataque-s', nome: 'Ataque · S', ponta: 's' },
-    { id: 'ataque-s2d', nome: 'Ataque · S²D', ponta: 's2d' },
+    { id: 'ataque-xf', nome: 'Ataque · XF', descricao: 'Frame no Ataque, ponta X:D em XF; neste modo a X:D só muda de posição à mão.' },
+    { id: 'ataque-s', nome: 'Ataque · S', ponta: 's', descricao: 'Frame no Ataque, ponta X:D em S; neste modo a X:D só muda de posição à mão.' },
+    { id: 'ataque-s2d', nome: 'Ataque · S²D', ponta: 's2d', descricao: 'Frame no Ataque, ponta X:D em S²D; neste modo a X:D só muda de posição à mão.' },
     {
       id: 'ub', nome: 'Ultimate Balance', ponta: 'ub',
+      descricao: 'Frame de cabeça para baixo e solto, Energy Ring à mostra; a X:D troca sozinha. Gira livre: passa menos tranco nos choques.',
       frameLivre: faixa(0.1, 0.5, fonte('design', 'frame que gira solto (Beywiki: "decreased attack power due to the free-spinning nature of the Metal Frame")',
         'o frame gira com a batida em vez de passar o tranco tangente')), // claude---(modos-malhas) a pose dele agora tem malha própria (abaixo)
       // claude---(modos-malhas) Fandom (https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Diablo): "the Metal Frame is upside down and the Energy Ring is

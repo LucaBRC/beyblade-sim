@@ -24,8 +24,10 @@ export default bey({
   // claude---(modos-assets) Defesa e Ataque (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Kreis): o frame virado de cabeça para baixo sobre o core,
   // fixo. O deslize de ±60° do
   // Defesa não entra (o sim não tem frame solto aqui)
+  // claude---(modos-ui) `descricao` de cada modo: o que muda na peça e o efeito declarado (aviso da tecla K e title do chip na seleção)
   modos: [
-    { id: 'defesa', nome: 'Defesa' },
-    { id: 'ataque', nome: 'Ataque', geometriaDaRoda: 'mw-kreis-ataque' },
+    { id: 'defesa', nome: 'Defesa', descricao: 'Frame circular sobre o core, recuo moderado. Na peça real ele desliza 60° para cada lado; aqui fica fixo.' },
+    { id: 'ataque', nome: 'Ataque', geometriaDaRoda: 'mw-kreis-ataque',
+      descricao: 'Frame virado de cabeça para baixo, parede fixa. Na peça real: mais ataque.' },
   ],
 });
