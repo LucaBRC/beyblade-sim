@@ -34,25 +34,25 @@ describe('piso: a lei sem o clamp em fRef', () => {
     expect(forcaCandidata(P, 0.01, 0.01, 0.3)).toBe(20);
     expect(forcaCandidata(P, M, M, 2)).toBe(P.fMax);
   });
-  it('a moagem: desarmado sem F guardado segue a lei do tick; com F guardado, o guardado; soPrimeiroTick volta ao fRef', () => {
+  it('a moagem: desarmado sem F guardado segue a lei do tick; com F guardado, o guardado', () => {
     const e = novoEstadoChoqueV4(2);
     expect(forcaNatural(P, e, 1, false, 30, false)).toBe(30);
     expect(forcaNatural(PADRAO_CHOQUE_V4, e, 1, false, 30, false)).toBe(45);
     e.forcaPar[1] = 60;
     expect(forcaNatural(P, e, 1, false, 30, false)).toBe(60);
-    e.forcaPar[1] = 0;
-    expect(forcaNatural({ ...P, soPrimeiroTick: 1 }, e, 1, false, 30, false)).toBe(45);
   });
 });
 
 describe('piso: o hash', () => {
   it('com a chave em 0, o hash do modelo 2 é o de hoje (o fMin não entra); com 1, [−26, fMin] no fim', () => {
     const hoje = numerosArcade(regras({}));
-    expect(numerosArcade(regras({ 'arcade.v4.choque.fMin': 30 }))).toEqual(hoje);
+    expect(numerosArcade(regras({ 'arcade.v4.choque.fMin': 40 }))).toEqual(hoje);
     expect(numerosArcade(regras({ 'arcade.v4.choque.piso': 1, 'arcade.v4.choque.fMin': 30 }))).toEqual([...hoje, -26, 30]);
   });
-  it('o padrão do tuning é desligado', () => {
+  it('o padrão do tuning é desligado, com o fMin de 30 N (a segurança pela velocidade, ef730a19); o soPrimeiroTick saiu', () => {
     expect(dados.tuning['arcade.v4.choque.piso']).toBe(0);
+    expect(dados.tuning['arcade.v4.choque.fMin']).toBe(30);
+    expect('arcade.v4.choque.soPrimeiroTick' in dados.tuning).toBe(false);
     expect(regras({}).v4?.choque.piso).toBe(0);
   });
 });

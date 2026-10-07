@@ -25,7 +25,7 @@ const UNIDADES: Record<string, string> = {
   medianaAtk: '1', escalaAtk: '1',
   medianaDef: '1', escalaDef: '1', medianaSta: 's', escalaSta: 's', staRelativa: '1' /* claude---(sta-relativa) */, familia: '1' /* claude---(busca-familia) */,
   teto: '1' /* claude---(teto-devolucao) */, coiceBase: '1', coiceRearme: 'passos', coiceVmin: 'm/s' /* claude---(coice-base) */,
-  fRef: 'N', muRef: 'kg', vRef: 'm/s', fMax: 'N', fAbertura: 'N', aberturaS: 's', soPrimeiroTick: '0/1', // claude---(atributos-v4)
+  fRef: 'N', muRef: 'kg', vRef: 'm/s', fMax: 'N', fAbertura: 'N', aberturaS: 's', // claude---(atributos-v4)
   kD: '1', piso: '0/1', fMin: 'N', // claude---(atributos-v4) o T3 e o piso
   // claude---(investida-guiada) claude---(cpu-esperta) claude---(batalha-serie-relogio) claude---(batalha-ativa)
   inicial: '1', enchePorSegundo: '1/s', porBatida: '1', custo: '1', duracao: 's', impulso: 'm/s', custoGiro: '1', ataque: '1', defesa: '1', coice: '1',

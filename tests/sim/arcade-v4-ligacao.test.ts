@@ -38,7 +38,7 @@ const abrir = (e: ReturnType<typeof novoEstadoArcade>) => { passo(e, cena(0.5), 
 describe('1b: o T1 no passo', () => {
   it('com o v4: forcaChoque = fRef do T1, v4.choque com os padrões congelados (cfdef915)', () => {
     expect(V4.forcaChoque).toBe(45);
-    expect(V4.v4?.choque).toMatchObject({ fRef: 45, muRef: 0.0219, vRef: 0.252, vmin: 0.252, fMax: 125, fAbertura: 45, aberturaS: 0, soPrimeiroTick: 0 });
+    expect(V4.v4?.choque).toMatchObject({ fRef: 45, muRef: 0.0219, vRef: 0.252, vmin: 0.252, fMax: 125, fAbertura: 45, aberturaS: 0 });
   });
   it('sem o v4, o multiplicador é o tetoGolpe de sempre (nada muda no v3)', () => {
     const e = novoEstadoArcade(2);

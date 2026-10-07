@@ -29,11 +29,6 @@ export interface ParamsChoqueV4 {
   /** s: a janela do começo da rodada em que todo choque fica em fAbertura (0 = só o 1º choque de cada par) */
   readonly aberturaS: number;
   /**
-   * claude---(atributos-v4) 0/1: com 1, o F do T1 vale só no 1º tick do impacto e a moagem volta ao fRef (a proposta da Lâmina; Crivo, 07-10: chave
-   * medida, não padrão às cegas). 0 = a moagem segue com o F guardado até o par rearmar
-   */
-  readonly soPrimeiroTick: number;
-  /**
    * claude---(atributos-v4) 0/1, o piso proporcional (spec §3.1b; Crivo, 07-10): com 1, F = clamp(lei, fMin, fMax), sem o clamp em fRef, e a lei vale
    * também onde hoje o T1 cai no fRef (o par armado com v_ap < vmin e o desarmado sem F guardado). O vmin e o disparo não mudam. 0 = o T1 de hoje
    */
@@ -47,8 +42,10 @@ export interface ParamsChoqueV4 {
  * (docs/medidas/choque-v4/v3.md, carimbo cfdef915): CONGELADOS, nunca recalibrados com rodadas do v4 (seria ajustar a lei ao resultado).
  */
 export const PADRAO_CHOQUE_V4: ParamsChoqueV4 = {
-  fRef: 45, muRef: 0.0219, vRef: 0.252, vmin: 0.252, fMax: 125, fAbertura: 45, aberturaS: 0, soPrimeiroTick: 0,
-  piso: 0, fMin: 40, // claude---(atributos-v4) o piso desligado; 40 N é o 1º candidato (o piso histórico do arcade.choque.forca)
+  fRef: 45, muRef: 0.0219, vRef: 0.252, vmin: 0.252, fMax: 125, fAbertura: 45, aberturaS: 0,
+  // claude---(atributos-v4) o piso desligado (adotar é do dono); fMin 30 N, o menor que passou na segurança pela velocidade (medida seg-*, ef730a19).
+  // O soPrimeiroTick saiu (Crivo, 07-10): o J em impactos > 6 ticks deu 0% em todas as medidas, com o piso e sem
+  piso: 0, fMin: 30,
 };
 
 /**
@@ -88,9 +85,9 @@ export function forcaCandidata(p: ParamsChoqueV4, mi: number, mj: number, vAp: n
  */
 export function forcaNatural(p: ParamsChoqueV4, e: EstadoChoqueV4, chave: number, armado: boolean, candidata: number, abertura: boolean): number {
   const guardada = e.forcaPar[chave] as number;
-  // claude---(atributos-v4) soPrimeiroTick: desarmado (a moagem) volta ao fRef, sem o F guardado. Piso: desarmado sem F guardado (o choque lento que
-  // não disparou, o contato encostado) segue a lei do tick, sem guardar (§3.1b; a trava desarma em qualquer toque, arcade-coice.ts)
-  const so = p.soPrimeiroTick >= 0.5, f = armado ? candidata : guardada > 0 && !so ? guardada : p.piso >= 0.5 && !so ? candidata : p.fRef;
+  // claude---(atributos-v4) piso: desarmado sem F guardado (o choque lento que não disparou, o contato encostado) segue a lei do tick, sem guardar
+  // (§3.1b; a trava desarma em qualquer toque, arcade-coice.ts)
+  const f = armado ? candidata : guardada > 0 ? guardada : p.piso >= 0.5 ? candidata : p.fRef;
   return abertura && f > p.fAbertura ? p.fAbertura : f;
 }
 

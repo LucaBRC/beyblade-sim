@@ -20,7 +20,7 @@ export interface RegrasV4 {
 export const numerosV4 = (v4: RegrasV4 | undefined): number[] => {
   if (!v4) return [];
   const c = v4.choque;
-  const doT1 = [-23, v4.versao, c.fRef, c.muRef, c.vRef, c.vmin, c.fMax, c.fAbertura, c.aberturaS, c.soPrimeiroTick]; // claude---(atributos-v4) soPrimeiroTick
+  const doT1 = [-23, v4.versao, c.fRef, c.muRef, c.vRef, c.vmin, c.fMax, c.fAbertura, c.aberturaS]; // claude---(atributos-v4) o soPrimeiroTick saiu
   const comTombo = v4.tombo ? [...doT1, ...numerosTomboV4(v4.tombo)] : doT1; // claude---(atributos-v4) T3, marcado com −25
   return c.piso >= 0.5 ? [...comTombo, -26, c.fMin] : comTombo; // claude---(atributos-v4) o piso, marcado com −26; com a chave em 0, o hash de hoje
 };
