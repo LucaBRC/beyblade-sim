@@ -7,6 +7,7 @@
 import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { availableParallelism } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { carimbar, rotulo } from '../../carimbo/carimbo.ts';
 import { resumir } from './resumo.ts';
 import type { Duelo } from './trabalhador.ts';
@@ -26,7 +27,8 @@ const regrasV4 = 'v4' in compilarArcade({ ...dados, tuning: { ...dados.tuning, .
 const carimbo = carimbar(), t0 = performance.now();
 const roda = (k: number): Promise<Duelo[]> => new Promise((ok, erro) => {
   const f = spawn(
-    process.execPath, [new URL('./trabalhador.ts', import.meta.url).pathname, String(k), String(filhos), sementes, eq, sobre, passo],
+    // claude---(atributos-v4) fileURLToPath: o .pathname dava /D:/... no Windows
+    process.execPath, [fileURLToPath(new URL('./trabalhador.ts', import.meta.url)), String(k), String(filhos), sementes, eq, sobre, passo],
     { stdio: ['ignore', 'pipe', 'inherit'] }
   );
   const p: Buffer[] = [];
