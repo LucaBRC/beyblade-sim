@@ -48,5 +48,6 @@ const base = `docs/medidas/choque-v4/${nome}`;
 const titulo = `${nome} — ${rotulo(carimbo)} · ${sementes} sementes × ${segundos} s · tuning "${sobre || 'padrão'}" · regras.v4 ${regrasV4 ? 'sim' : 'não'}`
   + ` · ${seg.toFixed(0)} s de relógio com ${filhos} filhos (pico ${rssMB.toFixed(0)} MB por filho)`;
 writeFileSync(`${base}.json`, JSON.stringify({ carimbo, sementes, segundos, sobre, regrasV4, fMax, segundosRelogio: seg, filhos, rssMB, impactos }));
-writeFileSync(`${base}.md`, resumir(impactos, titulo, { ...PADRAO_CHOQUE_V4, fMax }));
+// claude---(atributos-v4) a M3 só vale com ATK = DEF = STA (notaK = 0); senão sai rotulada
+writeFileSync(`${base}.md`, resumir(impactos, titulo, { ...PADRAO_CHOQUE_V4, fMax }, tuning['arcade.atributos.notaK'] === 0));
 console.log(`[${rotulo(carimbo)}] ${impactos.length} impactos em ${seg.toFixed(0)} s → ${base}.md`);

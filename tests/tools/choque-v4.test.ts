@@ -29,6 +29,12 @@ describe('medida A: as contas', () => {
     expect(k.restoAcima).toBeCloseTo(1 / 3, 10); // 0,08/0,04 = 2 > 1,5
     expect(k.m2).toBeCloseTo(0.12 / 0.08, 10);
   });
+  it('M2 sobre o j1: o J total quantizado (2 ticks no teto) dá 2, o j1 do mesmo jogo dá 1', () => {
+    const q = 0.0225, im = [imp(0.3, q), imp(0.3, q), imp(0.3, q), imp(0.3, q), imp(0.3, q, q)];
+    const k = metricas(im);
+    expect(k.m2j1).toBeCloseTo(1, 10);
+    expect(k.m2).toBeCloseTo(2, 10);
+  });
   it('M3 = 1 quando o Δv do 1º tick segue 1/m (o mesmo J nos dois lados); o Δv do impacto inteiro (dva/dvb) não entra', () => {
     const k = metricas([imp(0.3, 0.03, 0, 50, 37, 0.03 / 0.05, 0.03 / 0.037)]);
     expect(k.m3).toBeCloseTo(1, 10);
