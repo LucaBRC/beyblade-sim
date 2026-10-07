@@ -41,8 +41,6 @@ export interface Impacto {
   readonly cortado: boolean;
   /** o v_ap veio de g.antes (senão, das velocidades do começo do tick) */
   readonly vDeAntes: boolean;
-  /** o 1º impacto da rodada (o único par): no T1 ele fica na abertura, F ≤ fAbertura */
-  readonly primeiro: boolean;
 }
 
 const horiz = (a: Vec3, b: Vec3): number => Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2);
@@ -64,7 +62,7 @@ export function medirPar(par: number, a: string, b: string, semente: number, seg
     jns.push(jn); p0s.push(p0); fim.push(m.corpos.map((c) => c.v)); antes.push(vale ? [g[0]!, g[1]!] : v0); deAntes.push(vale);
   }
   const [ca, cb] = m.corpos, ma = ca!.spec.massa * 1000, mb = cb!.spec.massa * 1000;
-  const saida = segmentar(jns, COICE_REARME).map((s, k): Impacto => {
+  const saida = segmentar(jns, COICE_REARME).map((s): Impacto => {
     const v = antes[s.inicio]!, p = p0s[s.inicio]!;
     let jResto = 0;
     for (let t = s.inicio + 1; t <= s.ultimo; t++) jResto += jns[t]!;
@@ -72,7 +70,6 @@ export function medirPar(par: number, a: string, b: string, semente: number, seg
       par, semente, t: s.inicio * DT, ma, mb, vAp: vAproximacao(v[0]!, v[1]!, p[0]!, p[1]!), j1: jns[s.inicio]!, jResto, ticks: s.ticks,
       dva: horiz(fim[s.ultimo]![0]!, v[0]!), dvb: horiz(fim[s.ultimo]![1]!, v[1]!),
       dv1a: horiz(fim[s.inicio]![0]!, v[0]!), dv1b: horiz(fim[s.inicio]![1]!, v[1]!), cortado: s.cortado, vDeAntes: deAntes[s.inicio]!,
-      primeiro: k === 0,
     };
   });
   return saida;

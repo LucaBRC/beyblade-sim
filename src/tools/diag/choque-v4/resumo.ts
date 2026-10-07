@@ -32,10 +32,16 @@ export interface Metricas {
 export function metricas(im: readonly Impacto[], p: ParamsChoqueV4 = PADRAO_CHOQUE_V4): Metricas {
   const F = (i: Impacto): number => forcaCandidata(p, i.ma / 1000, i.mb / 1000, i.vAp);
   const naFaixa = im.filter((i) => F(i) > p.fRef && F(i) < p.fMax);
-  // claude---(atributos-v4) a M1a medida (pedido do revisor): o 1º tick chegou ao teto que a lei daria, j1 ≥ 0,95·F·dt
-  // (nota 7b) com o F que o T1 usa de fato: na abertura (1º choque do par ou t < aberturaS), min(F, fAbertura)
-  const usado = (i: Impacto): number => (i.primeiro || i.t < p.aberturaS ? Math.min(F(i), p.fAbertura) : F(i));
-  const segurou = naFaixa.filter((i) => i.j1 >= 0.95 * usado(i) * DT).length;
+  // claude---(atributos-v4) a M1a medida (pedido do revisor): o 1º tick chegou ao teto que a lei daria, j1 ≥ 0,95·F·dt.
+  // A abertura sai do NUMERADOR (o denominador fica com todos): lá o teto é o fAbertura, o mesmo de hoje, e contar o impacto como "a lei segurou"
+  // daria crédito ao teto do v3 (Crivo, 07-10: +4,4 a +5,3 pp no v3.json). Abertura = o 1º impacto da rodada com v_ap ≥ vmin (no sim, o primeiroPar
+  // marca o 1º disparo confirmado, que pede v_ap ≥ vmin) ou t < aberturaS. Uma rodada = (par, semente), um par só de beys.
+  const abertura = new Set<Impacto>(), rodadas = new Set<string>();
+  for (const i of [...im].sort((a, b) => a.t - b.t)) {
+    const r = `${i.par}/${i.semente}`;
+    if (!rodadas.has(r) && i.vAp >= p.vmin) { rodadas.add(r); abertura.add(i); }
+  }
+  const segurou = naFaixa.filter((i) => !abertura.has(i) && !(i.t < p.aberturaS) && i.j1 >= 0.95 * F(i) * DT).length;
   const m1b = ajusteLog(im.filter((i) => i.vAp > 0.05).map((i) => [muRed(i) * i.vAp, jTotal(i)] as const));
   const js = im.map(jTotal);
   // claude---(atributos-v4) a M3 com o Δv do 1º tick (pedido do revisor): o do impacto inteiro leva o declive e a ponta, que puxam a razão para 1

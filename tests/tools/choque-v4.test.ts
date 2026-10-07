@@ -7,8 +7,7 @@ import { DT } from '../../src/sim/mundo.ts';
 import { lerTuning } from '../../src/tools/diag/choque-v4/segmentar.ts';
 
 const imp = (vAp: number, j1: number, jResto = 0, ma = 43.2, mb = 43.2, dv1a = 0.5, dv1b = 0.5): Impacto => (
-  { par: 0, semente: 1, t: 0, ma, mb, vAp, j1, jResto, ticks: 1 + (jResto > 0 ? 1 : 0), dva: 9, dvb: 1, dv1a, dv1b, cortado: false, vDeAntes: true,
-    primeiro: false }
+  { par: 0, semente: 1, t: 0, ma, mb, vAp, j1, jResto, ticks: 1 + (jResto > 0 ? 1 : 0), dva: 9, dvb: 1, dv1a, dv1b, cortado: false, vDeAntes: true }
 );
 
 describe('medida A: as contas', () => {
@@ -41,15 +40,22 @@ describe('medida A: as contas', () => {
   });
   it('M1a medida: só conta o impacto na faixa linear cujo 1º tick chegou a 0,95·F·dt (o teto segurou)', () => {
     const F = forcaCandidata(PADRAO_CHOQUE_V4, 0.0432, 0.0432, 0.4);
-    const k = metricas([imp(0.4, 0.95 * F * DT), imp(0.4, 0.9 * F * DT), imp(0.1, 1)]);
-    expect(k.m1a).toBeCloseTo(2 / 3, 10);
-    expect(k.m1aSegurou).toBeCloseTo(1 / 3, 10);
+    // o 1º impacto rápido da rodada é a abertura: fica fora do numerador
+    const k = metricas([imp(0.5, 1), { ...imp(0.4, 0.95 * F * DT), t: 1 }, { ...imp(0.4, 0.9 * F * DT), t: 2 }, { ...imp(0.1, 1), t: 3 }]);
+    expect(k.m1a).toBeCloseTo(3 / 4, 10);
+    expect(k.m1aSegurou).toBeCloseTo(1 / 4, 10);
   });
-  it('M1a medida: o 1º choque do par conta com o F da abertura, min(F, fAbertura) (nota 7b)', () => {
-    const F = forcaCandidata(PADRAO_CHOQUE_V4, 0.0432, 0.0432, 0.4), fa = PADRAO_CHOQUE_V4.fAbertura;
-    expect(F).toBeGreaterThan(fa);
-    const k = metricas([{ ...imp(0.4, 0.95 * fa * DT), primeiro: true }, imp(0.4, 0.95 * fa * DT)]);
-    expect(k.m1aSegurou).toBeCloseTo(1 / 2, 10);
+  it('M1a medida: a abertura sai do numerador (o denominador fica com todos); ela é o 1º impacto com v_ap ≥ vmin da rodada', () => {
+    const P = PADRAO_CHOQUE_V4, F = forcaCandidata(P, 0.0432, 0.0432, 0.4), segura = 0.95 * F * DT;
+    // rodada 1: um impacto lento (não abre), a abertura (segurou, mas não conta) e um impacto comum que segurou
+    const r1 = [imp(0.1, 1), { ...imp(0.4, segura), t: 1 }, { ...imp(0.4, segura), t: 2 }];
+    expect(metricas(r1).m1aSegurou).toBeCloseTo(1 / 3, 10);
+    // o teto da abertura (45 N) não conta como 'a lei segurou', mesmo com F acima dele
+    expect(metricas([imp(0.4, 0.95 * P.fAbertura * DT)]).m1aSegurou).toBe(0);
+    // outra rodada (semente 2) tem a sua abertura
+    expect(metricas([...r1, { ...imp(0.4, segura), semente: 2, t: 5 }]).m1aSegurou).toBeCloseTo(1 / 4, 10);
+    // com aberturaS = 3 s, o que vem antes de 3 s também sai do numerador
+    expect(metricas(r1, { ...P, aberturaS: 3 }).m1aSegurou).toBe(0);
   });
   it('os impactos cortados pelo fim da rodada entram e são contados', () => {
     const k = metricas([{ ...imp(0.4, 0.02), cortado: true }, imp(0.4, 0.02)]);
