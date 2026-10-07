@@ -29,7 +29,9 @@ describe('piso: a lei sem o clamp em fRef', () => {
     expect(forcaCandidata(P, M, M, 0.1)).toBe(20); // 17,9 N → fMin
     expect(forcaCandidata(P, M, M, 0)).toBe(20);
     expect(forcaCandidata(P, M, M, -0.3)).toBe(20); // afastando: a lei dá ≤ 0, o fMin segura
-    expect(forcaCandidata(P, 0.01, 0.01, 0.3)).toBeCloseTo((45 * (0.005 / 0.0219) * 0.3) / 0.252, 10); // μ_red pequeno: abaixo do fRef
+    // μ_red pequeno (15 g): a lei fica entre o fMin e o fRef (36,7 N); com 5 g ela cairia a 12 N, abaixo do fMin
+    expect(forcaCandidata(P, 0.03, 0.03, 0.3)).toBeCloseTo((45 * (0.015 / 0.0219) * 0.3) / 0.252, 10);
+    expect(forcaCandidata(P, 0.01, 0.01, 0.3)).toBe(20);
     expect(forcaCandidata(P, M, M, 2)).toBe(P.fMax);
   });
   it('a moagem: desarmado sem F guardado segue a lei do tick; com F guardado, o guardado; soPrimeiroTick volta ao fRef', () => {
