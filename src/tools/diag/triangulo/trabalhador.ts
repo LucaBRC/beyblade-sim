@@ -5,6 +5,7 @@
 import { carregarDadosNode } from '../../node/carregar-dados.ts';
 import { arcadeDoPresetNome, contexto, type Fim } from '../confrontos/duelo.ts';
 import { duelarContandoTeto } from './teto.ts'; // claude---(atributos-v4) o g no teto
+import type { EntradaG } from './grade-beta.ts';
 import { paresDoTriangulo, type Tipo } from './elenco.ts';
 import { lerTuning } from '../choque-v4/segmentar.ts';
 import { listarParametros } from '../../../content/parametros.ts';
@@ -13,6 +14,8 @@ export interface Duelo {
   ta: Tipo; tb: Tipo; a: string; b: string; semente: number; vencedorA: 1 | 0 | 0.5; fim: Fim; duracao: number;
   /** claude---(atributos-v4) impactos bey × bey e quantos com o g do T3 no teto (ausentes nos JSON de antes) */
   impactos?: number; noTeto?: number;
+  /** claude---(atributos-v4) as entradas cruas do g por impacto (a grade do β_I; ausentes antes) */
+  entradas?: EntradaG[];
 }
 
 const [fatia, fatias, sementes, comEq, sobre, passo] = [
@@ -29,7 +32,7 @@ paresDoTriangulo(comEq, passo).filter((_, k) => k % fatias === fatia).forEach((p
     const r = duelarContandoTeto(ctx, arcade, trocar ? p.b : p.a, trocar ? p.a : p.b, s * 7919); // claude---(atributos-v4) o mesmo duelar, contando
     const ganhouA = r.vencedor === null ? null : (r.vencedor === 0) !== trocar;
     saida.push({ ...p, semente: s, vencedorA: ganhouA === null ? 0.5 : ganhouA ? 1 : 0, fim: r.fim, duracao: r.duracao,
-      impactos: r.impactos, noTeto: r.noTeto });
+      impactos: r.impactos, noTeto: r.noTeto, entradas: r.entradas });
   }
 });
 process.stdout.write(JSON.stringify(saida));
