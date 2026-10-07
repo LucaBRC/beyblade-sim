@@ -1,52 +1,48 @@
 // claude---(portao-parecer)
-// Regra do dono: commit que muda tests/ precisa de parecer de crítico citando o hash (8 caracteres) num rascunhos/relatorios/critica-*.md. O portão
-// (L1) lista os commits que tocam tests/ desde a última marca de portão verde (.portao/verde.json) e reprova citando os que não têm parecer; o
-// commit de merge conta pelos commits da trilha (git log --no-merges). Parte pura com dados fingidos; a de git num repositório temporário.
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+// Regra do dono: commit que mexe em teste precisa de parecer de crítico que o aprove (linha de OK da tabela de rodadas citando o hash, 8 caracteres) num
+// rascunhos/relatorios/critica-*.md. O portão (L1) confere os commits desde a marca do último portão verde (.portao/verde.json) e reprova citando os que
+// faltam; sem marca, reprova (falha fechado). Parte pura com dados fingidos; a de git num repositório temporário. As burlas do Crivo (rodada 1) têm
+// os testes de regressão em portao-parecer-burlas.test.ts.
+import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { commitsQueTocamTestes, conferirPareceres, gravarMarca, lerMarca, lerPareceres, semParecer } from '../../src/tools/portao/parecer.ts';
+import { citaHash, hashesCitados, linhasDeOk, tocaTeste } from '../../src/tools/portao/parecer-regra.ts';
+import { limpar, linhaOk, repo, tmp } from './portao-parecer/repo.ts';
 
 const A = { hash: 'aaaaaaaa11112222333344445555666677778888', assunto: 'muda teste A' };
 const B = { hash: 'bbbbbbbb11112222333344445555666677778888', assunto: 'muda teste B' };
 
-describe('semParecer (puro)', () => {
-  it('o commit citado pelos 8 primeiros caracteres num parecer passa; o outro falta', () => {
-    expect(semParecer([A, B], ['Lâmina: OK no aaaaaaaa, sem pedido'])).toEqual([B]);
+describe('a regra (pura)', () => {
+  it('a linha de OK da tabela que cita os 8 primeiros caracteres aprova; o outro commit falta', () => {
+    expect(semParecer([A, B], ['| 1 | `aaaaaaaa` | OK, sem pedido |'])).toEqual([B]);
   });
   it('hash inteiro e maiúsculas também valem; 7 caracteres não', () => {
-    expect(semParecer([A], [`ok ${A.hash.toUpperCase()}`])).toEqual([]);
-    expect(semParecer([A], ['ok aaaaaaa '])).toEqual([A]);
+    expect(semParecer([A], [`| 2 | ${A.hash.toUpperCase()} | OK |`])).toEqual([]);
+    expect(semParecer([A], ['| 2 | aaaaaaa | OK |'])).toEqual([A]);
+  });
+  it('só conta a linha de tabela, com OK como palavra e sem REPROVA; o hash precisa de borda', () => {
+    const linhas = ['OK no aaaaaaaa', '| 1 | aaaaaaaa | REPROVA, não OK |', '| 1 | aaaaaaaa | OKAY |', '| 1 | aaaaaaaa | OK |'];
+    expect(linhasDeOk(linhas)).toEqual(['| 1 | aaaaaaaa | OK |']);
+    expect(citaHash('| 1 | 12aaaaaaaa | OK |', A.hash)).toBe(false);
+    expect(citaHash('| 1 | `aaaaaaaa` | OK |', A.hash)).toBe(true);
+    expect(hashesCitados(['| 1 | `aaaaaaaa` sobre BBBBBBBB1 | OK |'])).toEqual(['aaaaaaaa', 'bbbbbbbb1']);
+  });
+  it('mexer em teste: tests/, as configs do vitest, o package.json, o portão e o testar; o resto não', () => {
+    for (const a of ['tests/x.test.ts', 'vite.config.ts', 'vite.pesados.config.ts', 'vitest.workspace.config.mjs', 'package.json',
+      'src/tools/portao/camadas.ts', 'src/tools/fila/testar.ts']) expect(tocaTeste(a), a).toBe(true);
+    for (const a of ['src/sim/mundo.ts', 'pipeline/vite.config.ts', 'src/tools/fila/slot.ts', 'docs/tests/x.md']) expect(tocaTeste(a), a).toBe(false);
   });
   it('sem parecer nenhum, faltam todos; sem commit, nada falta', () => {
     expect(semParecer([A, B], [])).toEqual([A, B]);
-    expect(semParecer([], ['qualquer'])).toEqual([]);
+    expect(semParecer([], ['| 1 | qualquer | OK |'])).toEqual([]);
   });
 });
 
-const pastas: string[] = [];
-afterEach(() => { for (const p of pastas.splice(0)) rmSync(p, { recursive: true, force: true }); });
-const tmp = (prefixo: string): string => { const p = mkdtempSync(join(tmpdir(), prefixo)); pastas.push(p); return p; };
+afterEach(limpar);
 
-/** repositório git temporário; `commit` escreve o arquivo e devolve o hash */
-function repo(): { dir: string; git: (...a: string[]) => string; commit: (arq: string, msg: string) => string } {
-  const dir = tmp('parecer-repo-');
-  const git = (...a: string[]): string =>
-    execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, encoding: 'utf8' }).trim();
-  git('init', '-q', '-b', 'master');
-  const commit = (arq: string, msg: string): string => {
-    mkdirSync(join(dir, arq, '..'), { recursive: true });
-    writeFileSync(join(dir, arq), `${msg}\n`);
-    git('add', '-A'); git('commit', '-q', '-m', msg);
-    return git('rev-parse', 'HEAD');
-  };
-  return { dir, git, commit };
-}
-
-describe('commits que tocam tests/ (git de verdade, repositório temporário)', () => {
-  it('desde a marca: só os que mexem em tests/, e o merge conta pelos commits da trilha', () => {
+describe('commits que mexem em teste (git de verdade, repositório temporário)', () => {
+  it('desde a marca: só os que mexem em teste, e o merge limpo conta pelos commits da trilha', () => {
     const r = repo();
     const marca = r.commit('src/a.ts', 'base');
     r.commit('src/b.ts', 'só código');
@@ -62,29 +58,22 @@ describe('commits que tocam tests/ (git de verdade, repositório temporário)', 
     expect(achados).toEqual([t1, t2, t3].sort());
   });
 
-  it('conferirPareceres reprova citando o commit sem parecer, e passa quando o parecer cita o hash', () => {
+  it('conferirPareceres reprova citando o commit sem parecer, e passa com a linha de OK; a marca e a data saem no detalhe', () => {
     const r = repo();
     const marca = r.commit('src/a.ts', 'base');
     const t = r.commit('tests/a.test.ts', 'muda o teste');
-    gravarMarca(r.dir, marca);
-    expect(lerMarca(r.dir)).toBe(marca);
+    gravarMarca(r.dir, marca.slice(0, 8));
+    expect(lerMarca(r.dir)?.commit).toBe(marca);
     const pareceres = tmp('pareceres-');
     const sem = conferirPareceres(r.dir, pareceres);
     expect(sem.ok).toBe(false);
     expect(sem.faltam.map((c) => c.hash)).toEqual([t]);
     expect(sem.detalhe).toContain(t.slice(0, 8));
-    writeFileSync(join(pareceres, 'critica-x.md'), `Lâmina: OK no ${t.slice(0, 8)}\n`);
+    expect(sem.detalhe).toContain(`desde a marca ${marca.slice(0, 8)} de ${lerMarca(r.dir)!.quando}`);
+    writeFileSync(join(pareceres, 'critica-x.md'), linhaOk(t));
     writeFileSync(join(pareceres, 'outro.md'), 'não é parecer');
     expect(lerPareceres(pareceres)).toHaveLength(1);
     expect(conferirPareceres(r.dir, pareceres)).toMatchObject({ ok: true, faltam: [] });
-  });
-
-  it('sem marca, o ponto de partida é o merge-base com o master (no master, nada a conferir) e o detalhe diz isso', () => {
-    const r = repo();
-    r.commit('tests/a.test.ts', 'teste antigo');
-    const c = conferirPareceres(r.dir, tmp('pareceres-'));
-    expect(c).toMatchObject({ ok: true, faltam: [] });
-    expect(c.detalhe).toMatch(/sem marca/);
   });
 
   it('pasta de pareceres que não existe: nenhum parecer (reprova o commit de teste)', () => {
@@ -93,5 +82,14 @@ describe('commits que tocam tests/ (git de verdade, repositório temporário)', 
     r.commit('tests/a.test.ts', 'muda o teste');
     gravarMarca(r.dir, marca);
     expect(conferirPareceres(r.dir, join(r.dir, 'nao-existe')).ok).toBe(false);
+  });
+
+  it('gravar uma marca que não é ancestral do HEAD é erro', () => {
+    const r = repo();
+    r.commit('src/a.ts', 'base');
+    r.git('checkout', '-q', '-b', 'outra');
+    const fora = r.commit('src/b.ts', 'fora do master');
+    r.git('checkout', '-q', 'master');
+    expect(() => gravarMarca(r.dir, fora)).toThrow();
   });
 });

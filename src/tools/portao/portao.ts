@@ -17,8 +17,9 @@
 // Imprime por que rodou ou pulou os pesados e grava .portao/ultimo.json (carimbo, modo, pesados, etapas e a RAM livre mínima da rodada, ramMinMB).
 // Saída ≠ 0 se algo falhou.
 // Mudança sem commit: roda, mas o resultado avisa que não vale como evidência daquele commit.
-// claude---(portao-parecer) O L1 e o --tudo reprovam (etapa 'parecer') se um commit que muda tests/ desde o último portão verde (.portao/verde.json; sem
-// ela, o merge-base com o master) não tem parecer de crítico citando o hash (8 caracteres) num critica-*.md (parecer.ts; PORTAO_PARECERES troca a pasta).
+// claude---(portao-parecer) O L1 e o --tudo reprovam (etapa 'parecer') se um commit que mexe em teste desde a marca do último portão verde
+// (.portao/verde.json) não tem linha de OK num critica-*.md (parecer.ts; PORTAO_PARECERES troca a pasta). Sem marca, reprova (falha fechado):
+//   --marcar <hash>: o maestro grava a base uma vez (ancestral do HEAD) e sai.
 
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
@@ -57,6 +58,14 @@ function decisao(): { d: ReturnType<typeof decidirPesados>; s: ReturnType<typeof
   return { d, s: situacaoAssets(cwd), diff: arquivos === null ? 'diff incalculável' : `diff contra ${ref?.slice(0, 7)}: ${arquivos.length} arquivo(s)` };
 }
 const imprimir = (linhas: string[]): void => console.log(linhas.map((l) => `  ${l}`).join('\n'));
+
+// claude---(portao-parecer) --marcar <hash>: o maestro grava a base da conferência dos pareceres (uma vez; tem de ser ancestral do HEAD) e sai
+const marcar = opcao('marcar');
+if (marcar !== undefined) {
+  const m = gravarMarca(cwd, marcar);
+  console.log(`marca do portão gravada: ${m.commit} (${m.quando}); a etapa 'parecer' confere os commits a partir dela`);
+  process.exit(0);
+}
 
 if (explicar) {
   const { d, s, diff } = decisao();
