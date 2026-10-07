@@ -91,3 +91,26 @@ describe.skipIf(!prontas)('modos com a roda em outra pose', () => {
     expect(() => compilarBey(bey.id, { ...dados, beys: outros }, 'x')).toThrow(/kreis-cygnus-145wd.*'x'.*mw-nao-existe/);
   });
 });
+
+// claude---(modos-malhas) Meteo: o modo só gira a roda contra a ring (giroDaRoda 180° = 60° pela simetria), nos 5 beys;
+// o 1º modo é o do jogo (a pose da ring de cada um)
+const METEO = [
+  ['meteo-l-drago-lw105lf', 'rapid-hit', 'assault'],
+  ['meteo-l-drago-lw105lf-v2', 'rapid-hit', 'assault'],
+  ['ultimate-meteo-l-drago-assault-85xf', 'assault', 'rapid-hit'],
+  ['ultimate-meteo-l-drago-assault-85xf-bb123', 'assault', 'rapid-hit'],
+  ['ultimate-meteo-l-drago-assault-85xf-supreme', 'assault', 'rapid-hit'],
+] as const;
+
+describe.skipIf(!prontas)('Meteo: a roda girada contra a ring', () => {
+  it.each(METEO)('%s: %s é a spec sem modo; %s muda o contorno e mantém massa e I3', async (id, primeiro, segundo) => {
+    const dados = await carregarDadosNode(raiz);
+    expect(dados.beys.get(id)!.modos!.map((m) => m.id)).toEqual([primeiro, segundo]);
+    const a = compilarBey(id, dados, primeiro), b = compilarBey(id, dados, segundo);
+    expect(compilarBey(id, dados)).toEqual(a);
+    expect(b.massa).toBe(a.massa);
+    expect(b.I3).toBeCloseTo(a.I3, 12);
+    expect(celulasQueMudam(a, b)).toBeGreaterThan(0.05);
+  });
+});
+

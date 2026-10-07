@@ -5,7 +5,7 @@
 
 Valor = o efetivo (tuning de `data/tuning/`, se houver; senão o ponto médio da faixa; `fisica.arFormato` usa a média geométrica). Tudo em SI; `–` = adimensional; a coluna "Em unidade humana" repete valor e faixa em rpm, mm, g ou ° (sem arredondar além de 6 algarismos). **Chave** = a do tuning (`resolver`). **Calibrável**: faixa recebe tuning; Medida e número cru, não. Os `*.gerado.ts` (geometria, contornos, alturas) saem do `pipeline/` e não entram número a número.
 
-Total: **1233** parâmetros (beys 719, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 175).
+Total: **1238** parâmetros (beys 724, materiais 30, estadio 277, fisica 20, regras 3, vfx 9, arcade 175).
 
 ## Beys e peças
 
@@ -314,7 +314,9 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `metalWheels.vulcan.massa` | 0.0331 | kg | 33.1 g | — | fandom: Fusion Wheel - Vulcan: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Vulcan | `data/parts/metal-wheels/vulcan.ts` | não |
 | `metalWheels.wing.massa` | 0.0451 | kg | 45.1 g | — | fandom: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Wing | `data/parts/metal-wheels/wing.ts` | não |
 | `meteo-l-drago-lw105lf-v2.alturaDaRoda` | 0.011948 | m | 11.948 mm [11.828–12.068] | [0.011828, 0.012068] | stl: montagem do STL do dono (acervo/modelagem/meteo-l-drago-lw105lf-v2/medidas-montagem.json) | `data/beys/meteo-l-drago-lw105lf-v2.ts` | sim |
+| `meteo-l-drago-lw105lf-v2.modos.assault.giroDaRoda` | 3.14159 | rad | 180 ° | — | fandom: Fusion Wheel - Meteo: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Meteo | `data/beys/meteo-l-drago-lw105lf-v2.ts` | não |
 | `meteo-l-drago-lw105lf.alturaDaRoda` | 0.015 | m | 15 mm [14.5–15.5] | [0.0145, 0.0155] | estimativa: sem STL; igual ao Storm | `data/beys/meteo-l-drago-lw105lf.ts` | sim |
+| `meteo-l-drago-lw105lf.modos.assault.giroDaRoda` | 3.14159 | rad | 180 ° | — | fandom: Fusion Wheel - Meteo: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Meteo | `data/beys/meteo-l-drago-lw105lf.ts` | não |
 | `nightmare-rex-sw145sd.alturaDaRoda` | 0.01517 | m | 15.17 mm [14.9–15.44] | [0.0149, 0.01544] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/nightmare-rex-sw145sd.ts` | sim |
 | `nightmare-rex-uw145ewd.alturaDaRoda` | 0.015412 | m | 15.412 mm [15.117–15.707] | [0.015117, 0.015707] | estimativa: encaixe ponta × track dos beys com STL | `data/beys/nightmare-rex-uw145ewd.ts` | sim |
 | `omega-dragonis-85xf.alturaDaRoda` | 0.00864 | m | 8.64 mm [8.52–8.76] | [0.00852, 0.00876] | stl: montagem do STL do dono (acervo/modelagem/omega-dragonis-85xf/ficha.json, hR_mm) | `data/beys/omega-dragonis-85xf.ts` | sim |
@@ -721,8 +723,11 @@ Massas, alturas e pontas (`data/beys/`, `data/parts/`). A inércia e o centro de
 | `twisted-befall-bd145rsf.alturaDaRoda` | 0.018955 | m | 18.955 mm [18.66–19.25] | [0.01866, 0.01925] | estimativa: encaixe ponta × track, com o BD145 na altura publicada | `data/beys/twisted-befall-bd145rsf.ts` | sim |
 | `twisted-tempo-145wd.alturaDaRoda` | 0.014605 | m | 14.605 mm [14.485–14.725] | [0.014485, 0.014725] | stl: montagem do STL do dono (acervo/modelagem/twisted-tempo-145wd/ficha.json, hR_mm) | `data/beys/twisted-tempo-145wd.ts` | sim |
 | `ultimate-meteo-l-drago-assault-85xf-bb123.alturaDaRoda` | 0.008494 | m | 8.494 mm [8.344–8.644] | [0.008344, 0.008644] | medicao: acervo/modelagem/ultimate-meteo-l-drago-assault-85xf/medidas-montagem.json | `data/beys/ultimate-meteo-l-drago-assault-85xf-bb123.ts` | sim |
+| `ultimate-meteo-l-drago-assault-85xf-bb123.modos.rapid-hit.giroDaRoda` | 3.14159 | rad | 180 ° | — | fandom: Fusion Wheel - Meteo: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Meteo | `data/beys/ultimate-meteo-l-drago-assault-85xf-bb123.ts` | não |
 | `ultimate-meteo-l-drago-assault-85xf-supreme.alturaDaRoda` | 0.008494 | m | 8.494 mm [8.344–8.644] | [0.008344, 0.008644] | medicao: acervo/modelagem/ultimate-meteo-l-drago-assault-85xf/medidas-montagem.json | `data/beys/ultimate-meteo-l-drago-assault-85xf-supreme.ts` | sim |
+| `ultimate-meteo-l-drago-assault-85xf-supreme.modos.rapid-hit.giroDaRoda` | 3.14159 | rad | 180 ° | — | fandom: Fusion Wheel - Meteo: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Meteo | `data/beys/ultimate-meteo-l-drago-assault-85xf-supreme.ts` | não |
 | `ultimate-meteo-l-drago-assault-85xf.alturaDaRoda` | 0.008494 | m | 8.494 mm [8.344–8.644] | [0.008344, 0.008644] | medicao: acervo/modelagem/ultimate-meteo-l-drago-assault-85xf/medidas-montagem.json | `data/beys/ultimate-meteo-l-drago-assault-85xf.ts` | sim |
+| `ultimate-meteo-l-drago-assault-85xf.modos.rapid-hit.giroDaRoda` | 3.14159 | rad | 180 ° | — | fandom: Fusion Wheel - Meteo: https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Meteo | `data/beys/ultimate-meteo-l-drago-assault-85xf.ts` | não |
 | `variares-d-d.alturaDaRoda` | 0.016572 | m | 16.572 mm [16.452–16.692] | [0.016452, 0.016692] | stl: montagem do STL do dono (acervo/modelagem/variares-d-d/ficha.json, hR_mm) | `data/beys/variares-d-d.ts` | sim |
 | `variares-d-d.clearWheelSobARoda` | 0.001 | m | 1 mm | — | stl: montagem do STL do dono (acervo/modelagem/variares-d-d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/variares-d-d.ts` | não |
 | `variares-d-d.faceSobARoda` | 0.001949 | m | 1.949 mm | — | stl: montagem do STL do dono (acervo/modelagem/variares-d-d), fundo da roda menos fundo da peça na pose de fábrica | `data/beys/variares-d-d.ts` | não |

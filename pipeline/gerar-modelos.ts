@@ -68,6 +68,7 @@ for (const id of beys) {
   writeFileSync(manifesto, JSON.stringify(manifestoDoBey(id), null, 1));
   blender('montar-bey.py', [manifesto, glb, variante]);
   console.log(`${id}: ${glb} (${(statSync(glb).size / 1024).toFixed(0)} KiB)`);
+  for (const m of instalarModos(id, saida)) console.log(`${id}: ${m} (modo)`); // claude---(modos-malhas) o giro de um nó do glb montado (Meteo)
   if (png) {
     mkdirSync(join(png, '..'), { recursive: true });
     blender('render-bey.py', [glb, png, amostras, escala, ...vista]); // claude---(modelos-novos)

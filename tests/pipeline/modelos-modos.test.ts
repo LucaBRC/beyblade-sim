@@ -5,8 +5,8 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { ACERVO } from '../../pipeline/fontes.ts';
-import { lerGlb, raizes } from '../../pipeline/glb.ts';
-import { MODELOS_DE_MODO } from '../../pipeline/modelos-modos.ts';
+import { gravarGlb, lerGlb, raizes } from '../../pipeline/glb.ts';
+import { MODELOS_DE_MODO, girarNo } from '../../pipeline/modelos-modos.ts';
 import { MODELOS_PRONTOS, glbNaPilha } from '../../pipeline/modelos-prontos.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import { modeloDoModo } from '../../src/tools/visao/modelo-do-modo.ts';
@@ -23,8 +23,13 @@ describe('glb de modo: a tabela casa com os modos', () => {
       }
     }
     for (const [id, modos] of Object.entries(MODELOS_DE_MODO)) {
-      if (!MODELOS_PRONTOS[id]) sobram.push(`${id} (sem glb pronto)`);
-      for (const m of Object.keys(modos)) if (modeloDoModo(dados, id, m) === null) sobram.push(`${id}--${m}`);
+      for (const [m, e] of Object.entries(modos)) {
+        if (modeloDoModo(dados, id, m) === null) sobram.push(`${id}--${m}`);
+        if (typeof e === 'string' && !MODELOS_PRONTOS[id]) sobram.push(`${id} (glb do acervo sem glb pronto)`);
+        // claude---(modos-malhas) o giro do nó é o mesmo giroDaRoda da física (o glb mostra o que o contorno usa)
+        const g = dados.beys.get(id)?.modos?.find((x) => x.id === m)?.giroDaRoda as { si?: number } | undefined;
+        if (typeof e !== 'string' && Math.abs((g?.si ?? NaN) - (e.graus * Math.PI) / 180) > 1e-9) sobram.push(`${id}--${m} (giro ≠ giroDaRoda)`);
+      }
     }
     expect(faltam).toEqual([]);
     expect(sobram).toEqual([]);
@@ -34,6 +39,7 @@ describe('glb de modo: a tabela casa com os modos', () => {
 describe.skipIf(!existsSync(ACERVO))('glb de modo do acervo na pilha', () => {
   for (const [id, modos] of Object.entries(MODELOS_DE_MODO)) {
     for (const [modo, rel] of Object.entries(modos)) {
+      if (typeof rel !== 'string') continue; // claude---(modos-malhas) o giro de um nó sai do glb de fábrica instalado (teste abaixo)
       it(`${id}--${modo}: existe e tem os nós raiz e a translação do glb de fábrica`, () => {
         expect(existsSync(join(ACERVO, rel)), rel).toBe(true);
         const nos = raizes(lerGlb(glbNaPilha(id, rel)).json), fab = raizes(lerGlb(glbNaPilha(id)).json);
@@ -42,4 +48,16 @@ describe.skipIf(!existsSync(ACERVO))('glb de modo do acervo na pilha', () => {
       });
     }
   }
+});
+
+describe('glb de modo pelo giro de um nó', () => {
+  const glb = (): Buffer => Buffer.from(gravarGlb({ json: { scenes: [{ nodes: [0, 1] }], nodes: [{ name: 'mw-x', translation: [0, 0.01, 0] }, { name: 'cw-x' }],
+    meshes: [], accessors: [] } as never, bin: null }));
+  it('gira só o nó pedido, em y, e mantém a translação', () => {
+    const r = raizes(lerGlb(girarNo(glb(), { no: 'mw-x', graus: 60 })).json);
+    expect(r.get('mw-x')!.rotation!.map((x) => Number(x.toFixed(6)))).toEqual([0, 0.5, 0, Number(Math.cos(Math.PI / 6).toFixed(6))]);
+    expect(r.get('mw-x')!.translation).toEqual([0, 0.01, 0]);
+    expect(r.get('cw-x')!.rotation).toBeUndefined();
+  });
+  it('nó que falta é erro', () => { expect(() => girarNo(glb(), { no: 'mw-y', graus: 60 })).toThrow(/mw-y/); });
 });
