@@ -26,16 +26,31 @@ export interface Metricas {
   readonly n: number; readonly m1a: number; readonly m1aSegurou: number; readonly cortados: number;
   readonly m1b: { b: number; r: number; n: number }; readonly m2: number; readonly m2j1: number; readonly m3: number;
   readonly ticks: [number, number]; readonly resto: [number, number]; readonly restoAcima: number; readonly jp: [number, number];
+  /** claude---(atributos-v4) informação (Lâmina/Crivo, 07-10): os ticks máximos, a fração do J em impactos > 6 ticks e a M2 fora da abertura */
+  readonly ticksMax: number; readonly jLongos: number; readonly m2ForaAbertura: number;
+}
+
+/** A abertura do T1 por rodada (par, semente): o 1º impacto com v_ap ≥ vmin (o primeiroPar do sim). O t < aberturaS fica a cargo de quem usa. */
+export function aberturas(im: readonly Impacto[], p: ParamsChoqueV4): ReadonlySet<Impacto> {
+  const abertura = new Set<Impacto>(), rodadas = new Set<string>();
+  for (const i of [...im].sort((a, b) => a.t - b.t)) {
+    const r = `${i.par}/${i.semente}`;
+    if (!rodadas.has(r) && i.vAp >= p.vmin) { rodadas.add(r); abertura.add(i); }
+  }
+  return abertura;
 }
 
 /** `p`: os números do T1 (fMax da varredura) para a faixa linear da M1a */
 export function metricas(im: readonly Impacto[], p: ParamsChoqueV4 = PADRAO_CHOQUE_V4): Metricas {
-  const F = (i: Impacto): number => forcaCandidata(p, i.ma / 1000, i.mb / 1000, i.vAp);
+  // claude---(atributos-v4) a faixa da M1a continua F em (fRef, fMax) com o clamp em fRef, mesmo com o piso ligado (Crivo, condição 3)
+  const F = (i: Impacto): number => forcaCandidata({ ...p, piso: 0 }, i.ma / 1000, i.mb / 1000, i.vAp);
   const naFaixa = im.filter((i) => F(i) > p.fRef && F(i) < p.fMax);
-  // claude---(atributos-v4) a M1a medida (pedido do revisor): o 1º tick chegou ao teto que a lei daria, j1 ≥ 0,95·F·dt
-  // (nota 7b) com o F que o T1 usa de fato: na abertura (1º choque do par ou t < aberturaS), min(F, fAbertura)
-  const usado = (i: Impacto): number => (i.primeiro || i.t < p.aberturaS ? Math.min(F(i), p.fAbertura) : F(i));
-  const segurou = naFaixa.filter((i) => i.j1 >= 0.95 * usado(i) * DT).length;
+  // claude---(atributos-v4) a M1a medida (pedido do revisor): o 1º tick chegou ao teto que a lei daria, j1 ≥ 0,95·F·dt.
+  // A abertura sai do NUMERADOR (o denominador fica com todos): lá o teto é o fAbertura, o mesmo de hoje, e contar o impacto como "a lei segurou"
+  // daria crédito ao teto do v3 (Crivo, 07-10: +4,4 a +5,3 pp no v3.json). Abertura = o 1º impacto da rodada com v_ap ≥ vmin (no sim, o primeiroPar
+  // marca o 1º disparo confirmado, que pede v_ap ≥ vmin) ou t < aberturaS. Uma rodada = (par, semente), um par só de beys.
+  const abertura = aberturas(im, p), fora = (i: Impacto): boolean => !abertura.has(i) && !(i.t < p.aberturaS);
+  const segurou = naFaixa.filter((i) => fora(i) && i.j1 >= 0.95 * F(i) * DT).length;
   const m1b = ajusteLog(im.filter((i) => i.vAp > 0.05).map((i) => [muRed(i) * i.vAp, jTotal(i)] as const));
   const js = im.map(jTotal);
   // claude---(atributos-v4) a M3 com o Δv do 1º tick (pedido do revisor): o do impacto inteiro leva o declive e a ponta, que puxam a razão para 1
@@ -51,6 +66,10 @@ export function metricas(im: readonly Impacto[], p: ParamsChoqueV4 = PADRAO_CHOQ
     cortados: im.filter((i) => i.cortado).length, m1b, m2: q(js, 0.9) / q(js, 0.5), m3: q(m3, 0.5),
     ticks: [q(im.map((i) => i.ticks), 0.5), q(im.map((i) => i.ticks), 0.9)], resto: [q(resto, 0.5), q(resto, 0.9)],
     restoAcima: resto.filter((x) => x > 1.5).length / Math.max(1, im.length), jp: [q(js, 0.5), q(js, 0.9)],
+    // claude---(atributos-v4) informação: o choque encostado (ticks máximos, J em impactos > 6 ticks) e a M2 sem a abertura (a meta segue sobre todos)
+    ticksMax: im.reduce((x, i) => Math.max(x, i.ticks), 0),
+    jLongos: im.filter((i) => i.ticks > 6).reduce((x, i) => x + jTotal(i), 0) / Math.max(1e-12, js.reduce((x, y) => x + y, 0)),
+    m2ForaAbertura: q(im.filter(fora).map((i) => i.j1), 0.9) / q(im.filter(fora).map((i) => i.j1), 0.5),
   };
 }
 
@@ -75,11 +94,22 @@ export function resumir(im: readonly Impacto[], titulo: string, p: ParamsChoqueV
       : `| a razão da M3 com as notas ligadas (informação; NÃO é a M3, que pede \`arcade.atributos.notaK=0\`) | ${n2(k.m3)} | — |`,
     `| ticks com impulso por impacto, p50 / p90 | ${k.ticks[0]} / ${k.ticks[1]} | — |`,
     `| J do 2º tick em diante ÷ J do 1º, p50 / p90 | ${n2(k.resto[0])} / ${n2(k.resto[1])} | se passar de ~1,5: o F só no 1º tick |`,
-    `| impactos com J do 2º tick em diante > 1,5× o 1º | ${(100 * k.restoAcima).toFixed(0)}% | — |`, '',
-    '| aproximação (m/s) | impactos | J p50 (mN·s) |', '|---|--:|--:|',
+    `| impactos com J do 2º tick em diante > 1,5× o 1º | ${(100 * k.restoAcima).toFixed(0)}% | — |`,
+    `| ticks máximos num impacto; fração do J em impactos > 6 ticks (o choque encostado) | ${k.ticksMax}; ${(100 * k.jLongos).toFixed(1)}% | informação |`,
+    `| M2 fora da abertura: j1 p90/p50 sem a abertura | ${n2(k.m2ForaAbertura)} | informação (a meta é sobre todos) |`, '',
+    // claude---(atributos-v4) (Crivo, 07-10) o "segurou" por faixa de v_ap: o teto segura nos rápidos? Se não, fMax e k > 1 são alavancas mortas
+    '| aproximação (m/s) | impactos | J p50 (mN·s) | segurou: j1 ≥ 0,95·F·dt, fora da abertura |', '|---|--:|--:|--:|',
     ...faixas.map(([a, b]) => {
-      const f = im.filter((i) => i.vAp >= a && i.vAp < b);
-      return `| ${a < -1 ? '< ' + b : b > 1 ? '> ' + a : a + '–' + b} | ${f.length} | ${mN(q(f.map(jTotal), 0.5))} |`;
+      const f = im.filter((i) => i.vAp >= a && i.vAp < b), ab = aberturas(im, p), fo = f.filter((i) => !ab.has(i) && !(i.t < p.aberturaS));
+      const seg = fo.filter((i) => i.j1 >= 0.95 * forcaCandidata(p, i.ma / 1000, i.mb / 1000, i.vAp) * DT).length;
+      const nome = a < -1 ? '< ' + b : b > 1 ? '> ' + a : a + '–' + b;
+      return `| ${nome} | ${f.length} | ${mN(q(f.map(jTotal), 0.5))} | ${fo.length ? `${((100 * seg) / fo.length).toFixed(0)}% de ${fo.length}` : '—'} |`;
+    }), '',
+    // claude---(atributos-v4) por par: só informação (~56 impactos por par; o p90 de 56 pontos é ruidoso)
+    '| par (informação) | impactos | M1a medida | M2 (j1) | M1b |', '|---|--:|--:|--:|--:|',
+    ...[...new Set(im.map((i) => i.par))].sort((x, y) => x - y).map((par) => {
+      const kp = metricas(im.filter((i) => i.par === par), p);
+      return `| ${par} | ${kp.n} | ${(100 * kp.m1aSegurou).toFixed(0)}% | ${n2(kp.m2j1)} | ${n2(kp.m1b.b)} |`;
     }), '',
   ].join('\n');
 }
