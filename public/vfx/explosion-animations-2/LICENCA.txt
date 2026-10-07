@@ -1,0 +1,8 @@
+Pacote: 2D Explosion Animations #2 | Frame by frame
+Autor: Sinestesia (OpenGameArt)
+URL: https://opengameart.org/content/2d-explosion-animations-2-frame-by-frame
+Licença: CC0 1.0 (domínio público), conforme a página do pacote
+Baixado em: 07-10-2026, com autorização do dono
+Original: D:/beyblade/acervo/vfx/explosion-animations-2/zip/free explosion animations 2.zip
+  -> Free Explosion Animations 2/1.png (4096², 8x8 quadros de 512)
+Aqui: folha.png (8x8 quadros de 256, 2048²), reduzida por D:/beyblade/acervo/vfx/_scripts/preparar.py

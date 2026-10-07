@@ -1,0 +1,117 @@
+// claude---(vfx-bonitos)
+// O lado do three das folhas animadas: uma malha instanciada por folha (um quadrado por golpe vivo), com o shader que
+// escolhe o quadro da grade, gira o desenho para a direção do golpe na tela e tinge pela cor do bey. Por cima de tudo
+// (sem teste de profundidade), como o estalo das direções. As texturas baixam na construção; nada é alocado por quadro.
+
+import * as THREE from 'three';
+import { FOLHAS, NOMES_FOLHA, caminhoFolha, quadroDe } from './catalogo.ts';
+import type { NomeFolha } from './catalogo.ts';
+import { CAMPOS_F, F, PoolFolhas, poolFolhas } from './pool.ts';
+
+const VERTICE = /* glsl */ `
+attribute vec3 aPos; attribute vec3 aDir; attribute vec4 aCor; attribute vec4 aQuadro;
+uniform float uGrade; uniform float uAlvo; uniform vec2 uGolpe;
+varying vec2 vUv; varying vec4 vCor; varying float vTinta;
+void main() {
+  vec2 q = position.xy;
+  vec4 mv = viewMatrix * vec4(aPos, 1.0);
+  vec2 dv = (viewMatrix * vec4(aDir, 0.0)).xy;
+  float c = cos(aQuadro.w), s = sin(aQuadro.w);
+  if (length(uGolpe) > 0.5 && length(dv) > 1e-5) { vec2 b = normalize(dv); c = dot(uGolpe, b); s = uGolpe.x * b.y - uGolpe.y * b.x; }
+  vec2 r = vec2(c * q.x - s * q.y, s * q.x + c * q.y);
+  mv.xy += r * aQuadro.y * 0.5 / uAlvo;
+  gl_Position = projectionMatrix * mv;
+  float k = aQuadro.x, col = mod(k, uGrade), lin = floor(k / uGrade);
+  vec2 uv0 = q * 0.5 + 0.5;
+  vUv = vec2((col + uv0.x) / uGrade, 1.0 - (lin + 1.0 - uv0.y) / uGrade);
+  vCor = aCor; vTinta = aQuadro.z;
+}`;
+const FRAGMENTO = /* glsl */ `
+uniform sampler2D uMapa;
+varying vec2 vUv; varying vec4 vCor; varying float vTinta;
+void main() {
+  vec4 t = texture2D(uMapa, vUv);
+  float a = t.a * vCor.a;
+  if (a < 0.004) discard;
+  float lum = dot(t.rgb, vec3(0.3, 0.55, 0.15));
+  // sem tinta, a cor multiplica (acima de 1 acende o bloom); com tinta, o desenho vira a cor do bey pela luminância
+  vec3 cor = mix(t.rgb * vCor.rgb, vCor.rgb * (0.35 + 1.5 * lum), vTinta);
+  gl_FragColor = vec4(cor, a);
+  #include <colorspace_fragment>
+}`;
+
+interface Malha { readonly malha: THREE.Mesh; readonly geo: THREE.InstancedBufferGeometry; readonly at: Record<'aPos' | 'aDir' | 'aCor' | 'aQuadro', THREE.InstancedBufferAttribute> }
+
+export class CamadaFolhas {
+  readonly raiz = new THREE.Group();
+  private readonly malhas: Record<NomeFolha, Malha>;
+  private readonly pool: PoolFolhas;
+  private ativa = false;
+
+  constructor(cena: THREE.Scene, pool: PoolFolhas = poolFolhas) {
+    this.pool = pool;
+    this.malhas = Object.fromEntries(NOMES_FOLHA.map((n) => [n, this.criar(n)])) as Record<NomeFolha, Malha>;
+    this.raiz.visible = false;
+    cena.add(this.raiz);
+  }
+
+  private criar(nome: NomeFolha): Malha {
+    const f = FOLHAS[nome], n = this.pool.lotes[nome].capacidade, geo = new THREE.InstancedBufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
+    geo.setIndex([0, 1, 2, 0, 2, 3]);
+    const novo = (k: number): THREE.InstancedBufferAttribute => {
+      const x = new THREE.InstancedBufferAttribute(new Float32Array(n * k), k); x.setUsage(THREE.DynamicDrawUsage); return x;
+    };
+    const at = { aPos: novo(3), aDir: novo(3), aCor: novo(4), aQuadro: novo(4) };
+    for (const [k, v] of Object.entries(at)) geo.setAttribute(k, v);
+    geo.instanceCount = 0;
+    const mapa = typeof document === 'undefined' ? new THREE.Texture() : new THREE.TextureLoader().load(caminhoFolha(f));
+    mapa.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.ShaderMaterial({
+      vertexShader: VERTICE, fragmentShader: FRAGMENTO, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
+      uniforms: { uMapa: { value: mapa }, uGrade: { value: f.grade }, uAlvo: { value: f.alvo }, uGolpe: { value: new THREE.Vector2(f.golpe[0], f.golpe[1]) } },
+    });
+    const malha = new THREE.Mesh(geo, mat);
+    malha.frustumCulled = false; malha.renderOrder = 31; malha.name = `folha-${nome}`;
+    this.raiz.add(malha);
+    return { malha, geo, at };
+  }
+
+  /** Liga ou desliga; desligada, o pool fica vazio (nada sobra para o próximo look). */
+  ativar(sim: boolean): void {
+    if (this.ativa && !sim) this.limpar();
+    this.ativa = sim; this.raiz.visible = sim;
+  }
+
+  limpar(): void { this.pool.limpar(); for (const n of NOMES_FOLHA) this.malhas[n].geo.instanceCount = 0; }
+
+  /** Avança o relógio visual (dt) e copia as vivas para a GPU. */
+  quadro(dt: number): void {
+    if (!this.ativa) return;
+    if (dt > 0) this.pool.atualizar(dt);
+    for (const nome of NOMES_FOLHA) this.escrever(nome);
+  }
+
+  private escrever(nome: NomeFolha): void {
+    const lote = this.pool.lotes[nome], d = lote.d, n = lote.n, m = this.malhas[nome], f = FOLHAS[nome];
+    m.geo.instanceCount = n; m.malha.visible = n > 0;
+    if (n === 0) return;
+    const pos = m.at.aPos.array as Float32Array, dir = m.at.aDir.array as Float32Array;
+    const cor = m.at.aCor.array as Float32Array, qd = m.at.aQuadro.array as Float32Array;
+    for (let i = 0; i < n; i++) {
+      const o = i * CAMPOS_F, t = (d[o + F.idade] as number) / (d[o + F.vida] as number);
+      pos[i * 3] = d[o + F.x] as number; pos[i * 3 + 1] = d[o + F.y] as number; pos[i * 3 + 2] = d[o + F.z] as number;
+      dir[i * 3] = d[o + F.dx] as number; dir[i * 3 + 1] = d[o + F.dy] as number; dir[i * 3 + 2] = d[o + F.dz] as number;
+      cor[i * 4] = d[o + F.r] as number; cor[i * 4 + 1] = d[o + F.g] as number; cor[i * 4 + 2] = d[o + F.b] as number;
+      cor[i * 4 + 3] = (d[o + F.a] as number) * (t < 0.85 ? 1 : (1 - t) / 0.15);
+      qd[i * 4] = quadroDe(f, t); qd[i * 4 + 1] = d[o + F.tam] as number; qd[i * 4 + 2] = d[o + F.tinta] as number; qd[i * 4 + 3] = d[o + F.giro] as number;
+    }
+    for (const v of Object.values(m.at)) { v.clearUpdateRanges(); v.addUpdateRange(0, n * v.itemSize); v.needsUpdate = true; }
+  }
+
+  /** Para o aquecimento (aquecer.ts): uma instância de cada folha, com alfa zero. */
+  preparar(): THREE.Mesh[] {
+    for (const n of NOMES_FOLHA) { const m = this.malhas[n]; m.geo.instanceCount = 1; m.malha.visible = true; }
+    return NOMES_FOLHA.map((n) => this.malhas[n].malha);
+  }
+}

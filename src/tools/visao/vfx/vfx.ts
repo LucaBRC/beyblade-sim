@@ -28,6 +28,7 @@ import { aquecerVfx } from './aquecer.ts'; // claude---(vfx-desempenho)
 import { INDICE_PADRAO } from './efeitos-lista.ts'; // claude---(ux-efeitos)
 import { DIRECOES } from './direcoes/index.ts'; // claude---(vfx-opus) as direções de arte entram depois dos 3 looks na tecla V
 import { PonteDirecoes, lookDe } from './direcoes/ponte.ts';
+import { pulsoTela } from './folhas/pulso.ts'; // claude---(vfx-bonitos)
 import type { Look } from './looks.ts';
 
 export interface OpcoesVfx {
@@ -136,6 +137,7 @@ export class Vfx {
     this.ultimoTickRastro = Math.max(this.ultimoTickRastro, n.tickRender);
     for (const c of this.camadas) c.escrever();
     const tremorDirecao = this.ponte.quadro(this.o.camera, window.innerHeight, pausado ? 0 : dtReal); // claude---(vfx-astra)
+    this.pos.quadro(pulsoTela, pausado ? 0 : dtReal, this.o.camera); // claude---(vfx-bonitos) onda e bloom do choque (só nos looks marcados)
     if (s.tremor > 0 || tremorDirecao > 0) this.tremor.adicionar(Math.max(s.tremor, tremorDirecao));
     if (s.luz > 0) this.palco.acender(s.luz, s.lx, s.ly, s.lz);
     if (s.clarao > 0 || s.anime > 0) {
