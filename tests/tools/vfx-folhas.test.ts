@@ -3,12 +3,16 @@
 // folhas, o pulso de tela e a prova de que os looks antigos não ganham passe novo no pós-processamento.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import * as THREE from 'three';
+import { describe, expect, it, vi } from 'vitest';
 import { FOLHAS, NOMES_FOLHA, SIGLAS_FOLHAS, arquivoFolha, quadroDe } from '../../src/tools/visao/vfx/folhas/catalogo.ts';
 import { nomesPasses, pedeOnda } from '../../src/tools/visao/vfx/folhas/onda.ts';
 import { PoolFolhas, poolFolhas } from '../../src/tools/visao/vfx/folhas/pool.ts';
 import { PulsoTela, VIDA_ONDA, pulsoTela } from '../../src/tools/visao/vfx/folhas/pulso.ts';
 import { DIRECOES } from '../../src/tools/visao/vfx/direcoes/index.ts';
+import { IMPACTO } from '../../src/tools/visao/vfx/direcoes/impacto.ts';
+import { MotorDirecoes } from '../../src/tools/visao/vfx/direcoes/motor.ts';
+import { TelaDirecoes } from '../../src/tools/visao/vfx/direcoes/tela-direcoes.ts';
 import type { Lance } from '../../src/tools/visao/vfx/direcoes/direcao.ts';
 import { Particulas } from '../../src/tools/visao/vfx/direcoes/particulas.ts';
 import { Pincel } from '../../src/tools/visao/vfx/direcoes/pincel.ts';
@@ -118,5 +122,36 @@ describe('os looks novos crescem com o nível do choque', () => {
       expect(poolFolhas.lotes.explosao.n).toBe(1);
     }
     poolFolhas.limpar(); pulsoTela.limpar();
+  });
+});
+
+describe('as folhas 2048² só baixam quando GM ou EN entram (pedido da Lâmina: o boot e o D não pagam)', () => {
+  it('boot, aquecimento e o D não pedem textura; a 1ª entrada do GM pede as 3 uma vez; chegando, sobem num quadro de alfa zero', async () => {
+    const baixar = vi.spyOn(THREE.TextureLoader.prototype, 'loadAsync').mockImplementation(async () => Object.assign(new THREE.Texture(), { name: 'baixada' }));
+    try {
+      const lim = { impulsoBeyBey: { leve: 0.01, medio: 0.05, forte: 0.1, fortissimo: 0.2 },
+        forcaEstadio: { leve: 0.4, medio: 3, forte: 10, fortissimo: 40 }, deslizamentoMinimo: 0.4 };
+      const motor = new MotorDirecoes(lim, [[1, 0, 0], [0, 0, 1]], 0.005), camera = new THREE.PerspectiveCamera();
+      const tela = new TelaDirecoes(new THREE.Scene(), motor, [[1, 0, 0], [0, 0, 1]]); // o boot
+      tela.preparar(); // o aquecimento
+      motor.direcao = IMPACTO;
+      for (let i = 0; i < 3; i++) tela.escrever(i * 0.016, camera, 720, 0.016);
+      expect(baixar).not.toHaveBeenCalled();
+      expect(tela.folhas.pedidas).toBe(0);
+      motor.direcao = DIRECOES.find((d) => d.sigla === 'GM')!;
+      tela.escrever(0.05, camera, 720, 0.016);
+      tela.escrever(0.066, camera, 720, 0.016);
+      expect(baixar.mock.calls.map((c) => c[0]).sort()).toEqual(NOMES_FOLHA.map((n) => `/${arquivoFolha(FOLHAS[n])}`).sort());
+      await new Promise((r) => setTimeout(r, 0)); // as texturas chegam
+      tela.escrever(0.082, camera, 720, 0.016);
+      const malhas = tela.folhas.raiz.children as THREE.Mesh[];
+      for (const m of malhas) {
+        expect(((m.material as THREE.ShaderMaterial).uniforms.uMapa!.value as THREE.Texture).name, m.name).toBe('baixada');
+        expect((m.geometry as THREE.InstancedBufferGeometry).instanceCount, m.name).toBe(1); // o quadro de subida
+      }
+      motor.direcao = IMPACTO; tela.escrever(0.1, camera, 720, 0.016);
+      motor.direcao = DIRECOES.find((d) => d.sigla === 'EN')!; tela.escrever(0.12, camera, 720, 0.016);
+      expect(baixar).toHaveBeenCalledTimes(NOMES_FOLHA.length); // voltar ao look não baixa de novo
+    } finally { baixar.mockRestore(); poolFolhas.limpar(); }
   });
 });

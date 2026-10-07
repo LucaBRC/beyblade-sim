@@ -1,7 +1,8 @@
 // claude---(vfx-bonitos)
 // O lado do three das folhas animadas: uma malha instanciada por folha (um quadrado por golpe vivo), com o shader que
 // escolhe o quadro da grade, gira o desenho para a direção do golpe na tela e tinge pela cor do bey. Por cima de tudo
-// (sem teste de profundidade), como o estalo das direções. As texturas baixam na construção; nada é alocado por quadro.
+// (sem teste de profundidade), como o estalo das direções. As 3 texturas 2048² só baixam na 1ª vez que GM ou EN entram
+// (nada no boot nem no aquecimento do D) e sobem para a GPU num quadro de alfa zero logo depois; nada é alocado por quadro.
 
 import * as THREE from 'three';
 import { FOLHAS, NOMES_FOLHA, caminhoFolha, quadroDe } from './catalogo.ts';
@@ -41,6 +42,10 @@ void main() {
 }`;
 
 type Atributos = Record<'aPos' | 'aDir' | 'aCor' | 'aQuadro', THREE.InstancedBufferAttribute>;
+/** baixa uma textura (o padrão usa o TextureLoader; o teste conta as chamadas) */
+export type CarregarFolha = (url: string) => Promise<THREE.Texture>;
+const carregarPadrao: CarregarFolha = (url) => new THREE.TextureLoader().loadAsync(url);
+
 interface Malha { readonly malha: THREE.Mesh; readonly geo: THREE.InstancedBufferGeometry; readonly at: Atributos }
 
 export class CamadaFolhas {
@@ -49,9 +54,14 @@ export class CamadaFolhas {
   private readonly pool: PoolFolhas;
   private ativa = false;
   private ultimoMs = 0;
+  private readonly carregar: CarregarFolha;
+  /** já pediu as texturas (1ª ativação) */
+  private pediu = false;
+  /** quadros de alfa zero que ainda faltam para a textura que chegou subir à GPU fora de um golpe */
+  private subir = 0;
 
-  constructor(cena: THREE.Scene, pool: PoolFolhas = poolFolhas) {
-    this.pool = pool;
+  constructor(cena: THREE.Scene, pool: PoolFolhas = poolFolhas, carregar: CarregarFolha = carregarPadrao) {
+    this.pool = pool; this.carregar = carregar;
     this.malhas = Object.fromEntries(NOMES_FOLHA.map((n) => [n, this.criar(n)])) as Record<NomeFolha, Malha>;
     this.raiz.visible = false;
     cena.add(this.raiz);
@@ -67,8 +77,7 @@ export class CamadaFolhas {
     const at = { aPos: novo(3), aDir: novo(3), aCor: novo(4), aQuadro: novo(4) };
     for (const [k, v] of Object.entries(at)) geo.setAttribute(k, v);
     geo.instanceCount = 0;
-    const mapa = typeof document === 'undefined' ? new THREE.Texture() : new THREE.TextureLoader().load(caminhoFolha(f));
-    mapa.colorSpace = THREE.SRGBColorSpace;
+    const mapa = new THREE.Texture(); // vazia até a 1ª ativação (o programa é o mesmo: o aquecimento compila sem baixar nada)
     const mat = new THREE.ShaderMaterial({
       vertexShader: VERTICE, fragmentShader: FRAGMENTO, transparent: true, depthWrite: false, depthTest: false, side: THREE.DoubleSide,
       uniforms: { uMapa: { value: mapa }, uGrade: { value: f.grade }, uAlvo: { value: f.alvo }, uGolpe: { value: new THREE.Vector2(f.golpe[0], f.golpe[1]) } },
@@ -79,10 +88,23 @@ export class CamadaFolhas {
     return { malha, geo, at };
   }
 
-  /** Liga ou desliga; desligada, o pool fica vazio (nada sobra para o próximo look). */
+  /** Liga ou desliga; desligada, o pool fica vazio (nada sobra para o próximo look). A 1ª ligada baixa as texturas. */
   ativar(sim: boolean): void {
     if (this.ativa && !sim) this.limpar();
+    if (sim && !this.pediu) { this.pediu = true; void this.baixar().catch((e: unknown) => console.warn('folhas: texturas não carregaram', e)); }
     this.ativa = sim; this.raiz.visible = sim;
+  }
+
+  /** Quantas texturas já foram pedidas (o teste confere que o boot e o D não pedem nenhuma). */
+  get pedidas(): number { return this.pediu ? NOMES_FOLHA.length : 0; }
+
+  private async baixar(): Promise<void> {
+    const texs = await Promise.all(NOMES_FOLHA.map((n) => this.carregar(caminhoFolha(FOLHAS[n]))));
+    NOMES_FOLHA.forEach((n, i) => {
+      const t = texs[i]!; t.colorSpace = THREE.SRGBColorSpace;
+      ((this.malhas[n].malha.material as THREE.ShaderMaterial).uniforms.uMapa!).value = t;
+    });
+    this.subir = 2;
   }
 
   limpar(): void { this.pool.limpar(); for (const n of NOMES_FOLHA) this.malhas[n].geo.instanceCount = 0; }
@@ -96,6 +118,7 @@ export class CamadaFolhas {
     if (!this.ativa) return;
     if (dt > 0) this.pool.atualizar(real);
     for (const nome of NOMES_FOLHA) this.escrever(nome);
+    if (this.subir > 0) { this.subir--; for (const nome of NOMES_FOLHA) this.semGolpe(nome); }
   }
 
   private escrever(nome: NomeFolha): void {
@@ -115,8 +138,16 @@ export class CamadaFolhas {
     for (const v of Object.values(m.at)) { v.clearUpdateRanges(); v.addUpdateRange(0, n * v.itemSize); v.needsUpdate = true; }
   }
 
-  /** Para o aquecimento (aquecer.ts): uma instância de cada folha, com alfa zero. O grupo também acende: sem ele as
-   *  malhas não desenham, e a textura (2048²) e o shader subiriam no 1º golpe da luta. O próximo `escrever` apaga. */
+  /** A textura nova sobe no próximo desenho: uma instância de alfa zero (o shader descarta) quando a folha está vazia. */
+  private semGolpe(nome: NomeFolha): void {
+    const m = this.malhas[nome];
+    if (m.geo.instanceCount > 0) return;
+    const cor = m.at.aCor; (cor.array as Float32Array)[3] = 0; cor.clearUpdateRanges(); cor.addUpdateRange(0, 4); cor.needsUpdate = true;
+    m.geo.instanceCount = 1; m.malha.visible = true;
+  }
+
+  /** Para o aquecimento (aquecer.ts): uma instância de cada folha, com alfa zero, só para compilar o programa (a textura
+   *  ainda é a vazia: nada baixa nem sobe no boot). O grupo também acende: sem ele as malhas não desenham. */
   preparar(): THREE.Mesh[] {
     this.raiz.visible = true;
     for (const n of NOMES_FOLHA) { const m = this.malhas[n]; m.geo.instanceCount = 1; m.malha.visible = true; }
