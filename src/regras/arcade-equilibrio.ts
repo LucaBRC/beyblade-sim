@@ -16,7 +16,7 @@ import type { Corpo } from '../sim/corpo.ts';
 import { giro } from '../sim/corpo.ts';
 import type { RegrasArcade } from './arcade.ts';
 import type { ParComImpulso } from './arcade-jogo.ts';
-import { fatorDefesa } from './arcade-v4-tombo.ts'; // claude---(atributos-v4) T3
+import { fatorDefesa, gPreso } from './arcade-v4-tombo.ts'; // claude---(atributos-v4) T3
 
 /** v e L de cada corpo logo antes do solver (só enche com a regra ligada; fora do hash). */
 export interface InstantaneoEquilibrio { readonly v: (Vec3 | null)[]; readonly L: (Vec3 | null)[] }
@@ -65,7 +65,8 @@ export function equilibrar(
       feito.add(i);
       const f = fatorEquilibrio(q.recuo, c.spec.massa, o.spec.massa);
       // claude---(atributos-v4) T3: × clamp(1 − kD·(DEF − 1), 0,6, 1,4); a DEF é o multiplicador do corpo (1 sem atributos)
-      const g = fatorEquilibrio(q.inclinacao, norma(L0), norma(Lo)) * fatorDefesa(kD, r.corpos?.[i]?.def ?? 1);
+      // claude---(atributos-v4) preso no gMax do v4 (sem o v4, sem teto: o v3 fica bit a bit)
+      const g = gPreso(fatorEquilibrio(q.inclinacao, norma(L0), norma(Lo)) * fatorDefesa(kD, r.corpos?.[i]?.def ?? 1), r.v4?.tombo?.gMax);
       if (f !== 1) c.v = v(v0.x + f * (c.v.x - v0.x), c.v.y, v0.z + f * (c.v.z - v0.z));
       if (g !== 1) c.L = { x: L0.x + g * (c.L.x - L0.x), y: c.L.y, z: L0.z + g * (c.L.z - L0.z) };
     }

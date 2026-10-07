@@ -28,6 +28,8 @@ export default {
     tombo: {
       inclinacao: faixa(0, 4, fonte('design', 'v4: β_I, a mesma conta e faixa do arcade.equilibrio.inclinacao; varredura {2, 4} (spec §3.3)')),
       kD: faixa(0, 0.5, fonte('design', 'v4: quanto a DEF tira do tombo; 0,5 com a DEF mediana da defesa (1,231) dá −12% (spec §3.3); varredura {0,5, 0}')),
+      // claude---(atributos-v4) o teto do g (Crivo, 2ª rodada da janela 2): o p99 medido era 1,529 (3 de 204 impactos acima de 1,5)
+      gMax: faixa(1, 2.24, fonte('design', 'v4: o teto do g = fatorEquilibrio × fatorDefesa; 1,5 corta só a cauda; 2,24 = sem teto')),
     },
     // claude---(atributos-v4) T4, o triângulo v4 (spec §3.4): o objeto inteiro; os do v3 (arcade.triangulo.*) ficam sem efeito com o modelo 2.
     // vRef, pressão e janela: os medidos (docs/agentes/nuvem/triangulo-tipos-2-resultado.md), sem slider

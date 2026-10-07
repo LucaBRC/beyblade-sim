@@ -74,7 +74,7 @@ export interface Arcade {
   /** claude---(atributos-v4) as regras do v4 (data/_arcade-v4.ts), por regra: o T1 (choque) */
   readonly v4?: {
     readonly choque: Readonly<Record<(typeof CAMPOS_CHOQUE_V4)[number], Faixa>>;
-    readonly tombo?: { readonly inclinacao: Faixa; readonly kD: Faixa }; // claude---(atributos-v4) T3
+    readonly tombo?: { readonly inclinacao: Faixa; readonly kD: Faixa; readonly gMax?: Faixa }; // claude---(atributos-v4) T3 e o gMax
     // claude---(atributos-v4) T4 e T5
     readonly triangulo?: { readonly ganho: Faixa; readonly vRef: Faixa; readonly pressao: Faixa; readonly janela: Faixa; readonly desgaste: Faixa };
     readonly notaKSta?: Faixa;
@@ -141,7 +141,7 @@ export const esquemaArcade: z.ZodType<Arcade> = z.strictObject({
     choque: z.strictObject(
       Object.fromEntries(CAMPOS_CHOQUE_V4.map((k) => [k, esquemaFaixa])) as Record<(typeof CAMPOS_CHOQUE_V4)[number], typeof esquemaFaixa>
     ),
-    tombo: z.strictObject({ inclinacao: esquemaFaixa, kD: esquemaFaixa }).optional(), // claude---(atributos-v4) T3
+    tombo: z.strictObject({ inclinacao: esquemaFaixa, kD: esquemaFaixa, gMax: esquemaFaixa.optional() }).optional(), // claude---(atributos-v4) T3 e o gMax
     // claude---(atributos-v4) T4 e T5
     triangulo: z.strictObject(
       { ganho: esquemaFaixa, vRef: esquemaFaixa, pressao: esquemaFaixa, janela: esquemaFaixa, desgaste: esquemaFaixa },

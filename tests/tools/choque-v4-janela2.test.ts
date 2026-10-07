@@ -33,9 +33,12 @@ describe('o g do T3 (2ª crítica da janela 2)', () => {
     const r = { ...compilarArcade({ ...d, tuning: { ...d.tuning, 'arcade.atributos.modelo': 2 } }).regras, corpos: [{ atk: 1, def: 0.8, sta: 1 },
       { atk: 1, def: 1.2, sta: 1 }] };
     const L = [{ x: 0, y: 3, z: 0 }, { x: 0, y: 1, z: 0 }];
-    // corpo 0: 1 + 2·(3 − 1)/4 = 2 → preso 1,6; × (1 − 0,5·(0,8 − 1)) = 1,1 → 1,76. O corpo 1: 0,4 (preso) × 0,9
-    expect(gDoTick(r, [null, null], L)).toBeCloseTo(1.76, 12);
-    expect(gDoTick({ ...r, equilibrio: undefined }, [null, null], L)).toBe(1);
+    // corpo 0: 1 + 2·(3 − 1)/4 = 2 → preso 1,6; × (1 − 0,5·(0,8 − 1)) = 1,1 → 1,76 cru. O corpo 1: 0,4 (preso) × 0,9
+    // claude---(atributos-v4) o gMax 1,5 do padrão (Crivo, 2ª rodada): aplica 1,5 e marca o teto; com 2,24 (sem teto) volta o 1,76
+    expect(gDoTick(r, [null, null], L)).toEqual({ g: 1.5, noTeto: true });
+    const semTeto = gDoTick({ ...r, v4: { ...r.v4!, tombo: { ...r.v4!.tombo!, gMax: 2.24 } } }, [null, null], L);
+    expect(semTeto.g).toBeCloseTo(1.76, 12); expect(semTeto.noTeto).toBe(false);
+    expect(gDoTick({ ...r, equilibrio: undefined }, [null, null], L)).toEqual({ g: 1, noTeto: false });
   });
 });
 
@@ -45,6 +48,8 @@ describe('o trabalhador grava o que a janela 2 lê', () => {
     const x = medirPar(0, 'storm-pegasus-105rf', 'rock-leone-145wb', 1, 1, { 'arcade.atributos.modelo': 2 });
     expect(x.rodada.tFim === undefined || x.rodada.tFim <= 1).toBe(true);
     expect(x.impactos.length).toBeGreaterThan(0);
-    for (const i of x.impactos) { expect(i.tombo).toBeGreaterThanOrEqual(0); expect(i.lRazao).toBeGreaterThan(0); expect(i.g).toBeGreaterThan(0); }
+    for (const i of x.impactos) { expect(i.tombo).toBeGreaterThanOrEqual(0); expect(i.lRazao).toBeGreaterThan(0); 
+      expect(i.g).toBeGreaterThan(0); expect(i.g).toBeLessThanOrEqual(1.5);
+    }
   });
 });

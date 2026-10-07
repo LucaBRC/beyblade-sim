@@ -10,6 +10,7 @@ import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { carimbar, rotulo } from '../../carimbo/carimbo.ts';
 import { resumir } from './resumo.ts';
+import { linhaTeto } from '../choque-v4/abertura-tombo.ts'; // claude---(atributos-v4)
 import type { Duelo } from './trabalhador.ts';
 // claude---(atributos-v4) a guarda do --tuning antes de abrir os filhos e o registro de que o v4 ligou (regrasV4 no JSON)
 import { carregarDadosNode } from '../../node/carregar-dados.ts';
@@ -43,5 +44,10 @@ const titulo = `${nome} — ${rotulo(carimbo)} · ${sementes} sementes · tuning
   sobre || 'padrão'
 }" · regras.v4 ${regrasV4 ? 'sim' : 'não'} · passo ${passo} · ${seg.toFixed(0)} s de relógio com ${filhos} filhos`;
 writeFileSync(`${base}.json`, JSON.stringify({ carimbo, sementes, sobre, regrasV4, segundos: seg, filhos, duelos }));
-writeFileSync(`${base}.md`, resumir(duelos, titulo));
+// claude---(atributos-v4) a fração dos impactos com o g do T3 no teto (Crivo: ≤ 5% na B final)
+const imp = duelos.reduce((x, d) => x + (d.impactos ?? 0), 0), teto = duelos.reduce((x, d) => x + (d.noTeto ?? 0), 0);
+writeFileSync(`${base}.md`, resumir(duelos, titulo) + `
+
+g do T3 no teto (o cru acima do gMax, no 1º tick do impacto): **${linhaTeto(teto, imp)}** (régua ≤ 5%)
+`);
 console.log(`[${rotulo(carimbo)}] ${duelos.length} duelos em ${seg.toFixed(0)} s → ${base}.md`);

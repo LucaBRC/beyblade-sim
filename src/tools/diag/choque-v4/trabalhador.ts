@@ -51,8 +51,9 @@ export interface Impacto {
   readonly eRazao?: number;
   /** claude---(atributos-v4) o tombo do 1º tick (abertura-tombo.ts): θ = |ΔL_h|/|L| (rad) e |L| depois/antes, o maior dos 2 corpos */
   readonly tombo?: number; readonly lRazao?: number;
-  /** claude---(atributos-v4) o g do T3 aplicado no 1º tick (fatorEquilibrio × fatorDefesa), o maior dos 2 corpos; 1 sem o equilíbrio (Crivo) */
-  readonly g?: number;
+  /** claude---(atributos-v4) o g do T3 aplicado no 1º tick (fatorEquilibrio × fatorDefesa, preso no gMax), o maior dos 2; 1 sem o equilíbrio. noTeto: o cru
+   * passou do gMax (Crivo) */
+  readonly g?: number; readonly noTeto?: boolean;
 }
 
 const horiz = (a: Vec3, b: Vec3): number => Math.sqrt((a.x - b.x) ** 2 + (a.z - b.z) ** 2);
@@ -69,7 +70,8 @@ export function medirPar(
   // g.antes só é reescrito a cada tick com o modelo de status ligado (arcade-contatos.ts:48; o v3 liga); sem ele, pode ser de um tick velho
   const comAntes = modeloStatus(m.arcade) > 0;
   // claude---(atributos-v4) a segurança do piso, por tick: penetração, cruzou, a projeção e o v_ap depois do solver (só nos ticks com impulso)
-  const profs: number[] = [], cruz: boolean[] = [], proj: number[] = [], vDepois: number[] = [], L0s: Vec3[][] = [], L1s: Vec3[][] = [], gs: number[] = [];
+  const profs: number[] = [], cruz: boolean[] = [], proj: number[] = [], vDepois: number[] = [];
+  const L0s: Vec3[][] = [], L1s: Vec3[][] = [], gs: { g: number; noTeto: boolean }[] = [];
   while (!r.resultado && m.tick < segundos / DT) {
     const v0 = m.corpos.map((c) => c.v), p0 = m.corpos.map((c) => c.p);
     L0s.push(m.corpos.map((c) => c.L)); // claude---(atributos-v4) o tombo
@@ -97,7 +99,7 @@ export function medirPar(
       atravessou: cruz.slice(s.inicio, s.ultimo + 1).some((x) => x), // claude---(atributos-v4)
       projecao: proj.slice(s.inicio, s.ultimo + 1).reduce((x, y) => x + y, 0),
       eRazao: energiaH(fim[s.inicio]!, ma, mb) / Math.max(1e-12, energiaH(v, ma, mb)), // claude---(atributos-v4) T2
-      ...tomboDoTick(L0s[s.inicio]!, L1s[s.inicio]!), g: gs[s.inicio]!, // claude---(atributos-v4) o tombo
+      ...tomboDoTick(L0s[s.inicio]!, L1s[s.inicio]!), ...gs[s.inicio]!, // claude---(atributos-v4) o tombo
     };
   });
   // claude---(atributos-v4) tFim: o fim da rodada (s), ausente se os segundos da medida a cortaram (a A2)

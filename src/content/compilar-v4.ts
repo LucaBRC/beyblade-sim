@@ -31,12 +31,17 @@ function choqueV4(dados: Dados): ParamsChoqueV4 {
   return p;
 }
 
-// claude---(atributos-v4) T3: β_I em [0, 4] (a faixa do equilíbrio do v3), kD ≥ 0
+// claude---(atributos-v4) T3: β_I em [0, 4] (a faixa do equilíbrio do v3), kD ≥ 0; gMax em [1, 2,24] (sem a chave, o padrão 1,5)
 function tomboV4(dados: Dados): ParamsTomboV4 {
   const t = dados.arcade?.v4?.tombo;
   if (!t) return PADRAO_TOMBO_V4;
-  const p = { inclinacao: resolver(t.inclinacao, 'arcade.v4.tombo.inclinacao', dados.tuning), kD: resolver(t.kD, 'arcade.v4.tombo.kD', dados.tuning) };
-  if (!(p.inclinacao >= 0 && p.inclinacao <= 4 && p.kD >= 0)) throw new Error(`arcade.v4.tombo: inclinacao em [0, 4], kD ≥ 0 (${JSON.stringify(p)})`);
+  const p = {
+    inclinacao: resolver(t.inclinacao, 'arcade.v4.tombo.inclinacao', dados.tuning), kD: resolver(t.kD, 'arcade.v4.tombo.kD', dados.tuning),
+    gMax: t.gMax ? resolver(t.gMax, 'arcade.v4.tombo.gMax', dados.tuning) : PADRAO_TOMBO_V4.gMax!,
+  };
+  if (!(p.inclinacao >= 0 && p.inclinacao <= 4 && p.kD >= 0 && p.gMax >= 1 && p.gMax <= 2.24)) {
+    throw new Error(`arcade.v4.tombo: inclinacao em [0, 4], kD ≥ 0, gMax em [1, 2,24] (${JSON.stringify(p)})`);
+  }
   return p;
 }
 

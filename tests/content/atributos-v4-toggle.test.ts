@@ -26,7 +26,8 @@ describe('passo 0b: o toggle do v4', () => {
     const c = r.v4!.choque;
     // claude---(atributos-v4) o soPrimeiroTick saiu do hash
     // claude---(atributos-v4) T3 (−25), T2 (−28) e T5 (−27)
-    const doV4 = [-23, 4, c.fRef, c.muRef, c.vRef, c.vmin, c.fMax, c.fAbertura, c.aberturaS, -25, 2, 0.5, -28, 1, 0.5, -27, 0.1];
+    // claude---(atributos-v4) o gMax 1,5 entra depois do kD
+    const doV4 = [-23, 4, c.fRef, c.muRef, c.vRef, c.vmin, c.fMax, c.fAbertura, c.aberturaS, -25, 2, 0.5, 1.5, -28, 1, 0.5, -27, 0.1];
     // claude---(atributos-v4) T3: o equilíbrio do v4 (recuo 0, β_I 2, elástico 0) entra com o −13 de sempre, antes do −23
     // claude---(atributos-v4) T4: o triângulo do v4 (ganho 0) entra com o −15 de sempre (pressão e desgaste), depois do −13
     expect(numerosArcade(r)).toEqual([...numerosArcade(compilarArcade(v3).regras), -13, 0, 2, 0, 0, -15, 0.5, 0.4, 1.5, 0.5, ...doV4]);

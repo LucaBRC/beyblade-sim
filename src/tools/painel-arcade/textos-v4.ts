@@ -28,6 +28,8 @@ export const TEXTOS_V4: Readonly<Record<string, Texto>> = {
     descricao: 'Quanto o bey leve (menos giro) é poupado de inclinar no choque. O empurrão não muda: ele ainda voa, mas não tomba tanto.' + SO_V4 },
   'arcade.v4.tombo.kD': { nome: 'v4 tombo: a DEF segura o eixo',
     descricao: 'Quanto a DEF alta tira da inclinação no choque. 0,5: a defesa mediana inclina 12% menos.' + SO_V4 },
+  'arcade.v4.tombo.gMax': { nome: 'v4 tombo: teto da inclinação no choque',
+    descricao: 'O máximo que o choque pode aumentar a inclinação de um bey (1,5 = até 50% a mais que a física). 2,24 = sem teto.' + SO_V4 },
   'arcade.v4.triangulo.ganho': { nome: 'v4 triângulo: dano pela velocidade',
     descricao: 'Quanto o dano de giro cresce com a velocidade de quem bate. 0 = desligado (a batida do v4 já cresce com a velocidade).' + SO_V4 },
   'arcade.v4.triangulo.vRef': { nome: 'v4 triângulo: velocidade de referência do dano (m/s)',
