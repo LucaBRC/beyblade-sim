@@ -21,10 +21,10 @@ describe('fim da rodada', () => {
     f.passo(10); // muito depois: o blackout acabou e nada mais mexe nas luzes
     expect([f.fatorHemi(), f.fatorSol()]).toEqual([1, 1]);
   });
-  it('o relógio do render, sem ritmo pedido, acompanha o sim como antes (até 1,5× para alcançar)', () => {
+  it('o relógio do render não tem mais ritmo (a câmera lenta não compila): acompanha o sim, até 1,5× para alcançar', () => {
     const rel = new RelogioVisual();
     rel.tRender = 0;
-    expect(rel.ritmo).toBeNull();
+    expect('ritmo' in rel).toBe(false);
     expect(rel.avancar(0.1, 1, 1)).toBeCloseTo(0.1 * TAXA_ALCANCE, 12);
   });
 });
