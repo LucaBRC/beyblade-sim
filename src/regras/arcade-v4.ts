@@ -14,6 +14,8 @@ export interface RegrasV4 {
   readonly choque: ParamsChoqueV4;
   /** claude---(atributos-v4) T3, o tombo protegido (arcade-v4-tombo.ts; age no equilibrar). Ausente = sem o termo da DEF */
   readonly tombo?: ParamsTomboV4;
+  /** claude---(atributos-v4) T5: o k da conversão nota → multiplicador só da STA (atributos-v3.ts; a rodada o aplica). Ausente = o notaK de sempre */
+  readonly notaKSta?: number;
 }
 
 /** Os números do v4 no hash, marcados com −23 (−24 é o estado do T1, em numerosEstadoArcade); sem v4, nada. */
@@ -22,5 +24,6 @@ export const numerosV4 = (v4: RegrasV4 | undefined): number[] => {
   const c = v4.choque;
   const doT1 = [-23, v4.versao, c.fRef, c.muRef, c.vRef, c.vmin, c.fMax, c.fAbertura, c.aberturaS]; // claude---(atributos-v4) o soPrimeiroTick saiu
   const comTombo = v4.tombo ? [...doT1, ...numerosTomboV4(v4.tombo)] : doT1; // claude---(atributos-v4) T3, marcado com −25
-  return c.piso >= 0.5 ? [...comTombo, -26, c.fMin] : comTombo; // claude---(atributos-v4) o piso, marcado com −26; com a chave em 0, o hash de hoje
+  const comSta = v4.notaKSta === undefined ? comTombo : [...comTombo, -27, v4.notaKSta]; // claude---(atributos-v4) T5, marcado com −27
+  return c.piso >= 0.5 ? [...comSta, -26, c.fMin] : comSta; // claude---(atributos-v4) o piso, marcado com −26; com a chave em 0, o hash de hoje
 };

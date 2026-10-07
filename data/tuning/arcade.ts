@@ -33,6 +33,8 @@ export default {
   // claude---(atributos-v4) o T1 do v4 (só vale com modelo 2); muRef e vRef são fixos em data/_arcade-v4.ts
   'arcade.v4.choque.fRef': 45, 'arcade.v4.choque.fMax': 125, 'arcade.v4.choque.fAbertura': 45, 'arcade.v4.choque.aberturaS': 0,
   'arcade.v4.choque.piso': 0, 'arcade.v4.choque.fMin': 30, // claude---(atributos-v4) o piso: desligado (decisão do dono); 30 N pela segurança
+  // claude---(atributos-v4) T4 e T5 (só valem com modelo 2): o 1º de cada varredura da spec (§3.4, §3.5)
+  'arcade.v4.triangulo.ganho': 0, 'arcade.v4.triangulo.desgaste': 0.5, 'arcade.v4.notaKSta': 0.1,
   'arcade.v4.tombo.inclinacao': 2, 'arcade.v4.tombo.kD': 0.5, // claude---(atributos-v4) T3 (só vale com modelo 2): o 1º de cada varredura da spec
   'arcade.atributos.notaK': 0.1, // claude---(atributos-v3) multiplicador por ponto acima/abaixo de 5
   'arcade.partida.serie': 0, // claude---(batalha-serie-relogio) toggle: 0 = uma rodada e R recomeça (padrão até ele aprovar), 1 = série ao vivo

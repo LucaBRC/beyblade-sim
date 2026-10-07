@@ -10,12 +10,15 @@ import { mesclarAjuste, type AjusteAtributos } from './ajuste-atributos.ts';
 import { multiplicadoresV3 } from './atributos-v3.ts'; // claude---(atributos-v3)
 
 /** Os atributos efetivos (com o ajuste do dono, em nota) do bey com o v3, com `spd` (neutro) e `pas`. */
-export function atributosDoModelo(dados: Dados, id: string, k: ParamsAtributos, modo?: string, ajuste?: AjusteAtributos): AtributosCorpo {
+/** claude---(atributos-v4) `kSta`: o notaKSta do v4 (T5), só para a STA; ausente = o notaK */
+export function atributosDoModelo(
+  dados: Dados, id: string, k: ParamsAtributos, modo?: string, ajuste?: AjusteAtributos, kSta?: number,
+): AtributosCorpo {
   const bey = dados.beys.get(id);
   if (!bey) return { atk: 1, def: 1, sta: 1, spd: 1, pas: 1 };
   const spec = compilarBey(id, dados, modo), medido = atributosDoBey(spec, bey.tipo, k);
   // claude---(atributos-v3) preserva ATK, converte só depois do ajuste em nota; SPD neutro
-  const ef = multiplicadoresV3(mesclarAjuste(medido, ajuste?.[id], k), k.notaK);
+  const ef = multiplicadoresV3(mesclarAjuste(medido, ajuste?.[id], k), k.notaK, kSta ?? k.notaK); // claude---(atributos-v4) T5
   return { ...ef, spd: 1, pas: brutos(spec).vida / vidaRef(k) / ef.sta };
 }
 

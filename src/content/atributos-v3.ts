@@ -61,7 +61,8 @@ export function notasV3(spec: BeySpec, tipo: TipoBey): AtributosArcade {
 }
 
 /** Único ponto da conversão: ajustes são aplicados às notas antes de entrar no sim. */
-export function multiplicadoresV3(notas: AtributosArcade, k: number): AtributosArcade {
-  const mult = (nota: number): number => 1 + (nota - 5) * k;
-  return { atk: mult(notas.atk), def: mult(notas.def), sta: mult(notas.sta) };
+// claude---(atributos-v4) T5: `kSta` (o notaKSta do v4) só para a STA; ausente = o k de todos, a conta de hoje
+export function multiplicadoresV3(notas: AtributosArcade, k: number, kSta: number = k): AtributosArcade {
+  const mult = (nota: number, kk: number): number => 1 + (nota - 5) * kk;
+  return { atk: mult(notas.atk, k), def: mult(notas.def, k), sta: mult(notas.sta, kSta) };
 }
