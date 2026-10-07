@@ -1,20 +1,22 @@
 // claude---(leva-estadios-dump)
-import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+// claude---(testes-camadas) L2 (pesada): lê o acervo; roda por npm run testes:pesados e pelo portão, não no vitest comum (vite.config.ts).
+import { it, expect } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ACERVO } from '../../pipeline/fontes.ts';
 import { lerObj } from '../../pipeline/malha.ts';
 import { ESTADIOS_DUMP, gerarAlturasDump, triangulosDaFonte } from '../../pipeline/estadios-dump.ts';
 import type { AlturasGeradas } from '../../src/content/formatos-gerados.ts';
+import { ausentes, describeAssets, itAssets } from './exige-assets.ts'; // claude---(testes-camadas)
 
-const temAcervo = existsSync(join(ACERVO, 'dump-3ds', 'obj', 'stadium', 'bb_2', 'bb_2.obj'));
+const BB2 = join(ACERVO, 'dump-3ds', 'obj', 'stadium', 'bb_2', 'bb_2.obj');
 const PASTA = join(ACERVO, 'dump-3ds', 'obj', 'stadium');
 const raiz = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const vertices = (arquivo: string): number[][] =>
   readFileSync(arquivo, 'utf8').split(/\r?\n/).filter((l) => l.startsWith('v ')).map((l) => l.split(/\s+/).slice(1, 4).map(Number));
 
-describe.skipIf(!temAcervo)('estádios do dump do 3DS: pipeline', () => {
+describeAssets('estádios do dump do 3DS: pipeline', ausentes(BB2), () => {
   it('os mapas gerados em data/ são os que o pipeline gera hoje (1 mm, σ 1,5 mm, 0,01 mm por unidade)', async () => {
     for (const e of ESTADIOS_DUMP) {
       const arq = resolve(join(raiz, 'data', 'estadios', `${e.id}.alturas.gerado.ts`));
@@ -56,7 +58,7 @@ describe.skipIf(!temAcervo)('estádios do dump do 3DS: pipeline', () => {
   });
 });
 
-describe.skipIf(!temAcervo || !existsSync(join(PASTA, 'demo1208', 'stadium_BB_4')))('demo1208/stadium.bcres: duplicata do bb_1…bb_4', () => {
+describeAssets('demo1208/stadium.bcres: duplicata do bb_1…bb_4', ausentes(BB2, join(PASTA, 'demo1208', 'stadium_BB_4')), () => {
   const demo = (k: number): number[][] => vertices(join(PASTA, 'demo1208', `stadium_BB_${k}`, `stadium_BB_${k}.obj`));
   const dump = (k: number): number[][] => vertices(join(PASTA, `bb_${k}`, `bb_${k}.obj`));
   const maxDif = (a: number[][], b: number[][], eixo: number): number => a.reduce((m, v, i) => Math.max(m, Math.abs(v[eixo]! - 10 * b[i]![eixo]!)), 0);

@@ -17,6 +17,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const dados = await carregarDadosNode();
+const catalogo = listarParametros(dados); // claude---(testes-camadas) o catálogo uma vez por arquivo (compilar os beys custa ~3 s)
 const ligadas = { ...dados, tuning: { ...dados.tuning, [CHAVE_LANCADOR_3D]: 1, [CHAVE_CENARIO]: 4 } };
 
 describe('opções de tela: lançador 3D e cenário', () => {
@@ -50,7 +51,7 @@ describe('opções de tela: lançador 3D e cenário', () => {
     };
     const enviadas: unknown[] = [];
     const c = new CanalArcade({ painel, ids: [...dados.beys.keys()].sort(), indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => false },
-      dados, { postMessage: (m) => enviadas.push(m), onmessage: null }, null);
+      dados, { postMessage: (m) => enviadas.push(m), onmessage: null }, null, catalogo);
     for (const preset of ['pura', 'realista'] as const) {
       for (const [chave, valor] of [[CHAVE_LANCADOR_3D, 1], [CHAVE_CENARIO, 3]] as const) {
         noF1.clear();

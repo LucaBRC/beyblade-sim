@@ -16,6 +16,7 @@ import type { Rodada } from '../../src/tools/visao/batalha.ts';
 import { SerieNaTela } from '../../src/tools/visao/serie-visao.ts';
 
 const dados = await carregarDadosNode();
+const catalogo = listarParametros(dados); // claude---(testes-camadas) o catálogo uma vez por arquivo (compilar os beys custa ~3 s)
 const comTuning = (t: Record<string, number>) => ({ ...dados, tuning: { ...dados.tuning, ...t } });
 const P = 'storm-pegasus-105rf', L = 'meteo-l-drago-lw105lf';
 
@@ -111,7 +112,7 @@ describe('a janela J', () => {
     };
     const enviadas: unknown[] = [];
     const c = new CanalArcade({ painel, ids: [...dados.beys.keys()].sort(), indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => false },
-      dados, { postMessage: (m) => enviadas.push(m), onmessage: null }, null);
+      dados, { postMessage: (m) => enviadas.push(m), onmessage: null }, null, catalogo);
     for (const preset of ['pura', 'realista'] as const) {
       for (const [chave, valor] of [['arcade.partida.serie', 1], ['arcade.partida.relogioS', 25]] as const) {
         noF1.clear();

@@ -2,6 +2,7 @@
 // O 4º preset: começa igual ao Realista, o Salvar guarda só nele (localStorage), sobrevive a "reabrir" e o Restaurar padrão apaga.
 import { describe, it, expect } from 'vitest';
 import { arcadeDoPreset } from '../../src/content/presets-arcade.ts';
+import { listarParametros } from '../../src/content/parametros.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import * as P from '../../src/tools/painel-arcade/protocolo.ts';
 import type { Mensagem } from '../../src/tools/painel-arcade/protocolo.ts';
@@ -11,6 +12,7 @@ import { CHAVE_CUSTOM } from '../../src/tools/visao/custom-guardado.ts';
 import { CHAVE_PRESET } from '../../src/tools/visao/preset-guardado.ts';
 
 const dados = await carregarDadosNode();
+const catalogo = listarParametros(dados); // claude---(testes-camadas) o catálogo uma vez por arquivo (compilar os beys custa ~3 s)
 const ids = [...dados.beys.keys()].sort();
 const memoria = () => {
   const mapa = new Map<string, string>(); return { mapa, getItem: (k: string) => mapa.get(k) ?? null, setItem: (k: string, v: string) => { mapa.set(k, v); } };
@@ -24,7 +26,7 @@ function montar(g = memoria()) {
   };
   const enviadas: Mensagem[] = [];
   const canal = { postMessage: (m: unknown) => { enviadas.push(P.lerMensagem(m)!); }, onmessage: null as ((e: { data: unknown }) => void) | null };
-  const c = new CanalArcade({ painel, ids, indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => false }, dados, canal, g);
+  const c = new CanalArcade({ painel, ids, indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => false }, dados, canal, g, catalogo);
   const texto = () => { const e = [...enviadas].reverse().find((m) => m.tipo === 'salvou'); return e?.tipo === 'salvou' ? e.texto : ''; };
   return { c, g, noF1, salvosF1, texto };
 }

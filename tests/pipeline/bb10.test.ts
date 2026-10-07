@@ -1,14 +1,9 @@
 // claude---(pipeline-estadio)
 import { describe, it, expect } from 'vitest';
-import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { ACERVO } from '../../pipeline/fontes.ts';
-import { gerarAlturasBb10 } from '../../pipeline/alturas-bb10.ts';
 import type { AlturasGeradas } from '../../src/content/formatos-gerados.ts';
 import { medirParede } from '../../src/content/medir-parede.ts'; // claude---(estadio-real)
-
-const temAcervo = existsSync(ACERVO);
 
 async function carregar(): Promise<AlturasGeradas> {
   const caminho = resolve(join(fileURLToPath(new URL('.', import.meta.url)), '..', '..', 'data', 'estadios', 'bb10.alturas.gerado.ts'));
@@ -31,16 +26,14 @@ function amostrador(d: AlturasGeradas): (x: number, z: number) => number {
 const graus = (r: number, g: number): [number, number] => [r * Math.cos((g * Math.PI) / 180), r * Math.sin((g * Math.PI) / 180)];
 const angulos = Array.from({ length: 360 }, (_, i) => i);
 
-describe.skipIf(!temAcervo)('estádio bb10 (acervo)', () => {
+// claude---(testes-camadas) só lê data/estadios/bb10.alturas.gerado.ts (versionado), sem o acervo: sem o skipIf de antes; o nome do grupo é o de sempre.
+// A conferência contra o acervo está no bb10.pesado.test.ts (L2).
+describe('estádio bb10 (acervo)', () => {
   it('metadados e tamanho do base64 batem com a grade', async () => {
     const d = await carregar();
     expect(d).toMatchObject({ id: 'bb10', n: 451, passoMm: 1, origemMm: -225, unidadeMm: 0.01, sigmaMm: 1.5 });
     expect(d.malhas).toHaveLength(7);
     expect(Buffer.from(d.base64, 'base64').byteLength).toBe(451 * 451 * 2);
-  });
-
-  it('arquivo data/estadios está em dia com o acervo', async () => {
-    expect((await carregar()).base64 === gerarAlturasBb10().dados.base64).toBe(true);
   });
 
   // claude---(estadio-real) escala do dump mantida (jogo em mm reais): a parede medida no mapa bate com a malha (357,28 mm)

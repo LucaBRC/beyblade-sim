@@ -16,6 +16,7 @@ import { SEQUENCIA_CONTAGEM, SFX_BORRACHA, SFX_CHOQUE } from '../../src/tools/vi
 import { comFallback, disparosDo3ds, uiDaTecla } from '../../src/tools/visao/sfx/extras-3ds.ts';
 
 const dados = await carregarDadosNode();
+const catalogo = listarParametros(dados); // claude---(testes-camadas) o catálogo uma vez por arquivo (compilar os beys custa ~3 s)
 const temAcervo = existsSync(`${DIR_JOGO_3DS}\\indice.csv`);
 const nomesDoPadrao = [
   ...Object.values(SFX_CHOQUE).flat(), ...Object.values(SFX_BORRACHA).flat(), SEQUENCIA_CONTAGEM.preLancamento, SEQUENCIA_CONTAGEM.lancamento, 'lancamento',
@@ -122,7 +123,7 @@ describe('sons do 3DS: a opção', () => {
     };
     const enviadas: unknown[] = [];
     const c = new CanalArcade({ painel, ids: [...dados.beys.keys()].sort(), indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => false },
-      dados, { postMessage: (m) => enviadas.push(m), onmessage: null }, null);
+      dados, { postMessage: (m) => enviadas.push(m), onmessage: null }, null, catalogo);
     for (const preset of ['pura', 'realista'] as const) for (const chave of ['arcade.ds3.efeitos', 'arcade.ds3.sons']) {
       noF1.clear();
       await c.tratar(P.preset(preset));

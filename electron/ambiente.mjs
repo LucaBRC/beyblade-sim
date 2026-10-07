@@ -15,8 +15,8 @@ export function prepararAmbiente() {
   for (const pasta of [process.env.TEMP, process.env.ELECTRON_CACHE, SAIDA]) mkdirSync(pasta, { recursive: true });
 }
 
-export function executar(binario, args, limite = 590_000) {
-  const resultado = spawnSync(binario, args, { stdio: 'inherit', timeout: limite, env: process.env });
+export function executar(binario, args, limite = 590_000, env = process.env) { // claude---(testes-camadas) env: o pacote passa PORTAO_EXIGE_ASSETS aos pesados
+  const resultado = spawnSync(binario, args, { stdio: 'inherit', timeout: limite, env });
   if (resultado.error || resultado.status !== 0)
     throw new Error(`Falhou: ${binario} ${args.join(' ')} (${resultado.error?.message ?? resultado.status})`);
 }

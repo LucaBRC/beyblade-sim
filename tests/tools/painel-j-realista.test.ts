@@ -3,6 +3,7 @@
 // a janela vê os números do preset ativo e as chaves que ele não tem vêm "desligadas".
 import { describe, it, expect } from 'vitest';
 import { arcadeDoPreset } from '../../src/content/presets-arcade.ts';
+import { listarParametros } from '../../src/content/parametros.ts';
 import { carregarDadosNode } from '../../src/tools/node/carregar-dados.ts';
 import * as P from '../../src/tools/painel-arcade/protocolo.ts';
 import type { Mensagem } from '../../src/tools/painel-arcade/protocolo.ts';
@@ -10,6 +11,7 @@ import { CanalArcade } from '../../src/tools/visao/canal-arcade.ts';
 import type { PainelDoCanal } from '../../src/tools/visao/canal-arcade.ts';
 
 const dados = await carregarDadosNode();
+const catalogo = listarParametros(dados); // claude---(testes-camadas) o catálogo uma vez por arquivo (compilar os beys custa ~3 s)
 const ids = [...dados.beys.keys()].sort();
 
 function montar(replay = false) {
@@ -20,7 +22,7 @@ function montar(replay = false) {
   };
   const enviadas: Mensagem[] = [];
   const canal = { postMessage: (m: unknown) => { enviadas.push(P.lerMensagem(m)!); }, onmessage: null as ((e: { data: unknown }) => void) | null };
-  const c = new CanalArcade({ painel, ids, indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => replay }, dados, canal, null);
+  const c = new CanalArcade({ painel, ids, indices: [0, 1], lancar: () => {}, semente: () => 1, replay: () => replay }, dados, canal, null, catalogo);
   const estado = () => { const e = enviadas.at(-1)!; if (e.tipo !== 'estado') throw new Error('sem estado'); return e; };
   return { c, noF1, salvos, estado };
 }

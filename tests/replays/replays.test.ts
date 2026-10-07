@@ -11,7 +11,9 @@ import type { Replay } from '../../src/tools/replay.ts';
 
 const PASTA = fileURLToPath(new URL('.', import.meta.url));
 // claude---(replays-familia) os familia-*.json rodam em replays-familia.test.ts (outro arquivo = outro worker do vitest: o tempo total cai)
-const arquivos = readdirSync(PASTA).filter((f) => f.endsWith('.json') && !f.startsWith('familia-'));
+// claude---(testes-camadas) REPLAYS_SO=a.json,b.json: só estes (a fumaça do portao --rapido, camadas.ts); sem a variável rodam todos, como sempre
+const so = process.env.REPLAYS_SO?.split(',');
+const arquivos = readdirSync(PASTA).filter((f) => f.endsWith('.json') && !f.startsWith('familia-') && (!so || so.includes(f)));
 
 describe('replays de referência', () => {
   it('existe pelo menos um', () => {
