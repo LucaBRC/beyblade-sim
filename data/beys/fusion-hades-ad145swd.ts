@@ -21,4 +21,11 @@ export default bey({
     'o cubo da roda é fechado: o assento por varredura erraria; a posição vem da montagem')),
   alturaDaRoda: faixaMm(14.370, 14.610, fonte('stl', 'montagem do STL do dono (acervo/modelagem/fusion-hades-ad145swd/ficha.json, hR_mm)',
     'fundo do frame de borracha (r ≥ 16 mm) a 14,49 mm do fundo da ponta; a faixa é ±0,12')),
+  // claude---(modos-malhas) Balance (pose do STL: metal em cima, borracha embaixo) e Defense (Fandom, https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Fusion:
+  // "In Defense Mode, the Rubber Frame is positioned on top, allowing more rubber contact and shock absorption"): os frames trocam de lugar.
+  // aproximação: só translação (cada frame mantém a própria altura); o fundo da roda continua a 14,49 mm, então o hR é o mesmo
+  modos: [
+    { id: 'balance', nome: 'Balance' },
+    { id: 'defesa', nome: 'Defesa', geometriaDaRoda: 'mw-fusion-defesa' },
+  ],
 });

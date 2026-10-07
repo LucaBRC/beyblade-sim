@@ -7,6 +7,7 @@ import type { EstadioVisao } from './estadio-visao.ts';
 import type { Modelos } from './modelos-batalha.ts';
 import { SessaoReplay, carregarReplay, estadioDoReplay } from './replay-visao.ts'; // claude---(replay-visao)
 import type { Vfx } from './vfx/vfx.ts';
+import { modelosDosLados } from './modelo-do-modo.ts'; // claude---(modos-malhas)
 
 export interface EntradaInicio {
   readonly nomeReplay: string | null; readonly dados: Dados; readonly aquecida: Promise<void>; readonly modelos: Modelos;
@@ -31,7 +32,9 @@ export function iniciarVisao(
       definirSessao(s);
       if (s) { s.nova(); trocarEstadio(estadioDoReplay(s)); enquadrar(); painelLab.style.display = 'none'; } // sem sliders mesmo com ?estadio=lab
       // claude---(vfx-desempenho) a 1ª rodada espera os shaders da cena e os dois glb dela: sem trava de compilação no começo
-      return Promise.all([aquecida, ...(s ? s.replay.beys : idsDaRodada()).map((id) => modelos.carregar(id))]);
+      // claude---(modos-malhas) o replay gravado com modo já pede o glb do modo; a rodada ao vivo começa no padrão (nenhum glb de modo no boot)
+      const ids = s ? s.replay.beys : idsDaRodada(), glbs = modelosDosLados(dados, ids, s?.replay.modos);
+      return Promise.all([aquecida, ...ids.map((id, lado) => modelos.carregar(id, glbs[lado] ?? null))]);
     })
     .then(() => lancar(true)) // claude---(visao-glb) a primeira rodada usa a semente de partida (aleatória ou ?semente=N)
     .then(() => ui.iniciar()) // claude---(selecao-hud) sem ?a=&b=, abre a seleção

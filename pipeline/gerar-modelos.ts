@@ -11,6 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { idsDosBeys, manifestoDoBey } from './manifesto-bey.ts';
 import { MODELOS_PRONTOS, instalarPronto } from './modelos-prontos.ts'; // claude---(integra-modelos)
+import { instalarModos } from './modelos-modos.ts'; // claude---(modos-malhas)
 import { instalarCena } from './modelos-cena.ts'; // claude---(leva-lancador-cenario)
 import { gerarPecas } from './gerar-pecas.ts'; // claude---(oficina-visual)
 
@@ -60,6 +61,7 @@ for (const id of beys) {
   if (MODELOS_PRONTOS[id]) { // claude---(integra-modelos) glb feito à mão: só entra na pilha da física
     instalarPronto(id, saida);
     console.log(`${id}: ${glb} (pronto, ${(statSync(glb).size / 1024).toFixed(0)} KiB)`);
+    for (const m of instalarModos(id, saida)) console.log(`${id}: ${m} (modo)`); // claude---(modos-malhas) o glb de cada modo com malha própria
     if (png) blender('render-bey.py', [glb, png, amostras, escala, ...vista]);
     continue;
   }

@@ -12,7 +12,7 @@ import { iniciarVisao } from './iniciar-visao.ts'; // claude---(a1-colunas)
 import { montarPainel, valoresDaUrl } from './lab/painel.ts';
 import { textoHud } from './hud.ts';
 import { mostrarAviso } from './aviso-resultado.ts'; // claude---(pos-rodada)
-import { BeyVisual, Modelos, type ModoVisual } from './modelos-batalha.ts'; // claude---(visao-glb)
+import { BeyVisual, Modelos, modelosDosLados, type ModoVisual } from './modelos-batalha.ts'; // claude---(visao-glb) claude---(modos-malhas)
 import { Ciclo } from './vfx/ciclo.ts'; // claude---(vfx)
 import { limiaresDe } from './vfx/niveis.ts';
 // claude---(leva-efeitos-sons) as opções dos efeitos e dos sons do 3DS // claude---(sfx-gemini) N mudo · - e = volume; sons em public/sfx (npm run sfx); começa
@@ -114,15 +114,15 @@ function lancar(repetir = false): void {
     // claude---(painel) valor mexido no painel vale daqui: recompila o content (contexto e malha do estádio) antes de lançar
     painel.aplicar(remontarEstadio); // claude---(batalha-lab)
     if (!repetir) semente = sementeNova();
-    // claude---(golpes-no-jogo) painel F // claude---(controles-manuais) a CPU do 2P // claude---(janela-arcade) física pura claude---(sistema-4d) modo de cada
-    // lado
+    // claude---(golpes-no-jogo) painel F; claude---(controles-manuais) a CPU do 2P; claude---(janela-arcade) física pura; claude---(sistema-4d) modo do lado
     rodada = novaRodada(
       ctx, ...idsDaRodada(), semente, canal.arcade(), modos4d.para(idsDaRodada()), ajustes.atual(), ui.cpu(), ui.cpuExplicita(), canal.golpes()
     );
   }
   const nomes = sessao ? sessao.replay.beys : [ids[indices[0]], ids[indices[1]]]; // claude---(replay-visao)
   for (const b of beys) cena.remove(b);
-  visuais = rodada.specs.map((spec, lado) => new BeyVisual(spec, nomes[lado] as string, CORES[lado] as number, modelos, modo)); // claude---(visao-glb)
+  const g = modelosDosLados(dadosAtuais, nomes, sessao ? sessao.replay.modos : modos4d.para(idsDaRodada())); // claude---(modos-malhas) o glb do modo
+  visuais = rodada.specs.map((spec, lado) => new BeyVisual(spec, nomes[lado] as string, CORES[lado] as number, modelos, modo, g[lado])); // claude---(visao-glb)
   beys = visuais.map((v) => v.raiz);
   cena.add(...beys);
   depuracao.limpar(); // claude---(debug-c)

@@ -19,4 +19,9 @@ export default bey({
   // peça com este (roda, track ou ponta; dif = hR do STL − estimado: galaxy-pegasus-w105r2f-v2:−1,96): −1,96 mm, hR 13,20 mm
   alturaDaRoda: faixaMm(12.907, 13.497, fonte('estimativa', 'encaixe ponta × track dos beys com STL',
     'folga crua ponta × track corrigida pela diferença média do estimador nos beys com STL que dividem peça com este (±0,3 mm)')),
+  // claude---(modos-malhas) a mesma roda Fang do 130W2D: Defense (pose da malha) e Counter (frame virado); fonte e aproximação no fang-leone-130w2d.ts
+  modos: [
+    { id: 'defesa', nome: 'Defesa' },
+    { id: 'counter', nome: 'Counter', geometriaDaRoda: 'mw-fang-counter' },
+  ],
 });

@@ -23,6 +23,7 @@ export const MASSA_ASSETS: Record<string, number> = {
   'mw-wing': 45.1, 'tr-90': 0.9, 'bo-wf': 0.6,
   // claude---(modos-assets) a roda na pose do 2º modo: a mesma peça, a mesma massa
   'mw-kreis-ataque': 42.9, 'mw-flash-ataque': 45.6, 'mw-phantom-ataque': 42.8, 'mw-duo-ataque': 42.3, 'mw-death-defesa': 43.6, 'mw-omega-barrage': 37.8,
+  'mw-fusion-defesa': 44.1, // claude---(modos-malhas)
 };
 
 /** Teto de densidade (g/cm³) só destas peças (o padrão é 7,5 no metal e 1,6 no plástico). */
@@ -57,6 +58,7 @@ export const PISO_DENSIDADE_ASSETS: Record<string, number> = {
   // aproximação: medido 3,65 g/cm³ (44,1 g em 12,068 cm³), piso 4,5. A roda Fusion (frame de metal + frame de borracha + core, STL do dono) é a união dos
   // três corpos, com pedaços do core dentro dos anéis (ficha.json: "volume do core inclui pedaços dos anéis"); o sim usa a massa da Fandom e só a forma
   'mw-fusion': 3.6,
+  'mw-fusion-defesa': 3.6, // claude---(modos-malhas) a mesma união de três corpos, na pose Defesa: 44,1 g em 12,069 cm³
 };
 
 /** Centroide fora do eixo (m) só destas peças (o padrão é 0,5 mm). */

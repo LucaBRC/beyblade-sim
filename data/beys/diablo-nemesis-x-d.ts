@@ -24,7 +24,15 @@ export default bey({
     {
       id: 'ub', nome: 'Ultimate Balance', ponta: 'ub',
       frameLivre: faixa(0.1, 0.5, fonte('design', 'frame que gira solto (Beywiki: "decreased attack power due to the free-spinning nature of the Metal Frame")',
-        'o frame gira com a batida em vez de passar o tranco tangente; a posição dele (embaixo do core) não muda a malha, que é uma só')),
+        'o frame gira com a batida em vez de passar o tranco tangente')), // claude---(modos-malhas) a pose dele agora tem malha própria (abaixo)
+      // claude---(modos-malhas) Fandom (https://beyblade.fandom.com/wiki/Fusion_Wheel_-_Diablo): "the Metal Frame is upside down and the Energy Ring is
+      // exposed" / "rests in between the Core and the 4D Bottom". O frame virado 180° em x, com o fundo a 9,5 mm do fundo da ponta (3,214 mm abaixo
+      // do core: a roda ganha fatias embaixo, o hR segue o do core).
+      // aproximação: as malhas imprimíveis não encaixam limpo nessa pose. Sobreposição medida em colunas (r, θ): a saia do core (r 19–23 mm) entra
+      // no frame com mediana de 1,2–2,5 mm e máximo de 4 mm, e o X:D até 1,7 mm; a montagem do Ataque, pelo mesmo método, já sobrepõe 2,22 mm
+      // (acervo/modelagem/diablo-stl/modos/diablo_ub.py). A malha é a SOMA das duas cascas (core + frame), não a união: a sobreposição conta nas
+      // duas peças, como no brinquedo; a união perdia a saia do core e 3% do I3 (tests/content/modos-inercia.test.ts)
+      geometriaDaRoda: 'mw-diablo-ub',
     },
   ],
 });

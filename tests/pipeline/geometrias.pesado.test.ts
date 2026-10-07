@@ -40,6 +40,9 @@ const TETO_DENSIDADE: Record<string, number> = {
   // dono (frame + core) tem ~15% menos volume que o zamak (~6,6 g/cm³) pede (acervo/modelagem/diablo-stl/relatorio.md); o sim
   // usa a massa da Fandom e só a forma, que é a da peça (o dump, oco, dava 10,48)
   'mw-diablo': 7.8,
+  // claude---(modos-malhas) aproximação: medido 7,71 g/cm³ (51,4 g em 6,664 cm³, a soma das cascas do core e do frame, como o mw-diablo); a união
+  // perdia 0,872 cm³ (dava 8,87) e 3% do I3
+  'mw-diablo-ub': 7.8,
   // claude---(assets-l1b) aproximação: medido 7,92 g/cm³ (40,2 g, PC Frame incluso), teto 7,5. A malha MW_Scyth (cópia do dump, igual ao STL do
   // dono) tem ~7% menos volume que o zamak (~7,1 g/cm³) pede; o sim usa a massa da Fandom e só a forma, que é a da peça
   'mw-scythe': 7.95,
@@ -52,6 +55,7 @@ const TETO_DENSIDADE: Record<string, number> = {
   // só, cópia da MW_Fang do dump) tem ~15% menos volume que o zamak (~6,6 g/cm³) pede, como o Diablo (7,75); o sim usa a massa da Fandom e só
   // a forma, que é a da peça
   'mw-fang': 7.95,
+  'mw-fang-counter': 7.95, // claude---(modos-malhas) os mesmos triângulos, com o frame virado
 };
 
 /**

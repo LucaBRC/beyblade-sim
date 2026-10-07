@@ -76,8 +76,7 @@ function desmontar(j: Gltf, mapa: Readonly<Record<string, string>>): void {
 const deslocadoMm = (peca: string): number => { const f = FONTES.find((x) => x.id === peca); return f ? deslocamentoYMm(f) : 0; };
 
 /** O glb pronto com x = z = 0 e y = dyM em cada nó raiz; erro se os nós raiz não forem as peças do manifesto. */
-export function glbNaPilha(bey: string): Buffer {
-  const rel = MODELOS_PRONTOS[bey];
+export function glbNaPilha(bey: string, rel = MODELOS_PRONTOS[bey]): Buffer { // claude---(modos-malhas) `rel`: o glb de um modo (modelos-modos.ts)
   if (!rel) throw new Error(`${bey}: sem glb pronto em MODELOS_PRONTOS`);
   const glb = lerGlb(readFileSync(join(ACERVO, rel)));
   if (NOS_DESMONTADOS[bey]) desmontar(glb.json, NOS_DESMONTADOS[bey]); // claude---(integra-stl)
