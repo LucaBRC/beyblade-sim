@@ -14,6 +14,7 @@ import corpo from './_arcade-corpo.ts';
 import extras from './_arcade-extras.ts';
 import tela from './_arcade-tela.ts';
 import atributos from './_arcade-atributos.ts';
+import v4 from './_arcade-v4.ts'; // claude---(atributos-v4)
 
 export default {
   ...lancamento,
@@ -21,4 +22,5 @@ export default {
   ...extras,
   ...tela,
   ...atributos,
+  ...v4, // claude---(atributos-v4)
 };

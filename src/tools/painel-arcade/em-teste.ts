@@ -5,6 +5,7 @@
 // com título, nome e frase em português corrido, e os números de cada novidade ao lado do interruptor dela em vez de soltos no Avançado.
 
 import { CENARIOS_3DS } from '../visao/cenario/lista.ts'; // claude---(leva-lancador-cenario)
+import { ITENS_ATRIBUTOS } from './em-teste-atributos.ts'; // claude---(atributos-v4)
 
 export interface GrupoTeste { readonly id: string; readonly titulo: string; readonly sub: string }
 
@@ -117,31 +118,7 @@ export const EM_TESTE: readonly ItemTeste[] = [
   { id: 'ima-centro', grupo: 'ima', nome: 'Ímã do centro', chave: 'arcade.imaCentro.ligado', ligar: 1,
     numeros: ['arcade.imaCentro.aceleracao', 'arcade.imaCentro.inicio', 'arcade.imaCentro.vReferencia'],
     frase: 'Puxa para o centro quem passa de 60% do raio do estádio, mais forte em quem corre em volta da borda (o L-Drago colado na parede).' },
-  // claude---(triangulo-tipos) claude---(triangulo-tipos-2) claude---(opcoes-j) as 3 regras numa linha, com o conjunto medido
-  // (docs/agentes/nuvem/triangulo-tipos-2-resultado.md, "Valores recomendados": 2 das 3 setas na meta)
-  { id: 'triangulo', grupo: 'atributos', nome: 'Triângulo dos tipos', chave: 'arcade.triangulo.ligado', ligar: 1,
-    conjunto: {
-      'arcade.triangulo.ganho': 3, 'arcade.triangulo.vReferencia': 0.5, 'arcade.triangulo.pressao': 0.4, 'arcade.triangulo.janela': 1.5,
-      'arcade.triangulo.desgaste': 0.3,
-    },
-    numeros: ['arcade.triangulo.ganho', 'arcade.triangulo.pressao', 'arcade.triangulo.desgaste'],
-    frase: 'Ataque vence stamina, stamina vence defesa, defesa vence ataque. Liga as 3 regras com os valores medidos: '
-      + 'o choque de quem vem correndo tira mais giro, choques seguidos em pouco tempo tiram cada vez mais, e empurrar devagar sem acertar gasta giro de quem tem DEF alta.' },
-  // claude---(atributos-v3) claude---(opcoes-j) a frase sem a fórmula por tipo e o modelo dos status
-  { id: 'atributos-v3', grupo: 'atributos', nome: 'Atributos v3 (notas de 0 a 10)', chave: 'arcade.atributos.modelo', ligar: 1,
-    numeros: ['arcade.atributos.notaK'],
-    frase: 'Cada peça tem uma nota de 0 a 10 e o ajuste por bey também é em nota. Dano moderado, perda de giro parada normalizada e SPD neutro. Vale no lugar do piso e do teto dos atributos.' },
-  // claude---(janela-j) o pedido do dono para o ring-out: o coice base do choque como número (1 = desligado), com a velocidade mínima e o rearme ao lado
-  { id: 'coice-base', grupo: 'atributos', nome: 'Coice base do choque', chave: 'arcade.atributos.coiceBase', ligar: 2, soNumero: true, desligadoEm: 1,
-    numeros: ['arcade.atributos.coiceVmin', 'arcade.atributos.coiceRearme'],
-    frase: 'Todo choque entre beys empurra mais: o 1º instante do choque é multiplicado por este número. Mais alto = mais ring-out. '
-      + '1 = desligado, como hoje; a faixa medida vai de 1 a 5 e o slider deixa passar disso. Só vale com o Atributos v3 ligado.' },
-  // claude---(balanceamento-v3) claude---(opcoes-j) recuo, inclinação e elástico numa linha, com o conjunto medido (e20massa: nenhum bey passa de 72%)
-  { id: 'equilibrio-massa', grupo: 'atributos', nome: 'Equilíbrio entre beys', chave: 'arcade.equilibrio.elastico', ligar: 20,
-    conjunto: { 'arcade.equilibrio.tetoElastico': 0.1, 'arcade.equilibrio.recuo': 2, 'arcade.equilibrio.inclinacao': 2 },
-    numeros: ['arcade.equilibrio.recuo', 'arcade.equilibrio.inclinacao', 'arcade.equilibrio.tetoElastico'],
-    frase: 'O duelo fica mais parelho entre beys de massa diferente: o choque joga o leve menos longe e o inclina menos, e quem passa de 10% de vantagem '
-      + 'de giro sobre o outro perde giro mais depressa. Liga as 3 regras com os valores medidos (nenhum bey passa de 72%).' },
+  ...ITENS_ATRIBUTOS, // claude---(atributos-v4) as linhas do grupo Atributos moram em em-teste-atributos.ts (passo 0a)
   // claude---(volta-estabilidade) o dono quer a Firmeza de volta (04-10-2026)
   // claude---(opcoes-j) o Eixo firme saiu daqui: a chave fica no Ajuste fino > Cambaleio (Firme = 100). A Firmeza só tem esta linha
   { id: 'firmeza-cone', grupo: 'estabilidade', nome: 'Firmeza no cone', chave: 'arcade.estabilidade.firmeza', ligar: 3, doTuning: true,
@@ -169,8 +146,4 @@ export const SENSACAO_SO_SE_LIGADAS: readonly string[] = ['arcade.estabilidade.a
  */
 export const CHAVES_DE_CONTROLES_EM_TESTE: ReadonlySet<string> = new Set(EM_TESTE.filter((i) => i.chave.startsWith('controles.')).map((i) => i.chave));
 
-/** claude---(painel-j-limpeza) o que o Atributos v3 passa por cima (src/content/atributos-arcade.ts e arcade-status.ts): com ele ligado, a janela avisa */
-const ANULADAS_PELO_V3: ReadonlySet<string> = new Set(['arcade.atributos.pisoAtributo', 'arcade.atributos.tetoAtributo']); // claude---(opcoes-j)
-export const anuladaPeloV3 = (
-  chave: string, valores: Readonly<Record<string, number>>
-): boolean => ANULADAS_PELO_V3.has(chave) && (valores['arcade.atributos.modelo'] ?? 0) >= 0.5;
+export { anuladaPeloV3, avisoAnulada } from './em-teste-atributos.ts'; // claude---(atributos-v4) mudou de arquivo (passo 0a); os chamadores seguem iguais

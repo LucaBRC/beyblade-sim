@@ -5,7 +5,7 @@
 // claude---(painel-j-limpeza) sem a data nem o "Desligado = como era antes" em cada linha (o subtítulo da seção diz uma vez); a chave só no hover.
 import { comDica } from './dica.ts';
 import { el } from './dom.ts';
-import { EM_TESTE, GRUPOS_TESTE, anuladaPeloV3, ligadoEm } from './em-teste.ts';
+import { EM_TESTE, GRUPOS_TESTE, anuladaPeloV3, avisoAnulada, ligadoEm } from './em-teste.ts'; // claude---(atributos-v4) avisoAnulada
 import type { ItemTeste } from './em-teste.ts';
 import type { EstadoJanela } from './estado-janela.ts';
 import { LinhaSlider } from './linha-slider.ts';
@@ -106,7 +106,7 @@ export class EmTeste {
       l.raiz.classList.toggle('ligado', on);
       l.raiz.classList.toggle('anulado', anulada);
       l.estado.textContent = off ? '—' : on ? 'LIGADO' : 'desligado';
-      l.aviso.textContent = off ? 'não existe neste modo' : anulada ? 'não vale com Atributos v3 ligado' : '';
+      l.aviso.textContent = off ? 'não existe neste modo' : anulada ? avisoAnulada(l.i.chave, e.valores) : ''; // claude---(atributos-v4)
       for (const n of l.numeros) n.atualizar(e);
     }
   }

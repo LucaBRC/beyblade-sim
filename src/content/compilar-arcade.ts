@@ -14,6 +14,7 @@ export { oficinaLigada } from './oficina-ligada.ts';
 export { partidaLigada, serieLigada, relogioDaPartida } from './partida-ligada.ts';
 
 export { compilarParamsAtributos } from './atributos-arcade.ts'; // claude---(arcade-regras) para o catálogo (parametros.ts)
+import { compilarV4 } from './compilar-v4.ts'; // claude---(atributos-v4)
 
 export interface ArcadeDaBatalha {
   /** vai para OpcoesMundo.arcade */
@@ -98,6 +99,11 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
   const a = dados.arcade;
   if (!a) return ARCADE_NEUTRO;
   const forca = compilarForca(dados); // claude---(lancamento-forca)
+  // claude---(atributos-v4) 1 = v3; 2 = v4 (o v3 mais o objeto v4, que substitui o triângulo, o equilíbrio e o coice base do v3)
+  const modelo = a.atributos ? resolver(a.atributos.modelo, 'arcade.atributos.modelo', dados.tuning) : 0;
+  // resolvidas sempre (o catálogo marca a chave que a compilação não lê); com o v4, descartadas
+  const eq = equilibrioDeMassa(dados), tri = triangulo(dados);
+  const doV3 = { ...coiceDaBase(dados), ...(eq ? { equilibrio: eq } : {}), ...(tri ? { triangulo: tri } : {}) }, v4 = compilarV4(dados);
   return {
     regras: {
       forcaChoque: a.choque ? resolver(a.choque.forca, 'arcade.choque.forca', dados.tuning) : null,
@@ -114,10 +120,10 @@ export function compilarArcade(dados: Dados): ArcadeDaBatalha {
       danoRampa: a.dano ? resolver(a.dano.rampa, 'arcade.dano.rampa', dados.tuning) : null,
       atracao: a.atracao ? resolver(a.atracao.forca, 'arcade.atracao.forca', dados.tuning) : null,
       imaCentro: ima(dados), // claude---(ima-centro)
-      ...(a.atributos && resolver(a.atributos.modelo, 'arcade.atributos.modelo', dados.tuning) >= 0.5 ? { atributosV3: true } : {}), // claude---(atributos-v3)
-      ...coiceDaBase(dados), // claude---(coice-base) só ligado (g > 1)
-      ...(equilibrioDeMassa(dados) ? { equilibrio: equilibrioDeMassa(dados)! } : {}), // claude---(balanceamento-v3) só ligado
-      ...(triangulo(dados) ? { triangulo: triangulo(dados)! } : {}), // claude---(triangulo-tipos) só ligado
+      ...(modelo >= 0.5 ? { atributosV3: true } : {}), // claude---(atributos-v3)
+      // claude---(coice-base) claude---(balanceamento-v3) claude---(triangulo-tipos) só ligados; claude---(atributos-v4) com o v4, os do v4
+      // com o v4, também o forcaChoque (= fRef do T1), só se o grupo do choque existe (um preset sem ele fica sem teto)
+      ...(modelo >= 1.5 ? { ...v4, forcaChoque: a.choque ? v4.forcaChoque : null } : doV3),
       corpos: null,
       // claude---(perda-de-giro) toggle: só entra no objeto ligado
       ...(a.giro?.parede && resolver(a.giro.parede, 'arcade.giro.parede', dados.tuning) >= 0.5 ? { giroParede: true } : {}),

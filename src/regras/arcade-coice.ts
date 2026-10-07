@@ -18,7 +18,8 @@ export const COICE_REARME = 6;
 export const COICE_VMIN = 0.3;
 
 /** Velocidade de aproximação dos centros (m/s, horizontal, positiva se estão se aproximando) com a velocidade de antes do solver. 0 sem ela. */
-function aproximacao(g: EstadoGolpes, corpos: readonly Corpo[], i: number, j: number): number {
+// claude---(atributos-v4) exportada para o teste de consistência do T1 (o v_ap do parBeys = o deste g.antes no mesmo tick)
+export function aproximacao(g: EstadoGolpes, corpos: readonly Corpo[], i: number, j: number): number {
   const a = g.antes[i], b = g.antes[j], pi = corpos[i] as Corpo, pj = corpos[j] as Corpo;
   if (!a || !b) return 0;
   const dx = pj.p.x - pi.p.x, dz = pj.p.z - pi.p.z, d = Math.sqrt(dx * dx + dz * dz);
@@ -32,8 +33,9 @@ function aproximacao(g: EstadoGolpes, corpos: readonly Corpo[], i: number, j: nu
 export function disparosCoice(
   r: RegrasArcade, g: EstadoGolpes, corpos: readonly Corpo[], pares: readonly ParComImpulso[], impulsos: readonly number[]
 ): ReadonlySet<number> | null {
-  if (!r.atributosV3 || !((r.coiceBase ?? 1) > 1)) return null; // só com o v3 (é lá que o coiceStatus lê o g)
-  const n = corpos.length, rearme = r.coiceRearme ?? COICE_REARME, vmin = r.coiceVmin ?? COICE_VMIN;
+  // só com o v3 (é lá que o coiceStatus lê o g); claude---(atributos-v4) ou com o v4, que usa o disparo para o T1, com o vmin dele (= vRef)
+  if (!r.atributosV3 || !((r.coiceBase ?? 1) > 1 || r.v4)) return null;
+  const n = corpos.length, rearme = r.coiceRearme ?? COICE_REARME, vmin = r.v4 ? r.v4.choque.vmin : r.coiceVmin ?? COICE_VMIN;
   const tocam = new Set<number>(), disparam = new Set<number>();
   for (const p of pares) {
     let jn = 0;

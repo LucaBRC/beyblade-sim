@@ -11,6 +11,7 @@ import { aplicarDano, atrair, numerosEstadoArcade } from './arcade-jogo.ts'; // 
 import { fatoresDe, iniciarGolpe, prepararGolpes, validarGolpe } from './arcade-golpes.ts';
 import { numerosArcade } from './arcade.ts';
 import { numerosCrista, segurarNaCrista } from './crista-segura.ts';
+import { golpeDoParV4 } from './arcade-v4-ligacao.ts'; // claude---(atributos-v4)
 import type { MundoDeJogo } from './mundo.ts';
 
 export function ganchosDeJogo(m: MundoDeJogo): Ganchos {
@@ -26,7 +27,8 @@ export function ganchosDeJogo(m: MundoDeJogo): Ganchos {
     parBeys: (contatos, inicio, i, j) => {
       const g = m.estadoArcade.golpes; // a estocada da Investida passa do teto (o maior dos dois lados)
       const tetoGolpe = g.usou ? Math.max(fatoresDe(g, i, m.tick).teto, fatoresDe(g, j, m.tick).teto) : 1;
-      limitarChoque(contatos, inicio, m.arcade, m.dt, tetoGolpe); // claude---(opcoes-j) sem o "só no 1º choque"
+      // claude---(opcoes-j) sem o "só no 1º choque"; claude---(atributos-v4) com o v4, o teto do T1 (sem ele, o tetoGolpe de sempre)
+      limitarChoque(contatos, inicio, m.arcade, m.dt, golpeDoParV4(m.arcade, m.estadoArcade, m.corpos, i, j, m.tick, m.dt, tetoGolpe));
     },
     ganchoDoSolver: () => ({ livres: m.arcade.forcaChoque !== null, ...ganchosDeGiro(m.arcade, m.corpos, m.estadoArcade.golpes, m.tick) }),
     depoisDoSolver: ({ pares, impulsos }) => {

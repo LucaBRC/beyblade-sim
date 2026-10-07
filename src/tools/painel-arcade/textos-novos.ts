@@ -25,7 +25,7 @@ export const TEXTOS_NOVOS: Readonly<Record<string, Texto>> = {
   'arcade.atributos.tetoAtributo': { nome: 'Atributo máximo (fórmula de hoje)',
     descricao: 'O maior valor que ATK, DEF ou STA pode ter na fórmula de hoje (1 = neutro). Mais alto: os beys fortes ficam mais fortes. Não vale com o Atributos v3 ligado.' },
   'arcade.atributos.modelo': { nome: 'Atributos v3 (notas de 0 a 10)',
-    descricao: '0 = atributos de hoje; 1 = nota de 0 a 10 por peça, ajuste por bey em nota, dano moderado e perda de giro parada normalizada. Com ele ligado, valem o ATK e a DEF das notas e não valem o piso nem o teto.' }, // claude---(opcoes-j)
+    descricao: '0 = atributos de hoje; 1 = nota de 0 a 10 por peça, ajuste por bey em nota, dano moderado e perda de giro parada normalizada. Com ele ligado, valem o ATK e a DEF das notas e não valem o piso nem o teto. 2 = v4 (em teste): o v3 com as regras novas; o triângulo, o equilíbrio e o coice base do v3 deixam de valer.' }, // claude---(opcoes-j) claude---(atributos-v4)
   'arcade.atributos.notaK': { nome: 'Força das notas',
     descricao: 'Quanto cada ponto de nota pesa: efeito = 1 + (nota − 5) × este número. Com 0,1: nota 0 vale 0,5; nota 5 vale 1; nota 10 vale 1,5. 0 = as notas não mudam nada. Só vale com o Atributos v3 ligado.' },
   'arcade.atributos.coiceBase': { nome: 'Coice base do choque', // claude---(coice-base) claude---(opcoes-j) sem o ATK/DEF por cima

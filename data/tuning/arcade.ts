@@ -30,6 +30,8 @@ export default {
   'arcade.atributos.coiceBase': 1, // claude---(coice-base) toggle: 1 = desligado (o coice de hoje); g > 1 = ganho base do choque, 1 vez por impacto
   'arcade.atributos.coiceRearme': 6, // passos: claude---(coice-base) sem impulso por tantos passos, o par rearma o coice base
   'arcade.atributos.coiceVmin': 0.3, // m/s: claude---(coice-base) aproximação mínima dos centros (antes do solver) para o coice base disparar
+  // claude---(atributos-v4) o T1 do v4 (só vale com modelo 2); muRef e vRef são fixos em data/_arcade-v4.ts
+  'arcade.v4.choque.fRef': 45, 'arcade.v4.choque.fMax': 125, 'arcade.v4.choque.fAbertura': 45, 'arcade.v4.choque.aberturaS': 0,
   'arcade.atributos.notaK': 0.1, // claude---(atributos-v3) multiplicador por ponto acima/abaixo de 5
   'arcade.partida.serie': 0, // claude---(batalha-serie-relogio) toggle: 0 = uma rodada e R recomeça (padrão até ele aprovar), 1 = série ao vivo
   'arcade.partida.relogioS': 0, // s: claude---(batalha-serie-relogio) 0 = sem relógio (padrão até ele aprovar); 25 = rodada de no máximo 25 s

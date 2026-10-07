@@ -21,6 +21,8 @@ import { fatorImpacto } from './arcade-triangulo.ts'; // claude---(triangulo-tip
 import { esfriar, fatorPressao, lentidao, novoEstadoPressao, numerosPressao, registrarChoque, type EstadoPressao } from './arcade-pressao.ts';
 import { coiceStatus, modeloStatus, razaoDano } from './arcade-status.ts'; // claude---(arcade-status) claude---(opcoes-j) sem a marchar
 import { disparosCoice, dispara, numerosCoice } from './arcade-coice.ts'; // claude---(coice-base)
+import { confirmarV4 } from './arcade-v4-ligacao.ts'; // claude---(atributos-v4)
+import { novoEstadoChoqueV4, numerosChoqueV4, type EstadoChoqueV4 } from './arcade-v4-choque.ts'; // claude---(atributos-v4)
 // claude---(controles-manuais)
 import { aplicarCoice, fatoresDe, novoEstadoGolpes, numerosGolpes, parcelaAgressor, type EstadoGolpes } from './arcade-golpes.ts';
 /** o gancho do giro (ponta e batida por corpo) mora em arcade-contatos.ts; daqui o mundo importa as regras do passo num lugar só */
@@ -44,13 +46,15 @@ export interface EstadoArcade {
   readonly instantaneo: InstantaneoEquilibrio;
   /** claude---(triangulo-tipos-2) a pressão de choques repetidos por corpo (arcade-pressao.ts); entra no hash só com `triangulo.pressao` */
   readonly pressao: EstadoPressao;
+  /** claude---(atributos-v4) o estado por par do T1 (F guardado e 1º impacto, no hash com −24 fora do dano) */
+  readonly choqueV4: EstadoChoqueV4;
 }
 
 // claude---(controles-manuais) claude---(opcoes-j) sem o `choqueFeito` (o "só no 1º choque" saiu)
 export const novoEstadoArcade = (n: number): EstadoArcade => (
   {
     primeiroChoque: -1, lancamento: new Array<number>(n).fill(0), sequencia: new Array<number>(n).fill(0), golpes: novoEstadoGolpes(n),
-    instantaneo: novoInstantaneo(n), pressao: novoEstadoPressao(n)
+    instantaneo: novoInstantaneo(n), pressao: novoEstadoPressao(n), choqueV4: novoEstadoChoqueV4(n) // claude---(atributos-v4)
   }
 );
 
@@ -60,7 +64,8 @@ export const numerosEstadoArcade = (r: RegrasArcade, e: EstadoArcade): number[] 
   const dano = r.danoEscala === null ? [] : [e.primeiroChoque, ...e.lancamento, ...e.sequencia, ...numerosGolpes(e.golpes)];
   // claude---(triangulo-tipos-2) vazio sem pressão; claude---(coice-base) o estado dos pares (−22), fora do dano: vazio com todos armados
   // claude---(opcoes-j) o −7 (pares que já tiveram o 1º choque) saiu com o toggle; desligado, já não entrava
-  return [...dano, ...numerosPressao(r, e.pressao), ...numerosCoice(e.golpes.coiceTrava)];
+  // claude---(atributos-v4) o −24 do T1, fora do bloco do dano (a lição do coice-base): vazio sem nada guardado
+  return [...dano, ...numerosPressao(r, e.pressao), ...numerosCoice(e.golpes.coiceTrava), ...numerosChoqueV4(e.choqueV4)];
 };
 
 /** Atração entre os beys ativos (com a gravidade, antes dos contatos). `fora`: corpos que saíram (pós-rodada). */
@@ -90,7 +95,8 @@ export function aplicarDano(
   corpos: readonly Corpo[], r: RegrasArcade, e: EstadoArcade, pares: readonly ParComImpulso[], impulsos: readonly number[], tick: number, dt: number,
 ): void {
   equilibrar(corpos, r, e.instantaneo, pares, impulsos); elastico(corpos, r, dt); // claude---(balanceamento-v3) sem a regra, nada
-  const disp = disparosCoice(r, e.golpes, corpos, pares, impulsos); // claude---(coice-base) null com o ganho base desligado
+  const disp = disparosCoice(r, e.golpes, corpos, pares, impulsos); // claude---(coice-base) null com o ganho base desligado (e sem o v4)
+  confirmarV4(r, e, disp); // claude---(atributos-v4) a ordem: disparos → confirmar → rearmar
   // claude---(arcade-status) o recuo dos status vale sem o dano extra
   if (r.danoEscala === null) { if (modeloStatus(r) > 0) recuarSemDano(corpos, r, e.golpes, pares, impulsos, disp); return; }
   corpos.forEach((c, i) => { if (c.ativo && e.lancamento[i] === 0) e.lancamento[i] = Math.abs(giro(c)); });

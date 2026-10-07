@@ -17,6 +17,9 @@
 // - tracaoPonta: multiplica o limite do atrito de translação da ponta (μ·jn·F̂ de Contensou); o atrito de giro fica.
 
 import { validarJogo } from './arcade-validar.ts'; // claude---(a1-colunas)
+import type { RegrasV4 } from './arcade-v4.ts'; // claude---(atributos-v4)
+// claude---(atributos-v4) o content só importa o contrato daqui (fronteiras): os padrões do T1 passam por este arquivo
+export { PADRAO_CHOQUE_V4, type ParamsChoqueV4 } from './arcade-v4-choque.ts';
 export { numerosArcade } from './arcade-numeros.ts'; // claude---(a1-colunas)
 export { perdaPassiva } from './arcade-perda.ts'; // claude---(a1-colunas)
 
@@ -68,6 +71,8 @@ export interface RegrasArcade {
   readonly coiceRearme?: number;
   readonly coiceVmin?: number;
   readonly atributosV3?: boolean; // claude---(atributos-v3) ausente/false preserva regras e replays anteriores
+  /** claude---(atributos-v4) só com arcade.atributos.modelo = 2 (e então atributosV3 também); ausente = o jogo de antes (arcade-v4.ts) */
+  readonly v4?: RegrasV4;
   /**
    * claude---(busca-familia) peso da atração de cada corpo (no índice): o corpo i vai ao outro com atracao·peso_i; ausente = 1 para todos (a de hoje,
    * simétrica)

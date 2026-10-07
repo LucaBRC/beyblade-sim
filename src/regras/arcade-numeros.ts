@@ -3,6 +3,7 @@
 import type { RegrasArcade } from './arcade.ts';
 import { perdaPassiva } from './arcade-perda.ts';
 import { COICE_REARME, COICE_VMIN } from './arcade-coice.ts'; // claude---(coice-base)
+import { numerosV4 } from './arcade-v4.ts'; // claude---(atributos-v4)
 
 /** Os números das regras que entram no hash; vazio sem regras (os hashes da física pura não mudam). */
 export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcade-feel) firmeza, tracaoPonta
@@ -15,6 +16,7 @@ export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcad
     ) && r.corpos === null && r.amortecimento === null && r.imaCentro === null && !r.tetoDevolucao
       && !r.giroParede && !r.atributosV3 && !r.equilibrio && !r.triangulo && !r.buscaPorCorpo // claude---(opcoes-j)
       && (r.coiceBase ?? 1) <= 1 // claude---(coice-base)
+      && !r.v4 // claude---(atributos-v4)
   ) return [];
   const base = [...n.map((x) => x ?? -1), ...(r.corpos ?? []).flatMap((a) => [a.atk, a.def, a.sta])]; // claude---(arcade-regras) atributos por corpo
   // claude---(firmeza-eixo) o amortecimento só entra quando ligado (marcado com −2 antes do valor): os hashes de antes não mudam
@@ -35,5 +37,6 @@ export const numerosArcade = (r: RegrasArcade): number[] => { // claude---(arcad
   const comBusca = r.buscaPorCorpo ? [...comPressao, -17, ...r.buscaPorCorpo] : comPressao;
   const comTeto = r.tetoDevolucao ? [...comBusca, -18, 1] : comBusca; // claude---(teto-devolucao) marcado com −18; desligado, o hash é o de antes
   // claude---(coice-base) marcado com −21 (g, rearme, vmin), só com g > 1; desligado, o hash é o de antes (o estado dos pares é o −22, em arcade-golpes.ts)
-  return (r.coiceBase ?? 1) > 1 ? [...comTeto, -21, r.coiceBase as number, r.coiceRearme ?? COICE_REARME, r.coiceVmin ?? COICE_VMIN] : comTeto;
+  const comCoice = (r.coiceBase ?? 1) > 1 ? [...comTeto, -21, r.coiceBase as number, r.coiceRearme ?? COICE_REARME, r.coiceVmin ?? COICE_VMIN] : comTeto;
+  return [...comCoice, ...numerosV4(r.v4)]; // claude---(atributos-v4) marcado com −23; sem v4, o hash é o de antes
 };
