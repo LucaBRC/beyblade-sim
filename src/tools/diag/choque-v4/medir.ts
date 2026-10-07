@@ -51,6 +51,6 @@ const titulo = `${nome} — ${rotulo(carimbo)} · ${sementes} sementes × ${segu
   + ` · ${seg.toFixed(0)} s de relógio com ${filhos} filhos (pico ${rssMB.toFixed(0)} MB por filho)`;
 writeFileSync(`${base}.json`, JSON.stringify({ carimbo, sementes, segundos, sobre, regrasV4, fMax, segundosRelogio: seg, filhos, rssMB, impactos, rodadas }));
 // claude---(atributos-v4) a M3 só vale com ATK = DEF = STA (notaK = 0); senão sai rotulada
-const seguro = linhasSeguranca(seguranca(rodadas, impactos.filter((i) => i.atravessou).length)).join('\n'); // claude---(atributos-v4)
+const seguro = linhasSeguranca(seguranca(rodadas, impactos)).join('\n'); // claude---(atributos-v4)
 writeFileSync(`${base}.md`, resumir(impactos, titulo, { ...PADRAO_CHOQUE_V4, fMax }, tuning['arcade.atributos.notaK'] === 0) + '\n' + seguro);
 console.log(`[${rotulo(carimbo)}] ${impactos.length} impactos em ${seg.toFixed(0)} s → ${base}.md`);
