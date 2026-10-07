@@ -29,5 +29,16 @@ export default {
       inclinacao: faixa(0, 4, fonte('design', 'v4: β_I, a mesma conta e faixa do arcade.equilibrio.inclinacao; varredura {2, 4} (spec §3.3)')),
       kD: faixa(0, 0.5, fonte('design', 'v4: quanto a DEF tira do tombo; 0,5 com a DEF mediana da defesa (1,231) dá −12% (spec §3.3); varredura {0,5, 0}')),
     },
+    // claude---(atributos-v4) T4, o triângulo v4 (spec §3.4): o objeto inteiro; os do v3 (arcade.triangulo.*) ficam sem efeito com o modelo 2.
+    // vRef, pressão e janela: os medidos (docs/agentes/nuvem/triangulo-tipos-2-resultado.md), sem slider
+    triangulo: {
+      ganho: faixa(0, 1.5, fonte('design', 'v4: o ganho do dano pela velocidade; o T1 já põe a velocidade no jn (até 2,5×); varredura {0, 1,5}')),
+      vRef: fixo(0.5, fonte('design', 'v4: aproximação de referência do triângulo, a medida (triangulo-tipos-2-resultado.md)')),
+      pressao: fixo(0.4, fonte('design', 'v4: a pressão de choques seguidos, a medida; com 1, defesa > ataque cai a 42% (triagem c1)')),
+      janela: fixo(1.5, fonte('design', 'v4: s da janela da pressão, a medida (triangulo-tipos-2-resultado.md)')),
+      desgaste: faixa(0.3, 0.5, fonte('design', 'v4: o desgaste do contato lento; 0,3 medido na final (52,7%), 0,5 na triagem (70,8%); varredura {0,5, 0,3}')),
+    },
+    // claude---(atributos-v4) T5 (spec §3.5): o k da nota → multiplicador só da STA; 0,1 = hoje; 0,14 dá 0,3–1,7 nos extremos (faixa segura 0–0,18)
+    notaKSta: faixa(0.1, 0.14, fonte('design', 'v4: a STA dura mais; varredura {0,1, 0,14}')),
   },
 };

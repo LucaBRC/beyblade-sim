@@ -28,7 +28,10 @@ export function arcadeDaRodada(
     ...base,
     regras: {
       ...base.regras,
-      corpos: beys.map((id, i) => (k ? atributosDoModelo(dados, id, k, modos[i], ajuste) : atributosEfetivos(dados, id, modos[i], ajuste))), ...busca
+      // claude---(atributos-v4) T5: com o v4, o notaKSta próprio da STA
+      corpos: beys.map((id, i) => (
+        k ? atributosDoModelo(dados, id, k, modos[i], ajuste, base.regras.v4?.notaKSta) : atributosEfetivos(dados, id, modos[i], ajuste)
+      )), ...busca
     }
   };
 }

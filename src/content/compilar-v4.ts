@@ -9,7 +9,10 @@ import { PADRAO_CHOQUE_V4, PADRAO_TOMBO_V4, type ParamsChoqueV4, type ParamsTomb
 
 /** O que o v4 põe nas regras no lugar do que o v3 põe (o triângulo e o coice base ficam de fora até o v4 ter os seus). claude---(atributos-v4) T3: o
  * equilíbrio é o do v4, sempre presente (o `fotografar` só roda com ele; a foto serve ao T2 e ao T3) */
-export type ParteV4 = Pick<RegrasArcade, 'v4'> & { readonly forcaChoque: number; readonly equilibrio: NonNullable<RegrasArcade['equilibrio']> };
+export type ParteV4 = Pick<RegrasArcade, 'v4'> & {
+  readonly forcaChoque: number; readonly equilibrio: NonNullable<RegrasArcade['equilibrio']>;
+  readonly triangulo: NonNullable<RegrasArcade['triangulo']>; // claude---(atributos-v4) T4
+};
 
 function choqueV4(dados: Dados): ParamsChoqueV4 {
   const c = dados.arcade?.v4?.choque;
@@ -34,9 +37,20 @@ function tomboV4(dados: Dados): ParamsTomboV4 {
   return p;
 }
 
+// claude---(atributos-v4) T4: o triângulo v4 inteiro (arcade-triangulo.ts e arcade-pressao.ts não mudam); o ganho conta a velocidade uma vez só
+// (o jn já cresce com ela pelo T1). Sem o grupo, os valores da spec §3.4
+function trianguloV4(dados: Dados): NonNullable<RegrasArcade['triangulo']> {
+  const t = dados.arcade?.v4?.triangulo;
+  if (!t) return { ganho: 0, vRef: 0.5, pressao: 0.4, janela: 1.5, desgaste: 0.5 };
+  const k = (c: keyof typeof t): number => resolver(t[c], `arcade.v4.triangulo.${c}`, dados.tuning);
+  return { ganho: k('ganho'), vRef: k('vRef'), pressao: k('pressao'), janela: k('janela'), desgaste: k('desgaste') };
+}
+
 export function compilarV4(dados: Dados): ParteV4 {
   const choque = choqueV4(dados), tombo = tomboV4(dados); // claude---(atributos-v4) T3
   // claude---(atributos-v4) T3: o recuo (Δv) fica físico (β_r = 0) e o elástico fica de fora (o dono não aprovou "achatar quem joga melhor")
   const equilibrio = { recuo: 0, inclinacao: tombo.inclinacao, elastico: 0, tetoElastico: 0 };
-  return { v4: { versao: 4, choque, tombo }, forcaChoque: choque.fRef, equilibrio };
+  // claude---(atributos-v4) T5: o k da STA (sem a chave, o de hoje: 0,1)
+  const sta = dados.arcade?.v4?.notaKSta, notaKSta = sta ? resolver(sta, 'arcade.v4.notaKSta', dados.tuning) : 0.1;
+  return { v4: { versao: 4, choque, tombo, notaKSta }, forcaChoque: choque.fRef, equilibrio, triangulo: trianguloV4(dados) };
 }

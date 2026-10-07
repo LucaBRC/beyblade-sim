@@ -61,7 +61,8 @@ describe('T3: a compilação e o hash', () => {
     expect(r.equilibrio).toEqual({ recuo: 0, inclinacao: 2, elastico: 0, tetoElastico: 0 });
     expect(r.v4?.tombo).toEqual({ inclinacao: 2, kD: 0.5 });
     expect(numerosTomboV4(r.v4!.tombo!)).toEqual([-25, 2, 0.5]);
-    expect(numerosV4(r.v4).slice(-3)).toEqual([-25, 2, 0.5]);
+    const n = numerosV4(r.v4), k = n.indexOf(-25); // claude---(atributos-v4) o T5 (−27) vem depois do tombo
+    expect(n.slice(k, k + 3)).toEqual([-25, 2, 0.5]);
   });
   it('o padrão do tuning é o 1º da varredura (β_I 2, kD 0,5)', () => {
     expect(dados.tuning['arcade.v4.tombo.inclinacao']).toBe(PADRAO_TOMBO_V4.inclinacao);
