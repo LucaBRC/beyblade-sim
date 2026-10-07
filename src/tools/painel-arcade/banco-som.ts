@@ -13,7 +13,7 @@ export const ITENS_BANCO_SOM: readonly ItemTeste[] = [
   {
     id: 'banco-som', grupo: 'som', nome: 'Banco de sons', chave: CHAVE_BANCO_SOM, ligar: 1,
     frase: 'Qual conjunto de sons a batalha toca. O banco CC0 tem batida de metal em 4 forças, borracha, parede, lançamento, ring out e parou (2 ou 3 '
-      + 'variações de cada), mais o GO e os sons de Espaço, S e V. Precisa de npm run sfx uma vez. '
+      + 'variações de cada), mais o GO e os sons de Espaço, S e V. Precisa de npm run sfx uma vez; os 1,6 MB só baixam quando você liga. '
       + 'O zumbido do giro, o raspão e a música de vitória ficam de fora.',
     opcoes: [
       { valor: 0, nome: 'Os de hoje (padrão)', frase: 'os sons de sempre' },

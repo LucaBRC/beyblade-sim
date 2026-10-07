@@ -1,5 +1,6 @@
 // claude---(sfx-gemini)
 import type { ManifestoSfx } from './manifesto.ts';
+import { PREFIXO_BANCO } from './banco.ts'; import { baixarSons } from './baixar.ts'; // claude---(sfx-bonitos)
 import { type EstadoVolume, ESTADO_VOLUME_INICIAL, calcularGanhoEfetivo } from './volume.ts';
 
 const MAX_VOZES = 24;
@@ -12,11 +13,10 @@ export interface ControleLoop {
 export class MotorSfx {
   private contexto: AudioContext | null = null;
   private ganhoMestre: GainNode | null = null;
-  
   private manifesto: ManifestoSfx | null = null;
+  private carga: Promise<void> = Promise.resolve(); private bancoPedido = false; // claude---(sfx-bonitos) o banco CC0 espera pelo boot
   private buffersBrutos = new Map<string, ArrayBuffer>();
   private decodificados = new Map<string, AudioBuffer>();
-  
   private vozesAtivas = new Set<AudioBufferSourceNode>();
   private decodificando = false;
   private avisouSemManifesto = false;
@@ -52,7 +52,8 @@ export class MotorSfx {
     alvo.addEventListener('keydown', destravar);
   }
 
-  async carregar(): Promise<void> {
+  carregar(): Promise<void> { return (this.carga = this.carregarBase()); } // claude---(sfx-bonitos)
+  private async carregarBase(): Promise<void> {
     try {
       const res = await fetch('/sfx/manifesto.json');
       if (!res.ok) throw new Error('Manifesto não encontrado');
@@ -71,20 +72,18 @@ export class MotorSfx {
       return;
     }
     
-    const promessas = Object.entries(this.manifesto).map(async ([nome, info]) => {
-      try {
-        const resp = await fetch(info.url);
-        if (resp.ok) {
-          const buffer = await resp.arrayBuffer();
-          this.buffersBrutos.set(nome, buffer);
-        }
-      } catch {
-        console.warn(`SFX: falha ao carregar som ${nome}`);
-      }
-    });
-    
-    await Promise.allSettled(promessas);
+    // claude---(sfx-bonitos) no boot, tudo menos o banco CC0 (cc0_*): ele só baixa em carregarBanco, quando a opção liga
+    await baixarSons(Object.entries(this.manifesto).filter(([nome]) => !nome.startsWith(PREFIXO_BANCO)), this.buffersBrutos);
     this.carregamentoConcluido = true;
+    void this.tentarDecodificarTudo();
+  }
+
+  /** claude---(sfx-bonitos) baixa e decodifica o banco CC0 na 1ª vez que a opção liga (uma vez só); com 0, nada dele é baixado nem decodificado */
+  async carregarBanco(): Promise<void> {
+    if (this.bancoPedido) return;
+    this.bancoPedido = true;
+    await this.carga;
+    await baixarSons(Object.entries(this.manifesto ?? {}).filter(([nome]) => nome.startsWith(PREFIXO_BANCO)), this.buffersBrutos);
     void this.tentarDecodificarTudo();
   }
 
@@ -114,7 +113,8 @@ export class MotorSfx {
     this.ganhoMestre.gain.setTargetAtTime(efetivo, agora, 0.05);
   }
 
-  tem(nome: string): boolean { return !!this.manifesto?.[nome]; } // claude---(leva-efeitos-sons) o conjunto do 3DS só entra se o manifesto o trouxe
+  // claude---(leva-efeitos-sons) o conjunto do 3DS só entra se o manifesto o trouxe; claude---(sfx-bonitos) o do banco CC0, só depois de decodificado
+  tem(nome: string): boolean { return !!this.manifesto?.[nome] && (!nome.startsWith(PREFIXO_BANCO) || this.decodificados.has(nome)); }
   tocar(nome: string, params: { volume: number; taxa: number }): void {
     if (!this.contexto || !this.ganhoMestre || this.vozesAtivas.size >= MAX_VOZES) return;
     const buffer = this.decodificados.get(nome);

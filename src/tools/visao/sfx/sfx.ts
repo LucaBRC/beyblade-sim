@@ -87,6 +87,7 @@ export class Sfx {
   // claude---(sfx-corte) sem zumbido do giro nem música de vitória nem raspão: o dono cortou (03-10-2026)
   novaRodada(rodada: Rodada): void {
     this.motor.pararTudo();
+    if (bancoSom.cc0) void this.motor.carregarBanco(); // claude---(sfx-bonitos) o banco CC0 só baixa quando a opção liga
     this.cursorFatos = 0;
     this.jaLancou = false;
     this.rodizioChoque = 0;
