@@ -126,8 +126,9 @@ describe('os looks novos crescem com o nível do choque', () => {
 });
 
 describe('as folhas 2048² só baixam quando GM ou EN entram (pedido da Lâmina: o boot e o D não pagam)', () => {
-  it('boot, aquecimento e o D não pedem textura; a 1ª entrada do GM pede as 3 uma vez; chegando, sobem num quadro de alfa zero', async () => {
-    const baixar = vi.spyOn(THREE.TextureLoader.prototype, 'loadAsync').mockImplementation(async () => Object.assign(new THREE.Texture<HTMLImageElement>(), { name: 'baixada' }));
+  it('boot, aquecimento e o D não pedem textura; a 1ª entrada do GM pede as 3 uma vez; chegando, sobem uma por quadro', async () => {
+    const bitmap = { width: 2048, height: 2048, close: () => undefined } as unknown as ImageBitmap;
+    const baixar = vi.spyOn(THREE.ImageBitmapLoader.prototype, 'loadAsync').mockImplementation(async () => bitmap);
     try {
       const lim = { impulsoBeyBey: { leve: 0.01, medio: 0.05, forte: 0.1, fortissimo: 0.2 },
         forcaEstadio: { leve: 0.4, medio: 3, forte: 10, fortissimo: 40 }, deslizamentoMinimo: 0.4 };
@@ -143,12 +144,14 @@ describe('as folhas 2048² só baixam quando GM ou EN entram (pedido da Lâmina:
       tela.escrever(0.066, camera, 720, 0.016);
       expect(baixar.mock.calls.map((c) => c[0]).sort()).toEqual(NOMES_FOLHA.map((n) => `/${arquivoFolha(FOLHAS[n])}`).sort());
       await new Promise((r) => setTimeout(r, 0)); // as texturas chegam
-      tela.escrever(0.082, camera, 720, 0.016);
       const malhas = tela.folhas.raiz.children as THREE.Mesh[];
-      for (const m of malhas) {
-        expect(((m.material as THREE.ShaderMaterial).uniforms.uMapa!.value as THREE.Texture).name, m.name).toBe('baixada');
-        expect((m.geometry as THREE.InstancedBufferGeometry).instanceCount, m.name).toBe(1); // o quadro de subida
+      const subiram = (): number => malhas.filter((m) => ((m.material as THREE.ShaderMaterial).uniforms.uMapa!.value as THREE.Texture).image === bitmap).length;
+      for (let k = 1; k <= NOMES_FOLHA.length; k++) { // uma por quadro, cada uma num desenho de alfa zero
+        tela.escrever(0.066 + k * 0.016, camera, 720, 0.016);
+        expect(subiram()).toBe(k);
+        expect(malhas.filter((m) => (m.geometry as THREE.InstancedBufferGeometry).instanceCount === 1)).toHaveLength(1);
       }
+      for (const m of malhas) expect(((m.material as THREE.ShaderMaterial).uniforms.uMapa!.value as THREE.Texture).flipY).toBe(false);
       motor.direcao = IMPACTO; tela.escrever(0.1, camera, 720, 0.016);
       motor.direcao = DIRECOES.find((d) => d.sigla === 'EN')!; tela.escrever(0.12, camera, 720, 0.016);
       expect(baixar).toHaveBeenCalledTimes(NOMES_FOLHA.length); // voltar ao look não baixa de novo

@@ -44,7 +44,13 @@ void main() {
 type Atributos = Record<'aPos' | 'aDir' | 'aCor' | 'aQuadro', THREE.InstancedBufferAttribute>;
 /** baixa uma textura (o padrão usa o TextureLoader; o teste conta as chamadas) */
 export type CarregarFolha = (url: string) => Promise<THREE.Texture>;
-const carregarPadrao: CarregarFolha = (url) => new THREE.TextureLoader().loadAsync(url);
+// ImageBitmap: o PNG 2048² decodifica fora da thread principal (com Image, o Chrome decodificava no texImage2D: 109 a 266 ms
+// de trava na luta, medido). Já vem virado (imageOrientation), então flipY fica falso e o UV é o mesmo de antes.
+const carregarPadrao: CarregarFolha = async (url) => {
+  const l = new THREE.ImageBitmapLoader(); l.setOptions({ imageOrientation: 'flipY', premultiplyAlpha: 'none' });
+  const t = new THREE.Texture(await l.loadAsync(url)); t.flipY = false; t.needsUpdate = true;
+  return t;
+};
 
 interface Malha { readonly malha: THREE.Mesh; readonly geo: THREE.InstancedBufferGeometry; readonly at: Atributos }
 
@@ -57,8 +63,8 @@ export class CamadaFolhas {
   private readonly carregar: CarregarFolha;
   /** já pediu as texturas (1ª ativação) */
   private pediu = false;
-  /** quadros de alfa zero que ainda faltam para a textura que chegou subir à GPU fora de um golpe */
-  private subir = 0;
+  /** texturas que chegaram e ainda não subiram: uma por quadro, num desenho de alfa zero (fora de um golpe) */
+  private readonly chegaram: [NomeFolha, THREE.Texture][] = [];
 
   constructor(cena: THREE.Scene, pool: PoolFolhas = poolFolhas, carregar: CarregarFolha = carregarPadrao) {
     this.pool = pool; this.carregar = carregar;
@@ -100,11 +106,7 @@ export class CamadaFolhas {
 
   private async baixar(): Promise<void> {
     const texs = await Promise.all(NOMES_FOLHA.map((n) => this.carregar(caminhoFolha(FOLHAS[n]))));
-    NOMES_FOLHA.forEach((n, i) => {
-      const t = texs[i]!; t.colorSpace = THREE.SRGBColorSpace;
-      ((this.malhas[n].malha.material as THREE.ShaderMaterial).uniforms.uMapa!).value = t;
-    });
-    this.subir = 2;
+    NOMES_FOLHA.forEach((n, i) => { const t = texs[i]!; t.colorSpace = THREE.SRGBColorSpace; this.chegaram.push([n, t]); });
   }
 
   limpar(): void { this.pool.limpar(); for (const n of NOMES_FOLHA) this.malhas[n].geo.instanceCount = 0; }
@@ -118,7 +120,8 @@ export class CamadaFolhas {
     if (!this.ativa) return;
     if (dt > 0) this.pool.atualizar(real);
     for (const nome of NOMES_FOLHA) this.escrever(nome);
-    if (this.subir > 0) { this.subir--; for (const nome of NOMES_FOLHA) this.semGolpe(nome); }
+    const c = this.chegaram.shift(); // uma textura por quadro: os três uploads de 2048² não caem no mesmo quadro
+    if (c) { ((this.malhas[c[0]].malha.material as THREE.ShaderMaterial).uniforms.uMapa!).value = c[1]; this.semGolpe(c[0]); }
   }
 
   private escrever(nome: NomeFolha): void {
