@@ -7,7 +7,7 @@ export default defineConfig({
   test: {
     maxWorkers: 4,
     include: ['tests/**/*.pesado.test.ts'],
-    testTimeout: 600_000,
+    testTimeout: 120_000, // o do vite.config.ts; o amortecimento tem os 240 s dele no próprio teste
     hookTimeout: 120_000,
   },
 });

@@ -1,3 +1,4 @@
+// claude---(testes-camadas) L2 (pesada): geometrias do acervo. Roda por npm run testes:pesados e pelo portão, não no vitest comum.
 // claude---(pipeline-malhas)
 import { describe, it, expect } from 'vitest';
 import { existsSync } from 'node:fs';

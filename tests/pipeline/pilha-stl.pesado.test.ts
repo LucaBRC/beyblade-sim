@@ -1,3 +1,4 @@
+// claude---(testes-camadas) L2 (pesada): pilha-stl do acervo. Roda por npm run testes:pesados e pelo portão, não no vitest comum.
 // claude---(pilha-assento)
 // A pilha contra os STL do bey montado (ericgallant24, thingiverse 6543894): a altura total do bey (fundo da ponta ao
 // topo da peça mais alta) bate com a altura da caixa do STL. Limite: 1 célula do perfil (0,25 mm), a resolução do assento.
