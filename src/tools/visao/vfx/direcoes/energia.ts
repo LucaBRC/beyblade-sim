@@ -14,10 +14,10 @@ import { faiscasRastro, poeiraLeve } from './folhas-pincel.ts';
 
 const CIMA = { nx: 0, ny: 1, nz: 0 };
 /** por nível (toque..fortíssimo): tamanho da estrela (m), faíscas, onda (0..1), bloom extra, tremor (m) */
-const ESTRELA = [0.02, 0.03, 0.045, 0.07, 0.1];
+const ESTRELA = [0.03, 0.045, 0.07, 0.1, 0.14];
 const FAISCAS = [0, 3, 6, 10, 18];
 const ONDA = [0, 0, 0, 0.55, 1];
-const BRILHO = [0, 0.15, 0.4, 0.9, 1.6];
+const BRILHO = [0, 0.06, 0.15, 0.3, 0.5];
 const TREMOR = [0, 0, 0.0005, 0.0016, 0.0032];
 /** a cor do bey acesa (acima de 1 alimenta o bloom) */
 const acesa = (c: Cor3, k: number): Cor3 => { const m = mistura(c, [1, 1, 1], 0.25); return [m[0] * k, m[1] * k, m[2] * k]; };
@@ -33,7 +33,7 @@ function estrela(p: { alea(): number }, l: Lance, n: Nivel, sinal: number, cor: 
 export const ENERGIA: Direcao = {
   sigla: 'EN',
   nome: 'Choque de Energia',
-  palco: { fundo: 0x0b0d16, hemi: 1.1, sol: 1.45, bloom: comOnda({ forca: 0.3, raio: 0.45, limiar: 0.8 }) },
+  palco: { fundo: 0x0b0d16, hemi: 1.1, sol: 1.45, bloom: comOnda({ forca: 0.4, raio: 0.45, limiar: 1.05 }) },
   fita: { aditiva: true, largura: 0.009, cauda: 0.0008, vida: 0.3, vCheia: 0.6, alfa: 0.55, queda: 1.5, sobe: 0, cor: null, brilho: 1.6 },
   fitaNoPiso: false,
 
@@ -75,7 +75,7 @@ export const ENERGIA: Direcao = {
     poolFolhas.emitir('explosao', { x: l.x, y: l.y, z: l.z, tam: 0.18, vida: 1.2, giro: p.alea() * 6.283, cor: [1.3, 1.2, 1.1] });
     estrela(p, l, 4, 1, l.cor);
     faiscasRastro(p, l, 26, acesa(l.cor, 1.4), 1.4);
-    pulsoTela.onda(l.x, l.y, l.z, 1); pulsoTela.acender(1.8);
+    pulsoTela.onda(l.x, l.y, l.z, 1); pulsoTela.acender(0.55);
     return 0.003;
   },
 

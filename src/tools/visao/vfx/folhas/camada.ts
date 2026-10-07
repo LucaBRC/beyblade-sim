@@ -47,6 +47,7 @@ export class CamadaFolhas {
   private readonly malhas: Record<NomeFolha, Malha>;
   private readonly pool: PoolFolhas;
   private ativa = false;
+  private ultimoMs = 0;
 
   constructor(cena: THREE.Scene, pool: PoolFolhas = poolFolhas) {
     this.pool = pool;
@@ -85,10 +86,14 @@ export class CamadaFolhas {
 
   limpar(): void { this.pool.limpar(); for (const n of NOMES_FOLHA) this.malhas[n].geo.instanceCount = 0; }
 
-  /** Avança o relógio visual (dt) e copia as vivas para a GPU. */
-  quadro(dt: number): void {
+  /** Copia as vivas para a GPU. Anda só quando o relógio visual anda (dt > 0: o hitstop e a pausa congelam o golpe no
+   *  quadro), mas no passo do tempo REAL: depois do hitstop o relógio visual corre para alcançar o sim, e a animação
+   *  quadro a quadro correria junto (o golpe sumiria em 1/3 do tempo). */
+  quadro(dt: number, agoraMs = performance.now()): void {
+    const real = Math.min(0.05, Math.max(0, (agoraMs - this.ultimoMs) / 1000));
+    this.ultimoMs = agoraMs;
     if (!this.ativa) return;
-    if (dt > 0) this.pool.atualizar(dt);
+    if (dt > 0) this.pool.atualizar(real);
     for (const nome of NOMES_FOLHA) this.escrever(nome);
   }
 

@@ -15,10 +15,10 @@ import { faiscasRastro, poeiraLeve } from './folhas-pincel.ts';
 const OURO: Cor3 = [1, 0.8, 0.3];
 const CIMA = { nx: 0, ny: 1, nz: 0 };
 /** por nível (toque..fortíssimo): tamanho do golpe (m), faíscas, onda (0..1), bloom extra, tremor (m) */
-const GOLPE = [0.02, 0.035, 0.055, 0.085, 0.12];
+const GOLPE = [0.03, 0.05, 0.08, 0.12, 0.17];
 const FAISCAS = [0, 4, 8, 14, 24];
 const ONDA = [0, 0, 0, 0.45, 0.9];
-const BRILHO = [0, 0.1, 0.3, 0.7, 1.3];
+const BRILHO = [0, 0.05, 0.12, 0.25, 0.45];
 const TREMOR = [0, 0, 0.0004, 0.0014, 0.003];
 
 function golpe(l: Lance, n: Nivel, sinal: number, cor: Cor3, tinta: number, escala = 1): void {
@@ -31,12 +31,12 @@ function golpe(l: Lance, n: Nivel, sinal: number, cor: Cor3, tinta: number, esca
 export const GOLPE_MANGA: Direcao = {
   sigla: 'GM',
   nome: 'Golpe Mangá',
-  palco: { fundo: 0x10131d, hemi: 1.2, sol: 1.5, bloom: comOnda({ forca: 0.22, raio: 0.35, limiar: 0.82 }) },
+  palco: { fundo: 0x10131d, hemi: 1.2, sol: 1.5, bloom: comOnda({ forca: 0.3, raio: 0.35, limiar: 1.05 }) },
   fita: { aditiva: true, largura: 0.007, cauda: 0.0006, vida: 0.22, vCheia: 0.6, alfa: 0.45, queda: 1.6, sobe: 0, cor: null, brilho: 1.3 },
   fitaNoPiso: false,
 
   choque(p, l, n: Nivel) {
-    const borracha = l.classe === 'borracha', brilho = 1 + 0.15 * n;
+    const borracha = l.classe === 'borracha', brilho = 1.1 + 0.12 * n;
     golpe(l, n, 1, [brilho, brilho, brilho], 0);
     if (n >= 3) golpe(l, n, -1, mistura(l.outra, [1, 1, 1], 0.2), 0.85, 0.8);
     if (n >= 4) poolFolhas.emitir('estrela', { x: l.x, y: l.y, z: l.z, tam: GOLPE[n]! * 1.3, vida: 0.4, giro: p.alea() * 6.283, cor: [1.4, 1.3, 1.1] });
@@ -74,7 +74,7 @@ export const GOLPE_MANGA: Direcao = {
     poolFolhas.emitir('explosao', { x: l.x, y: l.y, z: l.z, tam: 0.16, vida: 1.1, giro: p.alea() * 6.283, cor: [1.3, 1.2, 1.1] });
     golpe(l, 4, 1, [1.5, 1.5, 1.5], 0, 1.2);
     faiscasRastro(p, l, 30, OURO, 1.4);
-    pulsoTela.onda(l.x, l.y, l.z, 1); pulsoTela.acender(1.5);
+    pulsoTela.onda(l.x, l.y, l.z, 1); pulsoTela.acender(0.5);
     return 0.003;
   },
 
